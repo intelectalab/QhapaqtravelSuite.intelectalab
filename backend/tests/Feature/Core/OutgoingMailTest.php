@@ -79,6 +79,28 @@ it('el Super Admin configura el correo de salida: se prueba la conexión, la con
     $this->getJson('/api/v1/platform/settings')->assertOk()->assertJsonPath('data.sections.outgoing_mail.host', 'mail.ejemplo.test')->assertJsonMissingPath('data.sections.outgoing_mail.password');
 });
 
+it('con Elastic Email basta el usuario, la contraseña y el remitente: el servidor, el puerto y el cifrado salen del proveedor', function () {
+    actingAsPlatform();
+    $smtp = fakeSmtp();
+
+    $summary = $this->putJson('/api/v1/platform/settings/outgoing-mail', outgoingMailPayload(['provider' => 'elasticemail', 'host' => 'otro.servidor.test', 'port' => 2525, 'encryption' => 'tls', 'username' => 'cuenta@ejemplo.test']))->assertOk()->json('data');
+
+    expect($summary)->toMatchArray(['provider' => 'elasticemail', 'host' => 'smtp.elasticemail.com', 'port' => 2525, 'encryption' => 'tls', 'status' => 'activa'])
+        ->and(collect($summary['providers'])->pluck('value')->all())->toBe(['propio', 'elasticemail'])
+        ->and($smtp->probed[0])->toMatchArray(['host' => 'smtp.elasticemail.com', 'port' => 2525, 'encryption' => 'tls', 'username' => 'cuenta@ejemplo.test'])
+        ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where('entity_id', 'Proveedor del correo')->value('after_value'))->toBe('Elastic Email');
+});
+
+it('al cambiar de proveedor pide la contraseña nueva en vez de reusar la del buzón anterior', function () {
+    actingAsPlatform();
+    fakeSmtp();
+
+    $this->putJson('/api/v1/platform/settings/outgoing-mail', outgoingMailPayload())->assertOk()->assertJsonPath('data.provider', 'propio');
+
+    expect($this->putJson('/api/v1/platform/settings/outgoing-mail', outgoingMailPayload(['provider' => 'elasticemail', 'password' => ''])))->toBeApiError(422, 'CFG-MAIL-01')
+        ->and($this->putJson('/api/v1/platform/settings/outgoing-mail', outgoingMailPayload(['provider' => 'smtp-desconocido']))->assertStatus(422)->json('errors.provider.0'))->toBe('Elige un proveedor de la lista.');
+});
+
 it('si el servidor rechaza la conexión no guarda nada y explica el motivo', function () {
     actingAsPlatform();
     fakeSmtp('El servidor de correo rechazó el usuario o la contraseña.');

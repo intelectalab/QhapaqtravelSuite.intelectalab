@@ -119,8 +119,21 @@ export interface PayloadWebhookSummary {
   changed_at: string | null;
 }
 
+export type OutgoingMailProvider = "propio" | "elasticemail";
+
+export interface OutgoingMailProviderOption {
+  value: OutgoingMailProvider;
+  label: string;
+  host: string | null;
+  port: number | null;
+  encryption: MailEncryption | null;
+  help: string;
+}
+
 export interface OutgoingMailSummary {
   enabled: boolean;
+  provider: OutgoingMailProvider;
+  providers: OutgoingMailProviderOption[];
   host: string;
   port: number | null;
   encryption: MailEncryption;

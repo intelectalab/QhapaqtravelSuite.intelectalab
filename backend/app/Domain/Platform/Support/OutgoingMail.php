@@ -15,6 +15,34 @@ final class OutgoingMail
 
     public const WEBHOOK_PROVIDERS = ['ses' => 'Secreto de acuses del correo'];
 
+    public const PROVIDERS = [
+        'propio' => ['label' => 'Servidor propio', 'host' => null, 'port' => null, 'encryption' => null, 'help' => 'Un buzón de tu hosting o cPanel. Sirve para pruebas y poco volumen.'],
+        'elasticemail' => ['label' => 'Elastic Email', 'host' => 'smtp.elasticemail.com', 'port' => 2525, 'encryption' => 'tls', 'help' => 'En Elastic Email entra a Comenzar › Conéctese via SMTP API y crea una credencial: copia el usuario y la contraseña que muestra, porque la contraseña solo se ve una vez. El remitente debe ser de un dominio verificado en Comenzar › Verificar un dominio.'],
+    ];
+
+    public function provider(?array $raw = null): string
+    {
+        $raw ??= $this->raw();
+        $stored = (string) ($raw['provider'] ?? '');
+
+        if (array_key_exists($stored, self::PROVIDERS)) {
+            return $stored;
+        }
+
+        foreach (self::PROVIDERS as $key => $preset) {
+            if ($preset['host'] !== null && $preset['host'] === mb_strtolower(trim((string) ($raw['host'] ?? '')))) {
+                return $key;
+            }
+        }
+
+        return 'propio';
+    }
+
+    public function providers(): array
+    {
+        return collect(self::PROVIDERS)->map(fn (array $preset, string $value): array => ['value' => $value, ...$preset])->values()->all();
+    }
+
     public function raw(): array
     {
         return PlatformSettings::read(self::KEY);
@@ -99,6 +127,8 @@ final class OutgoingMail
 
         return [
             'enabled' => $enabled,
+            'provider' => $this->provider($raw),
+            'providers' => $this->providers(),
             'host' => (string) ($raw['host'] ?? ''),
             'port' => isset($raw['port']) ? (int) $raw['port'] : null,
             'encryption' => in_array($raw['encryption'] ?? null, self::ENCRYPTIONS, true) ? (string) $raw['encryption'] : 'ssl',

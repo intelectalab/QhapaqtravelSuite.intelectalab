@@ -103,6 +103,7 @@ final class PlatformSettingsController
         $required = $enabled ? 'required' : 'nullable';
         $data = $request->validate([
             'enabled' => ['required', 'boolean'],
+            'provider' => ['sometimes', Rule::in(array_keys(OutgoingMail::PROVIDERS))],
             'host' => [$required, 'string', 'max:190', 'regex:/^[A-Za-z0-9.-]+$/'],
             'port' => [$required, 'integer', 'min:1', 'max:65535'],
             'encryption' => ['required', Rule::in(OutgoingMail::ENCRYPTIONS)],
@@ -114,6 +115,7 @@ final class PlatformSettingsController
         ], [
             'ses_webhook_secret.*' => 'El secreto de acuses del correo debe tener entre 16 y 255 caracteres.',
             'enabled.*' => 'Indica si el correo de salida queda activo.',
+            'provider.*' => 'Elige un proveedor de la lista.',
             'host.*' => 'Escribe el servidor de salida, por ejemplo mail.tudominio.com.',
             'port.*' => 'El puerto va de 1 a 65535. Con SSL suele ser 465 y con STARTTLS, 587.',
             'encryption.*' => 'Elige el cifrado.',

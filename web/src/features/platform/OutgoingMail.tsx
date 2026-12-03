@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { saveOutgoingMail, sendOutgoingMailTest } from "@/app/plataforma/(consola)/configuracion/actions";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { FieldList } from "@/components/ui/Details";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
@@ -13,7 +14,7 @@ import { TextField } from "@/components/ui/TextField";
 import { EditSection, SectionCard } from "@/features/admin/Settings";
 import { ADMIN_INITIAL, type AdminActionState } from "@/lib/admin";
 import { formatDateTime } from "@/lib/format";
-import type { MailEncryption, OutgoingMailSummary } from "@/lib/platform";
+import type { MailEncryption, OutgoingMailProvider, OutgoingMailProviderOption, OutgoingMailSummary } from "@/lib/platform";
 import type { Tone } from "@/lib/tone";
 
 const STATUS: Record<OutgoingMailSummary["status"], { label: string; tone: Tone }> = {
@@ -28,10 +29,13 @@ const ENCRYPTION: Record<MailEncryption, { label: string; port: number; hint: st
   none: { label: "Sin cifrado", port: 25, hint: "Solo para servidores internos. La contraseña viaja sin protección." },
 };
 
+const OWN_COPY = { userPlaceholder: "avisos@tudominio.com", userHint: "Casi siempre es la dirección completa del buzón.", passwordPlaceholder: "La contraseña del buzón", fromHint: "Debe ser el mismo buzón o uno que el servidor permita." };
+
+const PRESET_COPY = { userPlaceholder: "El usuario de la credencial SMTP", userHint: "Lo muestra el servicio al crear la credencial SMTP. Suele ser el correo con el que abriste la cuenta.", passwordPlaceholder: "La contraseña de la credencial SMTP", fromHint: "Debe ser de un dominio verificado en el servicio; si no, el correo no sale." };
+
 const OPTIONS = (Object.keys(ENCRYPTION) as MailEncryption[]).map((value) => ({ value, label: `${ENCRYPTION[value].label} · puerto ${ENCRYPTION[value].port}`, hint: ENCRYPTION[value].hint }));
 
-function OutgoingMailFields({ mail }: { mail: OutgoingMailSummary }) {
-  const [enabled, setEnabled] = useState(mail.enabled);
+function ManualServerFields({ mail, enabled }: { mail: OutgoingMailSummary; enabled: boolean }) {
   const [encryption, setEncryption] = useState<MailEncryption>(mail.encryption);
   const [port, setPort] = useState(mail.port === null ? String(ENCRYPTION[mail.encryption].port) : String(mail.port));
   const choose = (next: string) => {
@@ -42,14 +46,51 @@ function OutgoingMailFields({ mail }: { mail: OutgoingMailSummary }) {
 
   return (
     <>
-      <SwitchField label="Enviar con esta cuenta" name="enabled" checked={enabled} onCheckedChange={setEnabled} hint="Apagado, los correos quedan en el registro del servidor y no salen." />
       <TextField label="Servidor de salida" name="host" required={enabled} defaultValue={mail.host} maxLength={190} autoComplete="off" spellCheck={false} placeholder="mail.tudominio.com" icon={<Server size={17} />} hint="En cPanel: Cuentas de correo → Conectar dispositivos → servidor saliente." />
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
         <SelectField label="Cifrado" name="encryption" options={OPTIONS} value={encryption} onChange={choose} hint={ENCRYPTION[encryption].hint} />
         <TextField label="Puerto" name="port" type="number" inputMode="numeric" min={1} max={65535} required={enabled} value={port} onChange={(event) => setPort(event.target.value)} />
       </div>
-      <TextField label="Usuario" name="username" required={enabled} defaultValue={mail.username} maxLength={190} autoComplete="off" spellCheck={false} placeholder="avisos@tudominio.com" icon={<AtSign size={17} />} hint="Casi siempre es la dirección completa del buzón." />
+    </>
+  );
+}
+
+function PresetServerFields({ preset }: { preset: OutgoingMailProviderOption }) {
+  const encryption = preset.encryption ?? "tls";
+
+  return (
+    <>
+      <input type="hidden" name="host" value={preset.host ?? ""} />
+      <input type="hidden" name="port" value={String(preset.port ?? ENCRYPTION[encryption].port)} />
+      <input type="hidden" name="encryption" value={encryption} />
+      <p className="flex items-center gap-2 text-[12.5px] text-fg-3">
+        <Server size={15} />
+        <span className="font-mono">{`${preset.host}:${preset.port} · ${ENCRYPTION[encryption].label}`}</span>
+        <span>ya configurado</span>
+      </p>
+    </>
+  );
+}
+
+function OutgoingMailFields({ mail }: { mail: OutgoingMailSummary }) {
+  const [enabled, setEnabled] = useState(mail.enabled);
+  const [provider, setProvider] = useState<OutgoingMailProvider>(mail.provider);
+  const current = mail.providers.find((option) => option.value === provider) ?? mail.providers[0];
+  const preset = current && current.host !== null ? current : null;
+  const keepPassword = mail.password_set && mail.provider === provider;
+  const copy = preset ? PRESET_COPY : OWN_COPY;
+
+  return (
+    <>
+      <SwitchField label="Enviar con esta cuenta" name="enabled" checked={enabled} onCheckedChange={setEnabled} hint="Apagado, los correos quedan en el registro del servidor y no salen." />
+      <ChoiceGroup label="¿Con qué servicio sale el correo?" name="provider" options={mail.providers.map((option) => ({ value: option.value, label: option.label }))} defaultValue={provider} onChange={(value) => setProvider(value as OutgoingMailProvider)} />
+      <p className="-mt-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2" data-testid="outgoing-mail-provider-help">
+        <b className="font-semibold text-fg">{current?.label}.</b> {current?.help}
+      </p>
+      {preset ? <PresetServerFields key={preset.value} preset={preset} /> : <ManualServerFields mail={mail} enabled={enabled} />}
+      <TextField key={`user-${provider}`} label="Usuario" name="username" required={enabled} defaultValue={mail.provider === provider ? mail.username : ""} maxLength={190} autoComplete="off" spellCheck={false} placeholder={copy.userPlaceholder} icon={<AtSign size={17} />} hint={copy.userHint} />
       <TextField
+        key={`password-${provider}`}
         label="Contraseña"
         name="password"
         type="password"
@@ -57,11 +98,11 @@ function OutgoingMailFields({ mail }: { mail: OutgoingMailSummary }) {
         maxLength={255}
         autoComplete="new-password"
         icon={<Lock size={17} />}
-        placeholder={mail.password_set ? "Guardada. Déjala vacía para mantenerla." : "La contraseña del buzón"}
+        placeholder={keepPassword ? "Guardada. Déjala vacía para mantenerla." : copy.passwordPlaceholder}
         hint="Se guarda cifrada y no se vuelve a mostrar. Al guardar probamos la conexión con el servidor."
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField label="Remitente" name="from_address" type="email" required={enabled} defaultValue={mail.from_address} maxLength={190} placeholder="avisos@tudominio.com" hint="Debe ser el mismo buzón o uno que el servidor permita." />
+        <TextField label="Remitente" name="from_address" type="email" required={enabled} defaultValue={mail.from_address} maxLength={190} placeholder="avisos@tudominio.com" hint={copy.fromHint} />
         <TextField label="Nombre del remitente" name="from_name" defaultValue={mail.from_name} maxLength={120} placeholder="KipuControl" />
       </div>
       <InlineTestMail mail={mail} />
@@ -190,6 +231,7 @@ export function OutgoingMailCard({ mail, version, index }: { mail: OutgoingMailS
       <FieldList
         fields={[
           { label: "Estado", value: <Badge tone={status.tone}>{status.label}</Badge> },
+          { label: "Servicio", value: mail.providers.find((option) => option.value === mail.provider)?.label ?? "—" },
           { label: "Remitente", value: mail.from_address ? (mail.from_name ? `${mail.from_name} · ${mail.from_address}` : mail.from_address) : "—" },
           { label: "Servidor", value: mail.host ? <span className="font-mono text-[12.5px]">{`${mail.host}:${mail.port ?? ENCRYPTION[mail.encryption].port} · ${ENCRYPTION[mail.encryption].label}`}</span> : "—" },
           { label: "Contraseña", value: mail.password_set ? "Guardada" : "Sin configurar" },

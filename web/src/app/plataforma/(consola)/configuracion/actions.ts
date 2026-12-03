@@ -58,6 +58,7 @@ export async function saveOutgoingMail(_state: AdminActionState, form: FormData)
   const port = text(form, "port");
   const body = {
     enabled: form.get("enabled") === "on",
+    provider: text(form, "provider") || "propio",
     host: text(form, "host"),
     port: port === "" ? null : Number(port),
     encryption: text(form, "encryption") || "ssl",

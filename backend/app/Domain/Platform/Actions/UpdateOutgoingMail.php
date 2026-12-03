@@ -17,6 +17,7 @@ final class UpdateOutgoingMail
 {
     private const LABELS = [
         'enabled' => 'Correo de salida',
+        'provider' => 'Proveedor del correo',
         'host' => 'Servidor de salida',
         'port' => 'Puerto de salida',
         'encryption' => 'Cifrado del correo',
@@ -41,17 +42,20 @@ final class UpdateOutgoingMail
             fn (mixed $secret, string $provider): bool => is_string($secret) && $secret !== '' && $secret !== $this->settings->webhookSecret($provider),
             ARRAY_FILTER_USE_BOTH,
         );
+        $provider = (string) ($data['provider'] ?? $this->settings->provider());
+        $preset = OutgoingMail::PROVIDERS[$provider];
         $values = [
             'enabled' => (bool) $data['enabled'],
-            'host' => mb_strtolower(trim((string) ($data['host'] ?? ''))),
-            'port' => isset($data['port']) && $data['port'] !== '' ? (int) $data['port'] : null,
-            'encryption' => (string) ($data['encryption'] ?? 'ssl'),
+            'provider' => $provider,
+            'host' => mb_strtolower(trim((string) ($preset['host'] ?? $data['host'] ?? ''))),
+            'port' => isset($data['port']) && $data['port'] !== '' ? (int) $data['port'] : $preset['port'],
+            'encryption' => (string) ($data['encryption'] ?? $preset['encryption'] ?? 'ssl'),
             'username' => trim((string) ($data['username'] ?? '')),
             'from_address' => mb_strtolower(trim((string) ($data['from_address'] ?? ''))),
             'from_name' => trim((string) ($data['from_name'] ?? '')),
         ];
         $before = $this->settings->summary();
-        $effective = $password ?? $this->settings->password();
+        $effective = $password ?? ($provider === $before['provider'] ? $this->settings->password() : '');
 
         if ($values['enabled'] && ! $this->settings->complete($values, $effective)) {
             throw ApiException::unprocessable('CFG-MAIL-01', 'Para activarlo necesitas el servidor, el puerto, el usuario, la contraseña y el remitente.');
@@ -146,6 +150,7 @@ final class UpdateOutgoingMail
     {
         return match (true) {
             $field === 'enabled' => $value ? 'activo' : 'apagado',
+            $field === 'provider' => OutgoingMail::PROVIDERS[$value]['label'] ?? (string) $value,
             $value === null || $value === '' => null,
             $field === 'encryption' => ['ssl' => 'SSL', 'tls' => 'STARTTLS', 'none' => 'sin cifrado'][$value] ?? (string) $value,
             default => (string) $value,
