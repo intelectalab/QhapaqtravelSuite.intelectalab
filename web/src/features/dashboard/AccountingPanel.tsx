@@ -29,14 +29,14 @@ export function AccountingPanel({ data, can }: { data: AccountingData; can: CanO
         </div>
       )}
       <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={ReceiptText} tone="accent" label={`Comprobantes de ${data.month}`} value={kpis.invoices.count} note={`${money(kpis.invoices.amount)} emitido sin notas de crédito`} info={<p>Comprobantes electrónicos con fecha de emisión en el mes, sin borradores ni anulados. El monto suma facturas y boletas en soles.</p>} />
-        <TintTile icon={FileWarning} tone={kpis.observed.count > 0 ? "bad" : "ok"} label="Observados o rechazados" value={kpis.observed.count} note={kpis.observed.count > 0 ? "Requieren corrección" : "Sin observaciones"} info={<p>Comprobantes que el OSE o SUNAT observó o rechazó, de cualquier periodo.</p>} />
-        <TintTile icon={Receipt} tone={kpis.undocumented.count > 0 ? "sun" : "ok"} label="Cobros sin comprobante" value={kpis.undocumented.count} note={kpis.undocumented.count > 0 ? money(kpis.undocumented.amount) : "Todo documentado"} info={<p>Pagos confirmados o aplicados cuya reserva no tiene un comprobante (que no sea nota de crédito) por el mismo importe, con tolerancia de S/ 0,50.</p>} />
-        <TintTile icon={Wallet} tone="violet" label="Cuentas por cobrar abiertas" value={kpis.receivables.count} note={money(kpis.receivables.amount)} info={<p>Cuentas por cobrar que no están pagadas ni canceladas, con su saldo en soles.</p>} />
+        <TintTile icon={ReceiptText} label={`Comprobantes de ${data.month}`} value={kpis.invoices.count} note={`${money(kpis.invoices.amount)} emitido sin notas de crédito`} info={<p>Comprobantes electrónicos con fecha de emisión en el mes, sin borradores ni anulados. El monto suma facturas y boletas en soles.</p>} />
+        <TintTile icon={FileWarning} label="Observados o rechazados" value={kpis.observed.count} note={kpis.observed.count > 0 ? "Requieren corrección" : "Sin observaciones"} info={<p>Comprobantes que el OSE o SUNAT observó o rechazó, de cualquier periodo.</p>} />
+        <TintTile icon={Receipt} label="Cobros sin comprobante" value={kpis.undocumented.count} note={kpis.undocumented.count > 0 ? money(kpis.undocumented.amount) : "Todo documentado"} info={<p>Pagos confirmados o aplicados cuya reserva no tiene un comprobante (que no sea nota de crédito) por el mismo importe, con tolerancia de S/ 0,50.</p>} />
+        <TintTile icon={Wallet} label="Cuentas por cobrar abiertas" value={kpis.receivables.count} note={money(kpis.receivables.amount)} info={<p>Cuentas por cobrar que no están pagadas ni canceladas, con su saldo en soles.</p>} />
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <PanelCard icon={ReceiptText} title="Comprobantes emitidos" tone="accent" className="lg:col-span-7" aside={<PanelLink href="/finanzas/facturacion" can={can}>Facturación</PanelLink>}>
+        <PanelCard icon={ReceiptText} title="Comprobantes emitidos" className="lg:col-span-7" aside={<PanelLink href="/finanzas/facturacion" can={can}>Facturación</PanelLink>}>
           <SimpleTable
             empty="Aún no se emitieron comprobantes."
             columns={[{ header: "Comprobante" }, { header: "Tipo" }, { header: "Cliente" }, { header: "Fecha" }, { header: "Importe", align: "right" }, { header: "Estado" }]}
@@ -55,7 +55,7 @@ export function AccountingPanel({ data, can }: { data: AccountingData; can: CanO
             }))}
           />
         </PanelCard>
-        <PanelCard icon={CalendarCheck} title={`Cierre de ${close.label.toLowerCase()}`} tone="ok" className="lg:col-span-5" aside={<PanelLink href="/finanzas/cierre" can={can}>Cierre</PanelLink>}>
+        <PanelCard icon={CalendarCheck} title={`Cierre de ${close.label.toLowerCase()}`} className="lg:col-span-5" aside={<PanelLink href="/finanzas/cierre" can={can}>Cierre</PanelLink>}>
           <div className="mb-2 flex items-center justify-between text-[13px]">
             <span className="text-fg-2">
               {close.done} de {close.total} controles
@@ -74,13 +74,13 @@ export function AccountingPanel({ data, can }: { data: AccountingData; can: CanO
           </ul>
         </PanelCard>
 
-        <PanelCard icon={Receipt} title="Cobros sin comprobante" tone="sun" className="lg:col-span-6" aside={<PanelLink href="/finanzas/facturacion" can={can}>Emitir</PanelLink>}>
+        <PanelCard icon={Receipt} title="Cobros sin comprobante" className="lg:col-span-6" aside={<PanelLink href="/finanzas/facturacion" can={can}>Emitir</PanelLink>}>
           <RowList
             empty="Todos los cobros aplicados tienen comprobante."
             items={data.undocumented.map((row) => ({ key: row.code, icon: Receipt, tone: "sun", title: `${row.code} · ${row.method}`, detail: [row.reservation, shortDate(row.date)].filter(Boolean).join(" · "), aside: <b className="font-mono">{formatMoney(row.amount, row.currency)}</b> }))}
           />
         </PanelCard>
-        <PanelCard icon={Wallet} title="Cuentas por cobrar" tone="violet" className="lg:col-span-6" aside={<PanelLink href="/finanzas/cobros" can={can}>Cobros</PanelLink>}>
+        <PanelCard icon={Wallet} title="Cuentas por cobrar" className="lg:col-span-6" aside={<PanelLink href="/finanzas/cobros" can={can}>Cobros</PanelLink>}>
           <RowList
             empty="No hay cuentas por cobrar abiertas."
             items={data.receivables.map((row) => ({

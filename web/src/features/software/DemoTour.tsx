@@ -208,7 +208,7 @@ export function DemoTour() {
           {STEPS.map((item, position) => (
             <button key={item.label} type="button" onClick={() => go(position)} aria-label={`Paso ${position + 1}: ${item.label}`} className="group h-6 flex-1">
               <span className="block h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--fg-3)_22%,transparent)] transition group-hover:h-2">
-                <span className="weave-line block h-full origin-left rounded-full" style={{ transform: `scaleX(${position < index ? 1 : position === index ? elapsed / STEP_MS : 0})` }} />
+                <span className="brand-line block h-full origin-left rounded-full" style={{ transform: `scaleX(${position < index ? 1 : position === index ? elapsed / STEP_MS : 0})` }} />
               </span>
             </button>
           ))}

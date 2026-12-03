@@ -6,9 +6,9 @@ namespace App\Domain\Platform\Actions;
 
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Models\Tenant;
-use App\Domain\Platform\Support\LocalGateway;
 use App\Domain\Platform\Support\PlatformSequence;
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\SubscriptionCharger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -22,7 +22,7 @@ final class CollectInvoice
     private const ENTITY = 'Factura plataforma';
 
     public function __construct(
-        private readonly LocalGateway $gateway,
+        private readonly SubscriptionCharger $gateway,
         private readonly PlatformSequence $sequence,
         private readonly PlatformSettings $settings,
         private readonly PlatformSession $session,
@@ -42,7 +42,7 @@ final class CollectInvoice
             $number = $this->number($invoice);
 
             if ($charge['result'] === 'succeeded') {
-                $this->markPaid($invoice, $charge['method'] ?? 'Tarjeta', $actor);
+                $this->markPaid($invoice, $charge['reference'] ?? $charge['method'] ?? 'Tarjeta', $actor);
                 $this->session->log(self::ENTITY, $number, 'cobro_exitoso', $invoice->status, 'paid · reintento manual', $actor);
             } else {
                 if ($invoice->status === 'open') {
@@ -163,7 +163,7 @@ final class CollectInvoice
         $number = $this->number($invoice);
 
         if ($charge['result'] === 'succeeded') {
-            $this->markPaid($invoice, $charge['method'] ?? 'Tarjeta', $actor);
+            $this->markPaid($invoice, $charge['reference'] ?? $charge['method'] ?? 'Tarjeta', $actor);
             $this->session->log(self::ENTITY, $number, 'cobro_exitoso', 'open', 'paid · cobro automático', $actor);
         } else {
             $this->startDunning($invoice);
@@ -188,7 +188,7 @@ final class CollectInvoice
 
                 if ($charge['result'] === 'succeeded') {
                     $summary['paid']++;
-                    $this->markPaid($invoice, $charge['method'] ?? 'Tarjeta', $actor);
+                    $this->markPaid($invoice, $charge['reference'] ?? $charge['method'] ?? 'Tarjeta', $actor);
                     $this->session->log(self::ENTITY, $number, 'cobro_exitoso', 'failed', 'paid · billing:dunning', $actor);
 
                     return;

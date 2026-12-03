@@ -14,11 +14,11 @@ export function OperationsPanel({ data, can }: { data: OperationsData; can: CanO
     <>
       <CriticalAlert incident={data.critical} can={can} />
       <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <TintTile icon={ClipboardList} tone="t1" label="Servicios hoy y mañana" value={kpis.soon.services} note={plural(kpis.soon.pax, "pasajero", "pasajeros")} info={<p>Servicios con proveedor, no cancelados, de reservas vigentes, con fecha hoy o mañana.</p>} />
-        <TintTile icon={Building2} tone={kpis.unconfirmed.services > 0 ? "sun" : "ok"} label="Sin confirmar por proveedor" value={kpis.unconfirmed.services} note={plural(kpis.unconfirmed.providers, "proveedor", "proveedores")} info={<p>Servicios próximos solicitados, pendientes o rechazados por el proveedor.</p>} />
-        <TintTile icon={Truck} tone={kpis.assignments.pending > 0 ? "bad" : "ok"} label="Asignaciones pendientes" value={kpis.assignments.pending} note={`${kpis.assignments.within3} en 3 días o menos`} info={<p>Asignaciones de órdenes operativas abiertas que aún no tienen guía, conductor o vehículo confirmados.</p>} />
-        <TintTile icon={Ticket} tone="info" label="Vouchers por emitir" value={kpis.vouchers.to_issue} note="Servicios confirmados" info={<p>Servicios próximos confirmados por el proveedor que todavía no tienen un voucher vigente.</p>} />
-        <TintTile icon={TriangleAlert} tone={kpis.incidents.by_severity.some((row) => row.severity === "critica") ? "bad" : "violet"} label="Incidencias abiertas" value={kpis.incidents.open} note={kpis.incidents.by_severity.map((row) => `${row.count} ${statusLabel(row.severity).toLowerCase()}`).join(" · ") || "Ninguna"} info={<p>Incidencias que no están resueltas ni cerradas, por severidad.</p>} />
+        <TintTile icon={ClipboardList} label="Servicios hoy y mañana" value={kpis.soon.services} note={plural(kpis.soon.pax, "pasajero", "pasajeros")} info={<p>Servicios con proveedor, no cancelados, de reservas vigentes, con fecha hoy o mañana.</p>} />
+        <TintTile icon={Building2} label="Sin confirmar por proveedor" value={kpis.unconfirmed.services} note={plural(kpis.unconfirmed.providers, "proveedor", "proveedores")} info={<p>Servicios próximos solicitados, pendientes o rechazados por el proveedor.</p>} />
+        <TintTile icon={Truck} label="Asignaciones pendientes" value={kpis.assignments.pending} note={`${kpis.assignments.within3} en 3 días o menos`} info={<p>Asignaciones de órdenes operativas abiertas que aún no tienen guía, conductor o vehículo confirmados.</p>} />
+        <TintTile icon={Ticket} label="Vouchers por emitir" value={kpis.vouchers.to_issue} note="Servicios confirmados" info={<p>Servicios próximos confirmados por el proveedor que todavía no tienen un voucher vigente.</p>} />
+        <TintTile icon={TriangleAlert} label="Incidencias abiertas" value={kpis.incidents.open} note={kpis.incidents.by_severity.map((row) => `${row.count} ${statusLabel(row.severity).toLowerCase()}`).join(" · ") || "Ninguna"} info={<p>Incidencias que no están resueltas ni cerradas, por severidad.</p>} />
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -53,7 +53,7 @@ export function OperationsPanel({ data, can }: { data: OperationsData; can: CanO
           />
         </PanelCard>
 
-        <PanelCard icon={Building2} title="Sin confirmar por proveedor" tone="sun" className="lg:col-span-4">
+        <PanelCard icon={Building2} title="Sin confirmar por proveedor" className="lg:col-span-4">
           <RowList
             empty="Todos los servicios próximos están confirmados."
             items={data.unconfirmed.map((group) => ({
@@ -66,7 +66,7 @@ export function OperationsPanel({ data, can }: { data: OperationsData; can: CanO
             }))}
           />
         </PanelCard>
-        <PanelCard icon={Truck} title="Asignaciones pendientes" tone="bad" className="lg:col-span-4" aside={<PanelLink href="/operaciones/asignaciones" can={can}>Asignaciones</PanelLink>}>
+        <PanelCard icon={Truck} title="Asignaciones pendientes" className="lg:col-span-4" aside={<PanelLink href="/operaciones/asignaciones" can={can}>Asignaciones</PanelLink>}>
           <RowList
             empty="No hay asignaciones pendientes."
             items={data.assignments.map((row, index) => ({
@@ -82,13 +82,13 @@ export function OperationsPanel({ data, can }: { data: OperationsData; can: CanO
           <IncidentList rows={data.incidents} can={can} icon={ShieldAlert} />
         </div>
 
-        <PanelCard icon={Ticket} title="Vouchers por emitir" tone="info" className="lg:col-span-4" aside={<PanelLink href="/operaciones/vouchers" can={can}>Vouchers</PanelLink>}>
+        <PanelCard icon={Ticket} title="Vouchers por emitir" className="lg:col-span-4" aside={<PanelLink href="/operaciones/vouchers" can={can}>Vouchers</PanelLink>}>
           <RowList
             empty="Todos los servicios confirmados tienen voucher."
             items={data.vouchers.map((row) => ({ key: row.id, icon: Ticket, tone: "info", title: row.name, detail: [shortDate(row.date), row.reservation, row.provider].filter(Boolean).join(" · ") }))}
           />
         </PanelCard>
-        <PanelCard icon={BedDouble} title="Llegadas a hotel en 7 días" tone="t3" className="lg:col-span-4" aside={<PanelLink href="/operaciones/rooming" can={can}>Rooming</PanelLink>}>
+        <PanelCard icon={BedDouble} title="Llegadas a hotel en 7 días" className="lg:col-span-4" aside={<PanelLink href="/operaciones/rooming" can={can}>Rooming</PanelLink>}>
           <RowList
             empty="No hay llegadas a hotel en los próximos 7 días."
             items={data.arrivals.map((row) => ({

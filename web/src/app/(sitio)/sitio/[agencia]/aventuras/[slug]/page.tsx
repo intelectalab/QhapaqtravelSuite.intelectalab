@@ -40,7 +40,7 @@ export default async function StoryPage({ params }: PageProps<"/sitio/[agencia]/
         {story.body && story.body !== story.quote ? <RichText body={story.body} /> : story.quote && <blockquote className="border-l-4 border-brand py-2 pl-4 text-[18px] italic text-fg-2">«{story.quote}»</blockquote>}
         <p className="mt-6 text-[12.5px] text-fg-3">Historia publicada con autorización del cliente.</p>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
-          <Link href={siteHref(base, "/aventuras")} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand hover:underline"><ArrowLeft size={15} /> Todas las aventuras</Link>
+          <Link href={siteHref(base, "/aventuras")} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-ink hover:underline"><ArrowLeft size={15} /> Todas las aventuras</Link>
           {story.product && (
             <Link href={siteHref(base, `/tours/${story.product.slug}`)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 text-[14px] font-semibold text-white transition-transform duration-300 hover:-translate-y-0.5">
               Ver el viaje: {story.product.name} <ArrowRight size={15} />

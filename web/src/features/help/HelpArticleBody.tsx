@@ -22,7 +22,7 @@ export function HelpSteps({ steps, compact = false }: { steps: HelpStep[]; compa
       <ol className="flex flex-col gap-2">
         {steps.map((step, index) => (
           <li key={`${index}-${step.title}`} className="group flex gap-3 rounded-[14px] border border-line-2 bg-surface px-3.5 py-3 transition hover:-translate-y-px hover:border-accent/35 hover:shadow-card motion-safe:animate-[rise-in_360ms_ease-out_backwards]" style={{ animationDelay: `${index * 50}ms` }}>
-            <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-brand/10 text-[12.5px] font-bold text-brand transition-transform duration-300 group-hover:scale-110">{index + 1}</span>
+            <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-brand/10 text-[12.5px] font-bold text-brand-ink transition-transform duration-300 group-hover:scale-110">{index + 1}</span>
             <span className="min-w-0">
               <b className="block text-[13.5px] font-semibold leading-snug">{step.title}</b>
               <span className={cn("mt-0.5 block text-fg-2", compact ? "text-[12.5px]" : "text-[13.5px] leading-relaxed")}>{step.text}</span>

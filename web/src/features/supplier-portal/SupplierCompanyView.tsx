@@ -72,10 +72,10 @@ export function SupplierCompanyView({ data }: { data: SupplierCompany }) {
       )}
 
       <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <TintTile icon={ClipboardList} tone="t1" label="Servicios atendidos" value={data.activity.services} note={`En ${data.activity.reservations} reservas`} info="Servicios que la agencia te solicitó, sin contar los cancelados." />
-        <TintTile icon={Tags} tone="t3" label="Servicios en catálogo" value={data.activity.catalog} note="Activos con tarifa neta" info="Servicios activos registrados a tu nombre en el catálogo de la agencia." />
-        <TintTile icon={CalendarRange} tone={contractTone} label="Vigencia del contrato" value={contract.days_left < 0 ? "Vencido" : `${contract.days_left} días`} note={`Hasta el ${formatDate(contract.end)}`} info="Días que faltan para el fin del contrato registrado en tu ficha de proveedor." />
-        <TintTile icon={Users} tone="violet" label="Contactos" value={data.contacts.length} note={`${data.users.length} ${data.users.length === 1 ? "usuario" : "usuarios"} en la extranet`} info="Contactos de tu empresa que la agencia usa para coordinar; abajo puedes editarlos." />
+        <TintTile icon={ClipboardList} label="Servicios atendidos" value={data.activity.services} note={`En ${data.activity.reservations} reservas`} info="Servicios que la agencia te solicitó, sin contar los cancelados." />
+        <TintTile icon={Tags} label="Servicios en catálogo" value={data.activity.catalog} note="Activos con tarifa neta" info="Servicios activos registrados a tu nombre en el catálogo de la agencia." />
+        <TintTile icon={CalendarRange} label="Vigencia del contrato" value={contract.days_left < 0 ? "Vencido" : `${contract.days_left} días`} note={`Hasta el ${formatDate(contract.end)}`} info="Días que faltan para el fin del contrato registrado en tu ficha de proveedor." />
+        <TintTile icon={Users} label="Contactos" value={data.contacts.length} note={`${data.users.length} ${data.users.length === 1 ? "usuario" : "usuarios"} en la extranet`} info="Contactos de tu empresa que la agencia usa para coordinar; abajo puedes editarlos." />
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">

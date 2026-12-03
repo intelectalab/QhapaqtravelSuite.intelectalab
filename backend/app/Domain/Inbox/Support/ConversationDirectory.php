@@ -99,7 +99,7 @@ final class ConversationDirectory
             ?? throw ApiException::notFound('La conversación no existe o está fuera de tu alcance.');
         $messages = DB::table('collab_messages as m')->leftJoin('iam_users as u', 'u.id', '=', 'm.author_user_id')
             ->where('m.conversation_id', $row->id)->orderBy('m.sent_at')
-            ->get(['m.id', 'm.direction', 'm.body', 'm.sent_at', 'm.delivery_status', 'u.name as author']);
+            ->get(['m.id', 'm.direction', 'm.body', 'm.sent_at', 'm.delivery_status', 'm.failure_reason', 'u.name as author']);
         $files = DB::table('collab_message_attachments')->whereIn('message_id', $messages->pluck('id'))->get(['id', 'message_id', 'file_name', 'mime', 'size_bytes', 'scan_status'])->groupBy('message_id');
 
         if ((int) $row->unread_count > 0) {
@@ -116,6 +116,7 @@ final class ConversationDirectory
                 'at' => $message->sent_at,
                 'author' => $message->direction === 'in' ? $row->contact_name : ($message->author ?? 'Sistema'),
                 'delivery' => $message->delivery_status,
+                'failure' => $message->delivery_status === 'fallido' ? $message->failure_reason : null,
                 'files' => $files->get($message->id, collect())->map(fn ($file): array => ['id' => $file->id, 'name' => MessageCipher::open($file->file_name), 'mime' => $file->mime, 'size' => (int) $file->size_bytes, 'available' => $file->scan_status === 'limpio'])->values(),
             ])->values(),
             'card' => $this->contact($row),

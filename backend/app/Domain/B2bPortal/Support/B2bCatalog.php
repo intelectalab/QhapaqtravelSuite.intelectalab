@@ -59,7 +59,7 @@ final class B2bCatalog
 
         $ids = $rows->pluck('id')->all();
         $this->availability->load($ids, $account->today, Carbon::parse($account->today)->addDays(self::HORIZON)->toDateString());
-        $images = DB::table('catalog_product_media')->whereIn('product_id', $ids)->orderByDesc('is_main')->orderBy('sort_order')->get(['product_id', 'storage_path'])->groupBy('product_id');
+        $images = DB::table('catalog_product_media')->whereIn('product_id', $ids)->where('is_visible', true)->orderByDesc('is_main')->orderBy('sort_order')->get(['product_id', 'storage_path'])->groupBy('product_id');
 
         return $this->products = $rows->map(function (stdClass $row) use ($images, $account): stdClass {
             $row->commission_pct = $row->net !== null ? (string) ($row->rate_commission_pct ?? $account->agency->commission_pct) : null;

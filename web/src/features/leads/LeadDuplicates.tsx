@@ -81,7 +81,7 @@ export function LeadDuplicates({ lead, canAct }: { lead: LeadDetail; canAct: boo
 
   return (
     <Card className="mb-5 border-warn/30">
-      <TintCardTitle icon={UsersRound} title="Posibles duplicados" tone="warn" aside={<span className="text-[12.5px] text-fg-3">Coinciden por correo o teléfono</span>} />
+      <TintCardTitle icon={UsersRound} title="Posibles duplicados" aside={<span className="text-[12.5px] text-fg-3">Coinciden por correo o teléfono</span>} />
       <ul className="flex flex-col">
         {lead.duplicates.map((match) => (
           <li key={`${match.type}-${match.code}`} className="flex flex-wrap items-center gap-3 border-t border-line-2 py-2.5 first:border-t-0">

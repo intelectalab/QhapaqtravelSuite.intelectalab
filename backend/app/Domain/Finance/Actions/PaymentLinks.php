@@ -8,6 +8,7 @@ use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Events\PaymentApplied;
 use App\Domain\Finance\Support\DerivedTokens;
 use App\Domain\Finance\Support\GrowthFeatureGate;
+use App\Domain\Finance\Support\PaymentFees;
 use App\Domain\Finance\Support\PaymentLinkDirectory;
 use App\Domain\Finance\Support\ReceivableLedger;
 use App\Domain\Iam\Models\User;
@@ -45,6 +46,7 @@ final class PaymentLinks
         private readonly MessagingChannel $messaging,
         private readonly GrowthFeatureGate $gate,
         private readonly PaymentLinkDirectory $directory,
+        private readonly PaymentFees $fees,
     ) {}
 
     public static function rules(): array
@@ -326,6 +328,10 @@ final class PaymentLinks
             if ($applied) {
                 DB::table('fin_payment_applications')->insert(['payment_id' => $paymentId, 'receivable_id' => $receivable->id, 'amount' => (string) $link->amount, 'applied_at' => now()]);
                 $this->ledger->recalculate((string) $receivable->id, $actor);
+            }
+
+            if ($method === 'card') {
+                $this->fees->record([$paymentId]);
             }
 
             DB::table('fin_payment_links')->where('id', $link->id)->update(['status' => 'pagado', 'paid_at' => now(), 'payment_id' => $paymentId, 'provider_ref' => $txn ?? $link->provider_ref]);

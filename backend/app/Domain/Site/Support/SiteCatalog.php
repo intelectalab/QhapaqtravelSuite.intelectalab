@@ -245,7 +245,7 @@ final class SiteCatalog
 
     private function images(): Collection
     {
-        return $this->images ??= DB::table('catalog_product_media')->where('kind', 'image')
+        return $this->images ??= DB::table('catalog_product_media')->where('kind', 'image')->where('is_visible', true)
             ->orderByDesc('is_main')->orderBy('sort_order')
             ->get(['id', 'product_id', 'storage_path', 'alt_text']);
     }

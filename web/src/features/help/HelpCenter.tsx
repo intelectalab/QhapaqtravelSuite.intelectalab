@@ -121,7 +121,7 @@ export function HelpCenter({ index, realm }: { index: HelpIndex; realm: HelpReal
       {cards.length > 0 && (
         <MetricCardRow>
           {cards.map((card) => (
-            <MetricCard key={card.key} label={card.label} value={card.value} icon={card.icon} tone={card.tone} active={activeCard?.key === card.key} onClick={() => navigate(activeCard?.key === card.key ? Object.fromEntries(Object.keys(card.params).map((key) => [key, null])) : card.params)} testId={`help-card:${card.key}`} />
+            <MetricCard key={card.key} label={card.label} value={card.value} icon={card.icon} active={activeCard?.key === card.key} onClick={() => navigate(activeCard?.key === card.key ? Object.fromEntries(Object.keys(card.params).map((key) => [key, null])) : card.params)} testId={`help-card:${card.key}`} />
           ))}
         </MetricCardRow>
       )}

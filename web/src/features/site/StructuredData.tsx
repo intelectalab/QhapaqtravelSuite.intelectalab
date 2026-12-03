@@ -50,7 +50,7 @@ export function tripNode(detail: ProductDetail, origin: string, url: string): No
     name: product.name,
     description: product.seo.description ?? product.summary ?? undefined,
     url,
-    image: product.media.map((item) => item.url),
+    image: product.media.map((item) => (item.url.startsWith("/") && origin ? `${new URL(origin).origin}${item.url}` : item.url)),
     touristType: product.category,
     itinerary: itinerary.length > 0 ? { "@type": "ItemList", numberOfItems: itinerary.length, itemListElement: itinerary.map((day, index) => ({ "@type": "ListItem", position: index + 1, name: day.title })) } : undefined,
     provider: { "@id": `${origin}#agencia` },

@@ -50,7 +50,7 @@ export function PaymentFields({ methods, accounts, walletPhone, onChange, errors
           const off = option.available === false;
           return (
             <button key={option.value} type="button" role="radio" aria-checked={active} disabled={off} title={option.note ?? undefined} onClick={() => setMethod(option.value)} className={cn("lift flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-3 text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50", active ? "border-brand bg-[color-mix(in_srgb,var(--brand)_8%,var(--surface))] text-fg" : "border-line bg-surface text-fg-2 hover:border-[color-mix(in_srgb,var(--brand)_40%,transparent)]")}>
-              <Icon size={18} className={active ? "text-brand" : "text-fg-3"} />
+              <Icon size={18} className={active ? "text-brand-ink" : "text-fg-3"} />
               {option.label}
               {option.currency && <span className="text-[11px] font-normal text-fg-3">Solo en soles</span>}
             </button>
@@ -61,7 +61,7 @@ export function PaymentFields({ methods, accounts, walletPhone, onChange, errors
 
       {method === "tarjeta" && embedded && (
         <p className="flex items-start gap-2 rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">
-          <LockKeyhole size={15} className="mt-0.5 flex-none text-brand" />
+          <LockKeyhole size={15} className="mt-0.5 flex-none text-brand-ink" />
           Pagarás en el formulario seguro de {gateway?.label}. Los datos de la tarjeta van directo a la pasarela.
         </p>
       )}

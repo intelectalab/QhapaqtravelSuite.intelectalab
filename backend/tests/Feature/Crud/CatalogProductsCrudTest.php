@@ -242,6 +242,22 @@ it('elimina de forma lógica un borrador sin historia y lo audita', function () 
     expect($this->postJson('/api/v1/catalog/products', catNewProductPayload(['code' => 'LOR-AMZ-4D']), critical()))->toBeApiError(422, 'CAT-BR-01');
 });
 
+it('mantiene reservado el código de un producto eliminado y propone uno libre', function () {
+    actingAsSeed('U01');
+    $row = catProductRow('LOR-AMZ-4D');
+    $this->deleteJson('/api/v1/catalog/products/LOR-AMZ-4D', ['reason' => 'Se creó por error'], critical((int) $row->lock_version))->assertOk();
+
+    $reused = $this->postJson('/api/v1/catalog/products', catNewProductPayload(['code' => 'lor-amz-4d']), critical());
+    expect($reused)->toBeApiError(422, 'CAT-BR-01')
+        ->and($reused->json('message'))->toContain('LOR-AMZ-4D queda reservado')->toContain("«{$row->name}» ({$row->ref})")->toContain('por ejemplo LOR-AMZ-4D-2');
+
+    $step1 = $this->postJson('/api/v1/catalog/products/preview', [...catNewProductPayload(['code' => 'LOR-AMZ-4D']), 'step' => 1]);
+    expect($step1)->toBeApiError(422, 'CAT-BR-01')->and($step1->json('message'))->toContain('por ejemplo LOR-AMZ-4D-2');
+
+    expect(catCreateProduct(['code' => 'LOR-AMZ-4D-2']))->toBe('LOR-AMZ-4D-2');
+    expect($this->postJson('/api/v1/catalog/products', catNewProductPayload(['code' => 'LOR-AMZ-4D']), critical())->json('message'))->toContain('por ejemplo LOR-AMZ-4D-3');
+});
+
 it('no elimina productos en venta ni con cotizaciones; ventas no elimina', function () {
     actingAsSeed('U01');
 

@@ -21,6 +21,9 @@ AGENTS.md
 deploy/servidor.env
 *.pem
 *.key
+*.jks
+*.keystore
+mobile/credentials.json
 
 # Dependencias y compilados
 vendor/
@@ -34,6 +37,8 @@ out/
 dist/
 build/
 .expo/
+*.apk
+*.aab
 coverage/
 
 # Laravel

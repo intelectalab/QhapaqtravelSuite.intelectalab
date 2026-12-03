@@ -119,12 +119,11 @@ export default async function OportunidadPage({ params }: PageProps<"/crm/oportu
       </HeroBand>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={Percent} tone="sun" label="Probabilidad" value={`${opportunity.probability} %`} note={`${formatMoney(weighted, "PEN", { compact: true })} ponderado`} info={<p>Probabilidad por defecto de la etapa, o la que se fijó al editar. El ponderado es el monto en soles por esa probabilidad.</p>} />
-        <TintTile icon={CalendarCheck} tone="t1" label="Actividades pendientes" value={opportunity.pending_activities} info={<p>Llamadas, reuniones y tareas sin completar de la oportunidad, de su lead de origen y de sus cotizaciones.</p>} />
-        <TintTile icon={Users} tone="t4" label="Responsable" value={<span className="text-[16px]">{shortName(opportunity.owner.name)}</span>} info={<p>Asesor dueño de la oportunidad. Solo la gerencia la reasigna.</p>} />
+        <TintTile icon={Percent} label="Probabilidad" value={`${opportunity.probability} %`} note={`${formatMoney(weighted, "PEN", { compact: true })} ponderado`} info={<p>Probabilidad por defecto de la etapa, o la que se fijó al editar. El ponderado es el monto en soles por esa probabilidad.</p>} />
+        <TintTile icon={CalendarCheck} label="Actividades pendientes" value={opportunity.pending_activities} info={<p>Llamadas, reuniones y tareas sin completar de la oportunidad, de su lead de origen y de sus cotizaciones.</p>} />
+        <TintTile icon={Users} label="Responsable" value={<span className="text-[16px]">{shortName(opportunity.owner.name)}</span>} info={<p>Asesor dueño de la oportunidad. Solo la gerencia la reasigna.</p>} />
         <TintTile
           icon={Filter}
-          tone="violet"
           label="Origen"
           value={<span className="text-[16px]">{opportunity.lead ? <Link href={`/crm/leads/${opportunity.lead.code}`} className="hover:underline">Lead {opportunity.lead.code}</Link> : opportunity.origin === "fidelizacion" ? "Recompra" : "Venta directa"}</span>}
           info={<p>De dónde nació: la conversión de un lead, una recompra desde postventa o el alta manual.</p>}

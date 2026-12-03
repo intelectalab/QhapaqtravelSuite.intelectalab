@@ -187,7 +187,7 @@ export function TargetsWorkspace({ overview }: { overview: TargetsOverview }) {
           ) : (
             <>
               <MetricCardRow>
-                {metrics.map((metric) => <MetricCard key={metric.id} label={metric.label} value={metric.display} icon={metric.icon} tone={metric.tone} note={metric.note} info={metric.info} testId={`stat:${metric.id}`} />)}
+                {metrics.map((metric) => <MetricCard key={metric.id} label={metric.label} value={metric.display} icon={metric.icon} note={metric.note} info={metric.info} testId={`stat:${metric.id}`} />)}
               </MetricCardRow>
               {advisors.length === 0 ? (
                 <Card>
@@ -204,7 +204,7 @@ export function TargetsWorkspace({ overview }: { overview: TargetsOverview }) {
           )}
         </div>
         <Card>
-          <TintCardTitle icon={Medal} title="Ranking del mes" tone="sun" />
+          <TintCardTitle icon={Medal} title="Ranking del mes" />
           {overview.ranking.length === 0 ? (
             <p className="text-[13px] text-fg-3">Aún no hay metas vigentes para comparar.</p>
           ) : (
@@ -224,7 +224,7 @@ export function TargetsWorkspace({ overview }: { overview: TargetsOverview }) {
       </section>
 
       <Card>
-        <TintCardTitle icon={History} title={overview.can.manage ? "Metas cerradas y por cerrar" : "Mis metas de otros períodos"} tone="violet" aside={history.length > 0 ? `${history.length} recientes` : undefined} />
+        <TintCardTitle icon={History} title={overview.can.manage ? "Metas cerradas y por cerrar" : "Mis metas de otros períodos"} aside={history.length > 0 ? `${history.length} recientes` : undefined} />
         {history.length === 0 ? (
           <p className="text-[13px] text-fg-3">Aún no hay metas de otros períodos.</p>
         ) : (

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Admin\Support;
 
+use App\Domain\Admin\Actions\SubscriptionCards;
 use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\StaffSeats;
+use App\Domain\Integrations\Payments\ConnectorCatalog;
 use App\Domain\Platform\Support\AddonPurchases;
 use App\Domain\Platform\Support\EffectiveLimits;
 use App\Domain\Platform\Support\Entitlements;
@@ -179,6 +181,7 @@ final class SubscriptionDirectory
                 'lines' => collect($lines[$row->id] ?? [])->map(fn ($line): array => ['description' => $line->description, 'quantity' => (float) $line->quantity, 'amount' => (float) $line->amount])->values(),
             ])->values(),
             'payment_method' => $this->paymentMethod((string) $tenant->getKey()),
+            'card_gateway' => app(SubscriptionCards::class)->info(),
             'next_charge' => $subscription ? $this->nextCharge($subscription, $plan, $items, $coupon) : null,
             'modules' => collect($this->entitlements->for((string) $tenant->getKey()))->filter(fn (array $feature, string $key): bool => str_starts_with($key, 'module.'))->map(fn (array $feature, string $key): array => ['key' => $key, 'label' => $feature['label'], 'enabled' => $feature['enabled'], 'source' => $feature['source'], 'valid_until' => $feature['valid_until']])->sortBy('label')->values()->all(),
             'changes' => $this->audit->recent(['Suscripción'], 6),
@@ -246,12 +249,13 @@ final class SubscriptionDirectory
     private function paymentMethod(string $tenantId): ?array
     {
         $method = $this->platform()->table('payment_methods as m')->leftJoin('iam_users as u', 'u.id', '=', 'm.created_by')->where('m.tenant_id', $tenantId)->where('m.is_default', true)->where('m.status', '<>', 'removed')
-            ->first(['m.brand', 'm.last4', 'm.exp_month', 'm.exp_year', 'm.holder', 'm.status', 'm.gateway_token', 'm.created_at', 'u.name as updated_by']);
+            ->first(['m.brand', 'm.last4', 'm.exp_month', 'm.exp_year', 'm.holder', 'm.status', 'm.gateway_token', 'm.gateway_provider', 'm.created_at', 'u.name as updated_by']);
 
         return $method ? [
             'brand' => $method->brand,
             'last4' => $method->last4,
-            'exp' => str_pad((string) $method->exp_month, 2, '0', STR_PAD_LEFT).'/'.$method->exp_year,
+            'exp' => $method->exp_month === null ? null : str_pad((string) $method->exp_month, 2, '0', STR_PAD_LEFT).'/'.$method->exp_year,
+            'gateway' => $method->gateway_provider === null ? null : ConnectorCatalog::label((string) $method->gateway_provider),
             'holder' => $method->holder,
             'status' => $method->status,
             'token_hint' => mb_substr((string) $method->gateway_token, 0, 12),

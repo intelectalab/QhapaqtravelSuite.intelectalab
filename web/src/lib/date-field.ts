@@ -36,10 +36,27 @@ export function formatTyped(iso: string | null | undefined): string {
   return parts ? `${pad(parts.day)}/${pad(parts.month)}/${pad(parts.year, 4)}` : "";
 }
 
+const TYPED_PART_LENGTHS = [2, 2, 4];
+
 export function maskTyped(raw: string): string {
-  if (/[/.\-\s]/.test(raw)) return raw.replace(/[^\d/.\-\s]/g, "").slice(0, 10);
-  const digits = raw.replace(/\D/g, "").slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
+  const clean = raw.replace(/[^\d/.\-\s]/g, "");
+  if (/^\d{4}-/.test(clean)) return clean.slice(0, 10);
+  const parts = ["", "", ""];
+  let index = 0;
+  let closed = false;
+  for (const char of clean) {
+    if (/\d/.test(char)) {
+      while (index < 2 && parts[index].length >= TYPED_PART_LENGTHS[index]) index += 1;
+      if (parts[index].length >= TYPED_PART_LENGTHS[index]) break;
+      parts[index] += char;
+      closed = false;
+    } else if (parts[index] !== "" && index < 2) {
+      index += 1;
+      closed = true;
+    }
+  }
+  const text = parts.filter(Boolean).join("/");
+  return closed && index <= 2 && parts[index] === "" ? `${text}/` : text;
 }
 
 export function addDays(iso: string, amount: number): string {

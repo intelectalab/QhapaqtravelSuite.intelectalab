@@ -75,7 +75,6 @@ export function TransferSettingsCard({ settings, manage, index }: { settings: Tr
     <SectionCard
       index={index}
       icon={Landmark}
-      tone="t4"
       title="Transferencias y depósitos"
       updated={settings.updated_at}
       action={

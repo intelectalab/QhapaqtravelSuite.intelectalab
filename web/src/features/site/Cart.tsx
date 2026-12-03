@@ -128,7 +128,7 @@ function CartRow({ item, index, lockVersion }: { item: CartLine; index: number; 
     <li className={cn("rounded-card border border-line bg-surface p-5 shadow-card transition-opacity animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]", pending && "opacity-60")} style={{ animationDelay: `${index * 60}ms` }}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={href(`/tours/${item.product.slug}?fecha=${item.date}`)} className="text-[16px] font-bold tracking-tight text-fg hover:text-brand">
+          <Link href={href(`/tours/${item.product.slug}?fecha=${item.date}`)} className="text-[16px] font-bold tracking-tight text-fg hover:text-brand-ink">
             {item.product.name}
           </Link>
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-2">

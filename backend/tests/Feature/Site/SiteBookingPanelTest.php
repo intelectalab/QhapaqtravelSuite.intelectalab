@@ -192,5 +192,5 @@ it('el precio del sitio responde primero con la regla de pasajeros del motor y s
 it('la ficha pública trae las edades de las reglas de pasajeros del producto', function () {
     $rules = $this->getJson('/api/v1/public/products/'.panelSlug(), siteOf())->assertOk()->json('data.product.pax_rules');
 
-    expect($rules)->toBe(['adult_min_age' => 11, 'child_min_age' => 4, 'child_max_age' => 10, 'infant_max_age' => 3, 'infant_pays' => false]);
+    expect($rules)->toBe(['adult_min_age' => 11, 'child_min_age' => 4, 'child_max_age' => 10, 'infant_max_age' => 3, 'infant_pays' => false, 'children_ratio' => ['adults' => 1, 'children' => 2]]);
 });

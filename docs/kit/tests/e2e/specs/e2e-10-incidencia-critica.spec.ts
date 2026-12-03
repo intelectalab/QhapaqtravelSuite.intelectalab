@@ -43,10 +43,15 @@ test.describe('E2E-10 · Incidencia crítica @fase2 @e2e10', () => {
     await expect(ops.getByTestId(T.orderCloseChecks)).toHaveAttribute('data-incidents-ok', 'true');
   });
 
-  test('cerrar una orden con incidencia crítica abierta → 409 (INC-0085 en OP-2026-0412)', async ({ apiAs }) => {
+  test('cerrar una orden con incidencia crítica abierta → 422 (INC-0085 en OP-2026-0412)', async ({ apiAs }) => {
     const ops = await apiAs('tenantAdmin'); // tiene operations.close
-    const id = await ops.idOf('/ops/orders', 'OP-2026-0412');
-    const r = await ops.postIdem(`/ops/orders/${id}/close`, {});
-    expect(r.status()).toBe(409);
+    const list = await (await ops.get('/ops/orders', { 'filter[code]': 'OP-2026-0412' })).json();
+    const order = (list.data ?? []).find((row: { code: string }) => row.code === 'OP-2026-0412');
+    expect(order, 'OP-2026-0412 en el listado').toBeTruthy();
+    // El cierre exige la versión del registro (If-Match, config/api_contract.php); con la versión vigente responde la precondición de incidencias: 422 con código (backlog F1B-OPS-11, criterio 2)
+    const r = await ops.postIdem(`/ops/orders/${order.code}/close`, {}, undefined, order.lock_version);
+    const body = await r.text();
+    expect(r.status(), body).toBe(422);
+    expect(body).toMatch(/incidencias/i);
   });
 });

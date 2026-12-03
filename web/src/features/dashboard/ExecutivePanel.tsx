@@ -21,11 +21,11 @@ export function ExecutivePanel({ data, can }: { data: ExecutiveData; can: CanOpe
     <>
       <CriticalAlert incident={data.critical} can={can} />
       <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <TintTile icon={TrendingUp} tone="t1" label="Ventas del mes" value={money(kpis.sales.value)} note={deltaNote(kpis.sales.value, kpis.sales.previous, kpis.sales.previous_label)} info={<p>Total de las reservas vendidas (confirmadas, en operación, completadas o con pagos o proveedores pendientes) creadas este mes, en soles al tipo de cambio de cada reserva.</p>} />
-        <TintTile icon={Percent} tone="ok" label="Margen bruto" value={kpis.margin.value === null ? "—" : formatPercent(kpis.margin.value)} note={kpis.margin.previous === null ? "Sin mes anterior para comparar" : `${formatPercent(kpis.margin.previous)} el mes anterior`} info={<p>Ventas del mes menos el costo de sus servicios no cancelados, dividido entre las ventas.</p>} />
-        <TintTile icon={Target} tone="violet" label="Pipeline abierto" value={money(kpis.pipeline.amount)} note={`${kpis.pipeline.count} ${kpis.pipeline.count === 1 ? "oportunidad" : "oportunidades"}`} info={<p>Monto de las oportunidades que no están ganadas ni perdidas, en soles.</p>} />
-        <TintTile icon={BriefcaseBusiness} tone="info" label="Reservas activas" value={kpis.active.reservations} note={`${kpis.active.passengers} ${kpis.active.passengers === 1 ? "pasajero" : "pasajeros"}`} info={<p>Reservas confirmadas, en operación o con algo pendiente, sin contar borradores, canceladas ni completadas. Debajo, sus pasajeros registrados.</p>} />
-        <TintTile icon={Wallet} tone="sun" label="Por cobrar" value={money(kpis.receivable.open)} note={kpis.receivable.overdue_count > 0 ? `${money(kpis.receivable.overdue)} vencido` : "Nada vencido"} info={<p>Saldo de las cuentas por cobrar abiertas, parciales o vencidas, en soles. Debajo, la parte que ya pasó su fecha de vencimiento.</p>} />
+        <TintTile icon={TrendingUp} label="Ventas del mes" value={money(kpis.sales.value)} note={deltaNote(kpis.sales.value, kpis.sales.previous, kpis.sales.previous_label)} info={<p>Total de las reservas vendidas (confirmadas, en operación, completadas o con pagos o proveedores pendientes) creadas este mes, en soles al tipo de cambio de cada reserva.</p>} />
+        <TintTile icon={Percent} label="Margen bruto" value={kpis.margin.value === null ? "—" : formatPercent(kpis.margin.value)} note={kpis.margin.previous === null ? "Sin mes anterior para comparar" : `${formatPercent(kpis.margin.previous)} el mes anterior`} info={<p>Ventas del mes menos el costo de sus servicios no cancelados, dividido entre las ventas.</p>} />
+        <TintTile icon={Target} label="Pipeline abierto" value={money(kpis.pipeline.amount)} note={`${kpis.pipeline.count} ${kpis.pipeline.count === 1 ? "oportunidad" : "oportunidades"}`} info={<p>Monto de las oportunidades que no están ganadas ni perdidas, en soles.</p>} />
+        <TintTile icon={BriefcaseBusiness} label="Reservas activas" value={kpis.active.reservations} note={`${kpis.active.passengers} ${kpis.active.passengers === 1 ? "pasajero" : "pasajeros"}`} info={<p>Reservas confirmadas, en operación o con algo pendiente, sin contar borradores, canceladas ni completadas. Debajo, sus pasajeros registrados.</p>} />
+        <TintTile icon={Wallet} label="Por cobrar" value={money(kpis.receivable.open)} note={kpis.receivable.overdue_count > 0 ? `${money(kpis.receivable.overdue)} vencido` : "Nada vencido"} info={<p>Saldo de las cuentas por cobrar abiertas, parciales o vencidas, en soles. Debajo, la parte que ya pasó su fecha de vencimiento.</p>} />
       </section>
 
       {data.manager && <ManagerBlock data={data.manager} can={can} />}
@@ -35,7 +35,7 @@ export function ExecutivePanel({ data, can }: { data: ExecutiveData; can: CanOpe
           <p className="-mt-2 mb-3 text-[12.5px] text-fg-3">Meses cerrados, en soles</p>
           <TrendBars labels={months.map((month) => month.label)} unit="money" series={[{ name: "Ventas", tone: "t1", values: months.map((month) => month.sales) }, { name: "Costo de proveedores", tone: "sun", values: months.map((month) => month.cost) }]} />
         </PanelCard>
-        <PanelCard icon={Filter} title={`Embudo comercial de ${data.month}`} tone="violet" className="lg:col-span-5">
+        <PanelCard icon={Filter} title={`Embudo comercial de ${data.month}`} className="lg:col-span-5">
           <HBars
             empty="Aún no entran leads este mes."
             rows={data.funnel.steps.map((step, index) => ({ key: step.key, label: step.label, value: step.count, tone: FUNNEL_TONES[index], display: index === 0 || first === 0 ? String(step.count) : `${step.count} · ${Math.round((step.count / first) * 100)} %` }))}
@@ -47,11 +47,11 @@ export function ExecutivePanel({ data, can }: { data: ExecutiveData; can: CanOpe
           </div>
         </PanelCard>
 
-        <PanelCard icon={CalendarClock} title="Servicios de los próximos 7 días" tone="t3" className="lg:col-span-12" aside={<PanelLink href="/operaciones/calendario" can={can}>Calendario</PanelLink>}>
+        <PanelCard icon={CalendarClock} title="Servicios de los próximos 7 días" className="lg:col-span-12" aside={<PanelLink href="/operaciones/calendario" can={can}>Calendario</PanelLink>}>
           <ServicesTable rows={data.services} can={can} empty="No hay servicios programados en los próximos 7 días." />
         </PanelCard>
 
-        <PanelCard icon={ListChecks} title="Pendientes del equipo" tone="t4" className="lg:col-span-4" aside={<PanelLink href="/crm/actividades" can={can}>Agenda</PanelLink>}>
+        <PanelCard icon={ListChecks} title="Pendientes del equipo" className="lg:col-span-4" aside={<PanelLink href="/crm/actividades" can={can}>Agenda</PanelLink>}>
           <RowList
             empty="El equipo no tiene actividades pendientes."
             items={data.activities.map((activity) => ({
@@ -64,7 +64,7 @@ export function ExecutivePanel({ data, can }: { data: ExecutiveData; can: CanOpe
             }))}
           />
         </PanelCard>
-        <PanelCard icon={FileText} title="Cotizaciones en seguimiento" tone="accent" className="lg:col-span-4" aside={<PanelLink href="/cotizaciones" can={can}>Cotizaciones</PanelLink>}>
+        <PanelCard icon={FileText} title="Cotizaciones en seguimiento" className="lg:col-span-4" aside={<PanelLink href="/cotizaciones" can={can}>Cotizaciones</PanelLink>}>
           <RowList
             empty="No hay cotizaciones enviadas esperando respuesta."
             items={data.quotes.map((quote) => ({
@@ -91,11 +91,11 @@ export function ExecutivePanel({ data, can }: { data: ExecutiveData; can: CanOpe
         <div className="lg:col-span-4">
           <DepartureList rows={data.departures} can={can} />
         </div>
-        <PanelCard icon={Users} title="Leads, cotizaciones y reservas" tone="info" className="lg:col-span-5">
+        <PanelCard icon={Users} title="Leads, cotizaciones y reservas" className="lg:col-span-5">
           <p className="-mt-2 mb-3 text-[12.5px] text-fg-3">Volumen de los meses cerrados</p>
           <TrendBars labels={months.map((month) => month.label)} unit="count" series={[{ name: "Leads", tone: "info", values: months.map((month) => month.leads) }, { name: "Cotizaciones", tone: "violet", values: months.map((month) => month.quotes) }, { name: "Reservas", tone: "sun", values: months.map((month) => month.reservations) }]} />
         </PanelCard>
-        <PanelCard icon={Gauge} title={`Ventas por canal en ${data.month}`} tone="t2" className="lg:col-span-3">
+        <PanelCard icon={Gauge} title={`Ventas por canal en ${data.month}`} className="lg:col-span-3">
           <HBars empty="Aún no hay ventas este mes." rows={data.channels.map((row, index) => ({ key: row.label, label: row.label, value: row.sales, display: money(row.sales), tone: (["t1", "violet", "sun", "info", "t4"] as const)[index % 5] }))} />
         </PanelCard>
       </div>
@@ -110,7 +110,7 @@ function ManagerBlock({ data, can }: { data: ManagerData; can: CanOpen }) {
 
   return (
     <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <PanelCard icon={BadgeCheck} title="Aprobaciones pendientes" tone="warn" className="lg:col-span-7" aside={<PanelLink href="/aprobaciones/pendientes" can={can}>Bandeja</PanelLink>}>
+      <PanelCard icon={BadgeCheck} title="Aprobaciones pendientes" className="lg:col-span-7" aside={<PanelLink href="/aprobaciones/pendientes" can={can}>Bandeja</PanelLink>}>
         {data.approvals.by_type.length > 1 && (
           <div className="mb-4">
             <HBars empty="" rows={data.approvals.by_type.map((group) => ({ key: group.type, label: group.label, value: group.count, display: String(group.count), tone: "warn" }))} />
@@ -153,7 +153,7 @@ function ManagerBlock({ data, can }: { data: ManagerData; can: CanOpen }) {
           </>
         )}
       </PanelCard>
-      <PanelCard icon={Target} title={targets ? `Metas de ${targets.period.toLowerCase()}` : "Metas del mes"} tone="ok" className="lg:col-span-5" aside={<PanelLink href="/crm/metas" can={can}>Metas</PanelLink>}>
+      <PanelCard icon={Target} title={targets ? `Metas de ${targets.period.toLowerCase()}` : "Metas del mes"} className="lg:col-span-5" aside={<PanelLink href="/crm/metas" can={can}>Metas</PanelLink>}>
         {targets ? (
           <div className="flex flex-col gap-3">
             <div>
@@ -174,7 +174,7 @@ function ManagerBlock({ data, can }: { data: ManagerData; can: CanOpen }) {
           <StatLine label="Leads sin asignar" value={data.team.unassigned} />
         </div>
       </PanelCard>
-      <PanelCard icon={Users} title="Desempeño por asesor" tone="t1" className="lg:col-span-12" aside={<PanelLink href="/crm/oportunidades" can={can}>Oportunidades</PanelLink>}>
+      <PanelCard icon={Users} title="Desempeño por asesor" className="lg:col-span-12" aside={<PanelLink href="/crm/oportunidades" can={can}>Oportunidades</PanelLink>}>
         <SimpleTable
           empty="No hay asesores activos."
           columns={[{ header: "Asesor" }, { header: "Leads activos", align: "right" }, { header: "Pipeline", align: "right" }, { header: "Cotizaciones abiertas", align: "right" }, { header: "Vendido en el mes", align: "right" }, { header: "Conversión", align: "right" }, { header: "Margen medio", align: "right" }, { header: "Vencidas", align: "right" }]}

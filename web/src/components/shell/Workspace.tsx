@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { NAV_GROUPS, type NavGroup } from "@/config/navigation";
 import { PLATFORM_NAV_GROUPS } from "@/config/platformNavigation";
-import { isAllowed, lockedFeature, requiredPermissions, upcomingFeature, type LockedFeature, type UpcomingFeature } from "@/lib/access";
+import { firstAllowedBelow, isAllowed, lockedFeature, requiredPermissions, upcomingFeature, type LockedFeature, type UpcomingFeature } from "@/lib/access";
 import type { NavCounts } from "@/lib/dashboard";
 
 export type NavigationId = "agency" | "platform";
@@ -42,7 +42,7 @@ export function WorkspaceProvider({ value, children }: { value: WorkspaceInfo; c
     const base = NAVIGATIONS[value.navigation];
     const allows = (path: string) => isAllowed(value.screens, path);
     const groups = base.groups
-      .map((group) => ({ ...group, screens: group.screens.filter((screen) => allows(screen.href)) }))
+      .map((group) => ({ ...group, screens: group.screens.flatMap((screen) => (allows(screen.href) ? [screen] : [firstAllowedBelow(value.screens, screen.href)].flatMap((href) => (href ? [{ ...screen, href }] : [])))) }))
       .filter((group) => group.screens.length > 0);
     const lockedFor = (path: string) => lockedFeature(value.locked, path);
     const upcomingFor = (path: string) => upcomingFeature(value.upcoming, path);
@@ -50,6 +50,10 @@ export function WorkspaceProvider({ value, children }: { value: WorkspaceInfo; c
     return { ...value, ...base, groups, allows, lockedFor, upcomingFor, requiredFor };
   }, [value]);
   return <WorkspaceContext.Provider value={workspace}>{children}</WorkspaceContext.Provider>;
+}
+
+export function useOptionalWorkspace(): Workspace | null {
+  return useContext(WorkspaceContext);
 }
 
 export function useWorkspace(): Workspace {

@@ -221,7 +221,7 @@ final class SitePages
                 'advance_days' => (int) $product->booking_advance_min_days,
                 'breadcrumbs' => $this->breadcrumbs($product),
                 'promotions' => $product->promotions,
-                'media' => DB::table('catalog_product_media')->where('product_id', $product->id)->orderByDesc('is_main')->orderBy('sort_order')->get(['storage_path as url', 'alt_text as alt'])->all(),
+                'media' => DB::table('catalog_product_media')->where('product_id', $product->id)->where('is_visible', true)->orderByDesc('is_main')->orderBy('sort_order')->get(['storage_path as url', 'alt_text as alt'])->all(),
             ],
             'booking' => $this->booking->config($product, $card['first_date'] ?? $today->toDateString()),
             'itinerary' => $this->translated($product, 'itinerary') ?? $this->itinerary($product->id),

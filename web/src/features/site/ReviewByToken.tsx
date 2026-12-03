@@ -56,7 +56,7 @@ export function ReviewByTokenForm({ invite, token }: { invite: ReviewInvite; tok
       ) : (
         <div className="flex items-center gap-3 rounded-tile bg-surface-2 px-4 py-3">
           <input type="hidden" name="product" value={eligible[0].product.code} />
-          <CalendarCheck size={17} className="text-brand" />
+          <CalendarCheck size={17} className="text-brand-ink" />
           <span className="min-w-0">
             <b className="block text-[14px] font-semibold text-fg">{eligible[0].product.name}</b>
             <span className="text-[12.5px] text-fg-3">{formatDate(eligible[0].date, "long")}</span>

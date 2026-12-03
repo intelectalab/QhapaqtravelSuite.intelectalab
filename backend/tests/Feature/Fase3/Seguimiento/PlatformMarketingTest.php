@@ -125,6 +125,29 @@ it('BLG-03: el webhook firmado de Payload sincroniza el índice y rechaza firmas
     expect($status['kpis']['synced'])->toBe(1)->and($status['last_webhook']['ok'])->toBeTrue()->and($status['configured'])->toBeTrue();
 });
 
+it('BLG-03: el índice de Payload solo lista y toma artículos de Rutas Libres', function () {
+    actingAsPlatform();
+    $kipu = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('site', 'kipucontrol')->value('slug');
+    $listed = collect($this->getJson('/api/v1/platform/blog/sync-status')->assertOk()->json('data.posts'))->pluck('slug');
+
+    expect($kipu)->not->toBeNull()->and($listed)->not->toContain($kipu);
+    expect(segPayload(segPost(['id' => '66f1a0c2e4b0a1d2c3f40077', 'slug' => $kipu])))->toBeApiError(409, 'SLUG_TAKEN');
+    expect(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('slug', $kipu)->value('payload_id'))->toBeNull();
+});
+
+it('BLG-03: la vitrina sabe qué artículos vienen de Payload y la consola ya no los edita', function () {
+    segPayload(segPost())->assertOk();
+    $native = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('site', 'rutaslibres')->whereNull('payload_id')->where('status', 'publicado')->value('slug');
+
+    $this->getJson('/api/v1/showcase/posts/free-tours-en-lima-guia')->assertOk()->assertJsonPath('data.source', 'payload');
+    $this->getJson("/api/v1/showcase/posts/{$native}")->assertOk()->assertJsonPath('data.source', 'nativo');
+
+    actingAsPlatform();
+    $id = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('payload_id', '66f1a0c2e4b0a1d2c3f40001')->value('id');
+    expect($this->patchJson("/api/v1/platform/showcase/posts/{$id}", ['title' => 'Otro título para el artículo de Payload']))->toBeApiError(409, 'POST_IN_PAYLOAD');
+    expect(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('id', $id)->value('title'))->toBe('Free tours en Lima: guía completa');
+});
+
 it('el Tenant Admin no entra a las etiquetas ni a las altas de la plataforma', function () {
     actingAsSeed('U01');
 

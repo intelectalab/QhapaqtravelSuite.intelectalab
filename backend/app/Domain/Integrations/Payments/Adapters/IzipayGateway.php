@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Integrations\Payments\Adapters;
 
+use App\Domain\Integrations\Contracts\SavesCards;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
 use App\Domain\Integrations\Data\PaymentWebhook;
 use Illuminate\Http\Client\PendingRequest;
 
-final class IzipayGateway extends GatewayAdapter
+final class IzipayGateway extends GatewayAdapter implements SavesCards
 {
     public const API = 'https://api.micuentaweb.pe/api-payment/V4';
 
@@ -20,10 +21,10 @@ final class IzipayGateway extends GatewayAdapter
     {
         if ($request->method === 'session') {
             return $this->call(function () use ($request): AdapterResult {
-                $response = $this->client()->post(self::API.'/Charge/CreatePayment', [
-                    'amount' => self::cents($request->amount),
+                $register = ($request->metadata['register'] ?? false) === true;
+                $response = $this->client()->post(self::API.($register ? '/Charge/CreateToken' : '/Charge/CreatePayment'), [
+                    ...($register ? [] : ['amount' => self::cents($request->amount), 'orderId' => $request->reference]),
                     'currency' => $request->currency,
-                    'orderId' => $request->reference,
                     'customer' => ['email' => $request->customerEmail],
                     'metadata' => $this->metadata([...$request->metadata, 'reference' => $request->reference]),
                 ]);
@@ -122,6 +123,58 @@ final class IzipayGateway extends GatewayAdapter
     public static function sign(string $raw, string $key): string
     {
         return hash_hmac('sha256', self::unescape($raw), $key);
+    }
+
+    public function saveCard(string $token, string $email, array $holder): AdapterResult
+    {
+        $form = $this->decodeToken($token);
+        $raw = (string) ($form['kr-answer'] ?? '');
+
+        if ($raw === '' || ! self::validHash($raw, (string) ($form['kr-hash'] ?? ''), $this->account->secret('hmac_key'))) {
+            return $this->declined('firma', 'No pudimos validar la respuesta de Izipay. Vuelve a intentarlo.');
+        }
+
+        $answer = (array) json_decode(self::unescape($raw), true);
+        $transaction = (array) ($answer['transactions'][0] ?? []);
+        $reference = (string) ($transaction['paymentMethodToken'] ?? $answer['paymentMethodToken'] ?? '');
+        $card = (array) ($transaction['transactionDetails']['cardDetails'] ?? []);
+
+        if ($reference === '' || preg_match('/^[A-Za-z0-9]{16,64}$/', $reference) !== 1) {
+            return $this->declined('sin_token', 'Izipay no guardó la tarjeta. Vuelve a intentarlo.');
+        }
+
+        return $this->savedCard($reference, (string) ($card['effectiveBrand'] ?? ''), (string) ($card['pan'] ?? ''), $card['expiryMonth'] ?? null, $card['expiryYear'] ?? null);
+    }
+
+    public function chargeSaved(string $reference, string $amount, string $currency, string $email, string $orderId, string $description): AdapterResult
+    {
+        if (preg_match('/^[A-Za-z0-9]{16,64}$/', $reference) !== 1) {
+            return $this->declined('tarjeta_invalida', 'La tarjeta guardada no es de Izipay. Pide a la agencia que la registre de nuevo.');
+        }
+
+        return $this->call(function () use ($reference, $amount, $currency, $email, $orderId): AdapterResult {
+            $response = $this->client()->post(self::API.'/Charge/CreatePayment', [
+                'amount' => self::cents($amount),
+                'currency' => $currency,
+                'orderId' => $orderId,
+                'paymentMethodToken' => $reference,
+                'formAction' => 'SILENT',
+                'customer' => ['email' => $email],
+                'metadata' => $this->metadata(['scope' => 'subscription', 'reference' => $orderId]),
+            ]);
+
+            if ($response->serverError()) {
+                return AdapterResult::transient(self::UNREACHABLE);
+            }
+
+            $answer = (array) $response->json('answer');
+            $transaction = (array) ($answer['transactions'][0] ?? []);
+            $last4 = (string) ($transaction['transactionDetails']['cardDetails']['pan'] ?? '');
+
+            return $response->json('status') === 'SUCCESS' && ($answer['orderStatus'] ?? '') === 'PAID' && isset($transaction['uuid'])
+                ? $this->approved((string) $transaction['uuid'], $last4)
+                : $this->declined((string) ($transaction['detailedErrorCode'] ?? $answer['errorCode'] ?? 'rechazado'), isset($answer['errorMessage']) ? (string) $answer['errorMessage'] : null, $last4);
+        });
     }
 
     private static function validHash(string $raw, string $hash, string $key): bool

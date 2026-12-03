@@ -35,6 +35,7 @@ export function emptyDraft(options: ProductFormOptions): ProductDraft {
       markup_pct: options.sees_cost ? 25 : null,
     },
     secondary_destination_ids: [],
+    child_ratio: { enabled: options.child_ratio.enabled, adults: options.child_ratio.adults, children: options.child_ratio.children },
     main_provider_id: null,
     components: [],
     itinerary: [],
@@ -61,6 +62,7 @@ export function draftFromState(state: ProductEditorState, options: ProductFormOp
   return {
     master: { ...state.master, internal_name: text(state.master.internal_name), sku: text(state.master.sku), subcategory_id: text(state.master.subcategory_id), short_description: text(state.master.short_description) },
     secondary_destination_ids: [...state.secondary_destination_ids],
+    child_ratio: { enabled: state.child_ratio.enabled, adults: state.child_ratio.adults, children: state.child_ratio.children },
     main_provider_id: state.main_provider_id,
     components: state.components.map((component) => ({ ...component })),
     itinerary: state.itinerary.map((day) => ({ title: day.title, items: day.items.map((item) => ({ ...item })) })),

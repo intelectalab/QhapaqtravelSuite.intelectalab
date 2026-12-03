@@ -11,7 +11,7 @@ export default async function PagoPage() {
   const manage = data.can_manage && data.subscription.status !== "canceled";
   return (
     <div className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-      <PaymentMethodCard card={data.payment_method} manage={manage} />
+      <PaymentMethodCard card={data.payment_method} manage={manage} gateway={data.card_gateway} />
       <BillingForm billing={data.subscription.billing} manage={data.can_manage} />
     </div>
   );

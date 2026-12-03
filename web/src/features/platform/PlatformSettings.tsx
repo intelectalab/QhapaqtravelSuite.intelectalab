@@ -19,7 +19,6 @@ export function PlatformSettingsSections({ data }: { data: PlatformSettingsOverv
         <SectionCard
           index={0}
           icon={Building2}
-          tone="t1"
           title="Emisor de las facturas"
           updated={data.updated_at}
           action={
@@ -49,7 +48,6 @@ export function PlatformSettingsSections({ data }: { data: PlatformSettingsOverv
       <SectionCard
         index={1}
         icon={Percent}
-        tone="t4"
         title="Impuestos y moneda"
         action={
           <EditSection section="taxes" version={version} action={savePlatformSettings} title="Impuestos" description="El IGV se aplica a las facturas nuevas de suscripción. Las ya emitidas conservan el suyo.">
@@ -68,7 +66,6 @@ export function PlatformSettingsSections({ data }: { data: PlatformSettingsOverv
       <SectionCard
         index={2}
         icon={BellRing}
-        tone="sun"
         title="Avisos a las agencias"
         action={
           <EditSection section="notices" version={version} action={savePlatformSettings} title="Avisos a las agencias" description="Los procesos automáticos de la plataforma envían estos correos a cada agencia.">

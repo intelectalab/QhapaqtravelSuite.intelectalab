@@ -16,8 +16,8 @@ const keepTheme = (theme: Theme) => theme;
 export function SiteBrand({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label="KipuControl, inicio">
-      <span className={cn("grid h-10 w-10 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105", inverted ? "bg-white" : "bg-menu")}>
-        <BrandMark size={22} />
+      <span className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+        <BrandMark size={40} />
       </span>
       <span className="leading-tight">
         <b className={cn("block text-[16px] font-bold tracking-tight", inverted ? "text-white" : "text-fg")}>KipuControl</b>
@@ -70,7 +70,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             return (
               <Link key={link.href} href={link.href} className={cn("group relative rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors", active ? "text-fg" : "text-fg-2 hover:text-fg")}>
                 {link.label}
-                <span aria-hidden className={cn("weave-line absolute inset-x-3 -bottom-0.5 h-[3px] origin-left rounded-full transition-transform duration-300", active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
+                <span aria-hidden className={cn("brand-line absolute inset-x-3 -bottom-0.5 h-[3px] origin-left rounded-full transition-transform duration-300", active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </Link>
             );
           })}

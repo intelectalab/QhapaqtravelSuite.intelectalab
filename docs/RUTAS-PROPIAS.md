@@ -627,3 +627,70 @@ Consola (`/platform/landing/*`):
 - `POST posts`, `PATCH posts/{id}`, `POST posts/{id}/status`, `DELETE posts/{id}` (Editar, borrar o cambiar estado): artículos del blog de KipuControl; publicar exige categoría y 300 palabras (422 `LND-17`); solo se borra un borrador que nunca se publicó.
 
 Cambio en una ruta existente: `GET /showcase/posts` y `GET /showcase/posts/{slug}` (blog de Rutas Libres) ahora filtran `site = 'rutaslibres'`.
+
+### Tanda sin proveedor, parte 2 · devoluciones, cobro de suscripciones y buzón IMAP (9 rutas nuevas)
+
+Agregado el 1 de diciembre de 2026.
+
+Back-office:
+- `POST /finance/payments/{code}/gateway-refund` (Acción propia, `finance.payments.register`): devuelve un reembolso pendiente a la tarjeta por la pasarela del cobro elegido (`source`). 422 `FIN-REFUND-SOURCE`, `FIN-REFUND-AMOUNT`, `FIN-REFUND-FULL` (Niubiz solo anula completo); 409 `FIN-REFUND` y `FIN-REFUND-GATEWAY`.
+- `GET /settings/incoming-mail` (Lectura de pantalla) y `PUT`, `DELETE /settings/incoming-mail` (Editar, borrar o cambiar estado), `admin.settings.manage`: lectura del buzón de la agencia por IMAP para la bandeja (spec 10 l. 400). 422 `INB-IMAP-01` a `INB-IMAP-03`.
+- `POST /settings/incoming-mail/sync` (Acción propia): revisa el buzón al momento. 422 `INB-IMAP-04` si está apagado.
+
+Consola (`/platform/*`, `admin.tenant.manage`):
+- `GET /settings/subscription-gateway` (Lectura de pantalla), `PUT /settings/subscription-gateway` (Editar) y `POST /settings/subscription-gateway/test` (Acción propia): pasarela con la que KipuControl cobra las facturas de las agencias. 422 `CFG-GATEWAY-RECURRING` (Niubiz), `VT-GATEWAY-MODE`, `VT-10`, `CFG-GATEWAY-TEST`.
+
+Cambios sin ruta nueva:
+- `POST /billing/payment-methods/setup-intent` devuelve `card_session` (sesión de la pasarela) cuando el cobro de suscripciones está encendido; con el cobro apagado en producción responde 409 `BILLING_GATEWAY_OFF`. `PUT /billing/payment-methods/default` acepta entonces `session`, `token` (lo que devuelve la pasarela) y `holder`.
+- Los cobros con tarjeta (`/public/orders/{}/payments`, `/public/me/receivables/{}/payments`, `/portal/client/receivables/{}/payments`, `/public/pay/{token}/checkout`, `/public/gift-cards`) responden 409 `PAYMENT_3DS_REQUIRED` cuando Culqi pide 3-D Secure; el reintento con la misma sesión envía `card_token` como JSON con `source`, `authentication_3DS` y `device`.
+- `GET /finance/payments` suma `rows[].gateway_refund` y `rows[].gateway_refund_ref`; `GET /finance/profitability` suma `gateway_fees_pen` (filas y KPI); `GET /finance/reservations/{}/settlement` suma `statement.gateway_fees`; `GET /billing/subscription` suma `card_gateway` y `payment_method.gateway`.
+
+### Blog de Rutas Libres en Payload (sin rutas nuevas)
+
+Agregado el 1 de diciembre de 2026.
+
+- Payload vive en su propia app, `vitrina-cms/` (Next 16.4.5 + Payload 3.94.2), con su contenedor y su base `rutaslibres_cms` (rol `payload_role`, esquema `payload`). La spec 24 (l. 8 y §13.1) lo pone dentro de la app de la vitrina. Aquí la vitrina es parte de `web/`, y meter Payload ahí mezclaría el CMS con el back-office. El panel queda en su propio dominio y el sitio público lo sigue pintando `web/`, que lee el contenido por la API REST de Payload.
+- El kit fija Payload 3.92.1 y Next 15.4.11. `npm audit` marcaba 1 vulnerabilidad crítica y 5 altas en esas versiones, así que se subió a Payload 3.94.2, Next 16.4.5 y sharp 0.35.6, más `overrides` de `happy-dom` 21.0.4 y del `esbuild` de `@esbuild-kit/core-utils`. El esquema de la base no cambió.
+- No se instalaron la colección `pages` ni el global `seo-defaults` del ejemplo del kit: las páginas legales y el SEO del sitio ya los maneja KipuControl.
+- El aviso `syncKipu` usa el cuerpo que espera `BlogSync`: `event` (`published`, `unpublished`, `updated`, `slug_changed`, `deleted`) y `post.{id, slug, title, …}`. No usa el `post.published` ni el `payloadId` del ejemplo.
+- Cambio en una ruta existente: `GET /showcase/posts` y `GET /showcase/posts/{slug}` suman `source` (`payload` o `nativo`). `PATCH /platform/showcase/posts/{id}` responde 409 `POST_IN_PAYLOAD` si el artículo viene de Payload.
+
+### Roles y usuarios de la consola (9 rutas nuevas)
+
+Agregado el 1 de diciembre de 2026.
+
+La spec 13 nombra `role=super_admin` (l. 38) pero la tabla `platform_users` del kit no tiene esa columna. Se agregó `platform_users.role` (`super_admin` o `contenidos`), el estado `invitado`, `mfa_secret` opcional hasta el primer ingreso y la tabla `platform_user_invitations` (solo el hash del enlace).
+
+Públicas (`throttle:login`):
+- `GET /platform/auth/invitations/{token}` y `POST /platform/auth/invitations/{token}/accept` (Acción propia): ver y aceptar la invitación a la consola. 409 `INVITATION_USED`, `INVITATION_EXPIRED` o `INVITATION_REVOKED`.
+
+Sesión pendiente de código (`platform.user:pending`, `ability:mfa:verify`):
+- `POST /platform/me/mfa/enroll` y `POST /platform/me/mfa/confirm` (Acción propia): configurar la verificación en dos pasos en el primer ingreso. 409 `MFA_ALREADY_ENROLLED`.
+
+Consola (`admin.tenant.manage`):
+- `GET /platform/console-users` (Lectura de pantalla).
+- `POST /platform/console-users`, `PATCH /platform/console-users/{id}`, `POST {id}/deactivate`, `POST {id}/reactivate` (Editar, borrar o cambiar estado): 409 `EMAIL_TAKEN`, `EMAIL_IN_AGENCY`, `SELF_CHANGE`, `LAST_SUPER_ADMIN`.
+- `POST {id}/resend-invitation` y `POST {id}/reset-mfa` (Acción propia).
+
+Cambios sin ruta nueva:
+- Permiso de plataforma nuevo `platform.blog.manage`. Lo tienen los dos roles; `admin.tenant.manage` y `admin.audit.view` solo el Super Admin.
+- `GET /platform/blog/sync-status`, `/platform/landing/posts*` y `/platform/landing/comments*` piden `platform.blog.manage` en lugar de `admin.tenant.manage`.
+- `EnsurePlatformUser` niega por defecto: una ruta de la consola sin permiso propio exige `admin.tenant.manage`. Antes unas 60 rutas (facturas, cupones, configuración, personalización, tareas) solo pedían ser usuario de plataforma. Quedan abiertas a cualquier usuario de la consola `me`, `help/screen` y las notificaciones; estas vuelven vacías para quien no es Super Admin.
+- `GET /platform/me` suma `role`, `role_label`, `permissions` y `console_access`; `home` depende del rol. El ingreso devuelve `mfa_enrolled`.
+
+
+### Carrusel de fotos por producto (5 rutas nuevas)
+
+Agregado el 1 de diciembre de 2026.
+
+La spec 15 (l. 179) define la galería `catalog_product_media` con `storage_key`; el back-office solo guardaba enlaces. Ahora también se suben archivos y cada foto tiene la casilla «Visible en el sitio». Columnas nuevas: `is_visible` (por defecto verdadero), `file_disk`, `file_path`, `file_name`, `mime` y `size_bytes`. Una foto subida guarda `storage_path = upload:{uuid}`, que la web convierte en `/sitio/{agencia}/foto/{uuid}`. El sitio, las tarjetas, los destinos y el portal B2B solo leen las fotos visibles. Decisión de la usuaria (1 de diciembre de 2026): el carrusel aparece desde la primera foto visible. No se exige el mínimo de 3 que la spec 15 pide para publicar.
+
+| Ruta | Grupo | Equivalente en el contrato o motivo |
+| --- | --- | --- |
+| `GET /catalog/carousels` | Lectura de pantalla | Módulo Catálogo › Carruseles: productos con fotos totales y visibles, portada y subdominio del sitio. |
+| `GET /catalog/carousels/{code}` | Lectura de pantalla | Carrusel de un producto para el panel del módulo y la sección «Carrusel» de la ficha. |
+| `GET /catalog/products/{id}/media/{key}/file` | Lectura de pantalla | Sirve la foto subida en el back-office, también si está oculta. |
+| `GET /public/site/product-photos/{key}` | Lectura de pantalla | Sirve la foto subida en el sitio público; si está oculta, responde 404. |
+| `GET /b2b/catalog-photos/{key}` | Lectura de pantalla | Sirve la foto visible en el portal de agencias aliadas. |
+
+Cambios sin ruta nueva: `POST /catalog/products/{id}/media` acepta `file` (multipart, JPG, PNG o WebP de hasta 5 MB, revisado por el antivirus) en lugar de `url`, y también `is_visible`. `PATCH .../media/{mediaId}` acepta `is_visible`. En `PUT /catalog/products/{code}/content`, `media.*.url` admite `upload:{uuid}` solo si esa foto ya existe en el producto.

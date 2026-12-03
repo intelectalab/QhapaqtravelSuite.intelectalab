@@ -68,10 +68,10 @@ export default async function ConfiguracionPage({ searchParams }: PageProps<"/ad
         info={<InfoTip>Solo se guardan los campos que cambias y cada uno queda en la auditoría. Los cambios aplican a documentos nuevos; las cotizaciones, reservas y pagos ya emitidos conservan sus valores.</InfoTip>}
       />
       <KpiGrid>
-        <TintTile icon={Layers} tone="t1" label="Plan" value={data.agency.plan} note={`Subdominio ${data.agency.subdomain}`} info={<p>Plan contratado de la suscripción de la agencia y subdominio de su sitio público. Se cambia en Suscripción y uso.</p>} />
-        <TintTile icon={Radio} tone="t4" label="Canales activos" value={`${data.kpis.channels_on} de ${data.kpis.channels_allowed}`} note="Incluidos en tu plan" info={<p>Canales de venta encendidos en la sección Canales, frente a los que permite el plan contratado.</p>} />
-        <TintTile icon={Hash} tone="sun" label="Series de documentos" value={data.kpis.sequences} note="Correlativos que solo avanzan" info={<p>Series de cotizaciones, reservas, comprobantes y demás documentos configuradas por sede. El número nunca retrocede ni se reutiliza.</p>} />
-        <TintTile icon={History} tone="violet" label="Cambios en 30 días" value={data.kpis.changes_30d} note={data.kpis.updated_at ? `Último: ${formatDateTime(data.kpis.updated_at, false)}` : undefined} info={<p>Cambios de configuración guardados en los últimos 30 días, tomados del historial de cambios auditado.</p>} />
+        <TintTile icon={Layers} label="Plan" value={data.agency.plan} note={`Subdominio ${data.agency.subdomain}`} info={<p>Plan contratado de la suscripción de la agencia y subdominio de su sitio público. Se cambia en Suscripción y uso.</p>} />
+        <TintTile icon={Radio} label="Canales activos" value={`${data.kpis.channels_on} de ${data.kpis.channels_allowed}`} note="Incluidos en tu plan" info={<p>Canales de venta encendidos en la sección Canales, frente a los que permite el plan contratado.</p>} />
+        <TintTile icon={Hash} label="Series de documentos" value={data.kpis.sequences} note="Correlativos que solo avanzan" info={<p>Series de cotizaciones, reservas, comprobantes y demás documentos configuradas por sede. El número nunca retrocede ni se reutiliza.</p>} />
+        <TintTile icon={History} label="Cambios en 30 días" value={data.kpis.changes_30d} note={data.kpis.updated_at ? `Último: ${formatDateTime(data.kpis.updated_at, false)}` : undefined} info={<p>Cambios de configuración guardados en los últimos 30 días, tomados del historial de cambios auditado.</p>} />
       </KpiGrid>
       <SectionLayout nav={<SectionNav label="Secciones de configuración" groups={groups} active={active} testId="settings-sections" />}>{body}</SectionLayout>
     </>

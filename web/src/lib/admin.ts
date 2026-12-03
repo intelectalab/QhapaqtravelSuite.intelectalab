@@ -1,3 +1,4 @@
+import type { GatewayInfo } from "@/lib/payment-gateway";
 import type { PlansCatalog } from "@/lib/software";
 export interface AdminActionState {
   message: string | null;
@@ -502,6 +503,7 @@ export interface PaymentMethod {
   token_hint: string;
   updated_at: string;
   updated_by: string | null;
+  gateway?: string | null;
 }
 
 export interface NextCharge {
@@ -570,6 +572,7 @@ export interface SubscriptionOverview {
   addons: { code: string; label: string; quantity: number; unit_price: number; since: string; ends_at: string | null; detail: string | null }[];
   addon_catalog: AddonOffer[];
   payment_method: PaymentMethod | null;
+  card_gateway?: GatewayInfo;
   next_charge: NextCharge | null;
   modules: { key: string; label: string; enabled: boolean; source: "plan" | "addon" | "override" | "none"; valid_until: string | null }[];
   usage: UsageMetric[];

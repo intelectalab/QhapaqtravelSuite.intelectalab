@@ -34,14 +34,14 @@ function SectionRow({ title, note, span, open, onToggle }: { title: string; note
       <th colSpan={span} scope="colgroup" className="sticky left-0 bg-surface px-0 pb-2 pt-9 text-left">
         {onToggle ? (
           <button type="button" onClick={onToggle} aria-expanded={open} className="group flex items-center gap-2 text-[15px] font-bold tracking-tight text-fg">
-            <span className="weave-line h-1.5 w-6 rounded-full transition-[width] duration-300 group-hover:w-9" />
+            <span className="brand-line h-1.5 w-6 rounded-full transition-[width] duration-300 group-hover:w-9" />
             {title}
             {note && <span className="text-[12.5px] font-medium text-fg-3">{note}</span>}
             <ChevronDown size={16} className={cn("text-fg-3 transition-transform duration-300", open && "rotate-180")} />
           </button>
         ) : (
           <span className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-fg">
-            <span className="weave-line h-1.5 w-6 rounded-full" />
+            <span className="brand-line h-1.5 w-6 rounded-full" />
             {title}
             {note && <span className="text-[12.5px] font-medium text-fg-3">{note}</span>}
           </span>

@@ -1,15 +1,15 @@
 "use client";
 
-import { CircleCheck, CreditCard, FlaskConical, Loader2, LockKeyhole, RotateCcw } from "lucide-react";
+import { CircleCheck, CreditCard, FlaskConical, Loader2, LockKeyhole, RotateCcw, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { embedOf, testModeNote, type GatewayInfo, type GatewaySession, type PayResult, type SessionResult } from "@/lib/payment-gateway";
 import { tokenizeCard } from "@/lib/site";
-import { inlineWidget, mountWidget } from "./gateway-widgets";
+import { authenticateCard, authenticatedToken, inlineWidget, mountWidget } from "./gateway-widgets";
 
-type Phase = "idle" | "opening" | "ready" | "paying" | "done";
+type Phase = "idle" | "opening" | "ready" | "paying" | "verifying" | "done";
 
 interface GatewayCardFormProps {
   info: GatewayInfo;
@@ -76,7 +76,14 @@ export function GatewayCardForm({ info, amountLabel, openSession, onToken, onPai
       if (!current) return;
       setError(null);
       setPhase("paying");
-      const result = await onToken(token, current.session_id);
+      let result = await onToken(token, current.session_id);
+      if (!result.ok && result.authenticate) {
+        setPhase("verifying");
+        result = await authenticateCard(embedOf(current), token).then(
+          (authentication) => onToken(authenticatedToken(token, authentication), current.session_id),
+          (failure: unknown) => ({ ok: false, message: failure instanceof Error ? failure.message : null }),
+        );
+      }
       sessionRef.current = null;
       if (result.ok) {
         setNotice(result.message);
@@ -140,6 +147,12 @@ export function GatewayCardForm({ info, amountLabel, openSession, onToken, onPai
             <p className="flex items-center gap-2 text-[13px] text-fg-2">
               <Loader2 size={15} className="animate-spin" />
               Confirmando el pago con {embed?.label ?? info.label}…
+            </p>
+          )}
+          {phase === "verifying" && (
+            <p className="flex items-center gap-2 text-[13px] text-fg-2" data-testid="gateway-3ds">
+              <ShieldCheck size={15} className="text-brand-ink" />
+              Tu banco pide verificar la compra. Sigue los pasos de la ventana segura.
             </p>
           )}
         </div>

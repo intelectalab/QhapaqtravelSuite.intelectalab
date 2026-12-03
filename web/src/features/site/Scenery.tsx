@@ -21,10 +21,8 @@ export function Scenery({ seed, className, label, image, children }: { seed: str
         ))}
         <path d="M170 40 L182 52 L176 52 L170 47 L164 54 L158 52 Z" fill="white" opacity={0.75} />
       </svg>
-      {image ? (
+      {image && (
         <div role="img" aria-label={image.alt || label} data-testid="site-photo" className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-[1.06]" style={{ backgroundImage: `url(${JSON.stringify(image.url)})` }} />
-      ) : (
-        <div aria-hidden className="weave-tint absolute inset-x-0 bottom-0 h-6 bg-white opacity-[0.12] [mask-size:24px_24px]" />
       )}
       {children}
     </div>

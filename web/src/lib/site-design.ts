@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { AuditEntry } from "@/lib/admin";
 import type { SiteLocale, SiteText } from "@/lib/site-i18n";
+import { inkFor, textOn } from "./contrast";
 
 export type SiteFont = "moderna" | "clasica" | "redondeada" | "editorial";
 export type SiteCorners = "suaves" | "rectas" | "redondeadas";
@@ -146,6 +147,8 @@ export function siteThemeStyle(theme: SiteThemeVars): CSSProperties {
   const radii = CORNER_RADII[theme.corners];
   return {
     "--brand": theme.brand,
+    "--brand-fg": textOn(theme.brand),
+    "--brand-ink": inkFor(theme.brand, theme.accent),
     "--site-accent": theme.accent,
     "--menu": theme.menu,
     "--t1": theme.accent,

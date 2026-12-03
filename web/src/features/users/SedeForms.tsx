@@ -56,7 +56,6 @@ function SedeCard({ sede, managers, index }: { sede: TeamSede; managers: Manager
     <ToneScope tone={active ? (sede.is_main ? "t1" : "t4") : "mute"}>
       <article style={{ animationDelay: `${index * 70}ms` }} className="lift group flex h-full flex-col overflow-hidden rounded-card border border-[color-mix(in_srgb,var(--tint)_22%,transparent)] bg-surface shadow-card motion-safe:animate-[drop-in_320ms_ease-out_backwards]">
         <header className="relative flex items-start gap-3 overflow-hidden bg-[var(--tint)] px-4 py-3.5 text-white">
-          <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:18px_18px] opacity-[0.12] transition-[background-position] duration-700 ease-out group-hover:bg-[position:9px_9px]" />
           <span className="relative grid h-10 w-10 flex-none place-items-center rounded-[11px] bg-white/15 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
             {sede.is_main ? <Star size={18} /> : <Building2 size={18} />}
           </span>

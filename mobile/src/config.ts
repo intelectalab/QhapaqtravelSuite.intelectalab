@@ -1,8 +1,20 @@
+import Constants from "expo-constants";
+
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/+$/, "");
 
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = Constants.expoConfig?.version ?? "1.0.0";
 
 export const TENANT_HOST = process.env.EXPO_PUBLIC_TENANT_HOST ?? "";
+
+const EXTRA = (Constants.expoConfig?.extra ?? {}) as { siteKey?: string };
+
+export const SITE_KEY = EXTRA.siteKey ?? process.env.EXPO_PUBLIC_SITE_KEY ?? "";
+
+export function siteHeaders(siteKey: string, tenantHost: string): Record<string, string> {
+  if (siteKey.trim() !== "") return { "X-KipuControl-Key": siteKey.trim() };
+  if (tenantHost.trim() !== "") return { "X-Forwarded-Host": tenantHost.trim() };
+  return {};
+}
 
 export const INCIDENT_TYPES = ["Transporte", "Proveedor", "Salud del pasajero", "Horario", "Clima", "Documentación", "Equipaje", "Seguridad", "Capacidad", "Pasajero", "Otro"] as const;
 

@@ -6,6 +6,7 @@ namespace App\Domain\Catalog\Actions;
 
 use App\Domain\Catalog\Support\CancellationTiers;
 use App\Domain\Catalog\Support\CatalogAccess;
+use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Catalog\Support\ProductSectionRules;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -561,12 +562,19 @@ final class ProductSections
 
     private function media(object $product, array $media, User $actor): void
     {
-        $existing = DB::table('catalog_product_media')->where('product_id', $product->id)->get(['id', 'storage_path', 'alt_text', 'is_main'])->keyBy('storage_path');
+        $existing = DB::table('catalog_product_media')->where('product_id', $product->id)->get(['id', 'storage_path', 'alt_text', 'is_main', 'is_visible', 'file_disk', 'file_path'])->keyBy('storage_path');
         $urls = array_map(fn (array $item) => trim($item['url']), $media);
         $removed = $existing->reject(fn (object $row) => in_array($row->storage_path, $urls, true));
 
+        foreach ($urls as $url) {
+            if (ProductPhotos::isUpload($url) && ! isset($existing[$url])) {
+                throw ApiException::unprocessable('CAT-BR-29', 'Una de las fotos subidas ya no está en la galería. Recarga la ficha y vuelve a intentarlo.');
+            }
+        }
+
         if ($removed->isNotEmpty()) {
             DB::table('catalog_destination_contents')->whereIn('hero_media_id', $removed->pluck('id'))->update(['hero_media_id' => null]);
+            $removed->each(fn (object $row) => app(ProductPhotos::class)->forget($row));
             DB::table('catalog_product_media')->whereIn('id', $removed->pluck('id'))->delete();
             $removed->each(fn (object $row) => $this->note($product, "Quitó la imagen «{$row->alt_text}»"));
         }
@@ -578,13 +586,16 @@ final class ProductSections
 
         foreach (array_values($media) as $index => $item) {
             $url = trim($item['url']);
-            $values = ['alt_text' => trim($item['alt_text']), 'is_main' => $index === $main, 'sort_order' => $index + 1, 'updated_by' => $actor->getKey()];
+            $values = ['alt_text' => trim($item['alt_text']), 'is_main' => $index === $main, 'is_visible' => (bool) ($item['is_visible'] ?? true), 'sort_order' => $index + 1, 'updated_by' => $actor->getKey()];
             $row = $existing[$url] ?? null;
 
             if ($row) {
                 DB::table('catalog_product_media')->where('id', $row->id)->update($values);
                 if ($row->alt_text !== $values['alt_text']) {
                     $this->note($product, "Cambió la descripción de la imagen a «{$values['alt_text']}»", $row->alt_text);
+                }
+                if ((bool) $row->is_visible !== $values['is_visible']) {
+                    $this->note($product, $values['is_visible'] ? "Mostró en el sitio la imagen «{$values['alt_text']}»" : "Ocultó en el sitio la imagen «{$values['alt_text']}»");
                 }
             } else {
                 DB::table('catalog_product_media')->insert([...$values, 'product_id' => $product->id, 'kind' => 'image', 'storage_path' => $url, 'created_by' => $actor->getKey()]);

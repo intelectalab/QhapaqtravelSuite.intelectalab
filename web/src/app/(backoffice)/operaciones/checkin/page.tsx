@@ -38,10 +38,10 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
         actions={waivers ? <WaiverFormAction langs={templates.data.langs} /> : undefined}
       />
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={CalendarDays} tone="info" label="Servicios del día" value={totals.services} info={<p>Tours, traslados y actividades del día con pasajeros confirmados. Guías y conductores ven solo los suyos.</p>} />
-        <TintTile icon={UsersRound} tone="violet" label="Pasajeros con pase" value={totals.passengers} info={<p>Pases QR emitidos para los servicios del día, uno por pasajero y servicio.</p>} />
-        <TintTile icon={UserCheck} tone="ok" label="Ingresaron" value={totals.checked_in} note={totals.passengers ? `${Math.round((totals.checked_in / totals.passengers) * 100)} % del día` : undefined} info={<p>Pases escaneados hoy: cada escaneo marca el pase como usado.</p>} />
-        <TintTile icon={ScanLine} tone="sun" label="Deslindes vigentes" value={templates.data.templates.filter((item) => item.active).length} info={<p>Textos de deslinde activos. Con al menos uno vigente, el check-in pide la firma del pasajero.</p>} />
+        <TintTile icon={CalendarDays} label="Servicios del día" value={totals.services} info={<p>Tours, traslados y actividades del día con pasajeros confirmados. Guías y conductores ven solo los suyos.</p>} />
+        <TintTile icon={UsersRound} label="Pasajeros con pase" value={totals.passengers} info={<p>Pases QR emitidos para los servicios del día, uno por pasajero y servicio.</p>} />
+        <TintTile icon={UserCheck} label="Ingresaron" value={totals.checked_in} note={totals.passengers ? `${Math.round((totals.checked_in / totals.passengers) * 100)} % del día` : undefined} info={<p>Pases escaneados hoy: cada escaneo marca el pase como usado.</p>} />
+        <TintTile icon={ScanLine} label="Deslindes vigentes" value={templates.data.templates.filter((item) => item.active).length} info={<p>Textos de deslinde activos. Con al menos uno vigente, el check-in pide la firma del pasajero.</p>} />
       </section>
       <TabbedCard tabs={[{ href: BASE, label: "Check-in del día" }, { href: `${BASE}?tab=deslindes`, label: "Deslindes", count: templates.data.templates.length }]} active={waivers ? `${BASE}?tab=deslindes` : BASE}>
         {waivers ? (

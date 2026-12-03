@@ -13,6 +13,8 @@ use App\Domain\Inbox\Support\MessageCipher;
 use App\Domain\Portal\Support\PassengerNotices;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Tenancy\TenantContext;
+use App\Jobs\SendInboxReply;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -41,9 +43,11 @@ final class ConversationWorkflow
 
         $files = $this->attachments->claim((array) ($data['attachments'] ?? []), $actor, $conversation->code);
 
-        DB::transaction(function () use ($conversation, $data, $actor, $internal, $template, $files): void {
+        $messageId = (string) Str::uuid7();
+        $outbound = ! $internal && in_array($conversation->channel, SendInboxReply::CHANNELS, true);
+
+        DB::transaction(function () use ($conversation, $data, $actor, $internal, $template, $files, $messageId, $outbound): void {
             $now = now();
-            $messageId = (string) Str::uuid7();
             DB::table('collab_messages')->insert([
                 'id' => $messageId,
                 'conversation_id' => $conversation->id,
@@ -52,7 +56,7 @@ final class ConversationWorkflow
                 'author_user_id' => $actor->getKey(),
                 'body' => MessageCipher::seal((string) ($data['body'] ?? '')),
                 'template_id' => $template->id ?? null,
-                'delivery_status' => $internal ? null : 'enviado',
+                'delivery_status' => $internal ? null : ($outbound ? 'encolado' : 'enviado'),
                 'sent_at' => $now,
                 'created_by' => $actor->getKey(),
             ]);
@@ -118,6 +122,10 @@ final class ConversationWorkflow
         });
 
         $this->attachments->release($files);
+
+        if ($outbound) {
+            dispatch((new SendInboxReply($messageId))->forTenant(app(TenantContext::class)->idOrFail()));
+        }
     }
 
     public function assign(string $code, ?string $assigneeId, User $actor): void

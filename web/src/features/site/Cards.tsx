@@ -42,7 +42,7 @@ export function ProductCard({ product, base, index = 0, className }: { product: 
       </Scenery>
       <div className="flex flex-1 flex-col p-4">
         <span className="text-[11.5px] font-semibold tracking-wide text-fg-3">{product.category}</span>
-        <h3 className="mt-0.5 text-[16px] font-bold leading-snug tracking-tight text-fg transition-colors group-hover:text-brand">{product.name}</h3>
+        <h3 className="mt-0.5 text-[16px] font-bold leading-snug tracking-tight text-fg transition-colors group-hover:text-brand-ink">{product.name}</h3>
         <div className="mt-1.5">
           <RatingLine rating={product.rating} compact />
         </div>
@@ -138,7 +138,7 @@ export function DepartureCard({ departure, base, index = 0 }: { departure: Depar
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-2">
-          <b className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-fg transition-colors group-hover:text-brand">{departure.product?.name}</b>
+          <b className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-fg transition-colors group-hover:text-brand-ink">{departure.product?.name}</b>
           {departure.guaranteed && (
             <Chip tone="ok" className="flex-none">
               <ShieldCheck size={12} />

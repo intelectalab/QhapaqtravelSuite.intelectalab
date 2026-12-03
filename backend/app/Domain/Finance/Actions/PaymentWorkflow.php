@@ -123,6 +123,10 @@ final class PaymentWorkflow
                 throw ApiException::conflict('FIN-BR-16', 'Solo se revierten pagos confirmados o aplicados.');
             }
 
+            if ($payment->gateway_refund_ref !== null) {
+                throw ApiException::conflict('FIN-REFUND-SENT', 'Esta devolución ya salió a la tarjeta del cliente por la pasarela: revertirla aquí no recupera el dinero.');
+            }
+
             $this->transition($payment, 'revertido', $reason, $actor, ['reverted_at' => now(), 'reverted_by' => $actor->getKey(), 'revert_reason' => $reason]);
             $application = DB::table('fin_payment_applications')->where('payment_id', $payment->id)->whereNull('reversed_at')->first(['id', 'receivable_id']);
             $detail = $reason;

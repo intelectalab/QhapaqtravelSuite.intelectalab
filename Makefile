@@ -23,7 +23,7 @@ setup:           ## Primera vez: dependencias, clave, migraciones y datos demo
 	cp -n docs/kit/infra/env/backend.env.example backend/.env || true
 	cp -n docs/kit/infra/env/web.env.example web/.env.local || true
 	$(PHP) composer install
-	$(PHP) php artisan key:generate
+	@if grep -q '^APP_KEY=base64:' backend/.env; then echo "backend/.env ya tiene APP_KEY: se conserva para no dejar ilegibles los datos cifrados."; else $(PHP) php artisan key:generate; fi
 	$(MAKE) fresh
 
 migrate:         ## Migraciones (con el usuario dueño del esquema)

@@ -61,11 +61,10 @@ export function FormProtectionCard({ protection, version }: { protection: Sectio
   const captcha = CAPTCHA_STATUS[protection.status];
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <SectionCard
         index={0}
         icon={ShieldCheck}
-        tone="t2"
         title="Cloudflare Turnstile"
         action={
           <EditSection section="form_protection" version={version} action={saveFormProtection} title="Protección de formularios" description="Cloudflare Turnstile verifica, sin molestar a la persona, que los formularios públicos los envía alguien real. Una sola cuenta protege los sitios de todas las agencias.">
@@ -85,7 +84,7 @@ export function FormProtectionCard({ protection, version }: { protection: Sectio
         {protection.status !== "activa" && <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-fg-2">Mientras esté apagada, los formularios públicos funcionan sin esta verificación.</p>}
       </SectionCard>
       <Card className="lift">
-        <TintCardTitle icon={ShieldCheck} title="Formularios protegidos" tone={protection.status === "activa" ? "ok" : "mute"} aside={<Badge tone={captcha.tone}>{captcha.label}</Badge>} />
+        <TintCardTitle icon={ShieldCheck} title="Formularios protegidos" aside={<Badge tone={captcha.tone}>{captcha.label}</Badge>} />
         <ul className="mt-1 grid grid-cols-2 gap-2">
           {PROTECTED_FORMS.map((form) => (
             <li key={form.label} className="group flex items-center gap-2.5 rounded-xl border border-line-2 px-3 py-2.5 text-[12.5px] font-medium transition hover:border-line hover:bg-surface-2">
@@ -106,8 +105,8 @@ export function AntivirusCard({ antivirus }: { antivirus: Sections["antivirus"] 
   const tone: Tone = antivirus.simulated ? "warn" : antivirus.ok ? "ok" : "bad";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <SectionCard index={0} icon={ScanSearch} tone={antivirus.ok && !antivirus.simulated ? "ok" : "sun"} title="Antivirus de adjuntos">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <SectionCard index={0} icon={ScanSearch} title="Antivirus de adjuntos">
         <FieldList
           fields={[
             { label: "Estado", value: <Badge tone={tone}>{antivirus.simulated ? "Simulado" : antivirus.ok ? "Conectado" : "No responde"}</Badge> },
@@ -118,7 +117,7 @@ export function AntivirusCard({ antivirus }: { antivirus: Sections["antivirus"] 
         <p className="mt-3 text-[12.5px] text-fg-3">El motor es parte de la instalación del servidor, por eso aquí solo se ve su estado. Si dice «No responde», avisa a quien administra el servidor.</p>
       </SectionCard>
       <Card className="lift">
-        <TintCardTitle icon={FileSearch} title="Qué se revisa antes de guardar" tone="t1" />
+        <TintCardTitle icon={FileSearch} title="Qué se revisa antes de guardar" />
         <ul className="mt-1 grid gap-2">
           {SCANNED_FILES.map((item) => (
             <li key={item.label} className="group flex items-start gap-3 rounded-xl border border-line-2 p-3 transition hover:border-line hover:bg-surface-2">

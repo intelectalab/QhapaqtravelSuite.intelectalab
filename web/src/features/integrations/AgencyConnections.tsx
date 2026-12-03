@@ -79,7 +79,6 @@ export function AgencyConnections({ items, mail, manage, openMail }: { items: Ag
       <Card className="mb-5">
         <TintCardTitle
           icon={PlugZap}
-          tone="t4"
           title="Conexiones de tu agencia"
           aside={
             <span className="flex items-center gap-1.5 text-[12.5px] text-fg-3">

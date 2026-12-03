@@ -92,7 +92,6 @@ export function NoShowsCard({ order, editable }: { order: OrderDetail; editable:
       <TintCardTitle
         icon={UserX}
         title="No se presentaron"
-        tone="warn"
         aside={
           <span className="flex items-center gap-1.5">
             {order.no_shows.length}

@@ -50,7 +50,7 @@ export default async function ContactoPage({ searchParams }: PageProps<"/softwar
           </ol>
         </div>
         <div className="relative overflow-hidden rounded-[24px] border border-line bg-surface p-5 shadow-[0_40px_80px_-50px_rgb(14_17_32/0.5)] animate-[rise-in_720ms_cubic-bezier(0.22,1,0.36,1)_backwards] [animation-delay:120ms] sm:p-8">
-          <span aria-hidden className="weave-band absolute inset-x-0 top-0 h-1.5" />
+          <span aria-hidden className="brand-band absolute inset-x-0 top-0 h-1.5" />
           {options ? (
             <DemoForm options={options} action={requestDemo} initialKind={tipo === "prueba" ? "trial" : "demo"} initialPlan={planCode} initialCycle={ciclo === "anual" ? "year" : "month"} />
           ) : (

@@ -130,8 +130,8 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
       <LeadDuplicates lead={lead} canAct={mine} />
 
       <section className="mb-5 grid grid-cols-2 gap-3">
-        <TintTile icon={Target} tone={lead.score >= 70 ? "ok" : lead.score >= 40 ? "sun" : "mute"} label={lead.bant ? "Puntaje BANT" : "Puntaje"} value={`${lead.score} / 100`} note={lead.score >= 70 ? "Muy probable" : lead.score >= 40 ? "Interés medio" : "Interés bajo"} info={<p>Al registrarlo se calcula según los datos que dejó; al calificarlo pasa a ser la suma de las cuatro respuestas BANT. Una fusión conserva el puntaje más alto.</p>} />
-        <TintTile icon={Users} tone="t1" label="Responsable" value={<span className="text-[16px]">{lead.owner ? shortName(lead.owner.name) : "Sin asignar"}</span>} note={lead.owner ? undefined : "En la cola comercial"} info={<p>Asesor dueño del lead. Lo fija quien lo toma de la cola o la gerencia al asignarlo.</p>} />
+        <TintTile icon={Target} label={lead.bant ? "Puntaje BANT" : "Puntaje"} value={`${lead.score} / 100`} note={lead.score >= 70 ? "Muy probable" : lead.score >= 40 ? "Interés medio" : "Interés bajo"} info={<p>Al registrarlo se calcula según los datos que dejó; al calificarlo pasa a ser la suma de las cuatro respuestas BANT. Una fusión conserva el puntaje más alto.</p>} />
+        <TintTile icon={Users} label="Responsable" value={<span className="text-[16px]">{lead.owner ? shortName(lead.owner.name) : "Sin asignar"}</span>} note={lead.owner ? undefined : "En la cola comercial"} info={<p>Asesor dueño del lead. Lo fija quien lo toma de la cola o la gerencia al asignarlo.</p>} />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">

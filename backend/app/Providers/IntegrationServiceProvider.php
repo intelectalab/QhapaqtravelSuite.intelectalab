@@ -7,6 +7,11 @@ namespace App\Providers;
 use App\Domain\Integrations\Adapters\BcrpFxRateProvider;
 use App\Domain\Integrations\Adapters\ClamAvMalwareScanner;
 use App\Domain\Integrations\Adapters\ExpoPushSender;
+use App\Domain\Integrations\Adapters\FileAccountingGateway;
+use App\Domain\Integrations\Adapters\MetaWhatsappChannel;
+use App\Domain\Integrations\Adapters\MetaWhatsappCloud;
+use App\Domain\Integrations\Adapters\OpenAiSalesAssistant;
+use App\Domain\Integrations\Adapters\OpenAiSiteContentAi;
 use App\Domain\Integrations\Adapters\SystemDnsResolver;
 use App\Domain\Integrations\Contracts\AccountingGateway;
 use App\Domain\Integrations\Contracts\CaptchaVerifier;
@@ -55,16 +60,16 @@ final class IntegrationServiceProvider extends ServiceProvider
     private const DRIVERS = [
         FiscalGateway::class => ['config' => 'integrations.drivers.fiscal', 'drivers' => ['fake' => FakeFiscalGateway::class]],
         PaymentGateway::class => ['config' => 'integrations.drivers.payments', 'drivers' => ['fake' => FakePaymentGateway::class]],
-        MessagingChannel::class => ['config' => 'integrations.drivers.messaging', 'drivers' => ['fake' => FakeMessagingChannel::class]],
-        WhatsappCloud::class => ['config' => 'integrations.drivers.whatsapp', 'drivers' => ['fake' => FakeWhatsappCloud::class]],
+        MessagingChannel::class => ['config' => 'integrations.drivers.messaging', 'drivers' => ['fake' => FakeMessagingChannel::class, 'meta' => MetaWhatsappChannel::class]],
+        WhatsappCloud::class => ['config' => 'integrations.drivers.whatsapp', 'drivers' => ['fake' => FakeWhatsappCloud::class, 'meta' => MetaWhatsappCloud::class]],
         ReviewsProvider::class => ['config' => 'integrations.drivers.reviews', 'drivers' => ['fake' => FakeReviewsProvider::class]],
         FxRateProvider::class => ['config' => 'integrations.drivers.fx', 'drivers' => ['fake' => FakeFxRateProvider::class, 'live' => BcrpFxRateProvider::class]],
         MalwareScanner::class => ['config' => 'integrations.drivers.antivirus', 'drivers' => ['fake' => FakeMalwareScanner::class, 'clamav' => ClamAvMalwareScanner::class]],
         PushSender::class => ['config' => 'integrations.drivers.push', 'drivers' => ['fake' => FakePushSender::class, 'expo' => ExpoPushSender::class]],
-        SiteContentAi::class => ['config' => 'integrations.drivers.site_content_ai', 'drivers' => ['fake' => FakeSiteContentAi::class]],
-        SalesAssistant::class => ['config' => 'integrations.drivers.sales_ai', 'drivers' => ['fake' => FakeSalesAssistant::class]],
+        SiteContentAi::class => ['config' => 'integrations.drivers.site_content_ai', 'drivers' => ['fake' => FakeSiteContentAi::class, 'openai' => OpenAiSiteContentAi::class]],
+        SalesAssistant::class => ['config' => 'integrations.drivers.sales_ai', 'drivers' => ['fake' => FakeSalesAssistant::class, 'openai' => OpenAiSalesAssistant::class]],
         OtaConnector::class => ['config' => 'integrations.drivers.ota', 'drivers' => ['fake' => FakeOtaConnector::class]],
-        AccountingGateway::class => ['config' => 'integrations.drivers.accounting', 'drivers' => ['fake' => FakeAccountingGateway::class]],
+        AccountingGateway::class => ['config' => 'integrations.drivers.accounting', 'drivers' => ['fake' => FakeAccountingGateway::class, 'archivo' => FileAccountingGateway::class]],
         TravelInventory::class => ['config' => 'integrations.drivers.travel_inventory', 'drivers' => ['fake' => FakeTravelInventory::class]],
         DnsResolver::class => ['config' => 'integrations.drivers.dns', 'drivers' => ['dns' => SystemDnsResolver::class, 'fake' => FakeDnsResolver::class]],
     ];

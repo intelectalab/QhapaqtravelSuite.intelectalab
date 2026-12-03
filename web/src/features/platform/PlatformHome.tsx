@@ -50,7 +50,7 @@ export function PlatformHomeView({ home }: { home: PlatformHomeOverview }) {
 
       <div className="mb-5 grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Card>
-          <TintCardTitle icon={BellRing} title="Alertas" aside={home.alerts.length ? String(home.alerts.length) : undefined} tone="bad" />
+          <TintCardTitle icon={BellRing} title="Alertas" aside={home.alerts.length ? String(home.alerts.length) : undefined} />
           {home.alerts.length === 0 ? (
             <EmptyState icon={<CircleCheck size={22} />} title="Todo en orden" description="No hay cobros fallidos, pruebas por vencer ni consumos al límite." />
           ) : (
@@ -75,10 +75,10 @@ export function PlatformHomeView({ home }: { home: PlatformHomeOverview }) {
 
         <div className="flex flex-col gap-5">
           <Link href="/plataforma/facturacion/cobranza" className="rounded-tile">
-            <TintTile variant="side" icon={CirclePause} tone={home.failed.count ? "bad" : "ok"} label="Cobros fallidos" value={formatMoney(home.failed.amount)} note={home.failed.count ? `${home.failed.count} facturas de ${home.failed.tenants} ${home.failed.tenants === 1 ? "agencia" : "agencias"}` : "Ninguna agencia con deuda"} info={<p>Suma de las facturas con cobro rechazado en reintento y las incobrables, con cuántas son y de cuántas agencias.</p>} />
+            <TintTile variant="side" icon={CirclePause} label="Cobros fallidos" value={formatMoney(home.failed.amount)} note={home.failed.count ? `${home.failed.count} facturas de ${home.failed.tenants} ${home.failed.tenants === 1 ? "agencia" : "agencias"}` : "Ninguna agencia con deuda"} info={<p>Suma de las facturas con cobro rechazado en reintento y las incobrables, con cuántas son y de cuántas agencias.</p>} />
           </Link>
           <Card>
-            <TintCardTitle icon={Layers} title="Agencias por plan" tone="violet" />
+            <TintCardTitle icon={Layers} title="Agencias por plan" />
             <ul className="flex flex-col gap-3">
               {home.plans.map((plan, index) => (
                 <ToneScope key={plan.code} tone={planTone(plan.rank)}>
@@ -101,7 +101,7 @@ export function PlatformHomeView({ home }: { home: PlatformHomeOverview }) {
       </div>
 
       <Card>
-        <TintCardTitle icon={History} title="Actividad reciente" aside={<Link href="/plataforma/auditoria" className="hover:underline">Ver auditoría</Link>} tone="t4" />
+        <TintCardTitle icon={History} title="Actividad reciente" aside={<Link href="/plataforma/auditoria" className="hover:underline">Ver auditoría</Link>} />
         <ol className="relative flex flex-col gap-0.5 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-line">
           {home.activity.map((event, index) => {
             const meta = actionMeta(event.action);

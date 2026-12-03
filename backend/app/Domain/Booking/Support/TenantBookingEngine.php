@@ -28,7 +28,7 @@ final class TenantBookingEngine
         'chargeCurrencies' => ['PEN', 'USD'],
         'defaultPaxRules' => [
             'adultMinAge' => 11, 'childMinAge' => 4, 'childMaxAge' => 10, 'childPays' => true, 'childPricePct' => 70,
-            'infantMaxAge' => 3, 'infantPays' => false, 'maxChildrenPerAdult' => 2, 'maxInfantsPerAdult' => 1, 'minAdults' => 1,
+            'infantMaxAge' => 3, 'infantPays' => false, 'maxChildrenPerAdult' => 2, 'childrenRatioEnabled' => true, 'adultsPerChildren' => 1, 'maxInfantsPerAdult' => 1, 'minAdults' => 1,
         ],
     ];
 
@@ -143,6 +143,8 @@ final class TenantBookingEngine
             'infant_allowed' => (bool) $row->infant_allowed,
             'infant_pays' => (bool) $row->infant_pays,
             'max_children_per_adult' => $row->max_children_per_adult,
+            'children_ratio_enabled' => (bool) ($row->children_ratio_enabled ?? true),
+            'adults_per_children' => (int) ($row->adults_per_children ?? 1),
             'max_infants_per_adult' => $row->max_infants_per_adult,
             'min_adults' => $row->min_adults,
         ];

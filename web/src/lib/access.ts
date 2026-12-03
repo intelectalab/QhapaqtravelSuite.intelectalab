@@ -41,6 +41,12 @@ export function upcomingFeature(upcoming: Record<string, UpcomingFeature> | null
   return featureAt(upcoming, path);
 }
 
+export function firstAllowedBelow(screens: Record<string, boolean> | null, path: string): string | null {
+  if (!screens) return null;
+  const prefix = `${path.replace(/\/$/, "")}/`;
+  return Object.keys(screens).filter((key) => key.startsWith(prefix) && screens[key])[0] ?? null;
+}
+
 export function isAllowed(screens: Record<string, boolean> | null, path: string): boolean {
   if (!screens) return true;
   const match = longestPrefix(Object.keys(screens), path);

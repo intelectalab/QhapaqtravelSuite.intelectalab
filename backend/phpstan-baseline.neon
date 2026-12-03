@@ -107,16 +107,3 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Exceptions/ApiExceptionRenderer.php
-
-		-
-			message: '#^Instanceof between App\\Domain\\Iam\\Models\\User\|null and App\\Domain\\Platform\\Models\\PlatformUser will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: app/Http/Middleware/EnsurePlatformUser.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Http/Middleware/EnsurePlatformUser.php
-

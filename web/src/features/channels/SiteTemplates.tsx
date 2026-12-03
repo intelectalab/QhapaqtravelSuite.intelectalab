@@ -90,10 +90,10 @@ export function SiteTemplateTiles({ theme, gallery }: { theme: ThemeOverview; ga
 
   return (
     <TileGrid>
-      <TintTile icon={Palette} tone="t1" label="Plantilla activa" value={active ? active.template.name : "Sin plantilla"} note={active ? `v${active.version} · ${active.chosen_by_label}` : undefined} info="El tema activo de tu sitio público. Si nunca elegiste una, tu sitio usa la plantilla por defecto de KipuControl." />
-      <TintTile icon={LayoutTemplate} tone="violet" label="Disponibles" value={`${available.length} de ${gallery.length}`} note={`${gallery.filter((template) => template.tier === "premium").length} premium · ${gallery.length - available.length} llegan pronto`} info="Plantillas publicadas en la galería. Las que aún no tienen diseño propio en el sitio aparecen como «Llega pronto»." />
-      <TintTile icon={Gauge} tone={performance?.measured && (performance.performance ?? 0) >= 90 ? "ok" : "sun"} label="Rendimiento móvil" value={performance?.measured ? `${performance.performance} / 100` : "Por medir"} note="Lighthouse de la versión publicada" info="Puntaje Lighthouse móvil que el equipo registró al publicar la versión de tu plantilla activa." />
-      <TintTile icon={RefreshCw} tone={active?.update_available ? "sun" : "ok"} label="Actualización" value={active?.update_available ? `v${active.update_available}` : "Al día"} note={active?.update_available ? "Hay una versión nueva" : "Sin cambios pendientes"} info="Compara la versión que usa tu sitio con la última publicada de la misma plantilla." />
+      <TintTile icon={Palette} label="Plantilla activa" value={active ? active.template.name : "Sin plantilla"} note={active ? `v${active.version} · ${active.chosen_by_label}` : undefined} info="El tema activo de tu sitio público. Si nunca elegiste una, tu sitio usa la plantilla por defecto de KipuControl." />
+      <TintTile icon={LayoutTemplate} label="Disponibles" value={`${available.length} de ${gallery.length}`} note={`${gallery.filter((template) => template.tier === "premium").length} premium · ${gallery.length - available.length} llegan pronto`} info="Plantillas publicadas en la galería. Las que aún no tienen diseño propio en el sitio aparecen como «Llega pronto»." />
+      <TintTile icon={Gauge} label="Rendimiento móvil" value={performance?.measured ? `${performance.performance} / 100` : "Por medir"} note="Lighthouse de la versión publicada" info="Puntaje Lighthouse móvil que el equipo registró al publicar la versión de tu plantilla activa." />
+      <TintTile icon={RefreshCw} label="Actualización" value={active?.update_available ? `v${active.update_available}` : "Al día"} note={active?.update_available ? "Hay una versión nueva" : "Sin cambios pendientes"} info="Compara la versión que usa tu sitio con la última publicada de la misma plantilla." />
     </TileGrid>
   );
 }

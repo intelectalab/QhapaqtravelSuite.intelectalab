@@ -11,6 +11,7 @@ Route::middleware(['public.site', ScopeSiteTenant::class])->name('site.')->group
     Route::get('site', [SiteController::class, 'profile'])->name('profile');
     Route::get('home', [SiteController::class, 'home'])->name('home');
     Route::get('site/images/{id}', [SiteDesignController::class, 'image'])->whereUuid('id')->name('images.show');
+    Route::get('site/product-photos/{key}', [SiteDesignController::class, 'productPhoto'])->whereUuid('key')->name('product-photos.show');
     Route::get('form-options', [SiteController::class, 'formOptions'])->name('form-options');
     Route::get('offers', [SiteController::class, 'offers'])->name('offers');
     Route::get('posts', [SiteController::class, 'posts'])->name('posts.index');

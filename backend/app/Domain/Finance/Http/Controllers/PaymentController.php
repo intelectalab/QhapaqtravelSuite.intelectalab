@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Finance\Http\Controllers;
 
+use App\Domain\Finance\Actions\GatewayRefunds;
 use App\Domain\Finance\Actions\PaymentWorkflow;
 use App\Domain\Finance\Http\Controllers\Concerns\ResolvesActor;
 use App\Domain\Finance\Support\PaymentDirectory;
@@ -67,6 +68,13 @@ final class PaymentController
         $workflow->revert($code, $this->reason($request), $this->actor($request));
 
         return response()->json(['data' => ['code' => $code]]);
+    }
+
+    public function gatewayRefund(Request $request, string $code, GatewayRefunds $refunds): JsonResponse
+    {
+        $data = $request->validate(['source' => ['required', 'string', 'max:30'], 'lock_version' => ['nullable', 'integer']], ['source.*' => 'Elige el cobro con tarjeta que se devuelve.']);
+
+        return response()->json(['data' => $refunds->refund($code, (string) $data['source'], isset($data['lock_version']) ? (int) $data['lock_version'] : null, $this->actor($request))]);
     }
 
     private function state(string $code): array

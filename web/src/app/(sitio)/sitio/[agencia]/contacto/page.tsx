@@ -33,13 +33,13 @@ export default async function ContactPage({ params }: PageProps<"/sitio/[agencia
             <ul className="mt-3 grid gap-2.5 text-[13.5px] text-fg-2">
               {profile.agency.phone && (
                 <li className="flex items-center gap-2.5">
-                  <Phone size={15} className="text-brand" />
+                  <Phone size={15} className="text-brand-ink" />
                   <span className="select-all">{profile.agency.phone}</span>
                 </li>
               )}
               {profile.agency.email && (
                 <li className="flex items-center gap-2.5">
-                  <Mail size={15} className="text-brand" />
+                  <Mail size={15} className="text-brand-ink" />
                   <a href={`mailto:${profile.agency.email}`} className="break-all hover:text-accent">
                     {profile.agency.email}
                   </a>
@@ -50,7 +50,7 @@ export default async function ContactPage({ params }: PageProps<"/sitio/[agencia
           {profile.sedes.map((sede, index) => (
             <div key={sede.id} className="lift rounded-card border border-line bg-surface p-4 shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 60}ms` }}>
               <b className="flex items-center gap-2 text-[14px] font-semibold text-fg">
-                <MapPin size={15} className="text-brand" />
+                <MapPin size={15} className="text-brand-ink" />
                 {sede.name}
                 {sede.is_main && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-fg-3">Principal</span>}
               </b>

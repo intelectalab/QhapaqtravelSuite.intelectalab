@@ -300,7 +300,7 @@ export interface ProductDetail {
     pickup: string | null;
     group: { min: number; max: number };
     ages: { min: number; max: number; children: boolean; infants: boolean };
-    pax_rules?: { adult_min_age: number; child_min_age: number; child_max_age: number; infant_max_age: number; infant_pays: boolean };
+    pax_rules?: { adult_min_age: number; child_min_age: number; child_max_age: number; infant_max_age: number; infant_pays: boolean; children_ratio?: { adults: number; children: number } | null };
     advance_days: number;
     breadcrumbs: { name: string; slug: string }[];
     promotions: Promotion[];
@@ -499,6 +499,18 @@ export const SEASON_TONE: Record<SeasonTag["level"], "t3" | "t1" | "t4" | "t2"> 
 };
 
 export const LANGUAGE_LABEL: Record<string, string> = { ES: "Español", EN: "Inglés", DE: "Alemán", FR: "Francés", PT: "Portugués", IT: "Italiano" };
+
+const PHOTO_KEY = /^upload:([0-9a-f-]{36})$/i;
+
+export function resolvePhotoKeys<T>(data: T, base: string): T {
+  if (typeof data === "string") {
+    const match = PHOTO_KEY.exec(data);
+    return (match ? siteHref(base, `/foto/${match[1]}`) : data) as T;
+  }
+  if (Array.isArray(data)) return data.map((item) => resolvePhotoKeys(item, base)) as T;
+  if (data !== null && typeof data === "object") return Object.fromEntries(Object.entries(data).map(([key, value]) => [key, resolvePhotoKeys(value, base)])) as T;
+  return data;
+}
 
 export function siteHref(base: string, path = ""): string {
   const clean = path.startsWith("/") || path === "" ? path : `/${path}`;

@@ -7,6 +7,7 @@ namespace App\Domain\Site\Actions;
 use App\Domain\Booking\Actions\TripBooking;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Finance\Events\PaymentApplied;
+use App\Domain\Finance\Support\PaymentFees;
 use App\Domain\Finance\Support\ReceivableLedger;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -47,6 +48,7 @@ final class SiteCheckout
         private readonly CheckoutTerms $terms,
         private readonly WebClients $clients,
         private readonly CardPayments $cards,
+        private readonly PaymentFees $fees,
     ) {}
 
     public function options(?string $token): array
@@ -412,6 +414,8 @@ final class SiteCheckout
         }
 
         if ($result === 'aprobado') {
+            $this->fees->record($paymentIds);
+
             foreach ($due as $receivable) {
                 $this->ledger->recalculate((string) $receivable->id, null);
             }

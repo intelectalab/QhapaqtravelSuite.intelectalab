@@ -144,7 +144,6 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
     <>
       <section data-testid="site-hero" data-hero-style={hero.style} className="relative isolate overflow-hidden bg-menu text-white">
         {hero.style === "noche" && <NightBackdrop />}
-        {hero.style === "color" && <div aria-hidden className="weave-tint pointer-events-none absolute inset-0 bg-white opacity-[0.05] [mask-size:36px_36px]" />}
         {image && (
           <>
             <span aria-hidden className="absolute inset-0 -z-10 bg-cover bg-center" style={{ backgroundImage: `url(${image})` }} />
@@ -154,7 +153,7 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
         <div className={cn("relative mx-auto max-w-[1240px] px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20", centered && "flex flex-col items-center text-center")}>
           <div className="max-w-[760px] animate-[rise-in_520ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
             <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[12.5px] font-semibold text-white/85 backdrop-blur">
-              <span className="weave-line h-[3px] w-5 rounded-full" />
+              <span className="brand-line h-[3px] w-5 rounded-full" />
               {profile.agency.name} · {site.header.tagline}
             </span>
             <h1 className="text-[36px] font-bold leading-[1.05] tracking-tight sm:text-[56px]">{t.heroTitle(profile.agency.name)}</h1>

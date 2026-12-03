@@ -13,4 +13,8 @@ interface WhatsappCloud extends HealthCheckable
     public function exchangeSignup(string $code, string $appId, string $appSecret): AdapterResult;
 
     public function verifyNumber(string $phoneNumberId, string $accessToken): AdapterResult;
+
+    public function subscribeApp(string $wabaId, string $accessToken): AdapterResult;
+
+    public function submitTemplate(string $wabaId, string $accessToken, string $name, string $lang, string $category, string $body, array $examples, ?string $templateId = null): AdapterResult;
 }

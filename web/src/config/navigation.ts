@@ -1,5 +1,4 @@
-import type { MotifId } from "@/lib/motifs";
-import { Award, BarChart3, BedDouble, Bell, BellRing, FileSpreadsheet, Gift, ScanLine, Box, Brain, Briefcase, Building, Building2, CalendarCheck, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Coins, CreditCard, Database, FileCheck2, FileText, Filter, Globe, Grid3x3, Handshake, Heart, KeyRound, Layers, Layers3, LayoutDashboard, LayoutTemplate, LifeBuoy, Link2, Luggage, Mail, Map, MapPinned, Megaphone, MessageCircle, MessagesSquare, Network, Palette, Percent, Plug, Radio, Receipt, ReceiptText, RotateCcw, Route, Scale, Send, Settings, Share2, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Star, Tag, Target, Ticket, TrendingUp, TriangleAlert, Truck, type LucideIcon, Upload, User, Users, Wallet } from "lucide-react";
+import { Award, BarChart3, BedDouble, Bell, BellRing, FileSpreadsheet, Gift, ScanLine, Box, Brain, Briefcase, Building, Building2, CalendarCheck, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Coins, CreditCard, Database, FileCheck2, FileText, Filter, Globe, Grid3x3, Handshake, Heart, Images, KeyRound, Layers, Layers3, LayoutDashboard, LayoutTemplate, LifeBuoy, Link2, Luggage, Mail, Map, MapPinned, Megaphone, MessageCircle, MessagesSquare, Network, Palette, Percent, Plug, Radio, Receipt, ReceiptText, RotateCcw, Route, Scale, Send, Settings, Share2, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Star, Tag, Target, Ticket, TrendingUp, TriangleAlert, Truck, type LucideIcon, Upload, User, Users, Wallet } from "lucide-react";
 
 export interface Screen {
   href: string;
@@ -12,7 +11,6 @@ export interface NavGroup {
   id: string;
   label: string;
   icon: LucideIcon;
-  motif: MotifId;
   screens: Screen[];
 }
 
@@ -23,7 +21,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "general",
     label: "General",
     icon: LayoutDashboard,
-    motif: "inti",
     screens: [
       { href: "/dashboard", label: "Panel de control", icon: LayoutDashboard },
       { href: "/flujo", label: "Mapa de procesos", icon: Route },
@@ -36,7 +33,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "crm",
     label: "Comercial · CRM",
     icon: Users,
-    motif: "personas",
     screens: [
       { href: "/crm/leads", label: "Leads", icon: Filter, countKey: "leads" },
       { href: "/crm/oportunidades", label: "Oportunidades", icon: Target },
@@ -52,7 +48,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "marketing",
     label: "Marketing",
     icon: Megaphone,
-    motif: "condor",
     screens: [
       { href: "/marketing/campanas", label: "Campañas y segmentos", icon: Send },
       { href: "/marketing/recuperacion", label: "Recuperación de ventas", icon: RotateCcw },
@@ -62,9 +57,9 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "catalogo",
     label: "Catálogo turístico",
     icon: MapPinned,
-    motif: "montanas",
     screens: [
       { href: "/catalogo/productos", label: "Productos", icon: Box },
+      { href: "/catalogo/carruseles", label: "Carruseles", icon: Images },
       { href: "/catalogo/categorias", label: "Tipos y categorías", icon: Layers3 },
       { href: "/catalogo/salidas", label: "Salidas y disponibilidad", icon: CalendarDays },
       { href: "/catalogo/tarifas", label: "Tarifas y temporadas", icon: Tag },
@@ -80,7 +75,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "ventas",
     label: "Ventas",
     icon: Briefcase,
-    motif: "chakana",
     screens: [
       { href: "/cotizaciones", label: "Cotizaciones", icon: FileText, countKey: "quotes" },
       { href: "/reservas", label: "Reservas", icon: Luggage },
@@ -91,7 +85,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "operaciones",
     label: "Operaciones",
     icon: Truck,
-    motif: "llamas",
     screens: [
       { href: "/operaciones/ordenes", label: "Órdenes operativas", icon: ClipboardList },
       { href: "/operaciones/calendario", label: "Calendario operativo", icon: CalendarClock },
@@ -107,7 +100,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "finanzas",
     label: "Finanzas",
     icon: Wallet,
-    motif: "greca",
     screens: [
       { href: "/finanzas/cobros", label: "Cuentas por cobrar", icon: Wallet },
       { href: "/finanzas/pagos", label: "Pagos y aplicaciones", icon: CreditCard },
@@ -129,7 +121,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "canales",
     label: "Canales",
     icon: Radio,
-    motif: "sombreros",
     screens: [
       { href: "/canales/b2b", label: "B2B agencias", icon: Handshake },
       { href: "/canales/ecommerce", label: "E-commerce", icon: ShoppingCart },
@@ -153,7 +144,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "movil",
     label: "Móvil",
     icon: Smartphone,
-    motif: "lagartija",
     screens: [
       { href: "/mobile/operador", label: "App operador", icon: Smartphone },
       { href: "/mobile/pasajero", label: "App pasajero", icon: Smartphone },
@@ -163,7 +153,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "inteligencia",
     label: "Inteligencia",
     icon: Brain,
-    motif: "rombo",
     screens: [
       { href: "/reportes", label: "Reportes y KPIs", icon: BarChart3 },
       { href: "/reportes/alertas", label: "Alertas de rentabilidad", icon: BellRing },
@@ -174,7 +163,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "admin",
     label: "Administración",
     icon: Building,
-    motif: "tocapu",
     screens: [
       { href: "/admin/usuarios", label: "Usuarios", icon: Users },
       { href: "/admin/sedes", label: "Sedes", icon: Building2 },

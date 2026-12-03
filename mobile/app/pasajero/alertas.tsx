@@ -17,7 +17,7 @@ export default function AlertsScreen() {
     setBusy(id);
     try {
       await api(path, { method: "POST", body: {} });
-      touch();
+      await alerts.reload();
     } catch {
       notify("No pudimos marcar el aviso. Revisa tu conexión.");
     } finally {

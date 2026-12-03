@@ -133,8 +133,10 @@ final class BookingEngine implements BookingEngineInterface
     {
         $r = ['infantAllowed' => true, ...$this->camel((array) ($this->ecommerceDefaults['defaultPaxRules'] ?? [])), ...$this->camel($p->paxRules)];
 
-        if (! $this->rules->on('R-CHILD-PER-ADULT', $p)) {
+        $r['adultsPerChildren'] = max(1, (int) ($r['adultsPerChildren'] ?? 1));
+        if (! $this->rules->on('R-CHILD-PER-ADULT', $p) || ($r['childrenRatioEnabled'] ?? true) === false) {
             $r['maxChildrenPerAdult'] = 99;
+            $r['adultsPerChildren'] = 1;
             $r['childPricePct'] = 100;
         }
         if (! $this->rules->on('R-INFANT-FREE', $p)) {
@@ -172,8 +174,14 @@ final class BookingEngine implements BookingEngineInterface
         if (! empty($r['minAdults']) && $adt < (int) $r['minAdults']) {
             $e[] = 'Se requiere al menos '.((int) $r['minAdults'] ?: 1).' adulto(s) ('.$r['adultMinAge'].'+ años).';
         }
-        if ($chd > $adt * (int) $r['maxChildrenPerAdult']) {
-            $e[] = 'Máximo '.$r['maxChildrenPerAdult'].' niño(s) de '.$r['childMinAge'].' a '.$r['childMaxAge'].' años por cada adulto.';
+        $perGroup = (int) $r['maxChildrenPerAdult'];
+        $adultsPerGroup = (int) $r['adultsPerChildren'];
+        if ($adultsPerGroup === 1 && $chd > $adt * $perGroup) {
+            $e[] = 'Máximo '.$perGroup.' niño(s) de '.$r['childMinAge'].' a '.$r['childMaxAge'].' años por cada adulto.';
+        } elseif ($adultsPerGroup > 1 && $chd > 0 && ($perGroup === 0 || $adt < (int) ceil($chd / $perGroup) * $adultsPerGroup)) {
+            $e[] = $perGroup === 0
+                ? 'Este servicio no admite niños de '.$r['childMinAge'].' a '.$r['childMaxAge'].' años.'
+                : 'Se necesitan al menos '.$adultsPerGroup.' adultos por cada '.$perGroup.' niño(s): con '.$chd.' niño(s) van '.((int) ceil($chd / $perGroup) * $adultsPerGroup).' adultos.';
         }
         if ($inf > 0 && ($r['infantAllowed'] ?? true) === false) {
             $e[] = 'Este servicio no admite infantes (menores de '.$r['childMinAge'].' años).';

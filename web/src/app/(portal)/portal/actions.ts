@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/server/api";
-import type { GatewaySession, PayResult, SessionResult } from "@/lib/payment-gateway";
+import { authenticationResult, type GatewaySession, type PayResult, type SessionResult } from "@/lib/payment-gateway";
 import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 
 function refresh(...paths: string[]) {
@@ -120,6 +120,8 @@ export async function payPortalWithGateway(code: string, card_token: string, ses
   const result = await apiFetch<{ result: string; message: string }>(`/portal/client/receivables/${encodeURIComponent(code)}/payments`, { method: "POST", body: { method: "tarjeta", card_token, session_id } });
   refresh("/portal/pagos");
   if (!result.ok || !result.data) {
+    const authenticate = authenticationResult(result.error);
+    if (authenticate) return authenticate;
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { ok: false, message: firstError ?? result.error?.message ?? "No pudimos procesar el pago." };
   }

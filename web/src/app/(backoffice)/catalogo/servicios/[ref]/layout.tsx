@@ -51,7 +51,6 @@ export default async function ServicioLayout({ children, params }: { children: R
       <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <TintTile
           icon={Coins}
-          tone="t1"
           label="Costo"
           value={can.see_cost && service.cost !== null ? formatMoney(Number(service.cost), service.currency) : "Reservado"}
           note={fx ? `${formatMoney(fx.cost_pen, "PEN")} al cambio de hoy` : `por ${service.unit}`}
@@ -59,16 +58,14 @@ export default async function ServicioLayout({ children, params }: { children: R
         />
         <TintTile
           icon={CalendarClock}
-          tone={service.expires_in < 0 ? "bad" : service.expires_in <= 60 ? "sun" : "ok"}
           label="Vigencia"
           value={service.expires_in < 0 ? "Vencida" : `${service.expires_in} días`}
           note={`hasta ${formatDate(service.valid_to)}`}
           info={<p>Días que faltan para el fin de la vigencia del servicio, contados desde hoy en hora de Lima.</p>}
         />
-        <TintTile icon={Users} tone="violet" label="Capacidad" value={service.capacity ?? "Sin límite"} note={service.capacity ? "personas por servicio" : "No limita los pasajeros"} info={<p>Personas que cubre una unidad del servicio, según la ficha. Vacío significa que no tiene límite.</p>} />
+        <TintTile icon={Users} label="Capacidad" value={service.capacity ?? "Sin límite"} note={service.capacity ? "personas por servicio" : "No limita los pasajeros"} info={<p>Personas que cubre una unidad del servicio, según la ficha. Vacío significa que no tiene límite.</p>} />
         <TintTile
           icon={Building2}
-          tone={provider?.state === "activo" ? "ok" : "bad"}
           label="Proveedor"
           value={provider ? SUPPLY_STATE[provider.state].label : "—"}
           note={provider ? (provider.contract_days < 0 ? "Contrato vencido" : `Contrato por ${provider.contract_days} días más`) : undefined}

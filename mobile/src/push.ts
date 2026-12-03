@@ -13,15 +13,15 @@ function projectId(): string | undefined {
 }
 
 export async function pushToken(): Promise<string | null> {
-  if (!Device.isDevice) return null;
+  const id = projectId();
+  if (!Device.isDevice || !id) return null;
   try {
     if (Platform.OS === "android") {
       await Notifications.setNotificationChannelAsync("servicios", { name: "Servicios", importance: Notifications.AndroidImportance.HIGH });
     }
     const current = await Notifications.getPermissionsAsync();
     const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
-    const id = projectId();
-    if (!granted || !id) return null;
+    if (!granted) return null;
     return (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
   } catch {
     return null;

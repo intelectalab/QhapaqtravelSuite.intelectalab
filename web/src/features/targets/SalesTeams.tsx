@@ -150,7 +150,7 @@ export function TargetPolicyCard({ overview }: { overview: SalesTeamsOverview })
   const top = Math.max(...policy.tiers.map((tier) => tier.pay), 100);
   return (
     <Card>
-      <TintCardTitle icon={Percent} title="Política de bonos" tone="sun" aside={overview.can.policy ? <PolicyAction overview={overview} /> : undefined} />
+      <TintCardTitle icon={Percent} title="Política de bonos" aside={overview.can.policy ? <PolicyAction overview={overview} /> : undefined} />
       <ul className="flex flex-col gap-2.5">
         {policy.tiers.map((tier, index) => (
           <li key={tier.min} style={{ animationDelay: `${index * 50}ms` }} className="group animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">

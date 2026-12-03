@@ -45,6 +45,11 @@ final class ManageShowcasePosts
 
         return $this->db()->transaction(function () use ($id, $data, $actor): array {
             $post = $this->db()->table('platform_blog_posts')->where('id', $id)->where('site', 'rutaslibres')->lock('for no key update')->first(['*', DB::raw('array_to_json(linked_listing_ids) as linked')]) ?? throw ApiException::notFound('El artículo no existe.');
+
+            if ($post->payload_id !== null) {
+                throw ApiException::conflict('POST_IN_PAYLOAD', 'Este artículo se edita en el panel de Payload. Los cambios llegan a KipuControl cuando se publica allí.');
+            }
+
             $merged = [
                 'title' => $data['title'] ?? $post->title,
                 'excerpt' => $data['excerpt'] ?? $post->excerpt,

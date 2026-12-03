@@ -24,12 +24,12 @@ import type { SiteSectionKey } from "./sections";
 import type { StudioContext } from "./SiteStudio";
 
 const SITE_COLORS: ColorRoleSpec[] = [
-  { key: "brand", label: "Color principal", hint: "Botones de reservar y cotizar, el logo y los enlaces activos del menú.", presets: ["#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
+  { key: "brand", label: "Color principal", hint: "Botones de reservar y cotizar, el logo y los enlaces activos del menú.", presets: ["#e8a33d", "#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
   { key: "accent", label: "Color de acento", hint: "Enlaces, iconos, etiquetas y el brillo del encabezado.", presets: ["#26357a", "#1e40af", "#0e7490", "#2c7a66", "#7a5af8", "#b45309", "#be185d"] },
   { key: "menu", label: "Color oscuro", hint: "Fondo del encabezado de la portada, del aviso superior y del pie.", presets: ["#141a33", "#0f172a", "#1c1917", "#14281f", "#2a1430", "#1e293b", "#3b0d18"] },
 ];
 
-const SITE_ACTUAL_PALETTE = { brand: "#b3263e", accent: "#26357a", menu: "#141a33" };
+const SITE_ACTUAL_PALETTE = { brand: "#e8a33d", accent: "#26357a", menu: "#141a33" };
 
 const SECTION_HINTS: Record<SiteSectionId, string> = {
   destinations: "Hasta 6 destinos con sus tours.",
@@ -61,7 +61,7 @@ const OVERLAYS = [
 ];
 
 const STYLE_HINTS: Record<SiteStyle, string> = {
-  actual: "Portada de noche andina, tarjetas suaves y letra moderna.",
+  actual: "Portada nocturna, tarjetas suaves y letra moderna.",
   andes: "Editorial: títulos con serifa, buscador de vidrio y dorado para reservar.",
 };
 
@@ -591,16 +591,16 @@ function PublishForm({ studio }: { studio: StudioContext }) {
         {data.versions.length === 0 ? (
           <p className="text-[13px] text-fg-3">Cada vez que publiques, la versión quedará guardada aquí.</p>
         ) : (
-          <ol className="grid gap-2" data-testid="site-versions">
+          <ol className="grid grid-cols-1 gap-2" data-testid="site-versions">
             {data.versions.map((version) => (
-              <li key={version.version} className="flex items-center gap-3 rounded-[14px] border border-line px-3 py-2.5 transition hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)]">
+              <li key={version.version} className="flex min-w-0 items-center gap-3 rounded-[14px] border border-line px-3 py-2.5 transition hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)]">
                 <span className="grid h-8 w-10 flex-none place-items-center rounded-lg bg-surface-2 text-[12px] font-bold text-fg-2">v{version.version}</span>
                 <span className="min-w-0 flex-1 text-[12.5px]">
                   <b className="block truncate font-semibold text-fg">{version.note ?? "Sin nota"}</b>
                   <span className="text-fg-3">{[version.by, formatDateTime(version.at)].filter(Boolean).join(" · ")}</span>
                 </span>
                 {version.version === data.published_version ? (
-                  <Badge tone="ok">En línea</Badge>
+                  <span className="flex-none"><Badge tone="ok">En línea</Badge></span>
                 ) : (
                   <Button size="sm" icon={<History size={14} />} disabled={busy} onClick={() => run(() => restoreSiteVersion(version.version))}>
                     Recuperar

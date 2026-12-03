@@ -43,21 +43,21 @@ export function SearchBar({ destinations, className, initial }: { destinations: 
       role="search"
     >
       <label className="flex h-16 min-w-0 items-center gap-3 rounded-2xl px-3 transition hover:bg-surface-2">
-        <MapPin size={18} className="flex-none text-brand" />
+        <MapPin size={18} className="flex-none text-brand-ink" />
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
           <span className="block text-[11.5px] font-semibold leading-4 text-fg-3">{t.search.destination}</span>
           <span className="flex h-8 items-center"><Select value={destino} onChange={setDestino} options={[{ value: "", label: t.search.allDestinations }, ...destinations]} placeholder={t.search.where} ariaLabel={t.search.destination} className="h-8! w-full border-0! bg-transparent! px-0! text-[14px]" /></span>
         </span>
       </label>
       <div className="flex h-16 min-w-0 items-center gap-3 rounded-2xl px-3 transition hover:bg-surface-2">
-        <CalendarDays size={18} className="flex-none text-brand" />
+        <CalendarDays size={18} className="flex-none text-brand-ink" />
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
           <span className="block text-[11.5px] font-semibold leading-4 text-fg-3">{t.search.date}</span>
           <DateField label={t.search.tripDate} name="fecha" hideLabel variant="bare" locale={locale} disablePast today={today} value={fecha || null} onChange={(next) => setFecha(next ?? "")} testId="site-search-date" />
         </span>
       </div>
       <div className="flex h-16 min-w-0 items-center gap-3 rounded-2xl px-3 transition hover:bg-surface-2">
-        <Users size={18} className="flex-none text-brand" />
+        <Users size={18} className="flex-none text-brand-ink" />
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
           <span className="block text-[11.5px] font-semibold leading-4 text-fg-3">{t.search.travelers}</span>
           <span className="flex h-8 items-center"><Stepper value={viajeros} min={1} max={20} onChange={setViajeros} label={t.search.traveler} removeLabel={t.common.remove(t.search.traveler)} addLabel={t.common.add(t.search.traveler)} /></span>

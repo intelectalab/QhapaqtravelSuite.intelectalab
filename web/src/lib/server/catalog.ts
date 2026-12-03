@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { ProductDetail, ProductEditorState, ProductFormOptions, ProductOverview, ProductRow, ProductTranslations } from "@/lib/catalog";
 import type { ProductBookingConfig } from "@/lib/catalog-booking";
+import type { CarouselDetail, CarouselOverview } from "@/lib/carousel";
 import { REALMS } from "@/lib/realms";
 import { apiFetch } from "./api";
 
@@ -17,6 +18,10 @@ async function get<T>(path: string): Promise<T | null> {
 }
 
 export const listProducts = async (): Promise<ProductRow[]> => (await get<ProductRow[]>("/catalog/products")) ?? [];
+
+export const getCarousels = async (): Promise<CarouselOverview | null> => get<CarouselOverview>("/catalog/carousels");
+
+export const getCarousel = async (code: string): Promise<CarouselDetail | null> => get<CarouselDetail>(`/catalog/carousels/${encodeURIComponent(code)}`);
 
 export const getProduct = cache(async (code: string): Promise<ProductDetail> => (await get<ProductDetail>(`/catalog/products/${encodeURIComponent(code)}`)) ?? notFound());
 

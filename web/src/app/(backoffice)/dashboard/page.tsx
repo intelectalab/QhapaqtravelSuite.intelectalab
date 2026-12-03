@@ -70,7 +70,7 @@ export default async function InicioPage() {
         <div>
           <h1 className="text-[30px] font-bold leading-[1.08] tracking-[-0.04em] sm:text-[36px]">
             {greeting()}, {me.name.split(" ")[0]}
-            <span className="text-brand">.</span>
+            <span className="text-brand-ink">.</span>
           </h1>
           <p className="mt-1.5 text-[13.5px] text-fg-3">
             <b className="font-semibold text-fg-2">{look.name}</b> · {look.scope}

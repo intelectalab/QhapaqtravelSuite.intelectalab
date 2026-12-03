@@ -144,9 +144,10 @@ final class ProductSectionRules
             "{$prefix}faqs.*.question" => ['required', 'string', 'min:5', 'max:250'],
             "{$prefix}faqs.*.answer" => ['required', 'string', 'min:2', 'max:2000'],
             "{$prefix}media" => ['present', 'array', 'max:20'],
-            "{$prefix}media.*.url" => ['required', 'url', 'max:500'],
+            "{$prefix}media.*.url" => ['required', 'string', 'max:500', 'regex:/^(https?:\/\/\S+|upload:[0-9a-f-]{36})$/i'],
             "{$prefix}media.*.alt_text" => ['required', 'string', 'min:3', 'max:200'],
             "{$prefix}media.*.is_main" => ['nullable', 'boolean'],
+            "{$prefix}media.*.is_visible" => ['nullable', 'boolean'],
         ];
     }
 

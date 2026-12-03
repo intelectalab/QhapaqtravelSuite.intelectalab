@@ -58,7 +58,7 @@ export function SummarySection({ reservation }: { reservation: ReservationDetail
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
           <TintCardTitle icon={ClipboardCheck} title="Estado de los servicios" aside={`${active.length} activos`} />
           <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-surface-2">
@@ -108,12 +108,12 @@ export function SummarySection({ reservation }: { reservation: ReservationDetail
         )}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <ServiceDigest reservation={reservation} services={active} />
         <ReceivablePlan reservation={reservation} />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {(seesMargin || operationsView) && (
           <Card>
             <TintCardTitle icon={FileText} title="Datos de la reserva" />

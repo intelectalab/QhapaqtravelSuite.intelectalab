@@ -89,11 +89,10 @@ export function WhatsappAppCard({ app }: { app: WhatsappAppSummary }) {
   const test = app.last_test;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <SectionCard
         index={0}
         icon={MessageCircle}
-        tone="ok"
         title="App de Meta de KipuControl"
         updated={app.changed_at}
         action={
@@ -121,7 +120,7 @@ export function WhatsappAppCard({ app }: { app: WhatsappAppSummary }) {
         </div>
       </SectionCard>
       <Card className="lift">
-        <TintCardTitle icon={PlugZap} title="Cómo se conecta cada agencia" tone="t2" aside={<InfoTip>Los mensajes de las agencias pasan por KipuControl como encargado de tratamiento y se guardan cifrados. La agencia también puede usar su propia app de Meta desde su bandeja.</InfoTip>} />
+        <TintCardTitle icon={PlugZap} title="Cómo se conecta cada agencia" aside={<InfoTip>Los mensajes de las agencias pasan por KipuControl como encargado de tratamiento y se guardan cifrados. La agencia también puede usar su propia app de Meta desde su bandeja.</InfoTip>} />
         <ol className="mt-1 grid gap-3">
           {STEPS.map((step, index) => (
             <li key={step.title} className="flex items-start gap-3 rounded-xl border border-line-2 p-3 transition hover:border-line hover:bg-surface-2">

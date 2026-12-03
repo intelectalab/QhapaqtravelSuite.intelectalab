@@ -25,10 +25,10 @@ export function DunningKpis({ items }: { items: DunningItem[] }) {
 
   return (
     <section aria-label="Resumen de cobranza" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <TintTile icon={CreditCard} tone="bad" label="En reintento" value={active.length} note={formatMoney(active.reduce((sum, item) => sum + item.total, 0))} info={<p>Facturas con cobro rechazado que siguen en reintentos. Debajo, la suma de sus totales.</p>} />
-      <TintTile icon={FileWarning} tone="warn" label="Incobrables" value={lost.length} note={formatMoney(lost.reduce((sum, item) => sum + item.total, 0))} info={<p>Facturas que agotaron los reintentos sin cobrarse. Debajo, la suma de sus totales.</p>} />
-      <TintTile icon={Wallet} tone="violet" label="Agencias con deuda" value={new Set(items.map((item) => item.tenant.code)).size} info={<p>Agencias distintas con al menos una factura en reintento o incobrable.</p>} />
-      <TintTile icon={CalendarClock} tone="t1" label="Próximo reintento" value={next ? formatDateTime(next, false) : "Sin agenda"} info={<p>La fecha más cercana entre los reintentos programados de las facturas en cobranza.</p>} />
+      <TintTile icon={CreditCard} label="En reintento" value={active.length} note={formatMoney(active.reduce((sum, item) => sum + item.total, 0))} info={<p>Facturas con cobro rechazado que siguen en reintentos. Debajo, la suma de sus totales.</p>} />
+      <TintTile icon={FileWarning} label="Incobrables" value={lost.length} note={formatMoney(lost.reduce((sum, item) => sum + item.total, 0))} info={<p>Facturas que agotaron los reintentos sin cobrarse. Debajo, la suma de sus totales.</p>} />
+      <TintTile icon={Wallet} label="Agencias con deuda" value={new Set(items.map((item) => item.tenant.code)).size} info={<p>Agencias distintas con al menos una factura en reintento o incobrable.</p>} />
+      <TintTile icon={CalendarClock} label="Próximo reintento" value={next ? formatDateTime(next, false) : "Sin agenda"} info={<p>La fecha más cercana entre los reintentos programados de las facturas en cobranza.</p>} />
     </section>
   );
 }
@@ -36,7 +36,7 @@ export function DunningKpis({ items }: { items: DunningItem[] }) {
 export function DunningPolicyCard({ policy }: { policy: DunningPolicy }) {
   return (
     <Card>
-      <TintCardTitle icon={Settings2} title="Política de cobranza" tone="t4" />
+      <TintCardTitle icon={Settings2} title="Política de cobranza" />
       <ol className="mb-4 flex flex-wrap items-center gap-2">
         <li className="rounded-full bg-surface-2 px-3 py-1.5 text-[12.5px] font-semibold">D0 · cobro rechazado</li>
         {policy.retry_days.map((days, index) => (
@@ -180,7 +180,7 @@ export function DunningRecovery({ overview }: { overview: DunningOverview }) {
 
   return (
     <Card>
-      <TintCardTitle icon={TrendingUp} title={`Recuperación · ${recovery.days} días`} tone="ok" aside={pct === null ? undefined : `${pct} %`} />
+      <TintCardTitle icon={TrendingUp} title={`Recuperación · ${recovery.days} días`} aside={pct === null ? undefined : `${pct} %`} />
       {total === 0 ? (
         <p className="text-[13px] text-fg-3">En los últimos {recovery.days} días ninguna factura salió de la cobranza.</p>
       ) : (

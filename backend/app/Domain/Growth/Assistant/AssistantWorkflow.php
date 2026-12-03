@@ -75,7 +75,9 @@ final class AssistantWorkflow
             'error' => $completion->error,
             'completed_at' => now(),
         ]);
-        UsageMeter::record($this->context->idOrFail(), 'ai_requests');
+        if ($completion->ok) {
+            UsageMeter::record($this->context->idOrFail(), 'ai_requests');
+        }
 
         return $this->show($id, $actor);
     }
@@ -132,7 +134,7 @@ final class AssistantWorkflow
         $tenant = DB::table('tenants as t')->join('plans as p', 'p.id', '=', 't.plan_id')->where('t.id', $tenantId)->first(['p.id', 'p.name']);
         $plan = (string) ($tenant->name ?? '');
         $limit = $tenant === null ? 0 : EffectiveLimits::limit($tenantId, (string) $tenant->id, self::QUOTA_METRIC);
-        $month = DB::table('sys_ai_requests')->where('created_at', '>=', $start);
+        $month = DB::table('sys_ai_requests')->where('created_at', '>=', $start)->where('status', '<>', 'failed');
         $totals = (clone $month)->selectRaw('count(*) as used, coalesce(sum(tokens_in), 0) as tokens_in, coalesce(sum(tokens_out), 0) as tokens_out, coalesce(sum(cost_usd), 0) as cost')->first();
         $byKind = (clone $month)->groupBy('kind')->selectRaw('kind, count(*) as total')->pluck('total', 'kind')->map(fn ($total): int => (int) $total)->all();
         $used = (int) ($totals->used ?? 0);

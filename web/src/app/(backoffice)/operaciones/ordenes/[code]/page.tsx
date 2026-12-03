@@ -155,10 +155,10 @@ export default async function OrdenPage({ params, searchParams }: PageProps<"/op
       </HeroBand>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={Truck} tone="t1" label="Con recursos" value={`${assigned} de ${order.assignments.length}`} note="Tours y traslados" info="Asignaciones de la orden que ya tienen guía, conductor o vehículo." />
-        <TintTile icon={ShieldCheck} tone="ok" label="Confirmados por proveedor" value={`${confirmedSuppliers} de ${liveServices}`} info="Servicios de la reserva que el proveedor confirmó con su código, están en curso o completados." />
-        <TintTile icon={TicketCheck} tone={withoutVoucher ? "warn" : "violet"} label="Confirmados sin voucher" value={withoutVoucher} note={withoutVoucher ? "Emítelos en Vouchers" : "Todos emitidos"} info="Servicios confirmados por el proveedor que todavía no tienen un voucher vigente para el pasajero." />
-        <TintTile icon={ClipboardCheck} tone="t4" label="Con check-in" value={`${checkedIn} de ${due.length}`} note="Servicios hasta hoy" info="Servicios ya iniciados o de fecha pasada con al menos un pasajero marcado como presente, desde la app o la web." />
+        <TintTile icon={Truck} label="Con recursos" value={`${assigned} de ${order.assignments.length}`} note="Tours y traslados" info="Asignaciones de la orden que ya tienen guía, conductor o vehículo." />
+        <TintTile icon={ShieldCheck} label="Confirmados por proveedor" value={`${confirmedSuppliers} de ${liveServices}`} info="Servicios de la reserva que el proveedor confirmó con su código, están en curso o completados." />
+        <TintTile icon={TicketCheck} label="Confirmados sin voucher" value={withoutVoucher} note={withoutVoucher ? "Emítelos en Vouchers" : "Todos emitidos"} info="Servicios confirmados por el proveedor que todavía no tienen un voucher vigente para el pasajero." />
+        <TintTile icon={ClipboardCheck} label="Con check-in" value={`${checkedIn} de ${due.length}`} note="Servicios hasta hoy" info="Servicios ya iniciados o de fecha pasada con al menos un pasajero marcado como presente, desde la app o la web." />
       </section>
 
       <SectionLayout nav={<SectionNav label="Secciones de la orden" groups={groups} active={active} testId="order-sections" />}>{body}</SectionLayout>

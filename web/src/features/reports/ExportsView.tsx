@@ -70,9 +70,9 @@ export function ExportsView({ data }: { data: ReportExportsData }) {
   return (
     <div className="flex flex-col gap-5">
       <KpiGrid columns={3}>
-        <TintTile icon={CheckCircle2} tone="ok" label="Listas para descargar" value={available} note={`De ${data.exports.length} recientes`} info={<p>Exportaciones generadas por ti en los últimos días que siguen disponibles. Cada archivo se guarda 7 días.</p>} />
-        <TintTile icon={CalendarClock} tone="t1" label="Envíos programados" value={data.schedules.length} note={`${data.schedules.filter((item) => item.paused).length} en pausa`} info={<p>Reportes que se generan y se envían por correo con la frecuencia elegida. Se pausan, reanudan o eliminan desde cada tarjeta.</p>} />
-        <TintTile icon={Mail} tone="violet" label="Destinatarios" value={new Set(data.schedules.flatMap((item) => item.recipients)).size} note="Correos distintos" info={<p>Correos únicos que reciben al menos un envío programado.</p>} />
+        <TintTile icon={CheckCircle2} label="Listas para descargar" value={available} note={`De ${data.exports.length} recientes`} info={<p>Exportaciones generadas por ti en los últimos días que siguen disponibles. Cada archivo se guarda 7 días.</p>} />
+        <TintTile icon={CalendarClock} label="Envíos programados" value={data.schedules.length} note={`${data.schedules.filter((item) => item.paused).length} en pausa`} info={<p>Reportes que se generan y se envían por correo con la frecuencia elegida. Se pausan, reanudan o eliminan desde cada tarjeta.</p>} />
+        <TintTile icon={Mail} label="Destinatarios" value={new Set(data.schedules.flatMap((item) => item.recipients)).size} note="Correos distintos" info={<p>Correos únicos que reciben al menos un envío programado.</p>} />
       </KpiGrid>
 
       <Card>

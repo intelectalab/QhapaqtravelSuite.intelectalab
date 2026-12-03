@@ -22,10 +22,10 @@ export function SupplierHomeView({ home, session }: { home: SupplierHome; sessio
       </div>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <TintTile icon={ClipboardList} tone={kpis.overdue ? "bad" : kpis.pending ? "warn" : "ok"} label="Solicitudes por responder" value={kpis.pending} note={kpis.overdue ? `${kpis.overdue} fuera de plazo · responde en 24 h` : kpis.alternatives ? `${kpis.alternatives} con alternativa en revisión` : "Responde en máximo 24 h"} info="Servicios que la agencia te solicitó y aún esperan tu confirmación o rechazo. Las que tienen una alternativa tuya en revisión se cuentan aparte en la nota." />
-        <TintTile icon={CalendarCheck2} tone="t1" label="Servicios próximos 7 días" value={kpis.upcoming} note={`${kpis.upcoming_pax} pasajeros`} info="Servicios confirmados o en curso con fecha entre hoy y los próximos 7 días." />
-        <TintTile icon={Wallet} tone="t3" label="Por cobrar a la agencia" value={<MoneyLines values={kpis.receivable} empty="Sin saldo" />} note="Saldo por moneda, sin conversión" info="Saldo pendiente de las cuentas por pagar que la agencia registró a tu nombre." />
-        <TintTile icon={Siren} tone={kpis.open_incidents ? "bad" : "ok"} label="Incidencias abiertas" value={kpis.open_incidents} note={kpis.open_incidents ? "Requieren seguimiento" : "Sin pendientes"} info="Incidencias abiertas o en proceso vinculadas a tus servicios o reportadas por tu empresa." />
+        <TintTile icon={ClipboardList} label="Solicitudes por responder" value={kpis.pending} note={kpis.overdue ? `${kpis.overdue} fuera de plazo · responde en 24 h` : kpis.alternatives ? `${kpis.alternatives} con alternativa en revisión` : "Responde en máximo 24 h"} info="Servicios que la agencia te solicitó y aún esperan tu confirmación o rechazo. Las que tienen una alternativa tuya en revisión se cuentan aparte en la nota." />
+        <TintTile icon={CalendarCheck2} label="Servicios próximos 7 días" value={kpis.upcoming} note={`${kpis.upcoming_pax} pasajeros`} info="Servicios confirmados o en curso con fecha entre hoy y los próximos 7 días." />
+        <TintTile icon={Wallet} label="Por cobrar a la agencia" value={<MoneyLines values={kpis.receivable} empty="Sin saldo" />} note="Saldo por moneda, sin conversión" info="Saldo pendiente de las cuentas por pagar que la agencia registró a tu nombre." />
+        <TintTile icon={Siren} label="Incidencias abiertas" value={kpis.open_incidents} note={kpis.open_incidents ? "Requieren seguimiento" : "Sin pendientes"} info="Incidencias abiertas o en proceso vinculadas a tus servicios o reportadas por tu empresa." />
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">

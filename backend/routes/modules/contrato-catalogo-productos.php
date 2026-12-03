@@ -18,6 +18,9 @@ Route::controller(ProductSubresourceController::class)->group(function (): void 
         Route::get('catalog/products/{id}/related', 'related')->name('contrato.catalog.products.related.index');
         Route::get('catalog/products/{id}/config-groups', 'configGroups')->name('contrato.catalog.products.config-groups.index');
         Route::get('catalog/products/{id}/channels', 'channels')->name('contrato.catalog.products.channels.index');
+        Route::get('catalog/products/{id}/media/{key}/file', 'mediaFile')->whereUuid('key')->name('catalog.products.media.file');
+        Route::get('catalog/carousels', 'carousels')->name('catalog.carousels.index');
+        Route::get('catalog/carousels/{id}', 'carousel')->name('catalog.carousels.show');
     });
 
     Route::get('catalog/products/{id}/audit', 'audit')->middleware('permission:catalog.products.update|catalog.products.view_profitability|admin.audit.view')->name('contrato.catalog.products.audit');

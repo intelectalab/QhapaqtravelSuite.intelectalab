@@ -15,6 +15,7 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -59,6 +60,7 @@ final class ProductWorkflow
         private readonly ProductSections $sections,
         private readonly RateRegistry $rates,
         private readonly ProductReview $review,
+        private readonly ProductChildRatio $childRatio,
     ) {}
 
     public static function defaultPolicies(): array
@@ -108,6 +110,7 @@ final class ProductWorkflow
             DB::table('catalog_product_policies')->insert([...self::DEFAULT_POLICIES, ...array_filter($data['policies'] ?? [], fn ($text, $field) => $field !== 'penalty_tiers' && trim((string) $text) !== '', ARRAY_FILTER_USE_BOTH), 'penalty_tiers' => json_encode(CancellationTiers::normalize($data['policies']['penalty_tiers'] ?? null) ?: CancellationTiers::STANDARD), 'id' => (string) Str::uuid7(), 'tenant_id' => $tenantId, 'product_id' => $id, 'created_by' => $actor->getKey()]);
             DB::table('catalog_product_channels')->insert(['id' => (string) Str::uuid7(), 'tenant_id' => $tenantId, 'product_id' => $id, 'channel' => 'erp', 'is_published' => true, 'published_at' => now(), 'published_by' => $actor->getKey(), 'created_by' => $actor->getKey()]);
             $this->audit->log('Producto', $values['code'], 'crear', after: $values['name']);
+            $this->childRatio->apply((object) ['id' => $id, 'code' => $values['code']], $data['child_ratio'] ?? null, $actor);
             $this->applySections($id, $data, $actor);
             $versionId = (string) Str::uuid7();
             DB::table('catalog_product_versions')->insert([
@@ -167,6 +170,10 @@ final class ProductWorkflow
                 if ($before !== $after) {
                     $changed['secondary_destinations'] = 'Destinos secundarios';
                 }
+            }
+
+            if ($this->childRatio->apply($product, $data['child_ratio'] ?? null, $actor)) {
+                $changed['child_ratio'] = 'Adultos por niños';
             }
 
             if ($changed === []) {
@@ -314,14 +321,31 @@ final class ProductWorkflow
         $this->audit->log('Producto', $product->code, 'eliminar', $product->name, $reason);
     }
 
+    private function reservedCodeMessage(string $code, object $twin): string
+    {
+        $deletedOn = Carbon::parse($twin->deleted_at)->locale('es')->isoFormat('D [de] MMMM [de] YYYY');
+
+        return "El código {$code} queda reservado por «{$twin->name}» ({$twin->ref}), que se eliminó el {$deletedOn}. Usa otro, por ejemplo {$this->freeCode($code)}.";
+    }
+
+    private function freeCode(string $code): string
+    {
+        for ($number = 2; ; $number++) {
+            $candidate = substr($code, 0, 30 - strlen("-{$number}"))."-{$number}";
+            if (! DB::table('catalog_products')->whereRaw('upper(code) = ?', [$candidate])->exists()) {
+                return $candidate;
+            }
+        }
+    }
+
     private function values(array $data, ?object $current, int $step = 10): array
     {
         $code = strtoupper(trim((string) $data['code']));
         $twin = DB::table('catalog_products')->whereRaw('upper(code) = ?', [$code])
-            ->when($current, fn ($query) => $query->where('id', '<>', $current->id))->first(['deleted_at']);
+            ->when($current, fn ($query) => $query->where('id', '<>', $current->id))->first(['name', 'ref', 'deleted_at']);
 
         if ($twin) {
-            throw ApiException::unprocessable('CAT-BR-01', $twin->deleted_at ? 'Ese código ya lo usó un producto eliminado. Elige otro.' : 'Ya hay otro producto con ese código.', ['step' => 1, 'field' => 'code']);
+            throw ApiException::unprocessable('CAT-BR-01', $twin->deleted_at ? $this->reservedCodeMessage($code, $twin) : 'Ya hay otro producto con ese código.', ['step' => 1, 'field' => 'code']);
         }
 
         foreach ([['minimum_passengers', 'maximum_passengers', 'pasajeros'], ['minimum_age', 'maximum_age', 'edades'], ['booking_advance_min_days', 'booking_advance_max_days', 'días de anticipación']] as [$min, $max, $label]) {

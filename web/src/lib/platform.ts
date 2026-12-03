@@ -2,12 +2,38 @@ import type { AuditEntry } from "@/lib/admin";
 import type { Branding } from "@/lib/me";
 export type TenantStatus = "activo" | "prueba" | "suspendido";
 
+export type ConsoleRole = "super_admin" | "contenidos";
+
+export interface ConsoleUser {
+  id: string;
+  name: string;
+  email: string;
+  role: ConsoleRole;
+  role_label: string;
+  status: "invitado" | "activo" | "inactivo";
+  has_mfa: boolean;
+  last_login_at: string | null;
+  invitation_expires_at: string | null;
+  is_me: boolean;
+  created_at: string;
+}
+
+export interface ConsoleUsersOverview {
+  users: ConsoleUser[];
+  roles: { code: ConsoleRole; label: string; permissions: string[] }[];
+  kpis: { active: number; invited: number; inactive: number; super_admins: number };
+}
+
 export interface PlatformMe {
   id: string;
   name: string;
   email: string;
+  role: ConsoleRole;
+  role_label: string;
+  permissions: string[];
   home: string;
   branding: Branding;
+  console_access: { screens: Record<string, boolean>; required: Record<string, string[]> };
   agency_access: { screens: Record<string, boolean>; required: Record<string, string[]> };
 }
 
@@ -29,6 +55,19 @@ export interface PlatformSettingsOverview {
 
 export type MailEncryption = "ssl" | "tls" | "none";
 
+export interface SubscriptionGatewaySummary {
+  provider: string | null;
+  label: string | null;
+  mode: "sandbox" | "produccion";
+  enabled: boolean;
+  status: "encendido" | "incompleto" | "apagado";
+  credentials: { field: string; label: string; set: boolean; hint: string | null }[];
+  checked_at: string | null;
+  check_status: "ok" | "error" | null;
+  check_message: string | null;
+  providers: { value: string; label: string; recurring: boolean; how: string | null; fields: { key: string; label: string; secret: boolean; hint: string }[] }[];
+}
+
 export interface WhatsappAppSummary {
   status: "lista" | "incompleta" | "sin_configurar";
   app_id: string;
@@ -44,6 +83,22 @@ export interface WhatsappAppSummary {
   last_test: { ok: boolean; message: string; at: string } | null;
   changed_at: string | null;
   simulated: boolean;
+}
+
+export interface OpenAiSummary {
+  provider: "openai";
+  simulated: boolean;
+  key_set: boolean;
+  key_hint: string | null;
+  text_model: string;
+  image_model: string;
+  price_in: string;
+  price_out: string;
+  checked_at: string | null;
+  check_status: "ok" | "error" | null;
+  check_message: string | null;
+  status: "lista" | "con_error" | "sin_clave";
+  defaults: { text_model: string; image_model: string; price_in: string; price_out: string };
 }
 
 export interface PayloadWebhookSummary {

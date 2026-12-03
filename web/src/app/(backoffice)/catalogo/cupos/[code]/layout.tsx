@@ -53,11 +53,10 @@ export default async function CupoLayout({ children, params }: { children: React
         }
       />
       <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <TintTile icon={Icon} tone="t1" label="Cupo vigente" value={window.capacity} note={`${window.blocked} bloqueadas · ${window.released} liberadas`} info={<p>Unidades bloqueadas menos liberadas en los 30 días desde el {formatDate(detail.window_from)}. Incluye las ampliaciones aceptadas.</p>} />
-        <TintTile icon={Gauge} tone={window.utilization < 30 ? "warn" : "ok"} label="Uso en 30 días" value={`${window.utilization} %`} note={`${window.used} usadas · ${window.pending} en trámite`} info={<p>Unidades de reservas con el servicio confirmado sobre el cupo vigente. Las solicitadas o pendientes quedan en trámite y no consumen.</p>} />
+        <TintTile icon={Icon} label="Cupo vigente" value={window.capacity} note={`${window.blocked} bloqueadas · ${window.released} liberadas`} info={<p>Unidades bloqueadas menos liberadas en los 30 días desde el {formatDate(detail.window_from)}. Incluye las ampliaciones aceptadas.</p>} />
+        <TintTile icon={Gauge} label="Uso en 30 días" value={`${window.utilization} %`} note={`${window.used} usadas · ${window.pending} en trámite`} info={<p>Unidades de reservas con el servicio confirmado sobre el cupo vigente. Las solicitadas o pendientes quedan en trámite y no consumen.</p>} />
         <TintTile
           icon={TimerReset}
-          tone="sun"
           label="Release en 3 días"
           value={detail.upcoming.length}
           note={detail.pending.length ? `${detail.pending.length} fechas vencidas, ${pendingUnits} unidades` : "Sin releases vencidos"}
@@ -65,7 +64,6 @@ export default async function CupoLayout({ children, params }: { children: React
         />
         <TintTile
           icon={Coins}
-          tone="violet"
           label="Penalidades"
           value={formatMoney(detail.penalties, contract.currency)}
           note={detail.exposure ? `${formatMoney(detail.exposure, contract.currency)} en riesgo` : `${contract.penalty_pct} % de la tarifa neta`}

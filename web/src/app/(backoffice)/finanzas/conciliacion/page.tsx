@@ -99,7 +99,7 @@ export default async function ConciliacionPage({ searchParams }: { searchParams:
               </Card>
             </ToneScope>
             <Card className="h-full">
-              <TintCardTitle icon={FileSpreadsheet} title="Último extracto" tone="t3" />
+              <TintCardTitle icon={FileSpreadsheet} title="Último extracto" />
               {data.last_import ? (
                 <dl className="grid gap-1.5 text-[13px]">
                   <div className="flex justify-between gap-3"><dt className="text-fg-3">Archivo</dt><dd className="truncate font-semibold">{data.last_import.filename}</dd></div>

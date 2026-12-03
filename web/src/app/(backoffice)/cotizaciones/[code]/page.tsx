@@ -132,22 +132,21 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
       </HeroBand>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <TintTile icon={UserRound} tone="t1" label="Cliente" value={<Link href={`/crm/clientes/${quote.client.code}`} className="text-[16px] hover:underline">{quote.client.name}</Link>} note={quote.client.code} info={<p>Cliente para quien se armó la cotización. Si nace de una oportunidad, debe ser el mismo cliente de esa oportunidad.</p>} />
-        <TintTile icon={Target} tone="violet" label="Oportunidad" value={quote.opportunity ? <Link href={`/crm/oportunidades/${quote.opportunity.code}`} className="text-[16px] hover:underline">{quote.opportunity.code}</Link> : <span className="text-[14px] text-fg-3">Sin oportunidad</span>} note={quote.opportunity ? `${quote.opportunity.title}${quote.opportunity.stage ? ` · etapa ${statusLabel(quote.opportunity.stage).toLowerCase()}` : ""}` : undefined} info={<p>Oportunidad comercial de la que nace la cotización. Solo se liga a una oportunidad abierta, que no esté ganada ni perdida.</p>} />
+        <TintTile icon={UserRound} label="Cliente" value={<Link href={`/crm/clientes/${quote.client.code}`} className="text-[16px] hover:underline">{quote.client.name}</Link>} note={quote.client.code} info={<p>Cliente para quien se armó la cotización. Si nace de una oportunidad, debe ser el mismo cliente de esa oportunidad.</p>} />
+        <TintTile icon={Target} label="Oportunidad" value={quote.opportunity ? <Link href={`/crm/oportunidades/${quote.opportunity.code}`} className="text-[16px] hover:underline">{quote.opportunity.code}</Link> : <span className="text-[14px] text-fg-3">Sin oportunidad</span>} note={quote.opportunity ? `${quote.opportunity.title}${quote.opportunity.stage ? ` · etapa ${statusLabel(quote.opportunity.stage).toLowerCase()}` : ""}` : undefined} info={<p>Oportunidad comercial de la que nace la cotización. Solo se liga a una oportunidad abierta, que no esté ganada ni perdida.</p>} />
         <TintTile
           icon={quote.reservation ? Route : CalendarDays}
-          tone="sun"
           label={quote.reservation ? "Reserva" : "Vigencia"}
           value={quote.reservation ? <Link href={`/reservas/${quote.reservation.code}`} data-testid="quote-reservation-link" className="text-[16px] hover:underline">{quote.reservation.code}</Link> : <span className="text-[16px]">{quote.days_left === null ? formatDate(quote.valid_until) : quote.days_left < 0 ? "Vencida" : quote.days_left === 0 ? "Vence hoy" : quote.days_left === 1 ? "1 día" : `${quote.days_left} días`}</span>}
           note={quote.reservation ? "Generada desde esta cotización" : `Hasta el ${formatDate(quote.valid_until)}`}
           info={quote.reservation ? <p>Reserva creada al convertir esta cotización.</p> : <p>Días que quedan hasta la fecha de validez de la cotización. Si ya no está abierta, se muestra esa fecha.</p>}
         />
         {quote.margin_pct === null ? (
-          <TintTile icon={Percent} tone="t4" label="Descuento" value={`${Number(quote.versions[0]?.discount_pct ?? 0)} %`} note={`Versión ${quote.version}`} info={<p>Descuento aplicado en la última versión de la cotización.</p>} />
+          <TintTile icon={Percent} label="Descuento" value={`${Number(quote.versions[0]?.discount_pct ?? 0)} %`} note={`Versión ${quote.version}`} info={<p>Descuento aplicado en la última versión de la cotización.</p>} />
         ) : (
-          <TintTile icon={Wallet} tone="t4" label="Margen" value={`${quote.margin_pct} %`} note={`Descuento ${Number(quote.versions[0]?.discount_pct ?? 0)} %`} info={<p>Margen de la versión vigente: venta neta sin impuestos menos el costo de los servicios, dividido entre la venta neta.</p>} />
+          <TintTile icon={Wallet} label="Margen" value={`${quote.margin_pct} %`} note={`Descuento ${Number(quote.versions[0]?.discount_pct ?? 0)} %`} info={<p>Margen de la versión vigente: venta neta sin impuestos menos el costo de los servicios, dividido entre la venta neta.</p>} />
         )}
-        <TintTile icon={BriefcaseBusiness} tone="t2" label="Vendedor" value={<span className="flex items-center gap-2 text-[16px]"><Avatar name={quote.owner.name} size="xs" solid />{shortName(quote.owner.name)}</span>} note="Responsable de la cotización" info={<p>Asesor dueño de la cotización: quien la creó o a quien se la reasignaron después.</p>} />
+        <TintTile icon={BriefcaseBusiness} label="Vendedor" value={<span className="flex items-center gap-2 text-[16px]"><Avatar name={quote.owner.name} size="xs" solid />{shortName(quote.owner.name)}</span>} note="Responsable de la cotización" info={<p>Asesor dueño de la cotización: quien la creó o a quien se la reasignaron después.</p>} />
       </section>
 
       {quote.status === "vencida" && (

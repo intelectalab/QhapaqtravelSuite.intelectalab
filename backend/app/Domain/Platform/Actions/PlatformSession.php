@@ -11,9 +11,11 @@ use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
+use PragmaRX\Google2FA\Google2FA;
 
 final class PlatformSession
 {
@@ -25,6 +27,7 @@ final class PlatformSession
         private readonly TotpVerifier $totp,
         private readonly AuditLogger $audit,
         private readonly LoginLockout $lockout,
+        private readonly Google2FA $google2fa,
     ) {}
 
     public function owns(string $email): bool
@@ -55,11 +58,55 @@ final class PlatformSession
             'ip' => Request::ip(),
         ]);
 
-        return ['token' => $token->getKey().'|'.$plain, 'token_type' => 'Bearer', 'mfa_required' => true, 'home' => self::HOME];
+        return ['token' => $token->getKey().'|'.$plain, 'token_type' => 'Bearer', 'mfa_required' => true, 'mfa_enrolled' => $user->hasMfa(), 'home' => $user->home()];
+    }
+
+    public function startMfaSetup(PlatformUser $user): array
+    {
+        $this->ensureNotEnrolled($user);
+        $secret = $this->google2fa->generateSecretKey(32);
+        Cache::put($this->pendingKey($user), Crypt::encryptString($secret), now()->addMinutes(15));
+
+        return ['secret' => $secret, 'otpauth_uri' => $this->google2fa->getQRCodeUrl('KipuControl', (string) $user->email, $secret)];
+    }
+
+    public function confirmMfaSetup(PlatformUser $user, AccessToken $token, string $code): array
+    {
+        $this->ensureNotEnrolled($user);
+        $pending = Cache::get($this->pendingKey($user));
+
+        if (! is_string($pending)) {
+            throw ApiException::unprocessable('MFA_NOT_STARTED', 'Vuelve a generar la clave para configurar la verificación en dos pasos.');
+        }
+
+        $step = $this->totp->verify(Crypt::decryptString($pending), $code, null);
+        Cache::forget($this->pendingKey($user));
+        Cache::put("mfa:platform:{$user->getKey()}:last_step", $step, now()->addMinutes(10));
+        $user->forceFill(['mfa_secret' => Crypt::decryptString($pending), 'last_login_at' => now()])->save();
+        $token->forceFill(['abilities' => ['*'], 'mfa_verified_at' => now()])->save();
+        $this->log('Sesión de plataforma', (string) $user->email, 'configurar_mfa', null, 'TOTP', $user);
+
+        return ['mfa_required' => false, 'home' => $user->home()];
+    }
+
+    private function ensureNotEnrolled(PlatformUser $user): void
+    {
+        if ($user->hasMfa()) {
+            throw ApiException::conflict('MFA_ALREADY_ENROLLED', 'Tu cuenta ya tiene la verificación en dos pasos. Ingresa el código de tu aplicación.');
+        }
+    }
+
+    private function pendingKey(PlatformUser $user): string
+    {
+        return "mfa:platform:{$user->getKey()}:pending";
     }
 
     public function verifyMfa(PlatformUser $user, AccessToken $token, string $code): array
     {
+        if (! $user->hasMfa()) {
+            throw ApiException::conflict('MFA_NOT_ENROLLED', 'Primero configura la verificación en dos pasos.');
+        }
+
         $key = "mfa:platform:{$user->getKey()}:last_step";
         $lockKey = LoginLockout::platformKey((string) $user->email);
         $this->lockout->ensureOpen($lockKey);
@@ -79,7 +126,7 @@ final class PlatformSession
         $user->forceFill(['last_login_at' => now()])->save();
         $this->log('Sesión de plataforma', $user->email, 'login', after: 'MFA OK', actor: $user);
 
-        return ['mfa_required' => false, 'home' => self::HOME];
+        return ['mfa_required' => false, 'home' => $user->home()];
     }
 
     private function recordFailure(string $lockKey, string $email, ?PlatformUser $actor = null): void

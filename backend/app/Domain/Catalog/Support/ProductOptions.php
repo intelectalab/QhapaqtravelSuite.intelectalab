@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog\Support;
 
+use App\Domain\Catalog\Actions\ProductChildRatio;
 use App\Domain\Catalog\Actions\ProductWorkflow;
 use App\Domain\Iam\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,7 @@ final class ProductOptions
             'seasons' => DB::table('catalog_seasons')->whereNull('deleted_at')->orderBy('date_from')->get(['id', 'ref', 'name', 'type', 'date_from', 'date_to', 'priority', 'factor', 'status']),
             'units' => self::UNITS,
             'modalities' => self::MODALITIES,
+            'child_ratio' => app(ProductChildRatio::class)->state(null),
             'availability' => self::AVAILABILITY,
             'availability_sources' => ProductSectionRules::SOURCES,
             'item_types' => ProductSectionRules::ITEM_TYPES,

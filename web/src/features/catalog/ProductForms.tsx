@@ -83,7 +83,7 @@ export function ProductDeleteAction({ product, iconOnly = false }: { product: Pi
       formId={`product-delete-${product.code}`}
       trigger={iconOnly ? (open) => <RowIcon tone="delete" label="Eliminar" onClick={open} /> : undefined}
       title="Eliminar producto"
-      description={`${product.name} desaparecerá del catálogo. Solo se puede si nunca se usó en cotizaciones, reservas ni paquetes; si ya se usó, archívalo.`}
+      description={`${product.name} desaparecerá del catálogo. Solo se puede si nunca se usó en cotizaciones, reservas ni paquetes; si ya se usó, archívalo. El código ${product.code} queda reservado y no podrá usarse en otro producto.`}
       submitLabel="Eliminar producto"
       action={deleteProduct}
       initial={initial}

@@ -27,10 +27,10 @@ export default async function RoomingPage() {
         actions={data.can.modify && data.candidates.length > 0 ? <RoomingCreateAction candidates={data.candidates} hotels={data.hotels} /> : undefined}
       />
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={Hotel} tone="t1" label="Rooming lists" value={data.items.length} note={`${rooms} habitaciones`} info="Listas de habitaciones vigentes de todas las reservas, una por hotel o ciudad." />
-        <TintTile icon={ClipboardCheck} tone="warn" label="Por confirmar" value={data.items.filter((item) => ["borrador", "modificada"].includes(item.status)).length} note="Borrador o modificadas" info="Listas en borrador o modificadas después de enviarse: hay que confirmarlas y enviarlas otra vez al hotel." />
-        <TintTile icon={Send} tone="info" label="Sin acuse del hotel" value={data.items.filter((item) => item.sent_at && !item.hotel_ack_at && !item.hotel_confirmed_at).length} note={`${data.items.filter((item) => item.hotel_ack_at && !item.hotel_confirmed_at).length} recibidas, sin confirmar`} info="Listas enviadas cuyo hotel todavía no acusó recibo desde la extranet. La nota cuenta las que ya recibió pero aún no confirma." />
-        <TintTile icon={BedDouble} tone="bad" label="Habitaciones observadas" value={data.items.reduce((sum, item) => sum + item.rooms.filter((room) => room.status === "observada").length, 0)} note="Reportadas por el hotel" info="Habitaciones que el hotel observó desde la extranet; cada una abre una incidencia para Operaciones." />
+        <TintTile icon={Hotel} label="Rooming lists" value={data.items.length} note={`${rooms} habitaciones`} info="Listas de habitaciones vigentes de todas las reservas, una por hotel o ciudad." />
+        <TintTile icon={ClipboardCheck} label="Por confirmar" value={data.items.filter((item) => ["borrador", "modificada"].includes(item.status)).length} note="Borrador o modificadas" info="Listas en borrador o modificadas después de enviarse: hay que confirmarlas y enviarlas otra vez al hotel." />
+        <TintTile icon={Send} label="Sin acuse del hotel" value={data.items.filter((item) => item.sent_at && !item.hotel_ack_at && !item.hotel_confirmed_at).length} note={`${data.items.filter((item) => item.hotel_ack_at && !item.hotel_confirmed_at).length} recibidas, sin confirmar`} info="Listas enviadas cuyo hotel todavía no acusó recibo desde la extranet. La nota cuenta las que ya recibió pero aún no confirma." />
+        <TintTile icon={BedDouble} label="Habitaciones observadas" value={data.items.reduce((sum, item) => sum + item.rooms.filter((room) => room.status === "observada").length, 0)} note="Reportadas por el hotel" info="Habitaciones que el hotel observó desde la extranet; cada una abre una incidencia para Operaciones." />
       </section>
       <RoomingPrefillNotice items={data.prefill} canModify={data.can.modify} />
       <RoomingBoard data={data} />

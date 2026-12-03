@@ -71,12 +71,12 @@ export default async function DocumentosReservaPage({ params }: PageProps<"/oper
       )}
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
-        <TintTile icon={ShieldCheck} tone="ok" label="Documentos completos" value={`${complete} de ${documents.length}`} info="Documentos que aplican a los pasajeros de la reserva y Operaciones ya validó. Los que no aplican por nacionalidad, edad o programa no se cuentan." />
-        <TintTile icon={FileWarning} tone={observed > 0 ? "bad" : "ok"} label="Observados" value={observed} note={observed > 0 ? "Esperan corrección del cliente" : "Sin observaciones"} info="Documentos que Operaciones observó por ilegibles, datos incorrectos o archivo equivocado. El cliente recibe el motivo y debe volver a enviarlo." />
-        <TintTile icon={CalendarX2} tone={expired > 0 ? "bad" : "ok"} label="Vencidos" value={expired} note="Vigencia insuficiente" info="Documentos cuya fecha de vencimiento no cubre el viaje con el margen que piden las reglas (por ejemplo, pasaporte con seis meses de vigencia)." />
-        <TintTile icon={Users} tone="t1" label="Pasajeros" value={data.passengers.length} note={`${data.passengers.filter((passenger) => passenger.foreign).length} extranjeros`} info="Pasajeros registrados en la reserva. La nota cuenta a los extranjeros, que necesitan pasaporte con vigencia extendida y registro migratorio." />
-        <TintTile icon={Phone} tone="t4" label="Contactos de emergencia" value={`${contacts} de ${data.passengers.length}`} info="Pasajeros con contacto de emergencia (nombre y teléfono). Es obligatorio para todos (DOC-BR-008)." />
-        <TintTile icon={HeartPulse} tone="violet" label="Atención especial" value={attention} note="Indicaciones operativas" info="Pasajeros marcados con atención especial en la operación. Solo guarda la indicación operativa, sin datos clínicos." />
+        <TintTile icon={ShieldCheck} label="Documentos completos" value={`${complete} de ${documents.length}`} info="Documentos que aplican a los pasajeros de la reserva y Operaciones ya validó. Los que no aplican por nacionalidad, edad o programa no se cuentan." />
+        <TintTile icon={FileWarning} label="Observados" value={observed} note={observed > 0 ? "Esperan corrección del cliente" : "Sin observaciones"} info="Documentos que Operaciones observó por ilegibles, datos incorrectos o archivo equivocado. El cliente recibe el motivo y debe volver a enviarlo." />
+        <TintTile icon={CalendarX2} label="Vencidos" value={expired} note="Vigencia insuficiente" info="Documentos cuya fecha de vencimiento no cubre el viaje con el margen que piden las reglas (por ejemplo, pasaporte con seis meses de vigencia)." />
+        <TintTile icon={Users} label="Pasajeros" value={data.passengers.length} note={`${data.passengers.filter((passenger) => passenger.foreign).length} extranjeros`} info="Pasajeros registrados en la reserva. La nota cuenta a los extranjeros, que necesitan pasaporte con vigencia extendida y registro migratorio." />
+        <TintTile icon={Phone} label="Contactos de emergencia" value={`${contacts} de ${data.passengers.length}`} info="Pasajeros con contacto de emergencia (nombre y teléfono). Es obligatorio para todos (DOC-BR-008)." />
+        <TintTile icon={HeartPulse} label="Atención especial" value={attention} note="Indicaciones operativas" info="Pasajeros marcados con atención especial en la operación. Solo guarda la indicación operativa, sin datos clínicos." />
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">

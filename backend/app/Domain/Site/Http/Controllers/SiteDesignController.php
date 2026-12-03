@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Http\Controllers;
 
+use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Iam\Models\User;
 use App\Domain\Site\Support\SiteDesign;
 use App\Domain\Site\Support\SiteDesignStudio;
@@ -79,6 +80,18 @@ final class SiteDesignController
 
         return response((string) Storage::disk((string) $image->storage_disk)->get((string) $image->storage_path), 200, [
             'Content-Type' => $image->mime,
+            'Cache-Control' => 'public, max-age=86400, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function productPhoto(string $key, ProductPhotos $photos): Response
+    {
+        $photo = $photos->find($key, null, true);
+        abort_if($photo === null, 404);
+
+        return response((string) Storage::disk((string) $photo->file_disk)->get((string) $photo->file_path), 200, [
+            'Content-Type' => $photo->mime,
             'Cache-Control' => 'public, max-age=86400, immutable',
             'X-Content-Type-Options' => 'nosniff',
         ]);

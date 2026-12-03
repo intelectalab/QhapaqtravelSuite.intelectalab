@@ -42,8 +42,8 @@ export function LogoPicker({ data, choose }: { data: LogoOverview; choose: (stat
               className={cn("group flex flex-col gap-3 rounded-[16px] border p-3 text-left transition-[border-color,transform] duration-200 hover:-translate-y-0.5 disabled:cursor-wait", selected ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-accent/40", RISE)}
             >
               <span className="flex items-center gap-2.5 rounded-[12px] bg-menu px-3.5 py-3">
-                <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] bg-white transition-transform duration-300 group-hover:-rotate-6">
-                  <LogoGlyph mark={option.value} />
+                <span className="flex-none transition-transform duration-300 group-hover:-rotate-6">
+                  <LogoGlyph mark={option.value} size={34} />
                 </span>
                 <b className="text-[15px] font-bold tracking-tight text-white">KipuControl</b>
               </span>

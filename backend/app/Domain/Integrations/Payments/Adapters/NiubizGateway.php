@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Integrations\Payments\Adapters;
 
+use App\Domain\Integrations\Contracts\SavesCards;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
@@ -12,7 +13,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use RuntimeException;
 
-final class NiubizGateway extends GatewayAdapter
+final class NiubizGateway extends GatewayAdapter implements SavesCards
 {
     public const SANDBOX = 'https://apisandbox.vnforappstest.com';
 
@@ -102,6 +103,18 @@ final class NiubizGateway extends GatewayAdapter
                 ? AdapterResult::success('reembolsado', (string) ($response->json('order.transactionId') ?? $purchase), ['status' => 'Voided'])
                 : AdapterResult::permanent((string) ($response->json('data.ACTION_DESCRIPTION') ?? 'Niubiz no aceptó la anulación. Las ventas de días anteriores se devuelven desde el portal de Niubiz.'));
         });
+    }
+
+    public const RECURRING_MISSING = 'Niubiz cobra tarjetas guardadas solo con su servicio de tokenización para pagos recurrentes, que el comercio debe pedir a Niubiz. Mientras no esté habilitado, elige otra pasarela para la suscripción.';
+
+    public function saveCard(string $token, string $email, array $holder): AdapterResult
+    {
+        return AdapterResult::permanent(self::RECURRING_MISSING);
+    }
+
+    public function chargeSaved(string $reference, string $amount, string $currency, string $email, string $orderId, string $description): AdapterResult
+    {
+        return AdapterResult::permanent(self::RECURRING_MISSING);
     }
 
     public function webhook(PaymentWebhook $hook): ?PaymentEvent

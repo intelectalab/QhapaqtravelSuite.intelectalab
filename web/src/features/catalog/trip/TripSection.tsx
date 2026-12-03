@@ -287,10 +287,10 @@ export function TripSection({ data }: { data: TripCatalogView }) {
         </p>
       )}
       <MetricCardRow>
-        <MetricCard tone="t1" icon={<MoonStar size={18} />} label="Tramos con noches a elegir" value={`${data.summary.flexible_legs} de ${data.summary.legs}`} active={view === "noches"} onClick={() => setView("noches")} />
-        <MetricCard tone="t2" icon={<SunMedium size={18} />} label="Temporadas de hotel" value={data.summary.season_rates} active={view === "temporadas"} onClick={() => setView("temporadas")} />
-        <MetricCard tone="t3" icon={<Compass size={18} />} label={`Tours · ${data.summary.tours_in_trip} en ruta`} value={data.summary.tours} active={view === "tours"} onClick={() => setView("tours")} />
-        <MetricCard tone="t4" icon={<Bus size={18} />} label="Opciones de movilidad" value={data.summary.transport} active={view === "movilidad"} onClick={() => setView("movilidad")} />
+        <MetricCard icon={<MoonStar size={18} />} label="Tramos con noches a elegir" value={`${data.summary.flexible_legs} de ${data.summary.legs}`} active={view === "noches"} onClick={() => setView("noches")} />
+        <MetricCard icon={<SunMedium size={18} />} label="Temporadas de hotel" value={data.summary.season_rates} active={view === "temporadas"} onClick={() => setView("temporadas")} />
+        <MetricCard icon={<Compass size={18} />} label={`Tours · ${data.summary.tours_in_trip} en ruta`} value={data.summary.tours} active={view === "tours"} onClick={() => setView("tours")} />
+        <MetricCard icon={<Bus size={18} />} label="Opciones de movilidad" value={data.summary.transport} active={view === "movilidad"} onClick={() => setView("movilidad")} />
       </MetricCardRow>
       <p className="-mt-2 flex items-center gap-1.5 text-[12px] text-fg-3">
         <Route size={13} /> Venta en ruta {data.rules.in_trip_sales.on ? `activa · hasta ${data.rules.in_trip_sales.min_hours_before} h antes` : "apagada"}

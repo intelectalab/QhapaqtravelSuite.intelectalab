@@ -1,8 +1,9 @@
 "use client";
 
 import { BarChart3, CalendarClock, Check, CreditCard, Layers, Lock, MessageSquare, Pencil, Receipt, ShieldCheck, Webhook, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
-import { openCardSession, saveCard, updateBilling } from "@/app/(backoffice)/admin/suscripcion/actions";
+import { openCardSession, openGatewayCardSession, saveCard, saveGatewayCard, updateBilling } from "@/app/(backoffice)/admin/suscripcion/actions";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -11,7 +12,9 @@ import { SidePanel } from "@/components/ui/SidePanel";
 import { TextField } from "@/components/ui/TextField";
 import { TintCardTitle, TintTile } from "@/components/ui/Tinted";
 import { KpiGrid } from "@/features/admin/AdminParts";
+import { GatewayCardForm } from "@/features/payments/GatewayCardForm";
 import { ADMIN_INITIAL, type SubscriptionOverview } from "@/lib/admin";
+import type { GatewayInfo } from "@/lib/payment-gateway";
 import { formatDate, formatMoney, formatNumber, monthName } from "@/lib/format";
 import { UsageHistory } from "./Subscription";
 import { AutoRenewToggle, CancelAction } from "./SubscriptionActions";
@@ -52,7 +55,6 @@ export function SubscriptionKpis({ data }: { data: SubscriptionOverview }) {
     <KpiGrid>
       <TintTile
         icon={Layers}
-        tone="t1"
         label="Plan actual"
         value={plan.name}
         note={`${formatMoney(subscription.cycle === "annual" ? plan.price_year : plan.price_month, currency)} ${subscription.cycle === "annual" ? "al año" : "al mes"} + IGV`}
@@ -60,7 +62,6 @@ export function SubscriptionKpis({ data }: { data: SubscriptionOverview }) {
       />
       <TintTile
         icon={CalendarClock}
-        tone={cancelled || days < 0 ? "sun" : "t4"}
         label="Próxima renovación"
         value={formatDate(renewal)}
         note={renewalNote}
@@ -73,7 +74,6 @@ export function SubscriptionKpis({ data }: { data: SubscriptionOverview }) {
       />
       <TintTile
         icon={Receipt}
-        tone="violet"
         label="Próximo cargo estimado"
         value={next ? formatMoney(next.total, currency) : "—"}
         note={next ? `Incluye IGV${subscription.coupon ? ` · cupón ${subscription.coupon.code}` : ""}` : "Sin renovación programada"}
@@ -99,7 +99,6 @@ export function SubscriptionKpis({ data }: { data: SubscriptionOverview }) {
       />
       <TintTile
         icon={CreditCard}
-        tone={card ? "ok" : "bad"}
         label="Método de pago"
         value={card ? `${card.brand} •••• ${card.last4}` : "Sin tarjeta"}
         note={card ? `Vence ${card.exp}` : "Registra una tarjeta"}
@@ -183,6 +182,32 @@ function randomToken(): string {
   return `pm_local_${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
+function GatewayCardUpdate({ holder, label, gateway }: { holder: string | null; label: string; gateway: GatewayInfo }) {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  return (
+    <>
+      <Button variant="primary" size="sm" icon={<Pencil size={14} />} onClick={() => setOpen(true)}>
+        {label}
+      </Button>
+      <SidePanel open={open} onOpenChange={setOpen} title={label} description={`Los datos de la tarjeta los recibe ${gateway.label} directamente y quedan guardados allí. A KipuControl solo llegan la marca, los últimos 4 dígitos y el vencimiento; nunca el número completo ni el CVV.`}>
+        {open && (
+          <GatewayCardForm
+            info={gateway}
+            amountLabel="S/ 1.00"
+            openSession={openGatewayCardSession}
+            onToken={(token, session) => saveGatewayCard(session, token, holder)}
+            onPaid={() => {
+              router.refresh();
+              setOpen(false);
+            }}
+          />
+        )}
+      </SidePanel>
+    </>
+  );
+}
+
 function CardUpdate({ holder, label }: { holder: string | null; label: string }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -244,7 +269,7 @@ function CardUpdate({ holder, label }: { holder: string | null; label: string })
   );
 }
 
-export function PaymentMethodCard({ card, manage }: { card: SubscriptionOverview["payment_method"]; manage: boolean }) {
+export function PaymentMethodCard({ card, manage, gateway }: { card: SubscriptionOverview["payment_method"]; manage: boolean; gateway?: GatewayInfo }) {
   return (
     <Card>
       <TintCardTitle
@@ -266,7 +291,7 @@ export function PaymentMethodCard({ card, manage }: { card: SubscriptionOverview
               {card.brand} •••• {card.last4}
             </b>
             <span className="block text-[12.5px] text-fg-2">
-              {card.holder} · vence {card.exp}
+              {card.holder}{card.exp ? ` · vence ${card.exp}` : ""}{card.gateway ? ` · guardada en ${card.gateway}` : ""}
             </span>
             <span className="block text-[11.5px] text-fg-3">
               Token <span className="font-mono">{card.token_hint}…</span> · actualizada el {formatDate(card.updated_at)}
@@ -279,7 +304,7 @@ export function PaymentMethodCard({ card, manage }: { card: SubscriptionOverview
       )}
       {manage && (
         <div className="mt-4 flex justify-end border-t border-line-2 pt-3">
-          <CardUpdate holder={card?.holder ?? null} label={card ? "Actualizar tarjeta" : "Registrar tarjeta"} />
+          {gateway?.embedded ? <GatewayCardUpdate holder={card?.holder ?? null} label={card ? "Actualizar tarjeta" : "Registrar tarjeta"} gateway={gateway} /> : <CardUpdate holder={card?.holder ?? null} label={card ? "Actualizar tarjeta" : "Registrar tarjeta"} />}
         </div>
       )}
     </Card>
@@ -343,7 +368,7 @@ export function HistoryTab({ history, usage }: { history: SubscriptionOverview["
   const current = new Date().toISOString().slice(0, 7);
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
           <TintCardTitle icon={MessageSquare} title="Mensajería por mes" />
           <UsageHistory history={history} limits={limits} metrics={[{ id: "whatsapp_month", label: "WhatsApp" }, { id: "email_month", label: "Correos" }]} />

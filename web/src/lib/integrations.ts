@@ -53,6 +53,22 @@ export interface AgencyMailSummary {
   providers: MailProviderOption[];
 }
 
+export interface AgencyInboxSummary {
+  status: "leyendo" | "error" | "apagado" | "sin_correo";
+  address: string;
+  provider: MailProvider | null;
+  preset: boolean;
+  host: string | null;
+  port: number | null;
+  encryption: "ssl" | "tls" | "none" | null;
+  folder: string;
+  checked_at: string | null;
+  last_status: "ok" | "error" | null;
+  last_error: string | null;
+  received_total: number;
+  last_received_at: string | null;
+}
+
 export const INTEGRATION_STATUS: Record<IntegrationStatus, { label: string; tone: "ok" | "warn" | "mute" }> = {
   conectado: { label: "Conectado", tone: "ok" },
   en_proceso: { label: "En proceso", tone: "warn" },

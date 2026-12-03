@@ -19,20 +19,22 @@ export default function CalendarScreen() {
 
   return (
     <Screen>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-        {week.map((day) => {
-          const { weekday, day: number } = shortDay(day);
-          const isSelected = day === selected;
-          const count = ofDay(day).length;
-          return (
-            <Pressable key={day} onPress={() => setSelected(day)} accessibilityRole="button" accessibilityState={{ selected: isSelected }} style={[styles.day, isSelected && styles.daySelected]}>
-              <Text style={[styles.weekday, isSelected && styles.textOn]}>{weekday}</Text>
-              <Text style={[styles.number, isSelected && styles.textOn]}>{number}</Text>
-              <View style={[styles.dot, count > 0 && { backgroundColor: isSelected ? colors.sun : colors.accent }]} />
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+          {week.map((day) => {
+            const { weekday, day: number } = shortDay(day);
+            const isSelected = day === selected;
+            const count = ofDay(day).length;
+            return (
+              <Pressable key={day} onPress={() => setSelected(day)} accessibilityRole="button" accessibilityState={{ selected: isSelected }} style={[styles.day, isSelected && styles.daySelected]}>
+                <Text style={[styles.weekday, isSelected && styles.textOn]}>{weekday}</Text>
+                <Text style={[styles.number, isSelected && styles.textOn]}>{number}</Text>
+                <View style={[styles.dot, count > 0 && { backgroundColor: isSelected ? colors.sun : colors.accent }]} />
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       <SectionTitle title={dayLabel(selected)} aside={`${ofDay(selected).length} servicio${ofDay(selected).length === 1 ? "" : "s"}`} />
       {ofDay(selected).length === 0 ? <Empty icon="calendar-clear-outline" title="Día libre" text="No tienes servicios asignados este día." /> : ofDay(selected).map((assignment) => <AssignmentCard key={assignment.id} assignment={assignment} />)}

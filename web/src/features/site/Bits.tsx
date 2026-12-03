@@ -58,8 +58,8 @@ export function SectionHeading({ eyebrow, title, description, action, className 
     <div className={cn("mb-7 flex flex-wrap items-end justify-between gap-4", className)}>
       <div className="max-w-[640px]">
         {eyebrow && (
-          <span className="mb-2 inline-flex items-center gap-2 text-[12px] font-semibold tracking-wide text-brand">
-            <span aria-hidden className="weave-line h-[3px] w-6 rounded-full" />
+          <span className="mb-2 inline-flex items-center gap-2 text-[12px] font-semibold tracking-wide text-brand-ink">
+            <span aria-hidden className="brand-line h-[3px] w-6 rounded-full" />
             {eyebrow}
           </span>
         )}
@@ -74,7 +74,7 @@ export function SectionHeading({ eyebrow, title, description, action, className 
 export function Chip({ children, tone = "mute", className }: { children: ReactNode; tone?: "mute" | "brand" | "ok" | "warn" | "t2" | "t4"; className?: string }) {
   const tones = {
     mute: "bg-surface-2 text-fg-2",
-    brand: "bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] text-brand",
+    brand: "bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] text-brand-ink",
     ok: "bg-[color-mix(in_srgb,var(--ok)_13%,transparent)] text-ok",
     warn: "bg-[color-mix(in_srgb,var(--warn)_15%,transparent)] text-warn",
     t2: "bg-[color-mix(in_srgb,var(--t2)_22%,transparent)] text-[color-mix(in_srgb,var(--t2)_60%,var(--fg))]",

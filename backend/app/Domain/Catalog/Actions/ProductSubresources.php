@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog\Actions;
 
+use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -18,7 +19,7 @@ final class ProductSubresources
 
     private const LIMITS = ['catalog_product_inclusions' => 40, 'catalog_product_requirements' => 40, 'catalog_product_faqs' => 30, 'catalog_product_media' => 20, 'catalog_product_config_groups' => 20];
 
-    public function __construct(private readonly ProductSections $sections, private readonly AuditLogger $audit) {}
+    public function __construct(private readonly ProductSections $sections, private readonly AuditLogger $audit, private readonly ProductPhotos $photos) {}
 
     public function addRequirement(string $code, ?int $version, User $actor, array $data): string
     {
@@ -94,14 +95,15 @@ final class ProductSubresources
         });
     }
 
-    public function addMedia(string $code, ?int $version, User $actor, array $data): string
+    public function addMedia(string $code, ?int $version, User $actor, array $data, ?array $upload = null): string
     {
-        return $this->within($code, $version, $actor, function (object $product) use ($actor, $data): string {
+        return $this->within($code, $version, $actor, function (object $product) use ($actor, $data, $upload): string {
             $this->ensureRoom($product, 'catalog_product_media', 'CAT-BR-29', 'Un producto admite hasta 20 imágenes.');
-            $url = trim($data['url']);
+            $url = $upload['storage_path'] ?? trim($data['url']);
             $alt = trim($data['alt_text']);
+            $visible = (bool) ($data['is_visible'] ?? true);
 
-            if (DB::table('catalog_product_media')->where('product_id', $product->id)->where('storage_path', $url)->exists()) {
+            if ($upload === null && DB::table('catalog_product_media')->where('product_id', $product->id)->where('storage_path', $url)->exists()) {
                 throw ApiException::unprocessable('CAT-BR-29', 'Esa imagen ya está en la galería.');
             }
 
@@ -110,8 +112,9 @@ final class ProductSubresources
                 DB::table('catalog_product_media')->where('product_id', $product->id)->update(['is_main' => false]);
             }
 
-            $id = $this->insert('catalog_product_media', $product, ['kind' => 'image', 'storage_path' => $url, 'alt_text' => $alt, 'is_main' => $main, 'sort_order' => $this->nextOrder('catalog_product_media', $product)], $actor);
-            $this->note($product, "Agregó la imagen «{$alt}»");
+            $file = $upload === null ? [] : array_diff_key($upload, ['storage_path' => true]);
+            $id = $this->insert('catalog_product_media', $product, ['kind' => 'image', 'storage_path' => $url, 'alt_text' => $alt, 'is_main' => $main, 'is_visible' => $visible, 'sort_order' => $this->nextOrder('catalog_product_media', $product), ...$file], $actor);
+            $this->note($product, ($upload === null ? 'Agregó la imagen' : 'Subió la foto')." «{$alt}»".($visible ? '' : ' (oculta en el sitio)'));
             if ($main) {
                 $this->note($product, "Cambió la portada a «{$alt}»");
             }
@@ -133,6 +136,11 @@ final class ProductSubresources
                 $values['sort_order'] = (int) $data['sort_order'];
             }
             $alt = $values['alt_text'] ?? $row->alt_text;
+
+            if (array_key_exists('is_visible', $data) && (bool) $data['is_visible'] !== (bool) $row->is_visible) {
+                $values['is_visible'] = (bool) $data['is_visible'];
+                $this->note($product, $values['is_visible'] ? "Mostró en el sitio la imagen «{$alt}»" : "Ocultó en el sitio la imagen «{$alt}»");
+            }
 
             if (array_key_exists('is_main', $data) && (bool) $data['is_main'] !== (bool) $row->is_main) {
                 if (! $data['is_main']) {
@@ -163,6 +171,7 @@ final class ProductSubresources
             }
 
             DB::table('catalog_destination_contents')->where('hero_media_id', $row->id)->update(['hero_media_id' => null]);
+            $this->photos->forget($row);
             DB::table('catalog_product_media')->where('id', $row->id)->delete();
             $this->note($product, "Quitó la imagen «{$row->alt_text}»");
         });

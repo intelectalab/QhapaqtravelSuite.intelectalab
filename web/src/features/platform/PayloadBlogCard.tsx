@@ -79,11 +79,10 @@ export function PayloadBlogCard({ payload }: { payload: PayloadWebhookSummary })
           </div>
         </div>
       )}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <SectionCard
           index={0}
           icon={BookOpen}
-          tone="info"
           title="Payload de la vitrina"
           updated={payload.changed_at}
           action={
@@ -117,7 +116,7 @@ export function PayloadBlogCard({ payload }: { payload: PayloadWebhookSummary })
           </div>
         </SectionCard>
         <Card className="lift">
-          <TintCardTitle icon={Newspaper} title="Avisos de Payload" tone="t2" aside={<InfoTip>Payload avisa al publicar, despublicar o cambiar el slug de un artículo. Cada aviso llega firmado con la clave de firma y una marca de tiempo de 5 minutos.</InfoTip>} />
+          <TintCardTitle icon={Newspaper} title="Avisos de Payload" aside={<InfoTip>Payload avisa al publicar, despublicar o cambiar el slug de un artículo. Cada aviso llega firmado con la clave de firma y una marca de tiempo de 5 minutos.</InfoTip>} />
           <div className="grid gap-3">
             <StatusTile
               icon={BookOpen}

@@ -24,7 +24,7 @@ export interface ColorRoleSpec<K extends string = ColorRoleKey> {
 }
 
 const ROLES: ColorRoleSpec[] = [
-  { key: "brand", label: "Color principal", hint: "Botones principales, menú y pestaña activos, interruptores, banda de correos y cabecera de PDF.", presets: ["#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
+  { key: "brand", label: "Color principal", hint: "Botones principales, menú y pestaña activos, interruptores, banda de correos y cabecera de PDF.", presets: ["#e8a33d", "#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
   { key: "accent", label: "Color de acento", hint: "Enlaces, iconos y etiquetas. Los fondos suaves se calculan solos.", presets: ["#26357a", "#1e40af", "#0e7490", "#2c7a66", "#7a5af8", "#b45309", "#be185d"] },
   { key: "menu", label: "Color del menú", hint: "Fondo del menú lateral. El texto se ajusta claro u oscuro.", presets: ["#141a33", "#0f172a", "#1c1917", "#14281f", "#2a1430", "#f4f5f8", "#ffffff"] },
 ];
@@ -37,7 +37,7 @@ export const PROTOTYPE_PALETTE: PaletteColors = { brand: "#0a3a73", accent: "#1f
 
 export function PalettePicker({ current, actual, onPick, disabled = false }: { current: PaletteColors; actual: PaletteColors; onPick: (colors: PaletteColors) => void; disabled?: boolean }) {
   const palettes = [
-    { key: "actual", label: "Actual", hint: "Rojo andino con azul índigo.", colors: actual },
+    { key: "actual", label: "Actual", hint: "Amarillo dorado con azul índigo.", colors: actual },
     { key: "prototipo", label: "Prototipo", hint: "Azul marino con dorado, como el prototipo.", colors: PROTOTYPE_PALETTE },
   ];
   const same = (colors: PaletteColors) => (Object.keys(colors) as ColorRoleKey[]).every((key) => colors[key].toLowerCase() === current[key].toLowerCase());
@@ -187,8 +187,8 @@ function Preview({ values, agency }: { values: BrandingValues; agency: BrandingO
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
-            <TintTile icon={Sparkles} tone="brand" label="Ventas del mes" value="S/ 184 200" note="+12 %" variant={values.tile_variant} />
-            <TintTile icon={CalendarCheck} tone="accent" label="Reservas activas" value="37" note="9 salen esta semana" variant={values.tile_variant} />
+            <TintTile icon={Sparkles} label="Ventas del mes" value="S/ 184 200" note="+12 %" variant={values.tile_variant} />
+            <TintTile icon={CalendarCheck} label="Reservas activas" value="37" note="9 salen esta semana" variant={values.tile_variant} />
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
             <span className="inline-flex h-8 items-center rounded-[10px] bg-[var(--brand)] px-3 font-semibold text-white shadow-[0_6px_16px_-8px_var(--brand)]">Nueva cotización</span>
@@ -249,7 +249,7 @@ export function BrandingStudio({ data, save = saveBranding, reset = resetBrandin
                   className={cn("group relative rounded-[16px] border p-2.5 text-left transition-[border-color,transform] duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed", selected ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-accent/40", RISE)}
                 >
                   <span className="pointer-events-none block">
-                    <TintTile icon={CalendarCheck} tone={index % 2 === 0 ? "t1" : "t4"} label="Reservas activas" value="37" note="9 esta semana" variant={variant.value as TileVariantName} />
+                    <TintTile icon={CalendarCheck} label="Reservas activas" value="37" note="9 esta semana" variant={variant.value as TileVariantName} />
                   </span>
                   <span className="mt-2 flex items-center justify-between px-1 text-[12.5px] font-semibold">
                     {variant.label}

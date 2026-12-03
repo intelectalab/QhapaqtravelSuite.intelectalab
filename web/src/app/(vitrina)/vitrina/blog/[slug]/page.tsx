@@ -4,21 +4,39 @@ import Link from "next/link";
 import { RichText } from "@/components/ui/RichText";
 import { StructuredData } from "@/features/site/StructuredData";
 import { Cover, TourCard } from "@/features/rutas-libres/Cards";
+import { PayloadArticle } from "@/features/rutas-libres/PayloadArticle";
 import { Crumbs } from "@/features/rutas-libres/Shell";
+import { mediaOf, mediaUrl, tourSlugs } from "@/lib/payload-blog";
 import { formatDate } from "@/lib/format";
 import { cityName, readMinutes, rlPath } from "@/lib/rutas-libres";
-import { getRlOverview, getRlPost, rlBase, rlOrigin } from "@/lib/server/rutas-libres";
+import { getListingsBySlug } from "@/lib/server/payload-blog";
+import { getRlArticle, getRlOverview, rlBase, rlOrigin } from "@/lib/server/rutas-libres";
 
 export async function generateMetadata({ params }: PageProps<"/vitrina/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const [post, origin] = await Promise.all([getRlPost(slug), rlOrigin()]);
+  const [{ post, payload }, origin] = await Promise.all([getRlArticle(slug), rlOrigin()]);
+  if (payload) {
+    const title = payload.meta?.title || payload.title;
+    const description = payload.meta?.description || payload.excerpt;
+    const image = mediaUrl(mediaOf(payload.meta?.image ?? payload.heroImage), "og");
+    return { title: { absolute: title }, description, keywords: payload.focusKeyword ? [payload.focusKeyword] : undefined, robots: payload.noindex ? { index: false, follow: true } : undefined, alternates: { canonical: payload.canonicalUrl || `${origin}/blog/${payload.slug}` }, openGraph: { title: payload.meta?.ogTitle || title, description, type: "article", publishedTime: payload.publishedAt ?? undefined, modifiedTime: payload.updatedAt, images: image ? [image] : undefined } };
+  }
   return { title: post.title, description: post.excerpt, keywords: [post.focus_keyword], alternates: { canonical: `${origin}/blog/${post.slug}` }, openGraph: { title: post.title, description: post.excerpt, type: "article", publishedTime: post.published_at ?? undefined } };
 }
 
 export default async function PostPage({ params }: PageProps<"/vitrina/blog/[slug]">) {
   const { slug } = await params;
-  const [post, overview, base, origin] = await Promise.all([getRlPost(slug), getRlOverview(), rlBase(), rlOrigin()]);
+  const [{ post, payload }, overview, base, origin] = await Promise.all([getRlArticle(slug), getRlOverview(), rlBase(), rlOrigin()]);
   const url = `${origin}/blog/${post.slug}`;
+  if (payload) {
+    const listings = await getListingsBySlug(tourSlugs(payload.content?.root));
+    return (
+      <>
+        <PayloadArticle post={payload} base={base} url={url} brand={overview.brand.name} listings={listings} />
+        <div className="rl-wrap pt-10"><Link href={rlPath(base, "/blog")} className="rl-ghost -ml-3"><ArrowLeft size={15} />Todas las guías</Link></div>
+      </>
+    );
+  }
   const tours = post.tours ?? [];
 
   return (

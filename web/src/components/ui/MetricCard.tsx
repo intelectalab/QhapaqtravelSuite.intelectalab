@@ -1,16 +1,15 @@
 "use client";
 
 import { Info } from "lucide-react";
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { InfoCover, InfoTip } from "@/components/ui/InfoTip";
 import { cn } from "@/lib/cn";
-import { toneStyle, type Tone } from "@/lib/tone";
+import { toneStyle } from "@/lib/tone";
 
 export interface MetricCardProps {
   label: string;
   value: ReactNode;
   icon?: ReactNode;
-  tone?: Tone;
   note?: ReactNode;
   info?: ReactNode;
   active?: boolean;
@@ -18,15 +17,15 @@ export interface MetricCardProps {
   testId?: string;
 }
 
-export function MetricCard({ label, value, icon, tone = "t1", note, info, active = false, onClick, testId }: MetricCardProps) {
+export function MetricCard({ label, value, icon, note, info, active = false, onClick, testId }: MetricCardProps) {
   const explains = !onClick && info;
   return (
     <div
       data-testid={onClick || explains ? undefined : testId}
-      style={toneStyle(tone)}
+      style={toneStyle("accent")}
       className={cn(
         "lift group relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-1.5 rounded-tile border p-1.5 transition-[border-color,box-shadow]",
-        active ? "border-[var(--tint)] bg-[color-mix(in_srgb,var(--tint)_16%,var(--surface))] shadow-[0_0_0_2px_var(--tint)]" : "border-[color-mix(in_srgb,var(--tint)_22%,transparent)] bg-[color-mix(in_srgb,var(--tint)_9%,var(--surface))] hover:border-[color-mix(in_srgb,var(--tint)_45%,transparent)]",
+        active ? "border-[var(--tint)] bg-[color-mix(in_srgb,var(--tint)_16%,var(--surface))] shadow-[0_0_0_2px_var(--tint)]" : "border-[color-mix(in_srgb,var(--tint)_14%,transparent)] bg-[color-mix(in_srgb,var(--tint)_5%,var(--surface))] hover:border-[color-mix(in_srgb,var(--tint)_32%,transparent)]",
       )}
     >
       {onClick && <button type="button" data-testid={testId} onClick={onClick} aria-pressed={active} aria-label={label} className="absolute inset-0 z-[1] rounded-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tint)]" />}
@@ -38,12 +37,11 @@ export function MetricCard({ label, value, icon, tone = "t1", note, info, active
         </span>
       )}
       {icon && (
-        <span className="pointer-events-none relative grid h-10 w-10 place-items-center overflow-hidden rounded-[11px] bg-[var(--tint)] text-white shadow-[0_8px_16px_-10px_var(--tint)]">
-          <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:16px_16px] opacity-[0.16] transition-[background-position] duration-700 ease-out group-hover:bg-[position:8px_8px]" />
-          <span className="relative transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110">{icon}</span>
+        <span className="pointer-events-none grid h-10 w-10 place-items-center rounded-[11px] bg-[color-mix(in_srgb,var(--tint)_13%,var(--surface))] text-[var(--tint)]">
+          <span className="transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110">{icon}</span>
         </span>
       )}
-      <span className={cn("pointer-events-none flex min-h-10 min-w-0 items-center gap-1 rounded-[11px] px-3 text-[12px] font-semibold transition-colors duration-300", !icon && "col-span-2", active ? "bg-[var(--tint)] text-white" : "bg-[color-mix(in_srgb,var(--tint)_14%,var(--surface))] text-[var(--tint)] group-hover:bg-[color-mix(in_srgb,var(--tint)_20%,var(--surface))]")}>
+      <span className={cn("pointer-events-none flex min-h-10 min-w-0 items-center gap-1 rounded-[11px] px-3 text-[12px] font-semibold transition-colors duration-300", !icon && "col-span-2", active ? "bg-[var(--tint)] text-white" : "bg-[color-mix(in_srgb,var(--tint)_8%,var(--surface))] text-[var(--tint)] group-hover:bg-[color-mix(in_srgb,var(--tint)_13%,var(--surface))]")}>
         <span className="line-clamp-2 py-1 leading-tight" title={label}>{label}</span>
         {explains && <Info size={13} strokeWidth={2.2} aria-hidden className="flex-none opacity-80" />}
         {onClick && info && (
@@ -63,5 +61,13 @@ export function MetricCard({ label, value, icon, tone = "t1", note, info, active
 }
 
 export function MetricCardRow({ children }: { children: ReactNode }) {
-  return <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">{children}</div>;
+  const count = Children.toArray(children).filter(isValidElement).length;
+  if (count === 4) {
+    return (
+      <div className="@container mb-4">
+        <div className="grid grid-cols-2 gap-3 @min-[836px]:grid-cols-4">{children}</div>
+      </div>
+    );
+  }
+  return <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(min(200px,calc(50%_-_6px)),1fr))]">{children}</div>;
 }

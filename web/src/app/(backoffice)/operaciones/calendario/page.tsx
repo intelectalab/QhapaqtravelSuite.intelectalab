@@ -27,10 +27,10 @@ export default async function CalendarioPage({ searchParams }: PageProps<"/opera
         info={<InfoTip>El punto naranja y el borde discontinuo marcan servicios sin confirmar por el proveedor o sin guía, conductor ni vehículo, y salidas sin guía o sin vehículo.</InfoTip>}
       />
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={Route} tone="t1" label="Servicios del mes" value={data.kpis.services} info="Servicios de reservas no canceladas con fecha en el mes que estás viendo." />
-        <TintTile icon={UsersRound} tone="ok" label="Salidas programadas" value={data.kpis.departures} info="Salidas de Catálogo, Salidas y disponibilidad, no canceladas, con fecha en el mes que estás viendo." />
-        <TintTile icon={CircleAlert} tone="warn" label="Pendientes" value={data.kpis.pending} note="Proveedor o recursos" info="Servicios del mes sin confirmar por el proveedor o sin guía, conductor ni vehículo, más las salidas del mes sin guía o sin vehículo." />
-        <TintTile icon={Clock3} tone="violet" label="Hoy" value={data.kpis.today} note={formatDate(data.today)} info="Servicios y salidas programados para hoy, de cualquier mes que estés viendo." />
+        <TintTile icon={Route} label="Servicios del mes" value={data.kpis.services} info="Servicios de reservas no canceladas con fecha en el mes que estás viendo." />
+        <TintTile icon={UsersRound} label="Salidas programadas" value={data.kpis.departures} info="Salidas de Catálogo, Salidas y disponibilidad, no canceladas, con fecha en el mes que estás viendo." />
+        <TintTile icon={CircleAlert} label="Pendientes" value={data.kpis.pending} note="Proveedor o recursos" info="Servicios del mes sin confirmar por el proveedor o sin guía, conductor ni vehículo, más las salidas del mes sin guía o sin vehículo." />
+        <TintTile icon={Clock3} label="Hoy" value={data.kpis.today} note={formatDate(data.today)} info="Servicios y salidas programados para hoy, de cualquier mes que estés viendo." />
       </section>
       <OpsCalendar key={data.month} data={data} />
     </>

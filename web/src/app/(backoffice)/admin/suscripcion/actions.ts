@@ -3,6 +3,7 @@
 import type { AdminActionState, PlanChangePreview } from "@/lib/admin";
 import { fields, list, sendAdmin, text } from "@/lib/server/admin";
 import { apiFetch } from "@/lib/server/api";
+import type { GatewaySession, PayResult, SessionResult } from "@/lib/payment-gateway";
 
 const PATH = "/admin/suscripcion";
 
@@ -74,6 +75,16 @@ export async function payInvoice(_state: AdminActionState, form: FormData): Prom
 export async function openCardSession(): Promise<{ session: string | null; message: string | null }> {
   const result = await apiFetch<{ session: string }>("/billing/payment-methods/setup-intent", { method: "POST", body: {} });
   return result.ok && result.data ? { session: result.data.session, message: null } : { session: null, message: result.error?.message ?? "No pudimos abrir la pasarela." };
+}
+
+export async function openGatewayCardSession(): Promise<SessionResult> {
+  const result = await apiFetch<{ card_session?: GatewaySession }>("/billing/payment-methods/setup-intent", { method: "POST", body: {} });
+  return result.ok && result.data?.card_session ? { ok: true, session: result.data.card_session } : { ok: false, message: result.error?.message ?? "No pudimos abrir la pasarela." };
+}
+
+export async function saveGatewayCard(session: string, token: string, holder: string | null): Promise<PayResult> {
+  const result = await sendAdmin("/billing/payment-methods/default", "PUT", { session, token, holder }, PATH, "No pudimos guardar la tarjeta.");
+  return { ok: result.done, message: result.done ? "Tarjeta guardada. La usaremos para las próximas facturas." : result.message };
 }
 
 export async function saveCard(card: { session: string; token: string; brand: string; last4: string; exp_month: number; exp_year: number; holder: string }): Promise<AdminActionState> {

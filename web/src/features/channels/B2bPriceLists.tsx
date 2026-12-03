@@ -112,7 +112,7 @@ function ManageRates({ product, agencies, canManage }: { product: Product; agenc
                       <span className="text-[12px] text-fg-3">{rate.price_list ?? "Sin lista"} · comisión {formatPercent(rate.commission_pct, 0)} · {rate.credit_allowed ? "con crédito" : "solo prepago"}{rate.valid_to ? ` · hasta ${formatDate(rate.valid_to)}` : ""}</span>
                     </span>
                     <span className="flex items-center gap-2">
-                      <b className="text-[13px]">{formatMoney(rate.net_price, rate.currency)}</b>
+                      <b className="whitespace-nowrap text-[13px]">{formatMoney(rate.net_price, rate.currency)}</b>
                       {rate.expired && <ChannelBadge status="vencida" />}
                       {canManage && (
                         <RowActions>

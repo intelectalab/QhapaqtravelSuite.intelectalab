@@ -41,7 +41,7 @@ export default async function LegalPage({ params }: PageProps<"/sitio/[agencia]/
         <article>
           {page.source === "agency" && (
             <p className="mb-6 flex items-start gap-2 rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-fg-2">
-              <Info size={15} className="mt-0.5 flex-none text-brand" />
+              <Info size={15} className="mt-0.5 flex-none text-brand-ink" />
               {t.generated}
             </p>
           )}

@@ -11,6 +11,7 @@ use App\Jobs\RelayOutbox;
 use App\Jobs\SendNotificationEmail;
 use App\Jobs\SendPaymentReminders;
 use App\Jobs\SendPlainMail;
+use App\Jobs\SyncSupplierAdapters;
 use App\Jobs\TenantJob;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -207,4 +208,16 @@ it('los correos del sistema salen por la cola notifications', function () {
     app(Invitations::class)->send('nuevo@example.test', 'Usuario Nuevo', 'Andes Horizonte', 'token-pest');
 
     Queue::assertPushedOn('notifications', SendPlainMail::class, fn (SendPlainMail $mail) => $mail->to === 'nuevo@example.test' && str_contains($mail->body, '/invitacion/token-pest'));
+});
+
+it('JOB-07 no registra errores de las integraciones que todavía no tienen prueba de conexión', function () {
+    inTenantA(fn () => DB::table('integration_adapters')->whereIn('kind', ['maps', 'suppliers'])->update(['status' => 'activo']));
+
+    runTenantJob(new SyncSupplierAdapters);
+
+    $errors = inTenantA(fn () => DB::table('integration_errors')->where('source', 'integration')->whereIn('ref_code', inTenantA(fn () => DB::table('integration_adapters')->whereIn('kind', ['maps', 'suppliers'])->pluck('code')->all()))->count());
+
+    expect($errors)->toBe(0)
+        ->and(scheduledJob('JOB-07')->last_result)->not->toContain('INT-05')
+        ->and(scheduledJob('JOB-07')->last_result)->not->toContain('INT-06');
 });

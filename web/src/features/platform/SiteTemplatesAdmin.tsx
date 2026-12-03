@@ -26,7 +26,7 @@ export function TemplatesKpis({ overview }: { overview: TemplatesAdminOverview }
 
   return (
     <section aria-label="Resumen" className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <TintTile icon={Clock3} tone={kpis.pending_submissions ? "sun" : "ok"} label="En revisión" value={kpis.pending_submissions} note="Envíos recibidos o validando" info="Envíos de versiones del equipo o de partners que esperan validaciones y revisión visual." />
+      <TintTile icon={Clock3} label="En revisión" value={kpis.pending_submissions} note="Envíos recibidos o validando" info="Envíos de versiones del equipo o de partners que esperan validaciones y revisión visual." />
     </section>
   );
 }

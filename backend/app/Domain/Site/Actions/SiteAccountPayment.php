@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Site\Actions;
 
 use App\Domain\Finance\Events\PaymentApplied;
+use App\Domain\Finance\Support\PaymentFees;
 use App\Domain\Finance\Support\ReceivableLedger;
 use App\Domain\Portal\Support\PortalAccount;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -27,6 +28,7 @@ final class SiteAccountPayment
         private readonly ReceivableLedger $ledger,
         private readonly AuditLogger $audit,
         private readonly CardPayments $cards,
+        private readonly PaymentFees $fees,
     ) {}
 
     public function session(PortalAccount $account, string $code): array
@@ -100,6 +102,7 @@ final class SiteAccountPayment
 
                 if ($result === 'aprobado') {
                     DB::table('fin_payment_applications')->insert(['payment_id' => $paymentId, 'receivable_id' => $receivable->id, 'amount' => (string) $amount, 'applied_at' => now()]);
+                    $this->fees->record([$paymentId]);
                     $this->ledger->recalculate((string) $receivable->id, null);
                     PaymentApplied::dispatch($paymentId, (string) $account->user->getKey());
                 }

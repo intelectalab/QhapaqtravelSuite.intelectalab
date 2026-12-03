@@ -71,7 +71,6 @@ export function BusinessHoursCard({ hours, manage, index }: { hours: BusinessHou
     <SectionCard
       index={index}
       icon={Clock3}
-      tone="t1"
       title="Horario de atención"
       updated={hours.updated_at}
       action={

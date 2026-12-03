@@ -9,6 +9,7 @@ use App\Domain\Integrations\Support\AttachmentGuard;
 use App\Domain\Operations\Support\EvidenceStore;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Storage\SignedUploadHeaders;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
@@ -28,7 +29,7 @@ final class EvidenceWorkflow
         $this->ensureSize($size);
         $disk = EvidenceStore::disk();
 
-        if (! $disk->providesTemporaryUploadUrls()) {
+        if (! EvidenceStore::supportsUploadUrls($disk)) {
             throw ApiException::conflict('OPS-BR-70', 'El almacenamiento no admite cargas prefirmadas. Sube el archivo desde la ficha de la orden.');
         }
 
@@ -50,7 +51,7 @@ final class EvidenceWorkflow
             'upload_id' => $uploadId,
             'method' => 'PUT',
             'url' => $signed['url'],
-            'headers' => ['Content-Type' => $mime, ...($signed['headers'] ?? [])],
+            'headers' => SignedUploadHeaders::from($mime, $signed),
             'expires_at' => $expires->toIso8601String(),
         ];
     }

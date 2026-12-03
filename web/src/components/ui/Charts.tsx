@@ -1,7 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+
+const TICK_WIDTH = 52;
+
+function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width];
+}
 
 function scale(values: number[], height: number, padding = 4): number[] {
   const max = Math.max(...values);
@@ -111,12 +126,14 @@ export interface BarDatum {
 export function BarChart({ data, height = 118, reference }: { data: BarDatum[]; height?: number; reference?: { value: number; label: string } }) {
   const [active, setActive] = useState<string | null>(null);
   const max = Math.max(...data.map((item) => item.value), reference?.value ?? 0) || 1;
+  const [ref, width] = useWidth<HTMLDivElement>();
   const dense = data.length > 12;
-  const every = dense ? Math.ceil(data.length / 8) : 1;
+  const ticks = width > 0 ? Math.max(2, Math.min(8, Math.floor(width / TICK_WIDTH))) : 8;
+  const every = dense ? Math.ceil(data.length / ticks) : 1;
   const edge = (index: number) => (!dense ? "left-1/2 -translate-x-1/2" : index < data.length * 0.2 ? "left-0" : index >= data.length * 0.8 ? "right-0" : "left-1/2 -translate-x-1/2");
 
   return (
-    <div className={cn("grid items-end", dense ? "gap-1" : "gap-3.5")} style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }} onPointerLeave={() => setActive(null)}>
+    <div ref={ref} className={cn("grid items-end", dense ? "gap-1" : "gap-3.5")} style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }} onPointerLeave={() => setActive(null)}>
       {data.map((item, index) => {
         const isActive = active === item.label;
         const dimmed = active !== null && !isActive;

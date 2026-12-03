@@ -3,13 +3,21 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { apiFetch } from "@/lib/server/api";
-import { confirmMfa, type FormState } from "@/lib/server/auth";
+import { confirmMfa, confirmMfaSetup, startMfaSetup, type FormState, type MfaSetupState } from "@/lib/server/auth";
 import type { PlanChangePreview } from "@/lib/admin";
 import { TENANT_STEP_FIELDS, type BillingCycle, type PlanEffective, type ProvisionPayload } from "@/lib/platform";
 import { stepByField, wizardFailure, type WizardResult } from "@/lib/wizard";
 
 export async function platformVerifyMfa(_state: FormState, form: FormData): Promise<FormState> {
   return confirmMfa("platform", form);
+}
+
+export async function platformStartMfaSetup(): Promise<MfaSetupState> {
+  return startMfaSetup("platform");
+}
+
+export async function platformConfirmMfaSetup(state: MfaSetupState, form: FormData): Promise<MfaSetupState> {
+  return confirmMfaSetup(state, form, "platform");
 }
 
 const lockVersion = (form: FormData) => String(form.get("lock_version") ?? "").trim() || undefined;

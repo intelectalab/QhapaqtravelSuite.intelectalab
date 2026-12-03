@@ -5,10 +5,18 @@ import { apiFetch } from "@/lib/server/api";
 import type { FormState } from "@/lib/server/auth";
 
 export async function acceptInvitation(_state: FormState, form: FormData): Promise<FormState> {
+  return accept("/auth/invitations", form);
+}
+
+export async function acceptConsoleInvitation(_state: FormState, form: FormData): Promise<FormState> {
+  return accept("/platform/auth/invitations", form);
+}
+
+async function accept(base: string, form: FormData): Promise<FormState> {
   const token = String(form.get("token") ?? "");
   const password = String(form.get("password") ?? "");
   const confirmation = String(form.get("password_confirmation") ?? "");
-  const result = await apiFetch<{ email: string; home?: string }>(`/auth/invitations/${encodeURIComponent(token)}/accept`, { method: "POST", auth: false, body: { password, password_confirmation: confirmation } });
+  const result = await apiFetch<{ email: string; home?: string }>(`${base}/${encodeURIComponent(token)}/accept`, { method: "POST", auth: false, body: { password, password_confirmation: confirmation } });
 
   if (!result.ok) {
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;

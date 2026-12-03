@@ -24,10 +24,10 @@ const PURPOSE_LABELS: Record<string, string> = { principal: "Sitio principal", r
 export function BrandTiles({ domains, seo, redirects }: { domains: DomainsOverview; seo: SeoOverview; redirects: RedirectsOverview }) {
   return (
     <TileGrid>
-      <TintTile icon={Globe} tone="t1" label="Dominios" value={domains.kpis.total} note={`${domains.kpis.verified} verificados`} info={<p>Dominios propios registrados, sin contar los retirados. Mientras no estén verificados, el sitio sigue en {domains.fallback_host}.</p>} />
-      <TintTile icon={FileSearch} tone={seo.kpis.average !== null && seo.kpis.average >= 80 ? "ok" : "sun"} label="Puntaje SEO medio" value={seo.kpis.average === null ? "—" : `${seo.kpis.average} / 100`} note={`${seo.kpis.pages} páginas auditadas`} info={<p>Promedio de la auditoría por página: título, descripción, H1, texto, imágenes con alt, datos estructurados, canónica, velocidad y palabra clave.</p>} />
-      <TintTile icon={MousePointerClick} tone="info" label="Clics orgánicos (28 d)" value={formatNumber(seo.kpis.clicks_28d)} note="Search Console" info={<p>Clics desde Google de los últimos 28 días, sumados por página. Se actualizan con el adaptador de Search Console.</p>} />
-      <TintTile icon={Route} tone="violet" label="Redirecciones activas" value={redirects.kpis.active} note={`${formatNumber(redirects.kpis.hits)} visitas recuperadas`} info={<p>Rutas antiguas que llevan a tu página nueva sin perder posicionamiento.</p>} />
+      <TintTile icon={Globe} label="Dominios" value={domains.kpis.total} note={`${domains.kpis.verified} verificados`} info={<p>Dominios propios registrados, sin contar los retirados. Mientras no estén verificados, el sitio sigue en {domains.fallback_host}.</p>} />
+      <TintTile icon={FileSearch} label="Puntaje SEO medio" value={seo.kpis.average === null ? "—" : `${seo.kpis.average} / 100`} note={`${seo.kpis.pages} páginas auditadas`} info={<p>Promedio de la auditoría por página: título, descripción, H1, texto, imágenes con alt, datos estructurados, canónica, velocidad y palabra clave.</p>} />
+      <TintTile icon={MousePointerClick} label="Clics orgánicos (28 d)" value={formatNumber(seo.kpis.clicks_28d)} note="Search Console" info={<p>Clics desde Google de los últimos 28 días, sumados por página. Se actualizan con el adaptador de Search Console.</p>} />
+      <TintTile icon={Route} label="Redirecciones activas" value={redirects.kpis.active} note={`${formatNumber(redirects.kpis.hits)} visitas recuperadas`} info={<p>Rutas antiguas que llevan a tu página nueva sin perder posicionamiento.</p>} />
     </TileGrid>
   );
 }

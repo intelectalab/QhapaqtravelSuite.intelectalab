@@ -11,6 +11,7 @@ use App\Domain\B2bPortal\Support\B2bAccount;
 use App\Domain\B2bPortal\Support\B2bCatalog;
 use App\Domain\B2bPortal\Support\B2bPortalDirectory;
 use App\Domain\Booking\Actions\ReservationWorkflow;
+use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Channels\Support\ChannelKit;
 use App\Domain\Iam\Actions\AuthenticateUser;
 use App\Domain\Iam\Models\AccessToken;
@@ -20,7 +21,9 @@ use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 final class B2bPortalController
 {
@@ -42,6 +45,15 @@ final class B2bPortalController
     public function catalog(Request $request): JsonResponse
     {
         return $this->json($this->directory->catalog($this->account($request)));
+    }
+
+    public function photo(Request $request, string $key, ProductPhotos $photos): Response
+    {
+        $this->account($request);
+        $photo = $photos->find($key, null, true);
+        abort_if($photo === null, 404);
+
+        return response((string) Storage::disk((string) $photo->file_disk)->get((string) $photo->file_path), 200, ['Content-Type' => $photo->mime, 'Cache-Control' => 'private, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function product(Request $request, string $code): JsonResponse

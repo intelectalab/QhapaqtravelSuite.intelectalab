@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { AdminActionState } from "@/lib/admin";
 import { sendAdmin, text } from "@/lib/server/admin";
+import { apiFetch } from "@/lib/server/api";
 
 const PATH = "/admin/integraciones";
 
@@ -23,6 +24,24 @@ export async function connectAgencyMail(_state: AdminActionState, form: FormData
   );
   if (result.done) revalidatePath("/dashboard");
   return result;
+}
+
+export async function connectAgencyInbox(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  const port = text(form, "port");
+  return sendAdmin("/settings/incoming-mail", "PUT", { folder: text(form, "folder") ?? null, ...(form.has("host") ? { host: text(form, "host"), port: port ? Number(port) : null, encryption: text(form, "encryption") } : {}) }, PATH, "No pudimos conectar tu buzón.");
+}
+
+export async function disconnectAgencyInbox(): Promise<AdminActionState> {
+  return sendAdmin("/settings/incoming-mail", "DELETE", {}, PATH, "No pudimos apagar la lectura del buzón.");
+}
+
+export async function syncAgencyInbox(): Promise<AdminActionState> {
+  const result = await apiFetch<{ result: { received: number; duplicates: number; error?: string } }>("/settings/incoming-mail/sync", { method: "POST", body: {} });
+  revalidatePath(PATH);
+  if (!result.ok || !result.data) return { done: false, message: result.error?.message ?? "No pudimos revisar el buzón." };
+  const outcome = result.data.result;
+  if (outcome.error) return { done: false, message: outcome.error };
+  return { done: true, message: outcome.received === 0 ? "Sin correos nuevos." : outcome.received === 1 ? "1 correo nuevo en la bandeja." : `${outcome.received} correos nuevos en la bandeja.` };
 }
 
 export async function disconnectAgencyMail(): Promise<AdminActionState> {

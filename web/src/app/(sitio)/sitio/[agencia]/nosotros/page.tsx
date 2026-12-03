@@ -36,7 +36,7 @@ export default async function AboutPage({ params }: PageProps<"/sitio/[agencia]/
         <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map((stat, index) => (
             <div key={stat.label} style={{ animationDelay: `${index * 80}ms` }} className="lift flex animate-[rise-in_460ms_cubic-bezier(0.22,1,0.36,1)_backwards] flex-col gap-2 rounded-2xl border border-line bg-surface p-5">
-              <stat.icon size={20} className="text-brand" />
+              <stat.icon size={20} className="text-brand-ink" />
               <span className="text-[30px] font-bold leading-none tracking-tight text-fg">{stat.value}</span>
               <span className="text-[13px] text-fg-2">{stat.label}</span>
             </div>
@@ -53,7 +53,7 @@ export default async function AboutPage({ params }: PageProps<"/sitio/[agencia]/
             <div className="grid gap-4 sm:grid-cols-2">
               {profile.sedes.map((sede) => (
                 <div key={sede.id} className="lift rounded-2xl border border-line bg-surface p-5">
-                  <p className="flex items-center gap-2 text-[15px] font-semibold text-fg"><MapPin size={16} className="text-brand" />{sede.name}</p>
+                  <p className="flex items-center gap-2 text-[15px] font-semibold text-fg"><MapPin size={16} className="text-brand-ink" />{sede.name}</p>
                   {sede.address && <p className="mt-1.5 text-[13.5px] text-fg-2">{sede.address}</p>}
                   {sede.phone && <p className="mt-1 flex items-center gap-1.5 text-[13px] text-fg-3"><Phone size={13} />{sede.phone}</p>}
                 </div>
@@ -61,7 +61,7 @@ export default async function AboutPage({ params }: PageProps<"/sitio/[agencia]/
             </div>
           </div>
           <div className="rounded-2xl border border-line bg-surface-2 p-5">
-            <h2 className="mb-3 flex items-center gap-2 text-[16px] font-bold text-fg"><Building2 size={17} className="text-brand" />{t.company}</h2>
+            <h2 className="mb-3 flex items-center gap-2 text-[16px] font-bold text-fg"><Building2 size={17} className="text-brand-ink" />{t.company}</h2>
             <dl className="grid gap-2 text-[13.5px]">
               <div><dt className="text-fg-3">{profile.agency.legal_name}</dt><dd className="font-semibold text-fg">RUC {profile.agency.ruc}</dd></div>
               {profile.agency.registry && <div><dd className="text-fg-2">{profile.agency.registry}</dd></div>}

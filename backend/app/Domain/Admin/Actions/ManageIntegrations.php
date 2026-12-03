@@ -29,6 +29,11 @@ final class ManageIntegrations
         private readonly TenantContext $context,
     ) {}
 
+    public static function testable(string $kind): bool
+    {
+        return isset(self::CONTRACTS[$kind]);
+    }
+
     public function configure(string $code, array $data, User $actor): void
     {
         DB::transaction(function () use ($code, $data, $actor): void {

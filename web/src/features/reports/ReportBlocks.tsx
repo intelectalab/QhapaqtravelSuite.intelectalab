@@ -10,7 +10,7 @@ export function ShareBars({ title, icon, rows, tone, empty }: { title: string; i
   const total = rows.reduce((sum, row) => sum + row.sales, 0) || 1;
   return (
     <Card>
-      <TintCardTitle icon={icon} title={title} tone={tone} />
+      <TintCardTitle icon={icon} title={title} />
       {rows.length === 0 ? (
         <p className="text-[13px] text-fg-3">{empty}</p>
       ) : (

@@ -23,7 +23,7 @@ async function newRolePage(browser: Browser, alias: RoleAlias): Promise<Page> {
 /** Enlace mágico del portal del pasajero (esp. 08 §6: auth/link → auth/verify). */
 async function passengerMagicLink(email: string, reservationCode: string): Promise<string> {
   const api = await request.newContext({ baseURL: `${API_URL}/` });
-  const r = await api.post(API.passengerLink.slice(1), { data: { email, reservation_code: reservationCode } });
+  const r = await api.post(API.passengerLink.slice(1), { data: { email, code: reservationCode } });
   expect(r.status(), 'solicitud de enlace mágico').toBeLessThan(300);
   const mailpit = await request.newContext({ baseURL: process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025' });
   // Último correo al pasajero; se extrae el primer enlace https?://…/portal-pasajero/…?token=
@@ -31,7 +31,7 @@ async function passengerMagicLink(email: string, reservationCode: string): Promi
   const id = list.messages?.[0]?.ID;
   expect(id, 'correo con enlace mágico en Mailpit').toBeTruthy();
   const msg = await (await mailpit.get(`api/v1/message/${id}`)).json();
-  const m = /(https?:\/\/[^\s"'<>]+token=[^\s"'<>]+)/.exec(msg.HTML ?? msg.Text ?? '');
+  const m = /(https?:\/\/[^\s"'<>]+token=[^\s"'<>]+)/.exec(`${msg.HTML ?? ''} ${msg.Text ?? ''}`);
   expect(m, 'enlace con token').toBeTruthy();
   await api.dispose(); await mailpit.dispose();
   return m![1];

@@ -39,7 +39,7 @@ export function OwnReviewSummary({ overview }: { overview: OwnReviewsOverview })
   return (
     <div className="mb-5 grid gap-5 lg:grid-cols-2">
       <Card>
-        <TintCardTitle icon={Star} title="Distribución" tone="sun" />
+        <TintCardTitle icon={Star} title="Distribución" />
         <ul className="flex flex-col gap-2">
           {overview.distribution.map((item) => (
             <li key={item.stars} className="group grid grid-cols-[52px_1fr_28px] items-center gap-2.5 text-[12.5px]" title={`${item.count} reseñas con ${item.stars} estrellas`}>
@@ -51,7 +51,7 @@ export function OwnReviewSummary({ overview }: { overview: OwnReviewsOverview })
         </ul>
       </Card>
       <Card>
-        <TintCardTitle icon={BadgeCheck} title="Por producto" tone="t1" />
+        <TintCardTitle icon={BadgeCheck} title="Por producto" />
         <ul className="flex flex-col gap-2.5">
           {overview.by_product.map((product) => (
             <li key={product.code} className="lift flex items-center justify-between gap-3 rounded-tile border border-line px-3 py-2">
@@ -62,7 +62,7 @@ export function OwnReviewSummary({ overview }: { overview: OwnReviewsOverview })
         </ul>
       </Card>
       <Card>
-        <TintCardTitle icon={ThumbsUp} title="Por aspecto" tone="t4" />
+        <TintCardTitle icon={ThumbsUp} title="Por aspecto" />
         <ul className="flex flex-col gap-2">
           {overview.subratings.map((item) => (
             <li key={item.key} className="grid grid-cols-[110px_1fr_34px] items-center gap-2.5 text-[12.5px]" title={item.count ? `${item.count} calificaciones` : "Sin calificaciones"}>
@@ -74,7 +74,7 @@ export function OwnReviewSummary({ overview }: { overview: OwnReviewsOverview })
         </ul>
       </Card>
       <Card>
-        <TintCardTitle icon={CircleCheck} title="Últimas publicadas" tone="ok" />
+        <TintCardTitle icon={CircleCheck} title="Últimas publicadas" />
         {latest.length === 0 ? (
           <p className="rounded-tile border border-dashed border-line px-4 py-6 text-center text-[13px] text-fg-3">Aún no hay reseñas publicadas.</p>
         ) : (

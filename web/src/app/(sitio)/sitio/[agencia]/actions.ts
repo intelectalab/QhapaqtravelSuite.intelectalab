@@ -6,7 +6,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { accountCookie, cartCookie, NO_EXTRAS, orderCookie, SITE_CURRENCY_COOKIE, siteHref, type AccountMe, type ChatMessage, type BookingExtras, type CalendarMonth, type PaymentMode, type Quote, type SiteFormState } from "@/lib/site";
 import { parseSiteLocale, SITE_LOCALE_COOKIE } from "@/lib/site-i18n";
-import type { GatewaySession, SessionResult } from "@/lib/payment-gateway";
+import { authenticationResult, type GatewaySession, type PayResult, type SessionResult } from "@/lib/payment-gateway";
+import type { SiteTagsPayload } from "@/lib/site-tags";
 import { captchaHeaders } from "@/lib/server/captcha";
 import { apiFetch } from "@/lib/server/api";
 import { accountFetch, accountToken, cartHeaders, readSite, sendSite, siteBase, siteRequestHeaders } from "@/lib/server/site";
@@ -213,7 +214,7 @@ export async function placeOrder(agencia: string, _state: SiteFormState, form: F
   redirect(`${await siteBase(agencia)}/confirmacion/${result.data.code}`);
 }
 
-export async function payOrder(agencia: string, code: string, payment: Record<string, string>): Promise<{ ok: boolean; message: string | null }> {
+export async function payOrder(agencia: string, code: string, payment: Record<string, string>): Promise<PayResult> {
   const token = (await cookies()).get(orderCookie(code))?.value;
   const orderHeaders: Record<string, string> = token ? { "X-Order-Token": token } : {};
   let body: Record<string, string> = payment;
@@ -225,6 +226,8 @@ export async function payOrder(agencia: string, code: string, payment: Record<st
   const result = await sendSite<{ payment: { result: string; message: string } }>(agencia, `/orders/${encodeURIComponent(code)}/payments`, body, orderHeaders);
   revalidatePath(`/sitio/${agencia}/confirmacion/${code}`);
   if (!result.ok || !result.data) {
+    const authenticate = authenticationResult(result.error);
+    if (authenticate) return authenticate;
     const errors = fieldErrors(result.error?.errors);
     return { ok: false, message: Object.values(errors)[0] ?? (result.status === 404 ? "No encontramos el pedido en este navegador." : (result.error?.message ?? "No pudimos registrar el pago.")) };
   }
@@ -348,10 +351,12 @@ export async function sendArcoRequest(agencia: string, _state: SiteFormState, fo
   return { status: "done", message: "Registramos tu solicitud. Te responderemos dentro del plazo legal." };
 }
 
-export async function payReceivable(agencia: string, code: string, payment: Record<string, string>): Promise<{ ok: boolean; message: string | null }> {
+export async function payReceivable(agencia: string, code: string, payment: Record<string, string>): Promise<PayResult> {
   const result = await accountFetch<{ result: string; message: string }>(agencia, `/me/receivables/${encodeURIComponent(code)}/payments`, { method: "POST", body: payment });
   revalidatePath(`/sitio/${agencia}/cuenta/pagos`);
   if (!result.ok || !result.data) {
+    const authenticate = authenticationResult(result.error);
+    if (authenticate) return authenticate;
     const errors = fieldErrors(result.error?.errors);
     return { ok: false, message: Object.values(errors)[0] ?? result.error?.message ?? "No pudimos registrar el pago." };
   }
@@ -419,4 +424,14 @@ export async function readSiteChat(agencia: string): Promise<ChatResult> {
 export async function recordSiteEvents(agencia: string, payload: { session_id: string; currency?: string; events: { event: string; params?: Record<string, unknown> }[] }): Promise<boolean> {
   const result = await sendSite<{ recorded: number }>(agencia, "/analytics/events", { ...payload, consent: true });
   return result.ok;
+}
+
+export async function loadSiteTags(agencia: string, path: string): Promise<SiteTagsPayload | null> {
+  const result = await readSite<SiteTagsPayload>(agencia, `/site/tags?path=${encodeURIComponent(path.slice(0, 300))}`);
+  return result.ok ? result.data : null;
+}
+
+export async function recordCookieConsent(agencia: string, payload: { visitor_id: string | null; analytics: boolean; marketing: boolean; choice: "aceptar_todo" | "rechazar" | "configurar"; policy_version: string }): Promise<string | null> {
+  const result = await sendSite<{ visitor_id: string }>(agencia, "/consent", payload);
+  return result.ok ? (result.data?.visitor_id ?? null) : null;
 }

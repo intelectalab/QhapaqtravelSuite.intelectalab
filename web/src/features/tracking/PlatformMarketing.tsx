@@ -82,9 +82,13 @@ export function BlogSyncPanel({ status }: { status: BlogSyncStatus }) {
           <Link href="/plataforma/integraciones/blog-de-la-vitrina" className="font-semibold text-accent hover:underline">
             {status.configured ? "Clave de firma" : "Generar la clave de firma"}
           </Link>
-          <a href={status.admin_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
-            Abrir panel de Payload <ExternalLink size={13} />
-          </a>
+          {status.admin_url ? (
+            <a href={status.admin_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+              Abrir panel de Payload <ExternalLink size={13} />
+            </a>
+          ) : (
+            <Link href="/plataforma/integraciones/blog-de-la-vitrina" className="font-semibold text-accent hover:underline">Falta la dirección del panel</Link>
+          )}
         </span>
       </div>
       <DataTable screen="vitrina-blog" rows={status.posts} columns={columns} getKey={(row) => row.payload_id ?? row.slug} entityLabel="artículos" searchText={(row) => `${row.title} ${row.slug} ${row.focus_keyword}`} searchPlaceholder="Buscar artículo o slug" metrics={blogMetrics} emptyTitle="Aún no hay artículos" />

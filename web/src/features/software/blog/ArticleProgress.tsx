@@ -106,12 +106,12 @@ export function ArticleOutline({ slug, outline, targetId, useful }: { slug: stri
         <span className="font-mono text-[12px] text-fg-3">{progress} %</span>
       </div>
       <span aria-hidden className="mt-3 block h-1.5 overflow-hidden rounded-full bg-surface-2">
-        <span className="weave-line block h-full origin-left rounded-full transition-transform duration-200" style={{ transform: `scaleX(${progress / 100})` }} />
+        <span className="brand-line block h-full origin-left rounded-full transition-transform duration-200" style={{ transform: `scaleX(${progress / 100})` }} />
       </span>
       <ol className="mt-4 grid gap-0.5">
         {outline.map((item, index) => (
           <li key={item.id}>
-            <a href={`#${item.id}`} aria-current={active === item.id ? "location" : undefined} className={cn("group flex gap-2.5 rounded-[10px] px-2 py-1.5 text-[13px] leading-snug transition", active === item.id ? "bg-surface-2 font-semibold text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}>
+            <a href={`#${item.id}`} onClick={() => setActive(item.id)} aria-current={active === item.id ? "location" : undefined} className={cn("group flex gap-2.5 rounded-[10px] px-2 py-1.5 text-[13px] leading-snug transition", active === item.id ? "bg-surface-2 font-semibold text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}>
               <span className={cn("font-mono text-[11.5px] leading-5", active === item.id ? "text-t3" : "text-fg-3")}>{String(index + 1).padStart(2, "0")}</span>
               {item.text}
             </a>

@@ -57,7 +57,7 @@ final class PlatformInvoiceSheet
                 'registry' => null,
                 'initials' => 'KC',
                 'brand' => AgencyLetterhead::ACCENT,
-                'accent' => AgencyLetterhead::BRAND,
+                'accent' => AgencyLetterhead::ACCENT,
                 'ink' => AgencyLetterhead::INK,
             ],
             'document' => [

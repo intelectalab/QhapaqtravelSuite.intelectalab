@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { AboutData, CheckoutTerms, DestinationCard, DestinationDetail, FormOptions, HomeData, ListingData, ListingKey, OffersData, PostDetail, PostSummary, ProductDetail, SitePage, SiteProfile } from "@/lib/site";
-import { accountCookie, cartCookie, listingQuery, orderCookie, SITE_CURRENCY_COOKIE, siteHref, type SiteCart, type SiteOrder } from "@/lib/site";
+import { accountCookie, cartCookie, listingQuery, orderCookie, resolvePhotoKeys, SITE_CURRENCY_COOKIE, siteHref, type SiteCart, type SiteOrder } from "@/lib/site";
 import { REALMS } from "@/lib/realms";
 import { PREVIEW_COOKIE, withTextOverrides, type SitePreview } from "@/lib/site-design";
 import { parseSiteLocale, SITE_LOCALE_COOKIE, siteText, type SiteLocale, type SiteText } from "@/lib/site-i18n";
@@ -37,8 +37,13 @@ async function siteHeaders(agencia: string, extra: Record<string, string> = {}):
 
 export const siteRequestHeaders = siteHeaders;
 
+async function fetchSite<T>(agencia: string, path: string, init: Parameters<typeof apiFetch>[1]) {
+  const [result, base] = await Promise.all([apiFetch<T>(sitePath(path), init), siteBase(agencia)]);
+  return result.data === null ? result : { ...result, data: resolvePhotoKeys(result.data, base) };
+}
+
 async function read<T>(agencia: string, path: string, extra: Record<string, string> = {}): Promise<T> {
-  const result = await apiFetch<T>(sitePath(path), { auth: false, headers: await siteHeaders(agencia, extra) });
+  const result = await fetchSite<T>(agencia, path, { auth: false, headers: await siteHeaders(agencia, extra) });
   if (result.status === 404) notFound();
   if (!result.ok || result.data === null) throw new Error(result.error?.message ?? "No pudimos cargar el sitio.");
   return result.data;
@@ -92,7 +97,7 @@ export const getSiteDestinations = cache((agencia: string) => read<{ items: Dest
 export const getSiteDestination = cache((agencia: string, slug: string) => read<DestinationDetail>(agencia, `/destinations/${encodeURIComponent(slug)}`));
 
 export const getSiteListing = cache(async (agencia: string, params: Partial<Record<ListingKey, string>>): Promise<ListingData & { invalid: boolean }> => {
-  const result = await apiFetch<ListingData>(sitePath(`/products${listingQuery(params)}`), { auth: false, headers: await siteHeaders(agencia) });
+  const result = await fetchSite<ListingData>(agencia, `/products${listingQuery(params)}`, { auth: false, headers: await siteHeaders(agencia) });
   if (result.ok && result.data) return { ...result.data, invalid: false };
   if (result.status === 422) return { ...(await read<ListingData>(agencia, "/products")), invalid: true };
   return { ...(await read<ListingData>(agencia, `/products${listingQuery(params)}`)), invalid: false };
@@ -108,11 +113,11 @@ export const getSitePaymentGateway = cache(async (agencia: string): Promise<Gate
 });
 
 export async function sendSite<T>(agencia: string, path: string, body: Record<string, unknown>, extra: Record<string, string> = {}, method = "POST") {
-  return apiFetch<T>(sitePath(path), { method, body, auth: false, headers: await siteHeaders(agencia, extra) });
+  return fetchSite<T>(agencia, path, { method, body, auth: false, headers: await siteHeaders(agencia, extra) });
 }
 
 export async function readSite<T>(agencia: string, path: string, extra: Record<string, string> = {}) {
-  return apiFetch<T>(sitePath(path), { auth: false, headers: await siteHeaders(agencia, extra) });
+  return fetchSite<T>(agencia, path, { auth: false, headers: await siteHeaders(agencia, extra) });
 }
 
 export async function getSiteCart(agencia: string): Promise<SiteCart> {
@@ -140,14 +145,14 @@ export async function accountToken(agencia: string): Promise<string | null> {
 
 export async function accountFetch<T>(agencia: string, path: string, init: { method?: string; body?: unknown } = {}) {
   const token = await accountToken(agencia);
-  return apiFetch<T>(sitePath(path), { ...init, token, headers: await siteHeaders(agencia) });
+  return fetchSite<T>(agencia, path, { ...init, token, headers: await siteHeaders(agencia) });
 }
 
 export async function requireAccount<T>(agencia: string, path: string): Promise<T> {
   const token = await accountToken(agencia);
   const base = await siteBase(agencia);
   if (!token) redirect(siteHref(base, "/cuenta/ingresar"));
-  const result = await apiFetch<T>(sitePath(path), { token, headers: await siteHeaders(agencia) });
+  const result = await fetchSite<T>(agencia, path, { token, headers: await siteHeaders(agencia) });
   if (result.status === 401 || result.status === 403) redirect(siteHref(base, "/cuenta/ingresar?vencida=1"));
   if (result.status === 404) notFound();
   if (!result.ok || result.data === null) throw new Error(result.error?.message ?? "No pudimos cargar tu cuenta.");

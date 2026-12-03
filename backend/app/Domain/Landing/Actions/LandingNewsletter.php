@@ -56,7 +56,9 @@ final class LandingNewsletter
         });
 
         if ($outcome === 'enviado') {
-            $this->mail->send($email, $email, 'Confirma tu suscripción al boletín de KipuControl', "Hola:\n\nRecibimos tu pedido para recibir el boletín de KipuControl: ventas, SUNAT, operación e IA para agencias de viaje, una vez al mes.\n\nConfirma tu correo en este enlace:\n{$this->link('confirmar', $token)}\n\nSi no fuiste tú, ignora este mensaje y no te escribiremos.\n\nPara darte de baja en cualquier momento:\n{$this->link('baja', $token)}\n\nKipuControl");
+            $confirm = self::link('confirmar', $token);
+            $leave = self::link('baja', $token);
+            $this->mail->send($email, $email, 'Confirma tu suscripción al boletín de KipuControl', "Hola:\n\nRecibimos tu pedido para recibir el boletín de KipuControl: ventas, SUNAT, operación e IA para agencias de viaje, una vez al mes.\n\nConfirma tu correo en este enlace:\n{$confirm}\n\nSi no fuiste tú, ignora este mensaje y no te escribiremos.\n\nPara darte de baja en cualquier momento:\n{$leave}\n\nKipuControl");
         }
 
         return ['status' => $outcome === 'confirmado' ? 'confirmado' : 'pendiente', 'message' => $outcome === 'confirmado' ? 'Ese correo ya recibe el boletín.' : 'Listo, revisa tu correo para confirmar la suscripción.'];
@@ -124,7 +126,12 @@ final class LandingNewsletter
         return $row ?? throw ApiException::notFound('El enlace no es válido o ya fue reemplazado por uno más reciente.');
     }
 
-    private function link(string $action, string $token): string
+    public static function stableToken(string $subscriberId): string
+    {
+        return substr(hash_hmac('sha256', 'landing-newsletter|'.$subscriberId, (string) config('app.key')), 0, 48);
+    }
+
+    public static function link(string $action, string $token): string
     {
         return rtrim((string) config('app.frontend_url'), '/')."/software/boletin/{$action}/{$token}";
     }

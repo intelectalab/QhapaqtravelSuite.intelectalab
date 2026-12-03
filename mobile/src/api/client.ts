@@ -49,14 +49,19 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   }
 
   let response: Response;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
   try {
     response = await fetch(`${API_URL}${path}${buildQuery(options.query)}`, {
       method: options.method ?? "GET",
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: controller.signal,
     });
   } catch {
     throw new ApiRequestError({ status: 0, message: "Sin conexión con el servidor." });
+  } finally {
+    clearTimeout(timer);
   }
 
   const payload = (await response.json().catch(() => ({}))) as { data?: T; message?: string; error?: string; code?: string; errors?: Record<string, string[]>; details?: { min_version?: string | null; store_url?: string | null } };

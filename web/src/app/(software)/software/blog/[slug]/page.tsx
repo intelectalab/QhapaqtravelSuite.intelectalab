@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 function InlineCta() {
   return (
     <aside className="relative isolate my-10 overflow-hidden rounded-[22px] bg-menu p-6 text-white sm:p-7">
-      <span aria-hidden className="weave-band site-weave-run absolute inset-x-0 top-0 h-1.5 bg-[length:112px_100%]" />
+      <span aria-hidden className="brand-band absolute inset-x-0 top-0 h-1.5" />
       <span aria-hidden className="absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full bg-t3 opacity-35 blur-[90px]" />
       <p className="text-[12px] font-semibold tracking-[0.08em] text-white/55">Ordena tu operación</p>
       <p className="site-display mt-2 text-[22px] font-bold leading-snug tracking-[-0.02em]">Arma cotizaciones impecables en menos de 10 minutos.</p>

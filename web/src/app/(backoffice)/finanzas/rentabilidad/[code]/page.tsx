@@ -29,6 +29,7 @@ function Waterfall({ statement }: { statement: SettlementDetail["statement"] }) 
     { label: "Costo de servicios", value: -Number(statement.service_cost ?? statement.cost), tone: "var(--warn)" },
     { label: "Costos adicionales aprobados", value: -Number(statement.extra_cost ?? 0), tone: "var(--bad)" },
     { label: "Comisiones", value: -Number(statement.commissions), tone: "var(--violet)" },
+    ...(Number(statement.gateway_fees ?? 0) > 0 ? [{ label: "Comisión de pasarela", value: -Number(statement.gateway_fees), tone: "var(--t3)" }] : []),
     { label: "Utilidad neta", value: Number(statement.net), tone: Number(statement.net) < 0 ? "var(--bad)" : "var(--ok)" },
   ];
   const scale = Math.max(income, ...steps.map((step) => Math.abs(step.value)), 1);
@@ -86,12 +87,12 @@ export default async function RentabilidadReservaPage({ params }: PageProps<"/fi
         }
       />
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={Receipt} tone="t1" label="Ingresos sin IGV" value={formatMoney(statement.income)} info="Suma de las cuotas por cobrar de la reserva en soles. En soles se descuenta el IGV; en dólares es venta de exportación." />
-        <TintTile icon={TrendingDown} tone="warn" label="Costos" value={formatMoney(statement.cost)} info="Costo de los servicios más los costos adicionales ya aprobados. Los costos por aprobar no cuentan." />
+        <TintTile icon={Receipt} label="Ingresos sin IGV" value={formatMoney(statement.income)} info="Suma de las cuotas por cobrar de la reserva en soles. En soles se descuenta el IGV; en dólares es venta de exportación." />
+        <TintTile icon={TrendingDown} label="Costos" value={formatMoney(statement.cost)} info="Costo de los servicios más los costos adicionales ya aprobados. Los costos por aprobar no cuentan." />
         <div data-testid="profit-margin" data-value={gross.toFixed(2)} data-pct={statement.margin_pct ?? ""} className="contents">
-          <TintTile icon={TrendingUp} tone={gross < 0 ? "bad" : "ok"} label="Margen bruto" value={formatMoney(gross)} note={statement.margin_pct !== null ? `${statement.margin_pct} % de los ingresos` : undefined} info="Ingresos sin IGV menos costos." />
+          <TintTile icon={TrendingUp} label="Margen bruto" value={formatMoney(gross)} note={statement.margin_pct !== null ? `${statement.margin_pct} % de los ingresos` : undefined} info="Ingresos sin IGV menos costos." />
         </div>
-        <TintTile icon={PiggyBank} tone={Number(statement.net) < 0 ? "bad" : "violet"} label="Utilidad neta" value={formatMoney(statement.net)} note={statement.net_pct != null ? `${statement.net_pct} %` : undefined} info="Margen bruto menos las comisiones de la reserva." />
+        <TintTile icon={PiggyBank} label="Utilidad neta" value={formatMoney(statement.net)} note={statement.net_pct != null ? `${statement.net_pct} %` : undefined} info="Margen bruto menos las comisiones de la reserva." />
       </section>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <Card>

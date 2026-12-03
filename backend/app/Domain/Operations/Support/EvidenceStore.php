@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Operations\Support;
 
+use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,11 @@ final class EvidenceStore
     public static function disk(): FilesystemAdapter
     {
         return Storage::disk(self::diskName());
+    }
+
+    public static function supportsUploadUrls(FilesystemAdapter $disk): bool
+    {
+        return $disk instanceof AwsS3V3Adapter || $disk->providesTemporaryUploadUrls();
     }
 
     public static function diskName(): string

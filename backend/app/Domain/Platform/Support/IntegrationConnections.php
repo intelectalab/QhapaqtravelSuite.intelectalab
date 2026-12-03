@@ -13,6 +13,7 @@ final class IntegrationConnections
         'facturacion-electronica' => 'Facturación electrónica',
         'correo-de-salida' => 'Correo de salida',
         'proteccion-de-formularios' => 'Protección de formularios',
+        'cobro-de-suscripciones' => 'Cobro de suscripciones',
         'antivirus' => 'Antivirus',
         'blog-de-la-vitrina' => 'Blog de la vitrina',
     ];

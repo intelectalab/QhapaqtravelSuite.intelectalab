@@ -209,11 +209,11 @@ export function AuditBreakdown({ data, days }: { data: AuditOverview; days: numb
   return (
     <div className="mb-5 grid gap-5 lg:grid-cols-2">
       <Card className="lift">
-        <TintCardTitle icon={ShieldAlert} title="Acciones críticas por tipo" tone="bad" aside={<InfoTip label="De dónde sale">Eventos marcados como críticos en el periodo elegido, agrupados por acción: inicios de sesión, cambios de permisos, anulaciones, descuentos y exportaciones.</InfoTip>} />
+        <TintCardTitle icon={ShieldAlert} title="Acciones críticas por tipo" aside={<InfoTip label="De dónde sale">Eventos marcados como críticos en el periodo elegido, agrupados por acción: inicios de sesión, cambios de permisos, anulaciones, descuentos y exportaciones.</InfoTip>} />
         {critical.length === 0 ? <p className="text-[13px] text-fg-3">Sin eventos críticos en el periodo.</p> : <TopEntities items={critical} total={criticalTotal} format={actionLabel} barClass="bg-bad" href={(action) => `/admin/auditoria?periodo=${days}&q=${encodeURIComponent(action)}`} />}
       </Card>
       <Card className="lift">
-        <TintCardTitle icon={Users} title="Actividad por actor" tone="t4" aside={<InfoTip label="De dónde sale">Personas, integraciones y procesos con más eventos en el periodo elegido. Toca uno para ver sus eventos.</InfoTip>} />
+        <TintCardTitle icon={Users} title="Actividad por actor" aside={<InfoTip label="De dónde sale">Personas, integraciones y procesos con más eventos en el periodo elegido. Toca uno para ver sus eventos.</InfoTip>} />
         {actors.length === 0 ? <p className="text-[13px] text-fg-3">Sin actividad en el periodo.</p> : <TopEntities items={actors} total={data.kpis.total} format={(label) => ACTOR_TYPES[label] ?? label} barClass="bg-[var(--t4)]" href={(actor) => `/admin/auditoria?periodo=${days}&q=${encodeURIComponent(ACTOR_TYPES[actor] ?? actor)}`} />}
       </Card>
     </div>

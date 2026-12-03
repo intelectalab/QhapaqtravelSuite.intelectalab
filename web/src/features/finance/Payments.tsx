@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, CircleX, Hourglass, Landmark, Paperclip, RotateCcw, Undo2 } from "lucide-react";
+import { CircleCheck, CircleX, CreditCard, Hourglass, Landmark, Paperclip, RotateCcw, Undo2 } from "lucide-react";
 import { PAYMENTS_CSV } from "@/lib/finance-csv";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -65,6 +65,27 @@ export function ConfirmPaymentAction({ row }: { row: PaymentRow }) {
       ) : (
         <p className="text-[12.5px] text-fg-3">No hay cuotas de esta reserva con saldo suficiente en {row.currency}; el pago quedará confirmado por aplicar.</p>
       )}
+    </FinanceStep>
+  );
+}
+
+export function GatewayRefundAction({ row }: { row: PaymentRow }) {
+  const options = row.gateway_refund.map((option) => ({ value: option.code, label: `${option.code} · ${option.gateway} · ${formatDate(option.paid_on)} · queda ${formatMoney(option.refundable, row.currency)}` }));
+  const fullOnly = row.gateway_refund.filter((option) => option.full_only);
+  return (
+    <FinanceStep
+      step="payment_gateway_refund"
+      itemKey={row.code}
+      label="Devolver por la pasarela"
+      title="Devolver por la pasarela"
+      description="La pasarela devuelve el monto a la misma tarjeta del cliente y el reembolso queda registrado como hecho con su referencia. La comisión que cobró la pasarela no se recupera."
+      submitLabel="Devolver a la tarjeta"
+      trigger={(open) => <RowIcon tone="edit" label="Devolver por la pasarela" icon={<CreditCard size={15} />} onClick={open} />}
+    >
+      <input type="hidden" name="lock_version" value={row.lock_version} />
+      <SummaryBox rows={paymentSummary(row)} />
+      <SelectField label="Cobro con tarjeta que se devuelve" name="source" options={options} defaultValue={options[0]?.value} />
+      {fullOnly.length > 0 && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg-2">{fullOnly[0].gateway} solo anula la venta completa del mismo día. Una devolución parcial se hace desde su portal y se registra como hecha.</p>}
     </FinanceStep>
   );
 }
@@ -152,7 +173,7 @@ export function PaymentsTable({ data }: { data: PaymentsOverview }) {
         <div className="min-w-0">
           <span className="font-semibold">{row.method}</span>
           <small className="block text-xs text-fg-3">
-            {row.code} · {row.reference ?? "Sin referencia"}
+            {row.code} · {row.gateway_refund_ref ? `Devuelto por la pasarela · ${row.gateway_refund_ref}` : (row.reference ?? "Sin referencia")}
           </small>
         </div>
       ),
@@ -200,14 +221,15 @@ export function PaymentsTable({ data }: { data: PaymentsOverview }) {
       align: "right",
       cell: (row) => {
         const validable = row.status === "pendiente" || (row.kind !== "reembolso" && row.status === "confirmado" && row.apply_to.length > 0);
-        const revertible = row.status === "confirmado" || row.status === "aplicado";
+        const revertible = (row.status === "confirmado" || row.status === "aplicado") && !row.gateway_refund_ref;
         return (
           <RowActions>
             <RowIcon tone="view" label="Ver pago" href={`/finanzas/pagos/${row.code}`} />
             {can.validate && (validable ? <ConfirmPaymentAction row={row} /> : <RowIcon tone="edit" label="Validar" icon={<CircleCheck size={15} />} disabledHint="Solo se validan pagos pendientes" />)}
+            {can.validate && row.kind === "reembolso" && row.status === "pendiente" && row.gateway_refund.length > 0 && <GatewayRefundAction row={row} />}
             {can.validate && row.status === "rechazado" && <RetryPaymentAction code={row.code} lockVersion={row.lock_version} retries={row.retries} summary={paymentSummary(row)} />}
             {can.validate && row.status === "pendiente" && <ReasonStep row={row} step="payment_reject" label="Rechazar" title="Rechazar pago" description="La cuota se mantiene con su saldo y el pago queda como rechazado." submitLabel="Rechazar pago" icon={<CircleX size={15} />} tone="delete" />}
-            {can.revert && (revertible ? <ReasonStep row={row} step="payment_revert" label="Revertir" title="Revertir pago" description="Se desaplica de la cuota y su saldo vuelve a quedar pendiente. Es definitivo." submitLabel="Revertir pago" icon={<Undo2 size={15} />} tone="delete" /> : row.status !== "pendiente" && <RowIcon tone="delete" label="Revertir" icon={<Undo2 size={15} />} disabledHint={`Un pago ${statusLabel(row.status).toLowerCase()} no se revierte`} />)}
+            {can.revert && (revertible ? <ReasonStep row={row} step="payment_revert" label="Revertir" title="Revertir pago" description="Se desaplica de la cuota y su saldo vuelve a quedar pendiente. Es definitivo." submitLabel="Revertir pago" icon={<Undo2 size={15} />} tone="delete" /> : row.status !== "pendiente" && <RowIcon tone="delete" label="Revertir" icon={<Undo2 size={15} />} disabledHint={row.gateway_refund_ref ? "La devolución ya salió a la tarjeta por la pasarela" : `Un pago ${statusLabel(row.status).toLowerCase()} no se revierte`} />)}
           </RowActions>
         );
       },

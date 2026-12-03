@@ -65,7 +65,7 @@ export function PanelPreview({ overview }: { overview: SoftwareOverview }) {
         </div>
         <div className="grid grid-cols-[52px_minmax(0,1fr)]">
           <aside className="relative flex flex-col items-center gap-1.5 bg-menu py-3">
-            <span aria-hidden className="weave-band absolute inset-y-0 left-0 w-1" />
+            <span aria-hidden className="brand-band absolute inset-y-0 left-0 w-1" />
             {groups.map((item, index) => {
               const Icon = item.icon;
               const on = index === active % groups.length;

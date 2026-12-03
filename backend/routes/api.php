@@ -19,6 +19,7 @@ use App\Domain\Iam\Http\Controllers\RoleController;
 use App\Domain\Iam\Http\Controllers\SedeController;
 use App\Domain\Iam\Http\Controllers\SessionController;
 use App\Domain\Iam\Http\Controllers\UserController;
+use App\Domain\Platform\Http\Controllers\ConsoleUserController;
 use App\Domain\Platform\Http\Controllers\PlatformController;
 use App\Domain\Portal\Http\Controllers\PassengerPortalController;
 use App\Domain\Quotes\Http\Controllers\QuoteController;
@@ -272,10 +273,14 @@ Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'perm
 
 Route::prefix('platform')->name('platform.')->group(function (): void {
     Route::post('auth/login', [PlatformController::class, 'login'])->middleware('throttle:login')->name('auth.login');
+    Route::get('auth/invitations/{token}', [ConsoleUserController::class, 'invitation'])->middleware('throttle:login')->name('auth.invitations.show');
+    Route::post('auth/invitations/{token}/accept', [ConsoleUserController::class, 'acceptInvitation'])->middleware('throttle:login')->name('auth.invitations.accept');
 
     Route::middleware(['platform.agency-token', 'auth:sanctum'])->group(function (): void {
         Route::post('auth/mfa/verify', [PlatformController::class, 'verifyMfa'])->middleware(['platform.user:pending', 'ability:mfa:verify', 'throttle:mfa'])->name('auth.mfa.verify');
         Route::post('auth/logout', [PlatformController::class, 'logout'])->middleware('platform.user:pending')->name('auth.logout');
+        Route::post('me/mfa/enroll', [PlatformController::class, 'startMfaSetup'])->middleware(['platform.user:pending', 'ability:mfa:verify', 'throttle:mfa'])->name('me.mfa.enroll');
+        Route::post('me/mfa/confirm', [PlatformController::class, 'confirmMfaSetup'])->middleware(['platform.user:pending', 'ability:mfa:verify', 'throttle:mfa'])->name('me.mfa.confirm');
 
         Route::middleware('platform.user')->group(function (): void {
             Route::get('me', [PlatformController::class, 'me'])->name('me');

@@ -1,3 +1,4 @@
+import type { ChildRatio } from "@/lib/child-ratio";
 import type { DepartureRow } from "./catalog-departures";
 import type { Tone } from "./tone";
 
@@ -75,6 +76,7 @@ export interface ProductFormOptions {
   seasons: { id: string; ref: string; name: string; type: string; date_from: string; date_to: string; priority: number; factor: string; status: string }[];
   units: string[];
   modalities: string[];
+  child_ratio: ChildRatio;
   availability: string[];
   availability_sources: string[];
   item_types: string[];
@@ -186,7 +188,7 @@ export interface ProductContentDraft {
   exclusions: string[];
   requirements: { category: string | null; text: string }[];
   faqs: { question: string; answer: string }[];
-  media: { url: string; alt_text: string; is_main: boolean }[];
+  media: { url: string; alt_text: string; is_main: boolean; is_visible?: boolean }[];
 }
 
 export interface PenaltyTier {
@@ -246,6 +248,7 @@ export interface ProductReview {
 export interface ProductDraft {
   master: ProductMaster;
   secondary_destination_ids: string[];
+  child_ratio: ChildRatio;
   main_provider_id: string | null;
   components: ProductComponentDraft[];
   itinerary: ItineraryDayDraft[];

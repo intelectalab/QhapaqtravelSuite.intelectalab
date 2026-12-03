@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useId, useRef, useState, type ChangeEvent, type FocusEvent, type InputHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { FieldError } from "./FieldError";
 import { InfoTip } from "./InfoTip";
@@ -15,10 +15,41 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id
   error?: string | null;
 }
 
+function sameNumber(typed: string, value: unknown): boolean {
+  return Number(typed === "" ? 0 : typed) === Number(value === "" || value === null ? 0 : value);
+}
+
 export function TextField({ label, hint, tip, icon, revealable = false, error, type = "text", className, ...input }: TextFieldProps) {
   const id = useId();
   const [revealed, setRevealed] = useState(false);
+  const [typed, setTyped] = useState<string | null>(null);
+  const justFocused = useRef(false);
   const inputType = revealable ? (revealed ? "text" : "password") : type;
+  const numeric = inputType === "number" && input.value !== undefined;
+  const numberProps = numeric
+    ? {
+        value: typed !== null && sameNumber(typed, input.value) ? typed : (input.value ?? ""),
+        onChange: (event: ChangeEvent<HTMLInputElement>) => {
+          setTyped(event.target.value);
+          input.onChange?.(event);
+        },
+        onFocus: (event: FocusEvent<HTMLInputElement>) => {
+          event.currentTarget.select();
+          justFocused.current = true;
+          input.onFocus?.(event);
+        },
+        onMouseUp: (event: MouseEvent<HTMLInputElement>) => {
+          if (justFocused.current) event.preventDefault();
+          justFocused.current = false;
+          input.onMouseUp?.(event);
+        },
+        onBlur: (event: FocusEvent<HTMLInputElement>) => {
+          setTyped(null);
+          justFocused.current = false;
+          input.onBlur?.(event);
+        },
+      }
+    : {};
 
   return (
     <div className={className}>
@@ -36,6 +67,7 @@ export function TextField({ label, hint, tip, icon, revealable = false, error, t
           data-testid={input.name ? `field:${input.name}` : undefined}
           aria-invalid={error ? true : undefined}
           {...input}
+          {...numberProps}
           className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-3"
         />
         {revealable && (

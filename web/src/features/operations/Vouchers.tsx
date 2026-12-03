@@ -114,7 +114,7 @@ export function PendingVouchers({ data }: { data: VoucherOverview }) {
   if (data.pending.length === 0) return null;
   return (
     <Card className="mb-5">
-      <TintCardTitle icon={FileClock} tone="warn" title="Servicios confirmados sin voucher" aside={String(data.pending.length)} />
+      <TintCardTitle icon={FileClock} title="Servicios confirmados sin voucher" aside={String(data.pending.length)} />
       <ul className="scroll-thin flex max-h-[360px] flex-col gap-1.5 overflow-y-auto pr-1">
         {data.pending.map((service, index) => {
           const kind = SERVICE_KIND[service.kind] ?? SERVICE_KIND.tour;

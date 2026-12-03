@@ -105,6 +105,8 @@ export class SyncEngine {
     const token = await this.deps.getToken();
 
     let response: Response;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15_000);
     try {
       response = await fetch(`${API_URL}/mobile/operator/sync`, {
         method: "POST",
@@ -117,10 +119,13 @@ export class SyncEngine {
           "X-Request-Id": batch[0]!.client_action_id,
         },
         body: JSON.stringify({ actions: batch.map((action) => toWire(action, deviceId)) }),
+        signal: controller.signal,
       });
     } catch (error) {
       await this.scheduleRetry(batch, error instanceof Error ? error.message : "Sin conexión");
       return false;
+    } finally {
+      clearTimeout(timer);
     }
 
     if (response.status === 401) {

@@ -99,7 +99,7 @@ export function PassengerPassView({ data }: { data: PassengerPasses }) {
       </div>
       {data.waiver && (
         <Card>
-          <TintCardTitle icon={FileSignature} title="Deslinde de responsabilidad" aside={pending.length ? `${pending.length} por firmar` : "Todos firmaron"} tone={pending.length ? "warn" : "ok"} />
+          <TintCardTitle icon={FileSignature} title="Deslinde de responsabilidad" aside={pending.length ? `${pending.length} por firmar` : "Todos firmaron"} />
           <p className="mb-3 text-[13px] text-fg-2">Cada pasajero firma una vez antes de su primera actividad. Sin la firma, el guía no puede registrar el ingreso.</p>
           <ul className="grid gap-2">
             {data.passengers.map((passenger) => (
@@ -121,7 +121,7 @@ export function PassengerPassView({ data }: { data: PassengerPasses }) {
       ) : (
         data.passes.map((group) => (
           <Card key={group.service.code}>
-            <TintCardTitle icon={group.service.is_today ? QrCode : CalendarDays} title={group.service.name} aside={`${formatDate(group.service.date)}${group.service.time ? ` · ${group.service.time}` : ""}`} tone={group.service.is_today ? "ok" : undefined} />
+            <TintCardTitle icon={group.service.is_today ? QrCode : CalendarDays} title={group.service.name} aside={`${formatDate(group.service.date)}${group.service.time ? ` · ${group.service.time}` : ""}`} />
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {group.passengers.map((pass) => (
                 <li key={pass.passenger_id} className={cn("lift grid justify-items-center gap-2 rounded-xl border px-4 py-4 text-center", pass.status === "usado" ? "border-transparent bg-[color-mix(in_srgb,var(--ok)_9%,var(--surface))]" : "border-line bg-surface")}>

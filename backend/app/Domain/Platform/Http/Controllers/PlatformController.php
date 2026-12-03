@@ -19,6 +19,7 @@ use App\Domain\Platform\Http\Requests\TenantStatusRequest;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Models\Tenant;
 use App\Domain\Platform\Support\PlanCatalog;
+use App\Domain\Platform\Support\PlatformAccess;
 use App\Domain\Platform\Support\PlatformBranding;
 use App\Domain\Platform\Support\ProvisionOptions;
 use App\Domain\Platform\Support\TenantDirectory;
@@ -59,7 +60,28 @@ final class PlatformController
     {
         $user = $this->user($request);
 
-        return response()->json(['data' => ['id' => $user->getKey(), 'name' => $user->name, 'email' => $user->email, 'home' => PlatformSession::HOME, 'branding' => app(PlatformBranding::class)->current(), 'agency_access' => app(AccessMap::class)->outsideAgency()]]);
+        return response()->json(['data' => [
+            'id' => $user->getKey(),
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->roleName(),
+            'role_label' => $user->roleLabel(),
+            'permissions' => $user->platformPermissions(),
+            'home' => $user->home(),
+            'branding' => app(PlatformBranding::class)->current(),
+            'console_access' => PlatformAccess::for($user),
+            'agency_access' => app(AccessMap::class)->outsideAgency(),
+        ]]);
+    }
+
+    public function startMfaSetup(Request $request): JsonResponse
+    {
+        return response()->json(['data' => $this->session->startMfaSetup($this->user($request))]);
+    }
+
+    public function confirmMfaSetup(MfaVerifyRequest $request): JsonResponse
+    {
+        return response()->json(['data' => $this->session->confirmMfaSetup($this->user($request), $this->token($request), (string) $request->input('code'))]);
     }
 
     public function tenants(TenantDirectory $directory): JsonResponse

@@ -57,18 +57,16 @@ export default async function ProveedorLayout({ children, params }: { children: 
       <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <TintTile
           icon={CalendarClock}
-          tone={days < 0 ? "bad" : days <= 95 ? "sun" : "ok"}
           label="Contrato"
           value={days < 0 ? "Vencido" : `${days} días`}
           note={`hasta ${formatDate(provider.contract_end)}`}
           info={<p>Días que faltan para el fin del contrato, contados desde hoy en hora de Lima. Se considera por vencer a 95 días o menos.</p>}
         />
-        <TintTile icon={Star} tone="violet" label="Calificación" value={provider.rating ? provider.rating.toFixed(1) : "—"} note={provider.rating ? "de 5 estrellas" : "Aún sin calificar"} info={<p>Nota que registró el equipo con «Calificar» o al editar el proveedor. Cada cambio queda en el historial.</p>} />
-        <TintTile icon={Boxes} tone="t1" label="En productos activos" value={activeProducts} note="como principal o componente" info={<p>Productos activos que lo tienen como proveedor principal o que incluyen alguno de sus servicios.</p>} />
+        <TintTile icon={Star} label="Calificación" value={provider.rating ? provider.rating.toFixed(1) : "—"} note={provider.rating ? "de 5 estrellas" : "Aún sin calificar"} info={<p>Nota que registró el equipo con «Calificar» o al editar el proveedor. Cada cambio queda en el historial.</p>} />
+        <TintTile icon={Boxes} label="En productos activos" value={activeProducts} note="como principal o componente" info={<p>Productos activos que lo tienen como proveedor principal o que incluyen alguno de sus servicios.</p>} />
         {detail.payables !== null && (
           <TintTile
             icon={Wallet}
-            tone={overdue ? "bad" : "sun"}
             label="Saldo por pagar"
             value={owed.length ? owed.map(([currency, amount]) => formatMoney(amount, currency)).join(" · ") : formatMoney(0, provider.currency)}
             note={overdue ? `${overdue} documentos vencidos` : "Sin documentos vencidos"}

@@ -74,20 +74,18 @@ export default async function CuentaPage({ params }: PageProps<"/finanzas/tesore
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <TintTile
           icon={Icon}
-          tone={TONE[ledger.kind]}
           label="Saldo"
           value={formatMoney(ledger.balance, ledger.currency)}
           note={ledger.fund ? `Fondo fijo ${formatMoney(ledger.fund, ledger.currency)}` : ledger.currency !== "PEN" && ledger.balance_pen !== undefined ? `≈ ${formatMoney(ledger.balance_pen)} · TC ${ledger.usd_rate ?? "del día"}` : undefined}
           info={<p>Saldo de apertura más ingresos menos egresos vigentes.{ledger.currency !== "PEN" ? " El equivalente en soles usa el tipo de cambio contable de hoy." : ""}</p>}
         />
-        <TintTile icon={ArrowDownLeft} tone="ok" label="Ingresos del mes" value={formatMoney(ledger.month_in, ledger.currency)} info={<p>Ingresos vigentes de esta cuenta desde el día 1 del mes.</p>} />
-        <TintTile icon={ArrowUpRight} tone="bad" label="Egresos del mes" value={formatMoney(ledger.month_out, ledger.currency)} info={<p>Egresos vigentes de esta cuenta desde el día 1 del mes.</p>} />
+        <TintTile icon={ArrowDownLeft} label="Ingresos del mes" value={formatMoney(ledger.month_in, ledger.currency)} info={<p>Ingresos vigentes de esta cuenta desde el día 1 del mes.</p>} />
+        <TintTile icon={ArrowUpRight} label="Egresos del mes" value={formatMoney(ledger.month_out, ledger.currency)} info={<p>Egresos vigentes de esta cuenta desde el día 1 del mes.</p>} />
         {ledger.kind === "gateway" ? (
-          <TintTile icon={CreditCard} tone="violet" label="Por liquidar" value={formatMoney(ledger.balance, ledger.currency)} note={`Liquida en ${ledger.settle_to?.name ?? "—"}`} info={<p>Lo cobrado por la pasarela que aún no se deposita en el banco de destino.</p>} />
+          <TintTile icon={CreditCard} label="Por liquidar" value={formatMoney(ledger.balance, ledger.currency)} note={`Liquida en ${ledger.settle_to?.name ?? "—"}`} info={<p>Lo cobrado por la pasarela que aún no se deposita en el banco de destino.</p>} />
         ) : (
           <TintTile
             icon={BookOpen}
-            tone="violet"
             label={ledger.kind === "petty_cash" ? "Sesión de hoy" : "CCI"}
             value={<span className="text-[15px]">{ledger.kind === "petty_cash" ? (ledger.open_session ? `Abierta ${formatDateTime(ledger.open_session.opened_at)}` : "Sin abrir") : (ledger.cci ?? "Sin registrar")}</span>}
           />

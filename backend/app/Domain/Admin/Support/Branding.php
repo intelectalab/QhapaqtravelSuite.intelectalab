@@ -8,11 +8,12 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteDesign;
 use Illuminate\Support\Facades\DB;
 
 final class Branding
 {
-    public const DEFAULTS = ['brand' => '#b3263e', 'accent' => '#26357a', 'menu' => '#141a33', 'tile_variant' => 'bento'];
+    public const DEFAULTS = ['brand' => '#e8a33d', 'accent' => '#26357a', 'menu' => '#141a33', 'tile_variant' => 'bento'];
 
     public const VARIANTS = [
         'bento' => 'Bento',
@@ -26,6 +27,11 @@ final class Branding
     ];
 
     public const LABELS = ['brand' => 'Color principal', 'accent' => 'Color de acento', 'menu' => 'Color del menú', 'tile_variant' => 'Diseño de tarjeta'];
+
+    public static function printable(string $brand, string $accent): string
+    {
+        return SiteDesign::contrast($brand, '#ffffff') < 3 ? $accent : $brand;
+    }
 
     public function __construct(
         private readonly TenantContext $context,

@@ -62,8 +62,7 @@ export function PostCard({ card }: { card: BlogCard }) {
 export function FeaturedPost({ card }: { card: BlogCard }) {
   return (
     <Link href={card.href} className="group relative isolate grid overflow-hidden rounded-[26px] bg-menu p-7 text-white transition-transform duration-500 hover:-translate-y-0.5 sm:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-10">
-      <span aria-hidden className="weave-band site-weave-run absolute inset-x-0 top-0 h-1.5 bg-[length:112px_100%]" />
-      <span aria-hidden className="weave-tint absolute inset-0 -z-10 bg-white opacity-[0.05] [mask-size:36px_36px]" />
+      <span aria-hidden className="brand-band absolute inset-x-0 top-0 h-1.5" />
       <span aria-hidden className="absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-t3 opacity-35 blur-[110px] transition-opacity duration-500 group-hover:opacity-55" />
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-white/85">

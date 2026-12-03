@@ -68,6 +68,7 @@ final class CatalogImports
 
         $type = (string) $data['source_type'];
         [$path, $source] = $this->source($type, $data, $file);
+        $fileContext = $path === null ? null : ['path' => Storage::disk('local')->path($path), 'name' => $file?->getClientOriginalName() ?? basename($path)];
         $id = (string) Str::uuid7();
 
         $code = DB::transaction(function () use ($id, $type, $data, $path, $actor): string {
@@ -87,7 +88,7 @@ final class CatalogImports
             return $code;
         });
 
-        $this->process($id, $code, $type, $source, $actor);
+        $this->process($id, $code, $type, $source, $actor, $fileContext);
 
         return $this->show($code);
     }
@@ -163,9 +164,9 @@ final class CatalogImports
         return $this->show($code);
     }
 
-    private function process(string $id, string $code, string $type, string $source, User $actor): void
+    private function process(string $id, string $code, string $type, string $source, User $actor, ?array $file = null): void
     {
-        $context = ['destinations' => DB::table('catalog_destinations')->whereNull('deleted_at')->orderBy('name')->limit(50)->pluck('name')->all()];
+        $context = ['destinations' => DB::table('catalog_destinations')->whereNull('deleted_at')->orderBy('name')->limit(50)->pluck('name')->all(), 'file' => $file];
         $completion = $this->assistant->extractProducts($type, $source, $context);
         $requestId = (string) Str::uuid7();
 
@@ -199,7 +200,10 @@ final class CatalogImports
                 'updated_at' => now(),
             ]);
         });
-        UsageMeter::record($this->context->idOrFail(), 'ai_requests');
+
+        if ($completion->ok) {
+            UsageMeter::record($this->context->idOrFail(), 'ai_requests');
+        }
     }
 
     private function source(string $type, array $data, ?UploadedFile $file): array

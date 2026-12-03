@@ -33,9 +33,9 @@ export default async function StoriesPage({ params }: PageProps<"/sitio/[agencia
                   <span>{formatDate(story.published_at)}</span>
                   {story.photo_count > 0 && <span className="inline-flex items-center gap-1"><Camera size={12} /> {story.photo_count}</span>}
                 </span>
-                <h2 className="text-[18px] font-bold leading-snug tracking-tight text-fg group-hover:text-brand">{story.title}</h2>
+                <h2 className="text-[18px] font-bold leading-snug tracking-tight text-fg group-hover:text-brand-ink">{story.title}</h2>
                 {story.quote && <p className="text-[14px] italic leading-relaxed text-fg-2">«{story.quote}»</p>}
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[13px] font-semibold text-brand transition-[gap] group-hover:gap-2.5">
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[13px] font-semibold text-brand-ink transition-[gap] group-hover:gap-2.5">
                   {story.traveler ?? "Cliente de la agencia"} <ArrowRight size={14} />
                 </span>
               </Link>

@@ -272,10 +272,10 @@ export function OtaBoard({ overview, bookings, mappings }: { overview: OtaOvervi
               content: (
                 <>
                   <KpiRow>
-                    <TintTile icon={Share2} tone="t1" label="OTAs conectadas" value={kpis.connected} note={`de ${overview.connections.length} conexiones`} info={<p>Conexiones con la clave verificada que publican disponibilidad y reciben reservas.</p>} />
-                    <TintTile icon={Link2} tone="violet" label="Productos publicados" value={kpis.mapped} info={<p>Mapeos activos: productos del catálogo enlazados con su código en alguna OTA.</p>} />
-                    <TintTile icon={Ticket} tone="ok" label="Reservas en 30 días" value={kpis.bookings_30} info={<p>Reservas que enviaron las OTAs en los últimos 30 días, confirmadas o no.</p>} />
-                    <TintTile icon={AlertTriangle} tone="bad" label="Errores" value={kpis.errors} info={<p>Conexiones con error de sincronización más reservas rechazadas o con error en los últimos 30 días.</p>} />
+                    <TintTile icon={Share2} label="OTAs conectadas" value={kpis.connected} note={`de ${overview.connections.length} conexiones`} info={<p>Conexiones con la clave verificada que publican disponibilidad y reciben reservas.</p>} />
+                    <TintTile icon={Link2} label="Productos publicados" value={kpis.mapped} info={<p>Mapeos activos: productos del catálogo enlazados con su código en alguna OTA.</p>} />
+                    <TintTile icon={Ticket} label="Reservas en 30 días" value={kpis.bookings_30} info={<p>Reservas que enviaron las OTAs en los últimos 30 días, confirmadas o no.</p>} />
+                    <TintTile icon={AlertTriangle} label="Errores" value={kpis.errors} info={<p>Conexiones con error de sincronización más reservas rechazadas o con error en los últimos 30 días.</p>} />
                   </KpiRow>
                   <div className="mb-4 flex justify-end">
                     <ConnectionForm overview={overview} />

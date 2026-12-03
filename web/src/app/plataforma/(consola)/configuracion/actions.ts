@@ -42,6 +42,18 @@ export async function saveFormProtection(_state: AdminActionState, form: FormDat
   return send("/settings/form-protection", "PUT", { enabled: form.get("enabled") === "on", site_key: text(form, "site_key"), secret: text(form, "secret") }, "No pudimos guardar la protección de formularios.");
 }
 
+export async function saveSubscriptionGateway(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  const credentials = Object.fromEntries([...form.entries()].filter(([key, value]) => key.startsWith("credentials[") && typeof value === "string" && value.trim() !== "").map(([key, value]) => [key.slice(12, -1), String(value).trim()]));
+  return send("/settings/subscription-gateway", "PUT", { provider: text(form, "provider"), mode: text(form, "mode") || "sandbox", enabled: form.get("enabled") === "on", credentials }, "No pudimos guardar la pasarela de cobro.");
+}
+
+export async function testSubscriptionGateway(): Promise<AdminActionState> {
+  const result = await apiFetch<{ check_status: string | null; check_message: string | null }>("/platform/settings/subscription-gateway/test", { method: "POST", body: {}, realm: "platform" });
+  revalidatePath("/plataforma/integraciones/cobro-de-suscripciones");
+  if (!result.ok || !result.data) return { done: false, message: result.error?.message ?? "No pudimos probar la conexión." };
+  return result.data.check_status === "ok" ? { done: true, message: null } : { done: false, message: result.data.check_message ?? "La prueba de conexión falló." };
+}
+
 export async function saveOutgoingMail(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   const port = text(form, "port");
   const body = {

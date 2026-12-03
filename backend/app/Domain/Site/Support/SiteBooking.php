@@ -409,6 +409,7 @@ final class SiteBooking
             'child_max_age' => (int) ($rules['childMaxAge'] ?? 11),
             'infant_max_age' => (int) ($rules['infantMaxAge'] ?? 1),
             'infant_pays' => (bool) ($rules['infantPays'] ?? false),
+            'children_ratio' => (int) ($rules['maxChildrenPerAdult'] ?? 99) < 99 ? ['adults' => (int) ($rules['adultsPerChildren'] ?? 1), 'children' => (int) $rules['maxChildrenPerAdult']] : null,
         ];
     }
 

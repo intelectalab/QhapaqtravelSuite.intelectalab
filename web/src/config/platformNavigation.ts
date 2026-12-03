@@ -1,4 +1,4 @@
-import { Building2, Globe, Inbox, Layers, LayoutDashboard, LayoutTemplate, LifeBuoy, Palette, Plug, ReceiptText, Settings2, ShieldCheck, Ticket, TrendingUp } from "lucide-react";
+import { Building2, Globe, Inbox, Layers, LayoutDashboard, LayoutTemplate, LifeBuoy, Palette, Plug, ReceiptText, Settings2, ShieldCheck, Ticket, TrendingUp, UsersRound } from "lucide-react";
 import type { NavGroup } from "./navigation";
 
 export const PLATFORM_NAV_GROUPS: NavGroup[] = [
@@ -6,7 +6,6 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
     id: "negocio",
     label: "Negocio",
     icon: Building2,
-    motif: "chakana",
     screens: [
       { href: "/plataforma/inicio", label: "Inicio", icon: LayoutDashboard },
       { href: "/plataforma/agencias", label: "Agencias", icon: Building2 },
@@ -23,7 +22,6 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
     id: "operacion",
     label: "Operación",
     icon: ShieldCheck,
-    motif: "condor",
     screens: [
       { href: "/plataforma/integraciones", label: "Integraciones y tareas", icon: Plug },
       { href: "/plataforma/auditoria", label: "Auditoría", icon: ShieldCheck },
@@ -33,9 +31,9 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
     id: "ajustes",
     label: "Administración",
     icon: Settings2,
-    motif: "tocapu",
     screens: [
       { href: "/plataforma/configuracion", label: "Configuración", icon: Settings2 },
+      { href: "/plataforma/usuarios", label: "Usuarios de la consola", icon: UsersRound },
       { href: "/plataforma/personalizacion", label: "Personalización", icon: Palette },
       { href: "/plataforma/ayuda", label: "Centro de ayuda", icon: LifeBuoy },
     ],

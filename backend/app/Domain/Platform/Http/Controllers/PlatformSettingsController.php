@@ -17,6 +17,7 @@ use App\Domain\Platform\Support\PlatformSearch;
 use App\Domain\Platform\Support\PlatformSettings;
 use App\Domain\Shared\Concurrency\IfMatch;
 use App\Domain\Shared\Errors\ApiException;
+use App\Http\Middleware\EnsurePlatformUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,13 @@ final class PlatformSettingsController
 {
     public function notifications(Request $request, PlatformNotifications $notifications): JsonResponse
     {
-        $feed = $notifications->feed($this->user($request));
+        $user = $this->user($request);
+
+        if (! $user->hasPlatformPermission(EnsurePlatformUser::DEFAULT_PERMISSION)) {
+            return response()->json(['data' => [], 'meta' => ['unread_count' => 0, 'can_view_log' => false]]);
+        }
+
+        $feed = $notifications->feed($user);
 
         return response()->json(['data' => $feed['items'], 'meta' => ['unread_count' => $feed['unread'], 'can_view_log' => false]]);
     }

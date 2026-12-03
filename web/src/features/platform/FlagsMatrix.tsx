@@ -168,7 +168,7 @@ export function OverrideFormAction({ overview }: { overview: FlagsOverview }) {
 export function OverridesList({ overrides }: { overrides: FeatureOverride[] }) {
   return (
     <Card>
-      <TintCardTitle icon={ToggleRight} title="Excepciones por agencia" aside={String(overrides.length)} tone="info" />
+      <TintCardTitle icon={ToggleRight} title="Excepciones por agencia" aside={String(overrides.length)} />
       {overrides.length === 0 ? (
         <EmptyState icon={<ShieldCheck size={22} />} title="Sin excepciones" description="Todas las agencias usan exactamente lo que incluye su plan." />
       ) : (

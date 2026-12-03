@@ -63,6 +63,22 @@ services:
     ports: [ "127.0.0.1:${WEB_PORT}:3000" ]
     depends_on: [ nginx ]
 
+  cms:
+    image: node:22-alpine
+    profiles: [ "cms" ]
+    restart: unless-stopped
+    user: "${APP_UID}:${APP_GID}"
+    working_dir: /app
+    command: sh -c "npm run migrate && npm run start"
+    volumes: [ "./vitrina-cms:/app" ]
+    env_file: [ ./vitrina-cms/.env ]
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports: [ "127.0.0.1:${CMS_PORT:-3240}:3000" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+
   postgres:
     image: postgres:17
     restart: unless-stopped
@@ -72,6 +88,7 @@ services:
       POSTGRES_PASSWORD: "${DB_OWNER_PASSWORD}"
       APP_DB_PASSWORD: "${DB_APP_PASSWORD}"
       PLATFORM_DB_PASSWORD: "${DB_PLATFORM_PASSWORD}"
+      PAYLOAD_DB_PASSWORD: "${DB_PAYLOAD_PASSWORD:-}"
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./docker/postgres/init-prod:/docker-entrypoint-initdb.d:ro
@@ -83,7 +100,7 @@ services:
   redis:
     image: redis:8
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
     volumes: [ "redis_data:/data" ]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping"]
@@ -115,7 +132,7 @@ services:
     command:
       - >-
         sleep 4;
-        for b in kipucontrol-private kipucontrol-public; do aws --endpoint-url http://storage:9000 s3 mb "s3://$$b" || true; done;
+        for b in kipucontrol-private kipucontrol-public rutaslibres-media; do aws --endpoint-url http://storage:9000 s3 mb "s3://$$b" || true; done;
         aws --endpoint-url http://storage:9000 s3api put-bucket-policy --bucket kipucontrol-public --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::kipucontrol-public/*"}]}';
         aws --endpoint-url http://storage:9000 s3 ls
 

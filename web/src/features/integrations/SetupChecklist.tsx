@@ -17,7 +17,6 @@ export function SetupChecklist({ readiness }: { readiness: IntegrationReadiness 
       <Card>
         <TintCardTitle
           icon={ListChecks}
-          tone="sun"
           title="Completa tu configuración"
           aside={
             <span className="flex items-center gap-1.5 text-[12.5px] text-fg-3">

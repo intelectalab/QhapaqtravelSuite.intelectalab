@@ -1,11 +1,15 @@
 <?php
 
 use App\Domain\Landing\Support\Visitor;
+use App\Jobs\SendLandingNewsletter;
 use App\Jobs\SendPlainMail;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 const LANDING_POST = 'como-cotizar-un-paquete-a-cusco-en-10-minutos';
 
@@ -26,7 +30,36 @@ function landingAudit(string $entity, string $action): ?object
 
 beforeEach(function () {
     RateLimiter::clear('landing-comment:'.Visitor::ipHash(request()));
+    Cache::forget('landing-comment-notice');
     Queue::fake();
+});
+
+it('CommentSubmitted: un comentario pendiente avisa a los Super Admin por correo una vez cada 30 minutos y queda en la campana', function () {
+    $admins = DB::connection('pgsql_platform')->table('platform_users')->where('status', 'activo')->pluck('email')->all();
+
+    $this->postJson('/api/v1/public/landing/blog/'.LANDING_POST.'/comments', landingComment())->assertStatus(202)->assertJsonPath('data.status', 'pendiente');
+    $this->postJson('/api/v1/public/landing/blog/'.LANDING_POST.'/comments', landingComment(['email' => 'otra@lagoazul.pe']))->assertStatus(202)->assertJsonPath('data.status', 'pendiente');
+
+    $notices = Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_contains($job->subject, 'moderación'));
+    expect($admins)->not->toBeEmpty()
+        ->and($notices->pluck('to')->sort()->values()->all())->toBe(collect($admins)->sort()->values()->all())
+        ->and($notices->first()->body)->toContain('Gisela Mamani')->toContain('/plataforma/marketing-vitrina/comentarios');
+
+    Cache::forget('landing-comment-notice');
+    $this->postJson('/api/v1/public/landing/blog/'.LANDING_POST.'/comments', landingComment(['name' => 'Ana Quispe', 'email' => 'ana@lagoazul.pe']))->assertStatus(202);
+    expect(Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_contains($job->subject, 'moderación')))->toHaveCount(count($admins) * 2);
+
+    actingAsPlatform();
+    $bell = collect($this->getJson('/api/v1/platform/notifications')->assertOk()->json('data'))->firstWhere('event_code', 'comentario');
+    $pending = DB::connection('pgsql_platform')->table('platform_blog_comments')->where('status', 'pendiente')->count();
+    expect($bell['subject'])->toBe("{$pending} comentarios del blog esperan moderación")->and($bell['href'])->toBe('/plataforma/marketing-vitrina/comentarios');
+});
+
+it('CommentSubmitted: los comentarios aprobados solos o marcados como spam no avisan', function () {
+    $this->postJson('/api/v1/public/landing/blog/'.LANDING_POST.'/comments', landingComment(['name' => 'Rosa Huamán', 'email' => 'rosa@cuscoandino.pe', 'body' => 'Gracias, nos sirvió.']))->assertStatus(202)->assertJsonPath('data.status', 'aprobado');
+    $this->postJson('/api/v1/public/landing/blog/'.LANDING_POST.'/comments', landingComment(['body' => 'Mira https://uno.example y www.dos.example ahora']))->assertStatus(202);
+
+    Queue::assertNotPushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_contains($job->subject, 'moderación'));
 });
 
 it('el blog lista los artículos de KipuControl y Rutas Libres con filtros, destacado y más leídos', function () {
@@ -250,4 +283,47 @@ it('el blog de la vitrina ya no muestra los artículos de KipuControl', function
 
     expect($slugs)->not->toBeEmpty()->and($slugs)->not->toContain(LANDING_POST);
     $this->getJson('/api/v1/showcase/posts/'.LANDING_POST)->assertNotFound();
+});
+
+function landingNewsletterRun(): string
+{
+    $job = new SendLandingNewsletter;
+    $job->handle();
+
+    return (string) $job->runResult;
+}
+
+it('PLT-LND-1: el boletín del mes lleva los artículos de KipuControl del mes anterior solo a los confirmados y su baja funciona en un clic', function () {
+    $db = DB::connection('pgsql_platform');
+    $db->table('platform_settings')->where('key', SendLandingNewsletter::SETTING)->delete();
+    $this->travelTo(CarbonImmutable::parse('2027-02-01 10:00', 'America/Lima'));
+    $db->table('platform_blog_posts')->where('slug', LANDING_POST)->update(['published_at' => CarbonImmutable::parse('2027-01-15 09:00', 'America/Lima')->utc()]);
+    $db->table('platform_blog_posts')->where('site', 'rutaslibres')->where('status', 'publicado')->limit(1)->update(['published_at' => CarbonImmutable::parse('2027-01-20 09:00', 'America/Lima')->utc()]);
+    foreach (['confirmada@agencia.pe' => 'confirmado', 'pendiente@agencia.pe' => 'pendiente', 'baja@agencia.pe' => 'baja'] as $email => $status) {
+        $db->table('platform_newsletter_subscribers')->insert(['id' => (string) Str::uuid7(), 'site' => 'kipucontrol', 'email' => Crypt::encryptString($email), 'email_hash' => Visitor::stableHash($email), 'source' => 'pie', 'status' => $status, 'token_hash' => hash('sha256', Str::random(48)), 'consent_text' => 'Acepto', 'confirmation_sent_at' => now(), 'confirmed_at' => $status === 'pendiente' ? null : now(), 'unsubscribed_at' => $status === 'baja' ? now() : null, 'created_at' => now(), 'updated_at' => now()]);
+    }
+    $confirmed = $db->table('platform_newsletter_subscribers')->where('site', 'kipucontrol')->where('status', 'confirmado')->count();
+
+    expect(landingNewsletterRun())->toContain('con 1 artículo de enero 2027');
+
+    $sent = Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_starts_with($job->subject, 'Boletín de KipuControl'));
+    $mine = $sent->first(fn (SendPlainMail $job): bool => $job->to === 'confirmada@agencia.pe');
+    expect($sent)->toHaveCount($confirmed)
+        ->and($sent->pluck('to'))->not->toContain('pendiente@agencia.pe')->not->toContain('baja@agencia.pe')
+        ->and($mine->subject)->toBe('Boletín de KipuControl · enero 2027')
+        ->and($mine->body)->toContain('/software/blog/'.LANDING_POST)->not->toContain('/vitrina/blog/');
+
+    expect(landingNewsletterRun())->toBe('El boletín de enero 2027 ya se envió');
+    expect(Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_starts_with($job->subject, 'Boletín de KipuControl')))->toHaveCount($confirmed);
+
+    preg_match('#/software/boletin/baja/([a-f0-9]+)#', $mine->body, $match);
+    $this->postJson('/api/v1/public/landing/newsletter/unsubscribe', ['token' => $match[1]])->assertOk()->assertJsonPath('data.status', 'baja');
+});
+
+it('PLT-LND-1: sin artículos nuevos el mes anterior no se envía el boletín', function () {
+    DB::connection('pgsql_platform')->table('platform_settings')->where('key', SendLandingNewsletter::SETTING)->delete();
+    $this->travelTo(CarbonImmutable::parse('2031-06-01 10:00', 'America/Lima'));
+
+    expect(landingNewsletterRun())->toBe('Sin artículos nuevos de KipuControl en mayo 2031: no se envió el boletín');
+    Queue::assertNotPushed(SendPlainMail::class);
 });

@@ -1,6 +1,8 @@
 export const ANALYTICS_CONSENT_KEY = "site_cookie_consent";
 
-export const COOKIE_POLICY_VERSION = "v1.0";
+export const COOKIE_POLICY_VERSION = "COOK-2026.2";
+
+export const VISITOR_KEY = "site_visitor_id";
 
 export const COOKIE_PREFERENCES_EVENT = "site:cookie-preferences";
 

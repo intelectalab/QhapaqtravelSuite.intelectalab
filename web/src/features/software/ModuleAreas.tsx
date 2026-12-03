@@ -1,26 +1,8 @@
-import type { CSSProperties } from "react";
 import { TintIcon } from "@/components/ui/Tinted";
-import type { NavGroup } from "@/config/navigation";
 import { cn } from "@/lib/cn";
-import { motifTile } from "@/lib/motifs";
 import type { ModuleArea } from "@/lib/software";
 import { toneStyle } from "@/lib/tone";
 import { Reveal } from "./Reveal";
-
-function motifStyle(group: NavGroup): CSSProperties | undefined {
-  const tile = motifTile(group.motif);
-  if (!tile) return undefined;
-  return { WebkitMaskImage: tile.image, maskImage: tile.image, WebkitMaskSize: tile.size, maskSize: tile.size };
-}
-
-function GroupMotif({ group }: { group: NavGroup }) {
-  const style = motifStyle(group);
-  return (
-    <span aria-hidden className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 opacity-[0.08] transition-[opacity,transform] duration-700 group-hover:rotate-6 group-hover:opacity-[0.16]">
-      {style ? <span className="absolute inset-0 bg-[var(--tint)]" style={style} /> : <span className="weave-tint absolute inset-0 [background:var(--tint)] [mask-size:28px_28px]" />}
-    </span>
-  );
-}
 
 export function AreaCard({ area, detailed = false, index }: { area: ModuleArea; detailed?: boolean; index: number }) {
   const screens = area.groups.flatMap((group) => group.screens);
@@ -29,10 +11,8 @@ export function AreaCard({ area, detailed = false, index }: { area: ModuleArea; 
   return (
     <Reveal delay={index * 70} className="h-full">
       <article style={toneStyle(area.tone)} className="lift group relative isolate flex h-full flex-col overflow-hidden rounded-card border border-[color-mix(in_srgb,var(--tint)_22%,transparent)] bg-[color-mix(in_srgb,var(--tint)_6%,var(--surface))] p-6 hover:border-[color-mix(in_srgb,var(--tint)_45%,transparent)]">
-        {lead && <GroupMotif group={lead} />}
         <div className="flex items-center gap-3">
           <span className="relative grid h-12 w-12 place-items-center overflow-hidden rounded-[14px] bg-[var(--tint)] text-white shadow-[0_10px_22px_-12px_var(--tint)]">
-            <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:16px_16px] opacity-[0.16] transition-[background-position] duration-700 group-hover:bg-[position:8px_8px]" />
             {lead && <lead.icon size={21} className="relative transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />}
           </span>
           <div>

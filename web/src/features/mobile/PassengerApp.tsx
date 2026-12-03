@@ -15,7 +15,6 @@ function TripHero({ trip }: { trip: PassengerTrip }) {
   const progress = trip.day ? (trip.day / trip.days_total) * 100 : trip.status === "completada" ? 100 : 0;
   return (
     <div style={toneStyle("t1")} className="relative overflow-hidden rounded-2xl bg-[var(--tint)] p-4 text-white shadow-[0_14px_28px_-18px_var(--tint)]">
-      <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:22px_22px] opacity-[0.12]" />
       <p className="relative text-[11.5px] font-semibold opacity-85">{trip.day ? `Día ${trip.day} de ${trip.days_total}` : trip.status === "completada" ? "Viaje finalizado" : `Empieza el ${formatDate(trip.from)}`}</p>
       <p className="relative mt-0.5 text-[17px] font-bold leading-snug">{trip.title}</p>
       <p className="relative text-[11.5px] opacity-85">{formatDate(trip.from)} – {formatDate(trip.to)} · {trip.passengers.length} pasajeros</p>
@@ -95,10 +94,10 @@ export function PassengerSide({ trip }: { trip: PassengerTrip }) {
   return (
     <div className="flex flex-col gap-5">
       <section className="grid gap-3 sm:grid-cols-2">
-        <TintTile icon={CalendarCheck2} tone="t1" label="Servicios confirmados" value={`${confirmed} de ${services.length}`} note={trip.day ? `Hoy es el día ${trip.day}` : formatDate(trip.from)} info={<p>Servicios de tu itinerario ya confirmados o realizados, sobre el total del viaje.</p>} />
-        <TintTile icon={FileText} tone="t4" label="Vouchers disponibles" value={trip.vouchers.length} note="Los descarga desde la app" info={<p>Vouchers emitidos para los servicios de este viaje.</p>} />
-        <TintTile icon={BellRing} tone="warn" label="Alertas activas" value={trip.alerts.length} note={trip.alerts.length ? "Esperan confirmación de lectura" : "Sin avisos"} info={<p>Avisos de transporte u horario abiertos que aún no marcaste como leídos.</p>} />
-        <TintTile icon={MessageCircle} tone="violet" label="Mensajes en el chat" value={trip.chat.length} note={trip.chat.length ? `Último ${formatDateTime(trip.chat[trip.chat.length - 1].at, false)}` : "Sin conversación"} info={<p>Mensajes de la conversación sobre este viaje, tuyos y de nuestro equipo.</p>} />
+        <TintTile icon={CalendarCheck2} label="Servicios confirmados" value={`${confirmed} de ${services.length}`} note={trip.day ? `Hoy es el día ${trip.day}` : formatDate(trip.from)} info={<p>Servicios de tu itinerario ya confirmados o realizados, sobre el total del viaje.</p>} />
+        <TintTile icon={FileText} label="Vouchers disponibles" value={trip.vouchers.length} note="Los descarga desde la app" info={<p>Vouchers emitidos para los servicios de este viaje.</p>} />
+        <TintTile icon={BellRing} label="Alertas activas" value={trip.alerts.length} note={trip.alerts.length ? "Esperan confirmación de lectura" : "Sin avisos"} info={<p>Avisos de transporte u horario abiertos que aún no marcaste como leídos.</p>} />
+        <TintTile icon={MessageCircle} label="Mensajes en el chat" value={trip.chat.length} note={trip.chat.length ? `Último ${formatDateTime(trip.chat[trip.chat.length - 1].at, false)}` : "Sin conversación"} info={<p>Mensajes de la conversación sobre este viaje, tuyos y de nuestro equipo.</p>} />
       </section>
       <Card>
         <TintCardTitle icon={MapIcon} title="Itinerario completo" aside={`${trip.itinerary.length} días`} />

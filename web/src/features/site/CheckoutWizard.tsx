@@ -135,10 +135,10 @@ export function CheckoutWizard({ terms, walletPhone, cart, account = null, login
           ) : (
             loginHref && (
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-surface-2 px-4 py-3 text-[13px] text-fg-2">
-                <LogIn size={16} className="flex-none text-brand" />
+                <LogIn size={16} className="flex-none text-brand-ink" />
                 <span>
                   ¿Ya eres cliente?{" "}
-                  <Link href={loginHref} className="font-semibold text-brand hover:underline">
+                  <Link href={loginHref} className="font-semibold text-brand-ink hover:underline">
                     Inicia sesión
                   </Link>{" "}
                   para completar tus datos automáticamente, o continúa como invitado.
@@ -352,7 +352,7 @@ export function CheckoutWizard({ terms, walletPhone, cart, account = null, login
           {later && laterMode ? (
             <Panel title="Pagas después">
               <div className="flex items-start gap-3 rounded-2xl bg-surface-2 px-4 py-3.5 text-[13.5px] text-fg-2">
-                <Clock size={18} className="mt-0.5 flex-none text-brand" />
+                <Clock size={18} className="mt-0.5 flex-none text-brand-ink" />
                 <p>
                   Reservamos tus cupos hasta el <b className="text-fg">{laterMode.hold_until ? formatDateTime(laterMode.hold_until) : ""}</b>. Antes de esa hora paga {formatMoney(terms.total, terms.currency)} desde la confirmación o desde Mi cuenta; si no recibimos el pago, los cupos se liberan y la reserva se anula.
                 </p>

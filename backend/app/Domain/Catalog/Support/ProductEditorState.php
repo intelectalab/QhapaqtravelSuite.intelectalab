@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog\Support;
 
+use App\Domain\Catalog\Actions\ProductChildRatio;
 use App\Domain\Catalog\Actions\ProductSections;
 use App\Domain\Iam\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class ProductEditorState
 {
-    public function __construct(private readonly ProductReview $review, private readonly ProductSections $sections) {}
+    public function __construct(private readonly ProductReview $review, private readonly ProductSections $sections, private readonly ProductChildRatio $childRatio) {}
 
     public function find(string $code, User $viewer): ?array
     {
@@ -56,6 +57,7 @@ final class ProductEditorState
                 'is_featured' => (bool) $product->is_featured,
                 'markup_pct' => $seesCost ? (float) $product->markup_pct : null,
             ],
+            'child_ratio' => $this->childRatio->state((string) $product->id),
             'secondary_destination_ids' => DB::table('catalog_product_destinations')->where('product_id', $product->id)->pluck('destination_id'),
             'main_provider_id' => $product->main_provider_id,
             'components' => array_map(fn (array $item, int $index) => [...$item, 'unit_cost' => $seesCost ? ($costs[$index + 1]['unit_cost'] ?? null) : null, 'cost_currency' => $costs[$index + 1]['currency'] ?? null, 'subtotal_pen' => $seesCost && isset($costs[$index + 1]) ? (string) $costs[$index + 1]['subtotal_pen'] : null], $components = $this->sections->currentComponents($product->id), array_keys($components)),
@@ -97,7 +99,7 @@ final class ProductEditorState
                 'exclusions' => $texts->where('kind', 'exclude')->pluck('text')->values(),
                 'requirements' => DB::table('catalog_product_requirements')->where('product_id', $product->id)->orderBy('created_at')->get(['category', 'text']),
                 'faqs' => DB::table('catalog_product_faqs')->where('product_id', $product->id)->orderBy('sort_order')->get(['question', 'answer']),
-                'media' => DB::table('catalog_product_media')->where('product_id', $product->id)->orderByDesc('is_main')->orderBy('sort_order')->get(['storage_path as url', 'alt_text', 'is_main']),
+                'media' => DB::table('catalog_product_media')->where('product_id', $product->id)->orderByDesc('is_main')->orderBy('sort_order')->get(['storage_path as url', 'alt_text', 'is_main', 'is_visible']),
             ],
             'policies' => $policy === null ? null : [...(array) $policy, 'penalty_tiers' => CancellationTiers::resolve($policy->penalty_tiers, $policy->cancellation), 'tiers_from_text' => CancellationTiers::normalize($policy->penalty_tiers) === []],
             'channels' => DB::table('catalog_product_channels')->where('product_id', $product->id)->where('is_published', true)->pluck('channel'),

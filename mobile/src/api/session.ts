@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { APP_VERSION, TENANT_HOST } from "../config";
+import { APP_VERSION, SITE_KEY, TENANT_HOST, siteHeaders } from "../config";
 import { clearLocalData, getState, setState } from "../offline/db";
 import { pushToken } from "../push";
 import { api, ApiRequestError, setToken } from "./client";
@@ -16,7 +16,7 @@ export type LoginStep = { next: "ready" } | { next: "mfa" };
 
 export const NOT_OPERATOR = "Esta opción es para guías y conductores. Si eres pasajero, ingresa con tu código de reserva.";
 
-const SITE_HEADERS: Record<string, string> = TENANT_HOST ? { "X-Forwarded-Host": TENANT_HOST } : {};
+const SITE_HEADERS = siteHeaders(SITE_KEY, TENANT_HOST);
 
 export async function login(email: string, password: string): Promise<LoginStep> {
   const result = await api<LoginResult>("/auth/login", { method: "POST", body: { email: email.trim(), password }, auth: false });
@@ -24,13 +24,13 @@ export async function login(email: string, password: string): Promise<LoginStep>
   await setToken(result.token);
   await setState("kind", "operator");
   if (result.mfa_required) return { next: "mfa" };
-  await registerDevice("operador");
+  await registerDevice("operador").catch(() => undefined);
   return { next: "ready" };
 }
 
 export async function verifyMfa(code: string): Promise<void> {
   await api("/auth/mfa/verify", { method: "POST", body: { code: code.replace(/\s+/g, "") } });
-  await registerDevice("operador");
+  await registerDevice("operador").catch(() => undefined);
 }
 
 export async function requestPassengerLink(email: string, reservation: string): Promise<string> {
@@ -49,11 +49,11 @@ export async function verifyPassenger(input: string): Promise<void> {
   const result = await api<{ token: string }>("/portal/passenger/auth/verify", { method: "POST", body: { token }, auth: false, headers: SITE_HEADERS });
   await setToken(result.token);
   await setState("kind", "passenger");
-  await registerDevice("pasajero");
+  await registerDevice("pasajero").catch(() => undefined);
 }
 
 async function registerDevice(app: "operador" | "pasajero"): Promise<void> {
-  const token = await pushToken();
+  const token = await Promise.race([pushToken(), new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_000))]);
   const device = await api<{ id: string }>("/mobile/devices", { method: "POST", body: { app, platform: Platform.OS === "ios" ? "ios" : "android", app_version: APP_VERSION, expo_push_token: token ?? undefined } });
   await setState("device_id", device.id);
 }

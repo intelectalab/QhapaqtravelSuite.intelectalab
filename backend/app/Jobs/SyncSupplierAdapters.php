@@ -14,7 +14,9 @@ final class SyncSupplierAdapters extends TenantJob
 
     protected function run(): string
     {
-        $rows = DB::table('integration_adapters')->whereIn('status', ['activo', 'sandbox', 'parcial'])->orderBy('code')->get(['code', 'name']);
+        $rows = DB::table('integration_adapters')->whereIn('status', ['activo', 'sandbox', 'parcial'])->orderBy('code')->get(['code', 'name', 'kind']);
+        [$rows, $untestable] = $rows->partition(fn (object $adapter): bool => ManageIntegrations::testable((string) $adapter->kind));
+        $untestable->each(fn (object $adapter) => IntegrationErrors::resolve($this->tenantId, 'integration', $adapter->code));
         $adapters = $rows->pluck('code');
 
         if ($adapters->isEmpty()) {

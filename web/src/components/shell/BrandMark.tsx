@@ -25,10 +25,12 @@ export function LogoGlyph({ mark, size = 22 }: { mark: LogoMark; size?: number }
   }
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <rect x="2" y="2" width="9" height="9" rx="1.5" fill="var(--t3)" />
-      <rect x="13" y="2" width="9" height="9" rx="1.5" fill="var(--t2)" />
-      <rect x="2" y="13" width="9" height="9" rx="1.5" fill="var(--t1)" />
-      <path d="M13 13h9v9h-4.5v-4.5H13z" fill="var(--t4)" />
+      <rect width="24" height="24" rx="6" fill="var(--t1)" />
+      <g fill="none" stroke="var(--t2)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(3.6 3.6) scale(0.7)">
+        <path d="M3 18l5.5-9 3.5 5.5 2.5-3.5L21 18z" />
+        <path d="M3 21h18" />
+        <circle cx="17" cy="6" r="2" />
+      </g>
     </svg>
   );
 }

@@ -1,0 +1,48 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://kipucontrol.intelectalab.com/api/v1",
+        "EXPO_PUBLIC_DEFAULT_LOCALE": "es"
+      }
+    },
+    "production": {
+      "extends": "preview",
+      "distribution": "store",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
+    "andes": {
+      "extends": "preview",
+      "env": {
+        "KIPU_AGENCIA": "andes"
+      }
+    },
+    "andes-tienda": {
+      "extends": "production",
+      "env": {
+        "KIPU_AGENCIA": "andes"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

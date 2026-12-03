@@ -171,6 +171,16 @@ it('05 §2.1: el detalle trae el punto de encuentro (salida, recojo elegido o el
     expect($this->getJson("/api/v1/mobile/operator/assignments/{$assignment->id}")->json('data.meeting_point'))->toBe(['text' => 'Plaza de Armas, frente a la Catedral', 'source' => 'salida']);
 });
 
+it('las cabeceras de la URL firmada llegan como texto y sin Host, como las pide el módulo de subida de Android', function () {
+    Storage::fake(EvidenceStore::diskName());
+    Storage::disk(EvidenceStore::diskName())->buildTemporaryUploadUrlsUsing(fn (string $path) => ['url' => "https://storage.test/{$path}?signature=x", 'headers' => ['Host' => ['storage.test'], 'x-amz-acl' => ['private'], 'x-amz-meta-origen' => ['app', 'guia']]]);
+    actingAsSeed('U09');
+
+    $headers = $this->postJson('/api/v1/ops/evidences/presign', ['file_name' => 'grupo.jpg', 'mime' => 'image/jpeg', 'size' => 2048, 'sha256' => str_repeat('b', 64)])->assertOk()->json('data.headers');
+
+    expect($headers)->toBe(['Content-Type' => 'image/jpeg', 'x-amz-acl' => 'private', 'x-amz-meta-origen' => 'app, guia']);
+});
+
 it('la URL firmada usa AWS_PRESIGN_ENDPOINT cuando el teléfono no ve el host interno del almacenamiento', function () {
     config([
         'filesystems.default' => 's3',

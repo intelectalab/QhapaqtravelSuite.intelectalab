@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Admin\Http\Controllers;
 
 use App\Domain\Admin\Actions\ManageSubscription;
+use App\Domain\Admin\Actions\SubscriptionCards;
 use App\Domain\Admin\Support\SubscriptionDirectory;
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Iam\Models\User;
@@ -164,13 +165,27 @@ final class SubscriptionController
         return response()->json(['data' => $manage->redeem($data['code'], (string) $this->user($request)->getKey())]);
     }
 
-    public function setupIntent(ManageSubscription $manage): JsonResponse
+    public function setupIntent(ManageSubscription $manage, SubscriptionCards $cards): JsonResponse
     {
-        return response()->json(['data' => $manage->setupIntent()]);
+        return response()->json(['data' => $cards->real() ? $cards->open() : $manage->setupIntent()]);
     }
 
-    public function saveCard(Request $request, ManageSubscription $manage): JsonResponse
+    public function saveCard(Request $request, ManageSubscription $manage, SubscriptionCards $cards): JsonResponse
     {
+        if ($cards->real()) {
+            $data = $request->validate([
+                'session' => ['required', 'string', 'max:80'],
+                'token' => ['required', 'string', 'max:20000'],
+                'holder' => ['nullable', 'string', 'max:120'],
+            ], [
+                'session.*' => 'La sesión de la pasarela venció. Vuelve a abrir el formulario.',
+                'token.*' => 'La pasarela no devolvió los datos de la tarjeta.',
+                'holder.*' => 'Escribe el nombre del titular.',
+            ]);
+
+            return response()->json(['data' => $cards->save((string) $data['session'], (string) $data['token'], $data['holder'] ?? null, (string) $this->user($request)->getKey())]);
+        }
+
         $data = $request->validate([
             'session' => ['required', 'string', 'max:80'],
             'token' => ['required', 'string', 'regex:/^pm_[A-Za-z0-9_]{8,60}$/'],

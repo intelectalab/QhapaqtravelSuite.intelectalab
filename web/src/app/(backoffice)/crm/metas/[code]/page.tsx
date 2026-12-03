@@ -88,7 +88,6 @@ export default async function MetaPage({ params, searchParams }: PageProps<"/crm
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <TintTile
           icon={Gauge}
-          tone={target.progress_pct >= 100 ? "ok" : "t1"}
           label="Cumplimiento"
           value={formatPercent(target.progress_pct, 0)}
           note={`${formatMoney(target.actual.sales)} de ${formatMoney(target.goals.sales)}`}
@@ -96,7 +95,6 @@ export default async function MetaPage({ params, searchParams }: PageProps<"/crm
         />
         <TintTile
           icon={TrendingUp}
-          tone="violet"
           label="Proyección al cierre"
           value={formatPercent(target.projection_pct, 0)}
           note={formatMoney(target.projection)}
@@ -104,7 +102,6 @@ export default async function MetaPage({ params, searchParams }: PageProps<"/crm
         />
         <TintTile
           icon={CalendarClock}
-          tone="info"
           label={open ? "Días por delante" : "Período"}
           value={open ? target.days_left : target.status === "cerrada" ? "Cerrado" : "Anulado"}
           note={open ? `${target.elapsed_pct} % transcurrido` : target.closed_at ? `El ${formatDate(target.closed_at)}` : undefined}
@@ -113,7 +110,6 @@ export default async function MetaPage({ params, searchParams }: PageProps<"/crm
         {commission ? (
           <TintTile
             icon={Award}
-            tone="sun"
             label="Bono liquidado"
             value={formatMoney(commission.amount)}
             note={
@@ -128,11 +124,11 @@ export default async function MetaPage({ params, searchParams }: PageProps<"/crm
             info={<p>Comisión «Bono por meta» que se generó al cerrar el período con el tramo del cumplimiento final ({tiers}). Finanzas la aprueba y la paga.</p>}
           />
         ) : target.bonus ? (
-          <TintTile icon={Award} tone="sun" label="Bono estimado" value={formatMoney(target.bonus.estimated)} note={`${target.bonus.pct} % de ${formatMoney(target.bonus.amount)}`} info={<p>Bono base por el tramo que alcanza {target.status === "cerrada" ? "el cumplimiento final" : "la proyección"}: {tiers}.</p>} />
+          <TintTile icon={Award} label="Bono estimado" value={formatMoney(target.bonus.estimated)} note={`${target.bonus.pct} % de ${formatMoney(target.bonus.amount)}`} info={<p>Bono base por el tramo que alcanza {target.status === "cerrada" ? "el cumplimiento final" : "la proyección"}: {tiers}.</p>} />
         ) : byAdvisor ? (
-          <TintTile icon={Users} tone="sun" label="Cobertura" value={formatPercent(target.goals.sales > 0 ? (covered / target.goals.sales) * 100 : 0, 0)} note={`${formatMoney(covered)} en metas de asesor`} info={<p>Suma de las metas de asesor del período de quienes integran {target.scope_type === "equipo" ? "el equipo" : "la sede"}, frente a la meta de {target.scope_label.toLowerCase()}.</p>} />
+          <TintTile icon={Users} label="Cobertura" value={formatPercent(target.goals.sales > 0 ? (covered / target.goals.sales) * 100 : 0, 0)} note={`${formatMoney(covered)} en metas de asesor`} info={<p>Suma de las metas de asesor del período de quienes integran {target.scope_type === "equipo" ? "el equipo" : "la sede"}, frente a la meta de {target.scope_label.toLowerCase()}.</p>} />
         ) : (
-          <TintTile icon={Award} tone="sun" label="Bono estimado" value="Sin bono" info={<p>Esta meta no tiene bono base definido.</p>} />
+          <TintTile icon={Award} label="Bono estimado" value="Sin bono" info={<p>Esta meta no tiene bono base definido.</p>} />
         )}
       </section>
       <TabbedCard tabs={tabs} active={tabs.find((tab) => tab.id === active)?.href}>

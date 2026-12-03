@@ -7,8 +7,10 @@ namespace App\Domain\Catalog\Http\Controllers;
 use App\Domain\Catalog\Actions\ExportProductCatalog;
 use App\Domain\Catalog\Actions\ProductSubresources;
 use App\Domain\Catalog\Http\Controllers\Concerns\ResolvesActor;
+use App\Domain\Catalog\Support\ProductCarousels;
 use App\Domain\Catalog\Support\ProductEditorState;
 use App\Domain\Catalog\Support\ProductOverview;
+use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Catalog\Support\ProductSectionRules;
 use App\Domain\Catalog\Support\ProductSubresourceViews;
 use App\Domain\Shared\Errors\ApiException;
@@ -16,8 +18,11 @@ use App\Domain\Shared\Http\CursorPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 final class ProductSubresourceController
 {
@@ -152,17 +157,48 @@ final class ProductSubresourceController
         return response()->noContent();
     }
 
-    public function storeMedia(Request $request, string $id): JsonResponse
+    public function storeMedia(Request $request, string $id, ProductPhotos $photos): JsonResponse
     {
         $data = $request->validate([
-            'url' => ['required', 'url', 'max:400'],
+            'file' => ['required_without:url', 'file'],
+            'url' => ['required_without:file', 'nullable', 'url', 'max:400'],
             'alt_text' => ['required', 'string', 'min:3', 'max:200'],
             'is_main' => ['nullable', 'boolean'],
-        ], ['url.*' => 'Escribe el enlace de la imagen.', 'alt_text.*' => 'Describe la imagen en al menos 3 letras.', 'is_main.*' => 'Indica si es la portada.']);
+            'is_visible' => ['nullable', 'boolean'],
+        ], ['file.*' => 'Elige la foto que quieres subir.', 'url.*' => 'Escribe el enlace de la imagen o sube una foto.', 'alt_text.*' => 'Describe la imagen en al menos 3 letras.', 'is_main.*' => 'Indica si es la portada.', 'is_visible.*' => 'Indica si la foto se ve en el sitio.']);
         $data['is_main'] = $request->boolean('is_main');
+        $data['is_visible'] = $request->has('is_visible') ? $request->boolean('is_visible') : true;
+        $file = $request->file('file');
+        $upload = $file instanceof UploadedFile ? $photos->store($file, $this->code($id)) : null;
 
-        return $this->created($id, fn (string $code) => $this->subresources->addMedia($code, $this->lock($request), $this->actor($request), $data),
-            fn (object $product, string $new) => collect($this->views->media($product))->firstWhere('id', $new));
+        try {
+            return $this->created($id, fn (string $code) => $this->subresources->addMedia($code, $this->lock($request), $this->actor($request), $data, $upload),
+                fn (object $product, string $new) => collect($this->views->media($product))->firstWhere('id', $new));
+        } catch (Throwable $error) {
+            if ($upload !== null) {
+                $photos->discard($upload);
+            }
+            throw $error;
+        }
+    }
+
+    public function carousels(ProductCarousels $carousels): JsonResponse
+    {
+        return response()->json(['data' => $carousels->overview()]);
+    }
+
+    public function carousel(string $id, ProductCarousels $carousels): JsonResponse
+    {
+        return response()->json(['data' => $carousels->show($this->code($id))]);
+    }
+
+    public function mediaFile(string $id, string $key, ProductPhotos $photos): Response
+    {
+        $product = $this->views->product($this->code($id));
+        $photo = $photos->find($key, (string) $product->id);
+        abort_if($photo === null, 404);
+
+        return response((string) Storage::disk((string) $photo->file_disk)->get((string) $photo->file_path), 200, ['Content-Type' => $photo->mime, 'Cache-Control' => 'private, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function updateMedia(Request $request, string $id, string $mediaId): JsonResponse
@@ -170,14 +206,17 @@ final class ProductSubresourceController
         $data = $request->validate([
             'alt_text' => ['sometimes', 'required', 'string', 'min:3', 'max:200'],
             'is_main' => ['sometimes', 'boolean'],
+            'is_visible' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:1', 'max:99'],
-        ], ['alt_text.*' => 'Describe la imagen en al menos 3 letras.', 'is_main.*' => 'Indica si es la portada.', 'sort_order.*' => 'La posición va de 1 a 99.']);
+        ], ['alt_text.*' => 'Describe la imagen en al menos 3 letras.', 'is_main.*' => 'Indica si es la portada.', 'is_visible.*' => 'Indica si la foto se ve en el sitio.', 'sort_order.*' => 'La posición va de 1 a 99.']);
 
         if ($data === []) {
-            throw ApiException::unprocessable('VALIDATION_FAILED', 'Envía la descripción, la posición o si es la portada.');
+            throw ApiException::unprocessable('VALIDATION_FAILED', 'Envía la descripción, la posición, si es la portada o si se ve en el sitio.');
         }
-        if (array_key_exists('is_main', $data)) {
-            $data['is_main'] = $request->boolean('is_main');
+        foreach (['is_main', 'is_visible'] as $flag) {
+            if (array_key_exists($flag, $data)) {
+                $data[$flag] = $request->boolean($flag);
+            }
         }
 
         $code = $this->code($id);

@@ -81,6 +81,7 @@ function payload(draft: ProductDraft): Record<string, unknown> {
     ...draft.master,
     provider_id: draft.main_provider_id,
     secondary_destination_ids: draft.secondary_destination_ids,
+    child_ratio: draft.child_ratio,
     components: draft.components.map((component) => ({ id: component.id, service_id: component.service_id, component_product_id: component.component_product_id, quantity: component.quantity, is_required: component.is_required, is_included: component.is_included, notes: component.notes })),
     itinerary: draft.itinerary,
     rates: draft.rates.map(rateBody),
@@ -115,7 +116,7 @@ export async function saveReferenceMarkup(code: string, markup: number): Promise
   const draft = editor.data;
   const result = await apiFetch<{ code: string }>(`/catalog/products/${encodeURIComponent(code)}`, {
     method: "PATCH",
-    body: { ...draft.master, markup_pct: markup, provider_id: draft.main_provider_id, secondary_destination_ids: draft.secondary_destination_ids, lock_version: draft.lock_version },
+    body: { ...draft.master, markup_pct: markup, provider_id: draft.main_provider_id, secondary_destination_ids: draft.secondary_destination_ids, child_ratio: draft.child_ratio, lock_version: draft.lock_version },
   });
   if (!result.ok) return { ok: false, message: failure(result, "No pudimos guardar el markup.").error.message };
   revalidatePath("/catalogo/productos", "layout");
@@ -127,7 +128,7 @@ export async function saveProductSection(code: string, lockVersion: number, sect
   const body = payload(draft);
 
   if (section === "master") {
-    const result = await apiFetch<{ code: string }>(path, { method: "PATCH", body: { ...draft.master, provider_id: draft.main_provider_id, secondary_destination_ids: draft.secondary_destination_ids, lock_version: lockVersion } });
+    const result = await apiFetch<{ code: string }>(path, { method: "PATCH", body: { ...draft.master, provider_id: draft.main_provider_id, secondary_destination_ids: draft.secondary_destination_ids, child_ratio: draft.child_ratio, lock_version: lockVersion } });
     if (!result.ok || !result.data) return failure(result, "No pudimos guardar la ficha.");
     revalidatePath("/catalogo/productos", "layout");
     return readEditor(result.data.code);

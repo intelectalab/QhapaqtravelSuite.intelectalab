@@ -170,10 +170,10 @@ export function AssistantBoard({ usage }: { usage: AiUsage }) {
     <>
       <PlanNotice enabled={usage.enabled} feature="El asistente de ventas con IA" />
       <KpiRow>
-        <TintTile icon={Gauge} tone={usage.warning ? "bad" : "t1"} label="Cupo del mes" value={usage.limit === null ? formatNumber(usage.used) : `${formatNumber(usage.used)} / ${formatNumber(usage.limit)}`} note={usage.warning ? "Más del 80 % usado" : `Plan ${usage.plan}`} info={<p>Pedidos de IA de toda la agencia en el mes, incluido el importador de productos. El cupo lo fija el plan; al llegar a él se pausan hasta el mes siguiente.</p>} />
-        <TintTile icon={Route} tone="violet" label="Itinerarios" value={usage.by_kind.itinerary ?? 0} info={<p>Itinerarios día por día pedidos este mes.</p>} />
-        <TintTile icon={FileText} tone="info" label="Borradores de cotización" value={usage.by_kind.quote_draft ?? 0} info={<p>Propuestas con productos del catálogo pedidas este mes.</p>} />
-        <TintTile icon={MessageSquareText} tone="ok" label="Respuestas y resúmenes" value={(usage.by_kind.reply_draft ?? 0) + (usage.by_kind.summary ?? 0)} info={<p>Borradores de respuesta al cliente y resúmenes de conversaciones pedidos este mes.</p>} />
+        <TintTile icon={Gauge} label="Cupo del mes" value={usage.limit === null ? formatNumber(usage.used) : `${formatNumber(usage.used)} / ${formatNumber(usage.limit)}`} note={usage.warning ? "Más del 80 % usado" : `Plan ${usage.plan}`} info={<p>Pedidos de IA de toda la agencia en el mes, incluido el importador de productos. El cupo lo fija el plan; al llegar a él se pausan hasta el mes siguiente.</p>} />
+        <TintTile icon={Route} label="Itinerarios" value={usage.by_kind.itinerary ?? 0} info={<p>Itinerarios día por día pedidos este mes.</p>} />
+        <TintTile icon={FileText} label="Borradores de cotización" value={usage.by_kind.quote_draft ?? 0} info={<p>Propuestas con productos del catálogo pedidas este mes.</p>} />
+        <TintTile icon={MessageSquareText} label="Respuestas y resúmenes" value={(usage.by_kind.reply_draft ?? 0) + (usage.by_kind.summary ?? 0)} info={<p>Borradores de respuesta al cliente y resúmenes de conversaciones pedidos este mes.</p>} />
       </KpiRow>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card>

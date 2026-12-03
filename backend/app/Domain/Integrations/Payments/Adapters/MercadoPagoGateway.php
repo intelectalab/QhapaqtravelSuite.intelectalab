@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Integrations\Payments\Adapters;
 
+use App\Domain\Integrations\Contracts\SavesCards;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
@@ -11,7 +12,7 @@ use App\Domain\Integrations\Data\PaymentWebhook;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Str;
 
-final class MercadoPagoGateway extends GatewayAdapter
+final class MercadoPagoGateway extends GatewayAdapter implements SavesCards
 {
     public const API = 'https://api.mercadopago.com';
 
@@ -65,7 +66,7 @@ final class MercadoPagoGateway extends GatewayAdapter
                 'installments' => max(1, (int) ($form['installments'] ?? 1)),
                 'payment_method_id' => (string) $form['payment_method_id'],
                 'issuer_id' => isset($form['issuer_id']) && $form['issuer_id'] !== '' ? (int) $form['issuer_id'] : null,
-                'payer' => array_filter(['email' => $request->customerEmail, 'identification' => isset($identification['type'], $identification['number']) ? ['type' => (string) $identification['type'], 'number' => (string) $identification['number']] : null]),
+                'payer' => isset($form['customer_id']) ? ['type' => 'customer', 'id' => (string) $form['customer_id']] : array_filter(['email' => $request->customerEmail, 'identification' => isset($identification['type'], $identification['number']) ? ['type' => (string) $identification['type'], 'number' => (string) $identification['number']] : null]),
                 'external_reference' => $request->reference,
                 'notification_url' => $this->notificationUrl(),
                 'metadata' => $this->metadata([...$request->metadata, 'reference' => $request->reference]),
@@ -191,6 +192,62 @@ final class MercadoPagoGateway extends GatewayAdapter
         $url = $this->account->webhookUrl;
 
         return $url !== null && str_starts_with($url, 'https://') && strlen($url) < 500 ? $url : null;
+    }
+
+    public function saveCard(string $token, string $email, array $holder): AdapterResult
+    {
+        $form = $this->decodeToken($token);
+        $cardToken = (string) ($form['token'] ?? '');
+
+        if ($cardToken === '') {
+            return $this->declined('token_invalido', 'No recibimos los datos de la tarjeta. Vuelve a ingresarlos.');
+        }
+
+        return $this->call(function () use ($cardToken, $email, $holder): AdapterResult {
+            $found = $this->client()->get(self::API.'/v1/customers/search', ['email' => $email]);
+            $customer = $found->successful() ? (string) ($found->json('results.0.id') ?? '') : '';
+
+            if ($customer === '') {
+                $created = $this->client((string) Str::uuid())->post(self::API.'/v1/customers', array_filter(['email' => $email, 'first_name' => mb_substr((string) ($holder['name'] ?? ''), 0, 60) ?: null]));
+
+                if (! $created->successful()) {
+                    return $created->serverError() ? AdapterResult::transient(self::UNREACHABLE) : AdapterResult::permanent((string) ($created->json('message') ?? 'Mercado Pago no registró al cliente.'));
+                }
+
+                $customer = (string) $created->json('id');
+            }
+
+            $card = $this->client((string) Str::uuid())->post(self::API.'/v1/customers/'.rawurlencode($customer).'/cards', ['token' => $cardToken]);
+
+            if (! $card->successful()) {
+                return $card->serverError() ? AdapterResult::transient(self::UNREACHABLE) : $this->declined('tarjeta', (string) ($card->json('message') ?? 'Mercado Pago no guardó la tarjeta. Revisa los datos.'));
+            }
+
+            $method = (string) ($card->json('payment_method.id') ?? '');
+
+            return $this->savedCard($customer.':'.$card->json('id').':'.$method, (string) ($card->json('payment_method.name') ?? $method), (string) ($card->json('last_four_digits') ?? ''), $card->json('expiration_month'), $card->json('expiration_year'));
+        });
+    }
+
+    public function chargeSaved(string $reference, string $amount, string $currency, string $email, string $orderId, string $description): AdapterResult
+    {
+        [$customer, $card, $method] = array_pad(explode(':', $reference, 3), 3, '');
+
+        if ($customer === '' || $card === '' || $method === '') {
+            return $this->declined('tarjeta_invalida', 'La tarjeta guardada no es de Mercado Pago. Pide a la agencia que la registre de nuevo.');
+        }
+
+        $token = $this->call(function () use ($customer, $card): AdapterResult {
+            $response = $this->client()->post(self::API.'/v1/card_tokens', ['card_id' => $card, 'customer_id' => $customer]);
+
+            return $response->successful() && $response->json('id') ? AdapterResult::success('token', (string) $response->json('id')) : ($response->serverError() ? AdapterResult::transient(self::UNREACHABLE) : AdapterResult::permanent((string) ($response->json('message') ?? 'Mercado Pago no pudo usar la tarjeta guardada.')));
+        });
+
+        if (! $token->ok) {
+            return $token;
+        }
+
+        return $this->createCharge(new PaymentRequest($orderId, $amount, $currency, 'card', $email, null, ['card_token' => (string) json_encode(['token' => $token->externalId, 'payment_method_id' => $method, 'customer_id' => $customer]), 'scope' => 'subscription']));
     }
 
     private function client(?string $idempotency = null): PendingRequest

@@ -113,7 +113,7 @@ export function ApiDocs({ openapiUrl, version }: { openapiUrl: string; version: 
       </Card>
 
       <Card>
-        <TintCardTitle icon={ShieldCheck} title="Verificar la firma de los webhooks" tone="ok" />
+        <TintCardTitle icon={ShieldCheck} title="Verificar la firma de los webhooks" />
         <ol className="mb-4 grid gap-2 text-[13px] sm:grid-cols-3">
           {["Lee el cuerpo crudo, antes de convertirlo a JSON.", "Calcula HMAC-SHA256 de t + «.» + cuerpo con el secreto del webhook.", "Compara en tiempo constante y rechaza si t tiene más de 5 minutos."].map((step, index) => (
             <li key={step} className="lift flex items-start gap-2.5 rounded-tile border border-line px-3 py-2.5">
@@ -143,7 +143,7 @@ export function ApiDocs({ openapiUrl, version }: { openapiUrl: string; version: 
       </Card>
 
       <Card>
-        <TintCardTitle icon={ListChecks} title="Convenciones" tone="t4" />
+        <TintCardTitle icon={ListChecks} title="Convenciones" />
         <ul className="grid gap-2 sm:grid-cols-2">
           {CONVENTIONS.map(([title, text]) => (
             <li key={title} className="lift rounded-tile border border-line px-3 py-2.5 text-[13px]">

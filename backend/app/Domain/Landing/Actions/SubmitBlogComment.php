@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Landing\Actions;
 
 use App\Domain\Landing\Support\CommentCodes;
+use App\Domain\Landing\Support\CommentModerationNotice;
 use App\Domain\Landing\Support\LandingBlog;
 use App\Domain\Landing\Support\Visitor;
 use App\Domain\Shared\Errors\ApiException;
@@ -20,7 +21,7 @@ final class SubmitBlogComment
 
     public const SPAM_LINKS = 2;
 
-    public function __construct(private readonly LandingBlog $blog) {}
+    public function __construct(private readonly LandingBlog $blog, private readonly CommentModerationNotice $notice) {}
 
     public function __invoke(string $slug, array $data, Request $request): array
     {
@@ -69,6 +70,10 @@ final class SubmitBlogComment
 
             return $code;
         });
+
+        if ($status === 'pendiente') {
+            $this->notice->notify((string) $post->title, trim((string) $data['name']));
+        }
 
         return [
             'code' => $code,

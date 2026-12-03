@@ -23,7 +23,7 @@ export default async function ClaimBookPage({ params }: PageProps<"/sitio/[agenc
         <ClaimForm sedes={sedes} responseDays={profile.claims_days} />
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-            <BookOpenText size={22} className="text-brand" />
+            <BookOpenText size={22} className="text-brand-ink" />
             <h2 className="mt-3 text-[15px] font-semibold text-fg">Proveedor</h2>
             <dl className="mt-2 grid gap-1.5 text-[13px] text-fg-2">
               <dt className="text-fg-3">Razón social</dt>

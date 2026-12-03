@@ -183,10 +183,10 @@ export function MarketplaceBoard({ network, mine, partnerships, orders }: { netw
               content: (
                 <>
                   <KpiRow>
-                    <TintTile icon={Store} tone="t1" label="Mis publicaciones" value={kpis.published} info={<p>Productos propios publicados que otras agencias pueden vender.</p>} />
-                    <TintTile icon={Handshake} tone="violet" label="Aliados" value={kpis.partners} note={kpis.pending > 0 ? `${kpis.pending} solicitudes por responder` : undefined} info={<p>Alianzas activas, como vendedor o como revendedor. Las solicitudes pendientes son las que te toca aceptar o rechazar.</p>} />
-                    <TintTile icon={ArrowUpRight} tone="ok" label="Vendido por aliados este mes" value={kpis.sold_month} info={<p>Ventas de tus productos hechas por agencias aliadas en el mes, sin contar rechazadas ni canceladas.</p>} />
-                    <TintTile icon={ArrowDownLeft} tone="info" label="Comprado a aliados este mes" value={kpis.bought_month} info={<p>Ventas que tu agencia hizo de productos de otros operadores en el mes.</p>} />
+                    <TintTile icon={Store} label="Mis publicaciones" value={kpis.published} info={<p>Productos propios publicados que otras agencias pueden vender.</p>} />
+                    <TintTile icon={Handshake} label="Aliados" value={kpis.partners} note={kpis.pending > 0 ? `${kpis.pending} solicitudes por responder` : undefined} info={<p>Alianzas activas, como vendedor o como revendedor. Las solicitudes pendientes son las que te toca aceptar o rechazar.</p>} />
+                    <TintTile icon={ArrowUpRight} label="Vendido por aliados este mes" value={kpis.sold_month} info={<p>Ventas de tus productos hechas por agencias aliadas en el mes, sin contar rechazadas ni canceladas.</p>} />
+                    <TintTile icon={ArrowDownLeft} label="Comprado a aliados este mes" value={kpis.bought_month} info={<p>Ventas que tu agencia hizo de productos de otros operadores en el mes.</p>} />
                   </KpiRow>
                   <div className="mb-4 max-w-md">
                     <TextField label="Buscar" name="buscar" placeholder="Destino, producto u operador" value={query} onChange={(event) => setQuery(event.target.value)} />

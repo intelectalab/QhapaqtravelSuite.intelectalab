@@ -42,8 +42,7 @@ export function SiteFooter({ profile, base }: { profile: SiteProfile; base: stri
   const social = (Object.entries(design?.footer.social ?? {}) as [SiteSocial, string][]).filter(([, url]) => url !== "");
   return (
     <footer className="relative mt-20 overflow-hidden bg-menu text-white">
-      <div className="weave-band h-2" />
-      <div aria-hidden className="weave-tint pointer-events-none absolute inset-0 bg-white opacity-[0.04] [mask-size:36px_36px]" />
+      <div className="brand-band h-2" />
       <div className="relative mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
         <div>
           <AgencyMark name={agency.name} initials={agency.initials} logo={agency.logo} inverted />

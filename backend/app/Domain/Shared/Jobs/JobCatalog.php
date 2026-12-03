@@ -34,6 +34,7 @@ use App\Jobs\MarkExpiredProviderContracts;
 use App\Jobs\MarkOverdueReceivables;
 use App\Jobs\MonitorIncidentSla;
 use App\Jobs\NotifyUpcomingTrips;
+use App\Jobs\PollAgencyMailbox;
 use App\Jobs\PurgeWebhookDeliveries;
 use App\Jobs\RecalculateB2bCredit;
 use App\Jobs\RefreshFxRates;
@@ -55,6 +56,7 @@ use App\Jobs\SchedulePaxMessages;
 use App\Jobs\ScheduleRecoveryAttempts;
 use App\Jobs\SendCorporateStatements;
 use App\Jobs\SendDueReviewRequests;
+use App\Jobs\SendLandingNewsletter;
 use App\Jobs\SendPaymentReminders;
 use App\Jobs\SendScheduledReports;
 use App\Jobs\SeoNightlyAudit;
@@ -117,6 +119,7 @@ final class JobCatalog
         'JOB-TES-2' => ['class' => TreasuryCashFlowSnapshot::class, 'name' => 'Foto del flujo de caja proyectado', 'cron' => '0 6 * * *', 'label' => 'diario 06:00', 'queue' => 'reports'],
         'JOB-TRAMOS-1' => ['class' => ExpireInTripOffers::class, 'name' => 'Vencer ofertas de venta en ruta', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'default'],
         'JOB-PUSH-1' => ['class' => CheckPushReceipts::class, 'name' => 'Recibos de push de Expo', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'notifications'],
+        'JOB-BANDEJA-1' => ['class' => PollAgencyMailbox::class, 'name' => 'Leer el buzón de correo de la agencia', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'integrations'],
         'JOB-SITIO-1' => ['class' => TransferValidationWatch::class, 'name' => 'Vigilar transferencias por validar', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'notifications'],
         'JOB-WEB-1' => ['class' => VerifyWidgetDomain::class, 'name' => 'Verificar dominios del widget', 'cron' => '*/10 * * * *', 'label' => 'cada 10 min', 'queue' => 'low'],
         'JOB-WEB-2' => ['class' => VerifyDomains::class, 'name' => 'Verificar dominios propios y emitir SSL', 'cron' => '*/10 * * * *', 'label' => 'cada 10 min', 'queue' => 'default'],
@@ -142,6 +145,7 @@ final class JobCatalog
         'PLT-09' => ['class' => MaintainMonthlyPartitions::class, 'name' => 'Crear particiones mensuales', 'cron' => '30 1 1 * *', 'label' => 'mensual, día 1 01:30', 'queue' => 'low'],
         'PLT-VIT-1' => ['class' => ShowcaseMonthlyFees::class, 'name' => 'Facturar cargos de la vitrina', 'cron' => '0 4 1 * *', 'label' => 'mensual, día 1 04:00', 'queue' => 'critical'],
         'PLT-VIS-1' => ['class' => AggregatePlatformWebAnalytics::class, 'name' => 'Sumar las visitas de la vitrina y el blog', 'cron' => '0 * * * *', 'label' => 'cada hora; a las 03:00 también el día anterior', 'queue' => 'reports'],
+        'PLT-LND-1' => ['class' => SendLandingNewsletter::class, 'name' => 'Enviar el boletín mensual de la landing', 'cron' => '0 10 1 * *', 'label' => 'mensual, día 1 10:00', 'queue' => 'notifications'],
         'PLT-VIT-2' => ['class' => ShowcaseReminder::class, 'name' => 'Recordar salidas de mañana de la vitrina', 'cron' => '0 18 * * *', 'label' => 'diario 18:00', 'queue' => 'notifications'],
     ];
 

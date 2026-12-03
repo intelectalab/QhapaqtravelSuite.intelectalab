@@ -41,6 +41,7 @@ export function SettlementSection({ data }: { data: SettlementDetail | null }) {
               ...(Number(statement.pending_extra_cost ?? 0) > 0 ? [{ label: "Costos por aprobar (sin impacto)", value: <span className="font-mono text-fg-3">{formatMoney(statement.pending_extra_cost ?? 0)}</span> }] : []),
               ...(statement.gross !== undefined ? [{ label: "Margen bruto", value: <b className={cn("font-mono", Number(statement.gross) < 0 && "text-bad")}>{formatMoney(statement.gross)}{statement.margin_pct !== null && ` · ${statement.margin_pct} %`}</b> }] : []),
               { label: "Comisiones", value: <span className="font-mono">− {formatMoney(statement.commissions)}</span> },
+              ...(Number(statement.gateway_fees ?? 0) > 0 ? [{ label: "Comisión de pasarela", value: <span className="font-mono">− {formatMoney(statement.gateway_fees ?? 0)}</span> }] : []),
               { label: "Utilidad neta", value: <b className={cn("font-mono", Number(statement.net) < 0 && "text-bad")}>{formatMoney(statement.net)}{statement.net_pct != null && ` · ${statement.net_pct} %`}</b> },
             ]}
           />

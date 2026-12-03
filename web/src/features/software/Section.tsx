@@ -36,7 +36,7 @@ export function SectionHead({ eyebrow, title, description, align = "left", aside
 export function Eyebrow({ children, className, inverted = false }: { children: ReactNode; className?: string; inverted?: boolean }) {
   return (
     <span className={cn("flex w-fit items-center gap-2.5 text-[12.5px] font-semibold tracking-[0.08em]", inverted ? "text-white/70" : "text-fg-2", className)}>
-      <span aria-hidden className="weave-line h-1.5 w-8 rounded-full" />
+      <span aria-hidden className="brand-line h-1.5 w-8 rounded-full" />
       {children}
     </span>
   );
@@ -46,9 +46,6 @@ export function PageHero({ eyebrow, title, description, children }: { eyebrow: s
   return (
     <section className="relative isolate overflow-hidden border-b border-line">
       <span aria-hidden className="ambient-glow absolute inset-0 -z-10" />
-      <span aria-hidden className="weave-fade absolute inset-y-0 right-0 -z-10 w-1/2">
-        <span className="weave-tint absolute inset-0 opacity-[0.07] [mask-size:36px_36px]" />
-      </span>
       <div className="mx-auto max-w-[1200px] px-5 pb-14 pt-14 sm:px-8 sm:pb-20 sm:pt-20">
         <div className="max-w-3xl animate-[rise-in_620ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
           <Eyebrow>{eyebrow}</Eyebrow>

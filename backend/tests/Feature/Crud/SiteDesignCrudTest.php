@@ -39,7 +39,7 @@ it('el borrador nace con los valores de fábrica y los colores del panel, sin ca
     $data = siteDesignDraft();
 
     expect($data['draft']['theme']['colors'])->toBe('panel')
-        ->and($data['draft']['theme']['brand'])->toBe('#b3263e')
+        ->and($data['draft']['theme']['brand'])->toBe('#e8a33d')
         ->and(array_column($data['draft']['sections'], 'id'))->toBe(array_keys(SiteDesign::SECTIONS))
         ->and($data['published'])->toBeNull()
         ->and($data['pending'])->toBe([])
@@ -62,7 +62,7 @@ it('guarda el borrador sin tocar lo que ven los visitantes, y publicar lo hace v
     expect($saved['pending'])->toContain('Marca y estilo', 'Textos', 'Secciones de la portada', 'Aviso superior');
 
     $public = $this->getJson('/api/v1/public/site', siteOf())->assertOk()->json('data');
-    expect($public['branding']['brand'])->toBe('#b3263e')
+    expect($public['branding']['brand'])->toBe('#e8a33d')
         ->and($public['design']['texts']['es'])->toBe([]);
 
     $preview = $this->getJson('/api/v1/admin/site-design/preview')->assertOk()->json('data');

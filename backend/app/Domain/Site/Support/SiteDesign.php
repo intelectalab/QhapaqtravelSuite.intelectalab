@@ -104,7 +104,7 @@ final class SiteDesign
     public static function defaults(): array
     {
         return [
-            'theme' => ['colors' => 'panel', 'brand' => '#b3263e', 'accent' => '#26357a', 'menu' => '#141a33', 'font' => 'moderna', 'corners' => 'suaves', 'style' => 'actual'],
+            'theme' => ['colors' => 'panel', 'brand' => '#e8a33d', 'accent' => '#26357a', 'menu' => '#141a33', 'font' => 'moderna', 'corners' => 'suaves', 'style' => 'actual'],
             'andes' => ['gold' => '#f2b33d', 'serif_titles' => true, 'mosaic' => true],
             'hero' => ['style' => 'noche', 'image_id' => null, 'overlay' => 45, 'align' => 'izquierda', 'show_search' => true, 'show_stats' => true],
             'sections' => array_map(fn (string $id): array => ['id' => $id, 'visible' => true], array_keys(self::SECTIONS)),

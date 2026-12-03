@@ -31,10 +31,26 @@ return [
         'minutes' => (int) env('LOGIN_LOCKOUT_MINUTES', 15),
     ],
 
-    'platform_permissions' => ['admin.tenant.manage', 'admin.audit.view'],
+    'platform_permissions' => ['admin.tenant.manage', 'admin.audit.view', 'platform.blog.manage'],
+
+    'platform_roles' => [
+        'super_admin' => [
+            'label' => 'Super Admin',
+            'home' => '/plataforma/inicio',
+            'permissions' => ['admin.tenant.manage', 'admin.audit.view', 'platform.blog.manage'],
+        ],
+        'contenidos' => [
+            'label' => 'Contenidos del blog',
+            'home' => '/plataforma/marketing-vitrina/blog',
+            'permissions' => ['platform.blog.manage'],
+        ],
+    ],
 
     'platform_routes' => [
         '/plataforma' => ['admin.tenant.manage'],
+        '/plataforma/marketing-vitrina/blog' => ['platform.blog.manage'],
+        '/plataforma/marketing-vitrina/articulos' => ['platform.blog.manage'],
+        '/plataforma/marketing-vitrina/comentarios' => ['platform.blog.manage'],
     ],
 
     'experience_routes' => [

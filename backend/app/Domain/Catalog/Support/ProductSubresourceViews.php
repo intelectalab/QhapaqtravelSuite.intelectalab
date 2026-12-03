@@ -73,8 +73,8 @@ final class ProductSubresourceViews
 
     public function media(object $product): array
     {
-        return DB::table('catalog_product_media')->where('product_id', $product->id)->orderByDesc('is_main')->orderBy('sort_order')->get(['id', 'storage_path', 'alt_text', 'is_main', 'sort_order', 'width', 'height'])
-            ->map(fn (object $row) => ['id' => $row->id, 'url' => $row->storage_path, 'alt_text' => $row->alt_text, 'is_main' => (bool) $row->is_main, 'sort_order' => (int) $row->sort_order, 'width' => $row->width, 'height' => $row->height])->all();
+        return DB::table('catalog_product_media')->where('product_id', $product->id)->orderByDesc('is_main')->orderBy('sort_order')->get(['id', 'storage_path', 'alt_text', 'is_main', 'is_visible', 'sort_order', 'width', 'height', 'file_name', 'size_bytes'])
+            ->map(fn (object $row) => ['id' => $row->id, 'url' => $row->storage_path, 'alt_text' => $row->alt_text, 'is_main' => (bool) $row->is_main, 'is_visible' => (bool) $row->is_visible, 'uploaded' => ProductPhotos::isUpload($row->storage_path), 'file_name' => $row->file_name, 'size_bytes' => $row->size_bytes !== null ? (int) $row->size_bytes : null, 'sort_order' => (int) $row->sort_order, 'width' => $row->width, 'height' => $row->height])->all();
     }
 
     public function itineraries(object $product, User $viewer): array

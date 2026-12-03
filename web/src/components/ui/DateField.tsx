@@ -93,17 +93,19 @@ export function DateField({
   const [typedError, setTypedError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState<string>(current ?? today);
+  const [gridFocus, setGridFocus] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
+  const anchor = useRef<HTMLDivElement>(null);
   const limits: DateLimits = useMemo(() => ({ min, max, disablePast, today, isDateDisabled }), [min, max, disablePast, today, isDateDisabled]);
   const view = parseIso(focused) ?? parseIso(today)!;
   const weeks = useMemo(() => monthMatrix(view.year, view.month), [view.year, view.month]);
   const shownError = error ?? typedError;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !gridFocus) return;
     const frame = requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>(`[data-date="${focused}"]`)?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [open, focused]);
+  }, [open, gridFocus, focused]);
 
   const commit = (next: string | null) => {
     setDraft(null);
@@ -112,9 +114,12 @@ export function DateField({
     if (next !== current) onChange?.(next);
   };
 
-  const openCalendar = (next: boolean) => {
+  const openCalendar = (next: boolean, moveFocus = true) => {
     if (disabled) return;
-    if (next) setFocused(current ?? (isDisabledDate(today, limits) && min && min > today ? min : today));
+    if (next) {
+      setFocused(parseTyped(draft ?? "") ?? current ?? (isDisabledDate(today, limits) && min && min > today ? min : today));
+      setGridFocus(moveFocus);
+    }
     setOpen(next);
   };
 
@@ -175,7 +180,7 @@ export function DateField({
       )}
       <Popover.Root open={open} onOpenChange={openCalendar}>
         <Popover.Anchor asChild>
-          <div className={box}>
+          <div ref={anchor} className={box}>
             {icon && <span className="flex-none text-fg-3">{icon}</span>}
             <input
               id={id}
@@ -194,9 +199,15 @@ export function DateField({
               disabled={disabled}
               placeholder={placeholder ?? text.placeholder}
               value={draft ?? formatTyped(current)}
+              onClick={() => {
+                if (!open) openCalendar(true, false);
+              }}
               onChange={(event) => {
+                const next = maskTyped(event.target.value);
                 setTypedError(null);
-                setDraft(maskTyped(event.target.value));
+                setDraft(next);
+                const parsed = parseTyped(next);
+                if (parsed) setFocused(parsed);
               }}
               onBlur={commitTyped}
               onKeyDown={(event) => {
@@ -204,7 +215,7 @@ export function DateField({
                   event.preventDefault();
                   commitTyped();
                 }
-                if (event.key === "ArrowDown" && event.altKey) {
+                if (event.key === "ArrowDown" && (event.altKey || open)) {
                   event.preventDefault();
                   openCalendar(true);
                 }
@@ -223,6 +234,9 @@ export function DateField({
           sideOffset={8}
           collisionPadding={12}
           onOpenAutoFocus={(event) => event.preventDefault()}
+          onInteractOutside={(event) => {
+            if (anchor.current?.contains(event.target as Node)) event.preventDefault();
+          }}
           className="z-50 w-[296px] rounded-[16px] border border-line bg-surface p-3 text-fg shadow-[0_24px_60px_-28px_rgb(14_17_32/0.55)] animate-[rise-in_220ms_cubic-bezier(0.22,1,0.36,1)]"
         >
           <div className="mb-2 flex items-center justify-between gap-2">

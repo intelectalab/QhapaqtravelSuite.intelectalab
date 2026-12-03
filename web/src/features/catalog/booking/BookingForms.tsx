@@ -13,6 +13,7 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { ConfirmAction, HiddenFields, PanelSection, STEP_INITIAL } from "@/features/catalog-shared/CatalogPanels";
+import { ChildRatioField } from "@/features/catalog/ChildRatioField";
 import { WEEKDAYS, type AccommodationHotel, type AccommodationLeg, type BookingAddon, type ProductBookingConfig, type ProductRuleState } from "@/lib/catalog-booking";
 import type { StepResult } from "@/lib/server/resource";
 
@@ -59,6 +60,7 @@ export function PaxRulesAction({ config }: { config: Config }) {
   const current = config.pax_rules.values ?? config.pax_rules.effective;
   const [childPays, setChildPays] = useState(current.child_pays);
   const [infantAllowed, setInfantAllowed] = useState(current.infant_allowed);
+  const [ratio, setRatio] = useState({ enabled: current.children_ratio_enabled, adults: current.adults_per_children, children: current.max_children_per_adult >= 99 || current.max_children_per_adult < 1 ? 2 : current.max_children_per_adult });
   return (
     <BookingPanel id="pax" label={config.pax_rules.inherited ? "Personalizar" : "Editar"} icon={<SlidersHorizontal size={15} />} title="Reglas de pasajeros" description="Bandas de edad, cuánto paga el niño y cuántos niños e infantes caben por adulto." submitLabel="Guardar reglas" action={savePaxRules}>
       <HiddenFields values={stamp(config)} />
@@ -77,9 +79,12 @@ export function PaxRulesAction({ config }: { config: Config }) {
         <Toggle name="infant_allowed" label="Admite infantes" defaultChecked={current.infant_allowed} onChange={setInfantAllowed} />
         {infantAllowed && <Toggle name="infant_pays" label="El infante paga (lo mismo que el niño)" defaultChecked={current.infant_pays} />}
       </PanelSection>
+      <PanelSection title="Adultos por niños">
+        <ChildRatioField value={ratio} onChange={setRatio} names={{ enabled: "children_ratio_enabled", adults: "adults_per_children", children: "max_children_per_adult" }} />
+        {!ratio.enabled && <input type="hidden" name="max_children_per_adult" value={ratio.children} />}
+      </PanelSection>
       <PanelSection title="Límites">
-        <div className="grid grid-cols-3 gap-3">
-          <TextField label="Niños por adulto" name="max_children_per_adult" type="number" min={0} max={10} required defaultValue={current.max_children_per_adult} />
+        <div className="grid grid-cols-2 gap-3">
           <TextField label="Infantes por adulto" name="max_infants_per_adult" type="number" min={0} max={5} required defaultValue={current.max_infants_per_adult} />
           <TextField label="Adultos mínimos" name="min_adults" type="number" min={0} max={10} required defaultValue={current.min_adults} />
         </div>

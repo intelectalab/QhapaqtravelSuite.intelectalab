@@ -78,7 +78,7 @@ export function AgencyMark({ name, initials, logo, inverted = false }: { name: s
     <Link href={href()} className="group flex min-w-0 items-center gap-2.5" aria-label={t.header.home(name)}>
       <span className="relative grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-xl bg-brand text-[13px] font-bold tracking-wide text-brand-fg shadow-[0_8px_18px_-10px_var(--brand)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
         {logo ? <span aria-hidden className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url(${logo})` }} /> : initials}
-        <span aria-hidden className="weave-band absolute inset-x-0 bottom-0 h-[3px] opacity-80" />
+        <span aria-hidden className="brand-band absolute inset-x-0 bottom-0 h-[3px] opacity-80" />
       </span>
       <span className="min-w-0 leading-tight">
         <b className={cn("block truncate text-[16px] font-bold tracking-tight", inverted ? "text-white" : "text-fg")}>{name}</b>
@@ -191,7 +191,7 @@ export function SiteHeader({ name, initials, logo, wishlist = null }: { name: st
             return (
               <Link key={link.path} href={href(link.path)} className={cn("group relative whitespace-nowrap rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors", active ? "text-fg" : "text-fg-2 hover:text-fg")}>
                 {t.header.links[link.key]}
-                <span aria-hidden data-site-nav-line className={cn("weave-line absolute inset-x-3 -bottom-0.5 h-[3px] origin-left rounded-full transition-transform duration-300", active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
+                <span aria-hidden data-site-nav-line className={cn("brand-line absolute inset-x-3 -bottom-0.5 h-[3px] origin-left rounded-full transition-transform duration-300", active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </Link>
             );
           })}

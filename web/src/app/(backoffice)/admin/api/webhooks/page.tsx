@@ -14,7 +14,7 @@ export default async function ApiWebhooksPage() {
   return (
     <>
       <section className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <TintTile icon={Webhook} tone="info" label="Webhooks" value={`${formatNumber(data.webhooks.length)} / ${data.limits.webhooks === null ? "sin límite" : formatNumber(data.limits.webhooks)}`} note={`${formatNumber(data.webhooks.filter((hook) => hook.status === "active").length)} activos · ${formatNumber(failing)} con fallos`} info={<p>Webhooks registrados, activos o pausados, frente al máximo de tu plan.</p>} />
+        <TintTile icon={Webhook} label="Webhooks" value={`${formatNumber(data.webhooks.length)} / ${data.limits.webhooks === null ? "sin límite" : formatNumber(data.limits.webhooks)}`} note={`${formatNumber(data.webhooks.filter((hook) => hook.status === "active").length)} activos · ${formatNumber(failing)} con fallos`} info={<p>Webhooks registrados, activos o pausados, frente al máximo de tu plan.</p>} />
       </section>
       <WebhooksGrid data={data} />
     </>

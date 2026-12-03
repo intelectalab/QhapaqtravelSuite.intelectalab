@@ -29,19 +29,35 @@ export function shortDay(iso: string): { weekday: string; day: string } {
   };
 }
 
+function parseDate(value: string): Date | null {
+  let normalized = value.trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(normalized)) {
+    normalized = normalized.replace(" ", "T");
+    if (!/[Zz]|[+-]\d{2}(:?\d{2})?$/.test(normalized)) normalized = `${normalized}Z`;
+    else if (/[+-]\d{2}$/.test(normalized)) normalized = `${normalized}:00`;
+  }
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export function timeOf(value: string | null): string {
   if (!value) return "—";
-  return new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit", timeZone: ZONE }).format(new Date(value));
+  if (/^\d{2}:\d{2}(:\d{2})?$/.test(value)) return value.slice(0, 5);
+  const date = parseDate(value);
+  if (!date) return "—";
+  return new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit", timeZone: ZONE }).format(date);
 }
 
 export function sinceLabel(value: string | null, now: Date = new Date()): string {
   if (!value) return "Nunca";
-  const minutes = Math.round((now.getTime() - new Date(value).getTime()) / 60_000);
+  const date = parseDate(value);
+  if (!date) return "—";
+  const minutes = Math.round((now.getTime() - date.getTime()) / 60_000);
   if (minutes < 1) return "Hace un momento";
   if (minutes < 60) return `Hace ${minutes} min`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `Hace ${hours} h`;
-  return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: ZONE }).format(new Date(value));
+  return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: ZONE }).format(date);
 }
 
 export const STATUS: Record<AssignmentStatus, { label: string; tone: Tone }> = {
@@ -73,7 +89,9 @@ export function tripLabel(trip: { days_left: number; day: number; days_total: nu
 }
 
 export function countdownLabel(startsAt: string, now: Date = new Date()): string {
-  const minutes = Math.max(0, Math.round((new Date(startsAt).getTime() - now.getTime()) / 60_000));
+  const date = parseDate(startsAt);
+  if (!date) return "—";
+  const minutes = Math.max(0, Math.round((date.getTime() - now.getTime()) / 60_000));
   if (minutes < 60) return minutes <= 1 ? "en un momento" : `en ${minutes} min`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `en ${hours} h ${minutes % 60} min`;

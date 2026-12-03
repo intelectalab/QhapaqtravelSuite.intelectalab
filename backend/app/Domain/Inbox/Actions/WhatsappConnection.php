@@ -86,11 +86,28 @@ final class WhatsappConnection
 
         $phone = (string) ($data['phone_number_id'] ?? $result->payload['phone_number_id'] ?? '');
         $waba = (string) ($data['waba_id'] ?? $result->payload['waba_id'] ?? '');
+        $token = (string) ($result->payload['access_token'] ?? '');
+
+        if ($phone === '' || $waba === '') {
+            throw ApiException::unprocessable('WA-CONNECT-02', 'Meta no indicó qué número y cuenta de WhatsApp Business elegiste. Vuelve a intentarlo desde «Conectar WhatsApp».');
+        }
+
+        $subscribed = $this->cloud->subscribeApp($waba, $token);
+
+        if (! $subscribed->ok) {
+            throw ApiException::unprocessable('WA-CONNECT-02', (string) $subscribed->message);
+        }
+
+        $number = $this->cloud->verifyNumber($phone, $token);
+
+        if (! $number->ok) {
+            throw ApiException::unprocessable('WA-CONNECT-02', (string) $number->message);
+        }
 
         return $this->store([
             'connection_mode' => 'plataforma',
             'phone_number_id' => $phone,
-            'display_phone' => $result->payload['display_phone'] ?? null,
+            'display_phone' => $result->payload['display_phone'] ?? $number->payload['display_phone'] ?? null,
             'waba' => $waba,
             'credentials' => ['access_token' => (string) ($result->payload['access_token'] ?? '')],
             'secret' => null,

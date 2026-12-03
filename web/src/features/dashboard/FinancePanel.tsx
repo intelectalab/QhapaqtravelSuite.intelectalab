@@ -23,15 +23,15 @@ export function FinancePanel({ data, can }: { data: FinanceData; can: CanOpen })
   return (
     <>
       <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <TintTile icon={Wallet} tone="ok" label={`Caja de ${data.month}`} value={money(kpis.cash.amount)} note={plural(kpis.cash.count, "cobro validado", "cobros validados")} info={<p>Pagos confirmados o aplicados con fecha de pago en el mes, en soles al tipo de cambio de cada pago.</p>} />
-        <TintTile icon={Receipt} tone="sun" label="Por cobrar" value={money(kpis.receivable.open)} note={kpis.receivable.overdue_count > 0 ? `${kpis.receivable.overdue_count} vencidas · ${money(kpis.receivable.overdue)}` : "Nada vencido"} info={<p>Saldo de las cuentas por cobrar que no están pagadas ni canceladas. Debajo, las que ya pasaron su vencimiento.</p>} />
-        <TintTile icon={CreditCard} tone={kpis.to_validate.count > 0 ? "bad" : "ok"} label="Pagos por validar" value={kpis.to_validate.count} note={kpis.to_validate.count > 0 ? money(kpis.to_validate.amount) : "Todo validado"} info={<p>Pagos reportados por asesores, clientes o agencias que siguen pendientes. No reducen la deuda hasta que se validan.</p>} />
-        <TintTile icon={HandCoins} tone="violet" label="Por pagar a 7 días" value={money(kpis.payables.amount)} note={plural(kpis.payables.count, "documento", "documentos")} info={<p>Saldo de las cuentas por pagar a proveedores que vencen en los próximos 7 días, incluidas las ya vencidas.</p>} />
-        <TintTile icon={Percent} tone="accent" label="Margen bruto del mes" value={kpis.margin.value === null ? "—" : formatPercent(kpis.margin.value)} note={kpis.margin.previous === null ? "Sin mes anterior" : `${formatPercent(kpis.margin.previous)} el mes anterior`} info={<p>Ventas del mes menos el costo de sus servicios no cancelados, dividido entre las ventas.</p>} />
+        <TintTile icon={Wallet} label={`Caja de ${data.month}`} value={money(kpis.cash.amount)} note={plural(kpis.cash.count, "cobro validado", "cobros validados")} info={<p>Pagos confirmados o aplicados con fecha de pago en el mes, en soles al tipo de cambio de cada pago.</p>} />
+        <TintTile icon={Receipt} label="Por cobrar" value={money(kpis.receivable.open)} note={kpis.receivable.overdue_count > 0 ? `${kpis.receivable.overdue_count} vencidas · ${money(kpis.receivable.overdue)}` : "Nada vencido"} info={<p>Saldo de las cuentas por cobrar que no están pagadas ni canceladas. Debajo, las que ya pasaron su vencimiento.</p>} />
+        <TintTile icon={CreditCard} label="Pagos por validar" value={kpis.to_validate.count} note={kpis.to_validate.count > 0 ? money(kpis.to_validate.amount) : "Todo validado"} info={<p>Pagos reportados por asesores, clientes o agencias que siguen pendientes. No reducen la deuda hasta que se validan.</p>} />
+        <TintTile icon={HandCoins} label="Por pagar a 7 días" value={money(kpis.payables.amount)} note={plural(kpis.payables.count, "documento", "documentos")} info={<p>Saldo de las cuentas por pagar a proveedores que vencen en los próximos 7 días, incluidas las ya vencidas.</p>} />
+        <TintTile icon={Percent} label="Margen bruto del mes" value={kpis.margin.value === null ? "—" : formatPercent(kpis.margin.value)} note={kpis.margin.previous === null ? "Sin mes anterior" : `${formatPercent(kpis.margin.previous)} el mes anterior`} info={<p>Ventas del mes menos el costo de sus servicios no cancelados, dividido entre las ventas.</p>} />
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <PanelCard icon={Scale} title="Margen por reserva" tone="t1" className="lg:col-span-7" aside={<PanelLink href="/finanzas/rentabilidad" can={can}>Rentabilidad</PanelLink>}>
+        <PanelCard icon={Scale} title="Margen por reserva" className="lg:col-span-7" aside={<PanelLink href="/finanzas/rentabilidad" can={can}>Rentabilidad</PanelLink>}>
           <SimpleTable
             empty="No hay reservas con servicios valorizados."
             columns={[{ header: "Reserva" }, { header: "Venta", align: "right" }, { header: "Costo", align: "right" }, { header: "Margen", align: "right" }, { header: "Semáforo" }]}
@@ -58,7 +58,7 @@ export function FinancePanel({ data, can }: { data: FinanceData; can: CanOpen })
           />
           <p className="mt-2 text-[12px] text-fg-3">Las de menor margen primero. Verde desde 25 %, ámbar desde 15 %, rojo debajo.</p>
         </PanelCard>
-        <PanelCard icon={Hourglass} title="Por cobrar según antigüedad" tone="sun" className="lg:col-span-5" aside={<PanelLink href="/finanzas/cobros" can={can}>Cobros</PanelLink>}>
+        <PanelCard icon={Hourglass} title="Por cobrar según antigüedad" className="lg:col-span-5" aside={<PanelLink href="/finanzas/cobros" can={can}>Cobros</PanelLink>}>
           <HBars empty="No hay cuentas por cobrar abiertas." rows={data.aging.map((row, index) => ({ key: row.label, label: `${row.label} (${row.count})`, value: row.amount, display: formatMoney(row.amount), tone: AGING_TONES[index] }))} />
           {data.overdue.length > 0 && (
             <>
@@ -68,13 +68,13 @@ export function FinancePanel({ data, can }: { data: FinanceData; can: CanOpen })
           )}
         </PanelCard>
 
-        <PanelCard icon={CreditCard} title="Pagos por validar" tone="bad" className="lg:col-span-4" aside={<PanelLink href="/finanzas/pagos" can={can}>Pagos</PanelLink>}>
+        <PanelCard icon={CreditCard} title="Pagos por validar" className="lg:col-span-4" aside={<PanelLink href="/finanzas/pagos" can={can}>Pagos</PanelLink>}>
           <RowList
             empty="No hay pagos por validar."
             items={data.to_validate.map((row) => ({ key: row.code, icon: CreditCard, tone: "warn", title: `${row.code} · ${row.method}`, detail: [row.reservation, shortDate(row.date), row.by ? `reportado por ${row.by}` : null].filter(Boolean).join(" · "), aside: <b className="font-mono">{formatMoney(row.amount, row.currency)}</b> }))}
           />
         </PanelCard>
-        <PanelCard icon={HandCoins} title="Por pagar a proveedores" tone="violet" className="lg:col-span-4" aside={<PanelLink href="/finanzas/proveedores" can={can}>Proveedores</PanelLink>}>
+        <PanelCard icon={HandCoins} title="Por pagar a proveedores" className="lg:col-span-4" aside={<PanelLink href="/finanzas/proveedores" can={can}>Proveedores</PanelLink>}>
           <RowList
             empty="Nada vence en los próximos 7 días."
             items={data.payables.map((row) => ({
@@ -87,18 +87,18 @@ export function FinancePanel({ data, can }: { data: FinanceData; can: CanOpen })
             }))}
           />
         </PanelCard>
-        <PanelCard icon={Percent} title="Comisiones por aprobar" tone="sun" className="lg:col-span-4" aside={<PanelLink href="/finanzas/comisiones" can={can}>Comisiones</PanelLink>}>
+        <PanelCard icon={Percent} title="Comisiones por aprobar" className="lg:col-span-4" aside={<PanelLink href="/finanzas/comisiones" can={can}>Comisiones</PanelLink>}>
           <RowList
             empty="No hay comisiones calculadas por aprobar."
             items={data.commissions.map((row) => ({ key: row.code, icon: Percent, tone: "sun", title: row.beneficiary ?? row.code, detail: [capitalize(row.kind), row.reservation, `${formatPercent(row.pct)} de ${formatMoney(row.base, row.currency)}`].filter(Boolean).join(" · "), aside: <b className="font-mono">{formatMoney(row.amount, row.currency)}</b> }))}
           />
         </PanelCard>
 
-        <PanelCard icon={BarChart3} title="Ventas y costo de proveedores" tone="t1" className="lg:col-span-7">
+        <PanelCard icon={BarChart3} title="Ventas y costo de proveedores" className="lg:col-span-7">
           <p className="-mt-2 mb-3 text-[12.5px] text-fg-3">Meses cerrados, en soles</p>
           <TrendBars labels={months.map((month) => month.label)} unit="money" series={[{ name: "Ventas", tone: "t1", values: months.map((month) => month.sales) }, { name: "Costo de proveedores", tone: "sun", values: months.map((month) => month.cost) }]} />
         </PanelCard>
-        <PanelCard icon={Wallet} title={`Caja de ${data.month} por medio de pago`} tone="ok" className="lg:col-span-5">
+        <PanelCard icon={Wallet} title={`Caja de ${data.month} por medio de pago`} className="lg:col-span-5">
           <HBars empty="Aún no hay cobros aplicados este mes." rows={data.methods.map((row) => ({ key: row.label, label: `${row.label} (${row.count})`, value: row.sales, display: formatMoney(row.sales), tone: "ok" }))} />
         </PanelCard>
       </div>

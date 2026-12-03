@@ -237,7 +237,7 @@ final class ShowcaseDirectory
         $rows = $this->db()->table('platform_blog_posts as p')->leftJoin('platform_users as u', 'u.id', '=', 'p.author_id')->where('p.site', 'rutaslibres')
             ->when($published, fn (Builder $q) => $q->where('p.status', 'publicado'))
             ->orderByRaw('p.published_at desc nulls first')->orderByDesc('p.created_at')
-            ->get(['p.id', 'p.slug', 'p.title', 'p.excerpt', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author', DB::raw($published ? 'null as body' : 'p.body')]);
+            ->get(['p.id', 'p.payload_id', 'p.slug', 'p.title', 'p.excerpt', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author', DB::raw($published ? 'null as body' : 'p.body')]);
 
         return [
             'items' => $rows->map(fn (object $row) => $this->post($row, ! $published))->values()->all(),
@@ -250,7 +250,7 @@ final class ShowcaseDirectory
     public function publicPost(string $slug): array
     {
         $row = $this->db()->table('platform_blog_posts as p')->leftJoin('platform_users as u', 'u.id', '=', 'p.author_id')->where('p.site', 'rutaslibres')->where('p.slug', $slug)->where('p.status', 'publicado')
-            ->first(['p.id', 'p.slug', 'p.title', 'p.excerpt', 'p.body', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author'])
+            ->first(['p.id', 'p.payload_id', 'p.slug', 'p.title', 'p.excerpt', 'p.body', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author'])
             ?? throw ApiException::notFound('El artículo no existe.');
         $linked = PgArray::parse($row->linked);
         $tours = $linked === [] ? collect() : $this->listings()->whereIn('l.id', $linked)->where('l.status', 'publicado')->where('a.status', 'activa')->get();
@@ -400,6 +400,7 @@ final class ShowcaseDirectory
             'published_at' => $row->published_at ? Carbon::parse($row->published_at)->toIso8601String() : null,
             'linked_listing_ids' => PgArray::parse($row->linked),
             'author' => $row->author,
+            'source' => $row->payload_id === null ? 'nativo' : 'payload',
             'updated_at' => Carbon::parse($row->updated_at)->toIso8601String(),
         ];
     }

@@ -20,7 +20,6 @@ import { TintCardTitle } from "@/components/ui/Tinted";
 import { ADMIN_INITIAL, type AdminActionState, type SettingsOverview, type SettingsSequence } from "@/lib/admin";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
-import type { Tone } from "@/lib/tone";
 import { RISE, ToggleField, Warnings } from "./AdminParts";
 
 const OPERATIONS: { key: string; label: string; unit: string; hint: string }[] = [
@@ -43,11 +42,11 @@ const NO_SHOW_RULES: { key: string; label: string; hint: string }[] = [
   { key: "noshow_incident", label: "Abrir una incidencia", hint: "Queda en Operaciones › Incidencias, asignada al coordinador de la orden." },
 ];
 
-export function SectionCard({ icon, title, tone, updated, children, action, index }: { icon: typeof Building2; title: string; tone: Tone; updated?: string | null; children: ReactNode; action?: ReactNode; index: number }) {
+export function SectionCard({ icon, title, updated, children, action, index }: { icon: typeof Building2; title: string; updated?: string | null; children: ReactNode; action?: ReactNode; index: number }) {
   return (
     <div style={{ animationDelay: `${index * 60}ms` }} className={RISE}>
       <Card className="lift h-full">
-        <TintCardTitle icon={icon} title={title} tone={tone} aside={action} />
+        <TintCardTitle icon={icon} title={title} aside={action} />
         {children}
         {updated && <p className="mt-3 text-[11.5px] text-fg-3">Actualizado el {formatDateTime(updated)}</p>}
       </Card>
@@ -124,7 +123,7 @@ function PricePreview({ data }: { data: SettingsOverview }) {
     { label: included ? `IGV incluido ${taxPct} %` : `IGV ${taxPct} %`, value: result.tax },
   ];
   return (
-    <SectionCard index={6} icon={Calculator} tone="t4" title="Vista previa del cálculo" action={<InfoTip label="Cómo se calcula">Usa el margen sugerido de Políticas comerciales y el IGV, el redondeo y el tipo de cambio guardados aquí. Es un ejemplo: cada cotización aplica las reglas y tarifas de sus productos.</InfoTip>}>
+    <SectionCard index={6} icon={Calculator} title="Vista previa del cálculo" action={<InfoTip label="Cómo se calcula">Usa el margen sugerido de Políticas comerciales y el IGV, el redondeo y el tipo de cambio guardados aquí. Es un ejemplo: cada cotización aplica las reglas y tarifas de sus productos.</InfoTip>}>
       <div className="mb-3 max-w-[220px]">
         <TextField label={`Costo de ejemplo (${base})`} name="preview_cost" type="number" inputMode="decimal" min={0} value={cost} onChange={(event) => setCost(event.target.value)} />
       </div>
@@ -183,7 +182,6 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
       <SectionCard
         index={0}
         icon={Building2}
-        tone="t1"
         title="Datos de la agencia"
         action={
           manage && (
@@ -221,7 +219,6 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
       <SectionCard
         index={1}
         icon={Mail}
-        tone="t4"
         title="Contacto y preferencias"
         updated={sections.general.updated_at}
         action={
@@ -260,7 +257,6 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
       <SectionCard
         index={2}
         icon={Coins}
-        tone="sun"
         title="Moneda e impuestos"
         updated={sections.currency.updated_at}
         action={
@@ -311,7 +307,6 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
       <SectionCard
         index={3}
         icon={ScrollText}
-        tone="t3"
         title="Políticas comerciales"
         updated={sections.policies.updated_at}
         action={
@@ -381,7 +376,6 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
       <SectionCard
         index={4}
         icon={Wrench}
-        tone="violet"
         title="Parámetros operativos"
         updated={sections.operations.updated_at}
         action={
@@ -432,7 +426,6 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
       <SectionCard
         index={5}
         icon={Radio}
-        tone="accent"
         title="Canales de venta y atención"
         updated={sections.channels.updated_at}
         action={

@@ -26,6 +26,7 @@ export interface GatewayEmbed {
   currency?: string;
   email?: string;
   title?: string;
+  three_ds_script?: string;
 }
 
 export interface GatewaySession {
@@ -39,7 +40,13 @@ export interface GatewaySession {
 
 export type SessionResult = { ok: true; session: GatewaySession } | { ok: false; message: string };
 
-export type PayResult = { ok: boolean; message: string | null };
+export type PayResult = { ok: boolean; message: string | null; authenticate?: boolean };
+
+export const THREE_DS_REQUIRED = "PAYMENT_3DS_REQUIRED";
+
+export function authenticationResult(error: { code?: string; message?: string } | null | undefined): PayResult | null {
+  return error?.code === THREE_DS_REQUIRED ? { ok: false, message: error.message ?? null, authenticate: true } : null;
+}
 
 export const LOCAL_GATEWAY: GatewayInfo = { provider: "sandbox", label: "Pasarela de prueba", mode: "sandbox", embedded: false };
 

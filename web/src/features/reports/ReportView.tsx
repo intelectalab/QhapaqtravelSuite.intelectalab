@@ -222,11 +222,10 @@ export function ReportView({ report }: { report: ReportPayload }) {
         </p>
       )}
       <KpiGrid columns={report.kpis.length > 4 ? 3 : 4}>
-        {report.kpis.map((kpi, index) => (
+        {report.kpis.map((kpi) => (
           <TintTile
             key={kpi.key}
             icon={KPI_ICONS[kpi.format] ?? Gauge}
-            tone={TONES[index % TONES.length]}
             label={kpi.label}
             value={formatReportValue(kpi.value, kpi.format)}
             note={kpi.hint ?? undefined}
@@ -242,10 +241,10 @@ export function ReportView({ report }: { report: ReportPayload }) {
           />
         ))}
       </KpiGrid>
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {report.charts.map((chart, index) => (
           <Card key={chart.key} className={cn(chart.type === "lines" || chart.type === "pair" ? "xl:col-span-2" : undefined)}>
-            <TintCardTitle icon={index === 0 ? Icon : BarChart3} title={chart.title} tone={TONES[index % TONES.length]} />
+            <TintCardTitle icon={index === 0 ? Icon : BarChart3} title={chart.title} />
             <ReportChartView chart={chart} tone={TONES[index % TONES.length]} />
           </Card>
         ))}

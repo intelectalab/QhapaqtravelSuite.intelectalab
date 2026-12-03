@@ -17,7 +17,7 @@ final class ProfitabilityReport
 
     public const LIGHTS = ['r' => 'bad', 'a' => 'warn', 'g' => 'ok'];
 
-    public function __construct(private readonly Consolidation $money) {}
+    public function __construct(private readonly Consolidation $money, private readonly PaymentFees $fees) {}
 
     public function reservations(?string $light = null, ?string $channel = null): array
     {
@@ -69,14 +69,16 @@ final class ProfitabilityReport
         $commissions = DB::table('fin_commissions')->whereIn('reservation_id', $ids)->whereNull('deleted_at')
             ->get(['reservation_id', 'amount', 'currency', 'fx_rate'])->groupBy('reservation_id');
         $servicesBy = $services->groupBy('reservation_id');
+        $gatewayFees = $this->fees->costByReservation($ids);
         $settled = DB::table('fin_settlements')->whereIn('reservation_id', $ids)->pluck('closed_at', 'reservation_id');
         ['target' => $target, 'floor' => $floor] = TreasurySettings::margins();
 
-        $rows = $reservations->map(function (object $reservation) use ($servicesBy, $extraCosts, $commissions, $settled, $target, $floor): array {
+        $rows = $reservations->map(function (object $reservation) use ($servicesBy, $extraCosts, $commissions, $gatewayFees, $settled, $target, $floor): array {
             $income = $this->money->pen((string) NetSales::of($reservation->total_amount, $reservation->currency), $reservation->currency, $reservation->fx_rate);
             $serviceCost = ($servicesBy->get($reservation->id) ?? collect())->sum(fn (object $row): float => $this->money->pen($row->cost_amount, $row->currency, $row->fx_rate ?? $reservation->fx_rate));
             $extra = ($extraCosts->get($reservation->id) ?? collect())->sum(fn (object $row): float => $this->money->pen($row->amount, $row->currency, $row->fx_rate));
             $commission = ($commissions->get($reservation->id) ?? collect())->sum(fn (object $row): float => $this->money->pen($row->amount, $row->currency, $row->fx_rate));
+            $gatewayFee = (float) (string) ($gatewayFees->get($reservation->id) ?? '0');
             $cost = round($serviceCost + $extra, 2);
             $margin = round($income - $cost, 2);
             $pct = $income > 0 ? round($margin / $income * 100, 1) : 0.0;
@@ -94,8 +96,9 @@ final class ProfitabilityReport
                 'cost_pen' => $cost,
                 'extra_cost_pen' => round($extra, 2),
                 'commissions_pen' => round($commission, 2),
+                'gateway_fees_pen' => round($gatewayFee, 2),
                 'margin_pen' => $margin,
-                'net_pen' => round($margin - $commission, 2),
+                'net_pen' => round($margin - $commission - $gatewayFee, 2),
                 'margin_pct' => $pct,
                 'band' => $pct >= $target ? 'ok' : ($pct >= $floor ? 'warn' : 'bad'),
                 'settled_at' => $settled->get($reservation->id),
@@ -105,6 +108,7 @@ final class ProfitabilityReport
         $income = $rows->sum('income_pen');
         $cost = $rows->sum('cost_pen');
         $commission = $rows->sum('commissions_pen');
+        $gatewayFee = $rows->sum('gateway_fees_pen');
 
         return [
             'rows' => $rows,
@@ -112,8 +116,9 @@ final class ProfitabilityReport
                 'income_pen' => round($income, 2),
                 'cost_pen' => round($cost, 2),
                 'commissions_pen' => round($commission, 2),
+                'gateway_fees_pen' => round($gatewayFee, 2),
                 'margin_pen' => round($income - $cost, 2),
-                'net_pen' => round($income - $cost - $commission, 2),
+                'net_pen' => round($income - $cost - $commission - $gatewayFee, 2),
                 'margin_pct' => $income > 0 ? round(($income - $cost) / $income * 100, 1) : 0.0,
                 'below_floor' => $rows->where('band', 'bad')->count(),
                 'settled' => $rows->whereNotNull('settled_at')->count(),

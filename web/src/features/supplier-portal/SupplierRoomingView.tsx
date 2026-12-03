@@ -196,9 +196,9 @@ export function SupplierRoomingView({ data }: { data: SupplierRooming }) {
     <>
       <PortalTitle title="Rooming lists" subtitle="Distribución de huéspedes que la agencia envió a tu hotel. Acusa recibo, confirma las habitaciones o reporta una observación." />
       <section className="mb-6 grid gap-3 sm:grid-cols-3">
-        <TintTile icon={CalendarCheck2} tone="t1" label="Llegan en 7 días" value={data.kpis.arrivals_week} note="Huéspedes con ingreso esta semana" info="Suma de huéspedes de las listas cuyo ingreso es hoy o en los próximos 7 días." />
-        <TintTile icon={Hotel} tone="t3" label="En casa hoy" value={data.kpis.in_house} note="Huéspedes alojados" info="Huéspedes de listas con ingreso hasta hoy y salida posterior a hoy." />
-        <TintTile icon={BedDouble} tone={data.kpis.observed ? "bad" : "ok"} label="Habitaciones observadas" value={data.kpis.observed} note={data.kpis.observed ? "En gestión con Operaciones" : "Ninguna"} info="Habitaciones que tu hotel observó y siguen pendientes de resolver por la agencia." />
+        <TintTile icon={CalendarCheck2} label="Llegan en 7 días" value={data.kpis.arrivals_week} note="Huéspedes con ingreso esta semana" info="Suma de huéspedes de las listas cuyo ingreso es hoy o en los próximos 7 días." />
+        <TintTile icon={Hotel} label="En casa hoy" value={data.kpis.in_house} note="Huéspedes alojados" info="Huéspedes de listas con ingreso hasta hoy y salida posterior a hoy." />
+        <TintTile icon={BedDouble} label="Habitaciones observadas" value={data.kpis.observed} note={data.kpis.observed ? "En gestión con Operaciones" : "Ninguna"} info="Habitaciones que tu hotel observó y siguen pendientes de resolver por la agencia." />
       </section>
       {data.items.length === 0 ? (
         <Card>

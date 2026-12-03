@@ -9,7 +9,7 @@ export type IconName = ComponentProps<typeof Ionicons>["name"];
 export function Screen({ children, scroll = true, onRefresh, refreshing }: { children: ReactNode; scroll?: boolean; onRefresh?: () => void; refreshing?: boolean }) {
   const content = <View style={styles.screenInner}>{children}</View>;
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.screen} edges={["top", "left", "right", "bottom"]}>
       {scroll ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" refreshControl={onRefresh ? <RefreshControl refreshing={refreshing ?? false} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined}>
           {content}
@@ -30,7 +30,7 @@ export function Card({ children, style, onPress, accessibilityLabel }: { childre
   );
 }
 
-type ButtonVariant = "primary" | "sun" | "ghost" | "danger";
+type ButtonVariant = "primary" | "ghost" | "danger";
 
 export function Button({ label, onPress, icon, variant = "primary", disabled, busy, testID }: { label: string; onPress: () => void; icon?: IconName; variant?: ButtonVariant; disabled?: boolean; busy?: boolean; testID?: string }) {
   const palette = BUTTONS[variant];
@@ -50,8 +50,7 @@ export function Button({ label, onPress, icon, variant = "primary", disabled, bu
 }
 
 const BUTTONS: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.accent, fg: colors.white, border: colors.accent },
-  sun: { bg: colors.sun, fg: colors.sunFg, border: colors.sun },
+  primary: { bg: colors.sun, fg: colors.sunFg, border: colors.sun },
   ghost: { bg: colors.surface, fg: colors.accent, border: colors.line },
   danger: { bg: colors.badSoft, fg: colors.bad, border: colors.badSoft },
 };

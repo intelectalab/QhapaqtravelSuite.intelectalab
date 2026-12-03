@@ -180,7 +180,6 @@ export function OutgoingMailCard({ mail, version, index }: { mail: OutgoingMailS
     <SectionCard
       index={index}
       icon={Send}
-      tone="t3"
       title="Correo de salida"
       action={
         <EditSection section="outgoing_mail" version={version} action={saveOutgoingMail} title="Correo de salida" description="La cuenta desde la que salen todos los correos de la plataforma: avisos a las agencias, invitaciones, recuperación de acceso, cotizaciones, comprobantes y reportes programados.">

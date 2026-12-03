@@ -28,6 +28,8 @@ import { ProductProfitability } from "./ProductProfitability";
 import { CompareVersions, NewVersionAction, ResolveRate } from "./ProductVersionTools";
 import { TripSection } from "../trip/TripSection";
 import type { TripCatalogView } from "@/lib/trip";
+import { publicProductHref, type CarouselDetail } from "@/lib/carousel";
+import { CarouselEditor } from "../carousel/CarouselEditor";
 
 export interface ProductTabContext {
   product: ProductDetail;
@@ -39,6 +41,7 @@ export interface ProductTabContext {
   booking?: ProductBookingConfig | null;
   trip?: TripCatalogView | null;
   departures?: DeparturesOverview | null;
+  carousel?: CarouselDetail | null;
 }
 
 export interface ProductTab {
@@ -648,7 +651,7 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
                 { label: "Descripción SEO", value: editor.content.seo_description ? <span className="whitespace-normal">{editor.content.seo_description} <span className={cn("font-mono text-[12px]", editor.content.seo_description.length > 160 ? "text-bad" : "text-fg-3")}>{editor.content.seo_description.length}/160</span></span> : "—" },
                 { label: "Slug", value: <span className="font-mono text-[12.5px]">{editor.content.slug ?? "—"}</span> },
                 { label: "Video", value: editor.content.video_url ? <a href={editor.content.video_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent">Ver <ExternalLink size={13} /></a> : "—" },
-                { label: "Fotos", value: editor.content.media.length ? editor.content.media.map((item) => `${item.alt_text}${item.is_main ? " (portada)" : ""}`).join(" · ") : "—" },
+                { label: "Fotos", value: <Link href={`/catalogo/productos/${encodeURIComponent(product.code)}?seccion=carrusel`} className="inline-flex items-center gap-1 text-accent">{editor.content.media.length ? `${editor.content.media.filter((item) => item.is_visible !== false).length} de ${editor.content.media.length} visibles en el carrusel` : "Agregar fotos al carrusel"} <ArrowRight size={13} /></Link> },
               ]}
             />
             {editor.content.faqs.length > 0 && (
@@ -660,6 +663,16 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
           </Panel>
           {ctx.translations && <ProductTranslationsCard data={ctx.translations} canEdit={options.can_update && product.status !== "ARCHIVED"} />}
         </div>
+      ),
+    },
+    {
+      id: "carrusel",
+      label: "Carrusel",
+      count: editor.content.media.length,
+      render: () => (
+        <Panel title="Carrusel de la página pública" hint={<span className="inline-flex items-center gap-1.5">Las fotos visibles se muestran en el carrusel de la página del producto en el sitio de la agencia. <InfoTip>La portada va primero y también ilustra la tarjeta del producto en los listados. Las fotos ocultas se guardan aquí pero el público no las ve. Puedes gestionar todos los carruseles juntos en Catálogo › Carruseles.</InfoTip></span>}>
+          {ctx.carousel ? <CarouselEditor code={product.code} productName={product.name} photos={ctx.carousel.photos} canEdit={options.can_update && product.status !== "ARCHIVED"} publicHref={publicProductHref(ctx.carousel.subdomain, ctx.carousel.product)} /> : null}
+        </Panel>
       ),
     },
     {
@@ -735,7 +748,7 @@ function bookingTabs(config: ProductBookingConfig | null): ProductTab[] {
 }
 
 export const PRODUCT_SECTION_GROUPS: { title: string; ids: string[] }[] = [
-  { title: "Ficha", ids: ["general", "contenido", "politicas", "inclusiones", "personalizacion"] },
+  { title: "Ficha", ids: ["general", "contenido", "carrusel", "politicas", "inclusiones", "personalizacion"] },
   { title: "Operación", ids: ["componentes", "itinerario", "proveedores", "disponibilidad", "salidas"] },
   { title: "Precios", ids: ["tarifas", "temporadas", "rentabilidad", "promociones", "b2b"] },
   { title: "Reservas online", ids: ["pasajeros", "adicionales", "alojamiento", "tramos", "pago", "recojo", "reglas"] },

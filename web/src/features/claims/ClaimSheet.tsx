@@ -98,7 +98,7 @@ export function ClaimSheetView({ sheet, overview, audit }: { sheet: Sheet; overv
         </section>
         <section className={card}>
           <div className="flex items-start justify-between gap-2">
-            <TintCardTitle icon={Link2} title="Bien contratado y vínculos" tone="t3" />
+            <TintCardTitle icon={Link2} title="Bien contratado y vínculos" />
             {manage && sheet.book_status !== "closed" && <ClaimLinkAction sheet={sheet} overview={overview} trigger={(open) => <Button type="button" size="sm" variant="ghost" icon={<Link2 size={14} />} onClick={open}>Vincular</Button>} />}
           </div>
           <Row label="Tipo">{sheet.good?.kind ?? "—"}</Row>
@@ -110,12 +110,12 @@ export function ClaimSheetView({ sheet, overview, audit }: { sheet: Sheet; overv
         </section>
       </div>
       <section className={card}>
-        <TintCardTitle icon={FileText} title={`Detalle del ${sheet.type.toLowerCase()}`} tone="sun" />
+        <TintCardTitle icon={FileText} title={`Detalle del ${sheet.type.toLowerCase()}`} />
         <p className="whitespace-pre-line text-[13.5px] leading-relaxed">{sheet.detail}</p>
         {sheet.request && <p className="mt-3 text-[13px] text-fg-2"><b>Pedido del consumidor:</b> {sheet.request}</p>}
       </section>
       <section className={card}>
-        <TintCardTitle icon={Check} title="Respuesta del proveedor" tone="ok" />
+        <TintCardTitle icon={Check} title="Respuesta del proveedor" />
         {sheet.response ? (
           <>
             <Row label="Sentido"><b>{sheet.response.decision}</b></Row>
@@ -131,7 +131,7 @@ export function ClaimSheetView({ sheet, overview, audit }: { sheet: Sheet; overv
       <div className="grid gap-5 lg:grid-cols-2">
         <section className={card}>
           <div className="flex items-start justify-between gap-2">
-            <TintCardTitle icon={Clock} title="Historial" tone="violet" />
+            <TintCardTitle icon={Clock} title="Historial" />
             {manage && <ClaimNoteAction sheet={sheet} trigger={(open) => <Button type="button" size="sm" variant="ghost" icon={<StickyNote size={14} />} onClick={open}>Nota interna</Button>} />}
           </div>
           <ol className="flex flex-col gap-3 border-l-2 border-line pl-4">
@@ -145,7 +145,7 @@ export function ClaimSheetView({ sheet, overview, audit }: { sheet: Sheet; overv
           </ol>
         </section>
         <section className={card}>
-          <TintCardTitle icon={ShieldCheck} title="Auditoría" tone="t1" />
+          <TintCardTitle icon={ShieldCheck} title="Auditoría" />
           {audit ? <AuditTimeline entries={audit} /> : <p className="text-[13px] text-fg-3">No pudimos cargar la auditoría.</p>}
         </section>
       </div>

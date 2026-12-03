@@ -31,6 +31,11 @@ describe("ayudantes de fecha", () => {
     expect(parseTyped("hola")).toBeNull();
     expect(formatTyped("2026-12-15")).toBe("15/12/2026");
     expect(maskTyped("1512")).toBe("15/12");
+    expect(maskTyped("15/122026")).toBe("15/12/2026");
+    expect(maskTyped("15/12/20261")).toBe("15/12/2026");
+    expect(maskTyped("5-1")).toBe("5/1");
+    expect(maskTyped("5/")).toBe("5/");
+    expect(maskTyped("2026-12-15")).toBe("2026-12-15");
     expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
   });
 
@@ -55,6 +60,38 @@ describe("DateField", () => {
 
     expect(hidden(container)).toHaveValue("2026-12-15");
     expect(onChange).toHaveBeenCalledWith("2026-12-15");
+  });
+
+  it("arma la fecha tecla por tecla aunque la barra ya esté puesta", () => {
+    const { container } = render(<DateField label="Fecha" name="fecha" today="2026-11-13" />);
+    const input = screen.getByLabelText("Fecha");
+    let typed = "";
+    for (const digit of "15122026") {
+      typed = (input as HTMLInputElement).value + digit;
+      fireEvent.change(input, { target: { value: typed } });
+    }
+    expect(input).toHaveValue("15/12/2026");
+    fireEvent.blur(input);
+    expect(hidden(container)).toHaveValue("2026-12-15");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("abre el calendario al hacer clic en el campo sin quitarle el foco y sigue el mes que se escribe", async () => {
+    render(<DateField label="Fecha" name="fecha" today="2026-11-13" />);
+    const input = screen.getByLabelText("Fecha");
+
+    input.focus();
+    fireEvent.click(input);
+    await flush();
+
+    expect(screen.getByRole("grid")).toBeInTheDocument();
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    expect(input).toHaveFocus();
+
+    fireEvent.change(input, { target: { value: "03022027" } });
+    await flush();
+    expect(screen.getByText("Febrero de 2027")).toBeInTheDocument();
+    expect(input).toHaveFocus();
   });
 
   it("avisa si la fecha escrita no es válida o está fuera de lo permitido", () => {

@@ -82,7 +82,7 @@ export default function AssignmentScreen() {
 
         <View style={{ gap: space.sm }}>
           {assignment.can.confirm ? <Button testID="action-confirm" label="Confirmar asignación" icon="checkmark-circle-outline" onPress={() => void run("confirm", () => actions.confirm(assignment.id, online))} busy={busy === "confirm"} /> : null}
-          {assignment.can.start ? <Button testID="action-start" label="Iniciar servicio" icon="play-circle-outline" variant="sun" onPress={() => void run("start", () => actions.start(assignment.id, online))} busy={busy === "start"} /> : null}
+          {assignment.can.start ? <Button testID="action-start" label="Iniciar servicio" icon="play-circle-outline" onPress={() => void run("start", () => actions.start(assignment.id, online))} busy={busy === "start"} /> : null}
           {assignment.can.evidence ? <Button testID="action-evidence" label="Tomar foto de evidencia" icon="camera-outline" variant="ghost" onPress={() => void photo()} busy={busy === "evidence"} /> : null}
           {assignment.can.finish ? <Button testID="action-finish" label="Finalizar servicio" icon="flag-outline" onPress={confirmFinish} busy={busy === "finish"} /> : null}
           {assignment.status === "en_curso" && !assignment.can.finish ? <Text style={ui.muted}>Para finalizar necesitas al menos un check-in y una foto de evidencia.</Text> : null}

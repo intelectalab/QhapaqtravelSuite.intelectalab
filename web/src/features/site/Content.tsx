@@ -106,7 +106,7 @@ export function LocationMap({ name, lat, lng }: { name: string; lat: number; lng
       </div>
       <figcaption className="mt-3 flex items-center justify-between gap-2 text-[12.5px] text-fg-2">
         <span className="inline-flex items-center gap-1.5 font-semibold text-fg">
-          <Compass size={14} className="text-brand" />
+          <Compass size={14} className="text-brand-ink" />
           {name}
         </span>
         <span className="tabular-nums text-fg-3">

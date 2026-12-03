@@ -39,6 +39,7 @@ export interface ConversationMessage {
   at: string;
   author: string;
   delivery: string | null;
+  failure?: string | null;
   files: { id: string; name: string; mime: string; size: number; available: boolean }[];
 }
 export interface ConversationCard {
@@ -97,7 +98,9 @@ export const LINK_KINDS: Record<LinkKind, { label: string; article: string; href
   reservation: { label: "Reserva", article: "una reserva", href: (code) => `/reservas/${code}`, placeholder: "Código, viaje o cliente" },
 };
 
-export const CHANNEL_TONES: Record<string, Tone> = { whatsapp: "ok", email: "info", webchat: "violet", form: "sun", portal: "t3" };
+export const DELIVERY_LABELS: Record<string, string> = { encolado: "enviando", enviado: "enviado", entregado: "entregado", leido: "leído", fallido: "no se entregó" };
+
+export const CHANNEL_TONES: Record<string, Tone> ={ whatsapp: "ok", email: "info", webchat: "violet", form: "sun", portal: "t3" };
 
 export const SLA_STATE: Record<ConversationSummary["sla"]["state"], { label: string; tone: Tone }> = {
   met: { label: "Respondida a tiempo", tone: "ok" },

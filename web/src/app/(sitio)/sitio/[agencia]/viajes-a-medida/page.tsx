@@ -31,7 +31,7 @@ export default async function TailorMadePage({ params, searchParams }: PageProps
         <aside className="grid gap-3 lg:sticky lg:top-24 lg:self-start">
           {STEPS.map(({ icon: Icon, title, text }, index) => (
             <div key={title} className="lift flex gap-3 rounded-card border border-line bg-surface p-4 shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 70}ms` }}>
-              <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] text-brand">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] text-brand-ink">
                 <Icon size={18} />
               </span>
               <span>

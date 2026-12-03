@@ -129,7 +129,6 @@ export function RolesWorkspace({ roles, catalog, initial: initialCode, detail, c
       <ToneScope tone={SCOPE_TONE[role.scope]}>
         <section key={role.code} className="overflow-hidden rounded-card border border-line bg-surface shadow-card motion-safe:animate-[drop-in_260ms_ease-out_backwards]">
           <header className="relative flex flex-wrap items-center gap-3 overflow-hidden bg-[var(--tint)] px-5 py-4 text-white">
-            <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:20px_20px] opacity-[0.1]" />
             <span className="relative grid h-11 w-11 place-items-center rounded-[12px] bg-white/15">
               <Icon size={20} />
             </span>

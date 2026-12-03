@@ -8,6 +8,7 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Inbox\Support\MessageCipher;
 use App\Domain\Integrations\Support\AttachmentGuard;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Storage\SignedUploadHeaders;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
@@ -96,7 +97,7 @@ final class ConversationAttachments
             'upload_id' => $uploadId,
             'method' => 'PUT',
             'url' => $signed['url'],
-            'headers' => ['Content-Type' => $mime, ...($signed['headers'] ?? [])],
+            'headers' => SignedUploadHeaders::from($mime, $signed),
             'expires_at' => $expires->toIso8601String(),
         ];
     }

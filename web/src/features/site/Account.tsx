@@ -239,7 +239,7 @@ export function AccountNav({ pending }: { pending: number }) {
         <Link key={path} href={href(path)} aria-current={active(path, exact) ? "page" : undefined} className={cn("flex h-11 flex-none items-center gap-2.5 rounded-xl px-3.5 text-[14px] font-semibold transition", active(path, exact) ? "bg-brand text-brand-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}>
           <Icon size={17} />
           {label}
-          {path === "/cuenta/pagos" && pending > 0 && <span className={cn("ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold", active(path) ? "bg-brand-fg text-brand" : "bg-warn text-white")}>{pending}</span>}
+          {path === "/cuenta/pagos" && pending > 0 && <span className={cn("ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold", active(path) ? "bg-brand-fg text-brand-ink" : "bg-warn text-white")}>{pending}</span>}
         </Link>
       ))}
       <button type="button" disabled={leaving} onClick={() => start(() => logoutAccount(agencia))} className="flex h-11 flex-none items-center gap-2.5 rounded-xl px-3.5 text-[14px] font-semibold text-fg-3 transition hover:bg-surface-2 hover:text-fg disabled:opacity-60 lg:mt-1 lg:border-t lg:border-line lg:pt-1">

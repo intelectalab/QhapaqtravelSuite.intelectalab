@@ -32,7 +32,6 @@ export function PromoBanners({ promos, base }: { promos: SitePromo[]; base: stri
                 <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[rgb(14_17_32/0.78)] via-[rgb(14_17_32/0.45)] to-transparent" />
               </>
             )}
-            {!promo.image_id && <span aria-hidden className="weave-tint absolute inset-0 -z-10 bg-white opacity-[0.07] [mask-size:36px_36px]" />}
             <div className={cn("flex flex-col justify-end gap-2 p-6 sm:p-8", wide ? "max-w-[640px]" : "max-w-[460px]", promo.image_id && "text-white")}>
               <h3 className={cn("font-bold leading-tight tracking-tight", wide ? "text-[28px] sm:text-[34px]" : "text-[22px]")}>{promo.title}</h3>
               {promo.body && <p className="text-[14px] leading-relaxed opacity-85">{promo.body}</p>}

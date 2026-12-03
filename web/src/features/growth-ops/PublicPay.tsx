@@ -129,7 +129,7 @@ export function GiftShopView({ agencia, agency, gateway = LOCAL_GATEWAY }: { age
     <div className="mx-auto grid w-full max-w-[980px] gap-6 px-4 py-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section className="grid gap-4 rounded-2xl border border-line bg-surface px-5 py-6 shadow-card">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] px-3 py-1 text-[12px] font-semibold text-brand"><Gift size={13} />Vale de regalo</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] px-3 py-1 text-[12px] font-semibold text-brand-ink"><Gift size={13} />Vale de regalo</span>
           <h1 className="mt-2 text-[24px] font-semibold tracking-tight">Regala un viaje con {agency}</h1>
           <p className="text-[13.5px] text-fg-2">El vale llega por correo con su código y sirve para cualquier tour o paquete durante 12 meses.</p>
         </div>

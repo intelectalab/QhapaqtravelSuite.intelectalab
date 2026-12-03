@@ -20,8 +20,7 @@ export function Newsletter() {
 
   return (
     <section data-site-newsletter className="relative overflow-hidden rounded-[28px] bg-menu px-6 py-10 text-white sm:px-10">
-      <div data-site-decor className="weave-band absolute inset-x-0 top-0 h-1.5" />
-      <div aria-hidden data-site-decor className="weave-tint absolute -right-10 top-0 h-full w-1/2 bg-white opacity-[0.05] [mask-size:36px_36px]" />
+      <div data-site-decor className="brand-band absolute inset-x-0 top-0 h-1.5" />
       <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <span className="inline-grid h-11 w-11 place-items-center rounded-2xl bg-white/10">

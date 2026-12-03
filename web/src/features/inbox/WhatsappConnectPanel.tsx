@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { TextField } from "@/components/ui/TextField";
+import { MetaSignup } from "@/features/inbox/MetaSignup";
 import { formatDateTime } from "@/lib/format";
 import type { WhatsappConnection } from "@/lib/inbox";
 import type { StepResult } from "@/lib/server/resource";
@@ -75,6 +76,8 @@ function GuidedFields({ connection }: { connection: WhatsappConnection }) {
         ))}
       </ol>
       {!connection.platform.ready && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg">KipuControl todavía no terminó de configurar su app de Meta. Puedes usar tu propia app mientras tanto.</p>}
+      {!connection.platform.simulated && connection.platform.ready && connection.platform.app_id && connection.platform.config_id && <MetaSignup appId={connection.platform.app_id} configId={connection.platform.config_id} version={connection.platform.api_version} formId="inbox-whatsapp-connect" />}
+      {!connection.platform.simulated && connection.platform.ready && !connection.platform.config_id && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg">Falta el ID de configuración del registro guiado en la app de Meta de KipuControl. Puedes usar tu propia app mientras tanto.</p>}
       {connection.platform.simulated && (
         <>
           <TextField label="Número de prueba" name="sim_phone" value={testPhone} onChange={(event) => setTestPhone(event.target.value)} inputMode="tel" maxLength={20} placeholder="+51 984 000 111" hint="El conector de Meta está en modo simulado: con este número armamos un registro de prueba." />

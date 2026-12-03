@@ -8,7 +8,7 @@ import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, normalize } from "@/lib/format";
-import { CHANNEL_TONES, LINK_KINDS, SLA_STATE, slaCountdown, type ConversationSummary, type ConversationThread, type LinkKind } from "@/lib/inbox";
+import { CHANNEL_TONES, DELIVERY_LABELS, LINK_KINDS, SLA_STATE, slaCountdown, type ConversationSummary, type ConversationThread, type LinkKind } from "@/lib/inbox";
 import { ConversationLinkAction, ConversationUnlinkAction } from "./InboxActions";
 import { toneStyle } from "@/lib/tone";
 
@@ -168,8 +168,9 @@ export function MessageBubble({ message, index, conversation }: { message: Conve
         })}
         <p className={cn("mt-1 text-[11px]", outbound ? "text-white/75" : "text-fg-3")}>
           {message.author} · {formatDateTime(message.at, false)}
-          {message.delivery && outbound ? ` · ${message.delivery}` : ""}
+          {message.delivery && outbound ? ` · ${DELIVERY_LABELS[message.delivery] ?? message.delivery}` : ""}
         </p>
+        {outbound && message.failure && <p className="mt-1 rounded-md bg-black/15 px-2 py-1 text-[11.5px] text-white">{message.failure}</p>}
       </div>
     </li>
   );

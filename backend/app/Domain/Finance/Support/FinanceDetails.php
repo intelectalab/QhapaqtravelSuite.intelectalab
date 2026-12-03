@@ -16,7 +16,7 @@ final class FinanceDetails
 {
     public const RULE_TOLERANCE = '0.05';
 
-    public function __construct(private readonly Consolidation $money, private readonly PaymentMethods $methods, private readonly CommissionDirectory $commissions) {}
+    public function __construct(private readonly Consolidation $money, private readonly PaymentMethods $methods, private readonly CommissionDirectory $commissions, private readonly PaymentFees $fees) {}
 
     public function receivable(string $code, User $viewer): ?array
     {
@@ -155,7 +155,7 @@ final class FinanceDetails
             'condition' => $terms['description'] ?? $row->rule_condition,
             'expected' => (string) $expected,
             'difference' => (string) $difference,
-            'alert' => $alert ? 'FIN-BR-30: el monto difiere en '.Decimal::display($difference->abs(), (string) $row->currency).' de lo que da la regla vigente. Recalcula la comisión antes de aprobarla o pagarla.' : null,
+            'alert' => $alert ? 'El monto difiere en '.Decimal::display($difference->abs(), (string) $row->currency).' de lo que da la regla vigente. Recalcula la comisión antes de aprobarla o pagarla.' : null,
         ];
     }
 
@@ -187,7 +187,8 @@ final class FinanceDetails
         $gross = $income->minus($cost);
         $paidOut = $payables->reduce(fn (BigDecimal $sum, object $row) => $sum->plus($pen($row->paid_amount, (string) ($row->fx_rate ?: 1))), BigDecimal::zero());
         $commission = $commissions->reduce(fn (BigDecimal $sum, object $row) => $sum->plus($pen($row->amount, (string) ($row->fx_rate ?: 1))), BigDecimal::zero());
-        $net = $gross->minus($commission);
+        $gatewayFees = $this->fees->costByReservation([(string) $reservation->id])->get($reservation->id) ?? BigDecimal::zero()->toScale(2);
+        $net = $gross->minus($commission)->minus($gatewayFees);
         $pct = fn (BigDecimal $value): ?string => $income->isZero() ? null : (string) $value->multipliedBy(100)->dividedBy($income, 1, RoundingMode::HALF_UP);
         $closed = DB::table('fin_settlements as s')->leftJoin('iam_users as u', 'u.id', '=', 's.closed_by')->where('s.reservation_id', $reservation->id)->first(['s.closed_at', 'u.name as closed_by', 's.net_pen', 's.gross_margin_pct']);
 
@@ -204,10 +205,10 @@ final class FinanceDetails
             'reservation' => ['code' => $reservation->code, 'title' => $reservation->title, 'status' => $reservation->status, 'client' => $reservation->client, 'currency' => $reservation->currency],
             'statement' => [
                 'income' => (string) $income, 'service_cost' => (string) $serviceCost, 'extra_cost' => (string) $extraCost, 'pending_extra_cost' => (string) $costOf($pendingExtras),
-                'cost' => (string) $cost, 'gross' => (string) $gross, 'commissions' => (string) $commission, 'net' => (string) $net,
+                'cost' => (string) $cost, 'gross' => (string) $gross, 'commissions' => (string) $commission, 'gateway_fees' => (string) $gatewayFees, 'net' => (string) $net,
                 'margin_pct' => $pct($gross), 'net_pct' => $pct($net),
             ],
-            'cash' => ['collected' => (string) $collected, 'paid_out' => (string) $paidOut, 'position' => (string) $collected->minus($paidOut)->minus($commission)],
+            'cash' => ['collected' => (string) $collected, 'paid_out' => (string) $paidOut, 'position' => (string) $collected->minus($paidOut)->minus($commission)->minus($gatewayFees)],
             'receivables' => $receivables, 'payables' => $payables, 'commissions' => $commissions,
             'checks' => $checks, 'can_close' => $closed === null && collect($checks)->every(fn (array $check) => $check['ok']),
             'closed' => $closed,

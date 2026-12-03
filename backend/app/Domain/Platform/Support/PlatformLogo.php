@@ -12,10 +12,10 @@ final class PlatformLogo
 {
     public const KEY = 'platform_logo';
 
-    public const DEFAULT = 'tocapu';
+    public const DEFAULT = 'prototipo';
 
     public const MARKS = [
-        'tocapu' => ['label' => 'Tocapu', 'hint' => 'Cuatro bloques en cochinilla, azafrán, índigo y jade.'],
+        'prototipo' => ['label' => 'Montañas y sol', 'hint' => 'El icono del prototipo: montañas con sol en amarillo sobre azul.'],
         'kit' => ['label' => 'Marca del kit 2.13', 'hint' => 'Cuadro azul marino con cuadrícula amarilla.'],
     ];
 

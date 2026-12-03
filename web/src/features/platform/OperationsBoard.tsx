@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowLeftRight, Bell, BookOpen, CircleCheck, CirclePause, CirclePlay, Cog, FileText, Gauge, HeartPulse, Layers, ListChecks, Mail, MessageCircle, Play, Plug, Receipt, RefreshCw, RotateCw, ScanSearch, ServerCog, ShieldCheck, Smartphone, Wrench, XCircle, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Bell, BookOpen, CircleCheck, CirclePause, CirclePlay, Cog, CreditCard, FileText, Gauge, HeartPulse, Layers, ListChecks, Mail, MessageCircle, Play, Plug, Receipt, RefreshCw, RotateCw, ScanSearch, ServerCog, ShieldCheck, Smartphone, Sparkles, Wrench, XCircle, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { pausePlatformJob, resolveIntegrationError, retryIntegrationError, runPlatformJob } from "@/app/plataforma/(consola)/integraciones/actions";
 import { DataTable } from "@/components/table/DataTable";
@@ -26,11 +26,13 @@ const INTEGRATIONS_BASE = "/plataforma/integraciones";
 
 const CONNECTIONS: Record<string, { label: string; icon: LucideIcon }> = {
   whatsapp: { label: "WhatsApp", icon: MessageCircle },
+  "inteligencia-artificial": { label: "Inteligencia artificial", icon: Sparkles },
   "app-movil": { label: "App móvil", icon: Smartphone },
   "tipo-de-cambio": { label: "Tipo de cambio", icon: ArrowLeftRight },
   "facturacion-electronica": { label: "Facturación electrónica", icon: Receipt },
   "correo-de-salida": { label: "Correo de salida", icon: Mail },
   "proteccion-de-formularios": { label: "Protección de formularios", icon: ShieldCheck },
+  "cobro-de-suscripciones": { label: "Cobro de suscripciones", icon: CreditCard },
   antivirus: { label: "Antivirus", icon: ScanSearch },
   "blog-de-la-vitrina": { label: "Blog de la vitrina", icon: BookOpen },
 };
@@ -42,9 +44,9 @@ export function OperationsKpis({ overview }: { overview: OperationsOverview }) {
 
   return (
     <section aria-label="Resumen" className="mb-5 grid gap-3 sm:grid-cols-3">
-      <TintTile icon={ServerCog} tone="t1" label="Tareas de plataforma" value={overview.jobs.length} note={`${overview.jobs.filter((job) => job.paused).length} pausadas`} info="Tareas programadas propias de la plataforma: cobranza, renovaciones, pruebas y métricas." />
-      <TintTile icon={AlertTriangle} tone={flagged ? "warn" : "ok"} label="Con aviso en su última corrida" value={flagged} info="Tareas de plataforma cuya última corrida terminó con error o advertencia." />
-      <TintTile icon={Layers} tone={failed ? "bad" : "violet"} label="Trabajos en cola" value={pending} note={`${failed} fallidos`} info="Trabajos pendientes en todas las colas del servidor; los fallidos son los que agotaron sus reintentos." />
+      <TintTile icon={ServerCog} label="Tareas de plataforma" value={overview.jobs.length} note={`${overview.jobs.filter((job) => job.paused).length} pausadas`} info="Tareas programadas propias de la plataforma: cobranza, renovaciones, pruebas y métricas." />
+      <TintTile icon={AlertTriangle} label="Con aviso en su última corrida" value={flagged} info="Tareas de plataforma cuya última corrida terminó con error o advertencia." />
+      <TintTile icon={Layers} label="Trabajos en cola" value={pending} note={`${failed} fallidos`} info="Trabajos pendientes en todas las colas del servidor; los fallidos son los que agotaron sus reintentos." />
     </section>
   );
 }
@@ -122,7 +124,7 @@ function JobCard({ job, index }: { job: PlatformJob; index: number }) {
 export function QueuesPanel({ queues }: { queues: QueueStat[] }) {
   return (
     <section aria-label="Colas">
-      <TintCardTitle icon={Layers} title="Colas" aside="Últimos 7 días" tone="violet" />
+      <TintCardTitle icon={Layers} title="Colas" aside="Últimos 7 días" />
       <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {queues.map((queue, index) => {
           const Icon = QUEUE_ICON[queue.queue] ?? Cog;

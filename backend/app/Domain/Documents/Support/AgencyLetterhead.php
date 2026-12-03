@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Documents\Support;
 
+use App\Domain\Admin\Support\Branding;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 
 final class AgencyLetterhead
 {
-    public const BRAND = '#b3263e';
+    public const BRAND = Branding::DEFAULTS['brand'];
 
-    public const ACCENT = '#26357a';
+    public const ACCENT = Branding::DEFAULTS['accent'];
 
     public const INK = '#141a33';
 
@@ -23,6 +24,7 @@ final class AgencyLetterhead
         $branding = (array) (((array) $tenant->settings)['branding'] ?? []);
         $general = $this->section('general');
         $ink = $this->color($branding['menu'] ?? null, self::INK);
+        $accent = $this->color($branding['accent'] ?? null, self::ACCENT);
 
         return [
             'name' => (string) $tenant->commercial_name,
@@ -36,8 +38,8 @@ final class AgencyLetterhead
             'registry' => isset($general['mincetur_registry']) ? (string) $general['mincetur_registry'] : null,
             'initials' => (string) ($tenant->logo_initials ?: mb_substr((string) $tenant->commercial_name, 0, 2)),
             'timezone' => (string) ($tenant->timezone ?: 'America/Lima'),
-            'brand' => $this->color($branding['brand'] ?? null, self::BRAND),
-            'accent' => $this->color($branding['accent'] ?? null, self::ACCENT),
+            'brand' => Branding::printable($this->color($branding['brand'] ?? null, self::BRAND), $accent),
+            'accent' => $accent,
             'ink' => $ink,
         ];
     }

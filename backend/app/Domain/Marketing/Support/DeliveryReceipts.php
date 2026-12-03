@@ -68,7 +68,37 @@ final class DeliveryReceipts
             return $this->record($recipient, $event, $at, $detail);
         }
 
-        return $this->passenger($event, $messageId, $at, $detail) ?? $this->notification($event, $messageId, $at, $detail);
+        return $this->passenger($event, $messageId, $at, $detail) ?? $this->notification($event, $messageId, $at, $detail) ?? $this->inbox($event, $messageId, $detail);
+    }
+
+    private function inbox(string $event, string $messageId, ?string $detail): ?array
+    {
+        $message = DB::table('collab_messages as m')->join('collab_conversations as c', 'c.id', '=', 'm.conversation_id')
+            ->where('m.external_message_id', $messageId)->where('m.direction', 'out')->first(['m.id', 'm.delivery_status', 'c.code']);
+
+        if (! $message instanceof stdClass) {
+            return null;
+        }
+
+        $rank = ['encolado' => 0, 'enviado' => 1, 'entregado' => 2, 'leido' => 3];
+        $next = match ($event) {
+            'delivered' => 'entregado',
+            'opened', 'clicked' => 'leido',
+            'failed', 'bounced' => 'fallido',
+            default => null,
+        };
+        $current = (string) $message->delivery_status;
+
+        if ($next === null || $current === 'fallido' || ($next !== 'fallido' && $rank[$next] <= ($rank[$current] ?? 0))) {
+            return ['result' => 'duplicado', 'kind' => 'mensaje de la bandeja', 'reference' => (string) $message->code, 'status' => $current];
+        }
+
+        DB::table('collab_messages')->where('id', $message->id)->update([
+            'delivery_status' => $next,
+            'failure_reason' => $next === 'fallido' ? mb_substr(trim((string) $detail) ?: 'El proveedor no pudo entregar el mensaje.', 0, 500) : null,
+        ]);
+
+        return ['result' => 'actualizado', 'kind' => 'mensaje de la bandeja', 'reference' => (string) $message->code, 'status' => $next];
     }
 
     public function track(string $recipientId, string $event, CarbonInterface $at): ?array

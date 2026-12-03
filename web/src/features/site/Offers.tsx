@@ -20,7 +20,7 @@ export function OfferGrid({ offers, base }: { offers: Product[]; base: string })
           {offer.promotion && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[color-mix(in_srgb,var(--brand)_25%,transparent)] bg-[color-mix(in_srgb,var(--brand)_6%,var(--surface))] px-3.5 py-2.5">
               <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-fg">
-                <Tag size={14} className="text-brand" />
+                <Tag size={14} className="text-brand-ink" />
                 {offer.promotion.name} · {offer.promotion.percent ? `${offer.promotion.value} %` : `S/ ${offer.promotion.value}`}
                 {offer.promotion.code ? <Chip tone="brand">{t.home.promoCode(offer.promotion.code)}</Chip> : offer.promotion.min_pax ? <Chip tone="t4">{t.home.minPax(offer.promotion.min_pax)}</Chip> : null}
               </span>
@@ -57,13 +57,13 @@ function CodeCard({ item, base, index }: { item: OffersData["codes"][number]; ba
       <div>
         <p className="text-[15px] font-bold text-fg">{t.offers.off(item.percent ? `${item.value} %` : `S/ ${item.value}`)}</p>
         <p className="text-[13px] text-fg-2">{item.name}</p>
-        <Link href={siteHref(base, `/tours/${item.product.slug}`)} onClick={() => trackSiteEvent("select_promotion", { item_id: item.product.slug, promotion_name: item.name, promotion_code: item.code })} className="text-[13px] font-semibold text-brand hover:underline">
+        <Link href={siteHref(base, `/tours/${item.product.slug}`)} onClick={() => trackSiteEvent("select_promotion", { item_id: item.product.slug, promotion_name: item.name, promotion_code: item.code })} className="text-[13px] font-semibold text-brand-ink hover:underline">
           {t.offers.forProduct(item.product.name)}
         </Link>
       </div>
       <button type="button" onClick={copy} className="mt-auto flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-[14px] font-bold tracking-wider text-fg transition hover:border-brand">
         {item.code}
-        <span className="inline-flex items-center gap-1 font-sans text-[12.5px] font-semibold tracking-normal text-brand">
+        <span className="inline-flex items-center gap-1 font-sans text-[12.5px] font-semibold tracking-normal text-brand-ink">
           {copied ? <Check size={14} /> : <Copy size={14} />}
           {copied ? t.offers.copied : t.offers.copy}
         </span>

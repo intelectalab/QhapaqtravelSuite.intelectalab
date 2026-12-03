@@ -56,6 +56,12 @@ final class E2ESeeder extends Seeder
             return;
         }
 
+        $siteHost = mb_strtolower(trim((string) config('demo.e2e_site_host')));
+
+        if ($siteHost !== '') {
+            $tenant->forceFill(['custom_domain' => $siteHost])->save();
+        }
+
         app(TenantContext::class)->set($tenant);
 
         try {

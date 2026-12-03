@@ -1,4 +1,4 @@
-import { Baby, BadgePercent, BedDouble, Boxes, Box, CalendarRange, ChartPie, Clock, Coins, FileText, GitBranch, History, Link2, ListChecks, LayoutDashboard, MapPin, MapPinned, PackagePlus, Radio, Route, ScrollText, ShieldCheck, ShoppingBag, Signpost, SlidersHorizontal, Truck, Users, Wallet, Warehouse, type LucideIcon } from "lucide-react";
+import { Baby, BadgePercent, BedDouble, Boxes, Box, CalendarRange, ChartPie, Clock, Coins, FileText, GitBranch, History, Images, Link2, ListChecks, LayoutDashboard, MapPin, MapPinned, PackagePlus, Radio, Route, ScrollText, ShieldCheck, ShoppingBag, Signpost, SlidersHorizontal, Truck, Users, Wallet, Warehouse, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -9,7 +9,7 @@ import { durationLabel, PRODUCT_STATUS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
 import { resolveSections } from "@/lib/sections";
 import type { PromotionCatalog } from "@/lib/channels";
-import { getProduct, getProductBookingConfig, getProductEditor, getProductFormOptions, getProductOverview, getProductTranslations } from "@/lib/server/catalog";
+import { getCarousel, getProduct, getProductBookingConfig, getProductEditor, getProductFormOptions, getProductOverview, getProductTranslations } from "@/lib/server/catalog";
 import { getDepartures } from "@/lib/server/catalog-board";
 import { getResource } from "@/lib/server/resource";
 import type { TripCatalogView } from "@/lib/trip";
@@ -24,6 +24,7 @@ import { ProductWizardAction } from "@/features/catalog/wizard/ProductWizard";
 const SECTION_ICONS: Record<string, LucideIcon> = {
   general: LayoutDashboard,
   contenido: FileText,
+  carrusel: Images,
   politicas: ScrollText,
   inclusiones: ListChecks,
   personalizacion: SlidersHorizontal,
@@ -64,11 +65,12 @@ export default async function ProductoPage({ params, searchParams }: PageProps<"
   const promotions = seccion === "promociones" && options.can_update ? await getResource<PromotionCatalog>("/channels/ecommerce/promotions", "No pudimos cargar las promociones.") : null;
   const trip = booking?.accommodation.enabled ? await getResource<TripCatalogView>(`/catalog/products/${encodeURIComponent(product.code)}/trip`, "No pudimos cargar el viaje por tramos.") : null;
   const departures = seccion === "salidas" ? (await getDepartures()).departures : null;
+  const carousel = seccion === "carrusel" ? await getCarousel(code) : null;
 
   const status = PRODUCT_STATUS[product.status];
   const editable = options.can_update && product.status !== "ARCHIVED";
   const sale = product.price_from;
-  const tabs = productTabs({ product, editor, overview, options, translations, promotions, booking, trip, departures });
+  const tabs = productTabs({ product, editor, overview, options, translations, promotions, booking, trip, departures, carousel });
   const requested = Array.isArray(seccion) ? seccion[0] : seccion;
   const hiddenSection = requested !== undefined && requested in SECTION_ICONS && !tabs.some((tab) => tab.id === requested);
   const base = `/catalogo/productos/${encodeURIComponent(product.code)}`;

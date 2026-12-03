@@ -12,6 +12,8 @@ export interface PaxRulesValues {
   infant_allowed: boolean;
   infant_pays: boolean;
   max_children_per_adult: number;
+  children_ratio_enabled: boolean;
+  adults_per_children: number;
   max_infants_per_adult: number;
   min_adults: number;
   note?: string | null;

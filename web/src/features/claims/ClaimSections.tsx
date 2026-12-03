@@ -84,7 +84,7 @@ function Compliance({ report }: { report: ClaimReport }) {
   ];
   return (
     <section className="lift rounded-tile border border-line p-4">
-      <TintCardTitle icon={TimerReset} title="Cumplimiento del plazo" tone="ok" aside={`${report.year} · ${plural(total, "hoja", "hojas")}`} />
+      <TintCardTitle icon={TimerReset} title="Cumplimiento del plazo" aside={`${report.year} · ${plural(total, "hoja", "hojas")}`} />
       <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-surface-2">
         {parts.map((part) => (part.value > 0 ? <span key={part.label} title={`${part.label}: ${part.value}`} style={{ width: `${(part.value / Math.max(total, 1)) * 100}%`, background: part.tone }} className="transition-[width] duration-700" /> : null))}
       </div>
@@ -106,7 +106,7 @@ function Compliance({ report }: { report: ClaimReport }) {
 function OverdueTable({ report }: { report: ClaimReport }) {
   return (
     <section className="lift rounded-tile border border-line p-4">
-      <TintCardTitle icon={AlarmClock} title="Vencidas sin respuesta" tone="bad" aside={plural(report.overdue.length, "hoja", "hojas")} />
+      <TintCardTitle icon={AlarmClock} title="Vencidas sin respuesta" aside={plural(report.overdue.length, "hoja", "hojas")} />
       <SimpleTable
         columns={[{ header: "Hoja" }, { header: "Consumidor" }, { header: "Sede" }, { header: "Venció" }, { header: "Atraso", align: "right" }, { header: "Responsable" }]}
         rows={report.overdue.map((row) => ({
@@ -143,11 +143,11 @@ export function ClaimReports({ overview, report }: { overview: ClaimsOverview; r
       </section>
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="lift rounded-tile border border-line p-4">
-          <TintCardTitle icon={Tags} title="Por tipo" tone="violet" />
+          <TintCardTitle icon={Tags} title="Por tipo" />
           <BarChart data={overview.by_type.map((item) => ({ label: item.label, value: item.count, caption: String(item.count), detail: plural(item.count, "hoja", "hojas") }))} height={100} />
         </section>
         <section className="lift rounded-tile border border-line p-4">
-          <TintCardTitle icon={MapPin} title="Por sede" tone="t3" />
+          <TintCardTitle icon={MapPin} title="Por sede" />
           <BarChart data={overview.by_sede.map((item) => ({ label: item.label.split(" — ")[0], value: item.count, caption: String(item.count), detail: `${item.label}: ${item.count}` }))} height={100} />
         </section>
       </div>
@@ -207,7 +207,7 @@ export function ClaimSettings({ overview }: { overview: ClaimsOverview }) {
         {!overview.can.settings && <p className="mt-3 text-[12.5px] text-fg-3">Solo el administrador de la agencia cambia estos parámetros.</p>}
       </section>
       <section className="lift rounded-tile border border-line p-4">
-        <TintCardTitle icon={Hash} title="Correlativos por sede" tone="t3" />
+        <TintCardTitle icon={Hash} title="Correlativos por sede" />
         <ul className="flex flex-col gap-2">
           {overview.sequences.map((item) => (
             <li key={item.sede} className="lift flex items-center gap-3 rounded-tile border border-line px-3.5 py-2.5">
@@ -277,7 +277,7 @@ function ClaimHolidays({ overview }: { overview: ClaimsOverview }) {
   const upcoming = overview.holidays.filter((holiday) => holiday.date >= overview.today).length;
   return (
     <section className="lift rounded-tile border border-line p-4 xl:col-span-2">
-      <TintCardTitle icon={CalendarOff} title="Feriados" tone="t2" aside={overview.can.settings ? <HolidayForm overview={overview} /> : <span className="text-[12px] text-fg-3">{plural(upcoming, "feriado próximo", "feriados próximos")}</span>} />
+      <TintCardTitle icon={CalendarOff} title="Feriados" aside={overview.can.settings ? <HolidayForm overview={overview} /> : <span className="text-[12px] text-fg-3">{plural(upcoming, "feriado próximo", "feriados próximos")}</span>} />
       <p className="mb-3 text-[12.5px] text-fg-3">El plazo de respuesta cuenta días hábiles: se saltan sábados, domingos y estas fechas.</p>
       {overview.holidays.length === 0 ? (
         <p className="rounded-tile border border-dashed border-line px-4 py-6 text-center text-[13px] text-fg-3">Aún no hay feriados registrados para este año.</p>

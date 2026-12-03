@@ -45,6 +45,7 @@ const STEPS: Record<string, FinanceStepConfig> = {
   payment_confirm: { path: (key) => `/finance/payments/${key}/confirm`, method: "POST", fields: ["receivable"], failure: "No pudimos validar el pago." },
   payment_reject: { path: (key) => `/finance/payments/${key}/reject`, method: "POST", fields: ["reason", "lock_version"], failure: "No pudimos rechazar el pago." },
   payment_retry: { path: (key) => `/finance/payments/${key}/retry`, method: "POST", fields: ["note", "lock_version"], failure: "No pudimos reintentar la validación." },
+  payment_gateway_refund: { path: (key) => `/finance/payments/${key}/gateway-refund`, method: "POST", fields: ["source", "lock_version"], failure: "No pudimos devolver el pago por la pasarela." },
   payment_revert: { path: (key) => `/finance/payments/${key}/revert`, method: "POST", fields: ["reason", "lock_version"], failure: "No pudimos revertir el pago." },
   payable_create: { path: () => "/finance/payables", method: "POST", fields: ["reservation", "provider", "cost_type", "concept", "amount", "currency", "fx_rate", "due_date", "provider_invoice", "evidence"], aliases: { provider_invoice: "supplier_doc" }, failure: "No pudimos registrar el costo." },
   payable_update: { path: (key) => `/finance/payables/${key}`, method: "PATCH", fields: ["reservation", "provider", "cost_type", "currency", "fx_rate", "concept", "amount", "due_date", "provider_invoice", "evidence", "lock_version"], aliases: { provider_invoice: "supplier_doc" }, failure: "No pudimos guardar los cambios." },

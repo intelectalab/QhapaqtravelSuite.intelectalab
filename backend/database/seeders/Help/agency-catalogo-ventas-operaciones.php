@@ -190,6 +190,27 @@ return [
         'roles' => [],
     ],
     [
+        'slug' => 'catalogo-carruseles',
+        'audience' => 'agency',
+        'module' => 'Catálogo turístico',
+        'screen' => '/catalogo/carruseles',
+        'title' => 'Carruseles',
+        'summary' => 'Las fotos que ve el público en la página de cada tour, paquete y experiencia, todas en una sola pantalla.',
+        'steps' => [
+            ['title' => 'Elegir el producto', 'text' => 'Las tarjetas superiores filtran: «Con carrusel», «Sin fotos visibles» y «En el sitio sin carrusel», que son los productos publicados que todavía muestran la ilustración generada. Haz clic en un producto para abrir su carrusel.'],
+            ['title' => 'Subir fotos', 'text' => '«Subir fotos» deja elegir varias a la vez desde tu equipo: JPG, PNG o WebP de hasta 5 MB, máximo 20 por producto. Escribe una descripción para cada una y decide si se ve en el sitio desde ya.'],
+            ['title' => 'Ordenar y elegir la portada', 'text' => 'La estrella marca la portada: va primero en el carrusel y también ilustra la tarjeta del producto en los listados. Con las flechas cambias el orden de las demás.'],
+            ['title' => 'Mostrar u ocultar', 'text' => 'El interruptor de cada foto la muestra u oculta en el sitio sin borrarla. Mientras un producto no tenga ninguna foto visible, su página muestra la ilustración generada.'],
+        ],
+        'faqs' => [
+            ['question' => '¿Es lo mismo que la sección Carrusel de la ficha?', 'answer' => 'Sí. Es el mismo carrusel: lo que cambias aquí se ve en la ficha del producto y al revés.'],
+            ['question' => '¿Para qué sirve la descripción?', 'answer' => 'Se muestra sobre la foto en el carrusel y es el texto alternativo que leen Google y los lectores de pantalla.'],
+            ['question' => '¿Puedo quitar la portada?', 'answer' => 'Primero marca otra foto como portada; después puedes quitar la anterior. Al quitar una foto subida, el archivo se borra.'],
+        ],
+        'keywords' => ['carrusel', 'galería', 'fotos', 'imágenes', 'portada', 'sitio web'],
+        'roles' => [],
+    ],
+    [
         'slug' => 'cotizaciones',
         'audience' => 'agency',
         'module' => 'Ventas',

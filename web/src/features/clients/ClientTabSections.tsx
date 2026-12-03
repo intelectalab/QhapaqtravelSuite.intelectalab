@@ -34,7 +34,7 @@ function activityState(activity: { status: string; due_at?: string | null }): st
 export function ClientSummaryExtras({ client }: { client: ClientDetail }) {
   const satisfaction = client.satisfactionDetail;
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
       <Card>
         <TintCardTitle icon={Target} title="Oportunidades abiertas" aside={client.openOpportunities.length ? String(client.openOpportunities.length) : undefined} />
         {client.openOpportunities.length === 0 ? (

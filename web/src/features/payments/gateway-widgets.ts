@@ -33,6 +33,19 @@ interface CulqiGlobal {
   error?: { user_message?: string } | null;
 }
 
+interface Culqi3DSGlobal {
+  publicKey: string;
+  settings: Record<string, unknown>;
+  options: Record<string, unknown>;
+  generateDevice: () => Promise<string>;
+  initAuthentication: (tokenId: string) => void;
+}
+
+export interface CardAuthentication {
+  parameters: Record<string, string>;
+  device: string | null;
+}
+
 interface NiubizGlobal {
   configure: (config: Record<string, unknown>) => void;
   open: () => void;
@@ -49,6 +62,7 @@ interface MercadoPagoInstance {
 type GatewayWindow = Window & {
   KR?: Krypton;
   Culqi?: CulqiGlobal;
+  Culqi3DS?: Culqi3DSGlobal;
   culqi?: () => void;
   VisanetCheckout?: NiubizGlobal;
   MercadoPago?: new (key: string, options?: Record<string, unknown>) => MercadoPagoInstance;
@@ -141,6 +155,36 @@ async function mercadopago(embed: GatewayEmbed, handlers: WidgetHandlers): Promi
 }
 
 const MOUNTERS: Record<string, (embed: GatewayEmbed, handlers: WidgetHandlers) => Promise<Cleanup>> = { izipay, culqi, niubiz, mercadopago };
+
+export async function authenticateCard(embed: GatewayEmbed, token: string): Promise<CardAuthentication> {
+  if (embed.provider !== "culqi") throw new Error("Esta pasarela no pide verificación adicional.");
+  await loadScript(String(embed.three_ds_script ?? "https://3ds.culqi.com"));
+  const sdk = win().Culqi3DS;
+  if (!sdk) throw new Error(NOT_LOADED);
+  sdk.publicKey = String(embed.public_key ?? "");
+  sdk.settings = { charge: { totalAmount: Number(embed.amount ?? 0), returnUrl: window.location.href }, card: { email: embed.email ?? "" } };
+  sdk.options = { showModal: true, showLoading: true, showIcon: true, closeModalAction: () => undefined };
+  const device = await sdk.generateDevice().catch(() => null);
+  return new Promise<CardAuthentication>((resolve, reject) => {
+    const listener = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { parameters3DS?: Record<string, string>; error?: unknown } | null;
+      if (data?.parameters3DS) {
+        window.removeEventListener("message", listener);
+        resolve({ parameters: data.parameters3DS, device });
+      } else if (data?.error) {
+        window.removeEventListener("message", listener);
+        reject(new Error("Tu banco no pudo verificar la compra. Prueba con otra tarjeta u otro medio de pago."));
+      }
+    };
+    window.addEventListener("message", listener);
+    sdk.initAuthentication(token);
+  });
+}
+
+export function authenticatedToken(token: string, authentication: CardAuthentication): string {
+  return JSON.stringify({ source: token, authentication_3DS: authentication.parameters, ...(authentication.device ? { device: authentication.device } : {}) });
+}
 
 export function inlineWidget(provider: string): boolean {
   return provider === "izipay" || provider === "mercadopago";

@@ -15,11 +15,12 @@ interface InvitationFormProps {
   agency: string;
   portal?: boolean;
   requireMfa?: boolean;
+  role?: string;
 }
 
 const initial: FormState = { message: null };
 
-export function InvitationForm({ action: submit, token, name, email, agency, portal = false, requireMfa = true }: InvitationFormProps) {
+export function InvitationForm({ action: submit, token, name, email, agency, portal = false, requireMfa = true, role }: InvitationFormProps) {
   const [state, action, pending] = useActionState(submit, initial);
 
   return (
@@ -30,7 +31,11 @@ export function InvitationForm({ action: submit, token, name, email, agency, por
       <div className="mb-2">
         <h2 className="text-[28px] font-bold tracking-[-0.035em]">Hola, {name.split(" ")[0]}</h2>
         <p className="mt-1.5 text-fg-3">
-          {portal ? (
+          {role ? (
+            <>
+              Te dieron acceso a <b className="text-fg">{agency}</b> con el rol <b className="text-fg">{role}</b>. Crea tu contraseña para entrar con <b className="text-fg">{email}</b>.
+            </>
+          ) : portal ? (
             <>
               <b className="text-fg">{agency}</b> te dio acceso a tu portal de cliente. Crea tu contraseña para entrar con <b className="text-fg">{email}</b>.
             </>

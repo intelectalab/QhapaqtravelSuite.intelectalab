@@ -74,6 +74,31 @@ abstract class GatewayAdapter implements PaymentConnector
         return new AdapterResult(false, 'rechazado', null, 'permanente', $message ?? self::DECLINED, ['code' => mb_substr($code === '' ? 'rechazado' : $code, 0, 20), 'masked' => self::masked($last4)]);
     }
 
+    protected function savedCard(string $reference, ?string $brand, ?string $digits, mixed $month = null, mixed $year = null): AdapterResult
+    {
+        $last4 = $digits === null ? '' : substr((string) preg_replace('/\D/', '', $digits), -4);
+        $year = is_numeric($year) ? (int) $year : null;
+
+        return AdapterResult::success('guardada', $reference, [
+            'brand' => self::brand((string) $brand),
+            'last4' => strlen($last4) === 4 ? $last4 : null,
+            'exp_month' => is_numeric($month) && (int) $month >= 1 && (int) $month <= 12 ? (int) $month : null,
+            'exp_year' => $year === null ? null : ($year < 100 ? 2000 + $year : $year),
+        ]);
+    }
+
+    public static function brand(string $value): string
+    {
+        $value = mb_strtolower($value);
+
+        return match (true) {
+            str_contains($value, 'master') => 'Mastercard',
+            str_contains($value, 'amex') || str_contains($value, 'american') => 'American Express',
+            str_contains($value, 'diners') => 'Diners Club',
+            default => 'Visa',
+        };
+    }
+
     protected function failedCheck(string $message): AdapterResult
     {
         return AdapterResult::permanent($message);

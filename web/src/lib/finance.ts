@@ -118,6 +118,8 @@ export interface PaymentRow {
   apply_to: ApplyOption[];
   application?: { receivable: string; amount: number; balance_before: number; balance_after: number } | null;
   proof?: TransferProofState | null;
+  gateway_refund: { code: string; paid_on: string; amount: string; refundable: string; gateway: string; full_only: boolean }[];
+  gateway_refund_ref: string | null;
 }
 
 export interface TransferProofState {
@@ -251,6 +253,7 @@ export interface ProfitRow {
   cost_pen: number;
   extra_cost_pen: number;
   commissions_pen: number;
+  gateway_fees_pen: number;
   margin_pen: number;
   net_pen: number;
   margin_pct: number;
@@ -268,7 +271,7 @@ export interface ProfitGroup {
 
 export interface ProfitabilityOverview {
   rows: ProfitRow[];
-  kpis: { income_pen: number; cost_pen: number; commissions_pen: number; margin_pen: number; net_pen: number; margin_pct: number; below_floor: number; settled: number };
+  kpis: { income_pen: number; cost_pen: number; commissions_pen: number; gateway_fees_pen: number; margin_pen: number; net_pen: number; margin_pct: number; below_floor: number; settled: number };
   by_product: ProfitGroup[];
   by_owner: ProfitGroup[];
   by_channel: ProfitGroup[];
@@ -828,7 +831,7 @@ export interface CommissionDetail {
 
 export interface SettlementDetail {
   reservation: { code: string; title: string; status: string; client: string; currency: string };
-  statement: { income: string; service_cost?: string; extra_cost?: string; pending_extra_cost?: string; cost: string; gross?: string; commissions: string; net: string; margin_pct: string | null; net_pct?: string | null };
+  statement: { income: string; service_cost?: string; extra_cost?: string; pending_extra_cost?: string; cost: string; gross?: string; commissions: string; gateway_fees?: string; net: string; margin_pct: string | null; net_pct?: string | null };
   cash: { collected: string; paid_out: string; position: string };
   receivables: { code: string; concept: string; amount: string; paid_amount: string; currency?: string; status: string; due_date: string }[];
   payables: { code: string; kind?: string; concept: string; amount: string; paid_amount: string; currency: string; status: string; provider: string | null; lock_version?: number; provider_ref?: string | null }[];

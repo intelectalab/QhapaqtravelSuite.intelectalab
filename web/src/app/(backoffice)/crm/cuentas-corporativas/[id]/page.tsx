@@ -8,7 +8,7 @@ import { TintCardTitle, TintTile } from "@/components/ui/Tinted";
 import { EditAccountAction, ImportTravelersAction, SuspendAccountAction } from "@/features/corporate/CorporateAccountForms";
 import { AccountApprovals, AccountTravelers, AccountUsers } from "@/features/corporate/CorporateAccountDetail";
 import { CostCenterList, type TeamActions } from "@/features/corporate/CorporateTeamView";
-import { num, type CorporateAccount } from "@/lib/corporate";
+import type { CorporateAccount } from "@/lib/corporate";
 import { formatDate, formatMoney } from "@/lib/format";
 import { getResource } from "@/lib/server/resource";
 import { importAccountTravelers, resendAccountInvite, saveAccountCenter, saveAccountTraveler, saveAccountUser, suspendAccount, updateAccount } from "../actions";
@@ -65,10 +65,10 @@ export default async function CorporateAccountPage({ params, searchParams }: { p
         }
       />
       <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <TintTile icon={ShoppingBag} tone="t1" label="Comprado en el año" value={formatMoney(account.purchases_year, cur)} info="Reservas de la empresa creadas este año, en la moneda de la cuenta, más el historial de los estados de cuenta emitidos." />
-        <TintTile icon={Wallet} tone={num(account.balance) > 0 ? "sun" : "ok"} label="Saldo por cobrar" value={formatMoney(account.balance, cur)} info="Compras menos pagos aplicados y notas de crédito, desde la primera compra." />
-        <TintTile icon={ClipboardCheck} tone={account.counts.pending_approvals ? "warn" : "ok"} label="Aprobaciones pendientes" value={account.counts.pending_approvals} info="Solicitudes que la empresa aún no decide. Vencen a las horas configuradas en la cuenta." />
-        <TintTile icon={Users} tone="info" label="Usuarios del panel" value={account.counts.portal_users} note={`${account.counts.travelers} viajeros registrados`} info="Personas de la empresa con acceso al Panel corporativo, sin contar las inactivas." />
+        <TintTile icon={ShoppingBag} label="Comprado en el año" value={formatMoney(account.purchases_year, cur)} info="Reservas de la empresa creadas este año, en la moneda de la cuenta, más el historial de los estados de cuenta emitidos." />
+        <TintTile icon={Wallet} label="Saldo por cobrar" value={formatMoney(account.balance, cur)} info="Compras menos pagos aplicados y notas de crédito, desde la primera compra." />
+        <TintTile icon={ClipboardCheck} label="Aprobaciones pendientes" value={account.counts.pending_approvals} info="Solicitudes que la empresa aún no decide. Vencen a las horas configuradas en la cuenta." />
+        <TintTile icon={Users} label="Usuarios del panel" value={account.counts.portal_users} note={`${account.counts.travelers} viajeros registrados`} info="Personas de la empresa con acceso al Panel corporativo, sin contar las inactivas." />
       </section>
       <TabbedCard tabs={tabs} active={link(section)}>
         {section === "condiciones" && (

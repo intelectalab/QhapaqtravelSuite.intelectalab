@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
 import { AccommodationAction, AddonAction, AddonDeleteAction, HotelAction, HotelDeleteAction, LegAction, LegDeleteAction, LegMoveButtons, OperationAction, PaxRulesAction, PaxRulesResetAction, PaymentAction, PaymentResetAction, PickupAction, RuleParamsAction, RuleResetAction, RuleToggleAction } from "./BookingForms";
 import { PaxSimulator } from "./PaxSimulator";
+import { childRatioRule } from "@/lib/child-ratio";
 
 type Config = ProductBookingConfig;
 
@@ -153,7 +154,7 @@ export function PaxSection({ config }: { config: Config }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Fact label="Niño" value={rules.child_pays ? `${Number(rules.child_price_pct)} %` : "Gratis"} note={rules.child_pays ? "del adulto si no hay tarifa Niño" : "no paga tour"} />
         <Fact label="Infante" value={!rules.infant_allowed ? "No admitido" : rules.infant_pays ? "Paga" : "Gratis"} note={`hasta ${rules.infant_max_age} años`} />
-        <Fact label="Por adulto" value={`${rules.max_children_per_adult >= 99 ? "∞" : rules.max_children_per_adult} · ${rules.max_infants_per_adult >= 99 ? "∞" : rules.max_infants_per_adult}`} note="niños · infantes" />
+        <Fact label="Adultos por niños" value={rules.children_ratio_enabled && rules.max_children_per_adult < 99 ? `${rules.adults_per_children} : ${rules.max_children_per_adult}` : "Sin límite"} note={rules.children_ratio_enabled && rules.max_children_per_adult < 99 ? `${childRatioRule({ adults: rules.adults_per_children, children: rules.max_children_per_adult }).toLocaleLowerCase("es")} · ${rules.max_infants_per_adult >= 99 ? "infantes sin límite" : `${rules.max_infants_per_adult} infante(s) por adulto`}` : "cualquier cantidad de niños por adulto"} />
         <Fact label="Adultos mínimos" value={rules.min_adults} />
       </div>
       {config.pax_rules.values?.note && <p className="mt-3 text-[13px] text-fg-2">{config.pax_rules.values.note}</p>}

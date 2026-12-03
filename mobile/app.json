@@ -43,7 +43,7 @@
       [
         "expo-notifications",
         {
-          "color": "#0A3A73"
+          "color": "#26357A"
         }
       ],
       [
@@ -52,7 +52,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#0A3A73"
+          "backgroundColor": "#26357A"
         }
       ],
       "expo-background-task"

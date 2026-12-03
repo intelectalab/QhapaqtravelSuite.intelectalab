@@ -60,7 +60,7 @@ it('FIN-BR-30: la ficha de la comisión avisa solo si el monto difiere en más d
 
     $setAmount(bcadd($expected, '0.06', 2));
     $rule = $this->getJson("/api/v1/finance/commissions/{$code}")->json('data.current_rule');
-    expect($rule['difference'])->toBe('0.06')->and($rule['alert'])->toStartWith('FIN-BR-30');
+    expect($rule['difference'])->toBe('0.06')->and($rule['alert'])->toStartWith('El monto difiere en');
 
     $setAmount(bcsub($expected, '1.00', 2));
     expect($this->getJson("/api/v1/finance/commissions/{$code}")->json('data.current_rule.alert'))->toContain('1.00');

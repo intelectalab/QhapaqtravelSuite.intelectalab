@@ -55,10 +55,10 @@ const CHANNEL_ICONS: Record<string, typeof Mail> = { email: Mail, whatsapp: Mess
 export function PassengerTiles({ kpis }: { kpis: PassengerPortalOverview["kpis"] }) {
   return (
     <TileGrid>
-      <TintTile icon={Send} tone="t1" label="Mensajes enviados" value={kpis.sent} note={`${kpis.scheduled} programados`} info={<p>Avisos enviados a los pasajeros por su portal, WhatsApp o correo. Los programados aún no salen.</p>} />
-      <TintTile icon={CheckCheck} tone="t4" label="Tasa de lectura" value={kpis.read_pct !== null ? `${kpis.read_pct} %` : "—"} note={`${kpis.read} leídos`} info={<p>Mensajes leídos sobre mensajes enviados.</p>} />
-      <TintTile icon={MessageSquareHeart} tone="violet" label="Comentarios nuevos" value={`${kpis.feedback_new} de ${kpis.feedback_total}`} note={kpis.rating !== null ? `Calificación media ${kpis.rating}` : "Sin calificaciones"} info={<p>Comentarios de pasajeros aún sin leer, sobre el total recibido. La calificación media es la de las estrellas que dejaron.</p>} />
-      <TintTile icon={AlertCircle} tone="bad" label="Envíos fallidos" value={kpis.failed} note={kpis.failed > 0 ? "Revisa el contacto del pasajero" : "Todo entregado"} info={<p>Mensajes que no se pudieron entregar, casi siempre por un teléfono o correo del pasajero inválido.</p>} />
+      <TintTile icon={Send} label="Mensajes enviados" value={kpis.sent} note={`${kpis.scheduled} programados`} info={<p>Avisos enviados a los pasajeros por su portal, WhatsApp o correo. Los programados aún no salen.</p>} />
+      <TintTile icon={CheckCheck} label="Tasa de lectura" value={kpis.read_pct !== null ? `${kpis.read_pct} %` : "—"} note={`${kpis.read} leídos`} info={<p>Mensajes leídos sobre mensajes enviados.</p>} />
+      <TintTile icon={MessageSquareHeart} label="Comentarios nuevos" value={`${kpis.feedback_new} de ${kpis.feedback_total}`} note={kpis.rating !== null ? `Calificación media ${kpis.rating}` : "Sin calificaciones"} info={<p>Comentarios de pasajeros aún sin leer, sobre el total recibido. La calificación media es la de las estrellas que dejaron.</p>} />
+      <TintTile icon={AlertCircle} label="Envíos fallidos" value={kpis.failed} note={kpis.failed > 0 ? "Revisa el contacto del pasajero" : "Todo entregado"} info={<p>Mensajes que no se pudieron entregar, casi siempre por un teléfono o correo del pasajero inválido.</p>} />
     </TileGrid>
   );
 }

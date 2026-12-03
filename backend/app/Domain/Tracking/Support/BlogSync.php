@@ -22,6 +22,8 @@ final class BlogSync
 
     private const LAST_KEY = 'payload-webhook:last';
 
+    private const SITE = 'rutaslibres';
+
     public function __construct(private readonly AuditLogger $audit, private readonly PayloadWebhook $webhook) {}
 
     public function verify(Request $request): void
@@ -89,14 +91,14 @@ final class BlogSync
                 $current = $this->db()->table('platform_blog_posts')->where('payload_id', $post['id'])->lock('for no key update')->first();
                 $sameSlug = $this->db()->table('platform_blog_posts')->where('slug', $values['slug'])->when($current !== null, fn ($query) => $query->where('id', '<>', $current->id))->lock('for no key update')->first();
 
-                if ($sameSlug !== null && ($current !== null || $sameSlug->payload_id !== null)) {
+                if ($sameSlug !== null && ($current !== null || $sameSlug->payload_id !== null || $sameSlug->site !== self::SITE)) {
                     throw ApiException::conflict('SLUG_TAKEN', "Ya hay otro artículo con el slug {$values['slug']}. Cámbialo en Payload.");
                 }
 
                 if ($current === null && $sameSlug !== null) {
                     $this->db()->table('platform_blog_posts')->where('id', $sameSlug->id)->update(['payload_id' => $post['id'], ...$values]);
                 } elseif ($current === null) {
-                    $this->db()->table('platform_blog_posts')->insert(['id' => (string) Str::uuid7(), 'payload_id' => $post['id'], ...$values, 'created_at' => now()]);
+                    $this->db()->table('platform_blog_posts')->insert(['id' => (string) Str::uuid7(), 'payload_id' => $post['id'], 'site' => self::SITE, ...$values, 'created_at' => now()]);
                 } else {
                     $this->db()->table('platform_blog_posts')->where('id', $current->id)->update($values);
                 }
@@ -126,7 +128,7 @@ final class BlogSync
 
     public function status(): array
     {
-        $posts = $this->db()->table('platform_blog_posts')->orderByDesc('updated_at')->limit(200)
+        $posts = $this->db()->table('platform_blog_posts')->where('site', self::SITE)->orderByDesc('updated_at')->limit(200)
             ->get(['payload_id', 'slug', 'title', 'status', 'word_count', 'seo_score', 'focus_keyword', 'published_at', 'synced_at', 'noindex', 'canonical_url']);
         $last = Cache::get(self::LAST_KEY);
 

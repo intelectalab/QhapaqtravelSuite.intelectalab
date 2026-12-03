@@ -8,7 +8,7 @@ export function SiteNotFound() {
   const { href, t } = useSite();
   return (
     <div className="mx-auto grid max-w-[640px] place-items-center px-5 py-24 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] text-brand">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] text-brand-ink">
         <Compass size={26} />
       </span>
       <h1 className="mt-5 text-[26px] font-bold tracking-tight text-fg">{t.notFound.title}</h1>

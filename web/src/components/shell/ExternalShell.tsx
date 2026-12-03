@@ -43,11 +43,10 @@ function ExternalSidebar({ slot, home, items, account, person }: { slot: Sidebar
 
   return (
     <aside className={cn("relative flex h-full flex-col overflow-hidden bg-menu text-white/70 transition-[width] duration-200", collapsed ? "w-[76px]" : "w-[264px]")}>
-      <div className="weave-band h-2 flex-none" />
+      <div className="brand-band h-2 flex-none" />
 
       <div className={cn("flex flex-none items-center gap-2.5", collapsed ? "flex-col px-0 pb-3.5 pt-4" : "px-4 pb-4 pl-[18px] pt-[18px]")}>
         <Link href={home} onClick={onNavigate} title={collapsed ? account.name : undefined} className="group relative grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-[10px] bg-t2 text-[12px] font-bold text-t2-fg">
-          <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:14px_14px] opacity-[0.18] transition-[background-position] duration-700 group-hover:bg-[position:7px_7px]" />
           <span className="relative">{account.initials}</span>
         </Link>
         {!collapsed && (

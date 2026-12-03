@@ -38,10 +38,10 @@ export default async function CategoriasPage() {
         info={<InfoTip>Son propios de tu agencia. Un tipo, categoría o subcategoría en uso no se elimina y los productos conservan su clasificación cuando la renombras.</InfoTip>}
       />
       <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <TintTile icon={Tags} tone="t1" label="Tipos en uso" value={usedTypes.length} note={`de ${types.length} configurados`} info={<p>Tipos con al menos un producto que no está eliminado.</p>} />
-        <TintTile icon={Route} tone="violet" label="Piden itinerario" value={itinerary.length} note={itinerary.length ? itinerary.map((type) => type.name.toLowerCase()).slice(0, 3).join(", ") : "Ningún tipo lo exige"} info={<p>Tipos que exigen al menos un día de itinerario en el checklist de activación del producto.</p>} />
-        <TintTile icon={Layers} tone="ok" label="Categorías en uso" value={usedCategories.length} note={`de ${categories.length} · ${subcategories.length} subcategorías`} info={<p>Categorías con al menos un producto. Las subcategorías se cuentan dentro de su categoría.</p>} />
-        <TintTile icon={FolderTree} tone="sun" label="Sin subcategoría" value={withoutSub} note={idleSubs.length ? `${idleSubs.length} subcategorías sin uso` : "Todas las subcategorías se usan"} info={<p>Productos que tienen categoría pero no subcategoría. Asignarla mejora los filtros del catálogo y del sitio.</p>} />
+        <TintTile icon={Tags} label="Tipos en uso" value={usedTypes.length} note={`de ${types.length} configurados`} info={<p>Tipos con al menos un producto que no está eliminado.</p>} />
+        <TintTile icon={Route} label="Piden itinerario" value={itinerary.length} note={itinerary.length ? itinerary.map((type) => type.name.toLowerCase()).slice(0, 3).join(", ") : "Ningún tipo lo exige"} info={<p>Tipos que exigen al menos un día de itinerario en el checklist de activación del producto.</p>} />
+        <TintTile icon={Layers} label="Categorías en uso" value={usedCategories.length} note={`de ${categories.length} · ${subcategories.length} subcategorías`} info={<p>Categorías con al menos un producto. Las subcategorías se cuentan dentro de su categoría.</p>} />
+        <TintTile icon={FolderTree} label="Sin subcategoría" value={withoutSub} note={idleSubs.length ? `${idleSubs.length} subcategorías sin uso` : "Todas las subcategorías se usan"} info={<p>Productos que tienen categoría pero no subcategoría. Asignarla mejora los filtros del catálogo y del sitio.</p>} />
       </section>
       <TaxonomyBoard overview={overview} />
     </>

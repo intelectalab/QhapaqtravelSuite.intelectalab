@@ -28,7 +28,7 @@ export function Countdown({ until }: { until: string }) {
   const parts = [days > 0 ? `${days} d` : null, `${String(hours).padStart(2, "0")} h`, `${String(minutes).padStart(2, "0")} min`, days === 0 ? `${String(seconds).padStart(2, "0")} s` : null].filter(Boolean);
 
   return (
-    <span className="inline-flex h-6 items-center gap-1.5 text-[12px] font-semibold tabular-nums text-brand" title={t.common.countdownTitle}>
+    <span className="inline-flex h-6 items-center gap-1.5 text-[12px] font-semibold tabular-nums text-brand-ink" title={t.common.countdownTitle}>
       <Timer size={13} />
       {t.common.endsIn(parts.join(" "))}
     </span>

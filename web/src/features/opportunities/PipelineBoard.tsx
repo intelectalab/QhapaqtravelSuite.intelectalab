@@ -240,7 +240,6 @@ function ClosedList({ title, tone, icon, items, total }: { title: string; tone: 
   return (
     <div style={toneStyle(tone)} className={cn("lift group/closed overflow-hidden rounded-tile border border-[color-mix(in_srgb,var(--tint)_22%,transparent)]", SOFT_TINT)}>
       <header className="relative flex items-center gap-3 overflow-hidden bg-[var(--tint)] px-4 py-3 text-white">
-        <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:18px_18px] opacity-[0.12] transition-[background-position] duration-700 ease-out group-hover/closed:bg-[position:9px_9px]" />
         <span className="relative grid h-9 w-9 place-items-center rounded-[10px] bg-white/15 transition-transform duration-300 group-hover/closed:-rotate-6 group-hover/closed:scale-110">{icon}</span>
         <div className="relative min-w-0 flex-1">
           <h3 className="text-[14px] font-bold">{title}</h3>

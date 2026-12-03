@@ -13,6 +13,8 @@ final class PlatformUser extends Authenticatable
     use HasApiTokens;
     use HasUuids;
 
+    public const SUPER_ADMIN = 'super_admin';
+
     protected $connection = 'pgsql_platform';
 
     protected $table = 'platform_users';
@@ -35,8 +37,37 @@ final class PlatformUser extends Authenticatable
         return $this->status === 'activo';
     }
 
+    public function hasMfa(): bool
+    {
+        return (string) $this->mfa_secret !== '';
+    }
+
+    public function roleName(): string
+    {
+        return (string) ($this->role ?: self::SUPER_ADMIN);
+    }
+
+    public function roleLabel(): string
+    {
+        return (string) config('access.platform_roles.'.$this->roleName().'.label', $this->roleName());
+    }
+
+    public function home(): string
+    {
+        return (string) config('access.platform_roles.'.$this->roleName().'.home', '/plataforma/inicio');
+    }
+
+    public function platformPermissions(): array
+    {
+        if (! $this->isActive()) {
+            return [];
+        }
+
+        return array_values(array_intersect((array) config('access.platform_roles.'.$this->roleName().'.permissions', []), (array) config('access.platform_permissions', [])));
+    }
+
     public function hasPlatformPermission(string $permission): bool
     {
-        return $this->isActive() && in_array($permission, config('access.platform_permissions', []), true);
+        return in_array($permission, $this->platformPermissions(), true);
     }
 }

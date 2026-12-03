@@ -41,7 +41,7 @@ export function DetailSection({ quote }: { quote: QuoteDetail }) {
         />
         <QuoteVersions code={quote.code} versions={quote.versions} currency={quote.currency} seeMargin={quote.see_margin} />
       </Card>
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
           <TintCardTitle icon={FileText} title="Condiciones de la versión vigente" />
           {current ? (
@@ -216,7 +216,7 @@ export function TrackingSection({ quote }: { quote: QuoteDetail }) {
   return (
     <div className="flex flex-col gap-5">
       {internal && (
-        <div className="grid gap-5 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {internal && (
             <Card>
               <TintCardTitle icon={ShieldCheck} title="Aprobación interna" aside={<StatusBadge status={internal.status} />} />

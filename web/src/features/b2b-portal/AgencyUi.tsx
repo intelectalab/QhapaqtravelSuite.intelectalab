@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { EmptyLine, RISE, rise } from "@/features/portal/PortalUi";
 import { agencyStatus, creditTone, type AgencyAlert, type AgencyCredit, type CatalogCard } from "@/lib/b2b-portal";
+import { uploadKey } from "@/lib/carousel";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { PortalStatusScope } from "@/lib/portal";
@@ -87,10 +88,8 @@ export function ProductCard({ product, index }: { product: CatalogCard; index: n
     <li style={{ ...toneStyle(tone), ...rise(index) }} className={RISE}>
       <Link href={`/agencia/catalogo/${product.code}`} className={cn("lift group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card", !product.bookable && "opacity-80")}>
         <div className="relative h-36 overflow-hidden bg-[color-mix(in_srgb,var(--tint)_14%,var(--surface-2))]">
-          {product.image ? (
-            <span aria-hidden className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url(${product.image})` }} />
-          ) : (
-            <span aria-hidden className="weave-pattern absolute inset-0 bg-[length:22px_22px] opacity-[0.22] transition-[background-position] duration-700 group-hover:bg-[position:11px_11px]" />
+          {product.image && (
+            <span aria-hidden className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url(${JSON.stringify(uploadKey(product.image) ? `/agencia/foto/${uploadKey(product.image)}` : product.image)})` }} />
           )}
           <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-[11.5px] font-semibold text-fg-2 backdrop-blur">{product.type.toLowerCase().replace(/^./, (c) => c.toUpperCase())}</span>
           {product.commission_pct !== null && product.bookable && (

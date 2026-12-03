@@ -12,12 +12,12 @@ final class GatewayFees
 {
     public const IGV_PCT = '18';
 
-    public static function estimate(object $account, BigDecimal|string $gross, string $currency): array
+    public static function estimate(object $account, BigDecimal|string $gross, string $currency, bool $withFixed = true): array
     {
         $gross = Decimal::money($gross);
         $fee = $gross->multipliedBy(Decimal::of($account->fee_pct))->dividedBy(100, 2, RoundingMode::HALF_UP);
 
-        if ($account->fee_currency === $currency) {
+        if ($withFixed && $account->fee_currency === $currency) {
             $fee = $fee->plus(Decimal::money($account->fee_fixed));
         }
 

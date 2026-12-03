@@ -40,6 +40,7 @@ return [
             ['title' => 'Aplicar un pago confirmado', 'text' => 'Si un pago quedó confirmado sin cuota, pulsa «Aplicar a una cuota», elige la cuota de la misma reserva y moneda, y pulsa «Aplicar». El saldo de la cuota se recalcula al momento.'],
             ['title' => 'Rechazar un pago', 'text' => 'Para un pago pendiente que no llegó al banco, pulsa «Rechazar», escribe el motivo y confirma con «Rechazar pago». La cuota conserva su saldo y el motivo queda visible en la columna «Estado».'],
             ['title' => 'Revertir un pago', 'text' => 'Pulsa «Revertir» en un pago confirmado o aplicado, escribe el motivo y confirma. Se desaplica de la cuota y su saldo vuelve a quedar pendiente. Es definitivo.'],
+            ['title' => 'Devolver un reembolso a la tarjeta', 'text' => 'Un reembolso pendiente (por ejemplo, el de una cancelación) que corresponde a un cobro con tarjeta muestra «Devolver por la pasarela». Elige el cobro con tarjeta de esa reserva y pulsa «Devolver a la tarjeta»: la pasarela devuelve el monto a la misma tarjeta y el reembolso queda hecho con la referencia de la devolución. Ese reembolso ya no se puede revertir, porque el dinero salió a la tarjeta. Niubiz solo anula la venta completa del mismo día; una devolución parcial se hace desde su portal y se registra con «Registrar reembolso hecho».'],
             ['title' => 'Revisar pagos sin banco', 'text' => 'La tarjeta «Sin línea de banco» muestra los pagos vigentes que aún no se cruzan con el extracto. Complétalos desde «Conciliación bancaria».'],
             ['title' => 'Constancias del sitio', 'text' => 'Cuando el cliente sube la foto o el PDF de su transferencia, el pago sale primero en «Por validar» con «Constancia» y el tiempo en horas hábiles; en rojo si ya se escaló a Gerencia. Pulsa «Constancia» para abrir el archivo antes de validar.'],
         ],
@@ -48,8 +49,9 @@ return [
             ['question' => 'No encuentro la cuota para aplicar el pago', 'answer' => 'Solo se listan cuotas de la misma reserva y moneda con saldo suficiente. Si no hay ninguna, el pago queda confirmado por aplicar.'],
             ['question' => '¿Quién puede revertir un pago?', 'answer' => 'Solo los roles con el permiso de revertir pagos. Los demás ven el botón desactivado. Un pago pendiente se rechaza, no se revierte.'],
             ['question' => '¿Qué pasa con el crédito de una agencia B2B al revertir?', 'answer' => 'Al aplicar un pago de una agencia se libera su línea de crédito; al revertirlo, el crédito vuelve a ocuparse.'],
+            ['question' => '¿La pasarela devuelve su comisión al reembolsar?', 'answer' => 'No. La comisión del cobro original no se recupera, por eso sigue restando en la rentabilidad de la reserva.'],
         ],
-        'keywords' => ['validar pago', 'aplicar', 'revertir', 'rechazar', 'voucher de pago'],
+        'keywords' => ['validar pago', 'aplicar', 'revertir', 'rechazar', 'voucher de pago', 'devolucion', 'reembolso'],
         'roles' => [],
     ],
     [
@@ -135,7 +137,8 @@ return [
             ['title' => 'Registrar y aprobar un costo de la reserva', 'text' => 'En la rentabilidad de la reserva, «Registrar costo» abre el formulario con la reserva ya puesta y propone al proveedor con mayor costo. El costo nace por aprobar y no resta margen. En «Costos por aprobar», «Aprobar» lo hace restar en el momento. «Liquidación» abre el estado de resultados completo y los puntos para cerrar.'],
         ],
         'faqs' => [
-            ['question' => '¿Cómo se calcula el margen?', 'answer' => 'Ingreso es el total de la reserva en soles. Costo son sus servicios no cancelados más los costos adicionales aprobados. Utilidad neta es el margen bruto menos las comisiones.'],
+            ['question' => '¿Cómo se calcula el margen?', 'answer' => 'Ingreso es el total de la reserva en soles. Costo son sus servicios no cancelados más los costos adicionales aprobados. Utilidad neta es el margen bruto menos las comisiones y lo que se llevó la pasarela en los cobros con tarjeta (comisión, IGV de la comisión y margen de cambio).'],
+            ['question' => '¿De dónde sale la comisión de la pasarela?', 'answer' => 'Cada cobro con tarjeta guarda una comisión estimada según el porcentaje, el fijo y el IGV que configuraste en Finanzas › Pasarelas. Al importar la liquidación de la pasarela se reemplaza por la real.'],
             ['question' => '¿Por qué cambió el margen de una reserva?', 'answer' => 'Un costo adicional empieza a restar cuando se aprueba en «Cuentas por pagar», y una comisión resta en la utilidad neta en cuanto se calcula.'],
             ['question' => '¿Puedo editar datos desde aquí?', 'answer' => 'Los precios se corrigen en la reserva. Los costos adicionales se registran y aprueban desde la rentabilidad de cada reserva o desde «Cuentas por pagar».'],
         ],

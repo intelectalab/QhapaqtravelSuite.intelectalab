@@ -42,7 +42,7 @@ export default async function BlogPostPage({ params }: PageProps<"/sitio/[agenci
           <span className="inline-flex items-center gap-1"><Clock size={13} /> {t.minutes(post.minutes)}</span>
         </p>
         <RichText body={post.body.replace(/^##\s.*\n/, "")} />
-        <Link href={siteHref(base, "/blog")} className="mt-10 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand hover:underline">
+        <Link href={siteHref(base, "/blog")} className="mt-10 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-ink hover:underline">
           <ArrowLeft size={15} /> {t.back}
         </Link>
       </article>
@@ -52,7 +52,7 @@ export default async function BlogPostPage({ params }: PageProps<"/sitio/[agenci
           <div className="grid gap-5 md:grid-cols-3">
             {post.related.map((item) => (
               <Link key={item.slug} href={siteHref(base, `/blog/${item.slug}`)} className="lift group rounded-2xl border border-line bg-surface p-5 hover:border-[color-mix(in_srgb,var(--brand)_40%,transparent)]">
-                <h3 className="text-[16px] font-bold leading-snug text-fg group-hover:text-brand">{item.title}</h3>
+                <h3 className="text-[16px] font-bold leading-snug text-fg group-hover:text-brand-ink">{item.title}</h3>
                 <p className="mt-2 text-[13.5px] text-fg-2">{item.excerpt}</p>
               </Link>
             ))}

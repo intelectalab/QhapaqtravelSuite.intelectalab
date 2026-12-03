@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 final class ProductBookingRegistry
 {
-    private const PAX_FIELDS = ['adult_min_age', 'child_min_age', 'child_max_age', 'infant_max_age', 'child_pays', 'child_price_pct', 'infant_allowed', 'infant_pays', 'max_children_per_adult', 'max_infants_per_adult', 'min_adults', 'note'];
+    private const PAX_FIELDS = ['adult_min_age', 'child_min_age', 'child_max_age', 'infant_max_age', 'child_pays', 'child_price_pct', 'infant_allowed', 'infant_pays', 'max_children_per_adult', 'children_ratio_enabled', 'adults_per_children', 'max_infants_per_adult', 'min_adults', 'note'];
 
     public function __construct(
         private readonly ProductSections $sections,
@@ -513,7 +513,18 @@ final class ProductBookingRegistry
     {
         return "adulto {$values['adult_min_age']}+ · niño {$values['child_min_age']}–{$values['child_max_age']}".((bool) $values['child_pays'] ? ' al '.(float) $values['child_price_pct'].' %' : ' gratis')
             ." · infante 0–{$values['infant_max_age']}".((bool) $values['infant_allowed'] ? ((bool) $values['infant_pays'] ? ' paga' : ' no paga') : ' no admitido')
-            ." · máx. {$values['max_children_per_adult']} niño(s) y {$values['max_infants_per_adult']} infante(s) por adulto · mín. {$values['min_adults']} adulto(s)";
+            .' · '.self::describeChildRatio($values)." · máx. {$values['max_infants_per_adult']} infante(s) por adulto · mín. {$values['min_adults']} adulto(s)";
+    }
+
+    public static function describeChildRatio(array $values): string
+    {
+        if (! (bool) ($values['children_ratio_enabled'] ?? true)) {
+            return 'sin límite de niños por adulto';
+        }
+        $adults = (int) ($values['adults_per_children'] ?? 1);
+        $children = (int) $values['max_children_per_adult'];
+
+        return $adults === 1 ? "máx. {$children} niño(s) por adulto" : "mín. {$adults} adultos por cada {$children} niño(s)";
     }
 
     private function describeAddon(string $code, array $values): string

@@ -74,12 +74,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [stopEngine, touch]);
 
   const activate = useCallback(async () => {
-    const current = await sessionKind();
+    const current = await sessionKind().catch(() => "operator" as const);
     setKind(current);
     setSession("ready");
     if (current === "operator") {
-      await startEngine();
-      setMinutes(await syncMinutes());
+      void startEngine().catch(() => undefined);
+      void syncMinutes().then(setMinutes).catch(() => undefined);
       void registerBackgroundSync();
     } else {
       stopEngine();
@@ -89,8 +89,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     stopEngine();
-    await unregisterBackgroundSync();
-    await logout();
+    await unregisterBackgroundSync().catch(() => undefined);
+    await logout().catch(() => undefined);
     setSession("signed_out");
   }, [stopEngine]);
 
@@ -102,9 +102,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void (async () => {
-      const token = await getToken();
-      if (token) await activate();
-      else setSession("signed_out");
+      try {
+        const token = await getToken();
+        if (token) await activate();
+        else setSession("signed_out");
+      } catch {
+        setSession("signed_out");
+      }
     })();
     return stopEngine;
   }, [activate, stopEngine]);

@@ -48,7 +48,17 @@ interface PendingEvidence {
 interface Presigned {
   upload_id: string;
   url: string;
-  headers: Record<string, string>;
+  headers?: Record<string, unknown> | null;
+}
+
+export function uploadHeaders(mime: string, signed: Record<string, unknown> | null | undefined): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": mime };
+  for (const [name, value] of Object.entries(signed ?? {})) {
+    if (name.toLowerCase() === "host" || value === null || value === undefined) continue;
+    const text = Array.isArray(value) ? value.map(String).join(", ") : String(value);
+    if (text !== "") headers[name] = text;
+  }
+  return headers;
 }
 
 function toHex(buffer: ArrayBuffer): string {
@@ -131,7 +141,7 @@ export async function uploadPending(online: boolean): Promise<number> {
   for (const evidence of pending) {
     try {
       const signed = await api<Presigned>("/ops/evidences/presign", { method: "POST", body: { file_name: evidence.file_name, mime: evidence.mime, size: evidence.size, sha256: evidence.sha256 } });
-      const result = await new File(evidence.local_uri).upload(signed.url, { httpMethod: "PUT", headers: { "Content-Type": evidence.mime, ...signed.headers } });
+      const result = await new File(evidence.local_uri).upload(signed.url, { httpMethod: "PUT", headers: uploadHeaders(evidence.mime, signed.headers) });
       if (result.status < 200 || result.status >= 300) throw new Error(`El almacenamiento respondió ${result.status}`);
 
       await db.withTransactionAsync(async () => {

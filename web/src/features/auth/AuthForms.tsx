@@ -91,9 +91,10 @@ interface MfaSetupFormProps {
   finish: (state: MfaSetupState, form: FormData) => Promise<MfaSetupState>;
   next?: string;
   switchHref: string;
+  reason?: string;
 }
 
-export function MfaSetupForm({ begin, finish, next, switchHref }: MfaSetupFormProps) {
+export function MfaSetupForm({ begin, finish, next, switchHref, reason = "Tu rol la exige." }: MfaSetupFormProps) {
   const [key, setKey] = useState<MfaSetupState>({ message: null });
   const [starting, startTransition] = useTransition();
   const [state, action, pending] = useActionState(finish, { message: null });
@@ -135,7 +136,7 @@ export function MfaSetupForm({ begin, finish, next, switchHref }: MfaSetupFormPr
       </span>
       <div className="mb-1">
         <h2 className="text-[28px] font-bold tracking-[-0.035em]">Activa la verificación en dos pasos</h2>
-        <p className="mt-1.5 text-fg-3">Tu rol la exige. Necesitas Google Authenticator o Microsoft Authenticator en tu teléfono.</p>
+        <p className="mt-1.5 text-fg-3">{reason} Necesitas Google Authenticator o Microsoft Authenticator en tu teléfono.</p>
       </div>
       <FormError message={key.message} />
       {!key.secret ? (

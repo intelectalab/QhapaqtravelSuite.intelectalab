@@ -149,7 +149,6 @@ export function DataTable<T>({
               key={metric.id}
               label={metric.label}
               icon={metric.icon}
-              tone={metric.tone}
               note={metric.note}
               info={metric.info}
               value={metric.display ?? rows.filter(metric.matches).length}

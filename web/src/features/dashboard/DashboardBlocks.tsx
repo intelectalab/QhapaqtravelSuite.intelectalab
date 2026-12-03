@@ -36,10 +36,10 @@ export function MaybeLink({ href, can, children, className }: { href: string; ca
   );
 }
 
-export function PanelCard({ icon, title, tone = "t1", aside, className, children }: { icon: LucideIcon; title: string; tone?: Tone; aside?: ReactNode; className?: string; children: ReactNode }) {
+export function PanelCard({ icon, title, aside, className, children }: { icon: LucideIcon; title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <Card className={cn("lift", className)}>
-      <TintCardTitle icon={icon} title={title} tone={tone} aside={aside} />
+      <TintCardTitle icon={icon} title={title} aside={aside} />
       {children}
     </Card>
   );
@@ -170,7 +170,7 @@ export function ServicesTable({ rows, empty, can, extra }: { rows: ServiceRow[];
 
 export function DepartureList({ rows, can }: { rows: DepartureRow[]; can: CanOpen }) {
   return (
-    <PanelCard icon={CalendarDays} title="Salidas programadas y cupos" tone="t4" aside={<PanelLink href="/catalogo/salidas" can={can}>Salidas</PanelLink>}>
+    <PanelCard icon={CalendarDays} title="Salidas programadas y cupos" aside={<PanelLink href="/catalogo/salidas" can={can}>Salidas</PanelLink>}>
       {rows.length === 0 ? (
         <Empty>No hay salidas programadas.</Empty>
       ) : (
@@ -203,7 +203,7 @@ const SEVERITY_TONE: Record<string, Tone> = { critica: "bad", alta: "warn", medi
 
 export function IncidentList({ rows, can, icon }: { rows: IncidentRow[]; can: CanOpen; icon: LucideIcon }) {
   return (
-    <PanelCard icon={icon} title="Incidencias abiertas" tone="bad" aside={<PanelLink href="/operaciones/incidencias" can={can}>Incidencias</PanelLink>}>
+    <PanelCard icon={icon} title="Incidencias abiertas" aside={<PanelLink href="/operaciones/incidencias" can={can}>Incidencias</PanelLink>}>
       <RowList
         empty="No hay incidencias abiertas."
         items={rows.map((row) => ({

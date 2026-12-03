@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Integrations\Payments\Adapters;
 
+use App\Domain\Integrations\Contracts\SavesCards;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
@@ -11,11 +12,15 @@ use App\Domain\Integrations\Data\PaymentWebhook;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 
-final class CulqiGateway extends GatewayAdapter
+final class CulqiGateway extends GatewayAdapter implements SavesCards
 {
     public const API = 'https://api.culqi.com/v2';
 
     public const SCRIPT = 'https://checkout.culqi.com/js/v4';
+
+    public const SCRIPT_3DS = 'https://3ds.culqi.com';
+
+    public const AUTH_FIELDS = ['eci', 'xid', 'cavv', 'protocolVersion', 'directoryServerTransactionId'];
 
     private const MESSAGES = [
         'insufficient_funds' => 'Fondos insuficientes. Prueba con otra tarjeta u otro medio de pago.',
@@ -39,16 +44,18 @@ final class CulqiGateway extends GatewayAdapter
                 'amount' => self::cents($request->amount),
                 'currency' => $request->currency,
                 'title' => mb_substr((string) ($request->metadata['title'] ?? 'Pago con tarjeta'), 0, 60),
+                'email' => $request->customerEmail,
+                'three_ds_script' => self::SCRIPT_3DS,
             ]);
         }
 
-        $token = trim((string) ($request->metadata['card_token'] ?? ''));
+        [$token, $authentication, $device] = self::source((string) ($request->metadata['card_token'] ?? ''));
 
-        if (preg_match('/^(tkn|crd)_(test|live)_[A-Za-z0-9]+$/', $token) !== 1) {
+        if ($token === null) {
             return $this->declined('token_invalido', 'No recibimos los datos de la tarjeta. Vuelve a ingresarlos.');
         }
 
-        return $this->call(function () use ($request, $token): AdapterResult {
+        return $this->call(function () use ($request, $token, $authentication, $device): AdapterResult {
             $response = $this->client()->post(self::API.'/charges', [
                 'amount' => self::cents($request->amount),
                 'currency_code' => $request->currency,
@@ -57,20 +64,93 @@ final class CulqiGateway extends GatewayAdapter
                 'capture' => true,
                 'description' => mb_substr('Pago '.$request->reference, 0, 80),
                 'metadata' => $this->metadata([...$request->metadata, 'reference' => $request->reference]),
+                ...($authentication === null ? [] : ['authentication_3DS' => $authentication]),
+                ...($device === null ? [] : ['antifraud_details' => ['device_finger_print_id' => $device]]),
             ]);
 
             if ($response->status() === 201) {
                 $charge = (array) $response->json();
 
-                return $this->approved((string) $charge['id'], (string) ($charge['source']['card_number'] ?? $charge['source']['last_four'] ?? ''), ['reference_code' => $charge['reference_code'] ?? null]);
+                return $this->approved((string) $charge['id'], (string) ($charge['source']['card_number'] ?? $charge['source']['last_four'] ?? ''), ['reference_code' => $charge['reference_code'] ?? null, 'three_ds' => $authentication === null ? 'no_requerido' : 'autenticado']);
             }
 
             if ($response->status() === 200) {
-                return $this->declined('3ds', 'Tu banco pide verificar esta compra con un código. Por ahora usa otra tarjeta u otro medio de pago.');
+                return $authentication === null
+                    ? new AdapterResult(false, 'autenticacion', null, 'permanente', 'Tu banco pide verificar esta compra. Sigue los pasos de la ventana segura para terminar el pago.', ['code' => '3ds', 'three_ds' => 'requerido'])
+                    : $this->declined('3ds_fallido', 'Tu banco no pudo verificar la compra. Prueba con otra tarjeta u otro medio de pago.');
             }
 
             return $this->failure($response);
         });
+    }
+
+    public function saveCard(string $token, string $email, array $holder): AdapterResult
+    {
+        if (preg_match('/^tkn_(test|live)_[A-Za-z0-9]+$/', trim($token)) !== 1) {
+            return $this->declined('token_invalido', 'No recibimos los datos de la tarjeta. Vuelve a ingresarlos.');
+        }
+
+        return $this->call(function () use ($token, $email, $holder): AdapterResult {
+            $found = $this->client()->get(self::API.'/customers', ['email' => $email]);
+            $customer = $found->successful() ? (string) ($found->json('data.0.id') ?? '') : '';
+
+            if ($customer === '') {
+                [$first, $last] = array_pad(explode(' ', trim((string) ($holder['name'] ?? '')), 2), 2, '');
+                $created = $this->client()->post(self::API.'/customers', [
+                    'first_name' => mb_substr($first !== '' ? $first : 'Agencia', 0, 50),
+                    'last_name' => mb_substr($last !== '' ? $last : (string) ($holder['company'] ?? 'KipuControl'), 0, 50),
+                    'email' => $email,
+                    'address' => mb_substr((string) ($holder['address'] ?? ''), 0, 100),
+                    'address_city' => mb_substr((string) ($holder['city'] ?? 'Lima'), 0, 30),
+                    'country_code' => (string) ($holder['country'] ?? 'PE'),
+                    'phone_number' => (string) ($holder['phone'] ?? ''),
+                ]);
+
+                if (! $created->successful()) {
+                    return $created->serverError() ? AdapterResult::transient(self::UNREACHABLE) : AdapterResult::permanent((string) ($created->json('merchant_message') ?? $created->json('user_message') ?? 'Culqi no registró al cliente.'));
+                }
+
+                $customer = (string) $created->json('id');
+            }
+
+            $card = $this->client()->post(self::API.'/cards', ['customer_id' => $customer, 'token_id' => trim($token)]);
+
+            if ($card->status() !== 201) {
+                return $card->status() === 200 ? $this->declined('3ds', 'Tu banco pide verificar la tarjeta. Usa otra tarjeta para la suscripción.') : $this->failure($card);
+            }
+
+            $source = (array) $card->json('source');
+
+            return $this->savedCard((string) $card->json('id'), (string) ($source['iin']['card_brand'] ?? ''), (string) ($source['last_four'] ?? $source['card_number'] ?? ''), $source['expiration_month'] ?? null, $source['expiration_year'] ?? null);
+        });
+    }
+
+    public function chargeSaved(string $reference, string $amount, string $currency, string $email, string $orderId, string $description): AdapterResult
+    {
+        if (preg_match('/^crd_(test|live)_[A-Za-z0-9]+$/', $reference) !== 1) {
+            return $this->declined('tarjeta_invalida', 'La tarjeta guardada no es de Culqi. Pide a la agencia que la registre de nuevo.');
+        }
+
+        return $this->createCharge(new PaymentRequest($orderId, $amount, $currency, 'card', $email, null, ['card_token' => $reference, 'scope' => 'subscription']));
+    }
+
+    public static function source(string $raw): array
+    {
+        $raw = trim($raw);
+        $authentication = null;
+        $device = null;
+
+        if (str_starts_with($raw, '{')) {
+            $data = json_decode($raw, true);
+            $raw = is_array($data) ? trim((string) ($data['source'] ?? '')) : '';
+            $given = is_array($data) && is_array($data['authentication_3DS'] ?? null) ? $data['authentication_3DS'] : [];
+            $fields = array_intersect_key($given, array_flip(self::AUTH_FIELDS));
+            $fields = array_filter(array_map(fn ($value) => is_scalar($value) ? mb_substr(trim((string) $value), 0, 120) : '', $fields), fn (string $value) => $value !== '');
+            $authentication = $fields === [] ? null : $fields;
+            $device = is_array($data) && is_string($data['device'] ?? null) && preg_match('/^[A-Za-z0-9_-]{8,120}$/', $data['device']) === 1 ? $data['device'] : null;
+        }
+
+        return preg_match('/^(tkn|crd)_(test|live)_[A-Za-z0-9]+$/', $raw) === 1 ? [$raw, $authentication, $device] : [null, null, null];
     }
 
     public function refund(string $externalId, string $amount, string $currency, string $reason): AdapterResult

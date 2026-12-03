@@ -3,33 +3,35 @@
 import { Cookie } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { recordSiteEvents } from "@/app/(sitio)/sitio/[agencia]/actions";
+import { recordCookieConsent, recordSiteEvents } from "@/app/(sitio)/sitio/[agencia]/actions";
 import { cn } from "@/lib/cn";
-import { ANALYTICS_CONSENT_KEY, COOKIE_POLICY_VERSION, COOKIE_PREFERENCES_EVENT, SITE_TRACK_EVENT, type SiteEvent, type SiteEventName } from "@/lib/site-analytics";
+import { ANALYTICS_CONSENT_KEY, COOKIE_POLICY_VERSION, COOKIE_PREFERENCES_EVENT, SITE_TRACK_EVENT, VISITOR_KEY, type SiteEvent, type SiteEventName } from "@/lib/site-analytics";
+import { parseConsent as parseStoredConsent, type SiteConsent as Consent } from "@/lib/site-tags";
 import { useStoredValue } from "@/lib/useStoredValue";
 import { uuid } from "@/lib/uuid";
 import { useSite } from "./SiteContext";
-
-interface Consent {
-  version: string;
-  analytics: boolean;
-  marketing: boolean;
-  at: string;
-}
+import { SiteTags } from "./SiteTags";
 
 const SESSION_KEY = "site_analytics_session";
 
 const FLUSH_MS = 4000;
 
-const parseConsent = (raw: string | null): Consent | null => {
-  if (!raw) return null;
+const parseConsent = (raw: string | null): Consent | null => parseStoredConsent(raw, COOKIE_POLICY_VERSION);
+
+function storedVisitor(): string | null {
   try {
-    const value = JSON.parse(raw) as Partial<Consent>;
-    return value.version === COOKIE_POLICY_VERSION ? { version: value.version, analytics: value.analytics === true, marketing: value.marketing === true, at: String(value.at ?? "") } : null;
+    return localStorage.getItem(VISITOR_KEY);
   } catch {
     return null;
   }
-};
+}
+
+function keepVisitor(id: string | null): void {
+  if (!id) return;
+  try {
+    localStorage.setItem(VISITOR_KEY, id);
+  } catch {}
+}
 
 const serializeConsent = (value: Consent | null): string => (value ? JSON.stringify(value) : "");
 
@@ -87,7 +89,16 @@ function sessionId(): string {
   }
 }
 
-export function SiteAnalytics() {
+export function SiteAnalytics({ nonce }: { nonce?: string }) {
+  return (
+    <>
+      <SiteTags nonce={nonce} />
+      <CookieBanner />
+    </>
+  );
+}
+
+function CookieBanner() {
   const { agencia, base, locale } = useSite();
   const pathname = usePathname();
   const [consent, setConsent] = useStoredValue<Consent | null>(ANALYTICS_CONSENT_KEY, parseConsent, serializeConsent);
@@ -143,6 +154,8 @@ export function SiteAnalytics() {
 
   const save = (choice: { analytics: boolean; marketing: boolean }) => {
     setConsent({ version: COOKIE_POLICY_VERSION, ...choice, at: new Date().toISOString() });
+    const kind = choice.analytics && choice.marketing ? "aceptar_todo" : !choice.analytics && !choice.marketing ? "rechazar" : "configurar";
+    void recordCookieConsent(agencia, { visitor_id: storedVisitor(), ...choice, choice: kind, policy_version: COOKIE_POLICY_VERSION }).then(keepVisitor);
     setReopened(false);
     setCustom(null);
   };

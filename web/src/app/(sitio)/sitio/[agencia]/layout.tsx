@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { SiteChat } from "@/features/site/Chat";
 import { PreviewBridge } from "@/features/site/PreviewBridge";
 import { SiteAnalytics } from "@/features/site/SiteAnalytics";
@@ -10,6 +10,7 @@ import { SiteHeader, SiteTopBar } from "@/features/site/SiteHeader";
 import { StructuredData, agencyNode } from "@/features/site/StructuredData";
 import { TemplatePreviewBar } from "@/features/site/TemplatePreviewBar";
 import { REALMS } from "@/lib/realms";
+import { NONCE_HEADER } from "@/lib/security-headers";
 import { accountFetch, accountToken, getSiteProfile, siteBase, siteCurrency, siteLocale } from "@/lib/server/site";
 import { siteOrigin } from "@/lib/server/site-seo";
 import { andesStyle, siteThemeStyle } from "@/lib/site-design";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: LayoutProps<"/sitio/[agencia]
 
 export default async function SiteLayout({ children, params }: LayoutProps<"/sitio/[agencia]">) {
   const { agencia } = await params;
-  const [profile, base, locale, origin, store, wish] = await Promise.all([getSiteProfile(agencia), siteBase(agencia), siteLocale(), siteOrigin(agencia), cookies(), accountToken(agencia).then((token) => (token ? accountFetch<{ items: unknown[] }>(agencia, "/me/wishlist") : null))]);
+  const [profile, base, locale, origin, store, wish, nonce] = await Promise.all([getSiteProfile(agencia), siteBase(agencia), siteLocale(), siteOrigin(agencia), cookies(), accountToken(agencia).then((token) => (token ? accountFetch<{ items: unknown[] }>(agencia, "/me/wishlist") : null)), headers().then((list) => list.get(NONCE_HEADER) ?? undefined)]);
   const wishlist = wish?.ok && wish.data ? wish.data.items.length : null;
   const currency = await siteCurrency();
   const { design } = profile;
@@ -47,7 +48,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
         <SiteHeader name={profile.agency.name} initials={profile.agency.initials} logo={profile.agency.logo} wishlist={wishlist} />
         <main className="flex-1">{children}</main>
         <SiteFooter profile={profile} base={base} />
-        {!profile.preview && !profile.templatePreview && <SiteAnalytics />}
+        {!profile.preview && !profile.templatePreview && <SiteAnalytics nonce={nonce} />}
         {!profile.preview && !profile.templatePreview && <SiteChat />}
         {profile.templatePreview && <TemplatePreviewBar agencia={agencia} preview={profile.templatePreview} canManage={store.has(REALMS.agency.session)} />}
       </div>

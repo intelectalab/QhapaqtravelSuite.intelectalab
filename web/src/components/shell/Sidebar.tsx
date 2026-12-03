@@ -60,11 +60,11 @@ export function Sidebar({ collapsed, onToggle, onExpand, onNavigate, tagged = tr
 
   return (
     <aside className={cn("relative flex h-full flex-col overflow-hidden bg-menu text-white/70 transition-[width] duration-200", collapsed ? "w-[76px]" : "w-[264px]")}>
-      <div className="weave-band h-2 flex-none" />
+      <div className="brand-band h-2 flex-none" />
 
       <div className={cn("flex flex-none items-center gap-2.5", collapsed ? "flex-col px-0 pb-3.5 pt-4" : "px-4 pb-4 pl-[18px] pt-[18px]")}>
-        <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] bg-white">
-          <BrandMark />
+        <span className="flex-none">
+          <BrandMark size={34} />
         </span>
         {!collapsed && (
           <span className="min-w-0 leading-tight">
@@ -128,7 +128,6 @@ export function ShellUserMenu({ collapsed, tagged, person, logoutHref, account }
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger data-testid={tagged ? "user-menu" : undefined} className={cn("relative flex flex-none items-center gap-2.5 border-t border-white/[0.08] py-3.5 text-left outline-none transition hover:bg-white/[0.04]", collapsed ? "justify-center" : "px-[18px]")}>
-        <span className="weave-pattern pointer-events-none absolute inset-0 opacity-[0.05]" />
         <span className="relative grid h-8 w-8 flex-none place-items-center rounded-full text-xs font-semibold text-white" style={{ background: person.color ?? "var(--t4)" }}>
           {initials(person.name)}
         </span>

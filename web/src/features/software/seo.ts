@@ -13,7 +13,7 @@ export function organizationNode(origin: string): Node {
     name: "KipuControl",
     legalName: "KipuControl Cloud S.A.C.",
     url: origin,
-    logo: `${origin}/marca/tocapu.svg`,
+    logo: `${origin}/marca/prototipo.svg`,
     description: SOFTWARE_DESCRIPTION,
     areaServed: "PE",
   };

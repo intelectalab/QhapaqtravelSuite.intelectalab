@@ -250,6 +250,7 @@ return [
             ['title' => 'Revisar tu plan', 'text' => 'La banda superior muestra el plan, su precio y ciclo, el estado de la suscripción, el periodo actual, el próximo cobro, el saldo a favor y los adicionales contratados.'],
             ['title' => 'Controlar el consumo', 'text' => 'Consumo del mes frente al plan muestra cada límite con su barra. Al superar el 80 % aparece un aviso. En Consumo de los últimos meses alternas entre Reservas, WhatsApp, Correos y API.'],
             ['title' => 'Actualizar los datos de facturación', 'text' => 'En Datos de facturación pulsa editar y cambia RUC, razón social, dirección fiscal, ubigeo o correo para facturas. Aplican desde la próxima factura; las emitidas no cambian.'],
+            ['title' => 'Registrar la tarjeta', 'text' => 'En Método de pago pulsa «Registrar tarjeta» o «Actualizar tarjeta». Los datos los recibe la pasarela de KipuControl directamente y la tarjeta queda guardada allí; nosotros solo vemos la marca, los últimos 4 dígitos y el vencimiento. Las facturas de la suscripción se cobran con esa tarjeta.'],
             ['title' => 'Consultar tus facturas', 'text' => 'En Facturas de KipuControl pulsa «Ver factura» para ver el detalle, el IGV, a quién se facturó, el comprobante ante SUNAT y cada intento de cobro. Las tarjetas Pagadas y Por pagar o fallidas filtran la lista. Si tienes varias pendientes, «Pagar ahora» del aviso las cobra todas, una tras otra.'],
         ],
         'faqs' => [
@@ -301,14 +302,16 @@ return [
             ['title' => 'Configurar una integración', 'text' => 'Pulsa «Configurar» para elegir entorno de Pruebas o Producción, el responsable, los reintentos y los tiempos de espera. Guarda con «Guardar». La espera entre reintentos se duplica en cada intento.'],
             ['title' => 'Gestionar los procesos programados', 'text' => 'Arriba de Procesos programados ves lo que está en cola, los workers activos, la zona horaria y la política de reintentos. Usa «Ver ejecuciones» para revisar el historial, «Ejecutar ahora» para lanzar una corrida manual y «Pausar» o «Reanudar» para detenerlo o retomarlo.'],
             ['title' => 'Atender un error', 'text' => 'En Errores y reintentos, «Reintentar» vuelve a intentar los errores temporales. Cuando lo hayas solucionado, usa «Marcar como resuelto» y explica cómo se resolvió.'],
+            ['title' => 'Recibir los correos en la bandeja', 'text' => 'Con tu correo de salida conectado, en «Correos que llegan a la bandeja» pulsa «Activar». Usamos la misma cuenta y clave de aplicación; en Gmail, Outlook y Zoho el servidor IMAP ya está puesto y con «Otro servidor» escribes el tuyo. Cada 5 minutos revisamos el buzón y cada correo de un cliente aparece en Bandeja como conversación, con sus adjuntos. «Revisar ahora» no espera los 5 minutos. Los correos solo se leen: no se borran ni se marcan como leídos.'],
         ],
         'faqs' => [
             ['question' => '¿Por qué no puedo pasar una integración a Producción?', 'answer' => 'Aún no tiene un proveedor validado. En el caso de WhatsApp, necesita plantillas aprobadas por Meta antes de salir de pruebas.'],
             ['question' => '¿Por qué no se puede reintentar un error?', 'answer' => 'Es permanente: reintentar no cambia el resultado. Corrige el dato y márcalo como resuelto.'],
             ['question' => '¿«Ejecutar ahora» cambia la programación?', 'answer' => 'No. Encola una corrida manual y la siguiente sigue en su horario. No funciona si el proceso está pausado o ya se está ejecutando.'],
             ['question' => '¿Dónde veo las credenciales?', 'answer' => 'En ninguna parte: viven en la bóveda y nunca se muestran. La tarjeta solo indica si están cargadas.'],
+            ['question' => '¿Por qué la lectura del buzón dice «No se pudo leer»?', 'answer' => 'El servidor de tu correo rechazó la conexión: revisa que IMAP esté habilitado en tu cuenta (en Gmail, Configuración › Reenvío y correo POP/IMAP) y que la clave de aplicación siga vigente.'],
         ],
-        'keywords' => ['integracion', 'job', 'proceso', 'error', 'reintento', 'sunat'],
+        'keywords' => ['integracion', 'job', 'proceso', 'error', 'reintento', 'sunat', 'imap', 'buzon'],
         'roles' => [],
     ],
     [

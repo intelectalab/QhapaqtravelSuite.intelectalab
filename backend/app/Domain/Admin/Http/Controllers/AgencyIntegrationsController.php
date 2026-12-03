@@ -6,6 +6,8 @@ namespace App\Domain\Admin\Http\Controllers;
 
 use App\Domain\Admin\Actions\ManageAgencyMail;
 use App\Domain\Iam\Models\User;
+use App\Domain\Inbox\Actions\ManageAgencyInbox;
+use App\Domain\Inbox\Support\AgencyInbox;
 use App\Domain\Integrations\Mail\AgencyMailbox;
 use App\Domain\Integrations\Support\AgencyIntegrations;
 use App\Domain\Integrations\Support\IntegrationReadiness;
@@ -40,6 +42,26 @@ final class AgencyIntegrationsController
     public function disconnectMail(Request $request, ManageAgencyMail $mail): JsonResponse
     {
         return response()->json(['data' => $mail->disconnect($this->user($request))]);
+    }
+
+    public function inbox(AgencyInbox $inbox): JsonResponse
+    {
+        return response()->json(['data' => $inbox->summary()]);
+    }
+
+    public function connectInbox(Request $request, ManageAgencyInbox $inbox): JsonResponse
+    {
+        return response()->json(['data' => $inbox->connect($request->all(), $this->user($request))]);
+    }
+
+    public function disconnectInbox(Request $request, ManageAgencyInbox $inbox): JsonResponse
+    {
+        return response()->json(['data' => $inbox->disconnect($this->user($request))]);
+    }
+
+    public function syncInbox(Request $request, ManageAgencyInbox $inbox): JsonResponse
+    {
+        return response()->json(['data' => $inbox->sync($this->user($request))]);
     }
 
     private function user(Request $request): User

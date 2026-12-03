@@ -208,7 +208,7 @@ export function ApiKeyEndpoints({ data }: { data: ApiOverview }) {
   if (endpoints.length === 0) return null;
   return (
     <Card className="mb-4">
-      <TintCardTitle icon={Link2} title="Endpoints disponibles para las llaves" aside={`${endpoints.length} ${endpoints.length === 1 ? "ruta" : "rutas"}`} tone="info" />
+      <TintCardTitle icon={Link2} title="Endpoints disponibles para las llaves" aside={`${endpoints.length} ${endpoints.length === 1 ? "ruta" : "rutas"}`} />
       <ul className="mt-3 grid gap-1.5 md:grid-cols-2">
         {endpoints.map((endpoint) => (
           <li key={`${endpoint.method} ${endpoint.path}`} className="flex items-center gap-2 rounded-[10px] bg-surface-2 px-2.5 py-1.5 text-[12.5px] transition-transform duration-200 hover:-translate-y-0.5">

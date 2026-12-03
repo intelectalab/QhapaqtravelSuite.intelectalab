@@ -23,12 +23,6 @@
   }
 }
 
-@keyframes site-weave {
-  to {
-    background-position: 112px 0;
-  }
-}
-
 @keyframes site-toast {
   0% {
     opacity: 0;
@@ -85,10 +79,6 @@
   animation: site-sheen 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.site-weave-run {
-  animation: site-weave 6s linear infinite;
-}
-
 .site-toast {
   animation: site-toast 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -107,7 +97,6 @@
 
   .site-float,
   .site-marquee,
-  .site-weave-run,
   .site-toast,
   .site-sheen:hover::after {
     animation: none;

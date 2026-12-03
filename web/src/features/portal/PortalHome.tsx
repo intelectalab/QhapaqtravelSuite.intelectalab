@@ -79,7 +79,7 @@ export function PortalHomeView({ home, session }: { home: Home; session: PortalS
         <div className={cn("grid gap-3", home.banners.length > 1 && "md:grid-cols-2")}>
           {home.banners.slice(0, 2).map((banner, index) => (
             <section key={banner.code} style={rise(index)} className={cn("lift relative overflow-hidden rounded-card border border-line bg-[color-mix(in_srgb,var(--t1)_7%,var(--surface))] px-5 py-4", RISE)}>
-              <span aria-hidden className="weave-line absolute inset-x-0 top-0 h-[3px]" />
+              <span aria-hidden className="brand-line absolute inset-x-0 top-0 h-[3px]" />
               <b className="block text-[15px] font-semibold tracking-tight">{banner.title}</b>
               <RichText body={banner.body} size="sm" className="mt-1 line-clamp-3 text-fg-2" />
             </section>
@@ -96,10 +96,10 @@ export function PortalHomeView({ home, session }: { home: Home; session: PortalS
       )}
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <TintTile icon={CalendarHeart} tone="t1" label={customer ? "Mis viajes" : "Mi viaje"} value={home.trips.length} note={home.next_trip ? countdownLabel(home.next_trip.days_left) : "Sin viajes próximos"} info={<p>Viajes reservados a tu nombre. La nota cuenta los días que faltan para el próximo.</p>} />
-        {customer && <TintTile icon={ScrollText} tone="violet" label="Propuestas por responder" value={home.quotes.length} note={home.quotes.length ? "Revisa y decide" : "Nada pendiente"} info={<p>Propuestas que te enviamos, siguen vigentes y esperan tu respuesta.</p>} />}
-        {customer && <TintTile icon={Wallet} tone="t2" label="Saldo pendiente" value={<MoneyLines values={home.balance} empty="Al día" />} note="Puedes pagar en partes" info={<p>Lo que falta pagar de tus cuotas, sumado por moneda.</p>} />}
-        <TintTile icon={FileText} tone="t4" label="Vouchers" value={home.documents} note={home.documents ? "Listos para tu viaje" : "Llegan al confirmar"} info={<p>Vouchers emitidos para los servicios de tus viajes.</p>} />
+        <TintTile icon={CalendarHeart} label={customer ? "Mis viajes" : "Mi viaje"} value={home.trips.length} note={home.next_trip ? countdownLabel(home.next_trip.days_left) : "Sin viajes próximos"} info={<p>Viajes reservados a tu nombre. La nota cuenta los días que faltan para el próximo.</p>} />
+        {customer && <TintTile icon={ScrollText} label="Propuestas por responder" value={home.quotes.length} note={home.quotes.length ? "Revisa y decide" : "Nada pendiente"} info={<p>Propuestas que te enviamos, siguen vigentes y esperan tu respuesta.</p>} />}
+        {customer && <TintTile icon={Wallet} label="Saldo pendiente" value={<MoneyLines values={home.balance} empty="Al día" />} note="Puedes pagar en partes" info={<p>Lo que falta pagar de tus cuotas, sumado por moneda.</p>} />}
+        <TintTile icon={FileText} label="Vouchers" value={home.documents} note={home.documents ? "Listos para tu viaje" : "Llegan al confirmar"} info={<p>Vouchers emitidos para los servicios de tus viajes.</p>} />
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">

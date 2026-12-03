@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Integrations\Adapters;
+
+use App\Domain\Integrations\Contracts\SalesAssistant;
+use App\Domain\Integrations\Data\AdapterResult;
+use App\Domain\Integrations\Data\AiCompletion;
+use App\Domain\Integrations\Support\DocumentText;
+use App\Domain\Integrations\Support\IntegrationReadiness;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+final class OpenAiSalesAssistant implements SalesAssistant
+{
+    private const ROLE = 'Eres el asistente de ventas de una agencia de viajes y turismo en Perú que usa KipuControl. Escribes en español neutro, claro y cordial, sin emojis. '
+        .'Trabajas solo con los datos que te entregan: el catálogo activo de la agencia, sus destinos y, si existe, el registro de origen (cotización, lead o conversación). '
+        .'Nunca inventas precios, horarios, disponibilidad ni productos. Si falta un dato, lo dices en las notas en lugar de suponerlo. '
+        .'Todo lo que produces es un borrador que una persona de la agencia revisa antes de usarlo.';
+
+    private const TASKS = [
+        'itinerary' => 'Arma un itinerario día por día para el pedido. Usa productos del catálogo cuando encajen y pon su código exacto en product_code; si un día no usa un producto, deja product_code en null y describe la actividad libre o el traslado. El número de días sale del pedido; si no lo dice, propone 3.',
+        'quote_draft' => 'Propón los productos del catálogo que conviene cotizar para el pedido, con la cantidad (normalmente el número de pasajeros). Usa solo códigos que existan en el catálogo. pax es el número de pasajeros del pedido o del cliente; si no se sabe, 2. En notes aclara lo que falte decidir.',
+        'reply_draft' => 'Redacta la respuesta que la agencia enviaría al cliente por WhatsApp o correo, a partir del pedido y de la conversación o el registro de origen. Breve (máximo 120 palabras), cálida y con una pregunta o siguiente paso concreto al final.',
+        'summary' => 'Resume el registro o el texto del pedido para alguien del equipo que lo retoma: qué quiere el cliente, fechas, pasajeros, presupuesto, lo acordado y lo pendiente. Máximo 150 palabras.',
+    ];
+
+    private const IMPORT_TASK = 'Extrae los productos turísticos (tours, paquetes, traslados, excursiones) que se ofrecen en el material. Para cada uno: name es el nombre comercial; destination la ciudad o región principal, escrita como en la lista de destinos conocidos si coincide; duration_days los días que dura (1 si es un tour de horas o de un día); price el precio por persona solo con números y punto decimal, o null si no aparece; currency el código ISO de la moneda (PEN si dice S/ o soles, USD si dice US$ o dólares); confidence de 0 a 1 según qué tan claro está el dato en el material. No inventes productos ni precios. Ignora menús, avisos legales y textos que no sean productos.';
+
+    public function __construct(private readonly OpenAiClient $client, private readonly DocumentText $documents) {}
+
+    public function complete(string $kind, string $prompt, array $context): AiCompletion
+    {
+        $this->ensureReady('sales_ai');
+
+        $payload = [
+            'pedido' => $prompt,
+            'cliente' => $context['client'] ?? [],
+            'registro_de_origen' => $context['record'] ?? null,
+            'destinos' => array_values($context['destinations'] ?? []),
+            'catalogo' => array_values($context['products'] ?? []),
+        ];
+
+        try {
+            $result = $this->client->structured(
+                self::ROLE."\n\n".(self::TASKS[$kind] ?? self::TASKS['summary']),
+                [['type' => 'input_text', 'text' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) ?: '{}']],
+                'borrador_'.$kind,
+                $this->schema($kind),
+            );
+        } catch (RuntimeException $e) {
+            return AiCompletion::failed($e->getMessage());
+        }
+
+        return $this->completion($result, $this->clean($kind, $result['output'], $context));
+    }
+
+    public function extractProducts(string $sourceType, string $source, array $context): AiCompletion
+    {
+        $this->ensureReady('catalog_import');
+
+        try {
+            $content = [
+                ['type' => 'input_text', 'text' => 'Destinos conocidos de la agencia: '.(implode(', ', array_values($context['destinations'] ?? [])) ?: 'ninguno todavía').'.'],
+                ...$this->material($sourceType, $source, $context),
+            ];
+            $result = $this->client->structured(self::ROLE."\n\n".self::IMPORT_TASK, $content, 'productos_importados', $this->productsSchema());
+        } catch (RuntimeException $e) {
+            return AiCompletion::failed($e->getMessage());
+        }
+
+        $products = [];
+        foreach (array_slice((array) ($result['output']['products'] ?? []), 0, 200) as $index => $item) {
+            $name = Str::limit(trim((string) ($item['name'] ?? '')), 150, '');
+
+            if ($name === '') {
+                continue;
+            }
+
+            $price = $item['price'] === null ? null : preg_replace('/[^0-9.]/', '', (string) $item['price']);
+            $currency = Str::upper(trim((string) ($item['currency'] ?? '')));
+            $products[] = [
+                'key' => 'P'.($index + 1),
+                'name' => $name,
+                'destination' => filled($item['destination'] ?? null) ? trim((string) $item['destination']) : null,
+                'duration_days' => max(1, min(60, (int) ($item['duration_days'] ?? 1))),
+                'price' => $price !== null && $price !== '' && is_numeric($price) ? $price : null,
+                'currency' => preg_match('/^[A-Z]{3}$/', $currency) === 1 ? $currency : 'PEN',
+                'confidence' => round(max(0.0, min(1.0, (float) ($item['confidence'] ?? 0.5))), 2),
+            ];
+        }
+
+        return $products === []
+            ? AiCompletion::failed('No encontramos productos en el material. Revisa que muestre nombre, destino, duración y precio de cada tour.')
+            : $this->completion($result, ['products' => $products]);
+    }
+
+    public function provider(): string
+    {
+        return 'openai';
+    }
+
+    public function healthcheck(): AdapterResult
+    {
+        return $this->client->ready() ? $this->client->verify() : AdapterResult::permanent('Falta la clave de OpenAI en la consola.');
+    }
+
+    private function material(string $sourceType, string $source, array $context): array
+    {
+        $file = $context['file']['path'] ?? null;
+
+        return match ($sourceType) {
+            'csv' => [['type' => 'input_text', 'text' => "Planilla CSV:\n".mb_substr($source, 0, DocumentText::MAX_CHARS)]],
+            'url' => [['type' => 'input_text', 'text' => "Texto de la página {$source}:\n".$this->documents->page($source)]],
+            'xlsx' => [['type' => 'input_text', 'text' => "Planilla de Excel convertida a CSV:\n".$this->documents->spreadsheet($this->existing($file))]],
+            'pdf' => [['type' => 'input_file', 'filename' => (string) ($context['file']['name'] ?? 'catalogo.pdf'), 'file_data' => 'data:application/pdf;base64,'.base64_encode((string) file_get_contents($this->existing($file)))]],
+            default => throw new RuntimeException('Ese tipo de archivo no se puede importar.'),
+        };
+    }
+
+    private function existing(?string $path): string
+    {
+        if ($path === null || ! is_file($path)) {
+            throw new RuntimeException('No encontramos el archivo subido. Vuelve a subirlo.');
+        }
+
+        return $path;
+    }
+
+    private function clean(string $kind, array $output, array $context): array
+    {
+        $catalog = collect($context['products'] ?? [])->keyBy('code');
+
+        if ($kind === 'itinerary') {
+            $days = collect(array_slice(array_values((array) ($output['days'] ?? [])), 0, 30))->map(fn (array $day, int $index): array => [
+                'day' => $index + 1,
+                'title' => trim((string) ($day['title'] ?? '')) ?: 'Día '.($index + 1),
+                'product_code' => $catalog->has($day['product_code'] ?? '') ? (string) $day['product_code'] : null,
+                'detail' => trim((string) ($day['detail'] ?? '')),
+            ])->all();
+
+            return ['title' => trim((string) ($output['title'] ?? '')) ?: 'Itinerario', 'days' => $days, 'notes' => trim((string) ($output['notes'] ?? ''))];
+        }
+
+        if ($kind === 'quote_draft') {
+            $items = collect((array) ($output['items'] ?? []))
+                ->filter(fn (array $item): bool => $catalog->has($item['product_code'] ?? ''))
+                ->map(fn (array $item): array => ['product_code' => (string) $item['product_code'], 'name' => (string) $catalog->get($item['product_code'])['name'], 'quantity' => max(1, min(99, (int) ($item['quantity'] ?? 1)))])
+                ->unique('product_code')->take(15)->values()->all();
+
+            return ['title' => trim((string) ($output['title'] ?? '')) ?: 'Propuesta', 'pax' => max(1, min(99, (int) ($output['pax'] ?? 2))), 'items' => $items, 'notes' => trim((string) ($output['notes'] ?? ''))];
+        }
+
+        return ['text' => trim((string) ($output['text'] ?? ''))];
+    }
+
+    private function schema(string $kind): array
+    {
+        $nullableText = ['type' => ['string', 'null']];
+
+        return match ($kind) {
+            'itinerary' => $this->object([
+                'title' => ['type' => 'string'],
+                'days' => ['type' => 'array', 'items' => $this->object(['day' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'product_code' => $nullableText, 'detail' => ['type' => 'string']])],
+                'notes' => ['type' => 'string'],
+            ]),
+            'quote_draft' => $this->object([
+                'title' => ['type' => 'string'],
+                'pax' => ['type' => 'integer'],
+                'items' => ['type' => 'array', 'items' => $this->object(['product_code' => ['type' => 'string'], 'name' => ['type' => 'string'], 'quantity' => ['type' => 'integer']])],
+                'notes' => ['type' => 'string'],
+            ]),
+            default => $this->object(['text' => ['type' => 'string']]),
+        };
+    }
+
+    private function productsSchema(): array
+    {
+        $nullableText = ['type' => ['string', 'null']];
+
+        return $this->object(['products' => ['type' => 'array', 'items' => $this->object([
+            'name' => ['type' => 'string'],
+            'destination' => $nullableText,
+            'duration_days' => ['type' => 'integer'],
+            'price' => $nullableText,
+            'currency' => ['type' => 'string'],
+            'confidence' => ['type' => 'number'],
+        ])]]);
+    }
+
+    private function object(array $properties): array
+    {
+        return ['type' => 'object', 'properties' => $properties, 'required' => array_keys($properties), 'additionalProperties' => false];
+    }
+
+    private function completion(array $result, array $output): AiCompletion
+    {
+        return new AiCompletion(true, $output, $result['tokens_in'], $result['tokens_out'], $this->client->cost($result['tokens_in'], $result['tokens_out']), $result['model']);
+    }
+
+    private function ensureReady(string $feature): void
+    {
+        if (! $this->client->ready()) {
+            throw IntegrationReadiness::exception($feature, 'La IA todavía no está lista: KipuControl debe guardar la clave de OpenAI en la consola.');
+        }
+    }
+}

@@ -35,9 +35,9 @@ export default async function BlogPage({ params }: PageProps<"/sitio/[agencia]/b
                   {post.published_at && <span>{formatDate(post.published_at, "short", DATE_LOCALE[locale])}</span>}
                   <span className="inline-flex items-center gap-1"><Clock size={12} /> {t.minutes(post.minutes)}</span>
                 </span>
-                <h2 className="text-[18px] font-bold leading-snug tracking-tight text-fg group-hover:text-brand">{post.title}</h2>
+                <h2 className="text-[18px] font-bold leading-snug tracking-tight text-fg group-hover:text-brand-ink">{post.title}</h2>
                 <p className="text-[14px] leading-relaxed text-fg-2">{post.excerpt}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[13px] font-semibold text-brand transition-[gap] group-hover:gap-2.5">
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[13px] font-semibold text-brand-ink transition-[gap] group-hover:gap-2.5">
                   {post.author ? t.by(post.author) : t.eyebrow} <ArrowRight size={14} />
                 </span>
               </Link>

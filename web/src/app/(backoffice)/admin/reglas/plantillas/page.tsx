@@ -14,7 +14,7 @@ export default async function ReglasPlantillasPage() {
   return (
     <>
       <section className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <TintTile icon={BadgeCheck} tone="violet" label="Plantilla aplicada" value={applied?.name ?? "Ninguna"} note={applied ? `${formatDateTime(applied.at, false)}${applied.by ? ` · ${applied.by}` : ""}` : "Configuración a medida"} info={<p>Última plantilla por tipo de negocio aplicada según la auditoría. Después puedes ajustar cada regla por separado.</p>} />
+        <TintTile icon={BadgeCheck} label="Plantilla aplicada" value={applied?.name ?? "Ninguna"} note={applied ? `${formatDateTime(applied.at, false)}${applied.by ? ` · ${applied.by}` : ""}` : "Configuración a medida"} info={<p>Última plantilla por tipo de negocio aplicada según la auditoría. Después puedes ajustar cada regla por separado.</p>} />
       </section>
       <RuleTemplatesGrid data={data} />
     </>

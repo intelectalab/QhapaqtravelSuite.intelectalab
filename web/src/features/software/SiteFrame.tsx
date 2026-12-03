@@ -35,11 +35,10 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg">
-      <div aria-hidden className="weave-band site-weave-run h-1.5 bg-[length:112px_100%]" />
+      <div aria-hidden className="brand-band h-1.5" />
       <SiteHeader signedIn={signedIn} />
       <main className="flex-1">{children}</main>
       <footer className="relative isolate overflow-hidden bg-menu text-white">
-        <span aria-hidden className="weave-tint absolute inset-0 -z-10 bg-white opacity-[0.04] [mask-size:36px_36px]" />
         <span aria-hidden className="absolute -left-32 -top-32 -z-10 h-80 w-80 rounded-full bg-t1 opacity-40 blur-[110px]" />
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.25fr_0.8fr_0.8fr_1.35fr]">
           <div className="max-w-sm">

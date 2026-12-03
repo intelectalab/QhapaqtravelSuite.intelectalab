@@ -28,10 +28,10 @@ export default async function ActividadesPage({ searchParams }: PageProps<"/crm/
       <PageHeader title="Actividades" actions={options ? <ActivityCreateAction options={options} /> : undefined} />
       <ConsultModeNotice permissions={["crm.activities.manage"]} what="agendar ni completar actividades" />
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <TintTile icon={AlarmClock} tone="bad" label="Vencidas" value={kpis.overdue} info={<p>Actividades pendientes de tu agenda cuya fecha y hora ya pasaron.</p>} />
-        <TintTile icon={CalendarCheck} tone="t1" label="Para hoy" value={kpis.today} info={<p>Actividades pendientes programadas para lo que queda del día, en la hora de la agencia.</p>} />
-        <TintTile icon={CalendarDays} tone="violet" label="Próximos 7 días" value={kpis.week} info={<p>Actividades pendientes de mañana hasta dentro de siete días.</p>} />
-        <TintTile icon={CircleCheckBig} tone="ok" label="Completadas en 7 días" value={kpis.done_week} info={<p>Actividades marcadas como completadas en los últimos siete días, con su resultado registrado.</p>} />
+        <TintTile icon={AlarmClock} label="Vencidas" value={kpis.overdue} info={<p>Actividades pendientes de tu agenda cuya fecha y hora ya pasaron.</p>} />
+        <TintTile icon={CalendarCheck} label="Para hoy" value={kpis.today} info={<p>Actividades pendientes programadas para lo que queda del día, en la hora de la agencia.</p>} />
+        <TintTile icon={CalendarDays} label="Próximos 7 días" value={kpis.week} info={<p>Actividades pendientes de mañana hasta dentro de siete días.</p>} />
+        <TintTile icon={CircleCheckBig} label="Completadas en 7 días" value={kpis.done_week} info={<p>Actividades marcadas como completadas en los últimos siete días, con su resultado registrado.</p>} />
       </section>
       <ViewSwitch
         label="Vista de actividades"

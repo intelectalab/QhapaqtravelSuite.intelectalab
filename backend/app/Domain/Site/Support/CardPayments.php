@@ -99,6 +99,14 @@ final class CardPayments
 
         $result = $gateway->createCharge(new PaymentRequest($subject, $amount, $currency, 'card', $email, null, ['tenant_id' => $this->context->idOrFail(), 'scope' => $scope, 'card_token' => $token, 'session_id' => $session['sid'] ?? null]));
 
+        if (($result->payload['three_ds'] ?? null) === 'requerido') {
+            if ($session !== null) {
+                Cache::forget('payments:session-used:'.hash('sha256', (string) $session['sid']));
+            }
+
+            throw ApiException::conflict('PAYMENT_3DS_REQUIRED', $result->message ?? 'Tu banco pide verificar esta compra.', ['three_ds' => 'requerido']);
+        }
+
         return [
             'approved' => $result->ok && $result->status === 'aprobado',
             'code' => (string) ($result->payload['code'] ?? ($result->ok ? '00' : ($result->errorClass === 'transitorio' ? 'sin_respuesta' : '14'))),

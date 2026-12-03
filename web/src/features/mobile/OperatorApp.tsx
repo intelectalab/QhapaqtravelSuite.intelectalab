@@ -89,10 +89,10 @@ export function OperatorSide({ preview }: { preview: OperatorPreview }) {
   return (
     <div className="flex flex-col gap-5">
       <section className="grid gap-3 sm:grid-cols-2">
-        <TintTile icon={ListChecks} tone="t1" label="Servicios del día" value={preview.kpis.services} note={`${preview.kpis.pax} pasajeros en campo`} info="Servicios de campo (tours, traslados, tren) del día elegido, de reservas confirmadas." />
-        <TintTile icon={User} tone="violet" label="Con guía o conductor" value={`${preview.kpis.assigned} de ${preview.kpis.services}`} note={preview.kpis.services - preview.kpis.assigned > 0 ? "Hay servicios por asignar" : "Todo asignado"} info="Servicios del día con guía o conductor asignado en Operaciones." />
-        <TintTile icon={CircleCheck} tone="ok" label="Confirmados" value={preview.kpis.confirmed} note={`${preview.kpis.done} completados`} info="Asignaciones que el guía o conductor ya confirmó, inició o terminó desde la app." />
-        <TintTile icon={Smartphone} tone="sun" label="Equipos activos" value={preview.devices.active} note={preview.devices.last_sync_at ? `Última sincronización ${formatDateTime(preview.devices.last_sync_at, false)}` : "Ninguno ha sincronizado"} info="Teléfonos con sesión abierta en la app del operador y no desactivados." />
+        <TintTile icon={ListChecks} label="Servicios del día" value={preview.kpis.services} note={`${preview.kpis.pax} pasajeros en campo`} info="Servicios de campo (tours, traslados, tren) del día elegido, de reservas confirmadas." />
+        <TintTile icon={User} label="Con guía o conductor" value={`${preview.kpis.assigned} de ${preview.kpis.services}`} note={preview.kpis.services - preview.kpis.assigned > 0 ? "Hay servicios por asignar" : "Todo asignado"} info="Servicios del día con guía o conductor asignado en Operaciones." />
+        <TintTile icon={CircleCheck} label="Confirmados" value={preview.kpis.confirmed} note={`${preview.kpis.done} completados`} info="Asignaciones que el guía o conductor ya confirmó, inició o terminó desde la app." />
+        <TintTile icon={Smartphone} label="Equipos activos" value={preview.devices.active} note={preview.devices.last_sync_at ? `Última sincronización ${formatDateTime(preview.devices.last_sync_at, false)}` : "Ninguno ha sincronizado"} info="Teléfonos con sesión abierta en la app del operador y no desactivados." />
       </section>
       <Card>
         <TintCardTitle icon={CalendarDays} title="Días con servicios" aside={`${preview.days.length}`} />

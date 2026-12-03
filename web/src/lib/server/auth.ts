@@ -87,21 +87,23 @@ export interface MfaSetupState {
   next?: string;
 }
 
-export async function startMfaSetup(): Promise<MfaSetupState> {
-  const result = await apiFetch<{ secret: string; otpauth_uri: string }>("/me/mfa/enroll", { method: "POST" });
-  if (result.status === 401) redirect(REALMS.agency.logout);
+export async function startMfaSetup(realm: Realm = "agency"): Promise<MfaSetupState> {
+  const result = await apiFetch<{ secret: string; otpauth_uri: string }>(`${API_PREFIX[realm]}/me/mfa/enroll`, { method: "POST", realm });
+  if (result.status === 401) redirect(REALMS[realm].logout);
   if (!result.ok || !result.data) return { message: result.error?.message ?? "No pudimos generar tu clave." };
   return { message: null, secret: result.data.secret, uri: result.data.otpauth_uri };
 }
 
-export async function confirmMfaSetup(state: MfaSetupState, form: FormData): Promise<MfaSetupState> {
+export async function confirmMfaSetup(state: MfaSetupState, form: FormData, realm: Realm = "agency"): Promise<MfaSetupState> {
   const parsed = z.string().trim().regex(/^\d{3}\s?\d{3}$/, "El código tiene 6 dígitos.").safeParse(form.get("code"));
   if (!parsed.success) return { ...state, message: parsed.error.issues[0].message };
 
-  const result = await apiFetch<SessionData>("/me/mfa/confirm", { method: "POST", body: { code: parsed.data } });
-  if (result.status === 401) redirect(REALMS.agency.logout);
+  const result = await apiFetch<SessionData>(`${API_PREFIX[realm]}/me/mfa/confirm`, { method: "POST", body: { code: parsed.data }, realm });
+  if (result.status === 401) redirect(REALMS[realm].logout);
   if (!result.ok || !result.data) return { ...state, message: failureMessage(result, "No pudimos confirmar el código.") };
 
-  await completeMfa("agency");
-  return { message: null, codes: result.data.recovery_codes ?? [], next: safeNext(form.get("next"), "agency", result.data.home) };
+  await completeMfa(realm);
+  const next = safeNext(form.get("next"), realm, result.data.home);
+  if (!result.data.recovery_codes?.length) redirect(next);
+  return { message: null, codes: result.data.recovery_codes, next };
 }

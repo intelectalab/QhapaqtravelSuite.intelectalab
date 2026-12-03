@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Finance\Support;
 
+use App\Domain\Finance\Actions\GatewayRefunds;
 use App\Domain\Iam\Models\User;
 use App\Domain\Site\Support\TransferProofs;
 use Illuminate\Support\Facades\DB;
@@ -34,8 +35,10 @@ final class PaymentDirectory
             ->leftJoin('iam_users as u', 'u.id', '=', 'p.registered_by')
             ->orderByDesc('p.paid_on')
             ->orderByDesc('p.created_at')
-            ->get(['p.id', 'p.code', 'p.lock_version', 'p.kind', 'p.source', 'p.method', 'p.amount', 'p.currency', 'p.fx_rate', 'p.paid_on', 'p.reference', 'p.note', 'p.status', 'p.reject_reason', 'p.revert_reason', 'p.reverted_at', 'p.retries', 'p.reservation_id', 'b.code as reservation_code', 'b.title as reservation_title', 'c.name as client_name', 'r.code as receivable_code', 'u.name as registered_by'])
-            ->map(function (object $row) use ($labels, $open, $today, $lines, $applied, $proofs): array {
+            ->get(['p.id', 'p.code', 'p.lock_version', 'p.kind', 'p.gateway_refund_ref', 'p.source', 'p.method', 'p.amount', 'p.currency', 'p.fx_rate', 'p.paid_on', 'p.reference', 'p.note', 'p.status', 'p.reject_reason', 'p.revert_reason', 'p.reverted_at', 'p.retries', 'p.reservation_id', 'b.code as reservation_code', 'b.title as reservation_title', 'c.name as client_name', 'r.code as receivable_code', 'u.name as registered_by']);
+        $refundSources = app(GatewayRefunds::class)->sourcesFor($rows->where('kind', 'reembolso')->where('status', 'pendiente'));
+        $rows = $rows
+            ->map(function (object $row) use ($labels, $open, $today, $lines, $applied, $proofs, $refundSources): array {
                 $application = $applied->get($row->id);
                 $candidates = $row->kind === 'cobro' && in_array($row->status, ['pendiente', 'confirmado'], true) ? $this->candidates($open->get($row->reservation_id.'|'.$row->currency)?->all() ?? [], (float) $row->amount, $today) : [];
 
@@ -62,6 +65,8 @@ final class PaymentDirectory
                     'bank_line' => $lines[$row->id] ?? null,
                     'proof' => $row->status === 'pendiente' ? ($proofs[$row->id] ?? null) : null,
                     'apply_to' => $candidates,
+                    'gateway_refund' => $row->kind === 'reembolso' && $row->status === 'pendiente' ? array_map(GatewayRefunds::present(...), $refundSources[$row->reservation_id.'|'.$row->currency] ?? []) : [],
+                    'gateway_refund_ref' => $row->gateway_refund_ref,
                     'application' => $application === null ? null : [
                         'receivable' => $application->code,
                         'amount' => round((float) $application->amount, 2),

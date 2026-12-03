@@ -11,6 +11,7 @@ import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { AVAILABILITY_LABEL, CHANNEL_INFO, CHECK_STEP, PRODUCT_STATUS, type ProductContentDraft, type ProductPoliciesDraft, type ProductReview } from "@/lib/catalog";
 import { costRange } from "@/lib/catalog-cost";
+import { photoPreviewSrc, uploadKey } from "@/lib/carousel";
 import { PenaltyTiersEditor } from "../PenaltyTiers";
 import { ErrorList, Group, type StepProps } from "./fields";
 
@@ -120,19 +121,26 @@ export function ContentStep({ draft, set, options, errors }: StepProps) {
       <Group title="Tramos de penalidad por cancelación" hint="Cada tramo dice desde cuántos días antes del servicio rige y qué porcentaje del precio se cobra. Con estos tramos se calcula la penalidad al cancelar una reserva.">
         <PenaltyTiersEditor tiers={draft.policies.penalty_tiers} fromText={draft.policies.tiers_from_text} error={Object.entries(errors).find(([key]) => key.includes("penalty_tiers"))?.[1]} onChange={(penalty_tiers) => policy({ penalty_tiers, tiers_from_text: false })} />
       </Group>
-      <Group title="Fotos" hint="Enlaces a las imágenes del producto. La marcada con estrella es la portada.">
+      <Group title="Fotos del carrusel" hint="Forman el carrusel de la página pública del producto; la marcada con estrella es la portada. Para subir archivos desde tu equipo usa la sección Carrusel de la ficha.">
         <ErrorList errors={errors} prefix={["media", "content.media"]} />
         <RowsEditor
           testId="field:media"
           rows={content.media}
           onChange={(media) => change({ media })}
-          create={() => ({ url: "", alt_text: "", is_main: content.media.length === 0 })}
+          create={() => ({ url: "", alt_text: "", is_main: content.media.length === 0, is_visible: true })}
           itemLabel="Imagen"
-          addLabel="Agregar imagen"
+          addLabel="Agregar imagen por enlace"
           max={20}
           render={(row, update, index) => (
             <div className="grid items-end gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
-              <TextField label="Enlace de la imagen" name={`media.${index}.url`} type="url" value={row.url} placeholder="https://" onChange={(event) => update({ url: event.target.value })} />
+              {uploadKey(row.url) && draft.master.code ? (
+                <div className="flex h-12 items-center gap-3 rounded-control border border-line px-2">
+                  <span className="h-9 w-14 flex-none rounded-[8px] bg-surface-2 bg-cover bg-center" style={{ backgroundImage: `url(${JSON.stringify(photoPreviewSrc(draft.master.code, row.url))})` }} />
+                  <span className="text-[12.5px] text-fg-3">Foto subida{row.is_visible === false ? " · oculta en el sitio" : ""}</span>
+                </div>
+              ) : (
+                <TextField label="Enlace de la imagen" name={`media.${index}.url`} type="url" value={row.url} placeholder="https://" onChange={(event) => update({ url: event.target.value })} />
+              )}
               <TextField label="Descripción" name={`media.${index}.alt_text`} value={row.alt_text} placeholder="Qué se ve en la foto" onChange={(event) => update({ alt_text: event.target.value })} />
               <button
                 type="button"

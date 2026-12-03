@@ -13,11 +13,11 @@ export async function PlatformWorkspace({ children }: { children?: ReactNode }) 
     navigation: "platform",
     userId: me.id,
     account: { name: "Consola de plataforma", detail: "KipuControl", initials: "KC" },
-    person: { name: me.name, email: me.email, detail: "Super Admin", color: null },
+    person: { name: me.name, email: me.email, detail: me.role_label, color: null },
     logoutHref: REALMS.platform.logout,
     counts: {},
-    screens: outside ? me.agency_access.screens : null,
-    required: outside ? me.agency_access.required : null,
+    screens: outside ? me.agency_access.screens : me.console_access.screens,
+    required: outside ? me.agency_access.required : me.console_access.required,
   };
 
   return (

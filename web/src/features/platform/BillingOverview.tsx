@@ -32,7 +32,6 @@ export function BillingKpis({ overview }: { overview: Overview }) {
   return (
     <section aria-label="Indicadores" className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1600px]:grid-cols-5">
       <KpiTile
-        tone="t1"
         label="Ingreso recurrente mensual"
         value={formatMoney(overview.mrr)}
         note={
@@ -46,14 +45,13 @@ export function BillingKpis({ overview }: { overview: Overview }) {
         trend={trend}
         trendLabels={labels}
       />
-      <KpiTile tone="t3" label="Ingreso anualizado" value={formatMoney(overview.arr)} note="Ingreso mensual por 12" />
-      <KpiTile tone="t4" label="Ingreso por agencia" value={formatMoney(overview.arpa)} note={`Promedio de ${overview.paying_tenants} agencias que pagan`} />
-      <KpiTile tone="t2" label="Bajas en 90 días" value={overview.churn.logo_pct === null ? "—" : formatPercent(overview.churn.logo_pct)} note={`${overview.churn.churned} ${overview.churn.churned === 1 ? "agencia" : "agencias"} · ${formatMoney(overview.churn.lost_mrr)} al mes`} />
+      <KpiTile label="Ingreso anualizado" value={formatMoney(overview.arr)} note="Ingreso mensual por 12" />
+      <KpiTile label="Ingreso por agencia" value={formatMoney(overview.arpa)} note={`Promedio de ${overview.paying_tenants} agencias que pagan`} />
+      <KpiTile label="Bajas en 90 días" value={overview.churn.logo_pct === null ? "—" : formatPercent(overview.churn.logo_pct)} note={`${overview.churn.churned} ${overview.churn.churned === 1 ? "agencia" : "agencias"} · ${formatMoney(overview.churn.lost_mrr)} al mes`} />
       <Link href="/plataforma/facturacion/cobranza" className="rounded-tile focus-visible:outline-2">
         <TintTile
           variant="bento"
           icon={CircleAlert}
-          tone={overview.failed.count > 0 ? "bad" : "ok"}
           label="Cobros fallidos"
           value={formatMoney(overview.failed.amount)}
           note={overview.failed.count === 0 ? "Sin deuda pendiente" : `${overview.failed.count} ${overview.failed.count === 1 ? "factura" : "facturas"} · ${overview.failed.in_dunning} en reintento`}
@@ -67,7 +65,7 @@ export function MrrEvolution({ series }: { series: MetricsPoint[] }) {
   const last = series.length - 1;
   return (
     <Card>
-      <TintCardTitle icon={TrendingUp} title="Evolución del ingreso mensual" aside="Últimos 6 meses" tone="t1" />
+      <TintCardTitle icon={TrendingUp} title="Evolución del ingreso mensual" aside="Últimos 6 meses" />
       <BarChart
         height={150}
         data={series.map((point, index) => ({
@@ -89,7 +87,7 @@ export function GrowthFlow({ series }: { series: MetricsPoint[] }) {
 
   return (
     <Card>
-      <TintCardTitle icon={Users} title="Altas y bajas" aside={`${totals.new} altas · ${totals.lost} bajas`} tone="ok" />
+      <TintCardTitle icon={Users} title="Altas y bajas" aside={`${totals.new} altas · ${totals.lost} bajas`} />
       <div className="grid h-[150px] items-end gap-3" style={{ gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))` }} onPointerLeave={() => setActive(null)}>
         {series.map((point, index) => {
           const lost = point.churned + point.suspended;
@@ -122,7 +120,7 @@ export function GrowthFlow({ series }: { series: MetricsPoint[] }) {
 export function MrrByPlan({ plans, total }: { plans: Overview["by_plan"]; total: number }) {
   return (
     <Card>
-      <TintCardTitle icon={Layers} title="Ingreso por plan" aside={formatMoney(total)} tone="violet" />
+      <TintCardTitle icon={Layers} title="Ingreso por plan" aside={formatMoney(total)} />
       <ul className="flex flex-col gap-3">
         {plans.map((plan, index) => (
           <ToneScope key={plan.code} tone={planTone(plan.rank)}>
@@ -150,7 +148,7 @@ export function MrrByPlan({ plans, total }: { plans: Overview["by_plan"]; total:
 export function ChurnDetail({ churn }: { churn: Overview["churn"] }) {
   return (
     <Card>
-      <TintCardTitle icon={Ban} title="Bajas de los últimos 90 días" aside={churn.revenue_pct === null ? undefined : `${formatPercent(churn.revenue_pct)} del ingreso`} tone="bad" />
+      <TintCardTitle icon={Ban} title="Bajas de los últimos 90 días" aside={churn.revenue_pct === null ? undefined : `${formatPercent(churn.revenue_pct)} del ingreso`} />
       {churn.cancellations.length === 0 ? (
         <p className="text-[13.5px] text-fg-3">Ninguna agencia se dio de baja en los últimos 90 días.</p>
       ) : (
@@ -180,7 +178,7 @@ export function ChurnDetail({ churn }: { churn: Overview["churn"] }) {
 export function LifecycleFeed({ events }: { events: LifecycleEvent[] }) {
   return (
     <Card>
-      <TintCardTitle icon={CalendarClock} title="Ciclo de vida de las agencias" aside={`${events.length} eventos recientes`} tone="t4" />
+      <TintCardTitle icon={CalendarClock} title="Ciclo de vida de las agencias" aside={`${events.length} eventos recientes`} />
       <ol className="relative flex flex-col gap-0.5 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-line">
         {events.map((event, index) => {
           const meta = EVENTS[event.kind] ?? { label: event.kind, tone: "t1" as Tone, icon: CalendarClock };

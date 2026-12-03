@@ -32,6 +32,7 @@ final class WhatsappTemplates
     public function __construct(
         private readonly GrowthRules $rules,
         private readonly SandboxTemplateReviewer $reviewer,
+        private readonly TemplateSubmission $submission,
         private readonly AuditLogger $audit,
         private readonly ConversationDirectory $conversations,
         private readonly MessagingChannel $messaging,
@@ -74,7 +75,7 @@ final class WhatsappTemplates
             throw ApiException::conflict('WA-DUPLICATE', 'Ya hay una plantilla con ese nombre e idioma en el número de WhatsApp.');
         }
 
-        $review = $this->reviewer->submit($data['name'], $data['category'], $data['body'], null);
+        $review = $this->submission->submit($account, $data['name'], $data['lang'], $data['category'], $data['body'], $this->variables($data['body']), null);
         $id = (string) Str::uuid7();
 
         DB::transaction(function () use ($id, $data, $account, $review, $actor): void {
@@ -88,7 +89,7 @@ final class WhatsappTemplates
                 'body' => $data['body'],
                 'variables' => $this->pgArray($this->variables($data['body'])),
                 'meta_template_id' => $review->externalId,
-                'status' => 'enviada',
+                'status' => $review->status === 'aprobada' ? 'aprobada' : 'enviada',
                 'created_by' => $actor->getKey(),
                 'updated_by' => $actor->getKey(),
             ]);
@@ -222,6 +223,10 @@ final class WhatsappTemplates
             throw ApiException::conflict('WA-REVIEW', 'Solo se registra la respuesta de Meta de una plantilla en revisión.');
         }
 
+        if (TemplateSubmission::real()) {
+            throw ApiException::conflict('WA-REVIEW', 'Meta avisa solo cuando aprueba o rechaza la plantilla; el estado se actualiza al llegar su aviso.');
+        }
+
         $result = $this->reviewer->respond((string) $template->meta_template_id, (string) $data['meta_status']);
 
         if (! $result->ok) {
@@ -250,8 +255,8 @@ final class WhatsappTemplates
         $category = $data['category'] ?? $template->category;
         $purpose = $data['purpose'] ?? $template->purpose;
         $changed = $body !== $template->body || $category !== $template->category;
-        $review = $changed ? $this->reviewer->submit((string) $template->name, $category, $body, $template->meta_template_id) : null;
-        $status = $changed ? 'enviada' : $template->status;
+        $review = $changed ? $this->submission->submit((string) $template->channel_account_id, (string) $template->name, (string) $template->lang, $category, $body, $this->variables($body), $template->meta_template_id) : null;
+        $status = $changed ? ($review?->status === 'aprobada' ? 'aprobada' : 'enviada') : $template->status;
 
         return [[
             'body' => $body,

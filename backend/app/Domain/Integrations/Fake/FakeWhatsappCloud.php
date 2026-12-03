@@ -59,6 +59,24 @@ final class FakeWhatsappCloud implements WhatsappCloud
         return AdapterResult::success('ok', $phoneNumberId, ['simulated' => true, 'display_phone' => '+51 '.substr($digits, 0, 3).' '.substr($digits, 3, 3).' '.substr($digits, 6, 3)]);
     }
 
+    public function subscribeApp(string $wabaId, string $accessToken): AdapterResult
+    {
+        if (($unavailable = IntegrationReadiness::unavailable('whatsapp')) !== null) {
+            return $unavailable;
+        }
+
+        return AdapterResult::success('suscrita', $wabaId, ['simulated' => true]);
+    }
+
+    public function submitTemplate(string $wabaId, string $accessToken, string $name, string $lang, string $category, string $body, array $examples, ?string $templateId = null): AdapterResult
+    {
+        if (($unavailable = IntegrationReadiness::unavailable('whatsapp')) !== null) {
+            return $unavailable;
+        }
+
+        return AdapterResult::success('en_revision', 'wa_tpl_sbx_'.substr(hash('sha256', $wabaId.$name.$lang), 0, 10), ['simulated' => true]);
+    }
+
     public function healthcheck(): AdapterResult
     {
         if (($unavailable = IntegrationReadiness::health('whatsapp')) !== null) {

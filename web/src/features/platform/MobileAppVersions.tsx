@@ -78,7 +78,7 @@ export function MobileAppVersionsBoard({ summary, canEdit }: { summary: MobileAp
         {summary.platforms.map((item, index) => (
           <div key={item.platform} style={{ animationDelay: `${index * 60}ms` }} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
             <Card className="lift h-full">
-              <TintCardTitle icon={item.platform === "ios" ? Apple : Smartphone} title={item.label} tone={item.platform === "ios" ? "t1" : "ok"} aside={<Badge tone={item.min_version ? "warn" : "mute"}>{item.min_version ? "Exige versión" : "Sin mínimo"}</Badge>} />
+              <TintCardTitle icon={item.platform === "ios" ? Apple : Smartphone} title={item.label} aside={<Badge tone={item.min_version ? "warn" : "mute"}>{item.min_version ? "Exige versión" : "Sin mínimo"}</Badge>} />
               <p className="text-[28px] font-semibold tabular-nums leading-none">{item.min_version ?? "—"}</p>
               <p className="mt-1 text-[12.5px] text-fg-3">{item.min_version ? "Versión mínima para usar la app" : "Cualquier versión puede conectarse"}</p>
               {item.store_url ? (

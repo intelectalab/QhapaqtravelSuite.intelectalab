@@ -12,6 +12,7 @@ import { TextField } from "@/components/ui/TextField";
 import type { ProductMaster } from "@/lib/catalog";
 import { Button } from "@/components/ui/Button";
 import { DestinationCreateAction } from "@/features/catalog-destinations/DestinationForms";
+import { ChildRatioField } from "@/features/catalog/ChildRatioField";
 import { Group, ManageLink, numberValue, ToggleChips, type StepProps } from "./fields";
 
 const titleCase = (value: string) => value.charAt(0) + value.slice(1).toLocaleLowerCase("es");
@@ -85,6 +86,7 @@ export function DefineStep(props: StepProps & { creating: boolean }) {
           <TextField label="Anticipación mínima (días)" name="booking_advance_min_days" type="number" min={0} required value={m.booking_advance_min_days} error={errors.booking_advance_min_days} onChange={(event) => master({ booking_advance_min_days: numberValue(event.target.value) })} />
           <TextField label="Anticipación máxima (días)" name="booking_advance_max_days" type="number" min={0} required value={m.booking_advance_max_days} error={errors.booking_advance_max_days} onChange={(event) => master({ booking_advance_max_days: numberValue(event.target.value) })} />
         </div>
+        <ChildRatioField value={props.draft.child_ratio} errors={{ adults: errors["child_ratio.adults"], children: errors["child_ratio.children"] }} onChange={(child_ratio) => props.set({ child_ratio })} />
       </Group>
     </div>
   );

@@ -9,7 +9,25 @@ export function createNonce(): string {
 export type ExtraSources = Partial<Record<"script" | "style" | "connect" | "frame", string[]>>;
 
 function withSources(base: string[], extra: string[] | undefined): string {
-  return [...base, ...(extra ?? []).filter((origin) => /^https:\/\/[a-z0-9.-]+$/i.test(origin) && !base.includes(origin))].join(" ");
+  return [...base, ...(extra ?? []).filter((origin) => /^https:\/\/(\*\.)?[a-z0-9.-]+$/i.test(origin) && !base.includes(origin))].join(" ");
+}
+
+export const META_SIGNUP_PATH = "/inbox";
+
+export const META_SIGNUP_SOURCES: ExtraSources = {
+  script: ["https://connect.facebook.net"],
+  connect: ["https://graph.facebook.com", "https://www.facebook.com", "https://web.facebook.com"],
+  frame: ["https://www.facebook.com", "https://web.facebook.com", "https://business.facebook.com"],
+};
+
+export function mergeSources(...lists: ExtraSources[]): ExtraSources {
+  const merged: ExtraSources = {};
+  for (const list of lists) {
+    for (const [key, origins] of Object.entries(list) as [keyof ExtraSources, string[] | undefined][]) {
+      merged[key] = [...new Set([...(merged[key] ?? []), ...(origins ?? [])])];
+    }
+  }
+  return merged;
 }
 
 export function contentSecurityPolicy(nonce: string, frameable = false, ancestors: string[] = [], secure = false, payment: ExtraSources = {}): string {
@@ -18,7 +36,7 @@ export function contentSecurityPolicy(nonce: string, frameable = false, ancestor
     `default-src 'self'`,
     `script-src ${withSources(scripts, payment.script)}`,
     `style-src ${withSources([`'self'`, `'unsafe-inline'`], payment.style)}`,
-    `img-src 'self' data: blob: https:`,
+    `img-src 'self' data: blob: https:${isProduction ? "" : " http://localhost:*"}`,
     `font-src ${withSources([`'self'`, "data:"], payment.style)}`,
     `connect-src ${withSources([`'self'`], payment.connect)}`,
     `frame-src ${withSources([`'self'`, "https://challenges.cloudflare.com"], payment.frame)}`,

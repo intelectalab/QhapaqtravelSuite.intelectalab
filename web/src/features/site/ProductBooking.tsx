@@ -259,6 +259,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
   const day = date ? days.get(date) : undefined;
   const seats = pax.adults + pax.children;
   const ages = product.pax_rules ?? { adult_min_age: 12, child_min_age: Math.max(2, product.ages.min), child_max_age: 11, infant_max_age: 1, infant_pays: false };
+  const ratio = product.pax_rules?.children_ratio ?? null;
 
   useEffect(() => {
     if (!date) return;
@@ -316,7 +317,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
       {!day?.sellable && product.from && product.from_date && <p data-testid="site-from-when" className="mt-1 text-[12px] leading-snug text-fg-3">{t.booking.fromWhen(formatDate(product.from_date, "long", dateLocale), product.from_season?.name ?? null, product.from_season?.discount_pct ?? null)}</p>}
 
       <a href="#calendario" className="mt-4 flex h-12 items-center gap-3 rounded-control border border-line px-3.5 transition hover:border-accent">
-        <CalendarDays size={17} className="text-brand" />
+        <CalendarDays size={17} className="text-brand-ink" />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-semibold text-fg-3">{t.booking.date}</span>
           <span className={cn("block truncate text-[14px]", date ? "font-semibold text-fg" : "text-fg-3")}>{date ? capitalize(formatDate(date, "long", dateLocale)) : t.booking.pickDay}</span>
@@ -330,7 +331,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
         {product.ages.infants && <PaxRow kind="inf" label={t.booking.infants} hint={t.booking.infantsHint(ages.infant_max_age, ages.infant_pays)} value={pax.infants} min={0} max={PAX_LIMITS.infants} onChange={(infants) => setPax({ ...pax, infants })} />}
       </div>
       <p className="mt-2 text-[11.5px] text-fg-3">
-        {t.booking.group(product.group.min, product.group.max)}{product.ages.min > 0 ? t.booking.minAge(product.ages.min) : ""}.
+        {t.booking.group(product.group.min, product.group.max)}{product.ages.min > 0 ? t.booking.minAge(product.ages.min) : ""}{product.ages.children && ratio && ratio.children > 0 ? t.booking.childRatio(ratio.adults, ratio.children) : ""}.
       </p>
 
       <form

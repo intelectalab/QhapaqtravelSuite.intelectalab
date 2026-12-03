@@ -5,6 +5,7 @@ import { SectionHeading } from "@/features/site/Bits";
 import { ProductCard } from "@/features/site/Cards";
 import { Faq, LocationMap, SeasonStrip } from "@/features/site/Content";
 import { ContentLocaleNotice } from "@/features/site/ContentLocaleNotice";
+import { HeroCarousel } from "@/features/site/HeroCarousel";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { ReviewsSection } from "@/features/site/Reviews";
 import { StructuredData, breadcrumbNode, destinationNode, faqNode } from "@/features/site/StructuredData";
@@ -33,6 +34,7 @@ export default async function DestinationPage({ params }: PageProps<"/sitio/[age
   ].filter((fact): fact is { icon: typeof Mountain; label: string; value: string } => Boolean(fact));
 
   const faq = faqNode(destination.faqs);
+  const photos = data.products.flatMap((product) => (product.image ? [{ url: product.image.url, alt: product.image.alt && product.image.alt !== product.name ? `${product.image.alt} · ${product.name}` : product.name }] : [])).filter((photo, index, list) => list.findIndex((other) => other.url === photo.url) === index).slice(0, 8);
 
   return (
     <>
@@ -76,6 +78,7 @@ export default async function DestinationPage({ params }: PageProps<"/sitio/[age
 
       <div className="mx-auto max-w-[1240px] space-y-16 px-5 pt-12 sm:px-8">
         <ContentLocaleNotice contentLocale={destination.content_locale} />
+        {photos.length > 0 && <HeroCarousel slides={photos} label={destination.name} className="h-[300px] rounded-card shadow-card sm:h-[440px]" />}
         <section className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div>
             <SectionHeading eyebrow={t.about.eyebrow} title={t.about.title(destination.name)} className="mb-4" />

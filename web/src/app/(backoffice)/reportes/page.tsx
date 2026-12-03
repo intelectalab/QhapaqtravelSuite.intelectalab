@@ -25,10 +25,10 @@ export default async function ReportesPage() {
   return (
     <>
       <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiTile tone="t1" label="Ventas del mes" value={formatMoney(kpis.sales, "PEN", { compact: true })} note={change === null ? "Sin mes anterior para comparar" : `${change >= 0 ? "+" : ""}${formatPercent(change, 0)} frente al mes anterior`} trend={months.map((month) => month.sales)} trendLabels={months.map((month) => `${month.label} · ${formatMoney(month.sales)}`)} />
-        <KpiTile tone="t3" label="Margen bruto" value={kpis.margin_pct !== null ? formatPercent(kpis.margin_pct) : "—"} note={`${formatMoney(kpis.sales_period, "PEN", { compact: true })} vendidos en el período`} />
-        <KpiTile tone="t4" label="Reservas" value={kpis.reservations} note={kpis.ticket !== null ? `Ticket promedio ${formatMoney(kpis.ticket)}` : "Sin reservas en el período"} trend={months.map((month) => month.reservations)} trendLabels={months.map((month) => `${month.label} · ${month.reservations} reservas`)} />
-        <KpiTile tone="t2" label="Por cobrar" value={formatMoney(kpis.receivable_open, "PEN", { compact: true })} note={`${formatMoney(kpis.receivable_overdue)} vencido`} />
+        <KpiTile label="Ventas del mes" value={formatMoney(kpis.sales, "PEN", { compact: true })} note={change === null ? "Sin mes anterior para comparar" : `${change >= 0 ? "+" : ""}${formatPercent(change, 0)} frente al mes anterior`} trend={months.map((month) => month.sales)} trendLabels={months.map((month) => `${month.label} · ${formatMoney(month.sales)}`)} />
+        <KpiTile label="Margen bruto" value={kpis.margin_pct !== null ? formatPercent(kpis.margin_pct) : "—"} note={`${formatMoney(kpis.sales_period, "PEN", { compact: true })} vendidos en el período`} />
+        <KpiTile label="Reservas" value={kpis.reservations} note={kpis.ticket !== null ? `Ticket promedio ${formatMoney(kpis.ticket)}` : "Sin reservas en el período"} trend={months.map((month) => month.reservations)} trendLabels={months.map((month) => `${month.label} · ${month.reservations} reservas`)} />
+        <KpiTile label="Por cobrar" value={formatMoney(kpis.receivable_open, "PEN", { compact: true })} note={`${formatMoney(kpis.receivable_overdue)} vencido`} />
       </section>
 
       <section className="mb-5 grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -63,7 +63,7 @@ export default async function ReportesPage() {
 
       <section className={report.scope === "tenant" ? "grid gap-4 lg:grid-cols-3" : "grid gap-4 lg:grid-cols-2"}>
         <Card>
-          <TintCardTitle icon={Wallet} title="Antigüedad de la deuda" tone="bad" aside={`${collection.overdue_count} vencidas`} />
+          <TintCardTitle icon={Wallet} title="Antigüedad de la deuda" aside={`${collection.overdue_count} vencidas`} />
           <BarChart data={collection.aging.map((bucket, index) => ({ label: bucket.label.replace(" días", "d"), value: bucket.amount, caption: formatMoney(bucket.amount, "PEN", { compact: true }), detail: `${bucket.count} cuentas · ${formatMoney(bucket.amount)}`, highlight: index > 0 && bucket.amount > 0 }))} height={110} />
         </Card>
         <ShareBars title="Ventas por canal" icon={Radio} rows={report.channels} tone="t3" empty="Sin ventas en el período." />

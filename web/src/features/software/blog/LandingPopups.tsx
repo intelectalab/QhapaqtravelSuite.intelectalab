@@ -165,7 +165,7 @@ function PopupHost({ page }: { page: PopupPage }) {
 
   const card = (
     <div ref={dialog} role="dialog" aria-modal={!slide} aria-labelledby={`popup-title-${current.code}`} className={cn("relative isolate overflow-hidden rounded-[24px] border border-line bg-surface p-6 shadow-[0_30px_80px_-30px_rgb(14_17_32/0.55)]", slide ? "w-[min(380px,calc(100vw-32px))] animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" : "w-[min(480px,calc(100vw-32px))] animate-[rise-in_520ms_cubic-bezier(0.22,1,0.36,1)_backwards] sm:p-8")}>
-      <span aria-hidden className="weave-band site-weave-run absolute inset-x-0 top-0 h-1.5 bg-[length:112px_100%]" />
+      <span aria-hidden className="brand-band absolute inset-x-0 top-0 h-1.5" />
       <span aria-hidden className="ambient-glow absolute inset-0 -z-10 opacity-70" />
       <button type="button" data-close onClick={close} aria-label="Cerrar" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-fg-3 transition hover:rotate-90 hover:bg-surface-2 hover:text-fg">
         <X size={17} />

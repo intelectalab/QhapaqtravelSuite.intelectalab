@@ -84,7 +84,7 @@ export function PlanCard({ plan, cycle, featured, index, compact = false, action
         featured ? "border-[color-mix(in_srgb,var(--tint)_55%,transparent)] shadow-[0_30px_60px_-36px_var(--tint)] lg:-my-3 lg:py-9" : "border-line shadow-card hover:border-[color-mix(in_srgb,var(--tint)_40%,transparent)]",
       )}
     >
-      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1.5 bg-[var(--tint)]", featured && "weave-band")} />
+      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1.5 bg-[var(--tint)]", featured && "brand-band")} />
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-[22px] font-bold tracking-tight text-fg">{plan.name}</h3>
