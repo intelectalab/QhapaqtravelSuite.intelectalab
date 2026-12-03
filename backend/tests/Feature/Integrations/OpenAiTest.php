@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Growth\Assistant\AssistantDraft;
+use App\Domain\Integrations\Adapters\OpenAiClient;
 use App\Domain\Integrations\Contracts\SalesAssistant;
 use App\Domain\Integrations\Support\DocumentText;
 use App\Domain\Platform\Actions\UpdateOpenAi;
@@ -46,7 +47,7 @@ it('el Super Admin guarda la clave de OpenAI: se prueba, se guarda cifrada, no s
 
     $summary = $this->putJson('/api/v1/platform/integrations/openai', ['api_key' => OPENAI_TEST_KEY, 'text_model' => 'gpt-5-mini', 'price_in' => '0.25'])->assertOk()->json('data');
 
-    expect($summary)->toMatchArray(['status' => 'lista', 'key_set' => true, 'key_hint' => '••••abcd', 'text_model' => 'gpt-5-mini', 'image_model' => 'gpt-image-1'])
+    expect($summary)->toMatchArray(['status' => 'lista', 'key_set' => true, 'key_hint' => '••••abcd', 'text_model' => 'gpt-5-mini', 'image_model' => 'gpt-image-2'])
         ->and(json_encode($summary))->not->toContain('ClaveDePrueba')
         ->and(openAiStored()['api_key'])->not->toContain('ClaveDePrueba')
         ->and(app(OpenAiSettings::class)->apiKey())->toBe(OPENAI_TEST_KEY)
@@ -205,7 +206,7 @@ it('el contenido del sitio y las imágenes salen de OpenAI', function () {
 
     expect($file)->toEndWith('.png')
         ->and(Storage::disk((string) config('filesystems.default'))->get($file))->toStartWith("\x89PNG");
-    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/images/generations') && $request['model'] === 'gpt-image-1' && $request['quality'] === 'medium' && str_contains((string) $request['prompt'], 'acuarela'));
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/images/generations') && $request['model'] === 'gpt-image-2' && $request['quality'] === 'medium' && str_contains((string) $request['prompt'], 'acuarela'));
 });
 
 it('fuera de las pruebas la IA de las agencias usa OpenAI sin interruptor en el .env', function () {
@@ -264,4 +265,18 @@ it('los borradores anteriores con las preguntas numeradas en las notas se muestr
     expect($draft['title'])->toBe('Agregar una noche')
         ->and($draft['pending'])->toBe(['¿Solo la noche o la excursión?', 'Fechas nuevas (hoy 2026-12-31 al 2027-01-03).', 'Categoría de hotel.'])
         ->and($draft['notes'])->toBe('Se propone el paquete. Además, se necesita disponibilidad de trenes.');
+});
+
+it('la prueba de la consola avisa cuando OpenAI ya retiró el modelo aunque siga en su lista', function () {
+    Http::fake([
+        'api.openai.com/v1/models/gpt-image-1' => Http::response(['id' => 'gpt-image-1', 'object' => 'model', 'shutdown_date' => '2026-10-23']),
+        'api.openai.com/v1/models/gpt-image-2' => Http::response(['id' => 'gpt-image-2', 'object' => 'model']),
+    ]);
+    $this->travelTo('2026-12-03 10:00:00');
+    $client = app(OpenAiClient::class);
+
+    $retired = $client->verify(OPENAI_TEST_KEY, 'gpt-image-1');
+    expect($retired->ok)->toBeFalse()
+        ->and($retired->message)->toContain('OpenAI retiró el modelo «gpt-image-1» el 23 de octubre de 2026')
+        ->and($client->verify(OPENAI_TEST_KEY, 'gpt-image-2')->ok)->toBeTrue();
 });

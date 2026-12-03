@@ -29,7 +29,7 @@ final class OpenAiSettingsController
         ], [
             'api_key.*' => 'Pega la clave tal como la muestra OpenAI: empieza con «sk-» y no lleva espacios.',
             'text_model.*' => 'Escribe el nombre del modelo tal como lo publica OpenAI, por ejemplo gpt-5-mini.',
-            'image_model.*' => 'Escribe el nombre del modelo de imágenes tal como lo publica OpenAI, por ejemplo gpt-image-1.',
+            'image_model.*' => 'Escribe el nombre del modelo de imágenes tal como lo publica OpenAI, por ejemplo gpt-image-2.',
             'price_in.*' => 'El precio de entrada va de 0 a 1000 USD por millón de tokens.',
             'price_out.*' => 'El precio de salida va de 0 a 1000 USD por millón de tokens.',
         ]);

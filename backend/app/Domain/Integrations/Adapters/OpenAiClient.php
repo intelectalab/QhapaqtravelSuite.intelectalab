@@ -9,6 +9,7 @@ use App\Domain\Platform\Support\OpenAiSettings;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -51,6 +52,12 @@ final class OpenAiClient
         }
 
         if ($response->successful()) {
+            $shutdown = $response->json('shutdown_date');
+
+            if (is_string($shutdown) && $shutdown !== '' && Carbon::parse($shutdown)->startOfDay()->lessThanOrEqualTo(now())) {
+                return AdapterResult::permanent("OpenAI retiró el modelo «{$model}» el ".Carbon::parse($shutdown)->locale('es')->isoFormat('D [de] MMMM [de] YYYY').'. Elige un modelo vigente.');
+            }
+
             return AdapterResult::success('ok', $model);
         }
 

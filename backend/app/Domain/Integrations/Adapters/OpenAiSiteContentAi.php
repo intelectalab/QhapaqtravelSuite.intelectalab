@@ -13,7 +13,8 @@ use RuntimeException;
 final class OpenAiSiteContentAi implements SiteContentAi
 {
     private const ROLE = 'Eres redactor web de una agencia de viajes y turismo en Perú. Escribes textos para su sitio: claros, concretos y que invitan a reservar, sin exageraciones ni emojis. '
-        .'Usas solo los datos que te entregan (nombre, lo que incluye, punto de encuentro, notas de la agencia). Nunca inventas precios, horarios, distancias ni servicios.';
+        .'Usas solo los datos que te entregan (nombre, lo que incluye, punto de encuentro, notas de la agencia). Nunca inventas precios, horarios, distancias ni servicios. '
+        .'El texto se publica tal cual para los viajeros: no incluyas notas para la agencia, avisos sobre datos que faltan ni indicaciones como «consulta con la agencia». Si un dato no está, simplemente no lo menciones.';
 
     private const TONES = [
         'cercano' => 'cálido y directo, tuteando con respeto',

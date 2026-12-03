@@ -15,7 +15,7 @@ final class OpenAiSettings
 
     public const DEFAULTS = [
         'text_model' => 'gpt-5-mini',
-        'image_model' => 'gpt-image-1',
+        'image_model' => 'gpt-image-2',
         'price_in' => '0.25',
         'price_out' => '2.00',
     ];
