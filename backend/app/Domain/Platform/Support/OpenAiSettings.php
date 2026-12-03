@@ -72,14 +72,13 @@ final class OpenAiSettings
             ->dividedBy(1_000_000, 4, RoundingMode::HALF_UP);
     }
 
-    public function summary(bool $simulated): array
+    public function summary(): array
     {
         $raw = $this->raw();
         $key = $this->apiKey();
 
         return [
             'provider' => 'openai',
-            'simulated' => $simulated,
             'key_set' => $key !== '',
             'key_hint' => $key === '' ? null : '••••'.mb_substr($key, -4),
             'text_model' => $this->textModel(),

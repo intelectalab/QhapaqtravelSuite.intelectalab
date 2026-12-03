@@ -25,7 +25,7 @@ final class UpdateOpenAi
 
     public function overview(): array
     {
-        return $this->settings->summary($this->simulated());
+        return $this->settings->summary();
     }
 
     public function update(array $data, PlatformUser $actor): array
@@ -94,10 +94,5 @@ final class UpdateOpenAi
         });
 
         return [...$this->overview(), 'test' => ['ok' => $ok, 'message' => $message]];
-    }
-
-    private function simulated(): bool
-    {
-        return (string) config('integrations.drivers.sales_ai', 'fake') === 'fake' && (string) config('integrations.drivers.site_content_ai', 'fake') === 'fake';
     }
 }

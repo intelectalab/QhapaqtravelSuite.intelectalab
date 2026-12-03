@@ -72,7 +72,7 @@ function TestOpenAi({ openai }: { openai: OpenAiSummary }) {
         </Button>
       )}
     >
-      {() => <p className="text-[13px] text-fg-2">{openai.simulated ? "Las funciones de IA siguen en modo simulado en este servidor. La prueba confirma la clave igual, para dejarla lista." : "La prueba consulta los modelos guardados con la clave de KipuControl."}</p>}
+      {() => <p className="text-[13px] text-fg-2">La prueba consulta los modelos guardados con la clave de KipuControl.</p>}
     </PanelAction>
   );
 }
@@ -96,7 +96,6 @@ export function OpenAiCard({ openai }: { openai: OpenAiSummary }) {
         <FieldList
           fields={[
             { label: "Estado", value: <Badge tone={status.tone}>{status.label}</Badge> },
-            { label: "Conector", value: openai.simulated ? <Badge tone="warn">Simulado</Badge> : "OpenAI API" },
             { label: "Clave de la API", value: openai.key_set ? <span className="font-mono text-[12.5px]">{openai.key_hint}</span> : "Sin configurar" },
             { label: "Modelo de texto", value: <span className="font-mono text-[12.5px]">{openai.text_model}</span> },
             { label: "Modelo de imágenes", value: <span className="font-mono text-[12.5px]">{openai.image_model}</span> },
@@ -105,10 +104,8 @@ export function OpenAiCard({ openai }: { openai: OpenAiSummary }) {
           ]}
         />
         {openai.check_status === "error" && openai.check_message && <p className="mt-3 rounded-xl bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] px-3.5 py-2.5 text-[12.5px] text-bad">{openai.check_message}</p>}
-        {(openai.simulated || !openai.key_set) && (
-          <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-fg-2">
-            {openai.simulated ? "El servidor usa el conector simulado: las agencias reciben respuestas de prueba. Puedes guardar y probar la clave desde ya; se usa cuando el servidor pase a OpenAI." : "Sin clave, las funciones de IA de las agencias muestran que todavía no están disponibles."}
-          </p>
+        {!openai.key_set && (
+          <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-fg-2">Sin clave, las funciones de IA de las agencias muestran que todavía no están disponibles. Con la clave guardada y probada, las agencias la usan de inmediato.</p>
         )}
         <div className="mt-3 flex justify-end">
           <TestOpenAi openai={openai} />

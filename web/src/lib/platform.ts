@@ -87,7 +87,6 @@ export interface WhatsappAppSummary {
 
 export interface OpenAiSummary {
   provider: "openai";
-  simulated: boolean;
   key_set: boolean;
   key_hint: string | null;
   text_model: string;

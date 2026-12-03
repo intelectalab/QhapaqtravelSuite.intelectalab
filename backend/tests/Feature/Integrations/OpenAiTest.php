@@ -2,6 +2,7 @@
 
 use App\Domain\Integrations\Contracts\SalesAssistant;
 use App\Domain\Integrations\Support\DocumentText;
+use App\Domain\Platform\Actions\UpdateOpenAi;
 use App\Domain\Platform\Support\OpenAiSettings;
 use Illuminate\Http\Client\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -204,4 +205,21 @@ it('el contenido del sitio y las imágenes salen de OpenAI', function () {
     expect($file)->toEndWith('.png')
         ->and(Storage::disk((string) config('filesystems.default'))->get($file))->toStartWith("\x89PNG");
     Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/images/generations') && $request['model'] === 'gpt-image-1' && $request['quality'] === 'medium' && str_contains((string) $request['prompt'], 'acuarela'));
+});
+
+it('fuera de las pruebas la IA de las agencias usa OpenAI sin interruptor en el .env', function () {
+    $original = $_SERVER['APP_ENV'];
+
+    try {
+        foreach (['local', 'staging', 'production'] as $environment) {
+            $_SERVER['APP_ENV'] = $environment;
+            $drivers = (require config_path('integrations.php'))['drivers'];
+
+            expect($drivers['sales_ai'])->toBe('openai')->and($drivers['site_content_ai'])->toBe('openai');
+        }
+    } finally {
+        $_SERVER['APP_ENV'] = $original;
+    }
+
+    expect(app(UpdateOpenAi::class)->overview())->not->toHaveKey('simulated');
 });
