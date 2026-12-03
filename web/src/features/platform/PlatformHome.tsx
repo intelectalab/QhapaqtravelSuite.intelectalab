@@ -56,7 +56,7 @@ export function PlatformHomeView({ home }: { home: PlatformHomeOverview }) {
           ) : (
             <ul className="flex flex-col gap-2">
               {home.alerts.map((alert, index) => (
-                <ToneScope key={`${alert.kind}-${alert.title}`} tone={alert.tone}>
+                <ToneScope key={`${alert.kind}-${alert.href}-${index}`} tone={alert.tone}>
                   <li className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 50}ms` }}>
                     <Link href={alert.href} className="group flex items-center gap-3 rounded-[12px] border border-[color-mix(in_srgb,var(--tint)_20%,transparent)] bg-[color-mix(in_srgb,var(--tint)_6%,var(--surface))] px-3 py-2.5 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--tint)_45%,transparent)]">
                       <span className="h-8 w-1.5 flex-none rounded-full bg-[var(--tint)]" />
