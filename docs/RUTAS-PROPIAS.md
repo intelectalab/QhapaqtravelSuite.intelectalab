@@ -319,7 +319,7 @@ Agregadas el 10 de noviembre de 2026. Editor del sitio público de cada agencia 
 | `POST /admin/site-design/discard` | Editar, borrar o cambiar estado | Vuelve el borrador a lo publicado. |
 | `POST /admin/site-design/versions/{}/restore` | Editar, borrar o cambiar estado | Copia una versión publicada al borrador. |
 | `GET /admin/site-design/preview` | Lectura de pantalla | Diseño del borrador ya resuelto (colores y aviso) para la vista previa. |
-| `POST /admin/site-design/images` | Acción propia | Sube una imagen para la portada o un banner (antivirus, JPG, PNG o WebP, hasta 4 MB). |
+| `POST /admin/site-design/images` | Acción propia | Sube una imagen para la portada, un banner, el logo o el favicon (antivirus, JPG, PNG o WebP, hasta 4 MB). El favicon debe ser cuadrado y de 48 px o más (422 SITE-BR-07 al guardar el borrador). |
 | `DELETE /admin/site-design/images/{}` | Editar, borrar o cambiar estado | Borra una imagen que no está en uso. |
 | `GET /public/site/images/{}` | Lectura de pantalla | Sirve la imagen en el sitio público de la agencia. |
 

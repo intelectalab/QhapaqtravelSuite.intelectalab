@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock3, Heart, Mail, Menu, MessageCircle, MessageSquareText, Moon, ShoppingBag, Sun, UserRound, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -11,7 +12,7 @@ import { trackSiteEvent } from "@/lib/site-analytics";
 import { LOCALE_NAME, SITE_LOCALES } from "@/lib/site-i18n";
 import { applyTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 import { useStoredValue } from "@/lib/useStoredValue";
-import type { SiteNavLinkId } from "@/lib/site-design";
+import { DEFAULT_BRAND, LOGO_HEIGHT, siteLogos, type SiteNavLinkId } from "@/lib/site-design";
 import { useSite } from "./SiteContext";
 import { CurrencySwitch } from "./SiteMoney";
 
@@ -73,17 +74,35 @@ function LocaleSwitch({ variant = "header" }: { variant?: "header" | "bar" }) {
 }
 
 export function AgencyMark({ name, initials, logo, inverted = false }: { name: string; initials: string; logo: string | null; inverted?: boolean }) {
-  const { href, t } = useSite();
+  const { href, t, design, base } = useSite();
+  const brand = design?.brand ?? DEFAULT_BRAND;
+  const logos = siteLogos(design, base, logo);
+  const height = LOGO_HEIGHT[brand.logo_size];
+  const picture = (src: string, className?: string) => <Image src={src} alt="" unoptimized width={480} height={160} data-testid="site-logo" className={cn("w-auto max-w-[200px] object-contain object-left transition-transform duration-300 group-hover:scale-[1.03]", className)} style={{ height }} />;
+  const withName = brand.show_name || !logos.light;
   return (
     <Link href={href()} className="group flex min-w-0 items-center gap-2.5" aria-label={t.header.home(name)}>
-      <span className="relative grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-xl bg-brand text-[13px] font-bold tracking-wide text-brand-fg shadow-[0_8px_18px_-10px_var(--brand)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
-        {logo ? <span aria-hidden className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url(${logo})` }} /> : initials}
-        <span aria-hidden className="brand-band absolute inset-x-0 bottom-0 h-[3px] opacity-80" />
-      </span>
-      <span className="min-w-0 leading-tight">
-        <b className={cn("block truncate text-[16px] font-bold tracking-tight", inverted ? "text-white" : "text-fg")}>{name}</b>
-        <span className={cn("block truncate text-[10.5px] font-medium tracking-[0.14em]", inverted ? "text-white/60" : "text-fg-3")}>{t.header.tagline}</span>
-      </span>
+      {logos.light && logos.dark ? (
+        inverted ? (
+          picture(logos.dark, "flex-none")
+        ) : (
+          <span className="flex-none">
+            {picture(logos.light, "dark:hidden")}
+            {picture(logos.dark, "hidden dark:block")}
+          </span>
+        )
+      ) : (
+        <span className="relative grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-xl bg-brand text-[13px] font-bold tracking-wide text-brand-fg shadow-[0_8px_18px_-10px_var(--brand)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+          {initials}
+          <span aria-hidden className="brand-band absolute inset-x-0 bottom-0 h-[3px] opacity-80" />
+        </span>
+      )}
+      {withName && (
+        <span className="min-w-0 leading-tight">
+          <b className={cn("block truncate text-[16px] font-bold tracking-tight", inverted ? "text-white" : "text-fg")}>{name}</b>
+          <span className={cn("block truncate text-[10.5px] font-medium tracking-[0.14em]", inverted ? "text-white/60" : "text-fg-3")}>{t.header.tagline}</span>
+        </span>
+      )}
     </Link>
   );
 }

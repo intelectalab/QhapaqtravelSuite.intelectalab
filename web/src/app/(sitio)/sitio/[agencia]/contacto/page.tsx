@@ -2,34 +2,32 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/features/site/Forms";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
-import { getSiteProfile, siteBase } from "@/lib/server/site";
+import { getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Contacto" };
-
-const REASONS = [
-  { value: "cotizar", label: "Quiero cotizar un viaje" },
-  { value: "reserva", label: "Tengo una reserva" },
-  { value: "pagos", label: "Pagos y comprobantes" },
-  { value: "otro", label: "Otra consulta" },
-];
+export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/contacto">): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).contact.eyebrow };
+}
 
 export default async function ContactPage({ params }: PageProps<"/sitio/[agencia]/contacto">) {
   const { agencia } = await params;
-  const [profile, base] = await Promise.all([getSiteProfile(agencia), siteBase(agencia)]);
+  const [profile, base, site] = await Promise.all([getSiteProfile(agencia), siteBase(agencia), getSiteText(agencia)]);
+  const t = site.contact;
+  const reasons = Object.entries(t.reasons).map(([value, label]) => ({ value, label }));
 
   return (
     <>
-      <PageHero eyebrow="Contacto" title="Hablemos de tu próximo viaje" description="Escríbenos y te responderemos en horario de oficina. Si quieres una propuesta completa, usa el formulario de viajes a medida.">
+      <PageHero eyebrow={t.eyebrow} title={t.title} description={t.description}>
         <div className="mt-5">
-          <Breadcrumbs items={[{ label: "Inicio", href: siteHref(base) }, { label: "Contacto" }]} />
+          <Breadcrumbs items={[{ label: site.common.home, href: siteHref(base) }, { label: t.eyebrow }]} />
         </div>
       </PageHero>
       <div className="mx-auto grid max-w-[1240px] gap-8 px-5 pt-10 sm:px-8 lg:grid-cols-[1fr_360px]">
-        <ContactForm reasons={REASONS} />
+        <ContactForm reasons={reasons} />
         <aside className="grid gap-3 lg:self-start">
           <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-            <h2 className="text-[15px] font-semibold text-fg">Canales de atención</h2>
+            <h2 className="text-[15px] font-semibold text-fg">{t.channels}</h2>
             <ul className="mt-3 grid gap-2.5 text-[13.5px] text-fg-2">
               {profile.agency.phone && (
                 <li className="flex items-center gap-2.5">
@@ -52,7 +50,7 @@ export default async function ContactPage({ params }: PageProps<"/sitio/[agencia
               <b className="flex items-center gap-2 text-[14px] font-semibold text-fg">
                 <MapPin size={15} className="text-brand-ink" />
                 {sede.name}
-                {sede.is_main && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-fg-3">Principal</span>}
+                {sede.is_main && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-fg-3">{t.main}</span>}
               </b>
               <p className="mt-1 text-[13px] text-fg-2">{sede.address}</p>
               {sede.phone && <p className="mt-0.5 select-all text-[12.5px] text-fg-3">{sede.phone}</p>}

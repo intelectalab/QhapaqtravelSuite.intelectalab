@@ -48,6 +48,30 @@ final class SiteDesign
 
     public const SOCIAL = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'whatsapp' => 'WhatsApp'];
 
+    public const LOGO_SIZES = ['pequeno' => 'Pequeño', 'mediano' => 'Mediano', 'grande' => 'Grande'];
+
+    public const CARD_RATIOS = ['panoramica' => 'Panorámica', 'horizontal' => 'Horizontal', 'cuadrada' => 'Cuadrada', 'vertical' => 'Vertical'];
+
+    public const CARD_COLUMNS = ['3' => 'Tres por fila', '4' => 'Cuatro por fila'];
+
+    public const CARD_ACTIONS = ['auto' => 'Según el estilo', 'salida' => 'Próxima salida', 'boton' => 'Botón para reservar', 'nada' => 'Solo el precio'];
+
+    public const CARD_PLACEHOLDERS = ['ilustracion' => 'Ilustración de paisaje', 'color' => 'Color de la marca', 'logo' => 'Tu logo sobre color'];
+
+    public const CARD_FIELDS = [
+        'destination' => 'Destino sobre la foto',
+        'category' => 'Categoría',
+        'rating' => 'Estrellas y reseñas',
+        'duration' => 'Duración',
+        'modality' => 'Modalidad',
+        'languages' => 'Idiomas',
+        'list_price' => 'Precio antes de la oferta',
+    ];
+
+    public const MAX_CARD_TAGS = 3;
+
+    public const FAVICON_MIN_PX = 48;
+
     public const LOCALES = ['es', 'en'];
 
     public const TEXTS = [
@@ -91,6 +115,57 @@ final class SiteDesign
         'footer.explore' => 40,
         'footer.help' => 40,
         'footer.contactTitle' => 40,
+        'cards.perPerson' => 30,
+        'cards.perVehicle' => 30,
+        'cards.nextDeparture' => 30,
+        'cards.daily' => 30,
+        'cards.confirmation' => 30,
+        'cards.noReviews' => 30,
+        'cards.book' => 20,
+        'contact.eyebrow' => 30,
+        'contact.title' => 90,
+        'contact.description' => 240,
+        'contact.channels' => 40,
+        'contact.reasons.cotizar' => 40,
+        'contact.reasons.reserva' => 40,
+        'contact.reasons.pagos' => 40,
+        'contact.reasons.otro' => 40,
+        'contact.form.send' => 30,
+        'about.eyebrow' => 30,
+        'about.title' => 90,
+        'about.description' => 240,
+        'about.offices' => 40,
+        'about.company' => 40,
+        'about.contact' => 40,
+        'listing.catalogEyebrow' => 30,
+        'listing.allCatalog' => 90,
+        'listing.catalogDescription' => 240,
+        'listing.kinds.tours.title' => 60,
+        'listing.kinds.tours.description' => 200,
+        'listing.kinds.paquetes.title' => 60,
+        'listing.kinds.paquetes.description' => 200,
+        'listing.kinds.experiencias.title' => 60,
+        'listing.kinds.experiencias.description' => 200,
+        'listing.kinds.traslados.title' => 60,
+        'listing.kinds.traslados.description' => 200,
+        'listing.emptyTitle' => 90,
+        'listing.emptyBody' => 240,
+        'destinations.eyebrow' => 30,
+        'destinations.title' => 90,
+        'destinations.description' => 240,
+        'destinations.tailoredTitle' => 90,
+        'destinations.tailoredBody' => 240,
+        'destinations.noProducts' => 240,
+        'offers.eyebrow' => 30,
+        'offers.title' => 90,
+        'offers.description' => 240,
+        'offers.codesTitle' => 60,
+        'offers.departuresTitle' => 60,
+        'offers.empty' => 240,
+        'blog.eyebrow' => 30,
+        'blog.title' => 90,
+        'blog.description' => 240,
+        'blog.empty' => 200,
     ];
 
     public const MAX_PROMOS = 6;
@@ -120,6 +195,15 @@ final class SiteDesign
             'footer' => ['show_sedes' => true, 'show_fx' => true, 'social' => array_fill_keys(array_keys(self::SOCIAL), '')],
             'seo' => ['title' => '', 'description' => ''],
             'texts' => ['es' => (object) [], 'en' => (object) []],
+            'brand' => ['logo_light' => null, 'logo_dark' => null, 'favicon' => null, 'logo_size' => 'mediano', 'show_name' => true],
+            'cards' => [
+                'ratio' => 'panoramica',
+                'columns' => '4',
+                'tags' => 2,
+                'action' => 'auto',
+                'placeholder' => 'ilustracion',
+                'fields' => array_fill_keys(array_keys(self::CARD_FIELDS), true),
+            ],
         ];
     }
 
@@ -185,7 +269,24 @@ final class SiteDesign
             'design.seo.title' => ['nullable', 'string', 'max:70'],
             'design.seo.description' => ['nullable', 'string', 'max:160'],
             'design.texts' => ['present', 'array'],
+            'design.brand' => ['sometimes', 'array'],
+            'design.brand.logo_light' => ['nullable', 'uuid'],
+            'design.brand.logo_dark' => ['nullable', 'uuid'],
+            'design.brand.favicon' => ['nullable', 'uuid'],
+            'design.brand.logo_size' => ['sometimes', 'required', $in(self::LOGO_SIZES)],
+            'design.brand.show_name' => ['sometimes', 'required', 'boolean'],
+            'design.cards' => ['sometimes', 'array'],
+            'design.cards.ratio' => ['sometimes', 'required', $in(self::CARD_RATIOS)],
+            'design.cards.columns' => ['sometimes', 'required', $in(self::CARD_COLUMNS)],
+            'design.cards.tags' => ['sometimes', 'required', 'integer', 'between:0,'.self::MAX_CARD_TAGS],
+            'design.cards.action' => ['sometimes', 'required', $in(self::CARD_ACTIONS)],
+            'design.cards.placeholder' => ['sometimes', 'required', $in(self::CARD_PLACEHOLDERS)],
+            'design.cards.fields' => ['sometimes', 'array'],
         ];
+
+        foreach (array_keys(self::CARD_FIELDS) as $field) {
+            $rules["design.cards.fields.{$field}"] = ['sometimes', 'required', 'boolean'];
+        }
 
         foreach (array_keys(self::SOCIAL) as $network) {
             $rules["design.footer.social.{$network}"] = ['nullable', 'string', 'max:200', 'regex:/^https:\/\/[^\s]+$/u'];
@@ -219,6 +320,8 @@ final class SiteDesign
             'design.footer.social.*.regex' => 'Las redes sociales deben ser enlaces https://.',
             'design.seo.title.max' => 'El título para buscadores admite hasta 70 caracteres.',
             'design.seo.description.max' => 'La descripción para buscadores admite hasta 160 caracteres.',
+            'design.brand.*.uuid' => 'Elige una imagen de la galería.',
+            'design.cards.tags.*' => 'Las tarjetas muestran de 0 a '.self::MAX_CARD_TAGS.' etiquetas.',
         ];
     }
 
@@ -290,6 +393,15 @@ final class SiteDesign
         $announcement = [...$defaults['announcement'], ...array_intersect_key((array) ($design['announcement'] ?? []), $defaults['announcement'])];
         $announcement = array_map(fn (mixed $value): string => trim((string) $value), $announcement);
 
+        $brand = [...$defaults['brand'], ...array_intersect_key((array) ($design['brand'] ?? []), $defaults['brand'])];
+
+        foreach (['logo_light', 'logo_dark', 'favicon'] as $image) {
+            $brand[$image] = $brand[$image] ?: null;
+        }
+
+        $brand['logo_size'] = array_key_exists((string) $brand['logo_size'], self::LOGO_SIZES) ? (string) $brand['logo_size'] : $defaults['brand']['logo_size'];
+        $brand['show_name'] = (bool) $brand['show_name'];
+
         $nav = (array) ($design['nav'] ?? []);
         $footer = (array) ($design['footer'] ?? []);
         $social = [];
@@ -326,6 +438,28 @@ final class SiteDesign
             'footer' => ['show_sedes' => (bool) ($footer['show_sedes'] ?? true), 'show_fx' => (bool) ($footer['show_fx'] ?? true), 'social' => $social],
             'seo' => ['title' => trim((string) ($design['seo']['title'] ?? '')), 'description' => trim((string) ($design['seo']['description'] ?? ''))],
             'texts' => self::texts((array) ($design['texts'] ?? [])),
+            'brand' => $brand,
+            'cards' => self::cards((array) ($design['cards'] ?? [])),
+        ];
+    }
+
+    public static function cards(array $cards): array
+    {
+        $defaults = self::defaults()['cards'];
+        $pick = fn (string $key, array $options): string => array_key_exists((string) ($cards[$key] ?? ''), $options) ? (string) $cards[$key] : $defaults[$key];
+        $fields = [];
+
+        foreach (array_keys(self::CARD_FIELDS) as $field) {
+            $fields[$field] = (bool) ($cards['fields'][$field] ?? true);
+        }
+
+        return [
+            'ratio' => $pick('ratio', self::CARD_RATIOS),
+            'columns' => $pick('columns', self::CARD_COLUMNS),
+            'tags' => max(0, min(self::MAX_CARD_TAGS, (int) ($cards['tags'] ?? $defaults['tags']))),
+            'action' => $pick('action', self::CARD_ACTIONS),
+            'placeholder' => $pick('placeholder', self::CARD_PLACEHOLDERS),
+            'fields' => $fields,
         ];
     }
 
@@ -356,12 +490,14 @@ final class SiteDesign
 
     public static function images(array $design): array
     {
-        return array_values(array_unique(array_filter([$design['hero']['image_id'] ?? null, ...array_column($design['promos'] ?? [], 'image_id')])));
+        $brand = (array) ($design['brand'] ?? []);
+
+        return array_values(array_unique(array_filter([$design['hero']['image_id'] ?? null, ...array_column($design['promos'] ?? [], 'image_id'), $brand['logo_light'] ?? null, $brand['logo_dark'] ?? null, $brand['favicon'] ?? null])));
     }
 
     public static function areas(array $before, array $after): array
     {
-        $labels = ['theme' => 'Marca y estilo', 'andes' => 'Ajustes de Andes Clásico', 'hero' => 'Portada', 'sections' => 'Secciones de la portada', 'announcement' => 'Aviso superior', 'promos' => 'Banners', 'nav' => 'Menú', 'footer' => 'Pie de página', 'seo' => 'Buscadores', 'texts' => 'Textos'];
+        $labels = ['theme' => 'Marca y estilo', 'andes' => 'Ajustes de Andes Clásico', 'hero' => 'Portada', 'sections' => 'Secciones de la portada', 'announcement' => 'Aviso superior', 'promos' => 'Banners', 'nav' => 'Menú', 'footer' => 'Pie de página', 'seo' => 'Buscadores', 'texts' => 'Textos', 'brand' => 'Logo y favicon', 'cards' => 'Tarjetas de tours'];
         $changed = [];
 
         foreach ($labels as $key => $label) {
@@ -391,6 +527,14 @@ final class SiteDesign
             'social' => $options(self::SOCIAL),
             'texts' => array_map(fn (string $key, int $max): array => ['key' => $key, 'max' => $max], array_keys(self::TEXTS), self::TEXTS),
             'max_promos' => self::MAX_PROMOS,
+            'logo_sizes' => $options(self::LOGO_SIZES),
+            'card_ratios' => $options(self::CARD_RATIOS),
+            'card_columns' => $options(self::CARD_COLUMNS),
+            'card_actions' => $options(self::CARD_ACTIONS),
+            'card_placeholders' => $options(self::CARD_PLACEHOLDERS),
+            'card_fields' => $options(self::CARD_FIELDS),
+            'max_card_tags' => self::MAX_CARD_TAGS,
+            'favicon_min_px' => self::FAVICON_MIN_PX,
             'andes' => ['ink' => self::ANDES_INK, 'min_contrast' => self::ANDES_MIN_CONTRAST, 'defaults' => self::defaults()['andes']],
         ];
     }

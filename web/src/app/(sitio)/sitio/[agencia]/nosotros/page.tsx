@@ -3,20 +3,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RichText } from "@/components/ui/RichText";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
-import { getSiteAbout, getSiteProfile, siteBase, siteLocale } from "@/lib/server/site";
+import { getSiteAbout, getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { siteText } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/nosotros">): Promise<Metadata> {
   const { agencia } = await params;
-  const [profile, locale] = await Promise.all([getSiteProfile(agencia), siteLocale()]);
-  return { title: siteText(locale).about.title(profile.agency.name) };
+  const [profile, site] = await Promise.all([getSiteProfile(agencia), getSiteText(agencia)]);
+  return { title: site.about.title(profile.agency.name) };
 }
 
 export default async function AboutPage({ params }: PageProps<"/sitio/[agencia]/nosotros">) {
   const { agencia } = await params;
-  const [about, profile, base, locale] = await Promise.all([getSiteAbout(agencia), getSiteProfile(agencia), siteBase(agencia), siteLocale()]);
-  const site = siteText(locale);
+  const [about, profile, base, site] = await Promise.all([getSiteAbout(agencia), getSiteProfile(agencia), siteBase(agencia), getSiteText(agencia)]);
   const t = site.about;
   const stats = [
     { icon: Compass, label: t.products, value: String(about.stats.products) },

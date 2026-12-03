@@ -15,9 +15,9 @@ import { TrackEvent } from "@/features/site/SiteAnalytics";
 import { StructuredData, breadcrumbNode, faqNode, tripNode } from "@/features/site/StructuredData";
 import { siteOrigin } from "@/lib/server/site-seo";
 import { WishButton } from "@/features/site/Account";
-import { accountFetch, accountToken, getSiteProduct, siteBase, siteLocale } from "@/lib/server/site";
+import { accountFetch, accountToken, getSiteProduct, getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
+import { productGridClass } from "@/lib/site-design";
 import { siteHref } from "@/lib/site";
-import { siteText } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/tours/[slug]">): Promise<Metadata> {
   const { agencia, slug } = await params;
@@ -30,10 +30,9 @@ const MIN_AGE_TEXT = /edad\s+m[ií]nima|minimum\s+age/i;
 export default async function ProductPage({ params, searchParams }: PageProps<"/sitio/[agencia]/tours/[slug]">) {
   const [{ agencia, slug }, search] = await Promise.all([params, searchParams]);
   const fecha = typeof search.fecha === "string" ? search.fecha : undefined;
-  const [detail, base, locale, token, origin] = await Promise.all([getSiteProduct(agencia, slug), siteBase(agencia), siteLocale(), accountToken(agencia), siteOrigin(agencia)]);
+  const [detail, base, site, token, origin, profile] = await Promise.all([getSiteProduct(agencia, slug), siteBase(agencia), getSiteText(agencia), accountToken(agencia), siteOrigin(agencia), getSiteProfile(agencia)]);
   const wishlist = token ? await accountFetch<{ items: { slug: string }[] }>(agencia, "/me/wishlist") : null;
   const signedIn = wishlist?.ok === true;
-  const site = siteText(locale);
   const t = site.product;
   const { product } = detail;
   const facts = [
@@ -231,7 +230,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
       {detail.related.length > 0 && (
         <section className="mx-auto max-w-[1240px] px-5 pt-16 sm:px-8">
           <SectionHeading eyebrow={t.related.eyebrow} title={t.related.title} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={productGridClass(profile.design.cards)}>
             {detail.related.map((item, index) => (
               <ProductCard key={item.slug} product={item} base={base} index={index} />
             ))}

@@ -5,9 +5,9 @@ import { RichText } from "@/components/ui/RichText";
 import { cn } from "@/lib/cn";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { formatDate } from "@/lib/format";
-import { getSitePage, siteBase, siteLocale } from "@/lib/server/site";
+import { getSitePage, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { DATE_LOCALE, siteText } from "@/lib/site-i18n";
+import { DATE_LOCALE } from "@/lib/site-i18n";
 
 const LEGAL = ["terminos", "privacidad", "cookies", "cancelacion"] as const;
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/l
 export default async function LegalPage({ params }: PageProps<"/sitio/[agencia]/legal/[slug]">) {
   const { agencia, slug } = await params;
   const [page, base, locale] = await Promise.all([getSitePage(agencia, slug), siteBase(agencia), siteLocale()]);
-  const site = siteText(locale);
+  const site = await getSiteText(agencia);
   const t = site.legal;
 
   return (

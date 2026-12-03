@@ -5,10 +5,10 @@ import { RichText } from "@/components/ui/RichText";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { StructuredData, breadcrumbNode, postNode } from "@/features/site/StructuredData";
 import { formatDate } from "@/lib/format";
-import { getSitePost, getSiteProfile, siteBase, siteLocale } from "@/lib/server/site";
+import { getSitePost, getSiteProfile, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
 import { siteOrigin } from "@/lib/server/site-seo";
 import { siteHref } from "@/lib/site";
-import { DATE_LOCALE, siteText } from "@/lib/site-i18n";
+import { DATE_LOCALE } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/blog/[slug]">): Promise<Metadata> {
   const { agencia, slug } = await params;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/b
 export default async function BlogPostPage({ params }: PageProps<"/sitio/[agencia]/blog/[slug]">) {
   const { agencia, slug } = await params;
   const [post, base, locale, origin, profile] = await Promise.all([getSitePost(agencia, slug), siteBase(agencia), siteLocale(), siteOrigin(agencia), getSiteProfile(agencia)]);
-  const site = siteText(locale);
+  const site = await getSiteText(agencia);
   const t = site.blog;
   const meta = [post.published_at ? formatDate(post.published_at, "short", DATE_LOCALE[locale]) : null, post.author ? t.by(post.author) : null].filter(Boolean).join(" · ");
 

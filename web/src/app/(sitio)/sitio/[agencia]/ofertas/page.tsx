@@ -4,18 +4,17 @@ import { DepartureCard } from "@/features/site/Cards";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { Newsletter } from "@/features/site/Newsletter";
 import { OfferGrid, PromoCodes } from "@/features/site/Offers";
-import { getSiteOffers, siteBase, siteLocale } from "@/lib/server/site";
+import { getSiteOffers, getSiteText, siteBase } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { siteText } from "@/lib/site-i18n";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: siteText(await siteLocale()).offers.title };
+export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/ofertas">): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).offers.title };
 }
 
 export default async function OffersPage({ params }: PageProps<"/sitio/[agencia]/ofertas">) {
   const { agencia } = await params;
-  const [data, base, locale] = await Promise.all([getSiteOffers(agencia), siteBase(agencia), siteLocale()]);
-  const site = siteText(locale);
+  const [data, base, site] = await Promise.all([getSiteOffers(agencia), siteBase(agencia), getSiteText(agencia)]);
   const t = site.offers;
   const empty = data.offers.length === 0 && data.codes.length === 0;
 

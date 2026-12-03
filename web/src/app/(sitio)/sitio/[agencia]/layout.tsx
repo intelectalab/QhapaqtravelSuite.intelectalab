@@ -13,16 +13,18 @@ import { REALMS } from "@/lib/realms";
 import { NONCE_HEADER } from "@/lib/security-headers";
 import { accountFetch, accountToken, getSiteProfile, siteBase, siteCurrency, siteLocale } from "@/lib/server/site";
 import { siteOrigin } from "@/lib/server/site-seo";
-import { andesStyle, siteThemeStyle } from "@/lib/site-design";
+import { andesStyle, siteImageHref, siteLogos, siteThemeStyle } from "@/lib/site-design";
 import { SITE_FONT_VARIABLES } from "@/lib/site-fonts";
 import { siteText } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: LayoutProps<"/sitio/[agencia]">): Promise<Metadata> {
   const { agencia } = await params;
-  const [profile, locale] = await Promise.all([getSiteProfile(agencia), siteLocale()]);
+  const [profile, locale, base] = await Promise.all([getSiteProfile(agencia), siteLocale(), siteBase(agencia)]);
   const t = siteText(locale);
   const seo = profile.design.seo;
+  const favicon = profile.design.brand?.favicon;
   return {
+    ...(favicon ? { icons: { icon: siteImageHref(base, favicon), apple: siteImageHref(base, favicon) } } : {}),
     title: { absolute: seo.title || t.meta.title(profile.agency.name), template: `%s · ${profile.agency.name}` },
     description: seo.description || t.meta.description(profile.agency.legal_name),
     ...(profile.preview || profile.templatePreview ? { robots: { index: false, follow: false } } : {}),
@@ -41,7 +43,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
   return (
     <SiteProvider value={{ agencia, base, name: profile.agency.name, locale, design, whatsapp: profile.agency.whatsapp?.url ?? null, currency: profile.currency ? { ...profile.currency, selected: currency } : null }}>
       <div id="site-root" lang={locale} data-site-style={design.theme.style ?? "actual"} data-andes-serif={andes && design.andes?.serif_titles === false ? "off" : undefined} style={style} className={`${SITE_FONT_VARIABLES} flex min-h-screen flex-col bg-bg text-fg [--accent:var(--site-accent)] dark:[--accent:color-mix(in_srgb,var(--t1)_45%,#b9c2ff)]`}>
-        <StructuredData data={agencyNode(profile, origin)} />
+        <StructuredData data={agencyNode({ ...profile, agency: { ...profile.agency, logo: siteLogos(design, origin, profile.agency.logo).light } }, origin)} />
         {profile.preview && <PreviewBridge agencia={agencia} />}
         {profile.banner && <SiteBanner banner={profile.banner} base={base} />}
         <SiteTopBar email={profile.agency.email} whatsapp={profile.agency.whatsapp?.url ?? (design.footer.social.whatsapp || null)} hours={profile.hours?.summary[locale] ?? null} />
@@ -55,3 +57,4 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
     </SiteProvider>
   );
 }
+

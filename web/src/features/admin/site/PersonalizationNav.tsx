@@ -1,12 +1,14 @@
 "use client";
 
-import { GalleryHorizontalEnd, LayoutPanelTop, ListOrdered, Menu, Paintbrush, Palette, Rocket, Search, Type } from "lucide-react";
+import { BadgeCheck, GalleryHorizontalEnd, LayoutGrid, LayoutPanelTop, ListOrdered, Menu, Paintbrush, Palette, Rocket, Search, Type } from "lucide-react";
 import { SectionNav } from "@/components/ui/SectionNav";
 import { SITE_SECTIONS, type PersonalizationSection, type SiteSectionKey } from "./sections";
 
 const ICONS: Record<SiteSectionKey, typeof Palette> = {
+  "sitio-logo": BadgeCheck,
   "sitio-estilo": Paintbrush,
   "sitio-portada": LayoutPanelTop,
+  "sitio-tarjetas": LayoutGrid,
   "sitio-secciones": ListOrdered,
   "sitio-banners": GalleryHorizontalEnd,
   "sitio-menu": Menu,

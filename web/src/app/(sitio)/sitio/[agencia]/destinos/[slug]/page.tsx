@@ -10,10 +10,10 @@ import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { ReviewsSection } from "@/features/site/Reviews";
 import { StructuredData, breadcrumbNode, destinationNode, faqNode } from "@/features/site/StructuredData";
 import { formatMoney } from "@/lib/format";
-import { getSiteDestination, siteBase, siteLocale } from "@/lib/server/site";
+import { getSiteDestination, getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
+import { productGridClass } from "@/lib/site-design";
 import { siteOrigin } from "@/lib/server/site-seo";
 import { siteHref } from "@/lib/site";
-import { siteText } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/destinos/[slug]">): Promise<Metadata> {
   const { agencia, slug } = await params;
@@ -23,8 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/d
 
 export default async function DestinationPage({ params }: PageProps<"/sitio/[agencia]/destinos/[slug]">) {
   const { agencia, slug } = await params;
-  const [data, base, locale, origin] = await Promise.all([getSiteDestination(agencia, slug), siteBase(agencia), siteLocale(), siteOrigin(agencia)]);
-  const site = siteText(locale);
+  const [data, base, site, origin, profile] = await Promise.all([getSiteDestination(agencia, slug), siteBase(agencia), getSiteText(agencia), siteOrigin(agencia), getSiteProfile(agencia)]);
   const t = site.destinations;
   const { destination } = data;
   const facts = [
@@ -106,7 +105,7 @@ export default async function DestinationPage({ params }: PageProps<"/sitio/[age
         <section>
           <SectionHeading eyebrow={t.todo.eyebrow} title={t.todo.title(destination.name)} />
           {data.products.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={productGridClass(profile.design.cards)}>
               {data.products.map((product, index) => (
                 <ProductCard key={product.slug} product={product} base={base} index={index} />
               ))}

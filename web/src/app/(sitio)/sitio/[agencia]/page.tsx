@@ -15,7 +15,7 @@ import { SearchBar } from "@/features/site/SearchBar";
 import { cn } from "@/lib/cn";
 import { getSiteHome, getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { siteImageHref, type SiteSectionId } from "@/lib/site-design";
+import { productGridClass, siteImageHref, type SiteSectionId } from "@/lib/site-design";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]">): Promise<Metadata> {
   const { agencia } = await params;
@@ -63,7 +63,7 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
     featured: (
       <section>
         <SectionHeading eyebrow={t.featured.eyebrow} title={t.featured.title} description={t.featured.description} action={<MoreLink href={siteHref(base, "/tours")} label={t.featured.more} />} />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className={productGridClass(profile.design.cards)}>
           {home.featured.map((product, index) => (
             <ProductCard key={product.slug} product={product} base={base} index={index} />
           ))}

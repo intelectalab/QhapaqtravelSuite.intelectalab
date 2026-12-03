@@ -71,6 +71,7 @@ final class SiteDesignStudio
 
             $normalized = SiteDesign::normalize($design);
             $this->ensureImages($normalized);
+            $this->ensureFavicon($normalized['brand']['favicon']);
             $values = ['draft' => json_encode($normalized, JSON_UNESCAPED_UNICODE), 'draft_updated_at' => now()->utc(), 'draft_updated_by' => $user->getKey()];
 
             if ($row === null) {
@@ -145,6 +146,11 @@ final class SiteDesignStudio
             $design = SiteDesign::fill($this->decode($stored));
             $design['hero']['image_id'] = $this->liveImage($design['hero']['image_id']);
             $design['promos'] = array_map(fn (array $promo): array => [...$promo, 'image_id' => $this->liveImage($promo['image_id'])], $design['promos']);
+
+            foreach (['logo_light', 'logo_dark', 'favicon'] as $image) {
+                $design['brand'][$image] = $this->liveImage($design['brand'][$image]);
+            }
+
             $row = $this->lockedRow();
             $values = ['draft' => json_encode($design, JSON_UNESCAPED_UNICODE), 'draft_updated_at' => now()->utc(), 'draft_updated_by' => $user->getKey()];
 
@@ -230,7 +236,7 @@ final class SiteDesignStudio
         $inUse = array_merge(SiteDesign::images($this->draftOf($row)), $row?->published !== null ? SiteDesign::images(SiteDesign::fill($this->decode($row->published))) : []);
 
         if (in_array($id, $inUse, true)) {
-            throw ApiException::unprocessable('SITE-BR-05', 'La imagen se usa en el borrador o en el sitio publicado. Quítala de la portada o del banner antes de borrarla.');
+            throw ApiException::unprocessable('SITE-BR-05', 'La imagen se usa en el borrador o en el sitio publicado. Quítala de la portada, del banner, del logo o del favicon antes de borrarla.');
         }
 
         DB::table('site_design_images')->where('id', $id)->update(['deleted_at' => now()->utc()]);
@@ -296,6 +302,21 @@ final class SiteDesignStudio
 
         if ($found !== count($ids)) {
             throw ApiException::unprocessable('SITE-BR-06', 'Una de las imágenes elegidas ya no existe. Elige otra.');
+        }
+    }
+
+    private function ensureFavicon(?string $id): void
+    {
+        if ($id === null) {
+            return;
+        }
+
+        $image = DB::table('site_design_images')->where('id', $id)->first(['width', 'height']);
+        $width = (int) ($image->width ?? 0);
+        $height = (int) ($image->height ?? 0);
+
+        if ($width < SiteDesign::FAVICON_MIN_PX || $height < SiteDesign::FAVICON_MIN_PX || abs($width - $height) > max($width, $height) * 0.1) {
+            throw ApiException::unprocessable('SITE-BR-07', 'El favicon debe ser una imagen cuadrada de al menos '.SiteDesign::FAVICON_MIN_PX.' × '.SiteDesign::FAVICON_MIN_PX.' px.');
         }
     }
 

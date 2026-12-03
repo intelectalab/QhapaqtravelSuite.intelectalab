@@ -30,12 +30,13 @@ function Field({ children, error }: { children: ReactNode; error?: string }) {
 }
 
 function Submit({ pending, label }: { pending: boolean; label: string }) {
+  const { t } = useSite();
   return (
     <>
       <Captcha />
       <button type="submit" disabled={pending} className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-brand px-6 text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">
         {pending ? <Loader2 size={17} className="animate-spin" /> : <Send size={16} />}
-        {pending ? "Enviando…" : label}
+        {pending ? t.common.sending : label}
       </button>
     </>
   );
@@ -156,46 +157,44 @@ export function TailorMadeForm({ destinations, initial }: { destinations: Option
 }
 
 export function ContactForm({ reasons }: { reasons: Option[] }) {
-  const { agencia, name } = useSite();
+  const { agencia, name, t } = useSite();
+  const form = t.contact.form;
   const [state, action, pending] = useActionState(sendContact.bind(null, agencia), IDLE);
   const [reason, setReason] = useState("cotizar");
   const errors = errorsOf(state);
 
   if (state.status === "done") {
     return (
-      <Done title="Mensaje enviado">
-        <p>
-          Registramos tu consulta con el código <b className="text-fg">{String(state.data?.code)}</b>
-          {state.data?.lead ? <> y una solicitud de cotización <b className="text-fg">{String(state.data.lead)}</b></> : null}. Te responderemos por correo en horario de oficina.
-        </p>
+      <Done title={form.doneTitle}>
+        <p>{form.done(String(state.data?.code), state.data?.lead ? String(state.data.lead) : null)}</p>
       </Done>
     );
   }
 
   return (
     <form action={action} className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
-      <ChoiceGroup label="Motivo" name="reason" options={reasons} defaultValue="cotizar" onChange={setReason} />
+      <ChoiceGroup label={form.reason} name="reason" options={reasons} defaultValue="cotizar" onChange={setReason} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field error={errors.name}>
-          <TextField label="Nombres y apellidos" name="name" autoComplete="name" />
+          <TextField label={form.name} name="name" autoComplete="name" />
         </Field>
         <Field error={errors.email}>
-          <TextField label="Correo electrónico" name="email" type="email" autoComplete="email" />
+          <TextField label={form.email} name="email" type="email" autoComplete="email" />
         </Field>
         <Field error={errors.phone}>
-          <TextField label="Celular (opcional)" name="phone" type="tel" autoComplete="tel" />
+          <TextField label={form.phone} name="phone" type="tel" autoComplete="tel" />
         </Field>
         {reason === "reserva" && (
-          <TextField label="Código de reserva (opcional)" name="reservation" placeholder="RES-2026-…" />
+          <TextField label={form.reservation} name="reservation" placeholder="RES-2026-…" />
         )}
       </div>
       <Field error={errors.message}>
-        <TextArea label="Mensaje" name="message" rows={5} placeholder="Cuéntanos en qué te ayudamos." />
+        <TextArea label={form.message} name="message" rows={5} placeholder={form.messageHint} />
       </Field>
       <Consent agency={name} error={errors.consent} />
       {state.status === "error" && <FormAlert message={state.message} />}
       <div>
-        <Submit pending={pending} label="Enviar mensaje" />
+        <Submit pending={pending} label={form.send} />
       </div>
     </form>
   );

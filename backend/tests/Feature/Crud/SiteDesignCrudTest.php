@@ -250,3 +250,96 @@ it('solo quien gestiona la configuración edita el sitio y solo con el plan que 
     expect($this->getJson('/api/v1/admin/site-design'))->toBeApiError(403, EnsureFeature::CODE);
     $this->getJson('/api/v1/public/site', siteOf())->assertOk();
 });
+
+it('el logo claro, el oscuro y el favicon se guardan en el borrador, se publican y no se pueden borrar mientras se usan', function () {
+    Storage::fake((string) config('filesystems.default'));
+    actingAsSeed('U01');
+    $upload = fn (string $name, int $width, int $height) => $this->post('/api/v1/admin/site-design/images', ['file' => UploadedFile::fake()->image($name, $width, $height)], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+    $light = $upload('logo.png', 600, 180);
+    $dark = $upload('logo-oscuro.png', 600, 180);
+    $favicon = $upload('icono.png', 256, 256);
+
+    $data = siteDesignDraft();
+    expect($data['draft']['brand'])->toBe(['logo_light' => null, 'logo_dark' => null, 'favicon' => null, 'logo_size' => 'mediano', 'show_name' => true])
+        ->and(array_column($data['catalog']['logo_sizes'], 'value'))->toBe(array_keys(SiteDesign::LOGO_SIZES));
+
+    $brand = ['logo_light' => $light, 'logo_dark' => $dark, 'favicon' => $favicon, 'logo_size' => 'grande', 'show_name' => false];
+    $saved = siteDesignSave([...$data['draft'], 'brand' => $brand], $data['lock_version'])->assertOk()->json('data');
+
+    expect($saved['pending'])->toContain('Logo y favicon')
+        ->and($this->getJson('/api/v1/public/site', siteOf())->json('data.design.brand.logo_light'))->toBeNull()
+        ->and($this->deleteJson("/api/v1/admin/site-design/images/{$favicon}"))->toBeApiError(422, 'SITE-BR-05');
+
+    $this->postJson('/api/v1/admin/site-design/publish')->assertOk();
+
+    expect($this->getJson('/api/v1/public/site', siteOf())->json('data.design.brand'))->toBe($brand)
+        ->and(siteDesignAudit('publicar')->before_value)->toContain('Logo y favicon');
+});
+
+it('SITE-BR-07: el favicon tiene que ser cuadrado y de al menos 48 px', function (int $width, int $height) {
+    Storage::fake((string) config('filesystems.default'));
+    actingAsSeed('U01');
+    $id = $this->post('/api/v1/admin/site-design/images', ['file' => UploadedFile::fake()->image('icono.png', $width, $height)], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+    $data = siteDesignDraft();
+
+    expect(siteDesignSave([...$data['draft'], 'brand' => [...$data['draft']['brand'], 'favicon' => $id]], $data['lock_version']))->toBeApiError(422, 'SITE-BR-07');
+})->with([
+    'alargado' => [400, 120],
+    'muy pequeño' => [32, 32],
+]);
+
+it('las tarjetas de tours nacen como antes y guardan proporción, columnas, etiquetas, acción, relleno y datos visibles', function () {
+    actingAsSeed('U01');
+    $data = siteDesignDraft();
+
+    expect($data['draft']['cards'])->toBe(['ratio' => 'panoramica', 'columns' => '4', 'tags' => 2, 'action' => 'auto', 'placeholder' => 'ilustracion', 'fields' => array_fill_keys(array_keys(SiteDesign::CARD_FIELDS), true)]);
+
+    $cards = ['ratio' => 'cuadrada', 'columns' => '3', 'tags' => 0, 'action' => 'boton', 'placeholder' => 'logo', 'fields' => [...array_fill_keys(array_keys(SiteDesign::CARD_FIELDS), true), 'modality' => false, 'languages' => false]];
+    $design = [...$data['draft'], 'cards' => $cards, 'texts' => ['es' => ['cards.perPerson' => 'por viajero', 'cards.book' => 'Lo quiero']]];
+    expect(siteDesignSave($design, $data['lock_version'])->assertOk()->json('data.pending'))->toContain('Tarjetas de tours', 'Textos');
+
+    $this->postJson('/api/v1/admin/site-design/publish')->assertOk();
+    $public = $this->getJson('/api/v1/public/site', siteOf())->json('data.design');
+
+    expect($public['cards'])->toBe($cards)
+        ->and($public['texts']['es'])->toMatchArray(['cards.perPerson' => 'por viajero', 'cards.book' => 'Lo quiero'])->toHaveCount(2);
+});
+
+it('valida el logo y las tarjetas', function (Closure $change, string $field) {
+    actingAsSeed('U01');
+    $data = siteDesignDraft();
+
+    siteDesignSave($change($data['draft']), $data['lock_version'])->assertStatus(422)->assertJsonValidationErrors($field);
+})->with([
+    'logo que no es imagen de la galería' => [fn (array $d) => [...$d, 'brand' => [...$d['brand'], 'logo_light' => 'logo.png']], 'design.brand.logo_light'],
+    'tamaño de logo inexistente' => [fn (array $d) => [...$d, 'brand' => [...$d['brand'], 'logo_size' => 'gigante']], 'design.brand.logo_size'],
+    'proporción inexistente' => [fn (array $d) => [...$d, 'cards' => [...$d['cards'], 'ratio' => 'circular']], 'design.cards.ratio'],
+    'demasiadas etiquetas' => [fn (array $d) => [...$d, 'cards' => [...$d['cards'], 'tags' => 5]], 'design.cards.tags'],
+    'dato no booleano' => [fn (array $d) => [...$d, 'cards' => [...$d['cards'], 'fields' => [...$d['cards']['fields'], 'rating' => 'quizá']]], 'design.cards.fields.rating'],
+]);
+
+it('un diseño guardado antes del logo y las tarjetas los completa con los valores de fábrica', function () {
+    $filled = SiteDesign::fill(['theme' => ['style' => 'actual']]);
+
+    expect($filled['brand'])->toBe(SiteDesign::defaults()['brand'])
+        ->and($filled['cards'])->toBe(SiteDesign::defaults()['cards']);
+});
+
+it('los textos de Contacto, Nosotros, catálogo, destinos, ofertas y blog se guardan, se publican y respetan su largo', function () {
+    actingAsSeed('U01');
+    $data = siteDesignDraft();
+    $texts = ['contact.title' => 'Escríbele a {agencia}', 'contact.reasons.otro' => 'Otra cosa', 'about.title' => 'Somos {agencia}', 'listing.kinds.tours.title' => 'Excursiones', 'destinations.title' => 'A dónde ir', 'offers.empty' => 'Pronto habrá ofertas.', 'blog.title' => 'Diario de viaje'];
+
+    expect(array_column($data['catalog']['texts'], 'key'))->toContain(...array_keys($texts));
+
+    siteDesignSave([...$data['draft'], 'texts' => ['es' => $texts, 'en' => ['contact.title' => 'Write to {agencia}']]], $data['lock_version'])->assertOk();
+    $this->postJson('/api/v1/admin/site-design/publish')->assertOk();
+    $public = $this->getJson('/api/v1/public/site', siteOf())->json('data.design.texts');
+
+    expect($public['es'])->toMatchArray($texts)->toHaveCount(count($texts))
+        ->and($public['en'])->toBe(['contact.title' => 'Write to {agencia}']);
+
+    $data = siteDesignDraft();
+    siteDesignSave([...$data['draft'], 'texts' => ['es' => ['contact.title' => str_repeat('a', SiteDesign::TEXTS['contact.title'] + 1)]]], $data['lock_version'])
+        ->assertStatus(422)->assertJsonValidationErrors('design.texts.es.contact.title');
+});

@@ -112,11 +112,13 @@ return [
         'summary' => 'Ajusta cómo se ven el panel de tu equipo y el sitio web de tu agencia. En el sitio, cada cambio se guarda como borrador y se ve al lado en la vista previa; tus clientes solo lo ven cuando lo publicas.',
         'steps' => [
             ['title' => 'Colores del panel', 'text' => 'En Colores y tarjetas define el color principal, el de acento y el del menú, y el diseño de las tarjetas. Cada color muestra su contraste y, si es bajo, una sugerencia más oscura. Pulsa «Guardar apariencia» para aplicarlo a toda la agencia.'],
+            ['title' => 'Logo y favicon', 'text' => 'En Sitio web → Logo y favicon sube el logo para fondos claros (cabecera) y, si quieres, uno para fondos oscuros (pie de página y modo oscuro); elige su tamaño y si se muestra el nombre de la agencia al lado. El favicon es el icono de la pestaña del navegador: una imagen cuadrada de 48 × 48 px o más. Sin logo, el sitio muestra las iniciales de la agencia.'],
             ['title' => 'Marca y estilo del sitio', 'text' => 'En Sitio web → Marca y estilo elige el estilo del sitio (Actual o Andes Clásico), si usa los colores del panel o una paleta propia, la tipografía y qué tan redondeadas se ven las esquinas.'],
             ['title' => 'Ajustes de Andes Clásico', 'text' => 'Con el estilo Andes Clásico aparecen sus ajustes: el color de la acción principal (los botones Reservar, Cotizar a medida y Buscar), los títulos con serifa y los destinos en mosaico. El color debe dejar leer el texto oscuro del botón; si no, se sugiere un tono más claro.'],
             ['title' => 'Portada y orden de secciones', 'text' => 'En Portada elige el fondo del encabezado (noche andina, color sólido o una imagen tuya), el título, la alineación y si se muestran el buscador y las cifras. En Orden de secciones sube, baja u oculta los bloques de la portada.'],
+            ['title' => 'Tarjetas de tours', 'text' => 'En Tarjetas de tours eliges la proporción de la foto, si van tres o cuatro tarjetas por fila, qué datos se muestran (destino, categoría, estrellas, duración, modalidad, idiomas y precio antes de la oferta), cuántas etiquetas van sobre la foto, qué cierra la tarjeta (próxima salida, botón para reservar o solo el precio) y qué se ve cuando un tour no tiene foto. El nombre y el precio siempre se muestran. Las frases como «por persona» se cambian en Textos.'],
             ['title' => 'Avisos y banners', 'text' => 'Elige el aviso superior (el banner del CMS, uno propio con enlace o ninguno) y crea hasta seis banners promocionales con imagen, botón y fechas de inicio y fin.'],
-            ['title' => 'Menú, pie, textos y Google', 'text' => 'Ordena u oculta los enlaces y botones del menú, decide qué muestra el pie y agrega tus redes sociales. En Textos cambia cualquier frase del sitio en español o inglés. En Google y redes escribe el título y la descripción para buscadores.'],
+            ['title' => 'Menú, pie, textos y Google', 'text' => 'Ordena u oculta los enlaces y botones del menú, decide qué muestra el pie y agrega tus redes sociales. En Textos cambia, en español o inglés, los encabezados de la portada, Contacto, Nosotros, el catálogo, Destinos, Ofertas y el blog, los motivos del formulario de contacto y las frases de las tarjetas; escribe {agencia} donde quieras el nombre de la agencia. En Google y redes escribe el título y la descripción para buscadores.'],
             ['title' => 'Revisar y publicar', 'text' => 'La vista previa de la derecha muestra el borrador en escritorio, tableta o celular, y puedes ampliarla o abrirla en otra pestaña. En Publicar revisa qué partes cambiaron, escribe una nota y pulsa «Publicar cambios». «Descartar borrador» vuelve a lo publicado.'],
         ],
         'faqs' => [
@@ -126,9 +128,10 @@ return [
             ['question' => '¿Por qué no puedo ocultar el Libro de Reclamaciones?', 'answer' => 'Es obligatorio por ley, igual que los datos legales del pie. Siempre se muestran.'],
             ['question' => '¿Por qué no veo las secciones del sitio web?', 'answer' => 'El sitio web está incluido desde el plan que trae la funcionalidad Sitio web. Revisa tu plan en Suscripción y uso.'],
             ['question' => '¿Cambiar de estilo borra mis colores o textos?', 'answer' => 'No. El estilo solo cambia la presentación. Tus colores, textos, secciones, tours y precios se mantienen, y puedes volver al estilo anterior cuando quieras.'],
+            ['question' => '¿Por qué no acepta mi favicon?', 'answer' => 'Tiene que ser cuadrado y de al menos 48 × 48 px. Si tu logo es alargado, recorta solo el símbolo en un cuadrado.'],
             ['question' => '¿Qué significa el número junto a cada color?', 'answer' => 'Es el contraste del texto sobre ese color según la norma WCAG AA, que pide 4.5 o más para leer con comodidad.'],
         ],
-        'keywords' => ['colores', 'marca', 'logo', 'apariencia', 'tema', 'plantilla', 'andes clasico', 'estilo', 'contraste', 'sitio web', 'pagina', 'portada', 'banner', 'textos', 'publicar', 'seo', 'redes sociales'],
+        'keywords' => ['colores', 'marca', 'logo', 'favicon', 'icono', 'tarjetas', 'apariencia', 'tema', 'plantilla', 'andes clasico', 'estilo', 'contraste', 'sitio web', 'pagina', 'portada', 'banner', 'textos', 'publicar', 'seo', 'redes sociales'],
         'roles' => [],
     ],
     [

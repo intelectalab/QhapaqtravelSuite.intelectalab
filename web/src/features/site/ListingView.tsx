@@ -1,17 +1,16 @@
 import { CalendarX2, SearchX } from "lucide-react";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
-import { getSiteListing, siteBase, siteLocale } from "@/lib/server/site";
+import { getSiteListing, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
 import { listingQuery, siteHref, type ListingKey } from "@/lib/site";
-import { DATE_LOCALE, siteText, type SiteLocale } from "@/lib/site-i18n";
+import { DATE_LOCALE, type SiteLocale, type SiteText } from "@/lib/site-i18n";
 import { ProductCard } from "./Cards";
 import { Breadcrumbs, PageHero } from "./Hero";
 import { ListingFilters, SortSelect } from "./ListingFilters";
 import { SearchBar } from "./SearchBar";
 import { TrackEvent } from "./SiteAnalytics";
 
-function NoDepartures({ base, path, params, nearby, locale }: { base: string; path: string; params: Partial<Record<ListingKey, string>>; nearby: { date: string; count: number }[]; locale: SiteLocale }) {
-  const t = siteText(locale).listing;
+function NoDepartures({ base, path, params, nearby, locale, t }: { base: string; path: string; params: Partial<Record<ListingKey, string>>; nearby: { date: string; count: number }[]; locale: SiteLocale; t: SiteText["listing"] }) {
   const { fecha, ...rest } = params;
   const day = formatDate(fecha ?? "", "long", DATE_LOCALE[locale]);
   return (
@@ -44,9 +43,9 @@ function NoDepartures({ base, path, params, nearby, locale }: { base: string; pa
 }
 
 export async function ListingView({ agencia, params, mode }: { agencia: string; params: Partial<Record<ListingKey, string>>; mode: "catalogo" | "busqueda" }) {
-  const [data, base, locale] = await Promise.all([getSiteListing(agencia, params), siteBase(agencia), siteLocale()]);
-  const t = siteText(locale).listing;
-  const common = siteText(locale).common;
+  const [data, base, locale, site] = await Promise.all([getSiteListing(agencia, params), siteBase(agencia), siteLocale(), getSiteText(agencia)]);
+  const t = site.listing;
+  const common = site.common;
   const heading = params.tipo ? t.kinds[params.tipo] : null;
   const title = mode === "busqueda" ? t.searchTitle : data.destination ? t.whatToDo(data.destination.name) : (heading?.title ?? t.allCatalog);
   const description = mode === "busqueda" ? t.searchDescription : (heading?.description ?? t.catalogDescription);
@@ -81,7 +80,7 @@ export async function ListingView({ agencia, params, mode }: { agencia: string; 
                 ))}
               </div>
             ) : params.fecha ? (
-              <NoDepartures base={base} path={mode === "busqueda" ? "/buscar" : "/tours"} params={params} nearby={data.nearby_dates ?? []} locale={locale} />
+              <NoDepartures t={t} base={base} path={mode === "busqueda" ? "/buscar" : "/tours"} params={params} nearby={data.nearby_dates ?? []} locale={locale} />
             ) : (
               <div className="grid place-items-center rounded-card border border-dashed border-line px-6 py-14 text-center">
                 <SearchX size={30} className="text-fg-3" />

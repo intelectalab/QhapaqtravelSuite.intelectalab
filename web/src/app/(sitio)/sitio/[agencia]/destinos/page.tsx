@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { DestinationTile } from "@/features/site/Cards";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
-import { getSiteDestinations, siteBase, siteLocale } from "@/lib/server/site";
+import { getSiteDestinations, getSiteText, siteBase } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { siteText } from "@/lib/site-i18n";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: siteText(await siteLocale()).destinations.eyebrow };
+export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/destinos">): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).destinations.eyebrow };
 }
 
 export default async function DestinationsPage({ params }: PageProps<"/sitio/[agencia]/destinos">) {
   const { agencia } = await params;
-  const [{ items }, base, locale] = await Promise.all([getSiteDestinations(agencia), siteBase(agencia), siteLocale()]);
-  const site = siteText(locale);
+  const [{ items }, base, site] = await Promise.all([getSiteDestinations(agencia), siteBase(agencia), getSiteText(agencia)]);
   const t = site.destinations;
   const withProducts = items.filter((item) => item.count > 0);
   const tailored = items.filter((item) => item.count === 0);

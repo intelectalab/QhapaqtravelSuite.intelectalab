@@ -6,18 +6,17 @@ import { ProductCard } from "@/features/site/Cards";
 import { CartLines, CartSummary } from "@/features/site/Cart";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { TrackEvent } from "@/features/site/SiteAnalytics";
-import { getSiteCart, getSiteListing, siteBase, siteLocale } from "@/lib/server/site";
+import { getSiteCart, getSiteListing, getSiteText, siteBase } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { siteText } from "@/lib/site-i18n";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: siteText(await siteLocale()).cart.metaTitle, robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/carrito">): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).cart.metaTitle, robots: { index: false, follow: false } };
 }
 
 export default async function CartPage({ params }: PageProps<"/sitio/[agencia]/carrito">) {
   const { agencia } = await params;
-  const [cart, base, locale] = await Promise.all([getSiteCart(agencia), siteBase(agencia), siteLocale()]);
-  const site = siteText(locale);
+  const [cart, base, site] = await Promise.all([getSiteCart(agencia), siteBase(agencia), getSiteText(agencia)]);
   const t = site.cart;
   const blocked = cart.items.some((item) => item.quote === null);
   const inCart = new Set(cart.items.map((item) => item.product.slug));

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { ListingView } from "@/features/site/ListingView";
-import { siteLocale } from "@/lib/server/site";
+import { getSiteText } from "@/lib/server/site";
 import { pickListing } from "@/lib/site";
-import { siteText } from "@/lib/site-i18n";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: siteText(await siteLocale()).listing.searchTitle, robots: { index: false, follow: true } };
+export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/buscar">): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).listing.searchTitle, robots: { index: false, follow: true } };
 }
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/sitio/[agencia]/buscar">) {

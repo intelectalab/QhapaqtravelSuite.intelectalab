@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ExternalLink, History, Plus, RotateCcw, Rocket, Search, Trash2, Undo2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 import { discardSiteDraft, publishSite, restoreSiteVersion } from "@/app/(backoffice)/admin/personalizacion/actions";
@@ -16,7 +17,7 @@ import { AuditTrail } from "@/features/admin/AdminParts";
 import { ColorRole, PalettePicker, type ColorRoleKey, type ColorRoleSpec } from "@/features/admin/Branding";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import { AGENCY_TOKEN, ANDES_SERIF, CORNER_RADII, defaultText, FONT_STACK, TEXT_GROUPS, type SiteDesign, type SiteNavLinkId, type SitePromo, type SiteSectionId, type SiteStyle } from "@/lib/site-design";
+import { AGENCY_TOKEN, ANDES_SERIF, CARD_RATIO_CLASS, CORNER_RADII, defaultText, FONT_STACK, LOGO_HEIGHT, TEXT_GROUPS, type CardAction, type CardField, type CardPlaceholder, type CardRatio, type LogoSize, type SiteDesign, type SiteImage, type SiteNavLinkId, type SitePromo, type SiteSectionId, type SiteStyle } from "@/lib/site-design";
 import { SITE_FONT_VARIABLES } from "@/lib/site-fonts";
 import { SITE_TEXT, type SiteLocale } from "@/lib/site-i18n";
 import { CharCount, ImagePicker, OptionTile, OrderedToggles, Segmented } from "./SiteControls";
@@ -85,8 +86,10 @@ function StyleSample({ style }: { style: SiteStyle }) {
 
 export function SiteSectionForm({ section, studio }: { section: SiteSectionKey; studio: StudioContext }) {
   const forms: Record<SiteSectionKey, ReactNode> = {
+    "sitio-logo": <BrandForm studio={studio} />,
     "sitio-estilo": <StyleForm studio={studio} />,
     "sitio-portada": <HeroForm studio={studio} />,
+    "sitio-tarjetas": <CardsForm studio={studio} />,
     "sitio-secciones": <SectionsForm studio={studio} />,
     "sitio-banners": <BannersForm studio={studio} />,
     "sitio-menu": <MenuForm studio={studio} />,
@@ -268,6 +271,154 @@ function HeroForm({ studio }: { studio: StudioContext }) {
             Para escribir estos textos en inglés, ve a <Link href="/admin/personalizacion?seccion=sitio-textos" className="font-semibold text-accent">Textos</Link>.
           </p>
         </div>
+      </Card>
+    </>
+  );
+}
+
+const LOGO_NOTE = "PNG o WebP con fondo transparente, de hasta 4 MB. Mejor horizontal, de 400 px de ancho o más.";
+
+const CARD_FIELD_HINTS: Record<CardField, string> = {
+  destination: "La etiqueta con el destino en la esquina de la foto.",
+  category: "Aventura, Cultural, Naturaleza y las demás del catálogo.",
+  rating: "El promedio y la cantidad de reseñas, o «Aún sin reseñas».",
+  duration: "Horas o días del tour.",
+  modality: "Compartido o privado.",
+  languages: "Los idiomas en que se guía el tour.",
+  list_price: "El precio tachado cuando hay una oferta.",
+};
+
+const CARD_ACTION_HINTS: Record<CardAction, string> = {
+  auto: "Actual muestra la próxima salida; Andes Clásico, el botón.",
+  salida: "La fecha más cercana o «Todos los días».",
+  boton: "Un botón con el color principal.",
+  nada: "La tarjeta termina en el precio.",
+};
+
+const PLACEHOLDER_HINTS: Record<CardPlaceholder, string> = {
+  ilustracion: "Montañas dibujadas con un tono distinto por tour.",
+  color: "Un degradado con tus colores.",
+  logo: "Tu logo centrado sobre tus colores.",
+};
+
+function LogoStrip({ logo, name, showName, size, dark }: { logo: string | null; name: string; showName: boolean; size: LogoSize; dark: boolean }) {
+  return (
+    <span className={cn("flex h-[68px] items-center gap-2.5 rounded-[12px] border px-4", dark ? "border-transparent bg-menu" : "border-line bg-surface")}>
+      {logo ? (
+        <Image src={logo} alt="" unoptimized width={480} height={160} className="w-auto max-w-[180px] object-contain" style={{ height: LOGO_HEIGHT[size] }} />
+      ) : (
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-[13px] font-bold text-brand-fg">{name.slice(0, 2).toUpperCase()}</span>
+      )}
+      {(showName || !logo) && <b className={cn("truncate text-[15px] font-bold tracking-tight", dark ? "text-white" : "text-fg")}>{name}</b>}
+    </span>
+  );
+}
+
+function BrandForm({ studio }: { studio: StudioContext }) {
+  const { design, change, data, imageHref } = studio;
+  const { brand } = design;
+  const gallery = { images: data.images, onImagesChange: (images: SiteImage[]) => studio.setData({ ...data, images }), imageHref };
+  const light = brand.logo_light ? imageHref(brand.logo_light) : null;
+  const dark = brand.logo_dark ? imageHref(brand.logo_dark) : light;
+
+  return (
+    <>
+      <Card>
+        <CardHeader title="Logo" subtitle="Aparece en la cabecera, en el pie de página y cuando alguien comparte tu sitio." action={<InfoTip>Sin logo, el sitio muestra las iniciales de la agencia sobre el color principal. Las iniciales se cambian en Configuración.</InfoTip>} />
+        <div className="grid gap-2 sm:grid-cols-2">
+          <LogoStrip logo={light} name={data.site.name} showName={brand.show_name} size={brand.logo_size} dark={false} />
+          <LogoStrip logo={dark} name={data.site.name} showName={brand.show_name} size={brand.logo_size} dark />
+        </div>
+        <div className="mt-4 grid gap-5">
+          <ImagePicker label="Logo para fondos claros" value={brand.logo_light} onChange={(id) => change((draft) => void (draft.brand.logo_light = id))} {...gallery} fit="contain" note={LOGO_NOTE} testId="site-logo-light" />
+          <ImagePicker label="Logo para fondos oscuros" hint="Se usa en el pie de página y en modo oscuro. Si no subes uno, se usa el de fondos claros." value={brand.logo_dark} onChange={(id) => change((draft) => void (draft.brand.logo_dark = id))} {...gallery} fit="contain" backdrop="oscuro" note={LOGO_NOTE} testId="site-logo-dark" />
+          <Segmented label="Tamaño del logo" value={brand.logo_size} options={data.catalog.logo_sizes} onChange={(value) => change((draft) => void (draft.brand.logo_size = value))} testId="site-logo-size" />
+          <SwitchField label="Mostrar el nombre junto al logo" hint="Apágalo si tu logo ya incluye el nombre de la agencia." name="show_name" checked={brand.show_name} onCheckedChange={(checked) => change((draft) => void (draft.brand.show_name = checked))} />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Favicon" subtitle="El icono pequeño de la pestaña del navegador y de los favoritos." />
+        <span className="mb-4 flex w-fit items-center gap-2 rounded-t-[10px] border border-b-0 border-line bg-surface-2 px-3 py-2 text-[12px] text-fg-2">
+          {brand.favicon ? <span className="h-4 w-4 rounded-[3px] bg-cover bg-center" style={{ backgroundImage: `url(${imageHref(brand.favicon)})` }} /> : <span className="h-4 w-4 rounded-[3px] bg-brand" />}
+          {data.site.name}
+        </span>
+        <ImagePicker label="Imagen del favicon" value={brand.favicon} onChange={(id) => change((draft) => void (draft.brand.favicon = id))} {...gallery} fit="contain" note={`Cuadrada, de ${data.catalog.favicon_min_px} × ${data.catalog.favicon_min_px} px o más. PNG con fondo transparente se ve mejor.`} testId="site-favicon" />
+      </Card>
+    </>
+  );
+}
+
+function CardSample({ ratio, placeholder }: { ratio: CardRatio; placeholder?: CardPlaceholder }) {
+  const fill: Record<CardPlaceholder, string> = {
+    ilustracion: "bg-[linear-gradient(160deg,#28456b,#4f7fa8_55%,#f2c38b)]",
+    color: "bg-[linear-gradient(140deg,var(--brand),color-mix(in_srgb,var(--accent)_80%,var(--brand)))]",
+    logo: "bg-[linear-gradient(140deg,var(--brand),color-mix(in_srgb,var(--accent)_80%,var(--brand)))]",
+  };
+  return (
+    <span className="grid h-[104px] place-items-center">
+      <span className="block w-16 overflow-hidden rounded-[8px] border border-line bg-surface">
+        <span className={cn("grid place-items-center", CARD_RATIO_CLASS[ratio], fill[placeholder ?? "ilustracion"])}>
+          {placeholder === "logo" && <span className="h-2.5 w-7 rounded-full bg-white/85" />}
+        </span>
+        <span className="block space-y-1 p-1.5">
+          <span className="block h-1.5 w-10 rounded-full bg-fg/25" />
+          <span className="block h-1.5 w-6 rounded-full bg-fg/15" />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function CardsForm({ studio }: { studio: StudioContext }) {
+  const { design, change, data } = studio;
+  const { cards } = design;
+  const { catalog } = data;
+  const tagOptions = Array.from({ length: catalog.max_card_tags + 1 }, (_, count) => ({ value: String(count), label: count === 0 ? "Ninguna" : String(count) }));
+  const shown = catalog.card_fields.filter((field) => cards.fields[field.value]).length;
+
+  return (
+    <>
+      <Card>
+        <CardHeader title="Forma de la tarjeta" subtitle="Cómo se ven los tours en la portada, el catálogo, los destinos y la lista de deseos." />
+        <p className="mb-2 text-[13px] font-semibold text-fg">Proporción de la foto</p>
+        <div role="radiogroup" aria-label="Proporción de la foto" className="grid grid-cols-4 gap-2">
+          {catalog.card_ratios.map((ratio) => (
+            <OptionTile key={ratio.value} selected={cards.ratio === ratio.value} onClick={() => change((draft) => void (draft.cards.ratio = ratio.value))} title={ratio.label} testId={`site-card-ratio:${ratio.value}`}>
+              <CardSample ratio={ratio.value} />
+            </OptionTile>
+          ))}
+        </div>
+        <div className="mt-4">
+          <Segmented label="Tarjetas por fila en pantallas grandes" hint="En celulares y tabletas se acomodan solas." value={cards.columns} options={catalog.card_columns} onChange={(value) => change((draft) => void (draft.cards.columns = value))} testId="site-card-columns" />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Qué muestra cada tarjeta" subtitle={`${shown} de ${catalog.card_fields.length} datos visibles. El nombre del tour y el precio siempre se muestran.`} />
+        <div className="grid gap-3">
+          {catalog.card_fields.map((field) => (
+            <SwitchField key={field.value} label={field.label} hint={CARD_FIELD_HINTS[field.value]} name={`card_${field.value}`} checked={cards.fields[field.value]} onCheckedChange={(checked) => change((draft) => void (draft.cards.fields[field.value] = checked))} />
+          ))}
+        </div>
+        <div className="mt-5 grid gap-4">
+          <Segmented label="Etiquetas sobre la foto" hint="Oferta, Salida garantizada, Últimos cupos o Destacado, en ese orden de importancia." value={String(cards.tags)} options={tagOptions} onChange={(value) => change((draft) => void (draft.cards.tags = Number(value)))} testId="site-card-tags" />
+          <Segmented label="Al final de la tarjeta" hint={CARD_ACTION_HINTS[cards.action]} value={cards.action} options={catalog.card_actions} onChange={(value) => change((draft) => void (draft.cards.action = value))} testId="site-card-action" />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Tours sin foto" subtitle="Qué se ve en lugar de la foto mientras el tour no tiene una en el catálogo." />
+        <div role="radiogroup" aria-label="Tours sin foto" className="grid grid-cols-3 gap-2">
+          {catalog.card_placeholders.map((placeholder) => (
+            <OptionTile key={placeholder.value} selected={cards.placeholder === placeholder.value} onClick={() => change((draft) => void (draft.cards.placeholder = placeholder.value))} title={placeholder.label} hint={PLACEHOLDER_HINTS[placeholder.value]} testId={`site-card-placeholder:${placeholder.value}`}>
+              <CardSample ratio="horizontal" placeholder={placeholder.value} />
+            </OptionTile>
+          ))}
+        </div>
+        <p className="mt-4 text-[12.5px] text-fg-3">
+          Las frases «por persona» o «Próxima salida» se cambian en <Link href="/admin/personalizacion?seccion=sitio-textos" className="font-semibold text-accent">Textos</Link>.
+        </p>
       </Card>
     </>
   );

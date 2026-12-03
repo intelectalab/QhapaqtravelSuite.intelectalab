@@ -3,18 +3,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { formatDate } from "@/lib/format";
-import { getSitePosts, siteBase, siteLocale } from "@/lib/server/site";
+import { getSitePosts, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { DATE_LOCALE, siteText } from "@/lib/site-i18n";
+import { DATE_LOCALE } from "@/lib/site-i18n";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: siteText(await siteLocale()).blog.title };
+export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/blog">): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).blog.title };
 }
 
 export default async function BlogPage({ params }: PageProps<"/sitio/[agencia]/blog">) {
   const { agencia } = await params;
   const [posts, base, locale] = await Promise.all([getSitePosts(agencia), siteBase(agencia), siteLocale()]);
-  const site = siteText(locale);
+  const site = await getSiteText(agencia);
   const t = site.blog;
 
   return (

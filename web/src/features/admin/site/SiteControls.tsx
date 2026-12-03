@@ -95,7 +95,8 @@ export function CharCount({ value, max }: { value: string; max: number }) {
   return <span className={cn("text-[11.5px] tabular-nums", value.length > max ? "font-semibold text-bad" : near ? "text-warn" : "text-fg-3")}>{value.length}/{max}</span>;
 }
 
-export function ImagePicker({ label, hint, value, onChange, images, onImagesChange, imageHref, testId }: { label: string; hint?: string; value: string | null; onChange: (id: string | null) => void; images: SiteImage[]; onImagesChange: (images: SiteImage[]) => void; imageHref: (id: string) => string; testId: string }) {
+export function ImagePicker({ label, hint, value, onChange, images, onImagesChange, imageHref, testId, fit = "cover", backdrop = "claro", note = "JPG, PNG o WebP de hasta 4 MB. Para la portada, mejor horizontal de 1600 px o más." }: { label: string; hint?: string; value: string | null; onChange: (id: string | null) => void; images: SiteImage[]; onImagesChange: (images: SiteImage[]) => void; imageHref: (id: string) => string; testId: string; fit?: "cover" | "contain"; backdrop?: "claro" | "oscuro"; note?: string }) {
+  const shown = fit === "contain" ? cn("bg-contain bg-no-repeat bg-center bg-origin-content p-1.5", backdrop === "oscuro" ? "bg-menu" : "bg-surface-2") : "bg-cover bg-center bg-surface-2";
   const [open, setOpen] = useState(value === null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -136,7 +137,7 @@ export function ImagePicker({ label, hint, value, onChange, images, onImagesChan
       {hint && <p className="-mt-1 mb-2 text-[12.5px] text-fg-3">{hint}</p>}
       {selected && (
         <div className="flex items-center gap-3 rounded-[14px] border border-line p-2">
-          <span className="h-14 w-24 flex-none rounded-[10px] bg-surface-2 bg-cover bg-center" style={{ backgroundImage: `url(${imageHref(selected.id)})` }} />
+          <span className={cn("h-14 w-24 flex-none rounded-[10px]", shown)} style={{ backgroundImage: `url(${imageHref(selected.id)})` }} />
           <span className="min-w-0 flex-1 text-[12.5px]">
             <b className="block truncate font-semibold">{selected.name}</b>
             <span className="text-fg-3">{selected.width && selected.height ? `${selected.width} × ${selected.height} px` : "Imagen"}</span>
@@ -159,7 +160,7 @@ export function ImagePicker({ label, hint, value, onChange, images, onImagesChan
           </button>
           {images.map((image) => (
             <div key={image.id} className={cn("group relative aspect-[4/3] overflow-hidden rounded-[12px] border-2 transition", image.id === value ? "border-accent" : "border-transparent hover:border-line")}>
-              <button type="button" onClick={() => { onChange(image.id); setOpen(false); }} aria-label={`Usar ${image.name}`} className="absolute inset-0 bg-surface-2 bg-cover bg-center transition-transform duration-300 group-hover:scale-105" style={{ backgroundImage: `url(${imageHref(image.id)})` }} />
+              <button type="button" onClick={() => { onChange(image.id); setOpen(false); }} aria-label={`Usar ${image.name}`} className={cn("absolute inset-0 transition-transform duration-300 group-hover:scale-105", shown)} style={{ backgroundImage: `url(${imageHref(image.id)})` }} />
               <button type="button" onClick={() => remove(image.id)} aria-label={`Borrar ${image.name}`} title="Borrar de la galería" className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-lg bg-[rgb(14_17_32/0.6)] text-white opacity-0 transition group-hover:opacity-100">
                 <Trash2 size={13} />
               </button>
@@ -168,7 +169,7 @@ export function ImagePicker({ label, hint, value, onChange, images, onImagesChan
         </div>
       )}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) upload(file); event.target.value = ""; }} />
-      <p className="mt-1.5 text-[12px] text-fg-3">JPG, PNG o WebP de hasta 4 MB. Para la portada, mejor horizontal de 1600 px o más.</p>
+      <p className="mt-1.5 text-[12px] text-fg-3">{note}</p>
       {message && <p className="mt-1.5 text-[12.5px] font-semibold text-bad">{message}</p>}
     </div>
   );

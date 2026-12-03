@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
 import { siteHref, type Departure, type DestinationCard as Destination, type ProductCard as Product, type Review } from "@/lib/site";
+import { CARD_RATIO_CLASS, DEFAULT_CARDS, siteLogos } from "@/lib/site-design";
 import { Chip, Occupancy, PriceTag, RatingLine, Stars } from "./Bits";
 import { Scenery } from "./Scenery";
 import { Referential } from "./SiteMoney";
@@ -15,6 +16,10 @@ const RISE = "animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]";
 export function ProductCard({ product, base, index = 0, className }: { product: Product; base: string; index?: number; className?: string }) {
   const { t, dateLocale, design } = useSite();
   const andes = design?.theme.style === "andes";
+  const cards = design?.cards ?? DEFAULT_CARDS;
+  const show = cards.fields;
+  const action = cards.action === "auto" ? (andes ? "boton" : "salida") : cards.action;
+  const languages = show.languages && product.languages.length > 0;
   const tagTone = { offer: "brand", guaranteed: "ok", last: "warn", featured: "t2" } as const;
   return (
     <Link
@@ -22,9 +27,9 @@ export function ProductCard({ product, base, index = 0, className }: { product: 
       className={cn("lift group flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card", RISE, className)}
       style={{ animationDelay: `${index * 60}ms` }}
     >
-      <Scenery seed={product.slug} image={product.image} className="aspect-[16/10]">
+      <Scenery seed={product.slug} image={product.image} className={CARD_RATIO_CLASS[cards.ratio]} placeholder={cards.placeholder} logo={siteLogos(design, base, null).dark}>
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {product.tags.slice(0, 2).map((tag) => (
+          {product.tags.slice(0, cards.tags).map((tag) => (
             <Chip key={tag.key} tone={tagTone[tag.key as keyof typeof tagTone] ?? "mute"} className="bg-surface/95 shadow-sm backdrop-blur">
               {tag.key === "offer" && <Flame size={12} />}
               {tag.key === "guaranteed" && <ShieldCheck size={12} />}
@@ -32,57 +37,69 @@ export function ProductCard({ product, base, index = 0, className }: { product: 
             </Chip>
           ))}
         </div>
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur">
-          <MapPin size={12} />
-          {product.destination.name}
-        </span>
+        {show.destination && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur">
+            <MapPin size={12} />
+            {product.destination.name}
+          </span>
+        )}
         <span className={cn("absolute bottom-3 right-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-fg opacity-0 transition duration-300 group-hover:opacity-100", andes && "hidden")}>
           <ArrowUpRight size={16} />
         </span>
       </Scenery>
       <div className="flex flex-1 flex-col p-4">
-        <span className="text-[11.5px] font-semibold tracking-wide text-fg-3">{product.category}</span>
+        {show.category && <span className="text-[11.5px] font-semibold tracking-wide text-fg-3">{product.category}</span>}
         <h3 className="mt-0.5 text-[16px] font-bold leading-snug tracking-tight text-fg transition-colors group-hover:text-brand-ink">{product.name}</h3>
-        <div className="mt-1.5">
-          <RatingLine rating={product.rating} compact />
-        </div>
-        <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12px] text-fg-2">
-          <li className="inline-flex items-center gap-1">
-            <Clock size={13} className="text-fg-3" />
-            {product.duration}
-          </li>
-          <li className="inline-flex items-center gap-1">
-            <Users size={13} className="text-fg-3" />
-            {product.modality}
-          </li>
-          {product.languages.length > 0 && (
-            <li className="inline-flex items-center gap-1">
-              <Languages size={13} className="text-fg-3" />
-              {product.languages.join(" · ")}
-            </li>
-          )}
-        </ul>
+        {show.rating && (
+          <div className="mt-1.5">
+            <RatingLine rating={product.rating} compact />
+          </div>
+        )}
+        {(show.duration || show.modality || languages) && (
+          <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12px] text-fg-2">
+            {show.duration && (
+              <li className="inline-flex items-center gap-1">
+                <Clock size={13} className="text-fg-3" />
+                {product.duration}
+              </li>
+            )}
+            {show.modality && (
+              <li className="inline-flex items-center gap-1">
+                <Users size={13} className="text-fg-3" />
+                {product.modality}
+              </li>
+            )}
+            {languages && (
+              <li className="inline-flex items-center gap-1">
+                <Languages size={13} className="text-fg-3" />
+                {product.languages.join(" · ")}
+              </li>
+            )}
+          </ul>
+        )}
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-          <PriceTag from={product.from} list={product.list} label={product.on_date ? t.cards.onDate(formatDate(product.on_date.date, "short", dateLocale)) : t.common.from} unit={product.kind === "traslados" ? t.cards.perVehicle : t.cards.perPerson} />
-          {andes && (
-            <span data-site-cta className="inline-flex h-9 flex-none items-center gap-1 rounded-control px-3.5 text-[13px] transition group-hover:-translate-y-0.5">
+          <PriceTag from={product.from} list={show.list_price ? product.list : null} label={product.on_date ? t.cards.onDate(formatDate(product.on_date.date, "short", dateLocale)) : t.common.from} unit={product.kind === "traslados" ? t.cards.perVehicle : t.cards.perPerson} />
+          {action === "boton" && (
+            <span data-site-cta className="inline-flex h-9 flex-none items-center gap-1 rounded-control bg-brand px-3.5 text-[13px] font-semibold text-brand-fg transition group-hover:-translate-y-0.5">
               {t.cards.book}
               <ArrowUpRight size={14} />
             </span>
           )}
-          <span className={cn("text-right text-[11.5px] leading-tight text-fg-3", andes && "hidden")}>
-            {product.next_departure ? (
-              <>
-                {t.cards.nextDeparture}
-                <b className="block text-[12px] font-semibold text-fg-2">{formatDate(product.next_departure.date, "short", dateLocale)}</b>
-              </>
-            ) : product.daily ? (
-              <>
-                {t.cards.daily}
-                <b className="block text-[12px] font-semibold text-fg-2">{t.cards.confirmation}</b>
-              </>
-            ) : null}
-          </span>
+          {action === "salida" && (
+            <span className="text-right text-[11.5px] leading-tight text-fg-3">
+              {product.next_departure ? (
+                <>
+                  {t.cards.nextDeparture}
+                  <b className="block text-[12px] font-semibold text-fg-2">{formatDate(product.next_departure.date, "short", dateLocale)}</b>
+                </>
+              ) : product.daily ? (
+                <>
+                  {t.cards.daily}
+                  <b className="block text-[12px] font-semibold text-fg-2">{t.cards.confirmation}</b>
+                </>
+              ) : null}
+            </span>
+          )}
         </div>
       </div>
     </Link>

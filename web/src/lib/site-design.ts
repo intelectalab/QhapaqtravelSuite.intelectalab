@@ -11,6 +11,29 @@ export type SiteSectionId = "destinations" | "featured" | "promos" | "offers" | 
 export type SiteNavLinkId = "destinations" | "tours" | "packages" | "experiences" | "transfers" | "offers" | "tailored" | "contact";
 export type SiteSocial = "facebook" | "instagram" | "tiktok" | "youtube" | "whatsapp";
 export type PromoTone = "marca" | "acento" | "menu";
+export type LogoSize = "pequeno" | "mediano" | "grande";
+export type CardRatio = "panoramica" | "horizontal" | "cuadrada" | "vertical";
+export type CardColumns = "3" | "4";
+export type CardAction = "auto" | "salida" | "boton" | "nada";
+export type CardPlaceholder = "ilustracion" | "color" | "logo";
+export type CardField = "destination" | "category" | "rating" | "duration" | "modality" | "languages" | "list_price";
+
+export interface SiteBrand {
+  logo_light: string | null;
+  logo_dark: string | null;
+  favicon: string | null;
+  logo_size: LogoSize;
+  show_name: boolean;
+}
+
+export interface SiteCards {
+  ratio: CardRatio;
+  columns: CardColumns;
+  tags: number;
+  action: CardAction;
+  placeholder: CardPlaceholder;
+  fields: Record<CardField, boolean>;
+}
 
 export interface SitePromo {
   id: string;
@@ -42,6 +65,8 @@ export interface SiteDesign {
   footer: { show_sedes: boolean; show_fx: boolean; social: Record<SiteSocial, string> };
   seo: { title: string; description: string };
   texts: Partial<Record<SiteLocale, Record<string, string>>>;
+  brand: SiteBrand;
+  cards: SiteCards;
 }
 
 export interface SiteBannerData {
@@ -87,6 +112,14 @@ export interface SiteDesignCatalog {
   social: Option<SiteSocial>[];
   texts: { key: string; max: number }[];
   max_promos: number;
+  logo_sizes: Option<LogoSize>[];
+  card_ratios: Option<CardRatio>[];
+  card_columns: Option<CardColumns>[];
+  card_actions: Option<CardAction>[];
+  card_placeholders: Option<CardPlaceholder>[];
+  card_fields: Option<CardField>[];
+  max_card_tags: number;
+  favicon_min_px: number;
   andes: { ink: string; min_contrast: number; defaults: SiteAndesSettings };
 }
 
@@ -166,6 +199,25 @@ export function andesStyle(andes: SiteAndesSettings | undefined): CSSProperties 
 
 export function siteImageHref(base: string, id: string): string {
   return `${base || ""}/imagen/${id}`;
+}
+
+export const DEFAULT_BRAND: SiteBrand = { logo_light: null, logo_dark: null, favicon: null, logo_size: "mediano", show_name: true };
+
+export const DEFAULT_CARDS: SiteCards = { ratio: "panoramica", columns: "4", tags: 2, action: "auto", placeholder: "ilustracion", fields: { destination: true, category: true, rating: true, duration: true, modality: true, languages: true, list_price: true } };
+
+export const LOGO_HEIGHT: Record<LogoSize, number> = { pequeno: 32, mediano: 40, grande: 52 };
+
+export const CARD_RATIO_CLASS: Record<CardRatio, string> = { panoramica: "aspect-[16/10]", horizontal: "aspect-[4/3]", cuadrada: "aspect-square", vertical: "aspect-[4/5]" };
+
+export function siteLogos(design: Pick<SiteDesign, "brand"> | null | undefined, base: string, fallback: string | null): { light: string | null; dark: string | null } {
+  const brand = design?.brand ?? DEFAULT_BRAND;
+  const light = brand.logo_light ? siteImageHref(base, brand.logo_light) : fallback;
+  const dark = brand.logo_dark ? siteImageHref(base, brand.logo_dark) : light;
+  return { light, dark };
+}
+
+export function productGridClass(cards: SiteCards | null | undefined): string {
+  return (cards ?? DEFAULT_CARDS).columns === "4" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 }
 
 function fill(value: string, name: string): string {
@@ -307,6 +359,99 @@ export const TEXT_GROUPS: { title: string; hint: string; keys: { key: string; la
       { key: "footer.explore", label: "Título de la columna Explorar" },
       { key: "footer.help", label: "Título de la columna de ayuda" },
       { key: "footer.contactTitle", label: "Título de la columna de contacto" },
+    ],
+  },
+  {
+    title: "Tarjetas de tours",
+    hint: "Las frases cortas que acompañan el precio y la fecha en cada tarjeta del catálogo.",
+    keys: [
+      { key: "cards.perPerson", label: "Bajo el precio por persona" },
+      { key: "cards.perVehicle", label: "Bajo el precio de traslados" },
+      { key: "cards.nextDeparture", label: "Próxima salida" },
+      { key: "cards.daily", label: "Sale todos los días" },
+      { key: "cards.confirmation", label: "Plazo de confirmación" },
+      { key: "cards.noReviews", label: "Sin reseñas todavía" },
+      { key: "cards.book", label: "Botón para reservar" },
+    ],
+  },
+  {
+    title: "Contacto",
+    hint: "El encabezado de la página de contacto, los motivos del formulario y su botón.",
+    keys: [
+      { key: "contact.eyebrow", label: "Etiqueta" },
+      { key: "contact.title", label: "Título" },
+      { key: "contact.description", label: "Descripción", long: true },
+      { key: "contact.channels", label: "Título de los canales" },
+      { key: "contact.reasons.cotizar", label: "Motivo: cotizar" },
+      { key: "contact.reasons.reserva", label: "Motivo: reserva" },
+      { key: "contact.reasons.pagos", label: "Motivo: pagos" },
+      { key: "contact.reasons.otro", label: "Motivo: otro" },
+      { key: "contact.form.send", label: "Botón de enviar" },
+    ],
+  },
+  {
+    title: "Nosotros",
+    hint: "El encabezado de la página Nosotros y los títulos de sus bloques. El texto principal se escribe en el CMS.",
+    keys: [
+      { key: "about.eyebrow", label: "Etiqueta" },
+      { key: "about.title", label: "Título" },
+      { key: "about.description", label: "Descripción", long: true },
+      { key: "about.offices", label: "Título de las oficinas" },
+      { key: "about.company", label: "Título de los datos de la empresa" },
+      { key: "about.contact", label: "Título del contacto" },
+    ],
+  },
+  {
+    title: "Catálogo de tours",
+    hint: "El encabezado del catálogo, el de cada tipo de producto y el mensaje cuando un filtro no encuentra nada.",
+    keys: [
+      { key: "listing.catalogEyebrow", label: "Etiqueta" },
+      { key: "listing.allCatalog", label: "Título del catálogo completo" },
+      { key: "listing.catalogDescription", label: "Descripción del catálogo", long: true },
+      { key: "listing.kinds.tours.title", label: "Tours: título" },
+      { key: "listing.kinds.tours.description", label: "Tours: descripción", long: true },
+      { key: "listing.kinds.paquetes.title", label: "Paquetes: título" },
+      { key: "listing.kinds.paquetes.description", label: "Paquetes: descripción", long: true },
+      { key: "listing.kinds.experiencias.title", label: "Experiencias: título" },
+      { key: "listing.kinds.experiencias.description", label: "Experiencias: descripción", long: true },
+      { key: "listing.kinds.traslados.title", label: "Traslados: título" },
+      { key: "listing.kinds.traslados.description", label: "Traslados: descripción", long: true },
+      { key: "listing.emptyTitle", label: "Sin resultados: título" },
+      { key: "listing.emptyBody", label: "Sin resultados: texto", long: true },
+    ],
+  },
+  {
+    title: "Destinos",
+    hint: "El encabezado de la página de destinos y el aviso de los destinos sin salidas en línea.",
+    keys: [
+      { key: "destinations.eyebrow", label: "Etiqueta" },
+      { key: "destinations.title", label: "Título" },
+      { key: "destinations.description", label: "Descripción", long: true },
+      { key: "destinations.tailoredTitle", label: "Destinos a medida: título" },
+      { key: "destinations.tailoredBody", label: "Destinos a medida: texto", long: true },
+      { key: "destinations.noProducts", label: "Destino sin salidas", long: true },
+    ],
+  },
+  {
+    title: "Ofertas",
+    hint: "El encabezado de la página de ofertas, sus bloques y el mensaje cuando no hay promociones.",
+    keys: [
+      { key: "offers.eyebrow", label: "Etiqueta" },
+      { key: "offers.title", label: "Título" },
+      { key: "offers.description", label: "Descripción", long: true },
+      { key: "offers.codesTitle", label: "Título de los códigos" },
+      { key: "offers.departuresTitle", label: "Título de las salidas garantizadas" },
+      { key: "offers.empty", label: "Sin promociones", long: true },
+    ],
+  },
+  {
+    title: "Blog",
+    hint: "El encabezado del blog y el mensaje cuando todavía no hay artículos.",
+    keys: [
+      { key: "blog.eyebrow", label: "Etiqueta" },
+      { key: "blog.title", label: "Título" },
+      { key: "blog.description", label: "Descripción", long: true },
+      { key: "blog.empty", label: "Sin artículos", long: true },
     ],
   },
 ];
