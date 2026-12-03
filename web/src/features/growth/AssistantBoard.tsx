@@ -205,7 +205,7 @@ export function RequestCard({ request, index, returnPath, onReply, inline = fals
         <SidePanel
           open={open}
           onOpenChange={setOpen}
-          size="medium"
+          size="large"
           title={title}
           description={`${request.kind_label} · ${meta}`}
           subheader={

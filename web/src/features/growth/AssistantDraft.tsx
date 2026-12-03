@@ -83,7 +83,14 @@ function Itinerary({ draft }: { draft: AiDraft }) {
             <p className="text-[11px] font-semibold text-fg-3">Día {day.day || index + 1}</p>
             <p className="text-[14px] font-semibold leading-snug">{day.title}</p>
             {day.detail && <p className="mt-1 text-[13px] leading-relaxed text-fg-2">{day.detail}</p>}
-            {day.product_code && <ProductLink code={day.product_code} product={draft.products?.[day.product_code]} />}
+            {day.product_code && (index > 0 && days[index - 1]?.product_code === day.product_code ? (
+              <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] text-fg-3">
+                <Package size={13} className="text-[var(--violet)]" />
+                Continúa {draft.products?.[day.product_code]?.name ?? day.product_code}
+              </p>
+            ) : (
+              <ProductLink code={day.product_code} product={draft.products?.[day.product_code]} />
+            ))}
           </div>
         </li>
       ))}
