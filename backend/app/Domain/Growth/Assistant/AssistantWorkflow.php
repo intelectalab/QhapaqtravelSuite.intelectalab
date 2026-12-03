@@ -25,6 +25,10 @@ final class AssistantWorkflow
 
     public const SOURCES = ['quote' => 'Cotización', 'lead' => 'Lead', 'conversation' => 'Conversación'];
 
+    public const KIND_LABELS = [...self::KINDS, 'product_import' => 'Importar catálogo'];
+
+    public const SOURCE_LABELS = [...self::SOURCES, 'catalog_import' => 'Importación'];
+
     public const QUOTA_METRIC = 'ai_requests';
 
     public const PERMISSION = 'ai.assistant.use';
@@ -106,7 +110,7 @@ final class AssistantWorkflow
             }
 
             DB::table('sys_ai_requests')->where('id', $request->id)->update(['status' => 'applied', 'applied_at' => now()]);
-            $this->audit->log('Pedido IA', (string) $request->id, 'aplicar', 'completed', isset($result['quote']) ? "{$result['quote']} · v{$result['version_no']}".($result['impact'] === null ? '' : ' · confirmado: '.$result['impact']['message']) : self::KINDS[$request->kind] ?? $request->kind);
+            $this->audit->log('Pedido IA', (string) $request->id, 'aplicar', 'completed', isset($result['quote']) ? "{$result['quote']} · v{$result['version_no']}".($result['impact'] === null ? '' : ' · confirmado: '.$result['impact']['message']) : self::KIND_LABELS[$request->kind] ?? $request->kind);
 
             return [...$this->present($this->find($id, $actor)), 'applied' => $result];
         });
@@ -275,16 +279,17 @@ final class AssistantWorkflow
             'quote' => DB::table('quote_quotes')->where('id', $row->source_id)->value('code'),
             'lead' => DB::table('crm_leads')->where('id', $row->source_id)->value('code'),
             'conversation' => DB::table('collab_conversations')->where('id', $row->source_id)->value('code'),
+            'catalog_import' => DB::table('catalog_import_jobs')->where('id', $row->source_id)->value('code'),
             default => null,
         };
 
         return [
             'id' => (string) $row->id,
             'kind' => $row->kind,
-            'kind_label' => self::KINDS[$row->kind] ?? $row->kind,
+            'kind_label' => self::KIND_LABELS[$row->kind] ?? $row->kind,
             'status' => $row->status,
             'prompt' => $row->prompt,
-            'source' => $row->source_type === null ? null : ['type' => $row->source_type, 'label' => self::SOURCES[$row->source_type] ?? $row->source_type, 'code' => $source],
+            'source' => $row->source_type === null ? null : ['type' => $row->source_type, 'label' => self::SOURCE_LABELS[$row->source_type] ?? $row->source_type, 'code' => $source],
             'output' => $output,
             'text' => $output === null ? null : $this->drafts->text((string) $row->kind, $output),
             'draft' => $output === null ? null : $this->drafts->present((string) $row->kind, $output),

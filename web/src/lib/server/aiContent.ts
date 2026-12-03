@@ -16,6 +16,11 @@ export const getAiJobs = cache(async (): Promise<{ items: AiJob[]; options: AiOp
   return { items: result.data.data, options: result.data.meta.options };
 });
 
+export const getAiBlockReason = cache(async (): Promise<string> => {
+  const result = await apiFetch("/cms/ai/credits");
+  return result.status === 403 && result.error?.code === "FEATURE_NOT_IN_PLAN" && result.error.message ? result.error.message : "Tu rol no tiene acceso a esta sección.";
+});
+
 export const getAiCredits = () => getCachedResource<AiCreditsSummary>("/cms/ai/credits", "No pudimos cargar los créditos de IA.");
 
 export const getAiImages = () => getCachedResource<AiImage[]>("/cms/ai/images", "No pudimos cargar las imágenes.");

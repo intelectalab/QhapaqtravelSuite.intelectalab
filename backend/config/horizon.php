@@ -84,6 +84,15 @@ return [
             'tries' => 1,
             'timeout' => 90,
         ],
+        'supervisor-ai' => [
+            'connection' => 'redis-ai',
+            'queue' => ['ai'],
+            'balance' => 'simple',
+            'maxProcesses' => 1,
+            'memory' => 128,
+            'tries' => 1,
+            'timeout' => 1200,
+        ],
     ],
 
     'environments' => [
@@ -91,12 +100,21 @@ return [
             'supervisor-critical' => ['maxProcesses' => 4],
             'supervisor-default' => ['maxProcesses' => 6, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
             'supervisor-messages' => ['maxProcesses' => 4, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
+            'supervisor-ai' => ['maxProcesses' => 2],
+        ],
+
+        'staging' => [
+            'supervisor-critical' => ['maxProcesses' => 2],
+            'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
+            'supervisor-messages' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
+            'supervisor-ai' => ['maxProcesses' => 2],
         ],
 
         'local' => [
             'supervisor-critical' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
             'supervisor-messages' => ['maxProcesses' => 2],
+            'supervisor-ai' => ['maxProcesses' => 1],
         ],
     ],
 

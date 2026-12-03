@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { TabbedCard } from "@/components/ui/RouteTabs";
-import { getAiCredits, getAiImages, getAiJobs } from "@/lib/server/aiContent";
+import { getAiBlockReason, getAiCredits, getAiImages, getAiJobs } from "@/lib/server/aiContent";
 import { comingSoon } from "@/features/integrations/FeatureGate";
 
 export default async function AiContentLayout({ children }: { children: ReactNode }) {
@@ -11,7 +11,7 @@ export default async function AiContentLayout({ children }: { children: ReactNod
   const [summary, jobs, images] = await Promise.all([getAiCredits(), getAiJobs(), getAiImages()]);
 
   if (!summary || !jobs || !images) {
-    return <PageHeader title="Contenido con IA" subtitle="Tu rol no tiene acceso a esta sección." />;
+    return <PageHeader title="Contenido con IA" subtitle={await getAiBlockReason()} />;
   }
 
   return (

@@ -41,6 +41,12 @@ final class AssistantDraft
                 'notes' => $notes,
                 'products' => $this->products(collect($output['items'] ?? [])->pluck('product_code')->all()),
             ],
+            'product_import' => [
+                'title' => 'Productos propuestos',
+                'text' => collect($output['products'] ?? [])->map(fn (mixed $product): string => '· '.(is_array($product) ? (string) ($product['name'] ?? '') : (string) $product))->filter(fn (string $line): bool => $line !== '· ')->implode("\n"),
+                'pending' => [],
+                'notes' => 'Se revisan y se crean desde Catálogo › Importar.',
+            ],
             default => ['title' => null, 'text' => (string) ($output['text'] ?? ''), 'pending' => [], 'notes' => ''],
         };
     }

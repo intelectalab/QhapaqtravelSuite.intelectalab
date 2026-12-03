@@ -14,6 +14,7 @@ use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Sequences\SequenceService;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\SiteTemplates\Support\AiCredits;
+use App\Jobs\GenerateAiImages;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -200,33 +201,91 @@ final class AiContent
 
         $count = (int) $data['count'];
         $quality = (string) $data['quality'];
+        $cost = $count * AiCredits::COSTS[$quality === 'hd' ? 'imagen_hd' : 'imagen'];
+        $this->credits->ensure('imagenes', $cost);
+        $id = (string) Str::uuid7();
+
+        $code = DB::transaction(function () use ($id, $prompt, $count, $quality, $cost, $data, $user): string {
+            $code = $this->sequences->next('ai_content_job');
+            DB::table('cms_ai_content_jobs')->insert(['id' => $id, 'code' => $code, 'kind' => 'imagen', 'target_type' => 'libre', 'locale' => 'es', 'input' => json_encode(['prompt' => $prompt, 'style' => (string) $data['style'], 'count' => $count, 'quality' => $quality, 'cost' => $cost], JSON_UNESCAPED_UNICODE), 'status' => 'en_cola', 'created_by' => $user->getKey()]);
+            $this->audit->log(self::AUDIT_IMAGES, $code, 'pedir', null, $count.' '.($count === 1 ? 'imagen' : 'imágenes').' · '.$cost.' créditos');
+
+            return $code;
+        });
+
+        dispatch((new GenerateAiImages($id))->captureTenant());
+
+        return $this->imageResult($code);
+    }
+
+    public function drawImages(string $id): void
+    {
+        $job = DB::table('cms_ai_content_jobs')->where('id', $id)->where('kind', 'imagen')->first();
+
+        if ($job === null || $job->status !== 'en_cola') {
+            return;
+        }
+
+        DB::table('cms_ai_content_jobs')->where('id', $id)->update(['status' => 'procesando']);
+        $input = $this->decode($job->input);
+        $count = (int) $input['count'];
+        $quality = (string) $input['quality'];
         $unit = AiCredits::COSTS[$quality === 'hd' ? 'imagen_hd' : 'imagen'];
         $cost = $count * $unit;
-        $this->credits->ensure('imagenes', $cost);
-        $style = (string) $data['style'];
         $size = self::QUALITIES[$quality];
+        $height = (int) round($size * 0.6);
+        $disk = Storage::disk((string) config('filesystems.default'));
+        $files = [];
 
-        return DB::transaction(function () use ($prompt, $count, $quality, $unit, $cost, $style, $size, $user): array {
-            $id = (string) Str::uuid7();
-            $code = $this->sequences->next('ai_content_job');
-            DB::table('cms_ai_content_jobs')->insert(['id' => $id, 'code' => $code, 'kind' => 'imagen', 'target_type' => 'libre', 'locale' => 'es', 'input' => json_encode(['prompt' => $prompt, 'style' => $style, 'count' => $count, 'quality' => $quality, 'cost' => $cost], JSON_UNESCAPED_UNICODE), 'status' => 'procesando', 'created_by' => $user->getKey()]);
-            $disk = (string) config('filesystems.default');
-            $images = [];
-
+        try {
             for ($index = 0; $index < $count; $index++) {
                 $imageId = (string) Str::uuid7();
                 $path = "tenants/{$this->context->idOrFail()}/ai-images/{$imageId}.".($this->ai->imageMime() === 'image/svg+xml' ? 'svg' : 'png');
-                Storage::disk($disk)->put($path, $this->ai->draw($prompt, $style, $size, (int) round($size * 0.6), $index));
-                DB::table('cms_ai_images')->insert(['id' => $imageId, 'job_id' => $id, 'prompt' => $prompt, 'style' => $style, 'width' => $size, 'height' => (int) round($size * 0.6), 'file_path' => $path, 'alt_text' => mb_substr($prompt, 0, 120), 'ai_label' => true, 'credits_used' => $unit, 'status' => 'generada', 'used_in' => '[]', 'created_by' => $user->getKey()]);
-                $images[] = $imageId;
+                $disk->put($path, $this->ai->draw((string) $input['prompt'], (string) $input['style'], $size, $height, $index));
+                $files[$imageId] = $path;
+            }
+        } catch (Throwable $e) {
+            report($e);
+            $disk->delete(array_values($files));
+            $this->failImages($id);
+
+            return;
+        }
+
+        DB::transaction(function () use ($job, $input, $files, $unit, $cost, $count, $quality, $size, $height): void {
+            foreach ($files as $imageId => $path) {
+                DB::table('cms_ai_images')->insert(['id' => $imageId, 'job_id' => $job->id, 'prompt' => $input['prompt'], 'style' => $input['style'], 'width' => $size, 'height' => $height, 'file_path' => $path, 'alt_text' => mb_substr((string) $input['prompt'], 0, 120), 'ai_label' => true, 'credits_used' => $unit, 'status' => 'generada', 'used_in' => '[]', 'created_by' => $job->created_by]);
             }
 
-            DB::table('cms_ai_content_jobs')->where('id', $id)->update(['status' => 'listo', 'output' => json_encode(['images' => $images, 'provider' => $this->ai->provider()]), 'credits_used' => $cost]);
-            $this->credits->append('imagenes', 'consumo', -$cost, null, $id, $code.' · '.$count.' '.($count === 1 ? 'imagen' : 'imágenes').($quality === 'hd' ? ' HD' : ''), $user->getKey());
-            $this->audit->log(self::AUDIT_IMAGES, $code, 'generar', null, $count.' · '.$cost.' créditos');
-
-            return ['job' => $code, 'credits_used' => $cost, 'balance' => $this->credits->balance('imagenes'), 'images' => array_map(fn (string $imageId): array => $this->presentImage(DB::table('cms_ai_images')->where('id', $imageId)->first()), $images)];
+            DB::table('cms_ai_content_jobs')->where('id', $job->id)->update(['status' => 'listo', 'output' => json_encode(['images' => array_keys($files), 'provider' => $this->ai->provider()]), 'credits_used' => $cost]);
+            $this->credits->append('imagenes', 'consumo', -$cost, null, $job->id, $job->code.' · '.$count.' '.($count === 1 ? 'imagen' : 'imágenes').($quality === 'hd' ? ' HD' : ''), $job->created_by);
+            $this->audit->log(self::AUDIT_IMAGES, $job->code, 'generar', null, $count.' · '.$cost.' créditos');
         });
+    }
+
+    public function failImages(string $id): void
+    {
+        DB::table('cms_ai_content_jobs')->where('id', $id)->where('kind', 'imagen')->whereIn('status', ['en_cola', 'procesando'])
+            ->update(['status' => 'fallido', 'error' => 'El proveedor de IA no respondió. No se descontaron créditos.', 'credits_used' => 0]);
+    }
+
+    public function imageResult(string $code): array
+    {
+        $job = $this->job($code);
+
+        if ($job->kind !== 'imagen') {
+            throw ApiException::notFound('Ese pedido de imágenes no existe.');
+        }
+
+        return [
+            'job' => $job->code,
+            'status' => $job->status,
+            'status_label' => self::STATUSES[$job->status],
+            'error' => $job->error,
+            'credits_used' => (int) $job->credits_used,
+            'balance' => $this->credits->balance('imagenes'),
+            'images' => DB::table('cms_ai_images')->where('job_id', $job->id)->orderBy('created_at')->get()->map($this->presentImage(...))->all(),
+        ];
     }
 
     public function images(): array

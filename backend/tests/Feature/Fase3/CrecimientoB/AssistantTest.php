@@ -2,6 +2,7 @@
 
 use App\Domain\Growth\Assistant\PromptSanitizer;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 if (! function_exists('crecbAudited')) {
     function crecbAudited(array $where): bool
@@ -27,6 +28,28 @@ it('ai/requests crea el pedido, lo resuelve con el adaptador simulado y responde
         ->and($response->json('data.provider'))->toBe('fake');
 
     $this->getJson('/api/v1/ai/requests/'.$response->json('data.id'))->assertOk()->assertJsonPath('data.id', $response->json('data.id'));
+});
+
+it('una importación de catálogo aparece con su nombre en español y la lista de productos propuestos', function () {
+    $user = actingAsSeed('U01');
+    withinTenant(tenantA(), fn () => DB::table('sys_ai_requests')->insert([
+        'id' => (string) Str::uuid7(),
+        'kind' => 'product_import',
+        'source_type' => 'catalog_import',
+        'user_id' => $user->getKey(),
+        'prompt' => 'Importar productos desde Planilla (IMP-0099)',
+        'output' => json_encode(['products' => [['name' => 'City tour Arequipa'], ['name' => 'Cañón del Colca 2D/1N']]], JSON_UNESCAPED_UNICODE),
+        'provider' => 'fake',
+        'status' => 'completed',
+        'completed_at' => now(),
+    ]));
+
+    $request = collect($this->getJson('/api/v1/ai/usage')->assertOk()->json('data.recent'))->firstWhere('kind', 'product_import');
+
+    expect($request['kind_label'])->toBe('Importar catálogo')
+        ->and($request['source']['label'])->toBe('Importación')
+        ->and($request['draft']['title'])->toBe('Productos propuestos')
+        ->and($request['draft']['text'])->toBe("· City tour Arequipa\n· Cañón del Colca 2D/1N");
 });
 
 it('SC-04: el filtro de PII elimina DNI, tarjeta y contraseña antes de guardar el pedido', function () {

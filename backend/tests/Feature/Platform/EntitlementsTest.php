@@ -110,6 +110,33 @@ it('el mensaje del bloqueo nombra la funcionalidad y explica cómo habilitarla',
         ->and($response->json('message'))->toContain(app(Entitlements::class)->label('module.marketing_campaigns'))->toContain('Suscripción');
 });
 
+it('la migración repone las funcionalidades que faltan en un catálogo antiguo sin tocar las demás', function () {
+    $db = DB::connection('pgsql_platform');
+    $missing = ['module.site_templates', 'module.ai_content', 'module.web_tracking', 'module.web_analytics'];
+    $db->table('features')->whereIn('key', $missing)->delete();
+    $starter = $db->table('plans')->where('code', 'starter')->value('id');
+    $db->table('plan_features')->where('plan_id', $starter)->where('feature_key', 'module.crm')->delete();
+    Entitlements::flush();
+    actingAsSeed('U01');
+
+    expect($this->getJson('/api/v1/cms/ai/credits'))->toBeApiError(403, EnsureFeature::CODE)
+        ->and($this->getJson('/api/v1/me/access')->assertOk()->json('data.locked'))->toHaveKey('/canales/contenido-ia');
+
+    (require base_path('database/migrations/2026_12_03_planes_01_funciones_que_faltan.php'))->up();
+    (require base_path('database/migrations/2026_12_03_planes_01_funciones_que_faltan.php'))->up();
+
+    $codes = fn (string $key) => $db->table('plan_features as pf')->join('plans as p', 'p.id', '=', 'pf.plan_id')->where('pf.feature_key', $key)->orderBy('p.rank')->pluck('p.code')->all();
+
+    foreach ($missing as $key) {
+        expect($codes($key))->toBe(['starter', 'professional', 'enterprise']);
+    }
+
+    expect($db->table('features')->where('key', 'module.ai_content')->value('label'))->toBe('Contenido con IA')
+        ->and($db->table('plan_features')->where('plan_id', $starter)->where('feature_key', 'module.crm')->exists())->toBeFalse();
+    $this->getJson('/api/v1/cms/ai/credits')->assertOk();
+    expect($this->getJson('/api/v1/me/access')->assertOk()->json('data.locked'))->toBe([]);
+});
+
 it('el sitio público no vende en línea si el plan no incluye e-commerce', function () {
     entPlan('starter');
 

@@ -2,8 +2,11 @@
 
 use App\Domain\Integrations\Contracts\SiteContentAi;
 use App\Domain\Integrations\Data\AdapterResult;
+use App\Domain\SiteTemplates\Actions\AiContent;
+use App\Jobs\GenerateAiImages;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => lockPlatformBilling());
@@ -187,6 +190,82 @@ it('IA-05: crea imágenes con texto alternativo y etiqueta de IA, las usa o desc
     $this->patchJson("/api/v1/cms/ai/images/{$other}", ['action' => 'descartar'])->assertOk()->assertJsonPath('data.status', 'descartada');
 
     expect(collect($this->getJson('/api/v1/cms/ai/images')->assertOk()->json('data'))->pluck('id'))->toContain($image['id']);
+});
+
+it('IA-05: las imágenes se generan en la cola larga de IA y la pantalla sigue el pedido hasta que está listo', function () {
+    Queue::fake();
+    actingAsSeed('U01');
+
+    $created = $this->postJson('/api/v1/cms/ai/images', ['prompt' => 'Laguna turquesa entre nevados al amanecer', 'style' => 'fotografico', 'count' => 1, 'quality' => 'std'], critical())->assertStatus(202)->json('data');
+
+    expect($created)->toMatchArray(['status' => 'en_cola', 'credits_used' => 0, 'images' => [], 'balance' => 14]);
+    Queue::assertPushedOn(GenerateAiImages::QUEUE, GenerateAiImages::class, fn (GenerateAiImages $job): bool => $job->tenantId === (string) tenantA()->getKey() && $job->timeout > 60);
+    $this->getJson("/api/v1/cms/ai/jobs/{$created['job']}")->assertOk()->assertJsonPath('data.status', 'en_cola');
+
+    $id = (string) withinTenant(tenantA(), fn () => DB::table('cms_ai_content_jobs')->where('code', $created['job'])->value('id'));
+    (new GenerateAiImages($id))->forTenant((string) tenantA()->getKey())->handle(app(AiContent::class));
+    actingAsSeed('U01');
+
+    $done = $this->getJson("/api/v1/cms/ai/jobs/{$created['job']}")->assertOk()->json('data');
+    expect($done)->toMatchArray(['status' => 'listo', 'credits_used' => 1])
+        ->and($done['images'])->toHaveCount(1)
+        ->and(plantillasCredits()['imagenes']['balance'])->toBe(13);
+});
+
+it('Horizon atiende la cola de IA en cada entorno y Redis no la reintenta antes de que termine', function () {
+    $timeout = (new GenerateAiImages('x'))->timeout;
+    $supervisors = array_keys((array) config('horizon.defaults'));
+
+    expect(config('horizon.defaults.supervisor-ai'))->toMatchArray(['connection' => GenerateAiImages::CONNECTION, 'queue' => [GenerateAiImages::QUEUE]])
+        ->and(config('horizon.defaults.supervisor-ai.timeout'))->toBeGreaterThanOrEqual($timeout)
+        ->and(config('queue.connections.'.GenerateAiImages::CONNECTION.'.retry_after'))->toBeGreaterThan($timeout);
+
+    foreach (['production', 'staging', 'local'] as $environment) {
+        expect(array_keys((array) config("horizon.environments.{$environment}")))->toEqualCanonicalizing($supervisors);
+    }
+});
+
+it('IA-02: si el proveedor falla al dibujar, el pedido de imágenes queda fallido sin cobrar ni dejar archivos', function () {
+    app()->instance(SiteContentAi::class, new class implements SiteContentAi
+    {
+        public function write(string $kind, array $source, array $options): array
+        {
+            return [];
+        }
+
+        public function draw(string $prompt, string $style, int $width, int $height, int $variant): string
+        {
+            if ($variant > 0) {
+                throw new RuntimeException('Tiempo agotado');
+            }
+
+            return 'png';
+        }
+
+        public function imageMime(): string
+        {
+            return 'image/png';
+        }
+
+        public function provider(): string
+        {
+            return 'roto';
+        }
+
+        public function healthcheck(): AdapterResult
+        {
+            return AdapterResult::transient('caído');
+        }
+    });
+    actingAsSeed('U01');
+    $before = Storage::disk((string) config('filesystems.default'))->allFiles('tenants/'.tenantA()->getKey().'/ai-images');
+
+    $created = $this->postJson('/api/v1/cms/ai/images', ['prompt' => 'Cañón del Colca con cóndores volando', 'style' => 'fotografico', 'count' => 2, 'quality' => 'std'], critical())->assertStatus(202)->json('data');
+
+    expect($created)->toMatchArray(['status' => 'fallido', 'credits_used' => 0, 'images' => []])
+        ->and($created['error'])->toContain('No se descontaron créditos')
+        ->and(plantillasCredits()['imagenes']['balance'])->toBe(14)
+        ->and(Storage::disk((string) config('filesystems.default'))->allFiles('tenants/'.tenantA()->getKey().'/ai-images'))->toBe($before);
 });
 
 it('compra paquetes y contrata planes de IA sumando créditos en el libro', function () {

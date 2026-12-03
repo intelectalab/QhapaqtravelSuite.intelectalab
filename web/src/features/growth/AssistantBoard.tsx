@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Eye, FileText, Gauge, MessageSquareText, Reply, Route, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react";
+import { Check, Copy, Eye, FileText, Gauge, MessageSquareText, PackagePlus, Reply, Route, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { askAssistant, assistantStep, type AssistantState } from "@/app/(backoffice)/asistente/actions";
@@ -24,7 +24,9 @@ const initial: StepResult = { message: null, done: false };
 
 export const STATUS_LABELS: Record<AiRequest["status"], string> = { pending: "Procesando", completed: "Listo para revisar", failed: "Falló", applied: "Aplicado", discarded: "Descartado" };
 
-export const KIND_ICONS: Record<string, typeof Route> = { itinerary: Route, quote_draft: FileText, reply_draft: MessageSquareText, summary: Sparkles };
+export const KIND_ICONS: Record<string, typeof Route> = { itinerary: Route, quote_draft: FileText, reply_draft: MessageSquareText, summary: Sparkles, product_import: PackagePlus };
+
+const IMPORT_PATH = "/catalogo/importar";
 
 export function AssistantPanel({ usage, sourceType, sourceCode }: { usage: AiUsage; sourceType?: string; sourceCode?: string }) {
   const [kind, setKind] = useState("itinerary");
@@ -158,6 +160,14 @@ export function RequestCard({ request, index, returnPath, onReply, inline = fals
   const summary = draftSummary(request);
   const viewable = Boolean(request.draft || request.text);
   const meta = `${formatDateTime(request.created_at)} · ${formatNumber(request.tokens_in + request.tokens_out)} tokens`;
+  const imported = request.kind === "product_import";
+  const actions = imported ? (
+    <Button href={IMPORT_PATH} size="sm" variant="primary" icon={<PackagePlus size={14} />}>
+      Revisar en Catálogo
+    </Button>
+  ) : (
+    <RequestActions request={request} returnPath={returnPath} onReply={onReply} />
+  );
   return (
     <li style={{ animationDelay: `${index * 50}ms` }} className={cn("lift animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] rounded-tile border border-line bg-surface p-4", request.status === "discarded" && "opacity-70")}>
       <div className="flex items-start gap-3">
@@ -198,7 +208,7 @@ export function RequestCard({ request, index, returnPath, onReply, inline = fals
       )}
       {inline && request.status === "completed" && (
         <div className="mt-3 flex justify-end">
-          <RequestActions request={request} returnPath={returnPath} onReply={onReply} />
+          {actions}
         </div>
       )}
       {!inline && (
@@ -214,7 +224,7 @@ export function RequestCard({ request, index, returnPath, onReply, inline = fals
               {request.prompt}
             </p>
           }
-          footer={request.status === "completed" ? <RequestActions request={request} returnPath={returnPath} onReply={onReply} /> : <StatusPill status={request.status} label={STATUS_LABELS[request.status]} />}
+          footer={request.status === "completed" ? actions : <StatusPill status={request.status} label={STATUS_LABELS[request.status]} />}
         >
           <DraftBody request={request} />
         </SidePanel>

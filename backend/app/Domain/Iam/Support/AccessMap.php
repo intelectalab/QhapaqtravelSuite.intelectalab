@@ -57,10 +57,10 @@ final class AccessMap
         $features = app(Entitlements::class)->for($tenantId);
         $screens = collect((array) config('entitlements.screens'));
         $locked = $screens
-            ->reject(fn (array $paths, string $feature): bool => (bool) ($features[$feature]['enabled'] ?? true))
+            ->reject(fn (array $paths, string $feature): bool => (bool) ($features[$feature]['enabled'] ?? false))
             ->flatMap(fn (array $paths, string $feature): array => collect($paths)->mapWithKeys(fn (string $path): array => [$path => ['feature' => $feature, 'label' => (string) ($features[$feature]['label'] ?? $feature)]])->all());
         $open = $screens
-            ->filter(fn (array $paths, string $feature): bool => (bool) ($features[$feature]['enabled'] ?? true))
+            ->filter(fn (array $paths, string $feature): bool => (bool) ($features[$feature]['enabled'] ?? false))
             ->flatten()
             ->filter(fn (string $path): bool => $locked->keys()->contains(fn (string $prefix): bool => str_starts_with($path, rtrim($prefix, '/').'/')))
             ->mapWithKeys(fn (string $path): array => [$path => null]);
