@@ -78,14 +78,14 @@ final class FakeSalesAssistant implements SalesAssistant
             ];
         }
 
-        return ['title' => "{$days} días en {$place}", 'days' => $plan, 'notes' => 'Borrador generado a partir del pedido. Revísalo antes de aplicarlo.'];
+        return ['title' => "{$days} días en {$place}", 'days' => $plan, 'pending' => ['Fechas exactas de llegada y salida', 'Categoría de hotel'], 'notes' => 'Borrador generado a partir del pedido. Revísalo antes de aplicarlo.'];
     }
 
     private function quoteDraft(int $days, int $pax, string $place, array $products): array
     {
         $items = array_map(fn (array $product): array => ['product_code' => $product['code'], 'name' => $product['name'], 'quantity' => $pax], array_slice($products, 0, 3));
 
-        return ['title' => "Propuesta de {$days} días en {$place}", 'pax' => $pax, 'items' => $items, 'notes' => $items === [] ? 'No hay productos activos para ese destino en el catálogo.' : 'Precios según la tarifa vigente al aplicar.'];
+        return ['title' => "Propuesta de {$days} días en {$place}", 'pax' => $pax, 'items' => $items, 'pending' => $items === [] ? [] : ['Fechas de viaje', 'Edades de los pasajeros'], 'notes' => $items === [] ? 'No hay productos activos para ese destino en el catálogo.' : 'Precios según la tarifa vigente al aplicar.'];
     }
 
     private function fromCsv(string $csv): array

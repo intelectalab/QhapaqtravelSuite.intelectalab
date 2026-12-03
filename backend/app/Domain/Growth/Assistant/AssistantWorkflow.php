@@ -37,6 +37,7 @@ final class AssistantWorkflow
         private readonly TenantContext $context,
         private readonly AssistantSources $sources,
         private readonly QuoteLifecycle $quotes,
+        private readonly AssistantDraft $drafts,
     ) {}
 
     public function request(array $data, User $actor): array
@@ -97,7 +98,7 @@ final class AssistantWorkflow
             }
 
             $output = (array) json_decode((string) $request->output, true);
-            $text = $this->draftText((string) $request->kind, $output);
+            $text = $this->drafts->text((string) $request->kind, $output);
             $result = ['text' => $text];
 
             if ($this->appliesToQuote($request)) {
@@ -231,21 +232,6 @@ final class AssistantWorkflow
         return ['quote' => (string) $quote->code, 'version_no' => (int) $version->version_no, 'impact' => $impact];
     }
 
-    private function draftText(string $kind, array $output): string
-    {
-        if ($kind === 'itinerary') {
-            return 'Borrador del asistente · '.($output['title'] ?? 'Itinerario')."\n".collect($output['days'] ?? [])->map(fn (array $day): string => 'Día '.$day['day'].': '.$day['title'])->implode("\n");
-        }
-
-        if ($kind === 'quote_draft') {
-            $items = collect($output['items'] ?? [])->map(fn (array $item): string => '· '.$item['name'].' × '.$item['quantity'])->implode("\n");
-
-            return 'Borrador del asistente · '.($output['title'] ?? 'Propuesta')."\n".($items !== '' ? $items : (string) ($output['notes'] ?? ''));
-        }
-
-        return (string) ($output['text'] ?? '');
-    }
-
     private function source(?string $type, ?string $code, User $actor): array
     {
         if ($type === null || $code === null || $code === '') {
@@ -300,7 +286,8 @@ final class AssistantWorkflow
             'prompt' => $row->prompt,
             'source' => $row->source_type === null ? null : ['type' => $row->source_type, 'label' => self::SOURCES[$row->source_type] ?? $row->source_type, 'code' => $source],
             'output' => $output,
-            'text' => $output === null ? null : $this->draftText((string) $row->kind, $output),
+            'text' => $output === null ? null : $this->drafts->text((string) $row->kind, $output),
+            'draft' => $output === null ? null : $this->drafts->present((string) $row->kind, $output),
             'provider' => $row->provider,
             'model' => $row->model,
             'tokens_in' => (int) $row->tokens_in,

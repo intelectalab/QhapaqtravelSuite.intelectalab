@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Growth\Assistant\AssistantDraft;
 use App\Domain\Integrations\Contracts\SalesAssistant;
 use App\Domain\Integrations\Support\DocumentText;
 use App\Domain\Platform\Actions\UpdateOpenAi;
@@ -222,4 +223,45 @@ it('fuera de las pruebas la IA de las agencias usa OpenAI sin interruptor en el 
     }
 
     expect(app(UpdateOpenAi::class)->overview())->not->toHaveKey('simulated');
+});
+
+it('el borrador de OpenAI llega ordenado: título limpio, días con detalle, productos del catálogo y lo que falta confirmar', function () {
+    openAiReady();
+    actingAsSeed('U01');
+    Http::fake(['api.openai.com/v1/responses' => Http::response(openAiAnswer([
+        'title' => 'Borrador: 2 días en Cusco',
+        'days' => [
+            ['day' => 1, 'title' => 'Machu Picchu full day', 'product_code' => 'CUS-MAPI-FD', 'detail' => 'Salida temprano en tren.'],
+            ['day' => 2, 'title' => 'Día libre', 'product_code' => null, 'detail' => 'Paseo por San Blas.'],
+        ],
+        'pending' => ['¿Qué categoría de hotel prefieren?', '  ', '¿Llegan en vuelo de la mañana?'],
+        'notes' => '',
+    ]))]);
+
+    $data = $this->postJson('/api/v1/ai/requests', ['kind' => 'itinerary', 'prompt' => 'Itinerario de 2 días a Cusco para 2 personas'], critical())->assertStatus(202)->json('data');
+
+    expect($data['draft']['title'])->toBe('2 días en Cusco')
+        ->and($data['draft']['days'][0]['detail'])->toBe('Salida temprano en tren.')
+        ->and($data['draft']['pending'])->toBe(['¿Qué categoría de hotel prefieren?', '¿Llegan en vuelo de la mañana?'])
+        ->and($data['draft']['products'])->toHaveKey('CUS-MAPI-FD')
+        ->and($data['draft']['products']['CUS-MAPI-FD']['name'])->not->toBe('')
+        ->and($data['text'])->toContain('Salida temprano en tren.')
+        ->and($data['text'])->toContain('Por confirmar con el cliente:')
+        ->and($data['text'])->not->toContain('Borrador: 2 días');
+
+    Http::assertSent(fn (Request $request): bool => $request['text']['format']['schema']['properties']['pending']['items']['type'] === 'string'
+        && in_array('pending', $request['text']['format']['schema']['required'], true));
+});
+
+it('los borradores anteriores con las preguntas numeradas en las notas se muestran como lista por confirmar', function () {
+    $draft = app(AssistantDraft::class)->present('quote_draft', [
+        'title' => 'borrador: agregar una noche',
+        'pax' => 4,
+        'items' => [],
+        'notes' => 'Se propone el paquete. Falta confirmar antes de emitir: 1) ¿Solo la noche o la excursión? 2) Fechas nuevas (hoy 2026-12-31 al 2027-01-03). 3) Categoría de hotel. Además, se necesita disponibilidad de trenes.',
+    ]);
+
+    expect($draft['title'])->toBe('Agregar una noche')
+        ->and($draft['pending'])->toBe(['¿Solo la noche o la excursión?', 'Fechas nuevas (hoy 2026-12-31 al 2027-01-03).', 'Categoría de hotel.'])
+        ->and($draft['notes'])->toBe('Se propone el paquete. Además, se necesita disponibilidad de trenes.');
 });

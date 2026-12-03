@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Copy, FileText, Gauge, MessageSquareText, Reply, Route, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react";
+import { Check, Copy, Eye, FileText, Gauge, MessageSquareText, Reply, Route, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { askAssistant, assistantStep, type AssistantState } from "@/app/(backoffice)/asistente/actions";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
+import { SidePanel } from "@/components/ui/SidePanel";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { TintCardTitle, TintTile } from "@/components/ui/Tinted";
@@ -15,6 +17,7 @@ import { cn } from "@/lib/cn";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { labelOptions, type AiApplyImpact, type AiRequest, type AiUsage } from "@/lib/growth";
 import type { StepResult } from "@/lib/server/resource";
+import { DraftBody, draftSummary } from "./AssistantDraft";
 import { KpiRow, PlanNotice, StatusPill } from "./GrowthUi";
 
 const initial: StepResult = { message: null, done: false };
@@ -133,35 +136,96 @@ export function RequestActions({ request, returnPath, onReply }: { request: AiRe
   );
 }
 
-export function RequestCard({ request, index, returnPath, onReply }: { request: AiRequest; index: number; returnPath?: string; onReply?: (text: string) => void }) {
+const SOURCE_PATHS: Record<string, string> = { quote: "/cotizaciones/", lead: "/crm/leads/" };
+
+function SourceTag({ source }: { source: AiRequest["source"] }) {
+  if (!source?.code) return null;
+  const base = SOURCE_PATHS[source.type];
+  const label = `${source.label} ${source.code}`;
+  return base ? (
+    <Link href={`${base}${encodeURIComponent(source.code)}`} className="font-mono text-[11.5px] font-normal text-fg-3 hover:text-[var(--violet)] hover:underline">
+      {label}
+    </Link>
+  ) : (
+    <span className="font-mono text-[11.5px] font-normal text-fg-3">{label}</span>
+  );
+}
+
+export function RequestCard({ request, index, returnPath, onReply, inline = false }: { request: AiRequest; index: number; returnPath?: string; onReply?: (text: string) => void; inline?: boolean }) {
   const Icon = KIND_ICONS[request.kind] ?? Sparkles;
+  const [open, setOpen] = useState(false);
+  const title = request.draft?.title || request.kind_label;
+  const summary = draftSummary(request);
+  const viewable = Boolean(request.draft || request.text);
+  const meta = `${formatDateTime(request.created_at)} · ${formatNumber(request.tokens_in + request.tokens_out)} tokens`;
   return (
     <li style={{ animationDelay: `${index * 50}ms` }} className={cn("lift animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] rounded-tile border border-line bg-surface p-4", request.status === "discarded" && "opacity-70")}>
       <div className="flex items-start gap-3">
-        <span className="grid h-9 w-9 flex-none place-items-center rounded-xl bg-[color-mix(in_srgb,var(--violet)_14%,transparent)] text-[var(--violet)]">
-          <Icon size={17} />
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[color-mix(in_srgb,var(--violet)_14%,transparent)] text-[var(--violet)]">
+          <Icon size={18} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold">
+            <p className="flex flex-wrap items-baseline gap-x-2 text-[12px] font-semibold text-fg-3">
               {request.kind_label}
-              {request.source?.code ? <span className="ml-1.5 font-mono text-[12px] font-normal text-fg-3">{request.source.label} {request.source.code}</span> : null}
+              <SourceTag source={request.source} />
             </p>
             <StatusPill status={request.status} label={STATUS_LABELS[request.status]} />
           </div>
-          <p className="mt-0.5 line-clamp-2 text-[12.5px] text-fg-3">{request.prompt}</p>
+          {viewable ? (
+            <button type="button" onClick={() => setOpen((value) => !value)} className="mt-0.5 block text-left text-[15px] font-semibold leading-snug transition hover:text-[var(--violet)]" aria-expanded={open}>
+              {title}
+            </button>
+          ) : (
+            <p className="mt-0.5 text-[15px] font-semibold leading-snug">{title}</p>
+          )}
+          {summary && <p className="mt-1 text-[12.5px] text-fg-2">{summary}</p>}
+          {request.error && <p className="mt-2 text-[12.5px] text-bad">{request.error}</p>}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11.5px] text-fg-3">{meta}</span>
+            {viewable && (
+              <Button type="button" size="sm" variant={request.status === "completed" ? "primary" : "secondary"} icon={<Eye size={14} />} onClick={() => setOpen((value) => !value)}>
+                {inline && open ? "Ocultar borrador" : "Ver borrador"}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
-      {request.text && <p className="mt-3 whitespace-pre-line rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] leading-relaxed">{request.text}</p>}
-      {request.error && <p className="mt-3 text-[12.5px] text-bad">{request.error}</p>}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11.5px] text-fg-3">
-          {formatDateTime(request.created_at)} · {formatNumber(request.tokens_in + request.tokens_out)} tokens
-        </span>
-        <RequestActions request={request} returnPath={returnPath} onReply={onReply} />
-      </div>
+      {inline && open && (
+        <div className="mt-4 border-t border-line pt-4">
+          <DraftBody request={request} />
+        </div>
+      )}
+      {inline && request.status === "completed" && (
+        <div className="mt-3 flex justify-end">
+          <RequestActions request={request} returnPath={returnPath} onReply={onReply} />
+        </div>
+      )}
+      {!inline && (
+        <SidePanel
+          open={open}
+          onOpenChange={setOpen}
+          size="medium"
+          title={title}
+          description={`${request.kind_label} · ${meta}`}
+          subheader={
+            <p className="text-[12.5px] text-fg-2">
+              <span className="font-semibold text-fg">Pedido: </span>
+              {request.prompt}
+            </p>
+          }
+          footer={request.status === "completed" ? <RequestActions request={request} returnPath={returnPath} onReply={onReply} /> : <StatusPill status={request.status} label={STATUS_LABELS[request.status]} />}
+        >
+          <DraftBody request={request} />
+        </SidePanel>
+      )}
     </li>
   );
+}
+
+export function usagePct(used: number, pct: number): string {
+  if (used > 0 && pct < 1) return "< 1 %";
+  return `${Math.round(pct)} %`;
 }
 
 export function AssistantBoard({ usage }: { usage: AiUsage }) {
@@ -190,10 +254,10 @@ export function AssistantBoard({ usage }: { usage: AiUsage }) {
         </Card>
         <Card>
           <TintCardTitle icon={Gauge} title="Consumo" />
-          <div className="mx-auto grid h-40 w-40 place-items-center rounded-full" style={{ background: `conic-gradient(var(${usage.warning ? "--bad" : "--violet"}) ${pct * 3.6}deg, var(--surface-2) 0deg)` }}>
+          <div className="mx-auto grid h-40 w-40 place-items-center rounded-full" style={{ background: `conic-gradient(var(${usage.warning ? "--bad" : "--violet"}) ${Math.max(pct, usage.used > 0 ? 1 : 0) * 3.6}deg, var(--surface-2) 0deg)` }}>
             <div className="grid h-32 w-32 place-items-center rounded-full bg-surface text-center">
               <div>
-                <p className="text-[26px] font-bold tracking-tight">{Math.round(pct)} %</p>
+                <p className="text-[26px] font-bold tracking-tight">{usagePct(usage.used, pct)}</p>
                 <p className="text-[11.5px] text-fg-3">{usage.limit === null ? "sin cupo" : `de ${formatNumber(usage.limit)}`}</p>
               </div>
             </div>

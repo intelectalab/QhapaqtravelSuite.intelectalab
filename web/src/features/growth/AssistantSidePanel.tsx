@@ -137,7 +137,7 @@ function AssistantForm({ source, context, returnPath, formId, onReply, onPending
         ) : (
           <ul className="grid gap-3">
             {latest.map((request, index) => (
-              <RequestCard key={request.id} request={request} index={index} returnPath={returnPath} onReply={onReply} />
+              <RequestCard key={request.id} request={request} index={index} returnPath={returnPath} onReply={onReply} inline />
             ))}
           </ul>
         )}

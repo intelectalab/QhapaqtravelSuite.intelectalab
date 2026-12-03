@@ -22,6 +22,26 @@ export interface AiRequest {
   created_at: string;
   applied_at: string | null;
   apply_impact?: AiApplyImpact | null;
+  draft?: AiDraft | null;
+}
+
+export interface AiDraftProduct {
+  code: string;
+  name: string;
+  destination: string | null;
+  duration: { value: number; unit: string };
+  price_from: { amount: string; currency: string; segment?: string; channel?: string } | null;
+}
+
+export interface AiDraft {
+  title: string | null;
+  pending: string[];
+  notes: string;
+  days?: { day: number; title: string; detail: string; product_code: string | null }[];
+  pax?: number;
+  items?: { product_code: string; name: string; quantity: number }[];
+  text?: string | null;
+  products?: Record<string, AiDraftProduct>;
 }
 
 export interface AiApplyImpact {
