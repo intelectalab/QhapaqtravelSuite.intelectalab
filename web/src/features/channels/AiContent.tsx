@@ -1,8 +1,9 @@
 "use client";
 
-import { Ban, Check, CircleCheck, Coins, ImageIcon, ImagePlus, RefreshCw, Sparkles, TextCursorInput, Trash2, TriangleAlert, Wand2 } from "lucide-react";
-import { startTransition, useActionState, useMemo, useState, useTransition } from "react";
-import { aiJobAction, createAiImages, createAiJob, purchaseAiPack, updateAiImage } from "@/app/(backoffice)/canales/contenido-ia/actions";
+import { Ban, Check, CircleCheck, Coins, ImageIcon, ImagePlus, LoaderCircle, RefreshCw, Sparkles, TextCursorInput, Trash2, TriangleAlert, Wand2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { aiImageJobStatus, aiJobAction, createAiImages, createAiJob, purchaseAiPack, updateAiImage, type ImageRequestState } from "@/app/(backoffice)/canales/contenido-ia/actions";
 import { DataTable } from "@/components/table/DataTable";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
 import { Badge } from "@/components/ui/Badge";
@@ -218,11 +219,50 @@ function DiscardImage({ image }: { image: AiImage }) {
   );
 }
 
-export function AiImagesView({ images, options, costs, balance }: { images: AiImage[]; options: AiOptions; costs: Record<string, number>; balance: number }) {
+const IMAGE_POLL_MS = 4000;
+
+const imageInitial: ImageRequestState = { message: null, done: false, job: null };
+
+function PendingImages({ job, onFinished }: { job: AiJob; onFinished: (code: string, error: string | null) => void }) {
+  const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+    const timer = window.setInterval(async () => {
+      const status = await aiImageJobStatus(job.code);
+      if (!active || !status || status.status === "en_cola" || status.status === "procesando") return;
+      window.clearInterval(timer);
+      onFinished(job.code, status.status === "fallido" ? (status.error ?? "No pudimos crear las imágenes. No se descontaron créditos.") : null);
+      router.refresh();
+    }, IMAGE_POLL_MS);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [job.code, onFinished, router]);
+
+  return (
+    <figure className="overflow-hidden rounded-[12px] border border-dashed border-line bg-surface" aria-live="polite">
+      <div className="grid aspect-[5/3] w-full animate-pulse place-items-center bg-surface-2 text-fg-3">
+        <LoaderCircle size={22} className="animate-spin" />
+      </div>
+      <figcaption className="flex flex-col gap-1 p-2.5">
+        <p className="text-[12.5px] font-semibold">Creando {job.target_label.toLowerCase()}</p>
+        <p className="text-[11.5px] text-fg-3">Suele tardar entre uno y dos minutos. Puede seguir trabajando: la imagen aparecerá aquí sola.</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function AiImagesView({ images, requests, options, costs, balance }: { images: AiImage[]; requests: AiJob[]; options: AiOptions; costs: Record<string, number>; balance: number }) {
   const [count, setCount] = useState(String(options.image_counts[1] ?? 1));
   const [quality, setQuality] = useState("std");
-  const [state, run, pending] = useActionState(createAiImages, initial);
+  const [state, run, pending] = useActionState(createAiImages, imageInitial);
+  const [finished, setFinished] = useState<Record<string, string | null>>({});
   const cost = Number(count) * (quality === "hd" ? costs.imagen_hd : costs.imagen);
+  const inFlight = requests.filter((job) => job.kind === "imagen" && (job.status === "en_cola" || job.status === "procesando") && !(job.code in finished));
+  const failure = Object.values(finished).find((error) => error !== null) ?? null;
+  const markFinished = useCallback((code: string, error: string | null) => setFinished((current) => ({ ...current, [code]: error })), []);
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
@@ -236,7 +276,7 @@ export function AiImagesView({ images, options, costs, balance }: { images: AiIm
             startTransition(() => run(form));
           }}
         >
-          <FormError message={state.message} />
+          <FormError message={state.message ?? failure} />
           <TextArea label="Describa la imagen" name="prompt" rows={3} required minLength={10} maxLength={2000} placeholder="Por ejemplo: cañón del Colca al amanecer con cóndores volando, luz dorada" />
           <SelectField label="Estilo" name="style" options={Object.entries(options.styles).map(([value, label]) => ({ value, label }))} defaultValue="fotografico" />
           <ChoiceGroup label="Cantidad" name="count" options={options.image_counts.map((value) => ({ value: String(value), label: String(value) }))} defaultValue={count} onChange={setCount} />
@@ -255,10 +295,13 @@ export function AiImagesView({ images, options, costs, balance }: { images: AiIm
       </Card>
       <Card>
         <CardHeader title="Galería" subtitle={`${balance} créditos de imágenes disponibles`} />
-        {images.length === 0 ? (
+        {images.length === 0 && inFlight.length === 0 ? (
           <EmptyState icon={<ImageIcon size={20} />} title="Aún no hay imágenes" description="Las imágenes que cree aparecerán aquí para revisarlas antes de usarlas." />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            {inFlight.map((job) => (
+              <PendingImages key={job.code} job={job} onFinished={markFinished} />
+            ))}
             {images.map((image) => (
               <figure key={image.id} className={cn("lift group overflow-hidden rounded-[12px] border border-line bg-surface", image.status === "descartada" && "opacity-60")}>
                 <div className="relative">
