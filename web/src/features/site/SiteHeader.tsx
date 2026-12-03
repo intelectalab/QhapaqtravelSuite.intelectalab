@@ -4,7 +4,7 @@ import { Clock3, Heart, Mail, Menu, MessageCircle, MessageSquareText, Moon, Shop
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { setSiteLocale } from "@/app/(sitio)/sitio/[agencia]/actions";
 import { cn } from "@/lib/cn";
 import { WISHLIST_STORAGE_KEY } from "@/lib/site";
@@ -12,7 +12,7 @@ import { trackSiteEvent } from "@/lib/site-analytics";
 import { LOCALE_NAME, SITE_LOCALES } from "@/lib/site-i18n";
 import { applyTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 import { useStoredValue } from "@/lib/useStoredValue";
-import { DEFAULT_BRAND, LOGO_HEIGHT, siteLogos, type SiteNavLinkId } from "@/lib/site-design";
+import { DEFAULT_BRAND, DEFAULT_NAV_LINKS, LOGO_HEIGHT, resolveSiteLinks, siteLogos, type ResolvedSiteLink } from "@/lib/site-design";
 import { useSite } from "./SiteContext";
 import { CurrencySwitch } from "./SiteMoney";
 
@@ -29,18 +29,21 @@ const parseWishlistCount = (raw: string | null): number => {
 
 const keepCount = (value: number) => String(value);
 
-const LINK_PATHS: Record<SiteNavLinkId, string> = {
-  destinations: "/destinos",
-  tours: "/tours?tipo=tours",
-  packages: "/tours?tipo=paquetes",
-  experiences: "/tours?tipo=experiencias",
-  transfers: "/tours?tipo=traslados",
-  offers: "/ofertas",
-  tailored: "/viajes-a-medida",
-  contact: "/contacto",
-};
-
-const DEFAULT_LINKS = (Object.keys(LINK_PATHS) as SiteNavLinkId[]).map((id) => ({ id, visible: true }));
+export function SiteAnchor({ link, className, onClick, children }: { link: ResolvedSiteLink; className?: string; onClick?: () => void; children: ReactNode }) {
+  const { href } = useSite();
+  if (link.external) {
+    return (
+      <a href={link.path} target="_blank" rel="noopener noreferrer" onClick={onClick} className={className} data-site-link={link.key}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href(link.path)} onClick={onClick} className={className} data-site-link={link.key}>
+      {children}
+    </Link>
+  );
+}
 
 function LocaleSwitch({ variant = "header" }: { variant?: "header" | "bar" }) {
   const { locale, t } = useSite();
@@ -174,9 +177,9 @@ export function SiteTopBar({ email, whatsapp, hours = null }: { email: string | 
 }
 
 export function SiteHeader({ name, initials, logo, wishlist = null }: { name: string; initials: string; logo: string | null; wishlist?: number | null }) {
-  const { href, t, design } = useSite();
+  const { href, t, design, locale } = useSite();
   const nav = design?.nav;
-  const links = (nav?.links ?? DEFAULT_LINKS).filter((link) => link.visible && link.id in LINK_PATHS).map((link) => ({ path: LINK_PATHS[link.id], key: link.id }));
+  const links = resolveSiteLinks(nav?.links ?? DEFAULT_NAV_LINKS, locale, t.header.links);
   const desktopLinks = links.filter((link) => link.key !== "tailored" || !(nav?.show_quote ?? true));
   const pathname = usePathname();
   const search = useSearchParams();
@@ -190,8 +193,9 @@ export function SiteHeader({ name, initials, logo, wishlist = null }: { name: st
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isActive = (path: string) => {
-    const [route, query] = path.split("?");
+  const isActive = (link: ResolvedSiteLink) => {
+    if (link.external) return false;
+    const [route, query] = link.path.split("?");
     if (pathname !== href(route) && !pathname.startsWith(`${href(route)}/`)) return false;
     if (!query) return true;
     const [key, value] = query.split("=");
@@ -206,12 +210,12 @@ export function SiteHeader({ name, initials, logo, wishlist = null }: { name: st
         </div>
         <nav aria-label={t.header.sections} className="ml-4 hidden items-center gap-0.5 xl:flex">
           {desktopLinks.map((link) => {
-            const active = isActive(link.path);
+            const active = isActive(link);
             return (
-              <Link key={link.path} href={href(link.path)} className={cn("group relative whitespace-nowrap rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors", active ? "text-fg" : "text-fg-2 hover:text-fg")}>
-                {t.header.links[link.key]}
+              <SiteAnchor key={link.key} link={link} className={cn("group relative whitespace-nowrap rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors", active ? "text-fg" : "text-fg-2 hover:text-fg")}>
+                {link.label}
                 <span aria-hidden data-site-nav-line className={cn("brand-line absolute inset-x-3 -bottom-0.5 h-[3px] origin-left rounded-full transition-transform duration-300", active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
-              </Link>
+              </SiteAnchor>
             );
           })}
         </nav>
@@ -243,10 +247,10 @@ export function SiteHeader({ name, initials, logo, wishlist = null }: { name: st
         <nav aria-label={t.header.mobileMenu} className="border-t border-line bg-surface px-4 pb-5 pt-3 xl:hidden">
           <ul className="grid gap-1">
             {links.map((link, index) => (
-              <li key={link.path} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 40}ms` }}>
-                <Link href={href(link.path)} onClick={() => setOpen(false)} className={cn("flex h-11 items-center rounded-xl px-3 text-[15px] font-semibold transition", isActive(link.path) ? "bg-surface-2 text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}>
-                  {t.header.links[link.key]}
-                </Link>
+              <li key={link.key} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 40}ms` }}>
+                <SiteAnchor link={link} onClick={() => setOpen(false)} className={cn("flex h-11 items-center rounded-xl px-3 text-[15px] font-semibold transition", isActive(link) ? "bg-surface-2 text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}>
+                  {link.label}
+                </SiteAnchor>
               </li>
             ))}
           </ul>

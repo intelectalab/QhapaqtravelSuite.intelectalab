@@ -343,3 +343,73 @@ it('los textos de Contacto, Nosotros, catálogo, destinos, ofertas y blog se gua
     siteDesignSave([...$data['draft'], 'texts' => ['es' => ['contact.title' => str_repeat('a', SiteDesign::TEXTS['contact.title'] + 1)]]], $data['lock_version'])
         ->assertStatus(422)->assertJsonValidationErrors('design.texts.es.contact.title');
 });
+
+function siteDesignLink(string $id, string $es, string $href, string $en = '', bool $visible = true): array
+{
+    return ['id' => $id, 'visible' => $visible, 'label' => ['es' => $es, 'en' => $en], 'href' => $href];
+}
+
+it('el menú y el pie nacen como antes: Blog, Nosotros y Aventuras ocultos en el menú y las columnas de siempre', function () {
+    actingAsSeed('U01');
+    $draft = siteDesignDraft()['draft'];
+
+    expect(array_column(array_filter($draft['nav']['links'], fn (array $link): bool => $link['visible']), 'id'))->toBe(['destinations', 'tours', 'packages', 'experiences', 'transfers', 'offers', 'tailored', 'contact'])
+        ->and(array_column(array_filter($draft['nav']['links'], fn (array $link): bool => ! $link['visible']), 'id'))->toBe(SiteDesign::NAV_HIDDEN)
+        ->and(array_column($draft['footer']['explore'], 'id'))->toBe(SiteDesign::FOOTER_DEFAULTS['explore'])
+        ->and(array_column($draft['footer']['help'], 'id'))->toBe(SiteDesign::FOOTER_DEFAULTS['help'])
+        ->and(siteDesignDraft()['catalog'])->toMatchArray(['max_nav_custom' => SiteDesign::MAX_NAV_CUSTOM, 'max_footer_links' => SiteDesign::MAX_FOOTER_LINKS]);
+});
+
+it('la agencia arma su menú y su pie con páginas del sitio y enlaces propios, y al publicar los ven los visitantes', function () {
+    actingAsSeed('U01');
+    $data = siteDesignDraft();
+    $design = $data['draft'];
+    $promo = siteDesignLink('propio-promo', 'Promo de verano', '/ofertas?tipo=verano', 'Summer deals');
+    $guide = siteDesignLink('propio-guia', 'Guía de Cusco', 'https://guias.example.com/cusco');
+    $design['nav']['links'] = [['id' => 'blog', 'visible' => true], $promo, ...array_values(array_filter($design['nav']['links'], fn (array $link): bool => $link['id'] !== 'blog'))];
+    $design['footer']['explore'] = [['id' => 'transfers', 'visible' => true], ['id' => 'destinations', 'visible' => false], $guide];
+    $design['footer']['help'] = [['id' => 'contact', 'visible' => true]];
+
+    $saved = siteDesignSave($design, $data['lock_version'])->assertOk()->json('data');
+    expect($saved['pending'])->toBe(['Menú', 'Pie de página'])
+        ->and($this->getJson('/api/v1/public/site', siteOf())->json('data.design.nav.links.0.id'))->toBe('destinations');
+
+    $this->postJson('/api/v1/admin/site-design/publish', ['note' => 'Menú propio'])->assertOk();
+    $public = $this->getJson('/api/v1/public/site', siteOf())->assertOk()->json('data.design');
+
+    expect(array_slice($public['nav']['links'], 0, 2))->toBe([['id' => 'blog', 'visible' => true], $promo])
+        ->and($public['nav']['links'])->toHaveCount(count(SiteDesign::NAV_LINKS) + 1)
+        ->and($public['footer']['explore'])->toBe([['id' => 'transfers', 'visible' => true], ['id' => 'destinations', 'visible' => false], $guide])
+        ->and($public['footer']['help'])->toBe([['id' => 'contact', 'visible' => true]])
+        ->and(siteDesignAudit('publicar')->before_value)->toBe('Menú, Pie de página');
+});
+
+it('valida el menú y el pie', function (Closure $change, string $field) {
+    actingAsSeed('U01');
+    $data = siteDesignDraft();
+
+    siteDesignSave($change($data['draft']), $data['lock_version'])->assertStatus(422)->assertJsonValidationErrors($field);
+})->with([
+    'enlace propio sin texto' => [fn (array $d) => [...$d, 'nav' => [...$d['nav'], 'links' => [...$d['nav']['links'], siteDesignLink('propio-a', '', '/ofertas')]]], 'design.nav.links.11.label.es'],
+    'enlace propio sin destino' => [fn (array $d) => [...$d, 'nav' => [...$d['nav'], 'links' => [...$d['nav']['links'], siteDesignLink('propio-a', 'Promo', '')]]], 'design.nav.links.11.href'],
+    'enlace propio inseguro' => [fn (array $d) => [...$d, 'nav' => [...$d['nav'], 'links' => [...$d['nav']['links'], siteDesignLink('propio-a', 'Promo', 'javascript:alert(1)')]]], 'design.nav.links.11.href'],
+    'enlace propio con http' => [fn (array $d) => [...$d, 'footer' => [...$d['footer'], 'help' => [siteDesignLink('propio-a', 'Guía', 'http://guias.example.com')]]], 'design.footer.help.0.href'],
+    'texto del enlace muy largo' => [fn (array $d) => [...$d, 'footer' => [...$d['footer'], 'explore' => [siteDesignLink('propio-a', 'Promo', '/ofertas', str_repeat('a', SiteDesign::LINK_LABEL_MAX + 1))]]], 'design.footer.explore.0.label.en'],
+    'página que no existe' => [fn (array $d) => [...$d, 'footer' => [...$d['footer'], 'explore' => [['id' => 'checkout', 'visible' => true]]]], 'design.footer.explore.0.id'],
+    'página repetida en la columna' => [fn (array $d) => [...$d, 'footer' => [...$d['footer'], 'help' => [['id' => 'blog', 'visible' => true], ['id' => 'blog', 'visible' => false]]]], 'design.footer.help.1.id'],
+    'página del pie en el menú' => [fn (array $d) => [...$d, 'nav' => [...$d['nav'], 'links' => [...$d['nav']['links'], ['id' => 'claims', 'visible' => true]]]], 'design.nav.links.11.id'],
+    'demasiados enlaces propios en el menú' => [fn (array $d) => [...$d, 'nav' => [...$d['nav'], 'links' => [...$d['nav']['links'], ...array_map(fn (int $n): array => siteDesignLink("propio-{$n}", "Enlace {$n}", '/ofertas'), range(1, SiteDesign::MAX_NAV_CUSTOM + 1))]]], 'design.nav.links'],
+    'columna del pie muy larga' => [fn (array $d) => [...$d, 'footer' => [...$d['footer'], 'explore' => array_map(fn (int $n): array => siteDesignLink("propio-{$n}", "Enlace {$n}", '/ofertas'), range(1, SiteDesign::MAX_FOOTER_LINKS + 1))]], 'design.footer.explore'],
+]);
+
+it('un diseño guardado antes de los enlaces propios agrega Blog, Nosotros y Aventuras ocultos y las columnas de siempre', function () {
+    $links = array_map(fn (string $id): array => ['id' => $id, 'visible' => $id !== 'transfers'], ['contact', 'destinations', 'tours', 'packages', 'experiences', 'transfers', 'offers', 'tailored']);
+    $filled = SiteDesign::fill(['theme' => ['style' => 'actual'], 'nav' => ['links' => $links, 'show_cart' => false], 'footer' => ['show_fx' => false, 'social' => ['instagram' => 'https://instagram.com/andes']]]);
+
+    expect(array_slice($filled['nav']['links'], 0, 8))->toBe($links)
+        ->and(array_slice($filled['nav']['links'], 8))->toBe([['id' => 'blog', 'visible' => false], ['id' => 'about', 'visible' => false], ['id' => 'adventures', 'visible' => false]])
+        ->and($filled['nav']['show_cart'])->toBeFalse()
+        ->and($filled['footer']['show_fx'])->toBeFalse()
+        ->and($filled['footer']['explore'])->toBe(SiteDesign::defaults()['footer']['explore'])
+        ->and($filled['footer']['help'])->toBe(SiteDesign::defaults()['footer']['help']);
+});

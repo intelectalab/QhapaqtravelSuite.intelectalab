@@ -17,10 +17,10 @@ import { AuditTrail } from "@/features/admin/AdminParts";
 import { ColorRole, PalettePicker, type ColorRoleKey, type ColorRoleSpec } from "@/features/admin/Branding";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import { AGENCY_TOKEN, ANDES_SERIF, CARD_RATIO_CLASS, CORNER_RADII, defaultText, FONT_STACK, LOGO_HEIGHT, TEXT_GROUPS, type CardAction, type CardField, type CardPlaceholder, type CardRatio, type LogoSize, type SiteDesign, type SiteImage, type SiteNavLinkId, type SitePromo, type SiteSectionId, type SiteStyle } from "@/lib/site-design";
+import { AGENCY_TOKEN, ANDES_SERIF, CARD_RATIO_CLASS, CORNER_RADII, defaultText, FONT_STACK, LOGO_HEIGHT, SITE_PAGE_PATHS, TEXT_GROUPS, type CardAction, type CardField, type CardPlaceholder, type CardRatio, type LogoSize, type SiteDesign, type SiteFooterColumn, type SiteImage, type SitePromo, type SiteSectionId, type SiteStyle } from "@/lib/site-design";
 import { SITE_FONT_VARIABLES } from "@/lib/site-fonts";
 import { SITE_TEXT, type SiteLocale } from "@/lib/site-i18n";
-import { CharCount, ImagePicker, OptionTile, OrderedToggles, Segmented } from "./SiteControls";
+import { CharCount, ImagePicker, LinkListEditor, OptionTile, OrderedToggles, Segmented } from "./SiteControls";
 import type { SiteSectionKey } from "./sections";
 import type { StudioContext } from "./SiteStudio";
 
@@ -41,17 +41,6 @@ const SECTION_HINTS: Record<SiteSectionId, string> = {
   reasons: "Cuatro tarjetas de confianza.",
   reviews: "Reseñas verificadas y de plataformas.",
   newsletter: "Formulario para suscribirse.",
-};
-
-const NAV_PATHS: Record<SiteNavLinkId, string> = {
-  destinations: "/destinos",
-  tours: "/tours?tipo=tours",
-  packages: "/tours?tipo=paquetes",
-  experiences: "/tours?tipo=experiencias",
-  transfers: "/tours?tipo=traslados",
-  offers: "/ofertas",
-  tailored: "/viajes-a-medida",
-  contact: "/contacto",
 };
 
 const OVERLAYS = [
@@ -548,8 +537,12 @@ function BannersForm({ studio }: { studio: StudioContext }) {
 
 function MenuForm({ studio }: { studio: StudioContext }) {
   const { design, change, data, errors } = studio;
+  const { catalog } = data;
+  const [column, setColumn] = useState<SiteFooterColumn>("explore");
   const custom = design.texts.es ?? {};
-  const labels = Object.fromEntries(data.catalog.nav_links.map((item) => [item.value, custom[`header.links.${item.value}`] || item.label])) as Record<SiteNavLinkId, string>;
+  const navPages = catalog.nav_links.map((item) => ({ value: item.value, label: custom[`header.links.${item.value}`] || item.label, hint: SITE_PAGE_PATHS[item.value] }));
+  const footerPages = catalog.site_pages.map((item) => ({ value: item.value, label: item.label, hint: SITE_PAGE_PATHS[item.value] }));
+  const columnTitle = (key: SiteFooterColumn) => custom[`footer.${key}`] || defaultText(SITE_TEXT.es, `footer.${key}`);
   const toggles: { key: keyof Omit<SiteDesign["nav"], "links">; label: string; hint: string }[] = [
     { key: "show_quote", label: "Botón para cotizar", hint: "Lleva al formulario de viajes a medida." },
     { key: "show_cart", label: "Carrito", hint: "Apágalo si no vendes en línea." },
@@ -559,8 +552,26 @@ function MenuForm({ studio }: { studio: StudioContext }) {
   return (
     <>
       <Card>
-        <CardHeader title="Enlaces del menú" subtitle="Ordénalos o escóndelos. Para cambiarles el nombre ve a Textos." />
-        <OrderedToggles items={design.nav.links} labels={labels} hints={NAV_PATHS} testId="site-nav-links" onChange={(items) => change((draft) => void (draft.nav.links = items))} />
+        <CardHeader
+          title="Enlaces del menú"
+          subtitle="Ordénalos, escóndelos o suma enlaces propios. El nombre de las páginas del sitio se cambia en Textos."
+          action={<InfoTip>Blog, Nosotros y Aventuras empiezan ocultos: muéstralos con el ojo. Un enlace propio lleva a una página de tu sitio o a otra web; las direcciones externas se abren en otra pestaña.</InfoTip>}
+        />
+        <LinkListEditor items={design.nav.links} pages={navPages} testId="site-nav-links" errors={errors} errorPrefix="nav.links" maxCustom={catalog.max_nav_custom} maxItems={catalog.nav_links.length + catalog.max_nav_custom} labelMax={catalog.link_label_max} onChange={(items) => change((draft) => void (draft.nav.links = items))} />
+      </Card>
+      <Card>
+        <CardHeader
+          title="Columnas del pie de página"
+          subtitle="Elige qué páginas aparecen en cada columna, en qué orden, y suma enlaces propios."
+          action={<InfoTip>El Libro de Reclamaciones, la razón social, el RUC y las páginas legales se muestran siempre, aunque los quites de una columna: son obligatorios por ley. Una columna sin enlaces no se muestra.</InfoTip>}
+        />
+        <div className="grid gap-4">
+          <Segmented label="Columna" value={column} options={catalog.footer_columns.map((item) => ({ value: item.value, label: columnTitle(item.value) }))} onChange={setColumn} testId="site-footer-column" />
+          <LinkListEditor key={column} items={design.footer[column]} pages={footerPages} pickPages testId={`site-footer-${column}`} errors={errors} errorPrefix={`footer.${column}`} maxCustom={catalog.max_footer_links} maxItems={catalog.max_footer_links} labelMax={catalog.link_label_max} onChange={(items) => change((draft) => void (draft.footer[column] = items))} />
+          <p className="text-[12.5px] text-fg-3">
+            El título de cada columna se cambia en <Link href="/admin/personalizacion?seccion=sitio-textos" className="font-semibold text-accent">Textos</Link>.
+          </p>
+        </div>
       </Card>
       <Card>
         <CardHeader title="Botones de la cabecera" />
@@ -571,7 +582,7 @@ function MenuForm({ studio }: { studio: StudioContext }) {
         </div>
       </Card>
       <Card>
-        <CardHeader title="Pie de página" subtitle="El Libro de Reclamaciones y los datos legales siempre se muestran: son obligatorios." />
+        <CardHeader title="Datos del pie de página" subtitle="El Libro de Reclamaciones y los datos legales siempre se muestran: son obligatorios." />
         <div className="grid gap-3.5">
           <SwitchField label="Mostrar las sedes" hint="Nombre y dirección de cada sede activa." name="show_sedes" checked={design.footer.show_sedes} onCheckedChange={(checked) => change((draft) => void (draft.footer.show_sedes = checked))} />
           <SwitchField label="Mostrar el tipo de cambio" hint="El dólar del día, útil si vendes en soles y dólares." name="show_fx" checked={design.footer.show_fx} onCheckedChange={(checked) => change((draft) => void (draft.footer.show_fx = checked))} />

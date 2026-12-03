@@ -44,7 +44,44 @@ final class SiteDesign
         'offers' => 'Ofertas',
         'tailored' => 'Viajes a medida',
         'contact' => 'Contacto',
+        'blog' => 'Blog',
+        'about' => 'Nosotros',
+        'adventures' => 'Aventuras',
     ];
+
+    public const NAV_HIDDEN = ['blog', 'about', 'adventures'];
+
+    public const PAGES = [
+        'destinations' => 'Destinos',
+        'tours' => 'Tours y excursiones',
+        'packages' => 'Paquetes y circuitos',
+        'experiences' => 'Experiencias',
+        'transfers' => 'Traslados',
+        'offers' => 'Ofertas',
+        'tailored' => 'Viajes a medida',
+        'search' => 'Buscar por fecha',
+        'contact' => 'Contacto',
+        'about' => 'Nosotros',
+        'blog' => 'Blog',
+        'adventures' => 'Aventuras de viajeros',
+        'account' => 'Mi cuenta',
+        'manage' => 'Gestionar mi reserva',
+        'changes' => 'Cambios y reembolsos',
+        'claims' => 'Libro de Reclamaciones',
+    ];
+
+    public const FOOTER_COLUMNS = ['explore' => 'Explorar', 'help' => 'Ayuda'];
+
+    public const FOOTER_DEFAULTS = [
+        'explore' => ['destinations', 'tours', 'packages', 'experiences', 'offers', 'tailored', 'search'],
+        'help' => ['account', 'manage', 'changes', 'contact', 'about', 'blog', 'adventures', 'claims'],
+    ];
+
+    public const MAX_NAV_CUSTOM = 4;
+
+    public const MAX_FOOTER_LINKS = 10;
+
+    public const LINK_LABEL_MAX = 30;
 
     public const SOCIAL = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'whatsapp' => 'WhatsApp'];
 
@@ -85,6 +122,9 @@ final class SiteDesign
         'header.links.offers' => 30,
         'header.links.tailored' => 30,
         'header.links.contact' => 30,
+        'header.links.blog' => 30,
+        'header.links.about' => 30,
+        'header.links.adventures' => 30,
         'home.heroTitle' => 90,
         'home.heroBody' => 240,
         'home.destinations.eyebrow' => 40,
@@ -176,6 +216,8 @@ final class SiteDesign
 
     private const LINK = '/^(\/[^\s]*|https:\/\/[^\s]+)$/u';
 
+    private const CUSTOM_LINK = '/^propio-[a-z0-9]{1,24}$/';
+
     public static function defaults(): array
     {
         return [
@@ -186,13 +228,19 @@ final class SiteDesign
             'announcement' => ['mode' => 'cms', 'text' => '', 'link_label' => '', 'link_href' => ''],
             'promos' => [],
             'nav' => [
-                'links' => array_map(fn (string $id): array => ['id' => $id, 'visible' => true], array_keys(self::NAV_LINKS)),
+                'links' => array_map(fn (string $id): array => ['id' => $id, 'visible' => ! in_array($id, self::NAV_HIDDEN, true)], array_keys(self::NAV_LINKS)),
                 'show_locale' => true,
                 'show_theme' => true,
                 'show_cart' => true,
                 'show_quote' => true,
             ],
-            'footer' => ['show_sedes' => true, 'show_fx' => true, 'social' => array_fill_keys(array_keys(self::SOCIAL), '')],
+            'footer' => [
+                'show_sedes' => true,
+                'show_fx' => true,
+                'social' => array_fill_keys(array_keys(self::SOCIAL), ''),
+                'explore' => array_map(fn (string $id): array => ['id' => $id, 'visible' => true], self::FOOTER_DEFAULTS['explore']),
+                'help' => array_map(fn (string $id): array => ['id' => $id, 'visible' => true], self::FOOTER_DEFAULTS['help']),
+            ],
             'seo' => ['title' => '', 'description' => ''],
             'texts' => ['es' => (object) [], 'en' => (object) []],
             'brand' => ['logo_light' => null, 'logo_dark' => null, 'favicon' => null, 'logo_size' => 'mediano', 'show_name' => true],
@@ -254,9 +302,7 @@ final class SiteDesign
             'design.promos.*.ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:design.promos.*.starts_on'],
             'design.promos.*.visible' => ['required', 'boolean'],
             'design.nav' => ['required', 'array'],
-            'design.nav.links' => ['required', 'array', 'size:'.count(self::NAV_LINKS)],
-            'design.nav.links.*.id' => ['required', 'distinct', $in(self::NAV_LINKS)],
-            'design.nav.links.*.visible' => ['required', 'boolean'],
+            'design.nav.links' => ['required', 'array', 'max:'.(count(self::NAV_LINKS) + self::MAX_NAV_CUSTOM)],
             'design.nav.show_locale' => ['required', 'boolean'],
             'design.nav.show_theme' => ['required', 'boolean'],
             'design.nav.show_cart' => ['required', 'boolean'],
@@ -265,6 +311,8 @@ final class SiteDesign
             'design.footer.show_sedes' => ['required', 'boolean'],
             'design.footer.show_fx' => ['required', 'boolean'],
             'design.footer.social' => ['present', 'array'],
+            'design.footer.explore' => ['sometimes', 'array', 'max:'.self::MAX_FOOTER_LINKS],
+            'design.footer.help' => ['sometimes', 'array', 'max:'.self::MAX_FOOTER_LINKS],
             'design.seo' => ['required', 'array'],
             'design.seo.title' => ['nullable', 'string', 'max:70'],
             'design.seo.description' => ['nullable', 'string', 'max:160'],
@@ -286,6 +334,16 @@ final class SiteDesign
 
         foreach (array_keys(self::CARD_FIELDS) as $field) {
             $rules["design.cards.fields.{$field}"] = ['sometimes', 'required', 'boolean'];
+        }
+
+        foreach (['design.nav.links' => self::NAV_LINKS, 'design.footer.explore' => self::PAGES, 'design.footer.help' => self::PAGES] as $list => $pages) {
+            $rules["{$list}.*"] = ['array'];
+            $rules["{$list}.*.id"] = ['required', 'string', 'distinct', 'regex:/^('.implode('|', array_keys($pages)).'|propio-[a-z0-9]{1,24})$/'];
+            $rules["{$list}.*.visible"] = ['required', 'boolean'];
+            $rules["{$list}.*.label"] = ['sometimes', 'array'];
+            $rules["{$list}.*.label.es"] = ['nullable', 'string', 'max:'.self::LINK_LABEL_MAX];
+            $rules["{$list}.*.label.en"] = ['nullable', 'string', 'max:'.self::LINK_LABEL_MAX];
+            $rules["{$list}.*.href"] = $link;
         }
 
         foreach (array_keys(self::SOCIAL) as $network) {
@@ -318,6 +376,13 @@ final class SiteDesign
             'design.promos.*.cta_href.regex' => 'El enlace del banner debe empezar con / o con https://.',
             'design.promos.*.ends_on.after_or_equal' => 'El banner no puede terminar antes de empezar.',
             'design.footer.social.*.regex' => 'Las redes sociales deben ser enlaces https://.',
+            'design.nav.links.max' => 'El menú admite hasta '.self::MAX_NAV_CUSTOM.' enlaces propios.',
+            'design.footer.explore.max' => 'Cada columna del pie admite hasta '.self::MAX_FOOTER_LINKS.' enlaces.',
+            'design.footer.help.max' => 'Cada columna del pie admite hasta '.self::MAX_FOOTER_LINKS.' enlaces.',
+            'design.*.*.*.id.regex' => 'Ese enlace no existe en el sitio.',
+            'design.*.*.*.id.distinct' => 'Ese enlace ya está en la lista.',
+            'design.*.*.*.label.*.max' => 'El texto del enlace admite hasta '.self::LINK_LABEL_MAX.' caracteres.',
+            'design.*.*.*.href.regex' => 'El enlace debe empezar con / (una página del sitio) o con https://.',
             'design.seo.title.max' => 'El título para buscadores admite hasta 70 caracteres.',
             'design.seo.description.max' => 'La descripción para buscadores admite hasta 160 caracteres.',
             'design.brand.*.uuid' => 'Elige una imagen de la galería.',
@@ -344,6 +409,40 @@ final class SiteDesign
                 } elseif (is_string($value) && mb_strlen($value) > self::TEXTS[$key]) {
                     $errors["design.texts.{$locale}.{$key}"] = ['Este texto admite hasta '.self::TEXTS[$key].' caracteres.'];
                 }
+            }
+        }
+
+        return $errors;
+    }
+
+    public static function linkErrors(array $design): array
+    {
+        $errors = [];
+        $lists = ['nav.links' => $design['nav']['links'] ?? [], 'footer.explore' => $design['footer']['explore'] ?? [], 'footer.help' => $design['footer']['help'] ?? []];
+
+        foreach ($lists as $path => $items) {
+            $custom = 0;
+
+            foreach ((array) $items as $index => $item) {
+                $item = (array) $item;
+
+                if (preg_match(self::CUSTOM_LINK, (string) ($item['id'] ?? '')) !== 1) {
+                    continue;
+                }
+
+                $custom++;
+
+                if (trim((string) (((array) ($item['label'] ?? []))['es'] ?? '')) === '') {
+                    $errors["design.{$path}.{$index}.label.es"] = ['Escribe el texto del enlace.'];
+                }
+
+                if (trim((string) ($item['href'] ?? '')) === '') {
+                    $errors["design.{$path}.{$index}.href"] = ['Escribe a dónde lleva el enlace.'];
+                }
+            }
+
+            if ($path === 'nav.links' && $custom > self::MAX_NAV_CUSTOM) {
+                $errors['design.nav.links'] = ['El menú admite hasta '.self::MAX_NAV_CUSTOM.' enlaces propios.'];
             }
         }
 
@@ -429,13 +528,19 @@ final class SiteDesign
                 'visible' => (bool) $promo['visible'],
             ], array_slice((array) ($design['promos'] ?? []), 0, self::MAX_PROMOS))),
             'nav' => [
-                'links' => self::ordered((array) ($nav['links'] ?? []), array_keys(self::NAV_LINKS)),
+                'links' => self::links((array) ($nav['links'] ?? []), self::NAV_LINKS, array_keys(self::NAV_LINKS), self::MAX_NAV_CUSTOM, count(self::NAV_LINKS) + self::MAX_NAV_CUSTOM),
                 'show_locale' => (bool) ($nav['show_locale'] ?? true),
                 'show_theme' => (bool) ($nav['show_theme'] ?? true),
                 'show_cart' => (bool) ($nav['show_cart'] ?? true),
                 'show_quote' => (bool) ($nav['show_quote'] ?? true),
             ],
-            'footer' => ['show_sedes' => (bool) ($footer['show_sedes'] ?? true), 'show_fx' => (bool) ($footer['show_fx'] ?? true), 'social' => $social],
+            'footer' => [
+                'show_sedes' => (bool) ($footer['show_sedes'] ?? true),
+                'show_fx' => (bool) ($footer['show_fx'] ?? true),
+                'social' => $social,
+                'explore' => self::links((array) ($footer['explore'] ?? $defaults['footer']['explore']), self::PAGES, [], self::MAX_FOOTER_LINKS, self::MAX_FOOTER_LINKS),
+                'help' => self::links((array) ($footer['help'] ?? $defaults['footer']['help']), self::PAGES, [], self::MAX_FOOTER_LINKS, self::MAX_FOOTER_LINKS),
+            ],
             'seo' => ['title' => trim((string) ($design['seo']['title'] ?? '')), 'description' => trim((string) ($design['seo']['description'] ?? ''))],
             'texts' => self::texts((array) ($design['texts'] ?? [])),
             'brand' => $brand,
@@ -473,6 +578,8 @@ final class SiteDesign
         $merged['sections'] = $stored['sections'] ?? self::defaults()['sections'];
         $merged['promos'] = $stored['promos'] ?? [];
         $merged['nav']['links'] = $stored['nav']['links'] ?? self::defaults()['nav']['links'];
+        $merged['footer']['explore'] = $stored['footer']['explore'] ?? self::defaults()['footer']['explore'];
+        $merged['footer']['help'] = $stored['footer']['help'] ?? self::defaults()['footer']['help'];
         $merged['texts'] = $stored['texts'] ?? [];
 
         return self::normalize($merged);
@@ -524,6 +631,11 @@ final class SiteDesign
             'promo_tones' => $options(self::PROMO_TONES),
             'sections' => $options(self::SECTIONS),
             'nav_links' => $options(self::NAV_LINKS),
+            'site_pages' => $options(self::PAGES),
+            'footer_columns' => $options(self::FOOTER_COLUMNS),
+            'max_nav_custom' => self::MAX_NAV_CUSTOM,
+            'max_footer_links' => self::MAX_FOOTER_LINKS,
+            'link_label_max' => self::LINK_LABEL_MAX,
             'social' => $options(self::SOCIAL),
             'texts' => array_map(fn (string $key, int $max): array => ['key' => $key, 'max' => $max], array_keys(self::TEXTS), self::TEXTS),
             'max_promos' => self::MAX_PROMOS,
@@ -571,6 +683,51 @@ final class SiteDesign
         }
 
         return $result;
+    }
+
+    private static function links(array $items, array $pages, array $required, int $maxCustom, int $max): array
+    {
+        $seen = [];
+        $result = [];
+        $custom = 0;
+
+        foreach ($items as $item) {
+            $item = (array) $item;
+            $id = (string) ($item['id'] ?? '');
+
+            if (isset($seen[$id])) {
+                continue;
+            }
+
+            if (array_key_exists($id, $pages)) {
+                $seen[$id] = true;
+                $result[] = ['id' => $id, 'visible' => (bool) ($item['visible'] ?? true)];
+
+                continue;
+            }
+
+            $label = (array) ($item['label'] ?? []);
+            $link = [
+                'id' => $id,
+                'visible' => (bool) ($item['visible'] ?? true),
+                'label' => ['es' => trim((string) ($label['es'] ?? '')), 'en' => trim((string) ($label['en'] ?? ''))],
+                'href' => trim((string) ($item['href'] ?? '')),
+            ];
+
+            if ($custom < $maxCustom && preg_match(self::CUSTOM_LINK, $id) === 1 && $link['label']['es'] !== '' && preg_match(self::LINK, $link['href']) === 1) {
+                $seen[$id] = true;
+                $custom++;
+                $result[] = $link;
+            }
+        }
+
+        foreach ($required as $id) {
+            if (! isset($seen[$id])) {
+                $result[] = ['id' => $id, 'visible' => ! in_array($id, self::NAV_HIDDEN, true)];
+            }
+        }
+
+        return array_slice($result, 0, $max);
     }
 
     private static function texts(array $texts): array

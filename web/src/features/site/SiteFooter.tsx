@@ -4,31 +4,10 @@ import { BookOpenText, Clock3, CreditCard, LifeBuoy, Mail, MapPin, MessageCircle
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { siteHref, type SiteProfile } from "@/lib/site";
-import type { SiteSocial } from "@/lib/site-design";
+import { DEFAULT_FOOTER_LINKS, footerPageLabels, resolveSiteLinks, type ResolvedSiteLink, type SiteSocial } from "@/lib/site-design";
 import { CookiePreferencesButton } from "./SiteAnalytics";
 import { useSite } from "./SiteContext";
-import { AgencyMark } from "./SiteHeader";
-
-const EXPLORE = [
-  { path: "/destinos", key: "destinations" },
-  { path: "/tours?tipo=tours", key: "tours" },
-  { path: "/tours?tipo=paquetes", key: "packages" },
-  { path: "/tours?tipo=experiencias", key: "experiences" },
-  { path: "/ofertas", key: "offers" },
-  { path: "/viajes-a-medida", key: "tailored" },
-  { path: "/buscar", key: "search" },
-] as const;
-
-const HELP = [
-  { path: "/cuenta", key: "account" },
-  { path: "/cuenta/mi-reserva", key: "manage" },
-  { path: "/legal/cancelacion", key: "changes" },
-  { path: "/contacto", key: "contact" },
-  { path: "/nosotros", key: "about" },
-  { path: "/blog", key: "blog" },
-  { path: "/aventuras", key: "stories" },
-  { path: "/libro-reclamaciones", key: "claims" },
-] as const;
+import { AgencyMark, SiteAnchor } from "./SiteHeader";
 
 const LEGAL = ["terminos", "privacidad", "cookies", "cancelacion"] as const;
 
@@ -40,6 +19,9 @@ export function SiteFooter({ profile, base }: { profile: SiteProfile; base: stri
   const showSedes = design?.footer.show_sedes ?? true;
   const showFx = design?.footer.show_fx ?? true;
   const social = (Object.entries(design?.footer.social ?? {}) as [SiteSocial, string][]).filter(([, url]) => url !== "");
+  const pageLabels = footerPageLabels(t);
+  const explore = resolveSiteLinks(design?.footer.explore ?? DEFAULT_FOOTER_LINKS.explore, locale, pageLabels);
+  const help = resolveSiteLinks(design?.footer.help ?? DEFAULT_FOOTER_LINKS.help, locale, pageLabels);
   return (
     <footer className="relative mt-20 overflow-hidden bg-menu text-white">
       <div className="brand-band h-2" />
@@ -67,8 +49,8 @@ export function SiteFooter({ profile, base }: { profile: SiteProfile; base: stri
             </span>
           </Link>
         </div>
-        <FooterLinks title={t.footer.explore} base={base} links={EXPLORE.map((link) => ({ path: link.path, label: t.footer.exploreLinks[link.key] }))} />
-        <FooterLinks title={t.footer.help} base={base} links={HELP.map((link) => ({ path: link.path, label: t.footer.helpLinks[link.key] }))} />
+        <FooterLinks title={t.footer.explore} links={explore} column="explore" />
+        <FooterLinks title={t.footer.help} links={help} column="help" />
         <div>
           <h2 data-site-foot-title className="text-[13px] font-semibold text-white/90">{t.footer.contactTitle}</h2>
           <ul className="mt-4 grid gap-3 text-[13px] text-white/70">
@@ -148,17 +130,18 @@ export function SiteFooter({ profile, base }: { profile: SiteProfile; base: stri
   );
 }
 
-function FooterLinks({ title, base, links }: { title: string; base: string; links: { path: string; label: string }[] }) {
+function FooterLinks({ title, links, column }: { title: string; links: ResolvedSiteLink[]; column: string }) {
+  if (links.length === 0) return <div aria-hidden />;
   return (
-    <div>
+    <div data-testid={`site-footer-${column}`}>
       <h2 data-site-foot-title className="text-[13px] font-semibold text-white/90">{title}</h2>
       <ul className="mt-4 grid gap-2.5">
         {links.map((link) => (
-          <li key={link.path}>
-            <Link href={siteHref(base, link.path)} className="group inline-flex items-center gap-2 text-[13.5px] text-white/65 transition hover:text-white">
+          <li key={link.key}>
+            <SiteAnchor link={link} className="group inline-flex items-center gap-2 text-[13.5px] text-white/65 transition hover:text-white">
               <span aria-hidden className="h-px w-0 bg-t2 transition-all duration-300 group-hover:w-3" />
               {link.label}
-            </Link>
+            </SiteAnchor>
           </li>
         ))}
       </ul>

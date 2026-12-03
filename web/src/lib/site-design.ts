@@ -8,7 +8,23 @@ export type SiteCorners = "suaves" | "rectas" | "redondeadas";
 
 export type SiteStyle = "actual" | "andes";
 export type SiteSectionId = "destinations" | "featured" | "promos" | "offers" | "departures" | "reasons" | "reviews" | "newsletter";
-export type SiteNavLinkId = "destinations" | "tours" | "packages" | "experiences" | "transfers" | "offers" | "tailored" | "contact";
+export type SiteNavLinkId = "destinations" | "tours" | "packages" | "experiences" | "transfers" | "offers" | "tailored" | "contact" | "blog" | "about" | "adventures";
+export type SitePageId = SiteNavLinkId | "search" | "account" | "manage" | "changes" | "claims";
+export type SiteFooterColumn = "explore" | "help";
+
+export interface SiteLink {
+  id: string;
+  visible: boolean;
+  label?: { es: string; en: string };
+  href?: string;
+}
+
+export interface ResolvedSiteLink {
+  key: string;
+  path: string;
+  label: string;
+  external: boolean;
+}
 export type SiteSocial = "facebook" | "instagram" | "tiktok" | "youtube" | "whatsapp";
 export type PromoTone = "marca" | "acento" | "menu";
 export type LogoSize = "pequeno" | "mediano" | "grande";
@@ -61,8 +77,8 @@ export interface SiteDesign {
   sections: { id: SiteSectionId; visible: boolean }[];
   announcement: { mode: "cms" | "propio" | "oculto"; text: string; link_label: string; link_href: string };
   promos: SitePromo[];
-  nav: { links: { id: SiteNavLinkId; visible: boolean }[]; show_locale: boolean; show_theme: boolean; show_cart: boolean; show_quote: boolean };
-  footer: { show_sedes: boolean; show_fx: boolean; social: Record<SiteSocial, string> };
+  nav: { links: SiteLink[]; show_locale: boolean; show_theme: boolean; show_cart: boolean; show_quote: boolean };
+  footer: { show_sedes: boolean; show_fx: boolean; social: Record<SiteSocial, string>; explore: SiteLink[]; help: SiteLink[] };
   seo: { title: string; description: string };
   texts: Partial<Record<SiteLocale, Record<string, string>>>;
   brand: SiteBrand;
@@ -109,6 +125,11 @@ export interface SiteDesignCatalog {
   promo_tones: Option<PromoTone>[];
   sections: Option<SiteSectionId>[];
   nav_links: Option<SiteNavLinkId>[];
+  site_pages: Option<SitePageId>[];
+  footer_columns: Option<SiteFooterColumn>[];
+  max_nav_custom: number;
+  max_footer_links: number;
+  link_label_max: number;
   social: Option<SiteSocial>[];
   texts: { key: string; max: number }[];
   max_promos: number;
@@ -220,6 +241,59 @@ export function productGridClass(cards: SiteCards | null | undefined): string {
   return (cards ?? DEFAULT_CARDS).columns === "4" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 }
 
+export const SITE_PAGE_PATHS: Record<SitePageId, string> = {
+  destinations: "/destinos",
+  tours: "/tours?tipo=tours",
+  packages: "/tours?tipo=paquetes",
+  experiences: "/tours?tipo=experiencias",
+  transfers: "/tours?tipo=traslados",
+  offers: "/ofertas",
+  tailored: "/viajes-a-medida",
+  contact: "/contacto",
+  blog: "/blog",
+  about: "/nosotros",
+  adventures: "/aventuras",
+  search: "/buscar",
+  account: "/cuenta",
+  manage: "/cuenta/mi-reserva",
+  changes: "/legal/cancelacion",
+  claims: "/libro-reclamaciones",
+};
+
+const visibleLinks = (ids: string[], hidden: string[] = []): SiteLink[] => ids.map((id) => ({ id, visible: !hidden.includes(id) }));
+
+export const DEFAULT_NAV_LINKS = visibleLinks(["destinations", "tours", "packages", "experiences", "transfers", "offers", "tailored", "contact", "blog", "about", "adventures"], ["blog", "about", "adventures"]);
+
+export const DEFAULT_FOOTER_LINKS: Record<SiteFooterColumn, SiteLink[]> = {
+  explore: visibleLinks(["destinations", "tours", "packages", "experiences", "offers", "tailored", "search"]),
+  help: visibleLinks(["account", "manage", "changes", "contact", "about", "blog", "adventures", "claims"]),
+};
+
+export function isSitePage(id: string): id is SitePageId {
+  return Object.hasOwn(SITE_PAGE_PATHS, id);
+}
+
+export function newLinkId(): string {
+  return `propio-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+export function resolveSiteLinks(links: SiteLink[], locale: SiteLocale, labels: Partial<Record<SitePageId, string>>): ResolvedSiteLink[] {
+  return links.flatMap((link) => {
+    if (!link.visible) return [];
+    if (isSitePage(link.id)) {
+      const label = labels[link.id];
+      return label ? [{ key: link.id, path: SITE_PAGE_PATHS[link.id], label, external: false }] : [];
+    }
+    const href = (link.href ?? "").trim();
+    const label = (link.label?.[locale] || link.label?.es || "").trim();
+    return label && href ? [{ key: link.id, path: href, label, external: href.startsWith("https://") }] : [];
+  });
+}
+
+export function footerPageLabels(t: SiteText): Record<SitePageId, string> {
+  return { ...t.header.links, ...t.footer.exploreLinks, ...t.footer.helpLinks };
+}
+
 function fill(value: string, name: string): string {
   return value.split(AGENCY_TOKEN).join(name);
 }
@@ -275,6 +349,9 @@ export const TEXT_GROUPS: { title: string; hint: string; keys: { key: string; la
       { key: "header.links.offers", label: "Enlace a ofertas" },
       { key: "header.links.tailored", label: "Enlace a viajes a medida" },
       { key: "header.links.contact", label: "Enlace a contacto" },
+      { key: "header.links.blog", label: "Enlace al blog" },
+      { key: "header.links.about", label: "Enlace a nosotros" },
+      { key: "header.links.adventures", label: "Enlace a aventuras" },
     ],
   },
   {
