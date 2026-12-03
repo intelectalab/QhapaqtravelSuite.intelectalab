@@ -93,7 +93,7 @@ final class AiContent
             ->orderByDesc('created_at')->limit(300)->get();
         $users = DB::table('iam_users')->whereIn('id', $rows->pluck('created_by')->filter()->unique()->all())->pluck('name', 'id');
 
-        return $rows->map(fn (stdClass $row): array => $this->present($row, $users[$row->created_by] ?? null))->all();
+        return $rows->map(fn (stdClass $row): array => $this->present($row, $users[$row->created_by] ?? null, $row->status === 'listo' && $row->kind !== 'imagen'))->all();
     }
 
     public function show(string $code): array

@@ -48,6 +48,10 @@ it('muestra saldos, costos, plan de IA y movimientos de créditos', function () 
     $jobs = $this->getJson('/api/v1/cms/ai/jobs?status=listo')->assertOk()->json();
     expect(array_column($jobs['data'], 'code'))->toContain('IAC-0041', 'IAC-0042')
         ->and($jobs['meta']['options']['kinds'])->toHaveKey('relato_aventura');
+
+    $ready = collect($jobs['data'])->firstWhere('code', 'IAC-0041');
+    expect($ready['before']['text'])->not->toBe('')
+        ->and($ready['after']['text'])->toStartWith('Viva Machu Picchu');
 });
 
 it('IA-03: mejora una descripción con costo previo, muestra antes y después y solo cambia el tour al aplicarla', function () {
