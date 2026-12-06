@@ -22,7 +22,7 @@ final class ThemeTokens
             'accent' => $design['theme']['brand'],
             'sun' => $design['andes']['gold'],
             'radius' => self::CORNER_PX[$design['theme']['corners']] ?? 12,
-            'sections' => $design['sections'],
+            'sections' => SiteDesign::fixedSections($design['sections']),
         ];
     }
 

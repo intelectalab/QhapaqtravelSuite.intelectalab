@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ExternalLink, History, Plus, RotateCcw, Rocket, Search, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, History, Pencil, Plus, RotateCcw, Rocket, Search, Trash2, Undo2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { SwitchField } from "@/components/ui/SwitchField";
+import { Select } from "@/components/ui/Select";
 import { TextArea } from "@/components/ui/TextArea";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
@@ -17,9 +18,10 @@ import { AuditTrail } from "@/features/admin/AdminParts";
 import { ColorRole, PalettePicker, type ColorRoleKey, type ColorRoleSpec } from "@/features/admin/Branding";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import { AGENCY_TOKEN, ANDES_SERIF, CARD_RATIO_CLASS, CORNER_RADII, defaultText, FONT_STACK, LOGO_HEIGHT, SITE_PAGE_PATHS, TEXT_GROUPS, type CardAction, type CardField, type CardPlaceholder, type CardRatio, type LogoSize, type SiteDesign, type SiteFooterColumn, type SiteImage, type SitePromo, type SiteSectionId, type SiteStyle } from "@/lib/site-design";
+import { AGENCY_TOKEN, ANDES_SERIF, CARD_RATIO_CLASS, CORNER_RADII, defaultText, FONT_STACK, freeSectionLabel, isFreeSection, LOGO_HEIGHT, newFreeSection, SITE_PAGE_PATHS, TEXT_GROUPS, type CardAction, type CardField, type CardPlaceholder, type CardRatio, type FreeSectionType, type LogoSize, type SiteDesign, type SiteFooterColumn, type SiteImage, type SitePromo, type SiteSectionId, type SiteStyle } from "@/lib/site-design";
 import { SITE_FONT_VARIABLES } from "@/lib/site-fonts";
 import { SITE_TEXT, type SiteLocale } from "@/lib/site-i18n";
+import { FreeSectionPanel } from "./FreeSectionPanel";
 import { CharCount, ImagePicker, LinkListEditor, OptionTile, OrderedToggles, Segmented } from "./SiteControls";
 import type { SiteSectionKey } from "./sections";
 import type { StudioContext } from "./SiteStudio";
@@ -41,6 +43,13 @@ const SECTION_HINTS: Record<SiteSectionId, string> = {
   reasons: "Cuatro tarjetas de confianza.",
   reviews: "Reseñas verificadas y de plataformas.",
   newsletter: "Formulario para suscribirse.",
+};
+
+const FREE_HINTS: Record<FreeSectionType, string> = {
+  texto_imagen: "Título, texto e imagen a un lado, con botón opcional.",
+  testimonios: "Frases de clientes con nombre y origen.",
+  llamada: "Franja de color con un mensaje y un botón.",
+  ubicacion: "Dirección, indicaciones y botón para abrir el mapa.",
 };
 
 const OVERLAYS = [
@@ -414,17 +423,64 @@ function CardsForm({ studio }: { studio: StudioContext }) {
 }
 
 function SectionsForm({ studio }: { studio: StudioContext }) {
-  const { design, change, data } = studio;
-  const labels = Object.fromEntries(data.catalog.sections.map((item) => [item.value, item.label])) as Record<SiteSectionId, string>;
+  const { design, change, data, errors } = studio;
+  const { catalog } = data;
+  const [editing, setEditing] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const fixedLabels = Object.fromEntries(catalog.sections.map((item) => [item.value, item.label])) as Record<SiteSectionId, string>;
+  const typeLabels = Object.fromEntries(catalog.free_section_types.map((item) => [item.value, item.label])) as Record<FreeSectionType, string>;
+  const labels = Object.fromEntries(design.sections.map((section) => [section.id, isFreeSection(section) ? freeSectionLabel(section, typeLabels[section.type]) : fixedLabels[section.id]]));
+  const hints = Object.fromEntries(design.sections.map((section) => [section.id, isFreeSection(section) ? `Sección libre · ${typeLabels[section.type]}` : SECTION_HINTS[section.id]]));
   const hidden = design.sections.filter((section) => !section.visible).length;
+  const free = design.sections.filter(isFreeSection).length;
+  const full = free >= catalog.max_free_sections;
+  const failing = (index: number) => Object.keys(errors).some((key) => key.startsWith(`sections.${index}.`));
+  const edit = (id: string) => {
+    setEditing(id);
+    setOpen(true);
+  };
+  const add = (type: FreeSectionType) => {
+    const section = newFreeSection(type);
+    change((draft) => void draft.sections.push(section));
+    edit(section.id);
+  };
+  const remove = (id: string) => {
+    setOpen(false);
+    change((draft) => void (draft.sections = draft.sections.filter((section) => section.id !== id)));
+  };
+
   return (
     <Card>
       <CardHeader
-        title="Orden de las secciones de la portada"
-        subtitle={hidden === 0 ? "Todas las secciones están visibles. Súbelas o bájalas para cambiar el orden." : `${hidden === 1 ? "1 sección oculta" : `${hidden} secciones ocultas`}. Súbelas o bájalas para cambiar el orden.`}
-        action={<InfoTip>Si una sección no tiene contenido, por ejemplo cuando no hay ofertas vigentes, no aparece aunque esté visible.</InfoTip>}
+        title="Secciones de la portada"
+        subtitle={`${hidden === 0 ? "Todas visibles" : hidden === 1 ? "1 oculta" : `${hidden} ocultas`} · ${free} de ${catalog.max_free_sections} secciones libres. Súbelas o bájalas para cambiar el orden.`}
+        action={<InfoTip>Las secciones fijas toman su contenido del catálogo y no aparecen si no tienen nada que mostrar, por ejemplo sin ofertas vigentes. Las secciones libres las escribes tú, en español e inglés, y se ubican donde quieras entre las fijas.</InfoTip>}
       />
-      <OrderedToggles items={design.sections} labels={labels} hints={SECTION_HINTS} testId="site-sections" onChange={(items) => change((draft) => void (draft.sections = items))} />
+      <OrderedToggles
+        items={design.sections}
+        labels={labels}
+        hints={hints}
+        testId="site-sections"
+        onChange={(items) => change((draft) => void (draft.sections = items))}
+        actions={(section, index) =>
+          isFreeSection(section) ? (
+            <>
+              <button type="button" onClick={() => edit(section.id)} aria-label={`Editar ${labels[section.id]}`} title={failing(index) ? "Tiene datos por completar" : "Editar la sección"} data-testid={`site-sections:${section.id}:edit`} className={cn("grid h-8 w-8 flex-none place-items-center rounded-lg transition", failing(index) ? "bg-[color-mix(in_srgb,var(--bad)_12%,transparent)] text-bad" : "text-fg-3 hover:bg-surface-2 hover:text-fg")}>
+                <Pencil size={14} />
+              </button>
+              <button type="button" onClick={() => remove(section.id)} aria-label={`Quitar ${labels[section.id]}`} title="Quitar de la portada" data-testid={`site-sections:${section.id}:remove`} className="grid h-8 w-8 flex-none place-items-center rounded-lg text-fg-3 transition hover:bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] hover:text-bad">
+                <Trash2 size={14} />
+              </button>
+            </>
+          ) : null
+        }
+      />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Select value="" options={catalog.free_section_types.map((type) => ({ value: type.value, label: type.label, hint: FREE_HINTS[type.value] }))} placeholder={full ? `Tope de ${catalog.max_free_sections} secciones libres` : "Agregar una sección libre"} disabled={full} ariaLabel="Agregar una sección libre" testId="site-sections:add" onChange={(value) => value && add(value as FreeSectionType)} className="min-w-[240px] flex-1" />
+        <span className="text-[12px] text-fg-3">Se agrega al final; súbela a donde quieras.</span>
+      </div>
+      {errors.sections && <p className="mt-2 text-[12.5px] font-semibold text-bad">{errors.sections}</p>}
+      <FreeSectionPanel studio={studio} sectionId={editing} open={open} onClose={() => setOpen(false)} onRemove={remove} />
     </Card>
   );
 }

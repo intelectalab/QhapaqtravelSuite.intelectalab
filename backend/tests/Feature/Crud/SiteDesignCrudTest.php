@@ -402,6 +402,92 @@ it('valida el menú y el pie', function (Closure $change, string $field) {
     'columna del pie muy larga' => [fn (array $d) => [...$d, 'footer' => [...$d['footer'], 'explore' => array_map(fn (int $n): array => siteDesignLink("propio-{$n}", "Enlace {$n}", '/ofertas'), range(1, SiteDesign::MAX_FOOTER_LINKS + 1))]], 'design.footer.explore'],
 ]);
 
+function siteDesignFree(string $type, array $fields = [], string $id = ''): array
+{
+    $base = [
+        'texto_imagen' => ['title' => ['es' => 'Nuestra historia', 'en' => 'Our story'], 'body' => ['es' => 'Guías cusqueños desde 2009.', 'en' => 'Local guides since 2009.'], 'image_side' => 'derecha', 'cta_label' => ['es' => 'Conócenos', 'en' => 'Meet us'], 'cta_href' => '/nosotros'],
+        'testimonios' => ['title' => ['es' => '', 'en' => ''], 'items' => [['quote' => ['es' => 'Todo salió perfecto.', 'en' => 'Everything was perfect.'], 'name' => 'Ana Torres', 'origin' => ['es' => 'Lima, Perú', 'en' => 'Lima, Peru']]]],
+        'llamada' => ['title' => ['es' => '¿Listo para viajar?', 'en' => 'Ready to travel?'], 'body' => ['es' => 'Te respondemos en 24 horas.', 'en' => ''], 'cta_label' => ['es' => 'Cotizar', 'en' => 'Get a quote'], 'cta_href' => '/viajes-a-medida', 'tone' => 'menu'],
+        'ubicacion' => ['title' => ['es' => 'Visítanos', 'en' => 'Visit us'], 'address' => 'Calle Plateros 345, Cusco', 'lat' => -13.5164, 'lng' => -71.9785],
+    ][$type];
+
+    return ['id' => $id !== '' ? $id : 'libre-'.str_replace('_', '', $type), 'visible' => true, 'type' => $type, ...$base, ...$fields];
+}
+
+it('la portada nace sin secciones libres y un diseño guardado antes las deja igual', function () {
+    actingAsSeed('U01');
+    $data = siteDesignDraft();
+    $stored = array_map(fn (string $id): array => ['id' => $id, 'visible' => $id !== 'offers'], array_reverse(array_keys(SiteDesign::SECTIONS)));
+
+    expect($data['draft']['sections'])->toBe(SiteDesign::defaults()['sections'])
+        ->and($data['catalog'])->toMatchArray(['max_free_sections' => SiteDesign::MAX_FREE_SECTIONS, 'max_testimonials' => SiteDesign::MAX_TESTIMONIALS])
+        ->and(array_column($data['catalog']['free_section_types'], 'value'))->toBe(array_keys(SiteDesign::FREE_TYPES))
+        ->and(SiteDesign::fill(['sections' => $stored])['sections'])->toBe($stored);
+});
+
+it('la agencia agrega secciones libres entre las fijas, los visitantes las ven al publicar y su imagen queda en uso', function () {
+    Storage::fake((string) config('filesystems.default'));
+    actingAsSeed('U01');
+    $image = $this->post('/api/v1/admin/site-design/images', ['file' => UploadedFile::fake()->image('equipo.jpg', 1200, 900)], ['Accept' => 'application/json'])->assertCreated()->json('data');
+    $data = siteDesignDraft();
+    $design = $data['draft'];
+    $story = siteDesignFree('texto_imagen', ['image_id' => $image['id']]);
+    $hidden = siteDesignFree('llamada', ['visible' => false], 'libre-oculta');
+    $design['sections'] = [$design['sections'][0], $story, siteDesignFree('testimonios'), ...array_slice($design['sections'], 1), siteDesignFree('llamada'), siteDesignFree('ubicacion'), $hidden];
+
+    $saved = siteDesignSave($design, $data['lock_version'])->assertOk()->json('data');
+    expect($saved['pending'])->toBe(['Secciones de la portada'])
+        ->and($this->getJson('/api/v1/public/site', siteOf())->json('data.design.sections'))->toBe(SiteDesign::defaults()['sections']);
+
+    $this->postJson('/api/v1/admin/site-design/publish', ['note' => 'Secciones libres'])->assertOk();
+    $public = $this->getJson('/api/v1/public/site', siteOf())->assertOk()->json('data.design.sections');
+
+    expect(array_column($public, 'id'))->toBe(['destinations', 'libre-textoimagen', 'libre-testimonios', 'featured', 'promos', 'offers', 'departures', 'reasons', 'reviews', 'newsletter', 'libre-llamada', 'libre-ubicacion'])
+        ->and($public[1])->toMatchArray(['type' => 'texto_imagen', 'image_id' => $image['id'], 'image_side' => 'derecha', 'title' => ['es' => 'Nuestra historia', 'en' => 'Our story'], 'cta_href' => '/nosotros'])
+        ->and($public[2]['items'])->toBe([['quote' => ['es' => 'Todo salió perfecto.', 'en' => 'Everything was perfect.'], 'name' => 'Ana Torres', 'origin' => ['es' => 'Lima, Perú', 'en' => 'Lima, Peru']]])
+        ->and($public[10])->toMatchArray(['tone' => 'menu', 'cta_label' => ['es' => 'Cotizar', 'en' => 'Get a quote']])
+        ->and($public[11])->toMatchArray(['address' => 'Calle Plateros 345, Cusco', 'lat' => -13.5164, 'lng' => -71.9785])
+        ->and(siteDesignAudit('publicar')->before_value)->toBe('Secciones de la portada')
+        ->and($this->deleteJson("/api/v1/admin/site-design/images/{$image['id']}"))->toBeApiError(422, 'SITE-BR-05');
+
+    $preview = $this->getJson('/api/v1/admin/site-design/preview')->assertOk()->json('data.design.sections');
+    expect(array_column($preview, 'id'))->not->toContain('libre-oculta')->and(array_column(siteDesignDraft()['draft']['sections'], 'id'))->toContain('libre-oculta');
+});
+
+it('las plantillas reordenan las secciones fijas sin mover ni perder las libres', function () {
+    $sections = SiteDesign::normalize(['sections' => [['id' => 'destinations', 'visible' => true], siteDesignFree('llamada'), ...array_map(fn (string $id): array => ['id' => $id, 'visible' => true], array_slice(array_keys(SiteDesign::SECTIONS), 1))]])['sections'];
+    $fixed = array_map(fn (string $id): array => ['id' => $id, 'visible' => $id !== 'reviews'], array_reverse(array_keys(SiteDesign::SECTIONS)));
+
+    $reordered = SiteDesign::reorderFixed($sections, $fixed);
+
+    expect(array_column($reordered, 'id'))->toBe(['newsletter', 'libre-llamada', 'reviews', 'reasons', 'departures', 'offers', 'promos', 'featured', 'destinations'])
+        ->and(SiteDesign::fixedSections($reordered))->toBe($fixed);
+});
+
+it('valida las secciones libres', function (Closure $change, string $field) {
+    actingAsSeed('U01');
+    $data = siteDesignDraft();
+
+    siteDesignSave($change($data['draft']), $data['lock_version'])->assertStatus(422)->assertJsonValidationErrors($field);
+})->with([
+    'tipo inexistente' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('llamada', ['type' => 'carrusel'])]], 'design.sections.8.type'],
+    'texto con imagen sin imagen' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('texto_imagen', ['image_id' => null])]], 'design.sections.8.image_id'],
+    'texto con imagen sin texto' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('texto_imagen', ['body' => ['es' => '', 'en' => 'Hi']])]], 'design.sections.8.body.es'],
+    'botón sin texto' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('texto_imagen', ['cta_label' => ['es' => '', 'en' => '']])]], 'design.sections.8.cta_label.es'],
+    'botón con enlace inseguro' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('llamada', ['cta_href' => 'javascript:alert(1)'])]], 'design.sections.8.cta_href'],
+    'llamada sin botón' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('llamada', ['cta_label' => ['es' => '', 'en' => ''], 'cta_href' => ''])]], 'design.sections.8.cta_href'],
+    'llamada sin título' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('llamada', ['title' => ['es' => '', 'en' => 'Ready?']])]], 'design.sections.8.title.es'],
+    'título muy largo' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('llamada', ['title' => ['es' => str_repeat('a', SiteDesign::FREE_LIMITS['title'] + 1), 'en' => '']])]], 'design.sections.8.title.es'],
+    'testimonios vacíos' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('testimonios', ['items' => []])]], 'design.sections.8.items'],
+    'testimonio sin nombre' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('testimonios', ['items' => [['quote' => ['es' => 'Genial', 'en' => ''], 'name' => '', 'origin' => ['es' => '', 'en' => '']]]])]], 'design.sections.8.items.0.name'],
+    'demasiados testimonios' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('testimonios', ['items' => array_fill(0, SiteDesign::MAX_TESTIMONIALS + 1, ['quote' => ['es' => 'Genial', 'en' => ''], 'name' => 'Ana', 'origin' => ['es' => '', 'en' => '']])])]], 'design.sections.8.items'],
+    'ubicación sin dirección' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('ubicacion', ['address' => ''])]], 'design.sections.8.address'],
+    'latitud sin longitud' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('ubicacion', ['lng' => null])]], 'design.sections.8.lng'],
+    'latitud fuera de rango' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('ubicacion', ['lat' => 120])]], 'design.sections.8.lat'],
+    'identificador inválido' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], siteDesignFree('llamada', [], 'otra-cosa')]], 'design.sections.8.id'],
+    'demasiadas secciones libres' => [fn (array $d) => [...$d, 'sections' => [...$d['sections'], ...array_map(fn (int $n): array => siteDesignFree('llamada', [], "libre-{$n}"), range(1, SiteDesign::MAX_FREE_SECTIONS + 1))]], 'design.sections'],
+]);
+
 it('un diseño guardado antes de los enlaces propios agrega Blog, Nosotros y Aventuras ocultos y las columnas de siempre', function () {
     $links = array_map(fn (string $id): array => ['id' => $id, 'visible' => $id !== 'transfers'], ['contact', 'destinations', 'tours', 'packages', 'experiences', 'transfers', 'offers', 'tailored']);
     $filled = SiteDesign::fill(['theme' => ['style' => 'actual'], 'nav' => ['links' => $links, 'show_cart' => false], 'footer' => ['show_fx' => false, 'social' => ['instagram' => 'https://instagram.com/andes']]]);

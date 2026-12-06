@@ -146,6 +146,7 @@ final class SiteDesignStudio
             $design = SiteDesign::fill($this->decode($stored));
             $design['hero']['image_id'] = $this->liveImage($design['hero']['image_id']);
             $design['promos'] = array_map(fn (array $promo): array => [...$promo, 'image_id' => $this->liveImage($promo['image_id'])], $design['promos']);
+            $design['sections'] = array_map(fn (array $section): array => isset($section['type']) ? [...$section, 'image_id' => $this->liveImage($section['image_id'])] : $section, $design['sections']);
 
             foreach (['logo_light', 'logo_dark', 'favicon'] as $image) {
                 $design['brand'][$image] = $this->liveImage($design['brand'][$image]);
@@ -277,7 +278,7 @@ final class SiteDesignStudio
         }
 
         if (isset($changes['sections'])) {
-            $design['sections'] = $changes['sections'];
+            $design['sections'] = SiteDesign::reorderFixed($design['sections'], $changes['sections']);
         }
 
         return SiteDesign::normalize($design);

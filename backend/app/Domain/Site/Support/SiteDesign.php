@@ -35,6 +35,21 @@ final class SiteDesign
         'newsletter' => 'Boletín',
     ];
 
+    public const FREE_TYPES = [
+        'texto_imagen' => 'Texto con imagen',
+        'testimonios' => 'Testimonios',
+        'llamada' => 'Llamada a la acción',
+        'ubicacion' => 'Ubicación',
+    ];
+
+    public const IMAGE_SIDES = ['izquierda' => 'Imagen a la izquierda', 'derecha' => 'Imagen a la derecha'];
+
+    public const MAX_FREE_SECTIONS = 6;
+
+    public const MAX_TESTIMONIALS = 6;
+
+    public const FREE_LIMITS = ['title' => 90, 'body' => 600, 'cta_label' => 30, 'quote' => 280, 'name' => 60, 'origin' => 60, 'address' => 160];
+
     public const NAV_LINKS = [
         'destinations' => 'Destinos',
         'tours' => 'Tours',
@@ -218,6 +233,8 @@ final class SiteDesign
 
     private const CUSTOM_LINK = '/^propio-[a-z0-9]{1,24}$/';
 
+    private const FREE_SECTION = '/^libre-[a-z0-9]{1,24}$/';
+
     public static function defaults(): array
     {
         return [
@@ -282,9 +299,21 @@ final class SiteDesign
             'design.hero.align' => ['required', $in(self::HERO_ALIGN)],
             'design.hero.show_search' => ['required', 'boolean'],
             'design.hero.show_stats' => ['required', 'boolean'],
-            'design.sections' => ['required', 'array', 'size:'.count(self::SECTIONS)],
-            'design.sections.*.id' => ['required', 'distinct', $in(self::SECTIONS)],
+            'design.sections' => ['required', 'array', 'min:'.count(self::SECTIONS), 'max:'.(count(self::SECTIONS) + self::MAX_FREE_SECTIONS)],
+            'design.sections.*' => ['array'],
+            'design.sections.*.id' => ['required', 'string', 'distinct', 'regex:/^('.implode('|', array_keys(self::SECTIONS)).'|libre-[a-z0-9]{1,24})$/'],
             'design.sections.*.visible' => ['required', 'boolean'],
+            'design.sections.*.type' => ['sometimes', 'required', $in(self::FREE_TYPES)],
+            'design.sections.*.image_id' => ['nullable', 'uuid'],
+            'design.sections.*.image_side' => ['sometimes', 'required', $in(self::IMAGE_SIDES)],
+            'design.sections.*.cta_href' => $link,
+            'design.sections.*.tone' => ['sometimes', 'required', $in(self::PROMO_TONES)],
+            'design.sections.*.items' => ['sometimes', 'array', 'max:'.self::MAX_TESTIMONIALS],
+            'design.sections.*.items.*' => ['array'],
+            'design.sections.*.items.*.name' => ['nullable', 'string', 'max:'.self::FREE_LIMITS['name']],
+            'design.sections.*.address' => ['nullable', 'string', 'max:'.self::FREE_LIMITS['address']],
+            'design.sections.*.lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'design.sections.*.lng' => ['nullable', 'numeric', 'between:-180,180'],
             'design.announcement' => ['required', 'array'],
             'design.announcement.mode' => ['required', $in(self::ANNOUNCEMENT_MODES)],
             'design.announcement.text' => ['nullable', 'string', 'max:140', 'required_if:design.announcement.mode,propio'],
@@ -336,6 +365,14 @@ final class SiteDesign
             $rules["design.cards.fields.{$field}"] = ['sometimes', 'required', 'boolean'];
         }
 
+        foreach (['title' => 'design.sections.*.title', 'body' => 'design.sections.*.body', 'cta_label' => 'design.sections.*.cta_label', 'quote' => 'design.sections.*.items.*.quote', 'origin' => 'design.sections.*.items.*.origin'] as $field => $path) {
+            $rules[$path] = ['sometimes', 'array'];
+
+            foreach (self::LOCALES as $locale) {
+                $rules["{$path}.{$locale}"] = ['nullable', 'string', 'max:'.self::FREE_LIMITS[$field]];
+            }
+        }
+
         foreach (['design.nav.links' => self::NAV_LINKS, 'design.footer.explore' => self::PAGES, 'design.footer.help' => self::PAGES] as $list => $pages) {
             $rules["{$list}.*"] = ['array'];
             $rules["{$list}.*.id"] = ['required', 'string', 'distinct', 'regex:/^('.implode('|', array_keys($pages)).'|propio-[a-z0-9]{1,24})$/'];
@@ -383,6 +420,23 @@ final class SiteDesign
             'design.*.*.*.id.distinct' => 'Ese enlace ya está en la lista.',
             'design.*.*.*.label.*.max' => 'El texto del enlace admite hasta '.self::LINK_LABEL_MAX.' caracteres.',
             'design.*.*.*.href.regex' => 'El enlace debe empezar con / (una página del sitio) o con https://.',
+            'design.sections.min' => 'Envía todas las secciones de la portada.',
+            'design.sections.max' => 'La portada admite hasta '.self::MAX_FREE_SECTIONS.' secciones libres.',
+            'design.sections.*.id.regex' => 'Esa sección no existe en la portada.',
+            'design.sections.*.id.distinct' => 'Esa sección ya está en la portada.',
+            'design.sections.*.type.in' => 'Ese tipo de sección no existe.',
+            'design.sections.*.image_id.uuid' => 'Elige una imagen de la galería.',
+            'design.sections.*.cta_href.regex' => 'El enlace del botón debe empezar con / (una página del sitio) o con https://.',
+            'design.sections.*.items.max' => 'Cada sección admite hasta '.self::MAX_TESTIMONIALS.' testimonios.',
+            'design.sections.*.title.*.max' => 'El título admite hasta '.self::FREE_LIMITS['title'].' caracteres.',
+            'design.sections.*.body.*.max' => 'El texto admite hasta '.self::FREE_LIMITS['body'].' caracteres.',
+            'design.sections.*.cta_label.*.max' => 'El texto del botón admite hasta '.self::FREE_LIMITS['cta_label'].' caracteres.',
+            'design.sections.*.items.*.quote.*.max' => 'El testimonio admite hasta '.self::FREE_LIMITS['quote'].' caracteres.',
+            'design.sections.*.items.*.name.max' => 'El nombre admite hasta '.self::FREE_LIMITS['name'].' caracteres.',
+            'design.sections.*.items.*.origin.*.max' => 'El origen admite hasta '.self::FREE_LIMITS['origin'].' caracteres.',
+            'design.sections.*.address.max' => 'La dirección admite hasta '.self::FREE_LIMITS['address'].' caracteres.',
+            'design.sections.*.lat.*' => 'La latitud va de -90 a 90, con punto decimal.',
+            'design.sections.*.lng.*' => 'La longitud va de -180 a 180, con punto decimal.',
             'design.seo.title.max' => 'El título para buscadores admite hasta 70 caracteres.',
             'design.seo.description.max' => 'La descripción para buscadores admite hasta 160 caracteres.',
             'design.brand.*.uuid' => 'Elige una imagen de la galería.',
@@ -444,6 +498,95 @@ final class SiteDesign
             if ($path === 'nav.links' && $custom > self::MAX_NAV_CUSTOM) {
                 $errors['design.nav.links'] = ['El menú admite hasta '.self::MAX_NAV_CUSTOM.' enlaces propios.'];
             }
+        }
+
+        return $errors;
+    }
+
+    public static function sectionErrors(array $design): array
+    {
+        $errors = [];
+        $free = 0;
+
+        foreach ((array) ($design['sections'] ?? []) as $index => $section) {
+            $section = (array) $section;
+
+            if (preg_match(self::FREE_SECTION, (string) ($section['id'] ?? '')) !== 1) {
+                continue;
+            }
+
+            $free++;
+            $type = (string) ($section['type'] ?? '');
+            $at = "design.sections.{$index}";
+            $filled = fn (mixed $value): bool => trim((string) $value) !== '';
+            $spanish = fn (string $field): string => (string) (((array) ($section[$field] ?? []))['es'] ?? '');
+
+            if (! array_key_exists($type, self::FREE_TYPES)) {
+                $errors["{$at}.type"] = ['Elige qué tipo de sección es.'];
+
+                continue;
+            }
+
+            if ($type !== 'testimonios' && ! $filled($spanish('title'))) {
+                $errors["{$at}.title.es"] = ['Escribe el título de la sección.'];
+            }
+
+            if ($type === 'texto_imagen') {
+                if (! $filled($spanish('body'))) {
+                    $errors["{$at}.body.es"] = ['Escribe el texto de la sección.'];
+                }
+
+                if (! $filled($section['image_id'] ?? '')) {
+                    $errors["{$at}.image_id"] = ['Sube o elige la imagen de la sección.'];
+                }
+            }
+
+            if (in_array($type, ['texto_imagen', 'llamada'], true)) {
+                $label = $filled($spanish('cta_label'));
+                $href = $filled($section['cta_href'] ?? '');
+
+                if (($type === 'llamada' || $href) && ! $label) {
+                    $errors["{$at}.cta_label.es"] = ['Ponle un texto al botón.'];
+                }
+
+                if (($type === 'llamada' || $label) && ! $href) {
+                    $errors["{$at}.cta_href"] = ['Escribe a dónde lleva el botón.'];
+                }
+            }
+
+            if ($type === 'testimonios') {
+                $items = (array) ($section['items'] ?? []);
+
+                if ($items === []) {
+                    $errors["{$at}.items"] = ['Agrega al menos un testimonio.'];
+                }
+
+                foreach ($items as $position => $item) {
+                    $item = (array) $item;
+
+                    if (! $filled(((array) ($item['quote'] ?? []))['es'] ?? '')) {
+                        $errors["{$at}.items.{$position}.quote.es"] = ['Escribe lo que dijo el viajero.'];
+                    }
+
+                    if (! $filled($item['name'] ?? '')) {
+                        $errors["{$at}.items.{$position}.name"] = ['Escribe el nombre del viajero.'];
+                    }
+                }
+            }
+
+            if ($type === 'ubicacion') {
+                if (! $filled($section['address'] ?? '')) {
+                    $errors["{$at}.address"] = ['Escribe la dirección.'];
+                }
+
+                if ($filled($section['lat'] ?? '') !== $filled($section['lng'] ?? '')) {
+                    $errors["{$at}.".($filled($section['lat'] ?? '') ? 'lng' : 'lat')] = ['Escribe la latitud y la longitud, o deja las dos vacías.'];
+                }
+            }
+        }
+
+        if ($free > self::MAX_FREE_SECTIONS) {
+            $errors['design.sections'] = ['La portada admite hasta '.self::MAX_FREE_SECTIONS.' secciones libres.'];
         }
 
         return $errors;
@@ -513,7 +656,7 @@ final class SiteDesign
             'theme' => $theme,
             'andes' => $andes,
             'hero' => $hero,
-            'sections' => self::ordered((array) ($design['sections'] ?? []), array_keys(self::SECTIONS)),
+            'sections' => self::homeSections((array) ($design['sections'] ?? [])),
             'announcement' => $announcement,
             'promos' => array_values(array_map(fn (array $promo): array => [
                 'id' => (string) $promo['id'],
@@ -591,6 +734,7 @@ final class SiteDesign
         $design['promos'] = array_values(array_filter($design['promos'], fn (array $promo): bool => $promo['visible']
             && ($promo['starts_on'] === null || $promo['starts_on'] <= $date)
             && ($promo['ends_on'] === null || $promo['ends_on'] >= $date)));
+        $design['sections'] = array_values(array_filter($design['sections'], fn (array $section): bool => ! isset($section['type']) || $section['visible']));
 
         return $design;
     }
@@ -599,7 +743,34 @@ final class SiteDesign
     {
         $brand = (array) ($design['brand'] ?? []);
 
-        return array_values(array_unique(array_filter([$design['hero']['image_id'] ?? null, ...array_column($design['promos'] ?? [], 'image_id'), $brand['logo_light'] ?? null, $brand['logo_dark'] ?? null, $brand['favicon'] ?? null])));
+        return array_values(array_unique(array_filter([$design['hero']['image_id'] ?? null, ...array_column($design['promos'] ?? [], 'image_id'), ...array_column($design['sections'] ?? [], 'image_id'), $brand['logo_light'] ?? null, $brand['logo_dark'] ?? null, $brand['favicon'] ?? null])));
+    }
+
+    public static function fixedSections(array $sections): array
+    {
+        return array_values(array_map(fn (array $section): array => ['id' => $section['id'], 'visible' => $section['visible']], array_filter($sections, fn (array $section): bool => ! isset($section['type']))));
+    }
+
+    public static function reorderFixed(array $sections, array $fixed): array
+    {
+        $queue = array_values(array_filter($fixed, fn (array $section): bool => array_key_exists((string) ($section['id'] ?? ''), self::SECTIONS)));
+        $result = [];
+
+        foreach ($sections as $section) {
+            if (isset($section['type'])) {
+                $result[] = $section;
+
+                continue;
+            }
+
+            $next = array_shift($queue);
+
+            if ($next !== null) {
+                $result[] = ['id' => (string) $next['id'], 'visible' => (bool) $next['visible']];
+            }
+        }
+
+        return self::homeSections([...$result, ...$queue]);
     }
 
     public static function areas(array $before, array $after): array
@@ -630,6 +801,11 @@ final class SiteDesign
             'announcement_modes' => $options(self::ANNOUNCEMENT_MODES),
             'promo_tones' => $options(self::PROMO_TONES),
             'sections' => $options(self::SECTIONS),
+            'free_section_types' => $options(self::FREE_TYPES),
+            'image_sides' => $options(self::IMAGE_SIDES),
+            'max_free_sections' => self::MAX_FREE_SECTIONS,
+            'max_testimonials' => self::MAX_TESTIMONIALS,
+            'free_limits' => self::FREE_LIMITS,
             'nav_links' => $options(self::NAV_LINKS),
             'site_pages' => $options(self::PAGES),
             'footer_columns' => $options(self::FOOTER_COLUMNS),
@@ -662,27 +838,70 @@ final class SiteDesign
         return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
     }
 
-    private static function ordered(array $items, array $ids): array
+    private static function homeSections(array $items): array
     {
+        $fixed = array_keys(self::SECTIONS);
         $seen = [];
         $result = [];
+        $free = 0;
 
         foreach ($items as $item) {
+            $item = (array) $item;
             $id = (string) ($item['id'] ?? '');
 
-            if (in_array($id, $ids, true) && ! isset($seen[$id])) {
+            if (isset($seen[$id])) {
+                continue;
+            }
+
+            if (in_array($id, $fixed, true)) {
                 $seen[$id] = true;
                 $result[] = ['id' => $id, 'visible' => (bool) ($item['visible'] ?? true)];
+
+                continue;
+            }
+
+            if ($free < self::MAX_FREE_SECTIONS && preg_match(self::FREE_SECTION, $id) === 1 && array_key_exists((string) ($item['type'] ?? ''), self::FREE_TYPES)) {
+                $seen[$id] = true;
+                $free++;
+                $result[] = self::freeSection($item);
             }
         }
 
-        foreach ($ids as $id) {
+        foreach ($fixed as $id) {
             if (! isset($seen[$id])) {
                 $result[] = ['id' => $id, 'visible' => true];
             }
         }
 
         return $result;
+    }
+
+    private static function freeSection(array $item): array
+    {
+        $pair = fn (mixed $value): array => ['es' => trim((string) (((array) $value)['es'] ?? '')), 'en' => trim((string) (((array) $value)['en'] ?? ''))];
+        $coordinate = fn (mixed $value): ?float => is_numeric($value) ? round((float) $value, 6) : null;
+        $pick = fn (string $key, array $options, string $default): string => array_key_exists((string) ($item[$key] ?? ''), $options) ? (string) $item[$key] : $default;
+
+        return [
+            'id' => (string) $item['id'],
+            'visible' => (bool) ($item['visible'] ?? true),
+            'type' => (string) $item['type'],
+            'title' => $pair($item['title'] ?? []),
+            'body' => $pair($item['body'] ?? []),
+            'image_id' => ($item['image_id'] ?? null) ?: null,
+            'image_side' => $pick('image_side', self::IMAGE_SIDES, 'izquierda'),
+            'cta_label' => $pair($item['cta_label'] ?? []),
+            'cta_href' => trim((string) ($item['cta_href'] ?? '')),
+            'tone' => $pick('tone', self::PROMO_TONES, 'marca'),
+            'items' => array_values(array_map(fn (mixed $testimonial): array => [
+                'quote' => $pair(((array) $testimonial)['quote'] ?? []),
+                'name' => trim((string) (((array) $testimonial)['name'] ?? '')),
+                'origin' => $pair(((array) $testimonial)['origin'] ?? []),
+            ], array_slice((array) ($item['items'] ?? []), 0, self::MAX_TESTIMONIALS))),
+            'address' => trim((string) ($item['address'] ?? '')),
+            'lat' => $coordinate($item['lat'] ?? null),
+            'lng' => $coordinate($item['lng'] ?? null),
+        ];
     }
 
     private static function links(array $items, array $pages, array $required, int $maxCustom, int $max): array

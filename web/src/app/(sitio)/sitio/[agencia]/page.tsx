@@ -6,6 +6,7 @@ import { AndesBand, CommitmentGrid } from "@/features/site/AndesBlocks";
 import { AndesHero, DepartureTable } from "@/features/site/AndesHome";
 import { SectionHeading } from "@/features/site/Bits";
 import { DepartureCard, DestinationTile, ProductCard } from "@/features/site/Cards";
+import { FreeSection } from "@/features/site/FreeSections";
 import { NightBackdrop } from "@/features/site/Hero";
 import { Newsletter } from "@/features/site/Newsletter";
 import { OfferGrid } from "@/features/site/Offers";
@@ -13,9 +14,9 @@ import { PromoBanners } from "@/features/site/PromoBanners";
 import { ReviewsSection } from "@/features/site/Reviews";
 import { SearchBar } from "@/features/site/SearchBar";
 import { cn } from "@/lib/cn";
-import { getSiteHome, getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
+import { getSiteHome, getSiteProfile, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
-import { productGridClass, siteImageHref, type SiteSectionId } from "@/lib/site-design";
+import { freeSectionReady, isFreeSection, productGridClass, siteImageHref, type SiteHomeSection, type SiteSectionId } from "@/lib/site-design";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]">): Promise<Metadata> {
   const { agencia } = await params;
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]">
 
 export default async function SiteHomePage({ params }: PageProps<"/sitio/[agencia]">) {
   const { agencia } = await params;
-  const [home, profile, base, site] = await Promise.all([getSiteHome(agencia), getSiteProfile(agencia), siteBase(agencia), getSiteText(agencia)]);
+  const [home, profile, base, site, locale] = await Promise.all([getSiteHome(agencia), getSiteProfile(agencia), siteBase(agencia), getSiteText(agencia), siteLocale()]);
   const t = site.home;
   const { hero, sections, promos } = profile.design;
   const centered = hero.align === "centro";
@@ -117,7 +118,8 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
     newsletter: <Newsletter />,
   };
 
-  const visible = sections.filter((section) => section.visible && blocks[section.id] !== null);
+  const render = (section: SiteHomeSection): ReactNode => (isFreeSection(section) ? (freeSectionReady(section, locale) ? <FreeSection section={section} /> : null) : blocks[section.id]);
+  const visible = sections.filter((section) => section.visible && render(section) !== null);
 
   if (andes) {
     return (
@@ -133,7 +135,7 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
         />
         {visible.map((section, index) => (
           <AndesBand key={section.id} index={index}>
-            <div data-testid={`site-section:${section.id}`}>{blocks[section.id]}</div>
+            <div data-testid={`site-section:${section.id}`}>{render(section)}</div>
           </AndesBand>
         ))}
       </>
@@ -175,7 +177,7 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
       <div className="mx-auto max-w-[1240px] space-y-20 px-5 pt-16 sm:px-8">
         {visible.map((section) => (
           <div key={section.id} data-testid={`site-section:${section.id}`}>
-            {blocks[section.id]}
+            {render(section)}
           </div>
         ))}
       </div>

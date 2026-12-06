@@ -5,9 +5,10 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 import { deleteSiteImage, uploadSiteImage } from "@/app/(backoffice)/admin/personalizacion/actions";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
+import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
-import { isSitePage, newLinkId, type SiteImage, type SiteLink } from "@/lib/site-design";
+import { isSitePage, newLinkId, type SiteImage, type SiteLink, type SiteLocalized } from "@/lib/site-design";
 
 export function Segmented<T extends string>({ label, value, options, onChange, hint, testId, disabled = false }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; hint?: string; testId?: string; disabled?: boolean }) {
   return (
@@ -163,6 +164,22 @@ export function LinkListEditor({ items, pages, onChange, testId, errors, errorPr
         <span className="text-[12px] text-fg-3">{pickPages ? `${items.length} de ${maxItems} enlaces` : `${custom} de ${maxCustom} enlaces propios`}</span>
       </div>
       {errors[errorPrefix] && <p className="text-[12.5px] font-semibold text-bad">{errors[errorPrefix]}</p>}
+    </div>
+  );
+}
+
+export function LocalizedFields({ label, name, value, max, onChange, errors = {}, long = false, placeholder, hint }: { label: string; name: string; value: SiteLocalized; max: number; onChange: (value: SiteLocalized) => void; errors?: { es?: string; en?: string }; long?: boolean; placeholder?: string; hint?: string }) {
+  const spanish = { label: `${label} en español`, name: `${name}_es`, value: value.es, maxLength: max, placeholder, error: errors.es, hint: hint ?? <CharCount value={value.es} max={max} />, onChange: (event: { target: { value: string } }) => onChange({ ...value, es: event.target.value }) };
+  const english = { label: `${label} en inglés`, name: `${name}_en`, value: value.en, maxLength: max, placeholder: value.es || "Igual que en español", error: errors.en, hint: "Si lo dejas vacío, se usa el de español.", onChange: (event: { target: { value: string } }) => onChange({ ...value, en: event.target.value }) };
+  return long ? (
+    <div className="grid gap-3">
+      <TextArea {...spanish} rows={4} />
+      <TextArea {...english} rows={3} />
+    </div>
+  ) : (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <TextField {...spanish} />
+      <TextField {...english} />
     </div>
   );
 }

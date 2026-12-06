@@ -156,6 +156,10 @@ const es = {
     specialDates: "Fechas especiales",
     range: (from: string, to: string) => `${from} al ${to}`,
     west: "O",
+    testimonials: "Testimonios",
+    testimonialsTitle: "Lo que dicen nuestros viajeros",
+    location: "Ubicación",
+    directions: "Cómo llegar",
   },
   reviews: {
     empty: "Todavía no hay reseñas publicadas para esta selección.",
@@ -598,6 +602,10 @@ const en: SiteText = {
     specialDates: "Special dates",
     range: (from: string, to: string) => `${from} to ${to}`,
     west: "W",
+    testimonials: "Testimonials",
+    testimonialsTitle: "What our travelers say",
+    location: "Location",
+    directions: "Get directions",
   },
   reviews: {
     empty: "There are no published reviews for this selection yet.",

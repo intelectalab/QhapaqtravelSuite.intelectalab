@@ -4,7 +4,7 @@ import { Clock3, Heart, Mail, Menu, MessageCircle, MessageSquareText, Moon, Shop
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { setSiteLocale } from "@/app/(sitio)/sitio/[agencia]/actions";
 import { cn } from "@/lib/cn";
 import { WISHLIST_STORAGE_KEY } from "@/lib/site";
@@ -13,6 +13,7 @@ import { LOCALE_NAME, SITE_LOCALES } from "@/lib/site-i18n";
 import { applyTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 import { useStoredValue } from "@/lib/useStoredValue";
 import { DEFAULT_BRAND, DEFAULT_NAV_LINKS, LOGO_HEIGHT, resolveSiteLinks, siteLogos, type ResolvedSiteLink } from "@/lib/site-design";
+import { SiteAnchor } from "./SiteAnchor";
 import { useSite } from "./SiteContext";
 import { CurrencySwitch } from "./SiteMoney";
 
@@ -29,21 +30,6 @@ const parseWishlistCount = (raw: string | null): number => {
 
 const keepCount = (value: number) => String(value);
 
-export function SiteAnchor({ link, className, onClick, children }: { link: ResolvedSiteLink; className?: string; onClick?: () => void; children: ReactNode }) {
-  const { href } = useSite();
-  if (link.external) {
-    return (
-      <a href={link.path} target="_blank" rel="noopener noreferrer" onClick={onClick} className={className} data-site-link={link.key}>
-        {children}
-      </a>
-    );
-  }
-  return (
-    <Link href={href(link.path)} onClick={onClick} className={className} data-site-link={link.key}>
-      {children}
-    </Link>
-  );
-}
 
 function LocaleSwitch({ variant = "header" }: { variant?: "header" | "bar" }) {
   const { locale, t } = useSite();

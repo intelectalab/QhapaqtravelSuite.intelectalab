@@ -7,7 +7,8 @@ import { siteHref, type SiteProfile } from "@/lib/site";
 import { DEFAULT_FOOTER_LINKS, footerPageLabels, resolveSiteLinks, type ResolvedSiteLink, type SiteSocial } from "@/lib/site-design";
 import { CookiePreferencesButton } from "./SiteAnalytics";
 import { useSite } from "./SiteContext";
-import { AgencyMark, SiteAnchor } from "./SiteHeader";
+import { SiteAnchor } from "./SiteAnchor";
+import { AgencyMark } from "./SiteHeader";
 
 const LEGAL = ["terminos", "privacidad", "cookies", "cancelacion"] as const;
 

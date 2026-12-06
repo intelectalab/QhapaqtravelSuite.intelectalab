@@ -11,6 +11,45 @@ export type SiteSectionId = "destinations" | "featured" | "promos" | "offers" | 
 export type SiteNavLinkId = "destinations" | "tours" | "packages" | "experiences" | "transfers" | "offers" | "tailored" | "contact" | "blog" | "about" | "adventures";
 export type SitePageId = SiteNavLinkId | "search" | "account" | "manage" | "changes" | "claims";
 export type SiteFooterColumn = "explore" | "help";
+export type FreeSectionType = "texto_imagen" | "testimonios" | "llamada" | "ubicacion";
+export type ImageSide = "izquierda" | "derecha";
+
+export interface SiteLocalized {
+  es: string;
+  en: string;
+}
+
+export interface SiteTestimonial {
+  quote: SiteLocalized;
+  name: string;
+  origin: SiteLocalized;
+}
+
+export interface SiteFixedSection {
+  id: SiteSectionId;
+  visible: boolean;
+}
+
+export interface SiteFreeSection {
+  id: string;
+  visible: boolean;
+  type: FreeSectionType;
+  title: SiteLocalized;
+  body: SiteLocalized;
+  image_id: string | null;
+  image_side: ImageSide;
+  cta_label: SiteLocalized;
+  cta_href: string;
+  tone: PromoTone;
+  items: SiteTestimonial[];
+  address: string;
+  lat: number | null;
+  lng: number | null;
+}
+
+export type SiteHomeSection = SiteFixedSection | SiteFreeSection;
+
+export type FreeLimit = "title" | "body" | "cta_label" | "quote" | "name" | "origin" | "address";
 
 export interface SiteLink {
   id: string;
@@ -74,7 +113,7 @@ export interface SiteDesign {
   theme: { colors: "panel" | "propios"; brand: string; accent: string; menu: string; font: SiteFont; corners: SiteCorners; style: SiteStyle };
   andes: SiteAndesSettings;
   hero: { style: "noche" | "color" | "imagen"; image_id: string | null; overlay: number; align: "izquierda" | "centro"; show_search: boolean; show_stats: boolean };
-  sections: { id: SiteSectionId; visible: boolean }[];
+  sections: SiteHomeSection[];
   announcement: { mode: "cms" | "propio" | "oculto"; text: string; link_label: string; link_href: string };
   promos: SitePromo[];
   nav: { links: SiteLink[]; show_locale: boolean; show_theme: boolean; show_cart: boolean; show_quote: boolean };
@@ -124,6 +163,11 @@ export interface SiteDesignCatalog {
   announcement_modes: Option<SiteDesign["announcement"]["mode"]>[];
   promo_tones: Option<PromoTone>[];
   sections: Option<SiteSectionId>[];
+  free_section_types: Option<FreeSectionType>[];
+  image_sides: Option<ImageSide>[];
+  max_free_sections: number;
+  max_testimonials: number;
+  free_limits: Record<FreeLimit, number>;
   nav_links: Option<SiteNavLinkId>[];
   site_pages: Option<SitePageId>[];
   footer_columns: Option<SiteFooterColumn>[];
@@ -288,6 +332,57 @@ export function resolveSiteLinks(links: SiteLink[], locale: SiteLocale, labels: 
     const label = (link.label?.[locale] || link.label?.es || "").trim();
     return label && href ? [{ key: link.id, path: href, label, external: href.startsWith("https://") }] : [];
   });
+}
+
+export function isFreeSection(section: SiteHomeSection): section is SiteFreeSection {
+  return "type" in section;
+}
+
+export function newFreeSectionId(): string {
+  return `libre-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+const blank = (): SiteLocalized => ({ es: "", en: "" });
+
+export function newTestimonial(): SiteTestimonial {
+  return { quote: blank(), name: "", origin: blank() };
+}
+
+const FREE_STARTERS: Record<FreeSectionType, Partial<SiteFreeSection>> = {
+  texto_imagen: { title: { es: "Quiénes somos", en: "Who we are" }, cta_label: blank(), cta_href: "" },
+  testimonios: { items: [newTestimonial()] },
+  llamada: { title: { es: "¿Listo para tu próximo viaje?", en: "Ready for your next trip?" }, cta_label: { es: "Cotizar mi viaje", en: "Plan my trip" }, cta_href: "/viajes-a-medida", tone: "menu" },
+  ubicacion: { title: { es: "Visítanos", en: "Visit us" } },
+};
+
+export function newFreeSection(type: FreeSectionType, id: string = newFreeSectionId()): SiteFreeSection {
+  return { id, visible: true, type, title: blank(), body: blank(), image_id: null, image_side: "izquierda", cta_label: blank(), cta_href: "", tone: "marca", items: [], address: "", lat: null, lng: null, ...FREE_STARTERS[type] };
+}
+
+export function localized(value: SiteLocalized | null | undefined, locale: SiteLocale): string {
+  return (value?.[locale] || value?.es || "").trim();
+}
+
+export function freeSectionLabel(section: SiteFreeSection, typeLabel: string): string {
+  return section.title.es.trim() || (section.type === "testimonios" && section.items[0]?.name.trim() ? `${typeLabel}: ${section.items.map((item) => item.name.trim()).filter(Boolean).join(", ")}` : typeLabel);
+}
+
+export function freeSectionLink(section: SiteFreeSection, locale: SiteLocale): ResolvedSiteLink | null {
+  const label = localized(section.cta_label, locale);
+  const path = section.cta_href.trim();
+  return label && path ? { key: section.id, path, label, external: path.startsWith("https://") } : null;
+}
+
+export function freeSectionReady(section: SiteFreeSection, locale: SiteLocale): boolean {
+  if (section.type === "texto_imagen") return Boolean(localized(section.title, locale) && localized(section.body, locale));
+  if (section.type === "testimonios") return section.items.some((item) => localized(item.quote, locale) && item.name.trim());
+  if (section.type === "llamada") return Boolean(localized(section.title, locale));
+  return Boolean(section.address.trim());
+}
+
+export function mapsHref(section: Pick<SiteFreeSection, "address" | "lat" | "lng">): string {
+  const query = section.lat !== null && section.lng !== null ? `${section.lat},${section.lng}` : section.address.trim();
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 export function footerPageLabels(t: SiteText): Record<SitePageId, string> {
