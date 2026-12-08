@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
 import { HeroBand, HeroChip, HeroPanel, SOFT_TINT, TintCardTitle, ToneScope } from "@/components/ui/Tinted";
 import { TenantEditAction, TenantPlanAction, TenantScheduledChange } from "@/features/platform/TenantManageActions";
+import { TenantBackupCard } from "@/features/platform/TenantBackupCard";
 import { TenantStatusAction } from "@/features/platform/TenantStatusAction";
 import { TenantUsage } from "@/features/platform/TenantUsage";
 import { cn } from "@/lib/cn";
@@ -145,6 +146,7 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
       </div>
 
       <TenantOseCard data={ose} />
+      <TenantBackupCard tenant={tenant} />
 
       <Card className="mt-5">
         <TintCardTitle icon={History} title="Historial de estado" />

@@ -178,7 +178,7 @@ function CancelFields() {
       </fieldset>
       <TextArea label="Qué te habría hecho quedarte (opcional)" name="stay" rows={2} maxLength={500} />
       <TextArea label="Comentarios (opcional)" name="comments" rows={2} maxLength={1000} />
-      <SwitchField label="Quiero exportar mis datos antes del cierre" name="export" checked={exportData} onCheckedChange={setExportData} hint="Te enviamos el enlace de descarga por correo." />
+      <SwitchField label="Quiero exportar mis datos antes del cierre" name="export" checked={exportData} onCheckedChange={setExportData} hint="Preparamos un respaldo completo (Excel y archivos) y te avisamos por correo cuando esté listo en Administración › Respaldos." />
       <SwitchField label="Entiendo que la cuenta se cierra al final del periodo" name="accept" checked={accept} onCheckedChange={setAccept} hint="Puedes reanudar antes de esa fecha sin perder nada." />
     </>
   );

@@ -32,6 +32,7 @@ final class NotificationCatalog
         'seguridad.mfa_reset' => 'Verificación en dos pasos reiniciada',
         'arco.solicitud' => 'Solicitud de datos personales (ARCO)',
         'exportacion.lista' => 'Exportación lista',
+        'respaldo.listo' => 'Respaldo listo para descargar',
         'reporte.programado' => 'Reporte programado enviado',
         'actividad.vencida' => 'Actividades vencidas',
         'documentos.recordatorio' => 'Recordatorio de documentos de viaje',

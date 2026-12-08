@@ -143,6 +143,12 @@ Mismos ids en widget, ficha del sitio y simulador del centro de reglas (un solo 
 ### Centro de reglas — `/admin/reglas`
 `rule-toggle:{R-…}`, `rule-locked:{R-…}` (candado «Disponible desde el plan X»).
 
+### Respaldos y papelera — `/admin/respaldos`, `/admin/respaldos/papelera`
+`backup-request` (deshabilitado con un respaldo en curso), `backup-schedule`, `backup-download:{RSP-…}` (solo en copias listas); filas con `data-code` y `data-status`. Papelera: `trash-restore:{tabla}:{id}`; filas con `data-table` y `data-id`.
+
+### Respaldos de la plataforma (consola) — `/plataforma/respaldos`, `/copias`, `/destino`, `/pruebas`
+`platform-backup-run` (deshabilitado con una copia en curso); tarjetas `backup-card:{diaria|continua|destino|prueba}` con `data-tone` (`ok`, `warn`, `bad`). Copias: filas con `data-id`, `data-status` y `data-location`; `backup-extract:{id}` y `backup-download:{id}` solo en copias correctas que siguen en el servidor, `backup-download-confirm` tras escribir el motivo; tabla `backup-extractions` con `backup-extraction-download:{id}`. Destino: `backup-destination`, `backup-destination-test`, `backup-pitr-local-only` (SFTP con contraseña), `backup-keys-generate`, `backup-keys-replace`, `backup-public-key`; panel de la clave privada: `backup-private-key`, `backup-key-copy`, `backup-key-saved` (casilla), `backup-key-close` (deshabilitado hasta marcarla); retención `backup-retention` y `backup-retention:{clave}`. Pruebas: `backup-restore-test`; filas con `data-id` y `data-status`. Ficha de agencia: `tenant-backup`, `tenant-backup-extractions`.
+
 ## 5. Pantallas de Fase 3 (a completar al construirlas)
 
 Seguir la convención: `subscription-*` (`/admin/suscripcion`: `subscription-change-plan`, `subscription-meter:{metric}`, `subscription-plan-rule:{R-…}`), `apikey-*` (`apikey-create`, `apikey-token-once`, `apikey-revoke:{KEY}`), `webhook-*` (`webhook-create`, `webhook-secret-once`, `webhook-redeliver:{WHD}`), `campaign-*`, `segment-*` (`segment-rule-add`, `segment-count`), `consent-*`, `target-*` (`target-adjust:{MET}`, `target-rank-position`), `review-*` (`review-publish:{RVO}`, `review-reject:{RVO}`, `review-reply:{RVO}`), `ext-review-*`, `plan-rule-radio:{R-…}:{plan}`, `dunning-run`. Registrar cada id nuevo aquí y en `support/testids.ts`.

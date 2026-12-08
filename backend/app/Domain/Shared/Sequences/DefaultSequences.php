@@ -38,6 +38,7 @@ final class DefaultSequences
         'payment_link' => ['label' => 'Link de pago', 'prefix' => 'LPG-', 'pad' => 4, 'year_reset' => false, 'table' => 'fin_payment_links'],
         'gift_card' => ['label' => 'Vale de regalo', 'prefix' => 'VAL-', 'pad' => 4, 'year_reset' => false, 'table' => 'fin_gift_cards'],
         'accounting_export' => ['label' => 'Exportación contable', 'prefix' => 'EXC-', 'pad' => 4, 'year_reset' => false, 'table' => 'fin_accounting_exports'],
+        'tenant_backup' => ['label' => 'Respaldo de la agencia', 'prefix' => 'RSP-', 'pad' => 4, 'year_reset' => false, 'table' => 'tenant_backups'],
         'waiver_template' => ['label' => 'Plantilla de deslinde', 'prefix' => 'DES-', 'pad' => 3, 'year_reset' => false, 'table' => 'ops_waiver_templates'],
         'invoice' => ['label' => 'Factura', 'prefix' => 'F001-', 'pad' => 8, 'year_reset' => false, 'table' => null],
         'receipt' => ['label' => 'Boleta', 'prefix' => 'B001-', 'pad' => 8, 'year_reset' => false, 'table' => null],

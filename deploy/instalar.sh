@@ -95,8 +95,8 @@ chown root:root "$SECRETOS"
 mkdir -p "$RESPALDOS"
 chmod 700 "$RESPALDOS"
 
-paso "Imagen de PHP"
-dc build api
+paso "Imágenes de PHP, PostgreSQL y pgBackRest"
+dc build api postgres pgbackrest
 
 paso "Base de datos, Redis, archivos y antivirus"
 dc up -d --wait postgres redis
@@ -123,6 +123,15 @@ artisan tenant:sequences
 artisan tenant:jobs
 artisan finance:service-payables
 artisan optimize:clear
+
+paso "Copia continua"
+mkdir -p "${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+chown "$APP_UID:$APP_GID" "${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+chmod 750 "${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+dc up -d pgbackrest </dev/null
+sleep 5
+artisan backups:sync-config || aviso "No pude escribir la configuración de pgBackRest. Revisa: docker compose logs pgbackrest"
+listo "pgBackRest configurado; la primera copia completa sale sola en unos minutos (míralo en la consola, Respaldos)"
 
 paso "Cola, procesos programados, tiempo real y web"
 dc up -d queue scheduler reverb web

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Platform\Support;
 
 use App\Domain\Landing\Support\CommentModerationNotice;
+use App\Domain\Platform\Backups\BackupHealth;
 use App\Domain\Platform\Models\PlatformUser;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -21,9 +22,10 @@ final class PlatformNotifications
         'tarea' => 'Tareas e integraciones',
         'demo' => 'Solicitudes comerciales',
         'comentario' => 'Comentarios del blog',
+        'respaldo' => 'Respaldos',
     ];
 
-    public function __construct(private readonly PlatformHome $home) {}
+    public function __construct(private readonly PlatformHome $home, private readonly BackupHealth $backups) {}
 
     public function feed(PlatformUser $user): array
     {
@@ -92,7 +94,16 @@ final class PlatformNotifications
             'at' => Carbon::parse(DB::connection('pgsql_platform')->table('platform_blog_comments')->where('status', 'pendiente')->max('created_at'))->toIso8601String(),
         ]];
 
-        return $this->home->alerts()->map(fn (array $alert): array => [...$alert, 'at' => null])->concat($demos)->concat($comments)
+        $backups = collect($this->backups->issues())->map(fn (array $issue): array => [
+            'tone' => $issue['severity'] === 'error' ? 'bad' : 'warn',
+            'kind' => 'respaldo',
+            'title' => $issue['title'],
+            'detail' => $issue['detail'],
+            'href' => '/plataforma/respaldos',
+            'at' => null,
+        ]);
+
+        return $this->home->alerts()->map(fn (array $alert): array => [...$alert, 'at' => null])->concat($backups)->concat($demos)->concat($comments)
             ->map(fn (array $alert): array => [...$alert, 'key' => substr(hash('sha256', $alert['kind'].'|'.$alert['title']), 0, 24)])
             ->unique('key')->values();
     }

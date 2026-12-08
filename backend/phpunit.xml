@@ -67,5 +67,10 @@
         <env name="TELESCOPE_ENABLED" value="false" force="true"/>
         <env name="NIGHTWATCH_ENABLED" value="false" force="true"/>
         <env name="DNS_RESOLVER" value="fake" force="true"/>
+        <env name="BACKUP_LOCAL_PATH" value="/tmp/kipu-pruebas-respaldos/diarias" force="true"/>
+        <env name="BACKUP_EXTRACTIONS_PATH" value="/tmp/kipu-pruebas-respaldos/extracciones" force="true"/>
+        <env name="BACKUP_WORK_PATH" value="/tmp/kipu-pruebas-respaldos/trabajo" force="true"/>
+        <env name="PGBACKREST_CONF_PATH" value="/tmp/kipu-pruebas-respaldos/pgbackrest/conf.d" force="true"/>
+        <env name="PGBACKREST_STATUS_PATH" value="/tmp/kipu-pruebas-respaldos/pgbackrest/estado/info.json" force="true"/>
     </php>
 </phpunit>

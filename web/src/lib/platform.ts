@@ -171,6 +171,15 @@ export interface TenantSummary {
   lock_version: number;
 }
 
+export interface TenantOwnBackup {
+  code: string;
+  trigger: string;
+  status: "en_cola" | "procesando" | "disponible" | "fallido" | "vencido";
+  size_bytes: number | null;
+  finished_at: string | null;
+  created_at: string;
+}
+
 export interface TenantDetail extends TenantSummary {
   usage: { metric: PlanMetric; used: number; limit: number | null }[];
   entitlements: { key: string; label: string; source: "plan" | "addon" | "override"; valid_until: string | null }[];
@@ -185,6 +194,7 @@ export interface TenantDetail extends TenantSummary {
   history: { action: string; before_value: string | null; after_value: string | null; occurred_at: string; actor: string | null }[];
   locations: { code: string; name: string; city: string; status: string; is_main: boolean }[];
   subscription: TenantSubscription | null;
+  backup: { last: TenantOwnBackup | null; last_ok: TenantOwnBackup | null };
 }
 
 export type BillingCycle = "monthly" | "annual";

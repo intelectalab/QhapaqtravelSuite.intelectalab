@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-08T09:00:00+00:00",
+  "archiver": {
+    "last_archived_time": "2026-12-08T08:58:00+00:00",
+    "last_archived_wal": "000000010000000000000042",
+    "last_failed_time": null,
+    "last_failed_wal": null
+  },
+  "last_run": {"type": "diff", "ok": true, "at": "2026-12-08T07:00:12+00:00", "message": "copia diferencial terminada"},
+  "info": [
+    {
+      "name": "kipucontrol",
+      "status": {"code": 0, "message": "ok"},
+      "cipher": "mixed",
+      "archive": [{"id": "17-1", "min": "000000010000000000000001", "max": "000000010000000000000042"}],
+      "backup": [
+        {"label": "20261206-070000F", "type": "full", "timestamp": {"start": 1765004400, "stop": 1765004520}, "info": {"repository": {"size": 52428800, "delta": 52428800}}},
+        {"label": "20261206-070000F_20261208-070000D", "type": "diff", "timestamp": {"start": 1765177200, "stop": 1765177212}, "info": {"repository": {"size": 52428800, "delta": 1048576}}}
+      ],
+      "repo": [
+        {"key": 1, "cipher": "none", "status": {"code": 0, "message": "ok"}},
+        {"key": 2, "cipher": "aes-256-cbc", "status": {"code": 0, "message": "ok"}}
+      ]
+    }
+  ]
+}

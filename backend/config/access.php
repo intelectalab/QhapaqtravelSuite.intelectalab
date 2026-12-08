@@ -139,6 +139,7 @@ return [
         '/admin/monedas' => ['admin.settings.manage', 'finance.treasury'],
         '/admin/notificaciones' => ['admin.settings.manage'],
         '/admin/integraciones' => ['admin.settings.manage'],
+        '/admin/respaldos' => ['admin.backups.manage'],
         '/admin/auditoria' => ['admin.audit.view'],
         '/admin/suscripcion' => ['admin.billing.manage'],
         '/admin/api' => ['admin.api.manage'],

@@ -342,4 +342,25 @@ return [
         'keywords' => ['bitacora', 'historial', 'cambios', 'quien', 'critico', 'acceso'],
         'roles' => [],
     ],
+    [
+        'slug' => 'respaldos-y-papelera',
+        'audience' => 'agency',
+        'module' => 'Administración',
+        'screen' => '/admin/respaldos',
+        'title' => 'Respaldos y papelera',
+        'summary' => 'Descarga una copia completa de tu agencia cuando quieras y recupera lo que alguien borró por error. Solo el administrador de la agencia entra a esta pantalla.',
+        'steps' => [
+            ['title' => 'Hacer un respaldo', 'text' => 'En la pestaña Copias pulsa «Hacer respaldo ahora». La copia se arma en segundo plano y te llega un aviso y un correo cuando está lista. Mientras una copia está en curso el botón queda en espera y la lista se actualiza sola.'],
+            ['title' => 'Descargar la copia', 'text' => 'Cuando la copia dice «Listo», usa el icono de descarga de su fila. Es un ZIP con un Excel (una hoja por tabla, con nombres de columna en español) y todos los archivos subidos: fotos, PDF y documentos. Cada descarga queda registrada en la auditoría.'],
+            ['title' => 'Programar copias', 'text' => 'Pulsa «Programar» y elige Semanal o Mensual, el día y la hora. La tarjeta Próxima programada muestra cuándo se armará la siguiente. Elige «Desactivada» para dejar solo las copias que pidas a mano.'],
+            ['title' => 'Restaurar desde la papelera', 'text' => 'En la pestaña Papelera están los registros borrados de catálogo, clientes, cotizaciones, operaciones y configuración. Filtra por Módulo, Usuario o Cuándo y pulsa «Restaurar»: el registro vuelve a su módulo tal como estaba y queda registrado en la auditoría.'],
+        ],
+        'faqs' => [
+            ['question' => '¿Cuánto tiempo puedo descargar una copia?', 'answer' => 'Siete días desde que se pidió. Después se borra sola y aparece como Vencida; puedes pedir otra cuando quieras.'],
+            ['question' => '¿Por qué no puedo restaurar un registro?', 'answer' => 'Si depende de otro que también está en la papelera (por ejemplo, una cotización de un cliente borrado), primero restaura ese otro; la pantalla te ofrece el botón. Si ya existe un registro activo con el mismo documento o código, cambia o borra ese antes.'],
+            ['question' => '¿KipuControl guarda copias aparte de las mías?', 'answer' => 'Sí. La plataforma hace copias diarias de todas las agencias y puede recuperar la base a un momento exacto. Las copias de esta pantalla son tuyas, para guardarlas donde quieras.'],
+        ],
+        'keywords' => ['respaldo', 'backup', 'copia', 'descargar', 'zip', 'excel', 'papelera', 'restaurar', 'borrado', 'recuperar'],
+        'roles' => [],
+    ],
 ];

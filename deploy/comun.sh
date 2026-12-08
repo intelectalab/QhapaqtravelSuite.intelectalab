@@ -2,10 +2,10 @@
 set -euo pipefail
 
 DOMINIO="kipucontrol.intelectalab.com"
-APP_DIR="/var/www/kipucontrol"
+APP_DIR="${KIPU_APP_DIR:-/var/www/kipucontrol}"
 APP_USER="kipucontrol"
-SECRETOS="$APP_DIR/deploy/servidor.env"
-RESPALDOS="/var/backups/kipucontrol"
+SECRETOS="${KIPU_SECRETOS:-$APP_DIR/deploy/servidor.env}"
+RESPALDOS="${KIPU_RESPALDOS:-/var/backups/kipucontrol}"
 NGINX_SITIO="/etc/nginx/sites-available/kipucontrol.conf"
 WEBROOT_CERT="/var/www/letsencrypt"
 OTROS_SITIOS=(citas.intelectalab.com cursos.intelectalab.com edunova.intelectalab.com gestionproyectos.intelectalab.com epsoftware.intelectalab.com gestor.eggp.edu.pe app.licoria.pe)
@@ -20,7 +20,7 @@ exigir_root() {
 }
 
 dc() {
-  docker compose --project-directory "$APP_DIR" --env-file "$SECRETOS" -f "$APP_DIR/docker-compose.prod.yml" "$@"
+  COMPOSE_FILE="${KIPU_COMPOSE_FILE:-$APP_DIR/docker-compose.prod.yml}" docker compose --project-directory "$APP_DIR" --env-file "$SECRETOS" "$@"
 }
 
 como_app() {

@@ -2939,3 +2939,31 @@ comment on table mkt_tracking_tags is '[Spec 24 §3.5] [Fase 3] Etiquetas de med
 comment on table mkt_conversion_mappings is '[Spec 24 §3.6] [Fase 3] Mapeo de eventos del sitio de la agencia (compra, lead, chat, boletín, WhatsApp) a eventos de cada proveedor.';
 comment on table mkt_conversion_dispatches is '[Spec 24 §3.7] [Fase 3] Registro de conversiones enviadas desde el sitio de la agencia (Meta Conversions API, conversiones mejoradas de Google Ads, GA4 Measurement Protocol). Retención 90 días.';
 comment on table cms_web_analytics_daily is '[Spec 24 §3.8] [Fase 3] Visitas agregadas por día del sitio de la agencia, calculadas desde channel_web_events y conteo sin cookies.';
+
+-- ================================================================ v3.0 · Respaldos de la agencia (diseño 2026-12-08 §7.1, tenant)
+create table tenant_backups (
+  id uuid not null default app_uuid_v7(),
+  tenant_id uuid not null default app_current_tenant_id(),
+  code varchar(20) not null,
+  trigger varchar(12) not null check (trigger in ('manual', 'programado', 'cancelacion', 'extraccion')),
+  status varchar(12) not null default 'en_cola' check (status in ('en_cola', 'procesando', 'disponible', 'fallido', 'vencido')),
+  size_bytes bigint check (size_bytes is null or size_bytes >= 0),
+  file_path varchar(500),
+  checksum varchar(64),
+  counts jsonb not null default '{}',
+  requested_by uuid,
+  idempotency_key varchar(80),
+  expires_at timestamptz not null default (now() + interval '7 days'),
+  finished_at timestamptz,
+  error varchar(1000),
+  created_at timestamptz not null default now(),
+  constraint pk_tenant_backups primary key (id)
+);
+create unique index uq_tenant_backups_tenant_id_code on tenant_backups (tenant_id, code);
+create unique index uq_tenant_backups_tenant_id_idempotency_key_p on tenant_backups (tenant_id, idempotency_key) where idempotency_key is not null;
+create unique index uq_tenant_backups_tenant_id_en_curso_p on tenant_backups (tenant_id) where status in ('en_cola', 'procesando');
+alter table tenant_backups add constraint fk_tenant_backups_tenant_id foreign key (tenant_id) references tenants (id);
+alter table tenant_backups add constraint fk_tenant_backups_requested_by foreign key (requested_by) references iam_users (id);
+create index ix_tenant_backups_tenant_id_created_at_desc on tenant_backups (tenant_id, created_at desc);
+create index ix_tenant_backups_requested_by on tenant_backups (requested_by);
+comment on table tenant_backups is '[Diseño 2026-12-08 §7.1 + GUIA §17] [Fase 3] Respaldo descargable de la agencia: ZIP con datos.xlsx, sus archivos y LEEME.txt. Una sola copia en curso por agencia; el archivo vence a los 7 días.';

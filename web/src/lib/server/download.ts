@@ -51,3 +51,20 @@ export async function proxyPdf(path: string, init: PdfInit = {}): Promise<Respon
   const payload = await upstream.json().catch(() => null);
   return downloadError(payload?.message ?? FALLBACK, upstream.ok ? 502 : upstream.status);
 }
+
+const PASSTHROUGH = ["content-type", "content-length", "content-disposition"];
+
+export async function relayFile(upstream: Response | null, failure: string): Promise<Response> {
+  if (upstream === null) return downloadError("No pudimos conectar con el servidor. Inténtalo de nuevo en unos segundos.", 502);
+  if (!upstream.ok || !upstream.body) {
+    const payload = (await upstream.json().catch(() => null)) as { message?: string; errors?: Record<string, string[]> } | null;
+    const message = payload?.errors ? Object.values(payload.errors)[0]?.[0] : payload?.message;
+    return downloadError(message ?? failure, [401, 403, 404, 410, 422, 429].includes(upstream.status) ? upstream.status : 502);
+  }
+  const headers = new Headers({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" });
+  for (const name of PASSTHROUGH) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return new Response(upstream.body, { status: 200, headers });
+}

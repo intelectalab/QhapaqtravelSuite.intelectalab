@@ -10,7 +10,16 @@ x-php: &php
     - ./backend:/var/www/backend
     - ./docs:/var/www/docs:ro
     - ./docker/php/php.prod.ini:/usr/local/etc/php/conf.d/zz-kipucontrol-prod.ini:ro
+    - ${RESPALDOS_PLATAFORMA:-/var/backups/kipucontrol/plataforma}:/var/backups/plataforma
+    - pgbackrest_conf:/etc/pgbackrest/conf.d
+    - backup_status:/backup-status:ro
   env_file: [ ./backend/.env ]
+  environment:
+    PGBACKREST_CONF_PATH: /etc/pgbackrest/conf.d
+    PGBACKREST_STATUS_PATH: /backup-status/info.json
+    BACKUP_LOCAL_PATH: /var/backups/plataforma/diarias
+    BACKUP_EXTRACTIONS_PATH: /var/backups/plataforma/extracciones
+    BACKUP_WORK_PATH: /var/backups/plataforma/trabajo
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -80,8 +89,10 @@ services:
       postgres: { condition: service_healthy }
 
   postgres:
-    image: postgres:17
+    build: { context: ./docker/postgres }
+    image: kipucontrol/postgres:17
     restart: unless-stopped
+    command: ["postgres", "-c", "archive_mode=on", "-c", "archive_command=pgbackrest --stanza=kipucontrol archive-push %p", "-c", "archive_timeout=300"]
     environment:
       POSTGRES_DB: kipucontrol
       POSTGRES_USER: kipucontrol_owner
@@ -92,10 +103,29 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./docker/postgres/init-prod:/docker-entrypoint-initdb.d:ro
+      - pgbackrest_repo:/var/lib/pgbackrest
+      - pgbackrest_conf:/etc/pgbackrest/conf.d:ro
+      - pg_socket:/var/run/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U kipucontrol_owner -d kipucontrol"]
       interval: 5s
       retries: 10
+
+  pgbackrest:
+    build: { context: ./docker/pgbackrest }
+    image: kipucontrol/pgbackrest:17
+    restart: unless-stopped
+    environment:
+      APP_UID: "${APP_UID}"
+      PGBACKREST_STANZA: kipucontrol
+    volumes:
+      - pg_data:/var/lib/postgresql/data:ro
+      - pgbackrest_repo:/var/lib/pgbackrest
+      - pgbackrest_conf:/etc/pgbackrest/conf.d
+      - backup_status:/backup-status
+      - pg_socket:/var/run/postgresql
+    depends_on:
+      postgres: { condition: service_healthy }
 
   redis:
     image: redis:8
@@ -134,6 +164,7 @@ services:
         sleep 4;
         for b in kipucontrol-private kipucontrol-public rutaslibres-media; do aws --endpoint-url http://storage:9000 s3 mb "s3://$$b" || true; done;
         aws --endpoint-url http://storage:9000 s3api put-bucket-policy --bucket kipucontrol-public --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::kipucontrol-public/*"}]}';
+        for b in kipucontrol-private kipucontrol-public; do aws --endpoint-url http://storage:9000 s3api put-bucket-versioning --bucket "$$b" --versioning-configuration Status=Enabled; aws --endpoint-url http://storage:9000 s3api put-bucket-lifecycle-configuration --bucket "$$b" --lifecycle-configuration '{"Rules":[{"ID":"versiones-anteriores-30-dias","Status":"Enabled","Filter":{"Prefix":""},"NoncurrentVersionExpiration":{"NoncurrentDays":30}}]}'; done;
         aws --endpoint-url http://storage:9000 s3 ls
 
   clamav:
@@ -149,6 +180,10 @@ networks:
 
 volumes:
   pg_data:
+  pgbackrest_repo:
+  pgbackrest_conf:
+  backup_status:
+  pg_socket:
   redis_data:
   storage_data:
   clamav_data:

@@ -234,7 +234,7 @@ create table iam_user_invitations (
 
 create table sys_settings (
   tenant_id uuid not null default app_current_tenant_id(),
-  section varchar(30) not null check (section in ('general', 'currency', 'policies', 'operations', 'channels', 'notifications', 'travel_docs', 'ecommerce', 'own_reviews', 'rules')),
+  section varchar(30) not null check (section in ('general', 'currency', 'policies', 'operations', 'channels', 'notifications', 'travel_docs', 'ecommerce', 'own_reviews', 'rules', 'backups')),
   values jsonb not null default '{}',
   updated_by uuid,
   updated_at timestamptz not null default now(),

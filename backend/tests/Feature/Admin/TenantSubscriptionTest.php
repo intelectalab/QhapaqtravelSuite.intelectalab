@@ -1,7 +1,7 @@
 <?php
 
 use App\Domain\Platform\Support\Entitlements;
-use App\Jobs\ExportTenantData;
+use App\Jobs\BuildTenantBackup;
 use App\Jobs\SendPlainMail;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -252,26 +252,26 @@ it('reenviar factura por correo y resumen: próximo cargo estimado y módulos co
         ->and($data['modules'][0])->toHaveKeys(['label', 'enabled', 'source']);
 });
 
-it('cancelar pidiendo la exportación genera el Excel completo de la agencia', function () {
+it('cancelar pidiendo la exportación genera el respaldo completo de la agencia', function () {
     subSetPlan('professional');
+    Storage::fake((string) config('filesystems.default'));
     actingAsSeed('U01');
 
     $this->postJson('/api/v1/billing/subscription/cancel', ['reason' => 'Precio', 'score' => 7, 'accept' => true, 'export' => true])->assertOk();
 
-    $export = withinTenant(tenantA(), fn () => DB::table('report_exports')->where('report_key', 'datos_agencia')->orderByDesc('created_at')->first(['id', 'status', 'format', 'requested_by']));
+    $backup = withinTenant(tenantA(), fn () => DB::table('tenant_backups')->where('trigger', 'cancelacion')->orderByDesc('created_at')->first(['id', 'status', 'requested_by', 'expires_at']));
 
-    expect($export)->not->toBeNull()
-        ->and($export->status)->toBe('en_cola')
-        ->and($export->format)->toBe('XLSX')
-        ->and((string) $export->requested_by)->toBe((string) seedUser('U01')->getKey());
-    Queue::assertPushed(ExportTenantData::class, fn (ExportTenantData $job) => $job->exportId === (string) $export->id);
+    expect($backup)->not->toBeNull()
+        ->and($backup->status)->toBe('en_cola')
+        ->and((string) $backup->requested_by)->toBe((string) seedUser('U01')->getKey());
+    Queue::assertPushed(BuildTenantBackup::class, fn (BuildTenantBackup $job) => $job->backupId === (string) $backup->id);
 
-    $job = (new ExportTenantData((string) $export->id))->forTenant((string) tenantA()->getKey());
+    $job = (new BuildTenantBackup((string) $backup->id))->forTenant((string) tenantA()->getKey());
     withinTenant(tenantA(), fn () => app()->call([$job, 'handle']));
-    $done = withinTenant(tenantA(), fn () => DB::table('report_exports')->where('id', $export->id)->first(['status', 'rows_count', 'file_path']));
+    $done = withinTenant(tenantA(), fn () => DB::table('tenant_backups')->where('id', $backup->id)->first(['status', 'counts', 'file_path']));
 
     expect($done->status)->toBe('disponible')
-        ->and((int) $done->rows_count)->toBeGreaterThan(0)
+        ->and(array_sum(json_decode((string) $done->counts, true)))->toBeGreaterThan(0)
         ->and(Storage::disk('local')->exists($done->file_path))->toBeTrue();
     Storage::disk('local')->delete($done->file_path);
 });

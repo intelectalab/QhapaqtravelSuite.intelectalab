@@ -17,7 +17,8 @@ El servidor es compartido. Estos scripts solo crean cosas nuevas de KipuControl:
 - sus contenedores;
 - el sitio de Nginx `kipucontrol.conf`;
 - su certificado;
-- las copias en `/var/backups/kipucontrol`.
+- las copias en `/var/backups/kipucontrol`;
+- su servicio de copia continua `pgbackrest`.
 
 No tocan los demás proyectos.
 
@@ -40,10 +41,11 @@ bash /var/www/kipucontrol/deploy/actualizar.sh
 El script hace esto, en orden:
 
 1. **Mira si hay algo nuevo.** Trae solo lo que ya está en GitHub, en la rama `main`. Si no hay nada nuevo, lo dice y termina sin tocar nada.
-2. **Saca una copia de la base** y guarda las 10 últimas.
+2. **Saca una copia de la base** en `/var/backups/kipucontrol/plataforma/previas`, guarda las 10 últimas y la registra en la consola (Respaldos › Copias).
 3. **Actualiza la API:** aplica las migraciones y reinicia.
 4. **Recompila la web**, solo si cambió algo en `web/`. Si la compilación falla, la versión anterior sigue funcionando.
-5. **Revisa los sitios.** Comprueba que KipuControl y los demás sitios respondan igual que antes.
+5. **Activa el versionado de los buckets** de fotos y PDF (las versiones anteriores se guardan 30 días).
+6. **Revisa los sitios.** Comprueba que KipuControl y los demás sitios respondan igual que antes.
 
 Otros comandos útiles, también **en el servidor**:
 
@@ -127,6 +129,53 @@ No son las de tu equipo: se generaron solo para el servidor. `DEMO_PASSWORD` es 
    - la contraseña del buzón.
 3. Guarda y pulsa «Enviar prueba».
 
+## Respaldos y restauración
+
+KipuControl se respalda solo; no hace falta correr nada a diario.
+
+| Copia | Cuándo | Dónde queda |
+|---|---|---|
+| Diaria (base completa + archivos) | 03:00 de Lima, o «Respaldar ahora» en la consola | `/var/backups/kipucontrol/plataforma/diarias` y el destino externo |
+| Continua (cada cambio de la base) | Siempre, con menos de 5 minutos de atraso | volumen `pgbackrest_repo` y el destino externo si usa S3 o SFTP con clave SSH |
+| Antes de actualizar | Cada `actualizar.sh` | `/var/backups/kipucontrol/plataforma/previas` |
+
+El estado, el destino externo, las claves de cifrado y las pruebas de restauración se manejan en la consola, en **Operación › Respaldos**. Si algo falla, avisa en la campana y por correo a los Super Admin.
+
+### Restaurar toda la plataforma
+
+Solo cuando la base quedó dañada o se borró algo que no se recupera de otra forma. Para recuperar los datos de una sola agencia usa **Extraer agencia** en la consola: no detiene nada.
+
+**1. En tu PC (PowerShell):** entra al servidor.
+
+```bash
+ssh licoria
+```
+
+**2. En el servidor:** elige una de las dos formas.
+
+A una copia diaria (mira el nombre del archivo en la consola, Respaldos › Copias):
+
+```bash
+bash /var/www/kipucontrol/deploy/restaurar.sh diaria /var/backups/kipucontrol/plataforma/diarias/kipucontrol-diaria-AAAAMMDD-HHMMSS.tar.age
+```
+
+A un minuto exacto, con hora de Lima (la consola dice desde cuándo se puede volver):
+
+```bash
+bash /var/www/kipucontrol/deploy/restaurar.sh pitr "2026-12-08 10:30"
+```
+
+El script:
+
+1. explica lo que va a pasar y pide escribir `RESTAURAR`;
+2. si la copia está cifrada, pide la clave privada (no se guarda ni se ve al escribirla);
+3. guarda una copia del estado actual en `plataforma/previas`;
+4. detiene la API, la cola, los procesos programados, el tiempo real y la web;
+5. restaura la base y deja los archivos de la copia en `plataforma/archivos-…` para recuperar a mano los que falten;
+6. levanta todo y registra la copia del estado anterior en la consola.
+
+Si te arrepientes, restaura la copia del estado anterior con el mismo script (`diaria` y la ruta de `previas`). Solo toca los contenedores de KipuControl; el PostgreSQL del sistema, que usan los demás proyectos, no se toca.
+
 ## Blog de Rutas Libres en Payload (cuando lo actives)
 
 El CMS viene apagado (perfil `cms`). Mientras esté apagado, la vitrina muestra los artículos nativos de KipuControl. Para encenderlo hacen falta:
@@ -162,6 +211,6 @@ Pasos en el servidor (después de `ssh licoria`, en `/var/www/kipucontrol`):
 | Base de datos | PostgreSQL 17 propio, sin puerto hacia afuera |
 | Redis, antivirus | propios, sin puerto hacia afuera |
 | Contraseñas | `/var/www/kipucontrol/deploy/servidor.env` (solo root) |
-| Copias de la base | `/var/backups/kipucontrol` |
+| Copias de la base | `/var/backups/kipucontrol/plataforma` (diarias, previas, extracciones) y el volumen `pgbackrest_repo` |
 
 El servidor corre con `APP_ENV=staging`: los cobros con tarjeta, la facturación electrónica y WhatsApp usan los simuladores hasta que haya un proveedor real. En modo `production` esos simuladores están prohibidos.

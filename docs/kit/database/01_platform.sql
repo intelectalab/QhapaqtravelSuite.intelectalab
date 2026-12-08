@@ -619,3 +619,31 @@ comment on table usage_monthly is '[Spec 13 §3.10] [Plataforma] Uso mensual con
 comment on table usage_events is '[Spec 13 §9 (fallback)] [Plataforma] Fallback de medición cuando Redis no está disponible. [Fase 3] (supuesto: columnas mínimas)';
 comment on table platform_metrics_daily is '[Spec 13 §3.1] [Plataforma] Snapshot diario de MRR/ARR/churn. [Fase 3] (supuesto: columnas)';
 
+
+-- ================================================================ v3.0 · Respaldos de la plataforma (diseño 2026-12-08, GUIA-TECNICA §17)
+create table platform_backups (
+  id uuid not null default app_uuid_v7(),
+  kind varchar(24) not null check (kind in ('diaria', 'pitr_completa', 'pitr_diferencial', 'extraccion', 'prueba', 'previa_actualizacion')),
+  status varchar(12) not null default 'procesando' check (status in ('procesando', 'ok', 'fallido')),
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  size_bytes bigint check (size_bytes is null or size_bytes >= 0),
+  checksum varchar(64),
+  local_path varchar(500),
+  remote_status varchar(12) not null default 'sin_destino' check (remote_status in ('sin_destino', 'pendiente', 'subido', 'fallido')),
+  tenant_id uuid,
+  details jsonb not null default '{}',
+  error varchar(1000),
+  requested_by uuid,
+  expires_at timestamptz,
+  created_at timestamptz not null default now(),
+  constraint pk_platform_backups primary key (id),
+  constraint ck_platform_backups_tenant check ((kind = 'extraccion') = (tenant_id is not null)),
+  constraint ck_platform_backups_finished check (finished_at is null or finished_at >= started_at)
+);
+alter table platform_backups add constraint fk_platform_backups_tenant_id foreign key (tenant_id) references tenants (id);
+alter table platform_backups add constraint fk_platform_backups_requested_by foreign key (requested_by) references platform_users (id);
+create index ix_platform_backups_kind_started_at on platform_backups (kind, started_at desc);
+create index ix_platform_backups_tenant_id on platform_backups (tenant_id) where tenant_id is not null;
+create index ix_platform_backups_requested_by on platform_backups (requested_by);
+comment on table platform_backups is '[Diseño 2026-12-08 §7.3 + GUIA §17] [Plataforma] Registro de copias de la plataforma: diaria (pg_dump + archivos), PITR completa o diferencial, extracción de una agencia, prueba de restauración y copia previa a una actualización. remote_status dice si la copia salió del servidor.';

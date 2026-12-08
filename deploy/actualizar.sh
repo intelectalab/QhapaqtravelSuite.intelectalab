@@ -27,12 +27,17 @@ CAMBIADOS="$(como_app git -C "$APP_DIR" diff --name-only "$ANTES" "$DESPUES")"
 cambio() { [ "$FORZAR" = true ] || grep -qE "$1" <<<"$CAMBIADOS"; }
 
 paso "Copia de seguridad de la base"
-mkdir -p "$RESPALDOS"
-COPIA="$RESPALDOS/kipucontrol-$(date +%Y%m%d-%H%M).sql.gz"
-dc exec -T postgres pg_dump -U kipucontrol_owner -d kipucontrol --no-owner </dev/null | gzip >"$COPIA"
+PLATAFORMA="${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+PREVIAS="$PLATAFORMA/previas"
+mkdir -p "$PREVIAS"
+chown "$APP_UID:$APP_GID" "$PLATAFORMA" "$PREVIAS"
+chmod 750 "$PLATAFORMA" "$PREVIAS"
+COPIA="$PREVIAS/kipucontrol-previa-$(date +%Y%m%d-%H%M).dump"
+dc exec -T postgres pg_dump -U kipucontrol_owner -d kipucontrol -Fc --no-owner </dev/null >"$COPIA"
 [ -s "$COPIA" ] || falla "La copia de seguridad salió vacía. No actualicé nada."
-chmod 600 "$COPIA"
-ls -1t "$RESPALDOS"/kipucontrol-*.sql.gz | tail -n +11 | xargs -r rm -f
+chown "$APP_UID:$APP_GID" "$COPIA"
+chmod 640 "$COPIA"
+ls -1t "$PREVIAS"/kipucontrol-previa-*.dump | tail -n +11 | xargs -r rm -f
 listo "$COPIA ($(du -h "$COPIA" | cut -f1)); se guardan las 10 últimas."
 
 paso "Descarga del código"
@@ -42,6 +47,11 @@ listo "Ahora en $(como_app git -C "$APP_DIR" log -1 --format='%h %s')"
 if cambio '^docker/php/'; then
   paso "Imagen de PHP"
   dc build api
+fi
+
+if cambio '^docker/(postgres|pgbackrest)/'; then
+  paso "Imágenes de PostgreSQL y pgBackRest"
+  dc build postgres pgbackrest
 fi
 
 paso "API"
@@ -54,6 +64,7 @@ artisan db:seed --class=HelpArticleSeeder --database=pgsql_owner --force
 artisan tenant:sequences
 artisan tenant:jobs
 artisan optimize:clear
+artisan backups:register-file "/var/backups/plataforma/previas/$(basename "$COPIA")" --kind=previa_actualizacion "--reason=Antes de actualizar a $(como_app git -C "$APP_DIR" log -1 --format='%h')" || aviso "No pude registrar la copia previa en la consola; el archivo está en $COPIA."
 dc up -d nginx
 dc restart api
 artisan horizon:terminate || true
@@ -79,6 +90,19 @@ if cambio '^(docker-compose\.prod\.yml|docker/)'; then
   paso "Contenedores con la configuración nueva"
   dc up -d --remove-orphans
 fi
+
+paso "Copia continua"
+mkdir -p "${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+chown "$APP_UID:$APP_GID" "${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+chmod 750 "${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+dc up -d pgbackrest </dev/null
+sleep 5
+artisan backups:sync-config || aviso "No pude escribir la configuración de pgBackRest. Revisa: docker compose logs pgbackrest"
+listo "pgBackRest configurado; la primera copia completa sale sola en unos minutos (míralo en la consola, Respaldos)"
+
+paso "Buckets de archivos con versionado"
+dc --profile init run --rm storage-init </dev/null >/dev/null || falla "No pude activar el versionado de los buckets. La aplicación ya está actualizada; revisa: docker compose logs storage"
+listo "Versiones anteriores de fotos y PDF guardadas 30 días"
 
 paso "KipuControl responde"
 for intento in $(seq 1 20); do

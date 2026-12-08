@@ -28,6 +28,7 @@ export const PERMISSION_LABEL: Record<string, string> = {
   "admin.audit.view": "Ver la auditoría",
   "admin.billing.manage": "Ver y pagar la suscripción",
   "admin.api.manage": "Gestionar API e integraciones",
+  "admin.backups.manage": "Descargar respaldos y restaurar desde la papelera",
   "approvals.view": "Ver la bandeja de aprobaciones",
   "inbox.view": "Ver la bandeja omnicanal",
   "inbox.manage": "Responder en la bandeja omnicanal",

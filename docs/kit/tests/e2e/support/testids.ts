@@ -163,4 +163,9 @@ export const T = {
   // ---------- Centro de reglas ----------
   ruleToggle: dyn('rule-toggle'),         // rule-toggle:R-LODGING
   ruleLocked: dyn('rule-locked'),         // candado «Disponible desde el plan X»
+
+  backupRequest: 'backup-request',
+  backupSchedule: 'backup-schedule',
+  backupDownload: dyn('backup-download'),
+  trashRestore: dyn('trash-restore'),
 } as const;

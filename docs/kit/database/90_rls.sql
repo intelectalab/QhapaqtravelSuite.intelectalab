@@ -41,7 +41,7 @@ end $$;
 
 -- Tablas exclusivas de plataforma (suscripciones, facturación SaaS, medición): sin acceso para app_role.
 do $$ declare t text; begin
-  foreach t in array array['platform_users', 'tenant_onboarding', 'platform_sequences', 'feature_overrides', 'coupons', 'coupon_redemptions', 'subscriptions', 'subscription_items', 'subscription_changes', 'platform_invoices', 'platform_invoice_lines', 'platform_credit_notes', 'payment_methods', 'payment_attempts', 'usage_counters', 'usage_monthly', 'usage_events', 'platform_metrics_daily', 'platform_marketplace_listings', 'platform_marketplace_partnerships', 'platform_marketplace_orders', 'platform_access_passes', 'platform_showcase_agencies', 'platform_showcase_listings', 'platform_showcase_bookings', 'platform_blog_posts', 'platform_funnel_events', 'platform_site_templates', 'platform_site_template_versions', 'platform_template_submissions', 'platform_ai_credit_packs', 'platform_tracking_tags', 'platform_conversion_mappings', 'platform_conversion_dispatches', 'platform_web_analytics_daily']::text[] loop
+  foreach t in array array['platform_users', 'tenant_onboarding', 'platform_sequences', 'feature_overrides', 'coupons', 'coupon_redemptions', 'subscriptions', 'subscription_items', 'subscription_changes', 'platform_invoices', 'platform_invoice_lines', 'platform_credit_notes', 'payment_methods', 'payment_attempts', 'usage_counters', 'usage_monthly', 'usage_events', 'platform_metrics_daily', 'platform_marketplace_listings', 'platform_marketplace_partnerships', 'platform_marketplace_orders', 'platform_access_passes', 'platform_showcase_agencies', 'platform_showcase_listings', 'platform_showcase_bookings', 'platform_blog_posts', 'platform_funnel_events', 'platform_site_templates', 'platform_site_template_versions', 'platform_template_submissions', 'platform_ai_credit_packs', 'platform_tracking_tags', 'platform_conversion_mappings', 'platform_conversion_dispatches', 'platform_web_analytics_daily', 'platform_backups']::text[] loop
     if to_regclass(t) is not null then
       execute format('revoke all on %I from app_role', t);
     end if;
@@ -362,6 +362,7 @@ do $$ begin if to_regclass('cms_ai_content_jobs') is not null then perform app_e
 do $$ begin if to_regclass('cms_ai_images') is not null then perform app_enable_tenant_rls('cms_ai_images', 'strict'); end if; end $$;
 do $$ begin if to_regclass('fin_ai_credit_ledger') is not null then perform app_enable_tenant_rls('fin_ai_credit_ledger', 'strict'); end if; end $$;
 do $$ begin if to_regclass('mkt_tracking_tags') is not null then perform app_enable_tenant_rls('mkt_tracking_tags', 'strict'); end if; end $$;
+do $$ begin if to_regclass('tenant_backups') is not null then perform app_enable_tenant_rls('tenant_backups', 'strict'); end if; end $$;
 do $$ begin if to_regclass('mkt_conversion_mappings') is not null then perform app_enable_tenant_rls('mkt_conversion_mappings', 'strict'); end if; end $$;
 do $$ begin if to_regclass('mkt_conversion_dispatches') is not null then perform app_enable_tenant_rls('mkt_conversion_dispatches', 'strict'); end if; end $$;
 do $$ begin if to_regclass('cms_web_analytics_daily') is not null then perform app_enable_tenant_rls('cms_web_analytics_daily', 'strict'); end if; end $$;
@@ -554,7 +555,7 @@ begin
   where c.relkind in ('r', 'p')
     and not c.relispartition
     and not c.relrowsecurity
-    and c.relname <> all (array['tenant_onboarding', 'feature_overrides', 'subscriptions', 'coupon_redemptions', 'platform_invoices', 'payment_methods', 'usage_counters', 'usage_monthly', 'usage_events', 'platform_access_passes', 'platform_showcase_agencies', 'platform_funnel_events']::text[]);
+    and c.relname <> all (array['tenant_onboarding', 'feature_overrides', 'subscriptions', 'coupon_redemptions', 'platform_invoices', 'payment_methods', 'usage_counters', 'usage_monthly', 'usage_events', 'platform_access_passes', 'platform_showcase_agencies', 'platform_funnel_events', 'platform_backups']::text[]);
   if missing is not null then
     raise exception 'Tablas con tenant_id sin RLS: %', missing;
   end if;

@@ -24,6 +24,7 @@ use App\Jobs\ExpireGiftCards;
 use App\Jobs\ExpireInTripOffers;
 use App\Jobs\ExpireQuotes;
 use App\Jobs\ExpireSupplierAlternativeHolds;
+use App\Jobs\ExpireTenantBackups;
 use App\Jobs\ExpireUnconfirmedAssignments;
 use App\Jobs\ExpireWidgetHandoffs;
 use App\Jobs\GrantMonthlyAiCredits;
@@ -51,6 +52,7 @@ use App\Jobs\ResourceDocumentAlerts;
 use App\Jobs\RetryFailedCharges;
 use App\Jobs\RetryIntegrationErrors;
 use App\Jobs\RunAutomations;
+use App\Jobs\RunScheduledTenantBackups;
 use App\Jobs\SalesTargetsPendingClose;
 use App\Jobs\SchedulePaxMessages;
 use App\Jobs\ScheduleRecoveryAttempts;
@@ -114,6 +116,8 @@ final class JobCatalog
         'JOB-36' => ['class' => ExpireGiftCards::class, 'name' => 'Vencer vales de regalo', 'cron' => '25 0 * * *', 'label' => 'diario 00:25', 'queue' => 'default'],
         'JOB-37' => ['class' => SendCorporateStatements::class, 'name' => 'Enviar estados de cuenta corporativos', 'cron' => '0 7 * * *', 'label' => 'diario 07:00', 'queue' => 'notifications'],
         'JOB-39' => ['class' => DeliverGiftCards::class, 'name' => 'Enviar vales de regalo programados', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'notifications'],
+        'JOB-40' => ['class' => RunScheduledTenantBackups::class, 'name' => 'Respaldos programados de la agencia', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'reports'],
+        'JOB-41' => ['class' => ExpireTenantBackups::class, 'name' => 'Vencer respaldos descargables', 'cron' => '35 0 * * *', 'label' => 'diario 00:35', 'queue' => 'low'],
         'JOB-38' => ['class' => RefreshFxRates::class, 'name' => 'Actualizar el tipo de cambio del día', 'cron' => '0 8 * * *', 'label' => 'diario 08:00', 'queue' => 'integrations'],
         'JOB-TES-1' => ['class' => TreasuryOpenSessionCheck::class, 'name' => 'Cajas chicas sin abrir', 'cron' => '0 10 * * *', 'label' => 'diario 10:00', 'queue' => 'low'],
         'JOB-TES-2' => ['class' => TreasuryCashFlowSnapshot::class, 'name' => 'Foto del flujo de caja proyectado', 'cron' => '0 6 * * *', 'label' => 'diario 06:00', 'queue' => 'reports'],

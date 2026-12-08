@@ -44,6 +44,7 @@ Archivos: `PERMISOS-ROL.csv` (permiso × rol, 1/0, con descripción y pantallas 
 | `admin.roles.manage` | Administración | roles y permisos | `admin/roles` | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `admin.settings.manage` | Administración | configuración, notificaciones e integraciones | `admin/configuracion`, `admin/notificaciones`, `admin/integraciones`, `admin/reglas`, `admin/comunicaciones`, `admin/monedas` | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `admin.audit.view` | Administración | consultar auditoría | `admin/auditoria` | ✓ | ✓ | ✓ | · | · | · | · | · | · | · | · | · | · |
+| `admin.backups.manage` | Administración | respaldos descargables de la agencia y papelera (diseño 2026-12-08) | `admin/respaldos` | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `admin.billing.manage` | Administración | suscripción, plan y facturación de la plataforma (admin/suscripcion) — derivada de la pantalla (supuesto) | `admin/suscripcion` | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `admin.api.manage` | Administración | API keys, apps OAuth y webhooks del tenant (admin/api) — derivada de la pantalla (supuesto) | `admin/api`, `canales/integracion-web` | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `approvals.view` | Colaboración | bandeja de aprobaciones (aprobaciones) — derivada de la pantalla (supuesto) | `aprobaciones` | · | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | · |
@@ -211,6 +212,7 @@ Rutas del menú y portales; la lista completa (incluidas todas las rutas registr
 | `#/admin/suscripcion` | Administración | admin.billing.manage | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `#/admin/api` | Administración | admin.api.manage | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `#/admin/integraciones` | Administración | admin.settings.manage \| admin.tenant.manage | ✓ | ✓ | · | · | · | · | · | · | · | · | · | · | · |
+| `#/admin/respaldos` | Administración | admin.backups.manage | · | ✓ | · | · | · | · | · | · | · | · | · | · | · |
 | `#/admin/auditoria` | Administración | admin.audit.view | ✓ | ✓ | ✓ | · | · | · | · | · | · | · | · | · | · |
 | `#/canales/b2b/portal/catalogo` | Portales y apps externas | channels.b2b.manage | · | ✓ | ✓ | · | · | · | · | · | · | ✓ | · | · | · |
 | `#/canales/portal-cliente/CLI-0001/inicio` | Portales y apps externas | channels.b2b.manage \| channels.cms.publish \| crm.clients.manage | · | ✓ | ✓ | ✓ | · | · | · | · | · | · | · | · | · |

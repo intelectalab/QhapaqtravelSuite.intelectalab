@@ -5,10 +5,10 @@ Registro del 6 de noviembre de 2026. Son las rutas que el código expone y que n
 | Grupo | Rutas | Decisión |
 | --- | --- | --- |
 | Alinear con el contrato | 0 | Ninguna. Las 109 que tenían equivalente en el contrato se movieron a su ruta el 6 de noviembre (sitio público, portales y back-office). |
-| Lectura de pantalla | 67 | Se quedan. Evitan varias llamadas por pantalla; se propone sumarlas al contrato como lecturas de interfaz. |
-| Editar, borrar o cambiar estado | 72 | Se quedan. Se propone sumarlas al contrato. |
-| Acción propia | 22 | Se quedan mientras negocio no las retire; se propone sumarlas al contrato. |
-| **Total** | **161** | |
+| Lectura de pantalla | 73 | Se quedan. Evitan varias llamadas por pantalla; se propone sumarlas al contrato como lecturas de interfaz. |
+| Editar, borrar o cambiar estado | 74 | Se quedan. Se propone sumarlas al contrato. |
+| Acción propia | 27 | Se quedan mientras negocio no las retire; se propone sumarlas al contrato. |
+| **Total** | **174** | |
 
 Cómo regenerarlo: exportar el OpenAPI (`php artisan scramble:export --path=storage/openapi.generated.json`) y correr `python3 docs/kit/api/compare_contract.py backend/storage/openapi.generated.json --phase 3`; las rutas nuevas fuera del contrato deben agregarse a este registro. Cuando el registro esté vacío de rutas «Alinear», la CI puede correr con `--strict-extra`.
 
@@ -694,3 +694,36 @@ La spec 15 (l. 179) define la galería `catalog_product_media` con `storage_key`
 | `GET /b2b/catalog-photos/{key}` | Lectura de pantalla | Sirve la foto visible en el portal de agencias aliadas. |
 
 Cambios sin ruta nueva: `POST /catalog/products/{id}/media` acepta `file` (multipart, JPG, PNG o WebP de hasta 5 MB, revisado por el antivirus) en lugar de `url`, y también `is_visible`. `PATCH .../media/{mediaId}` acepta `is_visible`. En `PUT /catalog/products/{code}/content`, `media.*.url` admite `upload:{uuid}` solo si esa foto ya existe en el producto.
+
+### Respaldos y papelera de la agencia · diseño 2026-12-08 (6 rutas nuevas)
+
+Agregado el 8 de diciembre de 2026. Diseño `Documentación/Diseños/2026-12-08-respaldos-design.md` §7.2. El contrato no trae papelera. Todas exigen `admin.backups.manage`; restaurar exige además el permiso de editar el módulo del registro (`TrashCatalog`).
+
+| Ruta | Grupo | Equivalente en el contrato o motivo |
+| --- | --- | --- |
+| `GET /admin/trash` | Lectura de pantalla | Papelera de la agencia: registros con `deleted_at` de las 22 tablas del catálogo, con filtros `filter[module]`, `filter[user]`, `filter[from]` y `filter[to]`, quién lo borró y si el usuario puede restaurarlo. |
+| `POST /admin/trash/{table}/{id}/restore` | Editar, borrar o cambiar estado | Restaurar un registro: quita `deleted_at`, sube `lock_version` donde exista y audita `restaurar`. Responde 409 `TRASH_CONFLICT` si choca con un registro vigente y 409 `TRASH_PARENT_DELETED` si el registro del que depende sigue borrado. Exige Idempotency-Key. |
+| `GET /admin/backups` | Lectura de pantalla | Pestaña Copias de Administración › Respaldos: historial de respaldos (estado, quién lo pidió o «Automático», tamaño, registros y vencimiento), programación y resumen (último listo, próximo programado, uno en curso). |
+| `POST /admin/backups` | Acción propia | Pide un respaldo descargable (ZIP con `datos.xlsx`, los archivos de la agencia y `LEEME.txt`). Responde 202 y lo arma el job `BuildTenantBackup` en la cola `reports`. Una sola copia en curso por agencia: 409 `BACKUP_IN_PROGRESS`. Audita `respaldo_solicitado`. Exige Idempotency-Key. GUIA-TECNICA §17 pide la «exportación de datos del tenant», sin ruta en el contrato. |
+| `GET /admin/backups/{code}/download` | Lectura de pantalla | Descarga el ZIP mientras no venza (7 días); vencido responde 410 `BACKUP_EXPIRED` y el de otra agencia 404. Audita `respaldo_descargado` (SEC-BR-23). |
+| `PUT /admin/backups/schedule` | Editar, borrar o cambiar estado | Programación del respaldo automático en `sys_settings` (sección nueva `backups`): desactivada, semanal (día y hora) o mensual (día 1 a 28 y hora). La dispara JOB-40 cada 15 minutos; JOB-41 vence los archivos cada día. |
+
+### Respaldos de la plataforma · diseño 2026-12-08 (13 rutas nuevas)
+
+Agregado el 8 de diciembre de 2026. Diseño `Documentación/Diseños/2026-12-08-respaldos-design.md` §7.3 y §7.4. GUIA-TECNICA §17 pide copias diarias, PITR, destino externo y pruebas de restauración; el contrato no trae rutas para ellas. Todas son de la consola y exigen `admin.tenant.manage`.
+
+| Ruta | Grupo | Equivalente en el contrato o motivo |
+| --- | --- | --- |
+| `GET /platform/backups/destination` | Lectura de pantalla | Pestaña Destino de la consola › Respaldos: tipo (ninguno, SFTP o S3), datos sin secretos (solo «configurada» y pista ••••1234), última prueba de conexión, retención y si hay claves de cifrado (solo la pública). |
+| `PUT /platform/backups/destination` | Editar, borrar o cambiar estado | Destino externo de las copias. Guarda las claves cifradas en `platform_settings` (`backups`), nunca las devuelve, audita `destino_respaldo_cambiado` sin secretos y reescribe la configuración de pgBackRest (`backups:sync-config`). El tipo de prueba se rechaza en producción. |
+| `POST /platform/backups/destination/test` | Acción propia | Escribe y borra `kipu-prueba-{uuid}` en el destino y guarda el resultado (`verified_at` solo si salió bien). |
+| `POST /platform/backups/keys` | Acción propia | Genera el par de claves `age` en el servidor: guarda solo la pública y devuelve la privada una sola vez (`Cache-Control: no-store`, sin Idempotency-Key para que no quede en caché). Si ya hay claves exige `confirm_replace`. Audita `claves_respaldo_generadas` con la pública. |
+| `PUT /platform/backups/retention` | Editar, borrar o cambiar estado | Retención de las copias diarias (servidor y destino) y de las completas continuas, con límites, auditada campo por campo. |
+| `GET /platform/backups` | Lectura de pantalla | Pestañas Estado y Copias de la consola › Respaldos: copias diarias y previas a una actualización (fecha, tamaño, dónde está: servidor, externo o ambos, si está cifrada, tablas y filas) y resumen (última copia, última correcta, si hay una en curso y el destino). |
+| `POST /platform/backups/run` | Acción propia | «Respaldar ahora»: encola `backups:daily --manual` en la cola `backups` (job `RunDailyBackup`, 1 h de límite). 409 `BACKUP_IN_PROGRESS` si ya hay una en curso. Audita `respaldar_ahora`. Exige Idempotency-Key. |
+| `GET /platform/backups/extractions` | Lectura de pantalla | «Extraer una agencia»: extracciones hechas (agencia, copia de origen, motivo, estado, vencimiento a 7 días) y las copias diarias que siguen en el servidor para elegir. |
+| `POST /platform/backups/{id}/extract` | Acción propia | Extrae una agencia desde una copia diaria: restaura la copia en una base temporal `kipu_restore_*`, arma el ZIP de la agencia con el formato del respaldo de agencia, borra la base y deja el ZIP 7 días. Exige motivo (auditado como `extraer_agencia`) y, si la copia está cifrada, la clave privada (422 `BACKUP_KEY_REQUIRED`; viaja en un job cifrado y no se guarda). Exige Idempotency-Key. |
+| `GET /platform/backups/extractions/{id}/download` | Lectura de pantalla | Descarga el ZIP de una extracción mientras no venza (410 `BACKUP_EXPIRED` si venció). Audita `descargar_extraccion`. |
+| `GET /platform/backups/{id}/download` | Lectura de pantalla | Descarga la copia diaria completa (cifrada si hay clave pública). Exige `reason` de 10 a 300 caracteres y audita `descargar_copia_plataforma` (crítica). |
+| `GET /platform/backups/restore-tests` | Lectura de pantalla | Pestaña Pruebas: pruebas de restauración (manuales y la automática del día 1), duración, tablas y filas comparadas, tablas con RLS y diferencias. |
+| `POST /platform/backups/restore-tests` | Acción propia | Prueba de restauración manual de una copia (por defecto la última correcta): la restaura en una base temporal, compara el conteo de filas por tabla con el registrado al respaldar y que las tablas con RLS la conserven, y borra la base. Si la copia está cifrada pide la clave privada. Audita `probar_restauracion`. Exige Idempotency-Key. |

@@ -10,6 +10,7 @@
     "admin.audit.view",
     "admin.billing.manage",
     "admin.api.manage",
+    "admin.backups.manage",
     "approvals.view",
     "inbox.view",
     "inbox.manage",

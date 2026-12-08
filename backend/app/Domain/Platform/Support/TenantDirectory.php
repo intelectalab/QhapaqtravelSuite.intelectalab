@@ -61,7 +61,24 @@ final class TenantDirectory
             'admins' => $admins,
             'history' => $this->history($tenant),
             'subscription' => $this->subscription($tenant),
+            'backup' => $this->backup($tenant),
         ];
+    }
+
+    private function backup(Tenant $tenant): array
+    {
+        $rows = DB::connection(self::CONNECTION)->table('tenant_backups')->where('tenant_id', $tenant->getKey())->where('trigger', '<>', 'extraccion')
+            ->orderByDesc('created_at')->orderByDesc('id')->limit(20)->get(['code', 'trigger', 'status', 'size_bytes', 'finished_at', 'created_at']);
+        $shape = fn (?object $row): ?array => $row === null ? null : [
+            'code' => $row->code,
+            'trigger' => $row->trigger,
+            'status' => $row->status,
+            'size_bytes' => $row->size_bytes === null ? null : (int) $row->size_bytes,
+            'finished_at' => $row->finished_at,
+            'created_at' => $row->created_at,
+        ];
+
+        return ['last' => $shape($rows->first()), 'last_ok' => $shape($rows->first(fn (object $row): bool => in_array($row->status, ['disponible', 'vencido'], true)))];
     }
 
     private function usage(Tenant $tenant, array $summary): array
