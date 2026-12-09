@@ -58,6 +58,8 @@ jobs:
           php-version: '8.4'
           extensions: pdo_pgsql, pgsql, redis, intl, bcmath, gd, zip
           coverage: none
+      - name: Herramienta age para el cifrado de respaldos (la imagen PHP ya la trae)
+        run: sudo apt-get update && sudo apt-get install -y age && age-keygen --version
       - name: Postgres con el mismo límite de locks que docker-compose
         env: { PGPASSWORD: owner_ci }
         run: |
