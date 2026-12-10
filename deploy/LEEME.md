@@ -77,7 +77,7 @@ Al final aparece una línea que empieza con `ssh-ed25519`. Cópiala: la necesita
 
 ### Paso 3 · En GitHub (navegador): registra la llave
 
-1. Abre el repositorio `intelectalab/QhapaqtravelSuite.intelectalab`.
+1. Abre el repositorio `intelectalab/kipucontrol.intelectalab`.
 2. Ve a Settings → Deploy keys → Add deploy key.
 3. En el título pon `kipucontrol servidor`. En la llave, pega la línea `ssh-ed25519…` que copiaste.
 4. Deja **sin marcar** «Allow write access»: el servidor solo descarga, nunca sube.
@@ -92,7 +92,7 @@ install -d -o kipucontrol -g kipucontrol /var/www/kipucontrol
 ```
 
 ```bash
-sudo -u kipucontrol -H git clone git@github.com:intelectalab/QhapaqtravelSuite.intelectalab.git /var/www/kipucontrol
+sudo -u kipucontrol -H git clone git@github.com:intelectalab/kipucontrol.intelectalab.git /var/www/kipucontrol
 ```
 
 ### Paso 5 · En el servidor: instala
