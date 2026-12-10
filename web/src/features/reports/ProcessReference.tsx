@@ -90,41 +90,33 @@ const NOT_AVAILABLE = "No disponible para tu rol";
 
 export function RoleChain({ role, roleName, can }: { role: string; roleName: string; can: CanOpen }) {
   const mine = ROLE_STAGES[role] ?? (role === "tenant_admin" ? CHAIN.map((stage) => stage.label) : []);
-  const counts = { mine: CHAIN.filter((stage) => mine.includes(stage.label) && can(stage.href)).length, open: CHAIN.filter((stage) => can(stage.href)).length };
+  const stages = CHAIN.filter((stage) => can(stage.href));
+  const own = stages.filter((stage) => mine.includes(stage.label)).length;
+
+  if (stages.length === 0) {
+    return null;
+  }
 
   return (
     <Card className="mb-5">
-      <TintCardTitle icon={BadgeCheck} title="Recorrido completo y tu rol" aside={<InfoTip label="Cómo se lee">Se resaltan las etapas a cargo de {roleName}. Las que tu rol no puede abrir aparecen con candado.</InfoTip>} />
+      <TintCardTitle icon={BadgeCheck} title="Tu recorrido" aside={<InfoTip label="Cómo se lee">Se resaltan las etapas a cargo de {roleName}. Las demás son las que puedes consultar.</InfoTip>} />
       <ol className="flex flex-wrap items-center gap-1.5">
-        {CHAIN.map((stage, index) => {
-          const open = can(stage.href);
-          const own = open && mine.includes(stage.label);
-          const body = (
-            <>
-              <span className={cn("grid h-6 w-6 flex-none place-items-center rounded-full", own ? "bg-[var(--tint)] text-white" : "bg-surface-2 text-fg-3")}>{open ? <stage.icon size={13} /> : <Lock size={12} />}</span>
-              {stage.label}
-            </>
-          );
+        {stages.map((stage, index) => {
+          const isOwn = mine.includes(stage.label);
           return (
             <li key={stage.label} className="flex items-center gap-1.5" style={{ animationDelay: `${index * 40}ms` }}>
-              {open ? (
-                <Link href={stage.href} title={own ? "Etapa a cargo de tu rol" : "Puedes consultar esta etapa"} style={toneStyle("t1")} className={cn("lift inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-[12.5px] font-medium", own ? "border-[color-mix(in_srgb,var(--tint)_45%,transparent)] bg-[color-mix(in_srgb,var(--tint)_9%,var(--surface))] text-fg" : "border-line bg-surface text-fg-2")}>
-                  {body}
-                </Link>
-              ) : (
-                <span title={NOT_AVAILABLE} aria-disabled="true" className="inline-flex items-center gap-2 rounded-full border border-dashed border-line py-1 pl-1 pr-3 text-[12.5px] text-fg-3 opacity-70">
-                  {body}
-                </span>
-              )}
-              {index < CHAIN.length - 1 && <ChevronRight size={13} className="text-fg-3" />}
+              <Link href={stage.href} title={isOwn ? "Etapa a cargo de tu rol" : "Puedes consultar esta etapa"} style={toneStyle("t1")} className={cn("lift inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-[12.5px] font-medium", isOwn ? "border-[color-mix(in_srgb,var(--tint)_45%,transparent)] bg-[color-mix(in_srgb,var(--tint)_9%,var(--surface))] text-fg" : "border-line bg-surface text-fg-2")}>
+                <span className={cn("grid h-6 w-6 flex-none place-items-center rounded-full", isOwn ? "bg-[var(--tint)] text-white" : "bg-surface-2 text-fg-3")}><stage.icon size={13} /></span>
+                {stage.label}
+              </Link>
+              {index < stages.length - 1 && <ChevronRight size={13} className="text-fg-3" />}
             </li>
           );
         })}
       </ol>
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-fg-3" style={toneStyle("t1")}>
-        <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[var(--tint)]" />A cargo de tu rol · <b className="text-fg">{counts.mine}</b></li>
-        <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border border-line bg-surface" />Puedes consultar · <b className="text-fg">{counts.open - counts.mine}</b></li>
-        <li className="flex items-center gap-1.5"><Lock size={11} />{NOT_AVAILABLE} · <b className="text-fg">{CHAIN.length - counts.open}</b></li>
+        <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[var(--tint)]" />A cargo de tu rol · <b className="text-fg">{own}</b></li>
+        <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border border-line bg-surface" />Puedes consultar · <b className="text-fg">{stages.length - own}</b></li>
       </ul>
     </Card>
   );
