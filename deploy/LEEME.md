@@ -42,10 +42,11 @@ El script hace esto, en orden:
 
 1. **Mira si hay algo nuevo.** Trae solo lo que ya está en GitHub, en la rama `main`. Si no hay nada nuevo, lo dice y termina sin tocar nada.
 2. **Saca una copia de la base** en `/var/backups/kipucontrol/plataforma/previas`, guarda las 10 últimas y la registra en la consola (Respaldos › Copias).
-3. **Actualiza la API:** aplica las migraciones y reinicia.
-4. **Recompila la web**, solo si cambió algo en `web/`. Si la compilación falla, la versión anterior sigue funcionando.
-5. **Activa el versionado de los buckets** de fotos y PDF (las versiones anteriores se guardan 30 días).
-6. **Revisa los sitios.** Comprueba que KipuControl y los demás sitios respondan igual que antes.
+3. **Se vuelve a ejecutar si cambió `deploy/`.** Después de bajar el código, si cambiaron los scripts de despliegue, sigue con su versión nueva sin repetir la copia.
+4. **Actualiza la API:** aplica las migraciones y reinicia.
+5. **Recompila la web**, solo si cambió algo en `web/`. Si la compilación falla, la versión anterior sigue funcionando.
+6. **Activa el versionado de los buckets** de fotos y PDF (las versiones anteriores se guardan 30 días).
+7. **Revisa los sitios.** Comprueba que KipuControl y los demás sitios respondan igual que antes.
 
 Otros comandos útiles, también **en el servidor**:
 

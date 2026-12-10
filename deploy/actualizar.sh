@@ -9,40 +9,56 @@ exigir_root
 cargar_secretos
 cd "$APP_DIR"
 
-FOTO="$(mktemp)"
-trap 'rm -f "$FOTO"' EXIT
-foto_otros_sitios >"$FOTO"
+if [ -z "${KIPU_DESDE:-}" ]; then
+  FOTO="$(mktemp)"
+  trap 'rm -f "$FOTO"' EXIT
+  foto_otros_sitios >"$FOTO"
 
-paso "Lo nuevo en GitHub"
-ANTES="$(como_app git -C "$APP_DIR" rev-parse HEAD)"
-como_app git -C "$APP_DIR" fetch --quiet origin main
-DESPUES="$(como_app git -C "$APP_DIR" rev-parse origin/main)"
-if [ "$ANTES" = "$DESPUES" ] && [ "$FORZAR" = false ]; then
-  listo "El servidor ya tiene lo último de GitHub ($(como_app git -C "$APP_DIR" log -1 --format='%h %s'))."
-  echo "   Si igual quieres recompilar y reiniciar: bash $APP_DIR/deploy/actualizar.sh --forzar"
-  exit 0
+  paso "Lo nuevo en GitHub"
+  ANTES="$(como_app git -C "$APP_DIR" rev-parse HEAD)"
+  como_app git -C "$APP_DIR" fetch --quiet origin main
+  DESPUES="$(como_app git -C "$APP_DIR" rev-parse origin/main)"
+  if [ "$ANTES" = "$DESPUES" ] && [ "$FORZAR" = false ]; then
+    listo "El servidor ya tiene lo último de GitHub ($(como_app git -C "$APP_DIR" log -1 --format='%h %s'))."
+    echo "   Si igual quieres recompilar y reiniciar: bash $APP_DIR/deploy/actualizar.sh --forzar"
+    exit 0
+  fi
+  como_app git -C "$APP_DIR" log --format='   %h  %ad  %s' --date=format:'%d/%m %H:%M' "$ANTES..$DESPUES" || true
+
+  paso "Copia de seguridad de la base"
+  PLATAFORMA="${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
+  PREVIAS="$PLATAFORMA/previas"
+  mkdir -p "$PREVIAS"
+  chown "$APP_UID:$APP_GID" "$PLATAFORMA" "$PREVIAS"
+  chmod 750 "$PLATAFORMA" "$PREVIAS"
+  COPIA="$PREVIAS/kipucontrol-previa-$(date +%Y%m%d-%H%M).dump"
+  dc exec -T postgres pg_dump -U kipucontrol_owner -d kipucontrol -Fc --no-owner </dev/null >"$COPIA"
+  [ -s "$COPIA" ] || falla "La copia de seguridad salió vacía. No actualicé nada."
+  chown "$APP_UID:$APP_GID" "$COPIA"
+  chmod 640 "$COPIA"
+  ls -1t "$PREVIAS"/kipucontrol-previa-*.dump | tail -n +11 | xargs -r rm -f
+  listo "$COPIA ($(du -h "$COPIA" | cut -f1)); se guardan las 10 últimas."
+
+  paso "Descarga del código"
+  como_app git -C "$APP_DIR" merge --ff-only --quiet origin/main || falla "El servidor tiene cambios propios que no están en GitHub. No los toqué; revisa con: sudo -u $APP_USER git -C $APP_DIR status"
+  listo "Ahora en $(como_app git -C "$APP_DIR" log -1 --format='%h %s')"
+
+  if ! como_app git -C "$APP_DIR" diff --quiet "$ANTES" HEAD -- deploy/; then
+    listo "Cambiaron los scripts de despliegue; sigo con la versión nueva."
+    trap - EXIT
+    exec env KIPU_DESDE="$ANTES" KIPU_COPIA="$COPIA" KIPU_FOTO="$FOTO" bash "$APP_DIR/deploy/actualizar.sh" "$@"
+  fi
+else
+  ANTES="$KIPU_DESDE"
+  COPIA="$KIPU_COPIA"
+  FOTO="$KIPU_FOTO"
+  trap 'rm -f "$FOTO"' EXIT
+  paso "Versión nueva de los scripts de despliegue"
+  listo "Sigo desde $(como_app git -C "$APP_DIR" log -1 --format='%h' "$ANTES"); la copia previa ya está en $COPIA."
 fi
-como_app git -C "$APP_DIR" log --format='   %h  %ad  %s' --date=format:'%d/%m %H:%M' "$ANTES..$DESPUES" || true
-CAMBIADOS="$(como_app git -C "$APP_DIR" diff --name-only "$ANTES" "$DESPUES")"
+
+CAMBIADOS="$(como_app git -C "$APP_DIR" diff --name-only "$ANTES" HEAD)"
 cambio() { [ "$FORZAR" = true ] || grep -qE "$1" <<<"$CAMBIADOS"; }
-
-paso "Copia de seguridad de la base"
-PLATAFORMA="${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}"
-PREVIAS="$PLATAFORMA/previas"
-mkdir -p "$PREVIAS"
-chown "$APP_UID:$APP_GID" "$PLATAFORMA" "$PREVIAS"
-chmod 750 "$PLATAFORMA" "$PREVIAS"
-COPIA="$PREVIAS/kipucontrol-previa-$(date +%Y%m%d-%H%M).dump"
-dc exec -T postgres pg_dump -U kipucontrol_owner -d kipucontrol -Fc --no-owner </dev/null >"$COPIA"
-[ -s "$COPIA" ] || falla "La copia de seguridad salió vacía. No actualicé nada."
-chown "$APP_UID:$APP_GID" "$COPIA"
-chmod 640 "$COPIA"
-ls -1t "$PREVIAS"/kipucontrol-previa-*.dump | tail -n +11 | xargs -r rm -f
-listo "$COPIA ($(du -h "$COPIA" | cut -f1)); se guardan las 10 últimas."
-
-paso "Descarga del código"
-como_app git -C "$APP_DIR" merge --ff-only --quiet origin/main || falla "El servidor tiene cambios propios que no están en GitHub. No los toqué; revisa con: sudo -u $APP_USER git -C $APP_DIR status"
-listo "Ahora en $(como_app git -C "$APP_DIR" log -1 --format='%h %s')"
 
 if cambio '^docker/php/'; then
   paso "Imagen de PHP"
