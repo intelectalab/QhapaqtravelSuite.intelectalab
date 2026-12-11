@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo de la capa de ayuda de KipuControl</title>
+<meta name="claude:search" content="Prototipo navegable de la capa de ayuda de un sistema de gestion para agencias de viajes. Muestra un panel de ayuda contextual por pantalla, un asistente con inteligencia artificial que el administrador habilita, errores de regla de negocio que enlazan a su articulo, un buscador global que incluye la ayuda y una lista de primeros pasos descartable. Se parece a la ayuda de HubSpot o Intercom dentro de un panel de administracion.">
+<style>
+:root{--bg:#fafafb;--surface:#fff;--surface-2:#f5f6f8;--line:#eceef2;--fg:#16182a;--fg-2:#4a4e63;--fg-3:#7b8095;--ok:#1f9254;--warn:#b7791f;--bad:#d23f44;--info:#2f6fd1;--brand:#e8a33d;--accent:#26357a;--menu:#141a33;--radius:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+a{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px rgb(22 24 42/.04),0 6px 20px rgb(22 24 42/.04)}
+.muted{color:var(--fg-3)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.banner{background:#fff6e6;border-bottom:1px solid #f0dcb4;padding:9px 18px;font-size:13px;color:#7a5a16;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.banner b{font-weight:650}
+</style>
+<div class="banner"><b>Prototipo.</b> Datos de ejemplo. Demuestra las incidencias #39 a #43: ayuda en el error, ayuda en el buscador, primeros pasos, medición y asistente con IA.</div>
+
+<style>
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 38px)}
+.side{background:var(--menu);color:#c8cde0;padding:16px 12px;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 8px 16px;color:#fff;font-weight:700;letter-spacing:-.02em;font-size:16px}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--brand);display:grid;place-items:center;color:#141a33;font-size:13px;font-weight:800}
+.side .sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6e7694;padding:14px 8px 5px}
+.nav{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;color:#c8cde0;font-size:14px;width:100%;text-align:left}
+.nav:hover{background:rgb(255 255 255/.06);color:#fff}
+.nav[aria-current="true"]{background:rgb(232 163 61/.16);color:#fff;font-weight:600}
+.who{margin-top:auto;border-top:1px solid rgb(255 255 255/.09);padding-top:12px}
+.who label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6e7694;padding:0 8px 6px}
+.who select{width:100%;background:rgb(255 255 255/.07);color:#fff;border:1px solid rgb(255 255 255/.12);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.searchbtn{flex:1;max-width:460px;display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:9px 12px;color:var(--fg-3);font-size:14px;text-align:left}
+.kbd{margin-left:auto;font-size:11px;border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:2px 6px;color:var(--fg-3);font-family:ui-monospace,monospace}
+.iconbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:16px;color:var(--fg-2)}
+.iconbtn:hover{background:var(--surface-2);color:var(--fg)}
+.iconbtn.on{border-color:var(--accent);color:var(--accent)}
+.body{padding:22px 20px 60px;max-width:1040px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.side .sec,.brand{display:none}.who{margin:0;border:0;padding:0;width:150px}.who label{display:none}}
+</style>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="logo">K</span>KipuControl</div>
+    <div class="sec">General</div>
+    <button class="nav" data-view="panel" aria-current="true">◫ Panel de control</button>
+    <div class="sec">Comercial</div>
+    <button class="nav" data-view="leads">◷ Leads</button>
+    <div class="sec">Finanzas</div>
+    <button class="nav" data-view="cobros">◈ Cobros</button>
+    <div class="sec">Administración</div>
+    <button class="nav" data-view="admin">⚙ Ajustes e IA</button>
+    <button class="nav" data-view="medicion">◳ Ayuda: medición</button>
+    <div class="who">
+      <label for="rol">Rol del usuario</label>
+      <select id="rol">
+        <option value="ventas">Lucía Paredes · Ventas</option>
+        <option value="finanzas">Marco Ayala · Finanzas</option>
+        <option value="admin">Elena Ríos · Administración</option>
+      </select>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <button class="searchbtn" id="openSearch">⌕ Busca clientes, cotizaciones, reservas o ayuda <span class="kbd">Ctrl K</span></button>
+      <button class="iconbtn" id="openHelp" title="Ayuda de esta pantalla" aria-label="Ayuda de esta pantalla">?</button>
+    </header>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+
+<style>
+.view{display:flex;flex-direction:column;gap:18px}
+.ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ph h1{font-size:21px}
+.ph .muted{font-size:13.5px}
+.pad{padding:17px 18px}
+.steps{display:flex;flex-direction:column;gap:2px;margin:12px 0 0}
+.step{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:9px}
+.step:hover{background:var(--surface-2)}
+.tick{width:19px;height:19px;border-radius:50%;border:1.5px solid #cfd4e2;flex:none;margin-top:1px;display:grid;place-items:center;font-size:11px;color:#fff}
+.step.done .tick{background:var(--ok);border-color:var(--ok)}
+.step.done .lbl{color:var(--fg-3);text-decoration:line-through}
+.lbl{font-size:14px}
+.hint{font-size:12.5px;color:var(--fg-3)}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:10px 0 2px}
+.bar i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border-radius:9px;padding:9px 15px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface)}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#141a33}
+.btn.pri:hover{filter:brightness(.96)}
+.btn.sm{padding:6px 11px;font-size:13px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-3);padding:0 10px 9px;font-weight:600}
+td{padding:11px 10px;border-top:1px solid var(--line)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--fg-2)}
+.err{border:1px solid #f3c9cb;background:#fdf3f3;border-radius:10px;padding:13px 15px;display:flex;gap:11px}
+.err .code{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--bad);font-weight:700;letter-spacing:.03em}
+.err p{margin:3px 0 0;font-size:14px;color:#7a2a2d}
+.errlink{margin-top:9px;display:inline-flex;gap:5px;align-items:center;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.sw{display:flex;align-items:center;gap:13px;justify-content:space-between;padding:14px 16px;border-top:1px solid var(--line)}
+.sw:first-of-type{border-top:0}
+.sw .t{font-size:14.5px;font-weight:600}
+.sw .d{font-size:13px;color:var(--fg-3);max-width:62ch;margin-top:2px}
+.toggle{width:44px;height:25px;border-radius:99px;background:#d4d8e4;position:relative;flex:none;transition:background .18s}
+.toggle i{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgb(0 0 0/.2)}
+.toggle[aria-pressed="true"]{background:var(--ok)}
+.toggle[aria-pressed="true"] i{transform:translateX(19px)}
+.note{font-size:13px;color:var(--fg-2);background:var(--surface-2);border-radius:9px;padding:11px 13px}
+.empty{padding:26px 18px;text-align:center;color:var(--fg-3);font-size:13.5px}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgb(10 12 24/.42);z-index:20}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(432px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:21;display:flex;flex-direction:column;box-shadow:-10px 0 34px rgb(22 24 42/.1)}
+.ph2{display:flex;align-items:center;gap:10px;padding:15px 17px;border-bottom:1px solid var(--line)}
+.ph2 h2{font-size:15.5px;flex:1}
+.tabs{display:flex;gap:4px;padding:10px 13px 0}
+.tab{padding:8px 13px;border-radius:9px 9px 0 0;font-size:13.5px;color:var(--fg-2);font-weight:500;border-bottom:2px solid transparent}
+.tab[aria-selected="true"]{color:var(--accent);font-weight:650;border-bottom-color:var(--brand);background:var(--surface-2)}
+.pbody{flex:1;overflow:auto;padding:15px 17px 22px}
+.art{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 13px;margin-bottom:9px;background:var(--surface)}
+.art:hover{border-color:#cfd6ea;background:var(--surface-2)}
+.art .t{font-size:14px;font-weight:620}
+.art .s{font-size:12.5px;color:var(--fg-3);margin-top:3px}
+.badge{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;background:rgb(38 53 122/.09);color:var(--accent);border-radius:5px;padding:2px 6px;font-weight:700}
+.chat{display:flex;flex-direction:column;gap:11px}
+.msg{border-radius:11px;padding:11px 13px;font-size:14px;max-width:92%}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line)}
+.cite{margin-top:9px;padding-top:9px;border-top:1px dashed #d7dbe8;font-size:12.5px}
+.cite a{font-weight:600}
+.ask{display:flex;gap:7px;padding:12px 15px;border-top:1px solid var(--line)}
+.ask input{flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:14px;background:var(--surface-2);color:var(--fg)}
+.ask input:focus{outline:2px solid rgb(38 53 122/.3);outline-offset:0}
+.credits{font-size:12px;color:var(--fg-3);padding:0 15px 11px;display:flex;justify-content:space-between}
+.off{text-align:center;padding:32px 20px;color:var(--fg-3);font-size:13.5px}
+.off b{display:block;color:var(--fg);font-size:14.5px;margin-bottom:6px}
+.sbox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:22;display:flex;justify-content:center;padding:9vh 16px}
+.sinner{width:min(620px,100%);height:fit-content;max-height:76vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgb(22 24 42/.22)}
+.sinner input{border:0;border-bottom:1px solid var(--line);padding:16px 18px;font:inherit;font-size:16px;background:var(--surface);color:var(--fg)}
+.sinner input:focus{outline:0}
+.sres{overflow:auto;padding:8px}
+.grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-3);padding:10px 10px 5px;font-weight:650}
+.hit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:9px;font-size:14px}
+.hit:hover,.hit.sel{background:var(--surface-2)}
+.hit .ic{width:26px;height:26px;border-radius:7px;background:var(--surface-2);display:grid;place-items:center;font-size:12px;flex:none;color:var(--fg-2)}
+.hit .sub{font-size:12.5px;color:var(--fg-3)}
+</style>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="panel" class="panel" hidden aria-label="Ayuda"></aside>
+<div id="sbox" class="sbox" hidden></div>
+
+<script>
+const ART=[
+ {id:"calificar-lead",t:"Cómo calificar un lead",s:"BANT, puntaje y el umbral para convertir",screen:"leads",roles:["ventas","admin"],k:"calificar lead bant puntaje presupuesto autoridad necesidad plazo convertir umbral 50",b:"La calificación usa cuatro señales: presupuesto, autoridad, necesidad y plazo. Cada una suma hasta 25 puntos. Un lead necesita al menos 50 puntos para poder convertirse en oportunidad.\\n\\nEl puntaje inicial que trae el lead al registrarse es distinto: mide qué tan completo está el registro, no la intención de compra."},
+ {id:"no-convierte",t:"Por qué no puedo convertir un lead",s:"La regla CRM-BR-10 y cómo resolverla",screen:"leads",roles:["ventas","admin"],k:"no puedo convertir error crm-br-10 bloqueado puntaje insuficiente calificar",b:"Convertir exige un puntaje de calificación de 50 o más. Si el lead no llega, el sistema lo bloquea con el código CRM-BR-10.\\n\\nPara resolverlo, abra la calificación del lead y complete las cuatro señales. Si el cliente no tiene presupuesto definido todavía, lo correcto es dejarlo en seguimiento y no forzar la conversión."},
+ {id:"actividades",t:"Registrar actividades y seguimiento",s:"Llamadas, WhatsApp y la siguiente acción",screen:"leads",roles:["ventas","admin"],k:"actividad llamada whatsapp correo seguimiento vencimiento registrar programar",b:"Una actividad programada tiene fecha de vencimiento y genera recordatorio. Una actividad registrada deja constancia de algo que ya ocurrió y no genera recordatorio.\\n\\nAl completar una actividad puede encadenar la siguiente sin salir de la ficha."},
+ {id:"cupo",t:"Cupo y disponibilidad de una salida",s:"Bloqueado, liberado, usado y pendiente",screen:"leads",roles:["ventas","operaciones","admin"],k:"cupo disponibilidad salida bloqueado liberado aforo release fecha limite",b:"El cupo de un contrato se reparte por día en cuatro estados: bloqueado, liberado, usado y pendiente.\\n\\nCada contrato tiene días de liberación: pasada la fecha límite, el cupo no vendido se libera solo y deja de estar disponible."},
+ {id:"conciliar",t:"Conciliar un cobro",s:"Cruce con el extracto y diferencias",screen:"cobros",roles:["finanzas","admin"],k:"conciliar cobro extracto banco diferencia cuadrar deposito pendiente",b:"La conciliación cruza cada cobro registrado contra el movimiento del extracto bancario.\\n\\nLas diferencias quedan como partidas abiertas hasta que alguien las resuelve, y cada resolución queda en auditoría."},
+ {id:"caja",t:"Arqueo de caja chica",s:"Tolerancia, reposición y comprobantes",screen:"cobros",roles:["finanzas","admin"],k:"caja chica arqueo tolerancia reposicion comprobante gasto custodio fondo",b:"El arqueo compara el saldo del sistema con el efectivo contado. La tolerancia configurada define cuánta diferencia se acepta sin justificar.\\n\\nCada gasto necesita su comprobante adjunto antes de la reposición del fondo."},
+ {id:"emergencia",t:"Teléfono de asistencia en destino",s:"Dónde aparece y a quién llama el pasajero",screen:"admin",roles:["admin"],k:"emergencia asistencia telefono destino 24/7 voucher pasajero contacto",b:"El teléfono de asistencia aparece en el voucher, en el portal del pasajero, en la app y en el pie del sitio público.\\n\\nSuele ser el celular del coordinador de turno, no la central de la oficina."}
+];
+const REC=[
+ {t:"Marta Quispe Flores",s:"Lead · entró hace 2 h · Valle Sagrado",ic:"◷",roles:["ventas","admin"]},
+ {t:"RES-2026-000361",s:"Reserva · confirmada · 4 pax · Cusco",ic:"▣",roles:["ventas","operaciones","admin"]},
+ {t:"COT-2026-001184",s:"Cotización · enviada · vista hace 1 día",ic:"▤",roles:["ventas","admin"]},
+ {t:"Andes Horizonte E.I.R.L.",s:"Cliente · RUC 20512345678",ic:"◉",roles:["ventas","finanzas","admin"]},
+ {t:"City Tour Arequipa",s:"Producto · compartido · media jornada",ic:"◆",roles:["ventas","operaciones","admin"]}
+];
+const S={view:"panel",rol:"ventas",ai:false,credits:25,usedToday:0,CAP:10,
+  steps:[{id:"a",l:"Mira la ayuda de una pantalla",h:"Abre el botón ? en la barra superior"},
+         {id:"b",l:"Busca algo con Ctrl K",h:"El buscador también encuentra artículos de ayuda"},
+         {id:"c",l:"Intenta convertir un lead",h:"En Leads · verás cómo el error te lleva a su artículo"},
+         {id:"d",l:"Lee un artículo desde un error",h:"El enlace Por qué ocurre esto abre el artículo"},
+         {id:"e",l:"Pregunta al asistente",h:"Requiere que Administración lo habilite"}],
+  done:{},dismissed:false,tab:"arts",chat:[],zero:[],article:null};
+const $=s=>document.querySelector(s);
+function save(){try{localStorage.setItem("kipu-proto",JSON.stringify({d:S.done,x:S.dismissed,ai:S.ai}))}catch(e){}}
+try{const r=JSON.parse(localStorage.getItem("kipu-proto")||"{}");if(r.d)S.done=r.d;if(r.x)S.dismissed=true;if(r.ai)S.ai=true}catch(e){}
+function mark(id){if(S.done[id])return;S.done[id]=1;save();if(S.view==="panel")render()}
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const visible=()=>ART.filter(a=>a.roles.includes(S.rol));
+function render(){
+  const v=S.view,b=$("#body");
+  document.querySelectorAll(".nav").forEach(n=>n.setAttribute("aria-current",String(n.dataset.view===v)));
+  if(v==="panel"){
+    const steps=S.steps,n=steps.filter(s=>S.done[s.id]).length;
+    b.innerHTML=`<div class="view"><div class="ph"><h1>Panel de control</h1><span class="muted">Jueves 11 de diciembre</span></div>
+    ${S.dismissed||n===steps.length?`<div class="card pad"><h3 style="font-size:15px">Primeros pasos</h3><p class="hint" style="margin:7px 0 0">${n===steps.length&&!S.dismissed?"Completados. La lista desaparece sola y no vuelve.":"Descartada. No vuelve a aparecer para este usuario."}</p></div>`:
+    `<div class="card pad"><div class="row" style="justify-content:space-between"><h3 style="font-size:15px">Primeros pasos · Ventas</h3><button class="btn sm" id="dismiss">Descartar</button></div>
+      <div class="bar"><i style="width:${n/steps.length*100}%"></i></div>
+      <p class="hint">${n} de ${steps.length} · se marcan cuando hace la acción, no cuando lee</p>
+      <div class="steps">${steps.map(s=>`<div class="step ${S.done[s.id]?"done":""}"><span class="tick">✓</span><span><span class="lbl">${s.l}</span><br><span class="hint">${s.h}</span></span></div>`).join("")}</div>
+      <p class="hint" style="margin:13px 0 0;border-top:1px solid var(--line);padding-top:11px">Incidencia #41 · nunca es modal, vive solo aquí, se descarta para siempre.</p></div>`}
+    <div class="card pad"><h3 style="font-size:15px">Conversión del mes</h3><p class="hint" style="margin:6px 0 0">Datos de ejemplo.</p>
+      <div class="row" style="margin-top:12px;gap:26px"><div><div style="font-size:26px;font-weight:700">34</div><div class="hint">Leads</div></div><div><div style="font-size:26px;font-weight:700">11</div><div class="hint">Cotizaciones</div></div><div><div style="font-size:26px;font-weight:700">4</div><div class="hint">Reservas</div></div></div></div></div>`;
+    const d=$("#dismiss");if(d)d.onclick=()=>{S.dismissed=true;save();render()};
+  }
+  if(v==="leads"){
+    b.innerHTML=`<div class="view"><div class="ph"><h1>Leads</h1><span class="muted">3 sin contactar</span></div>
+    <div class="card pad"><div class="row" style="justify-content:space-between"><h3 style="font-size:15px">Marta Quispe Flores</h3><span class="pill">Puntaje 38</span></div>
+      <p class="hint" style="margin:6px 0 14px">Valle Sagrado · 2 pasajeros · viaja en marzo · entró por WhatsApp</p>
+      <div class="row"><button class="btn pri" id="convert">Convertir en oportunidad</button><button class="btn">Registrar actividad</button></div>
+      <div id="errbox" style="margin-top:14px"></div></div>
+    <div class="card pad"><table><thead><tr><th>Lead</th><th>Origen</th><th>Puntaje</th><th>Estado</th></tr></thead><tbody>
+      <tr><td>Marta Quispe Flores</td><td>WhatsApp</td><td>38</td><td><span class="pill">Sin contactar</span></td></tr>
+      <tr><td>Diego Salazar</td><td>Formulario web</td><td>62</td><td><span class="pill">Calificado</span></td></tr>
+      <tr><td>Hélène Dubois</td><td>Referido</td><td>71</td><td><span class="pill">En cotización</span></td></tr>
+    </tbody></table></div></div>`;
+    $("#convert").onclick=()=>{mark("c");
+      $("#errbox").innerHTML=`<div class="err"><span style="font-size:17px">⚠</span><div><span class="code">CRM-BR-10</span>
+      <p>No se puede convertir: la calificación del lead es 38 y el mínimo es 50. Complete presupuesto, autoridad, necesidad y plazo.</p>
+      <a class="errlink" href="#" id="why">Por qué ocurre esto →</a></div></div>`;
+      $("#why").onclick=e=>{e.preventDefault();mark("d");openArt("no-convierte")};};
+  }
+  if(v==="cobros"){
+    b.innerHTML=`<div class="view"><div class="ph"><h1>Cobros</h1><span class="muted">Finanzas</span></div>
+    <div class="card pad"><p class="note">Esta pantalla existe para demostrar el filtro por rol. Abra la ayuda con el botón <b>?</b> siendo Ventas y siendo Finanzas: los artículos que aparecen cambian, y el asistente solo puede responder con los que su rol alcanza.</p></div>
+    <div class="card pad"><table><thead><tr><th>Documento</th><th>Cliente</th><th>Monto</th><th>Estado</th></tr></thead><tbody>
+      <tr><td>F001-00241</td><td>Andes Horizonte</td><td>S/ 4,820.00</td><td><span class="pill">Conciliado</span></td></tr>
+      <tr><td>B001-01877</td><td>Hélène Dubois</td><td>USD 1,240.00</td><td><span class="pill">Pendiente</span></td></tr>
+    </tbody></table></div></div>`;
+  }
+  if(v==="admin"){
+    b.innerHTML=`<div class="view"><div class="ph"><h1>Ajustes e IA</h1><span class="muted">Solo Administración</span></div>
+    ${S.rol!=="admin"?`<div class="card pad"><p class="note">Cambie el rol a <b>Elena Ríos · Administración</b> en la barra lateral para habilitar el asistente. Así se comprueba que el interruptor es del administrador y no del asesor.</p></div>`:""}
+    <div class="card"><div class="sw"><div><div class="t">Asistente de ayuda con IA</div><div class="d">Responde preguntas sobre cómo usar el sistema, solo con los artículos de ayuda de su agencia y solo los que el rol de cada usuario puede ver. Apagado de fábrica.</div></div>
+      <button class="toggle" id="tg" aria-pressed="${S.ai}" aria-label="Habilitar asistente" ${S.rol!=="admin"?"disabled style=opacity:.45;cursor:not-allowed":""}><i></i></button></div>
+    <div class="sw"><div><div class="t">Créditos de ayuda</div><div class="d">Tipo de crédito propio, separado de contenido e imágenes, para que las preguntas no consuman el saldo que la agencia compró para su sitio web. Tope de ${S.CAP} consultas por usuario y día.</div></div>
+      <div style="text-align:right"><div style="font-size:21px;font-weight:700">${S.credits}</div><div class="hint">disponibles</div></div></div></div>
+    <div class="card pad"><p class="hint" style="margin:0">Incidencia #43 · el asistente nunca aparece solo: vive como pestaña dentro del panel de ayuda que ya existe.</p></div></div>`;
+    const t=$("#tg");if(t&&S.rol==="admin")t.onclick=()=>{S.ai=!S.ai;save();render();if(!S.ai&&S.tab==="ai")S.tab="arts";if($("#panel").hidden===false)drawPanel()};
+  }
+  if(v==="medicion"){
+    b.innerHTML=`<div class="view"><div class="ph"><h1>Ayuda: medición</h1><span class="muted">Incidencia #42</span></div>
+    <div class="card pad"><h3 style="font-size:15px">Búsquedas de ayuda sin resultado</h3>
+      <p class="hint" style="margin:6px 0 12px">Agregado por agencia y por rol, nunca por persona. Es la mejor lista de tareas de producto que existe: dice, con las palabras del usuario, qué esperaba encontrar.</p>
+      ${S.zero.length?`<table><thead><tr><th>Lo que buscaron</th><th>Rol</th></tr></thead><tbody>${S.zero.slice(0,8).map(z=>`<tr><td>${esc(z.q)}</td><td><span class="pill">${z.r}</span></td></tr>`).join("")}</tbody></table>`:
+      `<div class="empty">Todavía no hay búsquedas sin resultado.<br>Abra el buscador con Ctrl K y escriba algo que no exista, como «facturar en euros».</div>`}</div></div>`;
+  }
+}
+function openPanel(tab){S.tab=tab||S.tab;if(S.tab==="ai"&&!S.ai)S.tab="arts";S.article=null;$("#panel").hidden=false;$("#scrim").hidden=false;drawPanel();mark("a")}
+function closePanel(){$("#panel").hidden=true;$("#scrim").hidden=true}
+function openArt(id){S.article=id;$("#panel").hidden=false;$("#scrim").hidden=false;S.tab="arts";drawPanel()}
+function drawPanel(){
+  const p=$("#panel"),here=visible().filter(a=>a.screen===S.view),rest=visible().filter(a=>a.screen!==S.view);
+  if(S.article){const a=ART.find(x=>x.id===S.article);
+    p.innerHTML=`<div class="ph2"><button class="iconbtn" id="back" aria-label="Volver">←</button><h2>${a.t}</h2><button class="iconbtn" id="x" aria-label="Cerrar">✕</button></div>
+    <div class="pbody"><p class="hint" style="margin-top:0">${a.s}</p>${a.b.split("\\n\\n").map(x=>`<p>${x}</p>`).join("")}</div>`;
+    $("#back").onclick=()=>{S.article=null;drawPanel()};$("#x").onclick=closePanel;return}
+  p.innerHTML=`<div class="ph2"><h2>Ayuda</h2><button class="iconbtn" id="x" aria-label="Cerrar">✕</button></div>
+  <div class="tabs"><button class="tab" data-t="arts" aria-selected="${S.tab==="arts"}">Artículos</button>
+  ${S.ai?`<button class="tab" data-t="ai" aria-selected="${S.tab==="ai"}">Asistente</button>`:`<button class="tab" data-t="ai" aria-selected="false" style="opacity:.45">Asistente · apagado</button>`}</div>
+  <div class="pbody" id="pb"></div>${S.tab==="ai"&&S.ai?`<div class="credits"><span>Créditos de ayuda: <b>${S.credits}</b></span><span>Hoy: ${S.usedToday} de ${S.CAP}</span></div><div class="ask"><input id="q" placeholder="¿Cómo califico un lead?" autocomplete="off"><button class="btn pri" id="send">Enviar</button></div>`:""}`;
+  $("#x").onclick=closePanel;
+  p.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{if(t.dataset.t==="ai"&&!S.ai)return;S.tab=t.dataset.t;drawPanel()});
+  const pb=$("#pb");
+  if(S.tab==="arts"){
+    pb.innerHTML=`<p class="hint" style="margin-top:0">Para esta pantalla, según su rol.</p>
+    ${here.length?here.map(a=>`<button class="art" data-a="${a.id}"><span class="badge">Esta pantalla</span><div class="t" style="margin-top:6px">${a.t}</div><div class="s">${a.s}</div></button>`).join(""):`<div class="empty">No hay artículos para esta pantalla y este rol.</div>`}
+    ${rest.length?`<p class="hint" style="margin:16px 0 8px">Otros que su rol puede ver</p>`+rest.map(a=>`<button class="art" data-a="${a.id}"><div class="t">${a.t}</div><div class="s">${a.s}</div></button>`).join(""):""}`;
+    pb.querySelectorAll(".art").forEach(x=>x.onclick=()=>openArt(x.dataset.a));
+  } else if(S.ai){
+    pb.innerHTML=`<div class="chat">${S.chat.length?"":`<div class="msg ai">Pregunte lo que quiera sobre cómo usar KipuControl. Respondo solo con los artículos de ayuda de su agencia que su rol puede ver, y le digo cuál usé.</div>`}
+    ${S.chat.map(m=>m.me?`<div class="msg me">${esc(m.x)}</div>`:`<div class="msg ai">${m.x}${m.cite?`<div class="cite">Fuente: <a href="#" data-a="${m.cite}">${esc(ART.find(a=>a.id===m.cite).t)}</a></div>`:""}</div>`).join("")}</div>`;
+    pb.querySelectorAll("[data-a]").forEach(x=>x.onclick=e=>{e.preventDefault();openArt(x.dataset.a)});
+    pb.scrollTop=pb.scrollHeight;
+    const send=()=>{const q=$("#q").value.trim();if(!q)return;$("#q").value="";ask(q)};
+    $("#send").onclick=send;$("#q").onkeydown=e=>{if(e.key==="Enter")send()};$("#q").focus();
+  } else {
+    pb.innerHTML=`<div class="off"><b>El asistente está apagado</b>Su administrador puede habilitarlo en Ajustes e IA. Apagado de fábrica: ninguna agencia lo recibe encendido sin decidirlo.</div>`;
+  }
+}
+function ask(q){
+  mark("e");S.chat.push({me:true,x:q});
+  if(S.usedToday>=S.CAP){S.chat.push({me:false,x:"Llegó al tope de "+S.CAP+" consultas de hoy. El tope por usuario evita que una sola persona agote el saldo de toda la agencia."});drawPanel();return}
+  if(S.credits<=0){S.chat.push({me:false,x:"No quedan créditos de ayuda. Su administrador puede ampliarlos sin tocar los créditos de contenido ni los de imágenes."});drawPanel();return}
+  const STOP=["como","cual","cuales","donde","cuando","porque","puedo","puede","pueden","hacer","hace","quiero","necesito","sistema","pantalla","esto","esta","este","para","desde","sobre","tengo","debo","deberia"];
+  const norm=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const words=norm(q).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!STOP.includes(w));
+  const hits=(w,hay)=>hay.includes(w.length>5?w.slice(0,5):w);
+  let best=null,score=0;
+  visible().forEach(a=>{const hay=norm(a.k+" "+a.t+" "+a.b);
+    let s=words.filter(w=>hits(w,hay)).length;if(s&&a.screen===S.view)s+=.5;if(s>score){score=s;best=a}});
+  const blocked=ART.find(a=>!a.roles.includes(S.rol)&&words.filter(w=>hits(w,norm(a.k+" "+a.t))).length>=1);
+  S.credits--;S.usedToday++;
+  if(best&&score>=1){S.chat.push({me:false,x:esc(best.b.split("\\n\\n")[0]),cite:best.id})}
+  else if(blocked){S.chat.push({me:false,x:"Eso está documentado, pero el artículo corresponde a un rol que el suyo no alcanza. Pídaselo a su administrador.<br><br><i>La recuperación pasa por el mismo filtro de rol que la biblioteca: el asistente no puede citar lo que usted no podría abrir.</i>"})}
+  else{S.chat.push({me:false,x:"Eso no está documentado en la ayuda de su agencia, así que prefiero no inventarlo. Puede abrir una solicitud de soporte y, si es algo que debería estar, su administrador puede escribir el artículo.<br><br><i>Un asistente que improvisa inventa un botón que no existe.</i>"});S.zero.push({q:q,r:S.rol})}
+  drawPanel();
+}
+function openSearch(){const s=$("#sbox");s.hidden=false;
+  s.innerHTML=`<div class="sinner"><input id="sq" placeholder="Código, nombre, correo o pregunta" autocomplete="off"><div class="sres" id="sr"></div></div>`;
+  const run=()=>{const q=$("#sq").value.trim().toLowerCase();const sr=$("#sr");
+    if(!q){sr.innerHTML=`<div class="empty">Escriba para buscar registros y artículos de ayuda.</div>`;return}
+    const recs=REC.filter(r=>r.roles.includes(S.rol)&&(r.t+" "+r.s).toLowerCase().includes(q));
+    const arts=visible().filter(a=>(a.t+" "+a.s+" "+a.k).toLowerCase().includes(q))
+      .sort((a,b)=>(b.screen===S.view)-(a.screen===S.view));
+    if(!recs.length&&!arts.length){sr.innerHTML=`<div class="empty">Sin resultados para «${esc(q)}».<br>Queda registrado en la medición de ayuda.</div>`;
+      if(q.length>4&&!S.zero.some(z=>z.q===q))S.zero.push({q:q,r:S.rol});return}
+    sr.innerHTML=(recs.length?`<div class="grp">Registros</div>`+recs.map(r=>`<button class="hit"><span class="ic">${r.ic}</span><span>${esc(r.t)}<br><span class="sub">${esc(r.s)}</span></span></button>`).join(""):"")
+      +(arts.length?`<div class="grp">Ayuda</div>`+arts.map(a=>`<button class="hit" data-a="${a.id}"><span class="ic">?</span><span>${esc(a.t)}${a.screen===S.view?` <span class="badge">Esta pantalla</span>`:""}<br><span class="sub">${esc(a.s)}</span></span></button>`).join(""):"");
+    sr.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{closeSearch();openArt(x.dataset.a)});};
+  $("#sq").oninput=run;$("#sq").focus();run();mark("b");
+  s.onclick=e=>{if(e.target===s)closeSearch()};
+}
+function closeSearch(){$("#sbox").hidden=true;if(S.view==="medicion")render()}
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{S.view=n.dataset.view;render();if($("#panel").hidden===false)drawPanel()});
+$("#rol").onchange=e=>{S.rol=e.target.value;render();if($("#panel").hidden===false){S.article=null;drawPanel()}};
+$("#openHelp").onclick=()=>$("#panel").hidden?openPanel():closePanel();
+$("#openSearch").onclick=openSearch;
+$("#scrim").onclick=closePanel;
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();openSearch()}
+  if(e.key==="Escape"){closeSearch();closePanel()}});
+render();
+</script>
+</body>
+</html>
