@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Shared\Mail;
 
 use App\Domain\Integrations\Mail\AgencyMailbox;
-use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Jobs\SendPlainMail;
 use Throwable;
 
@@ -18,13 +17,10 @@ final class QueuedMail
 
     public function sendAsAgency(string $to, ?string $name, string $subject, string $body): bool
     {
-        $sender = app(AgencyMailbox::class)->connection();
+        $mailbox = app(AgencyMailbox::class);
+        $sender = $mailbox->connection();
 
-        if ($sender === null && IntegrationReadiness::enforced()) {
-            return false;
-        }
-
-        $this->dispatch(new SendPlainMail($to, $name, $subject, $body, $sender));
+        $this->dispatch(new SendPlainMail($to, $name, $subject, $body, $sender, $sender === null ? $mailbox->replyTo() : null, $sender === null ? $mailbox->agencyName() : null));
 
         return true;
     }

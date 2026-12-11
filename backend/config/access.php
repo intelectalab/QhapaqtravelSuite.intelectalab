@@ -31,7 +31,7 @@ return [
         'minutes' => (int) env('LOGIN_LOCKOUT_MINUTES', 15),
     ],
 
-    'platform_permissions' => ['admin.tenant.manage', 'admin.audit.view', 'platform.blog.manage'],
+    'platform_permissions' => ['admin.tenant.manage', 'admin.audit.view', 'platform.blog.manage', 'platform.support', 'platform.billing'],
 
     'platform_roles' => [
         'super_admin' => [
@@ -41,15 +41,45 @@ return [
         ],
         'contenidos' => [
             'label' => 'Contenidos del blog',
-            'home' => '/plataforma/marketing-vitrina/blog',
+            'home' => '/plataforma/blog',
             'permissions' => ['platform.blog.manage'],
+        ],
+        'soporte' => [
+            'label' => 'Soporte',
+            'home' => '/plataforma/agencias',
+            'permissions' => ['platform.support'],
+        ],
+        'facturacion' => [
+            'label' => 'Facturación',
+            'home' => '/plataforma/facturacion',
+            'permissions' => ['platform.billing'],
+        ],
+    ],
+
+    'platform_grants' => [
+        'platform.support' => [
+            'platform.home', 'platform.search', 'platform.tenants.index', 'platform.tenants.show', 'platform.tenants.health', 'platform.tenants.options',
+            'platform.plans.index', 'platform.finanzas.tenants.ose.show', 'platform.demo-requests.*', 'platform.operations.index', 'platform.integration-errors.*',
+        ],
+        'platform.billing' => [
+            'platform.home', 'platform.search', 'platform.billing.metrics', 'platform.invoices.*', 'platform.dunning.*', 'platform.fase3.dunning.policy.show', 'platform.trials.*',
+            'platform.coupons.*', 'platform.fase3.coupons.update-by-code', 'platform.usage.index', 'platform.features.index', 'platform.fase3.features.plan.show', 'platform.fase3.overrides.index',
+            'platform.plans.index', 'platform.plans.show', 'platform.plan-rules.index', 'platform.decisiones-plataforma.rule-requests.index', 'platform.tenants.index', 'platform.tenants.options',
+            'platform.tanda-11dic-d.ai.request-packs.index',
         ],
     ],
 
     'platform_routes' => [
         '/plataforma' => ['admin.tenant.manage'],
-        '/plataforma/marketing-vitrina/blog' => ['platform.blog.manage'],
-        '/plataforma/marketing-vitrina/articulos' => ['platform.blog.manage'],
+        '/plataforma/inicio' => ['admin.tenant.manage', 'platform.support', 'platform.billing'],
+        '/plataforma/agencias' => ['admin.tenant.manage', 'platform.support'],
+        '/plataforma/solicitudes' => ['admin.tenant.manage', 'platform.support'],
+        '/plataforma/integraciones/salud' => ['admin.tenant.manage', 'platform.support'],
+        '/plataforma/integraciones/errores' => ['admin.tenant.manage', 'platform.support'],
+        '/plataforma/facturacion' => ['admin.tenant.manage', 'platform.billing'],
+        '/plataforma/planes' => ['admin.tenant.manage', 'platform.billing'],
+        '/plataforma/planes/pedidos' => ['admin.tenant.manage'],
+        '/plataforma/blog' => ['platform.blog.manage'],
         '/plataforma/marketing-vitrina/comentarios' => ['platform.blog.manage'],
     ],
 
@@ -110,6 +140,7 @@ return [
         '/canales/b2b' => ['channels.b2b.manage'],
         '/canales/ecommerce' => ['channels.ecommerce.manage'],
         '/canales/cms' => ['channels.cms.publish'],
+        '/canales/blog' => ['channels.cms.publish'],
         '/canales/plantillas' => ['cms.templates.manage'],
         '/canales/contenido-ia' => ['ai.content.use'],
         '/canales/portal-cliente' => ['channels.b2b.manage', 'channels.cms.publish', 'crm.clients.manage'],

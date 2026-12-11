@@ -17,6 +17,7 @@ final class ReservationPolicy
             throw ApiException::forbidden(
                 'SEC-BR-09',
                 'Esta reserva pertenece a la cartera de otro asesor. Si necesitas trabajarla, pide a tu gerente que te la reasigne.',
+                ['crm.records.reassign'],
             );
         }
 

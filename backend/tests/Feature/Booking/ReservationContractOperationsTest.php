@@ -140,6 +140,27 @@ it('reservationsOperationOrder genera la orden operativa de una reserva pendient
     expect($this->postJson('/api/v1/reservations/RES-2026-000349/operation-order', [], critical()))->toBeApiError(409, 'RES-BR-42');
 });
 
+it('la vista previa de la orden operativa lista tareas y asignaciones sin escribir nada', function () {
+    actingAsSeed('U05');
+    $orders = fn (): int => withinTenant(tenantA(), fn () => DB::table('ops_orders')->count());
+    $before = $orders();
+
+    $preview = $this->getJson('/api/v1/reservations/RES-2026-000344/operation-order/preview')->assertOk()->json('data');
+
+    expect($preview)->toMatchArray(['code' => 'RES-2026-000344', 'ready' => true, 'blocker' => null, 'existing_order' => null])
+        ->and($preview['tasks'])->toHaveCount(5)
+        ->and($preview['status'])->toBe($preview['assignments'] === [] ? 'planificada' : 'pendiente_asignacion')
+        ->and($orders())->toBe($before);
+
+    $code = $this->postJson('/api/v1/reservations/RES-2026-000344/operation-order', [], critical())->assertOk()->json('meta.order_code');
+    $order = withinTenant(tenantA(), fn () => DB::table('ops_orders')->where('code', $code)->first());
+    $assignments = withinTenant(tenantA(), fn () => DB::table('ops_assignments')->where('order_id', $order->id)->count());
+
+    expect($assignments)->toBe(count($preview['assignments']))
+        ->and($this->getJson('/api/v1/reservations/RES-2026-000344/operation-order/preview')->assertOk()->json('data'))->toMatchArray(['ready' => false, 'existing_order' => $code])
+        ->and($this->getJson('/api/v1/reservations/RES-2026-000349/operation-order/preview')->assertOk()->json('data.ready'))->toBeFalse();
+});
+
 it('replaceReservationsPassengers y deleteReservationsPassengers exigen If-Match', function () {
     actingAsSeed('U01');
     $passenger = withinTenant(tenantA(), fn () => DB::table('booking_passengers')->where('reservation_id', reservationRow('RES-2026-000344')->id)->orderBy('seq')->first());

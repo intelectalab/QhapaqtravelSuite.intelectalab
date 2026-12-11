@@ -120,6 +120,7 @@ final class PublicQuoteView
                 'grand' => Decimal::toApi((string) $version->grand_total),
             ],
             'conditions' => $version->conditions ?? null,
+            'external_offers' => app(SharedExternalOffers::class)->forQuote((string) $quote->id),
             'portal_url' => rtrim((string) config('app.frontend_url'), '/').'/portal',
         ];
     }

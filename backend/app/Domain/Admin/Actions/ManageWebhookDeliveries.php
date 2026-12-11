@@ -121,14 +121,44 @@ final class ManageWebhookDeliveries
         $this->access->assertSafeUrl((string) $hook->url);
         $code = $this->nextCode();
         $body = (string) json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $sent = $this->transmit($hook, $type, $eventId, $code, $body);
+        $ok = $sent['ok'];
+        DB::table('integration_webhook_deliveries')->insert([
+            'id' => (string) Str::uuid7(),
+            'code' => $code,
+            'webhook_id' => $hook->id,
+            'event_type' => $type,
+            'event_id' => $eventId,
+            'entity_code' => $entity,
+            'payload' => $body,
+            'attempt' => 1,
+            'status' => $ok ? 'delivered' : 'failed',
+            'http_status' => $sent['http'],
+            'duration_ms' => $sent['ms'],
+            'response_excerpt' => $sent['excerpt'],
+            'error' => $sent['error'],
+            'manual' => $manual,
+            'created_at' => now(),
+        ]);
+
+        if ($counts) {
+            $this->recordOutcome($hook, $ok, $sent['http']);
+        }
+
+        return ['code' => $code, 'status' => $ok ? 'delivered' : 'failed', 'http' => $sent['http'], 'ms' => $sent['ms'], 'error' => $sent['error']];
+    }
+
+    public function transmit(object $hook, string $type, string $eventId, string $code, string $body): array
+    {
         $time = time();
-        $signatures = array_map(fn (string $secret): string => 'v1='.hash_hmac('sha256', $time.'.'.$body, $secret), $this->secrets($hook));
         $started = microtime(true);
         $http = null;
         $excerpt = null;
         $error = null;
 
         try {
+            $this->access->assertSafeUrl((string) $hook->url);
+            $signatures = array_map(fn (string $secret): string => 'v1='.hash_hmac('sha256', $time.'.'.$body, $secret), $this->secrets($hook));
             $response = Http::withoutRedirecting()->timeout(10)->connectTimeout(10)
                 ->withHeaders([
                     'User-Agent' => 'KipuControl-Webhooks/1.0',
@@ -146,38 +176,25 @@ final class ManageWebhookDeliveries
             $error = mb_substr(class_basename($exception).': '.$exception->getMessage(), 0, 300);
         }
 
-        $ms = (int) round((microtime(true) - $started) * 1000);
-        $ok = $http !== null && $http >= 200 && $http < 300;
-        DB::table('integration_webhook_deliveries')->insert([
-            'id' => (string) Str::uuid7(),
-            'code' => $code,
-            'webhook_id' => $hook->id,
-            'event_type' => $type,
-            'event_id' => $eventId,
-            'entity_code' => $entity,
-            'payload' => $body,
-            'attempt' => 1,
-            'status' => $ok ? 'delivered' : 'failed',
-            'http_status' => $http,
-            'duration_ms' => $ms,
-            'response_excerpt' => $excerpt,
-            'error' => $error,
-            'manual' => $manual,
-            'created_at' => now(),
+        return ['ok' => $http !== null && $http >= 200 && $http < 300, 'http' => $http, 'ms' => (int) round((microtime(true) - $started) * 1000), 'excerpt' => $excerpt, 'error' => $error];
+    }
+
+    public function recordOutcome(object $hook, bool $ok, ?int $http): bool
+    {
+        $failures = $ok ? 0 : (int) $hook->consecutive_failures + 1;
+        $disable = ! $ok && ($http === 410 || $failures >= self::DISABLE_AFTER);
+        DB::table('integration_webhooks')->where('id', $hook->id)->update([
+            'consecutive_failures' => $failures,
+            'status' => $disable ? 'disabled' : $hook->status,
+            'disabled_reason' => $disable ? ($http === 410 ? 'El destino respondió 410 (ya no existe)' : self::DISABLE_AFTER.' fallos seguidos') : $hook->disabled_reason,
+            'updated_at' => now(),
         ]);
 
-        if ($counts) {
-            $failures = $ok ? 0 : (int) $hook->consecutive_failures + 1;
-            $disable = ! $ok && ($http === 410 || $failures >= self::DISABLE_AFTER);
-            DB::table('integration_webhooks')->where('id', $hook->id)->update([
-                'consecutive_failures' => $failures,
-                'status' => $disable ? 'disabled' : $hook->status,
-                'disabled_reason' => $disable ? ($http === 410 ? 'El destino respondió 410 (ya no existe)' : self::DISABLE_AFTER.' fallos seguidos') : $hook->disabled_reason,
-                'updated_at' => now(),
-            ]);
+        if ($disable && $hook->status !== 'disabled') {
+            $this->audit->logOutsideTransaction('Webhook', (string) $hook->code, 'deshabilitar', (string) $hook->status, $http === 410 ? 'El destino respondió 410' : self::DISABLE_AFTER.' fallos seguidos');
         }
 
-        return ['code' => $code, 'status' => $ok ? 'delivered' : 'failed', 'http' => $http, 'ms' => $ms, 'error' => $error];
+        return $disable;
     }
 
     private function secrets(object $hook): array
@@ -191,7 +208,7 @@ final class ManageWebhookDeliveries
         return $secrets;
     }
 
-    private function nextCode(): string
+    public function nextCode(): string
     {
         DB::select('select pg_advisory_xact_lock(hashtext(?))', ["{$this->context->idOrFail()}:integration_webhook_deliveries:code"]);
         $last = DB::table('integration_webhook_deliveries')->where('code', 'like', 'WHD-%')->selectRaw('max(cast(substring(code from 5) as bigint)) as n')->whereRaw("substring(code from 5) ~ '^[0-9]+$'")->value('n');

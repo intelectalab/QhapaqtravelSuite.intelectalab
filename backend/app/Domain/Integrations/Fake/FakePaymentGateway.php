@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Integrations\Fake;
 
 use App\Domain\Integrations\Contracts\PaymentGateway;
+use App\Domain\Integrations\Contracts\WalletPayments;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentRequest;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use Illuminate\Support\Str;
 
-final class FakePaymentGateway implements PaymentGateway
+final class FakePaymentGateway implements PaymentGateway, WalletPayments
 {
     public const NAME = 'sandbox';
 
@@ -49,6 +50,30 @@ final class FakePaymentGateway implements PaymentGateway
         }
 
         return AdapterResult::success('aprobado', 'SBX-'.Str::upper(Str::random(12)), ['code' => '00', 'masked' => $masked, 'three_ds' => 'autenticado', 'simulated' => true]);
+    }
+
+    public function walletMethods(string $currency): array
+    {
+        return $currency === 'PEN' ? ['yape'] : [];
+    }
+
+    public function payWallet(string $method, PaymentRequest $request, string $phone, string $code): AdapterResult
+    {
+        if (($unavailable = IntegrationReadiness::unavailable('payments')) !== null) {
+            return $unavailable;
+        }
+
+        $this->charges[] = $request;
+
+        if ($method !== 'yape' || $request->currency !== 'PEN') {
+            return new AdapterResult(false, 'rechazado', null, 'permanente', 'Yape cobra solo en soles. Elige otro medio de pago.', ['code' => 'metodo', 'masked' => null]);
+        }
+
+        if ($code === '000000') {
+            return new AdapterResult(false, 'rechazado', null, 'permanente', 'Yape no aceptó el código de aprobación. Genera uno nuevo en tu app e inténtalo otra vez.', ['code' => 'yape_codigo', 'masked' => null]);
+        }
+
+        return AdapterResult::success('aprobado', 'SBX-YAPE-'.Str::upper(Str::random(10)), ['code' => '00', 'masked' => null, 'three_ds' => 'no_requerido', 'simulated' => true]);
     }
 
     public function refund(string $externalId, string $amount, string $currency, string $reason): AdapterResult

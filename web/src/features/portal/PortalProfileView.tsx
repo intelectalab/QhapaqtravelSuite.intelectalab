@@ -173,32 +173,32 @@ export function PortalProfileView({ profile }: { profile: PortalProfile }) {
               ))}
             </div>
           </SectionCard>
-          {profile.editable && (
-            <SectionCard icon={FileLock2} title="Tus derechos sobre tus datos" aside={<DataRightsRequest />}>
-              <p className="mb-3 text-[13px] text-fg-2">Puedes pedir acceso a tus datos, corregirlos, que los eliminemos o que dejemos de usarlos para algo. Lo que exige la ley, como tus comprobantes de pago, se conserva.</p>
-              {profile.arco_requests.length === 0 ? (
-                <EmptyLine>No has enviado solicitudes.</EmptyLine>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {profile.arco_requests.map((request, index) => (
-                    <li key={request.code} style={rise(index)} className={cn("lift rounded-tile border border-line bg-surface px-3.5 py-3", RISE)}>
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="min-w-0">
-                          <b className="block text-[13.5px] font-semibold">{request.subject.replace("Solicitud ARCO · ", "")}</b>
-                          <span className="text-[12px] text-fg-3">
-                            Enviada el {formatDate(request.created_at)}
-                            {request.due_date && request.status !== "resuelta" && request.status !== "cerrada" ? ` · respuesta hasta el ${formatDate(request.due_date)}` : ""}
-                          </span>
+          <SectionCard icon={FileLock2} title="Tus derechos sobre tus datos" aside={<DataRightsRequest />}>
+            <p className="mb-3 text-[13px] text-fg-2">
+              {profile.editable ? "Puedes pedir acceso a tus datos, corregirlos, que los eliminemos o que dejemos de usarlos para algo." : "Como pasajero, la Ley 29733 también te protege: puedes pedir acceso a tus datos de viaje, corregirlos, que los eliminemos o que dejemos de usarlos para algo."} Lo que exige la ley, como los comprobantes de pago, se conserva.
+            </p>
+            {profile.arco_requests.length === 0 ? (
+              <EmptyLine>No has enviado solicitudes.</EmptyLine>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {profile.arco_requests.map((request, index) => (
+                  <li key={request.code} style={rise(index)} className={cn("lift rounded-tile border border-line bg-surface px-3.5 py-3", RISE)}>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="min-w-0">
+                        <b className="block text-[13.5px] font-semibold">{request.subject.replace("Solicitud ARCO · ", "").replace(/ · pasajero .*$/, "")}</b>
+                        <span className="text-[12px] text-fg-3">
+                          Enviada el {formatDate(request.created_at)}
+                          {request.due_date && request.status !== "resuelta" && request.status !== "cerrada" ? ` · respuesta hasta el ${formatDate(request.due_date)}` : ""}
                         </span>
-                        <PortalBadge status={request.status} scope="message" />
-                      </div>
-                      {request.resolution && <p className="mt-1.5 text-[12.5px] text-fg-2">{request.resolution}</p>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </SectionCard>
-          )}
+                      </span>
+                      <PortalBadge status={request.status} scope="message" />
+                    </div>
+                    {request.resolution && <p className="mt-1.5 text-[12.5px] text-fg-2">{request.resolution}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SectionCard>
           {profile.editable && (
             <SectionCard icon={BookOpenCheck} title="Libro de reclamaciones" aside={profile.claims.length || undefined}>
               {profile.claims.length === 0 ? (

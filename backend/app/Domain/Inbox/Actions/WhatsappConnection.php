@@ -6,6 +6,7 @@ namespace App\Domain\Inbox\Actions;
 
 use App\Domain\Growth\Shared\GrowthRules;
 use App\Domain\Iam\Models\User;
+use App\Domain\Inbox\Support\TeamWhatsappTemplates;
 use App\Domain\Inbox\Support\WhatsappAccounts;
 use App\Domain\Integrations\Contracts\WhatsappCloud;
 use App\Domain\Integrations\Support\ChannelWebhooks;
@@ -203,11 +204,15 @@ final class WhatsappConnection
         }
 
         DB::transaction(function () use ($account, $row, $actor, $action, $how, $phone): void {
+            $accountId = $account === null ? (string) Str::uuid7() : (string) $account->id;
+
             if ($account === null) {
-                DB::table('collab_channel_accounts')->insert([...$row, 'id' => (string) Str::uuid7(), 'channel' => 'whatsapp', 'name' => self::LABEL, 'created_by' => $actor->getKey()]);
+                DB::table('collab_channel_accounts')->insert([...$row, 'id' => $accountId, 'channel' => 'whatsapp', 'name' => self::LABEL, 'created_by' => $actor->getKey()]);
             } else {
                 DB::table('collab_channel_accounts')->where('id', $account->id)->update($row);
             }
+
+            app(TeamWhatsappTemplates::class)->ensure($accountId, (string) $actor->getKey());
 
             $this->audit->log(self::ENTITY, self::LABEL.' · Conexión', $action, $account === null ? null : ($account->display_phone ?? $account->phone_number_id), ($row['display_phone'] ?? $phone).' · '.$how);
         });

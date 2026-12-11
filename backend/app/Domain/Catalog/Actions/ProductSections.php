@@ -8,6 +8,7 @@ use App\Domain\Catalog\Support\CancellationTiers;
 use App\Domain\Catalog\Support\CatalogAccess;
 use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Catalog\Support\ProductSectionRules;
+use App\Domain\Catalog\Support\SitePhotoRule;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -520,6 +521,10 @@ final class ProductSections
                 continue;
             }
 
+            if ($on && $product->status === 'ACTIVE' && in_array($channel, SitePhotoRule::SITE_CHANNELS, true)) {
+                app(SitePhotoRule::class)->ensure($product);
+            }
+
             $values = ['is_published' => $on, 'published_at' => $on ? now() : null, 'published_by' => $on ? $actor->getKey() : null, 'updated_by' => $actor->getKey()];
             $row
                 ? DB::table('catalog_product_channels')->where('id', $row->id)->update($values)
@@ -547,6 +552,10 @@ final class ProductSections
 
         if ($row && (bool) $row->is_published === $published) {
             return;
+        }
+
+        if ($published && in_array($channel, SitePhotoRule::SITE_CHANNELS, true)) {
+            app(SitePhotoRule::class)->ensure($product);
         }
 
         $row
@@ -586,7 +595,7 @@ final class ProductSections
 
         foreach (array_values($media) as $index => $item) {
             $url = trim($item['url']);
-            $values = ['alt_text' => trim($item['alt_text']), 'is_main' => $index === $main, 'is_visible' => (bool) ($item['is_visible'] ?? true), 'sort_order' => $index + 1, 'updated_by' => $actor->getKey()];
+            $values = ['alt_text' => trim($item['alt_text']), 'is_main' => $index === $main, 'is_visible' => (bool) ($item['is_visible'] ?? true), 'sort_order' => $index + 1, 'updated_by' => $actor->getKey(), 'wizard_pending_at' => null];
             $row = $existing[$url] ?? null;
 
             if ($row) {

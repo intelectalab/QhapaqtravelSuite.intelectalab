@@ -22,12 +22,12 @@ export function PageHeader({ title, subtitle, actions, back, info, jump = true, 
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <div className="flex min-w-0 flex-[1_1_320px] items-center gap-3 sm:gap-4">
+        <div className="flex min-w-0 flex-[1_1_420px] items-center gap-3 sm:gap-4">
           <span className="max-sm:hidden">{leading ?? <SectionBadge />}</span>
           <div className="min-w-0">
             {!back && <SectionCrumb />}
-            <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
-              <h1 data-testid="page-title" className="title-gradient truncate pb-0.5 text-[24px] font-bold leading-tight tracking-[-0.035em] sm:text-[30px]">{title}</h1>
+            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+              <h1 data-testid="page-title" className="title-gradient line-clamp-2 min-w-0 max-w-full pb-0.5 text-[24px] font-bold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-[30px]">{title}</h1>
               {info}
               {jump && <ScreenJump />}
             </div>

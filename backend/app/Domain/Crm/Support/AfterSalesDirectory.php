@@ -167,8 +167,8 @@ final class AfterSalesDirectory
             'type_code' => $row->type_code,
             'type' => $row->type ?? $row->type_code,
             'priority' => $row->priority,
-            'subject' => $row->subject,
-            'description' => $row->description,
+            'subject' => ClaimText::text($row->subject),
+            'description' => ClaimText::text($row->description),
             'status' => $row->status,
             'status_label' => self::CASE_STATUS[$row->status] ?? $row->status,
             'origin' => $row->origin,
@@ -180,7 +180,7 @@ final class AfterSalesDirectory
             'reservation' => $row->reservation,
             'survey' => $row->survey ? ['code' => $row->survey, 'score' => (int) $row->score] : null,
             'owner' => ['id' => $row->owner_id, 'name' => $row->owner],
-            'log' => $events->get($row->id, collect())->map(fn ($event): array => ['event' => $event->event, 'message' => $event->message, 'at' => $event->created_at, 'by' => $event->name ?? 'Sistema'])->values(),
+            'log' => $events->get($row->id, collect())->map(fn ($event): array => ['event' => $event->event, 'message' => ClaimText::text($event->message), 'at' => $event->created_at, 'by' => $event->name ?? 'Sistema'])->values(),
         ]);
     }
 

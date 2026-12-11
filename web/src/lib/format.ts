@@ -36,6 +36,10 @@ export function formatPercent(value: number, digits = 1): string {
   return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value)} %`;
 }
 
+export function formatMargin(value: number | string): string {
+  return formatPercent(Number(value), 2);
+}
+
 export function formatDate(iso: string, style: "short" | "long" = "short", locale = LOCALE): string {
   const date = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
   const options: Intl.DateTimeFormatOptions = style === "long"
@@ -49,9 +53,9 @@ export function shortName(fullName: string): string {
   return last ? `${first} ${last}` : first;
 }
 
-export function formatDateTime(iso: string, withYear = true): string {
+export function formatDateTime(iso: string, withYear = true, locale = LOCALE): string {
   const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TIME_ZONE, ...(withYear ? { year: "numeric" } : {}) };
-  return new Intl.DateTimeFormat(LOCALE, options).format(new Date(iso)).replace(/\./g, "");
+  return new Intl.DateTimeFormat(locale, options).format(new Date(iso)).replace(/\./g, "");
 }
 
 export function capitalize(text: string): string {

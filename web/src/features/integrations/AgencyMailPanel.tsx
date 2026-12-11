@@ -36,12 +36,12 @@ function MailFields({ mail }: { mail: AgencyMailSummary }) {
         name="password"
         type="password"
         revealable
-        required={!keepPassword}
+        required={!keepPassword && !mail.local_relay}
         maxLength={200}
         autoComplete="new-password"
         icon={<KeyRound size={17} />}
         placeholder={keepPassword ? "Guardada. Déjala vacía para mantenerla." : "La que generaste en tu proveedor"}
-        hint="No es la contraseña con la que entras a tu correo. Se guarda cifrada y no se vuelve a mostrar."
+        hint={mail.local_relay ? "En este entorno local puedes dejarla vacía para probar con Mailpit (Otro servidor, mailpit, puerto 1025, sin cifrado)." : "No es la contraseña con la que entras a tu correo. Se guarda cifrada y no se vuelve a mostrar."}
       />
       <TextField label="Nombre del remitente" name="from_name" defaultValue={mail.from_name} maxLength={120} placeholder="Reservas Andes Travel" icon={<UserRound size={17} />} hint="Opcional. Si lo dejas vacío, se usa el nombre de tu agencia." />
       {provider === "otro" && (

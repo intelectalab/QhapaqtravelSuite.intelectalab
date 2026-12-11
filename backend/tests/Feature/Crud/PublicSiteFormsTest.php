@@ -352,7 +352,7 @@ it('la hoja de reclamación valida el documento, el apoderado del menor y la dec
 
 it('la hoja del sitio de un menor guarda al apoderado con el formato del kit', function () {
     $data = $this->postJson('/api/v1/public/claim-book', sitioReclamo(['sede_id' => sitioSedeLima(), 'is_minor' => true, 'guardian_name' => 'Rosa Carpio Delgado', 'guardian_doc_type' => 'DNI', 'guardian_doc_number' => '29654102', 'guardian_relation' => 'Madre']), siteOf(extra: critical()))->assertCreated()->json('data');
-    $consumer = json_decode((string) withinTenant(tenantA(), fn () => DB::table('crm_cases')->where('book_number', $data['number'])->value('consumer')), true);
+    $consumer = json_decode(MessageCipher::open((string) withinTenant(tenantA(), fn () => DB::table('crm_cases')->where('book_number', $data['number'])->value('consumer'))), true);
 
     expect($consumer)->toMatchArray(['doc_type' => 'DNI', 'doc_number' => '41523698', 'is_minor' => true])
         ->and($consumer['guardian'])->toBe(['name' => 'Rosa Carpio Delgado', 'doc_type' => 'DNI', 'doc_number' => '29654102', 'relation' => 'Madre']);

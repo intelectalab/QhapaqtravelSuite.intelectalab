@@ -20,6 +20,7 @@ final class UserDirectory
         $pending = DB::table('iam_user_invitations')->whereNull('accepted_at')->where('expires_at', '>', now())->pluck('expires_at', 'user_id');
         $opportunities = DB::table('crm_opportunities')->whereNull('deleted_at')->whereNotIn('stage', ['ganada', 'perdida'])->whereNotNull('owner_id')->selectRaw('owner_id, count(*) as total')->groupBy('owner_id')->pluck('total', 'owner_id');
         $activities = DB::table('crm_activities')->whereIn('status', ['pendiente', 'vencida'])->whereNotNull('owner_id')->selectRaw('owner_id, count(*) as total')->groupBy('owner_id')->pluck('total', 'owner_id');
+        $policy = app(MfaPolicy::class)->effective();
 
         return DB::table('iam_users as u')
             ->leftJoin('iam_sedes as s', 's.id', '=', 'u.sede_id')
@@ -35,7 +36,7 @@ final class UserDirectory
                 'status' => $user->status,
                 'role' => isset($roles[$user->id]) ? ['code' => $roles[$user->id]->name, 'name' => $roles[$user->id]->display_name] : null,
                 'sede' => $user->sede_id ? ['id' => $user->sede_id, 'name' => $user->sede_name] : null,
-                'mfa' => ['enabled' => (bool) $user->mfa_enabled, 'required' => (bool) $user->mfa_required],
+                'mfa' => ['enabled' => (bool) $user->mfa_enabled, 'required' => ! $policy['off'] && ((bool) $user->mfa_required || in_array($roles[$user->id]->name ?? null, $policy['roles'], true))],
                 'last_login_at' => $user->last_login_at,
                 'color' => $user->avatar_color,
                 'deactivated_reason' => $user->deactivated_reason,
@@ -74,7 +75,7 @@ final class UserDirectory
             'sede_id' => $user->sede_id,
             'status' => $user->status,
             'mfa_enabled' => (bool) $user->mfa_enabled,
-            'mfa_required' => (bool) $user->mfa_required,
+            'mfa_required' => $user->mfaMandatory(),
             'last_login_at' => $user->last_login_at?->toIso8601String(),
             'last_login_ip' => $user->last_login_ip,
             'avatar_color' => $user->avatar_color,
@@ -110,9 +111,11 @@ final class UserDirectory
 
     public function options(): array
     {
+        $mfaRoles = app(MfaPolicy::class)->effective()['roles'];
+
         return [
             'roles' => DB::table('roles')->whereIn('scope', self::STAFF_SCOPES)->where('name', '<>', 'super_admin')->orderBy('display_name')->get(['name as code', 'display_name as name', 'description'])
-                ->map(fn (object $role): array => ['code' => $role->code, 'name' => $role->name, 'description' => $role->description, 'mfa' => in_array($role->code, config('access.mfa_roles'), true)])->values(),
+                ->map(fn (object $role): array => ['code' => $role->code, 'name' => $role->name, 'description' => $role->description, 'mfa' => in_array($role->code, $mfaRoles, true)])->values(),
             'sedes' => DB::table('iam_sedes')->whereNull('deleted_at')->where('status', 'activa')->orderByDesc('is_main')->orderBy('name')->get(['id', 'name']),
         ];
     }

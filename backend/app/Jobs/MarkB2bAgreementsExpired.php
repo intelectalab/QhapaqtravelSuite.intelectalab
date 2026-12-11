@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Admin\Support\NotificationLog;
+use App\Domain\Admin\Support\StaffNotices;
 use App\Domain\Channels\Support\B2bRecipients;
+use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -35,6 +37,7 @@ final class MarkB2bAgreementsExpired extends TenantJob
         $recipients = app(B2bRecipients::class);
         $executives = $recipients->executives();
         $counts = ['expiring' => 0, 'expired' => 0, 'notices' => 0];
+        $byEmail = app(OperationsSettings::class)->enabled('b2b_agreement_email');
 
         foreach ($agencies as $agency) {
             $validTo = CarbonImmutable::parse((string) $agency->valid_to, app(TenantContext::class)->timezone())->startOfDay();
@@ -52,9 +55,16 @@ final class MarkB2bAgreementsExpired extends TenantJob
             }
 
             foreach ($recipients->agencyUsers((string) $agency->id) as $userId) {
-                $sent += $this->notify($event, $userId, $agency, $windowStart, $stage === 0 ? 'Tu convenio venció' : 'Tu convenio está por vencer', $stage === 0
+                $subject = $stage === 0 ? 'Tu convenio venció' : 'Tu convenio está por vencer';
+                $body = $stage === 0
                     ? "Tu convenio venció el {$date}. No puedes hacer reservas hasta renovarlo: escribe a tu ejecutivo de cuenta."
-                    : "Tu convenio vence el {$date}. Coordina la renovación con tu ejecutivo de cuenta para seguir reservando.", 'agency');
+                    : "Tu convenio vence el {$date}. Coordina la renovación con tu ejecutivo de cuenta para seguir reservando.";
+                $fresh = $this->notify($event, $userId, $agency, $windowStart, $subject, $body, 'agency');
+                $sent += $fresh;
+
+                if ($fresh > 0 && $byEmail) {
+                    $sent += app(StaffNotices::class)->email(DB::table('iam_users')->where('id', $userId)->value('email'), $event, $subject.' · '.$agency->legal_name, $body, self::SOURCE, (string) $agency->id, 'agency') === null ? 0 : 1;
+                }
             }
 
             if ($sent > 0 && $stage === 0) {

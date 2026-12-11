@@ -4,6 +4,7 @@ import { Check, ExternalLink, Link2, MapPin, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { RowsEditor } from "@/components/ui/RowsEditor";
+import { Select } from "@/components/ui/Select";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
@@ -16,6 +17,30 @@ const PANEL_HINTS: Record<FreeSectionType, string> = {
   testimonios: "Frases de clientes con su nombre y de dónde vienen. Escribe solo opiniones reales.",
   llamada: "Una franja de color con un mensaje corto y un botón.",
   ubicacion: "Dónde está la oficina o el punto de encuentro, con un botón para abrir el mapa.",
+  servicios: "Tus tipos de viaje con cuántos tienes publicados y el precio desde. Los números salen de tu catálogo.",
+  colecciones: "Una fila con los tours de una categoría de tu catálogo, con su precio y su próxima fecha.",
+  horarios_hoy: "Las salidas de hoy con hora, punto de encuentro y cupos. Los días sin salidas la sección no aparece.",
+  prensa: "Notas de diarios, revistas o blogs que hablaron de tu agencia, con el enlace a la nota.",
+  clientes: "Empresas, colegios o agencias que viajan contigo, con su logo o su nombre.",
+  casos: "Viajes que organizaste para un grupo o una empresa, contados en pocas líneas.",
+};
+
+type ItemType = "testimonios" | "prensa" | "clientes" | "casos";
+
+const ITEM_FORMS: Record<ItemType, { title: string; item: string; add: string; empty: string; quote: string | null; name: string; namePlaceholder: string; origin: string | null; originPlaceholder: string; link: boolean; image: boolean }> = {
+  testimonios: { title: "Testimonios", item: "Testimonio", add: "Agregar testimonio", empty: "Todavía no hay testimonios.", quote: "Lo que dijo", name: "Nombre", namePlaceholder: "Ana Torres", origin: "De dónde viene", originPlaceholder: "Lima, Perú", link: false, image: false },
+  prensa: { title: "Notas de prensa", item: "Nota", add: "Agregar nota", empty: "Todavía no hay notas.", quote: "Titular o frase de la nota", name: "Medio", namePlaceholder: "El Comercio", origin: "Fecha o sección (opcional)", originPlaceholder: "Marzo de 2026", link: true, image: true },
+  clientes: { title: "Clientes", item: "Cliente", add: "Agregar cliente", empty: "Todavía no hay clientes.", quote: null, name: "Nombre", namePlaceholder: "Colegio San Andrés", origin: null, originPlaceholder: "", link: true, image: true },
+  casos: { title: "Casos", item: "Caso", add: "Agregar caso", empty: "Todavía no hay casos.", quote: "Qué organizaste", name: "Cliente o grupo", namePlaceholder: "Promoción 2026 del Colegio San Andrés", origin: "Tipo de viaje (opcional)", originPlaceholder: "Viaje de promoción a Cusco", link: false, image: true },
+};
+
+const TITLED: FreeSectionType[] = ["texto_imagen", "llamada", "ubicacion"];
+
+const WITH_BODY: FreeSectionType[] = ["texto_imagen", "llamada", "ubicacion", "servicios", "colecciones", "horarios_hoy", "casos"];
+
+const DATA_NOTES: Partial<Record<FreeSectionType, string>> = {
+  servicios: "Muestra tours, paquetes, experiencias y traslados con lo que tengas publicado. Un tipo sin productos no aparece.",
+  horarios_hoy: "Las salidas se leen de tu calendario de cada día, en la zona horaria de la agencia. Muestra hasta 12, ordenadas por hora.",
 };
 
 function CoordinateField({ label, name, value, min, max, error, onChange }: { label: string; name: string; value: number | null; min: number; max: number; error?: string; onChange: (value: number | null) => void }) {
@@ -83,19 +108,29 @@ export function FreeSectionPanel({ studio, sectionId, open, onClose, onRemove }:
       {section && (
         <div className="grid gap-5" data-testid={`site-free-panel:${section.type}`}>
           <SwitchField label="Visible en la portada" name={`free_${section.id}_visible`} checked={section.visible} onCheckedChange={(checked) => set((target) => void (target.visible = checked))} hint="Oculta, se guarda pero los visitantes no la ven." />
+          {section.type === "colecciones" && (
+            <div className="grid gap-1.5">
+              <p className="text-[13px] font-semibold text-fg">Categoría del catálogo</p>
+              <Select value={section.category ?? ""} options={(data.collections ?? []).map((item) => ({ value: item.value, label: item.label, hint: item.count === 1 ? "1 producto" : `${item.count} productos` }))} placeholder={(data.collections ?? []).length === 0 ? "Tu catálogo no tiene categorías publicadas" : "Elegir una categoría"} disabled={(data.collections ?? []).length === 0} ariaLabel="Categoría del catálogo" testId={`site-free-category:${section.id}`} onChange={(value) => set((target) => void (target.category = value))} />
+              {err("category") ? <p className="text-[12.5px] font-semibold text-bad">{err("category")}</p> : <p className="text-[12px] text-fg-3">Muestra hasta 8 tours de la categoría. Sin título, usa el nombre de la categoría.</p>}
+            </div>
+          )}
+
           <LocalizedFields
-            label={section.type === "testimonios" ? "Título (opcional)" : "Título"}
+            label={TITLED.includes(section.type) ? "Título" : "Título (opcional)"}
             name={`free_${section.id}_title`}
             value={section.title}
             max={limits.title}
-            placeholder={section.type === "testimonios" ? "Lo que dicen nuestros viajeros" : undefined}
+            placeholder={section.type === "testimonios" ? "Lo que dicen nuestros viajeros" : section.type === "colecciones" ? section.category || undefined : undefined}
             errors={pair("title")}
             onChange={(value) => set((target) => void (target.title = value))}
           />
 
-          {section.type !== "testimonios" && (
-            <LocalizedFields label={section.type === "ubicacion" ? "Indicaciones (opcional)" : section.type === "llamada" ? "Texto (opcional)" : "Texto"} name={`free_${section.id}_body`} value={section.body} max={limits.body} long errors={pair("body")} hint={section.type === "ubicacion" ? "Horario, referencias o cómo llegar." : undefined} onChange={(value) => set((target) => void (target.body = value))} />
+          {WITH_BODY.includes(section.type) && (
+            <LocalizedFields label={section.type === "ubicacion" ? "Indicaciones (opcional)" : section.type === "texto_imagen" ? "Texto" : "Texto (opcional)"} name={`free_${section.id}_body`} value={section.body} max={limits.body} long errors={pair("body")} hint={section.type === "ubicacion" ? "Horario, referencias o cómo llegar." : undefined} onChange={(value) => set((target) => void (target.body = value))} />
           )}
+
+          {DATA_NOTES[section.type] && <p className="rounded-[12px] bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-2">{DATA_NOTES[section.type]}</p>}
 
           {section.type === "texto_imagen" && (
             <>
@@ -115,31 +150,37 @@ export function FreeSectionPanel({ studio, sectionId, open, onClose, onRemove }:
 
           {section.type === "llamada" && <Segmented label="Color de la franja" value={section.tone} options={catalog.promo_tones} testId={`site-free-tone:${section.id}`} onChange={(value) => set((target) => void (target.tone = value))} />}
 
-          {section.type === "testimonios" && (
-            <div className="grid gap-2">
-              <p className="text-[13px] font-semibold text-fg">
-                Testimonios <span className="font-normal text-fg-3">· {section.items.length} de {catalog.max_testimonials}</span>
-              </p>
-              <RowsEditor
-                rows={section.items}
-                max={catalog.max_testimonials}
-                create={newTestimonial}
-                itemLabel="Testimonio"
-                addLabel="Agregar testimonio"
-                empty="Todavía no hay testimonios."
-                testId={`site-free-testimonials:${section.id}`}
-                onChange={(rows) => set((target) => void (target.items = rows))}
-                render={(item, update, position) => (
-                  <div className="grid gap-3">
-                    <LocalizedFields label="Lo que dijo" name={`free_${section.id}_quote_${position}`} value={item.quote} max={limits.quote} long errors={pair(`items.${position}.quote`)} onChange={(value) => update({ quote: value })} />
-                    <TextField label="Nombre" name={`free_${section.id}_name_${position}`} value={item.name} maxLength={limits.name} error={err(`items.${position}.name`)} hint={<CharCount value={item.name} max={limits.name} />} placeholder="Ana Torres" onChange={(event) => update({ name: event.target.value })} />
-                    <LocalizedFields label="De dónde viene" name={`free_${section.id}_origin_${position}`} value={item.origin} max={limits.origin} placeholder="Lima, Perú" errors={pair(`items.${position}.origin`)} onChange={(value) => update({ origin: value })} />
-                  </div>
-                )}
-              />
-              {err("items") && <p className="text-[12.5px] font-semibold text-bad">{err("items")}</p>}
-            </div>
-          )}
+          {section.type in ITEM_FORMS && (() => {
+            const form = ITEM_FORMS[section.type as ItemType];
+            const max = catalog.item_limits?.[section.type] ?? catalog.max_testimonials;
+            return (
+              <div className="grid gap-2">
+                <p className="text-[13px] font-semibold text-fg">
+                  {form.title} <span className="font-normal text-fg-3">· {section.items.length} de {max}</span>
+                </p>
+                <RowsEditor
+                  rows={section.items}
+                  max={max}
+                  create={newTestimonial}
+                  itemLabel={form.item}
+                  addLabel={form.add}
+                  empty={form.empty}
+                  testId={`site-free-testimonials:${section.id}`}
+                  onChange={(rows) => set((target) => void (target.items = rows))}
+                  render={(item, update, position) => (
+                    <div className="grid gap-3">
+                      {form.quote && <LocalizedFields label={form.quote} name={`free_${section.id}_quote_${position}`} value={item.quote} max={limits.quote} long errors={pair(`items.${position}.quote`)} onChange={(value) => update({ quote: value })} />}
+                      <TextField label={form.name} name={`free_${section.id}_name_${position}`} value={item.name} maxLength={limits.name} error={err(`items.${position}.name`)} hint={<CharCount value={item.name} max={limits.name} />} placeholder={form.namePlaceholder} onChange={(event) => update({ name: event.target.value })} />
+                      {form.origin && <LocalizedFields label={form.origin} name={`free_${section.id}_origin_${position}`} value={item.origin} max={limits.origin} placeholder={form.originPlaceholder} errors={pair(`items.${position}.origin`)} onChange={(value) => update({ origin: value })} />}
+                      {form.link && <TextField label="Enlace (opcional)" name={`free_${section.id}_href_${position}`} value={item.href ?? ""} maxLength={200} placeholder="https://…" icon={<ExternalLink size={15} />} error={err(`items.${position}.href`)} hint="Una dirección completa con https://. Se abre en otra pestaña." onChange={(event) => update({ href: event.target.value.trim() })} />}
+                      {form.image && <ImagePicker label={section.type === "clientes" ? "Logo (opcional)" : section.type === "prensa" ? "Logo del medio (opcional)" : "Foto (opcional)"} value={item.image_id ?? null} onChange={(id) => update({ image_id: id })} images={data.images} onImagesChange={(images) => studio.setData({ ...data, images })} imageHref={imageHref} fit={section.type === "casos" ? "cover" : "contain"} vector={section.type !== "casos"} note={section.type === "casos" ? "JPG, PNG o WebP de hasta 4 MB." : "SVG, PNG o WebP con fondo transparente."} testId={`site-free-item-image:${section.id}:${position}`} />}
+                    </div>
+                  )}
+                />
+                {err("items") && <p className="text-[12.5px] font-semibold text-bad">{err("items")}</p>}
+              </div>
+            );
+          })()}
 
           {section.type === "ubicacion" && (
             <div className="grid gap-3">

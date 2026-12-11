@@ -87,7 +87,4 @@ export function mediaUrl(media: PayloadMedia | null, size?: string): string | nu
   return (size ? media?.sizes?.[size]?.url : null) ?? media?.url ?? null;
 }
 
-export function safeHref(href: string | undefined): string | null {
-  if (!href) return null;
-  return /^(https?:\/\/|\/|mailto:|#)/.test(href) ? href : null;
-}
+export { safeHref } from "./article";

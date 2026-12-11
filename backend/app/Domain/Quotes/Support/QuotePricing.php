@@ -18,9 +18,9 @@ final class QuotePricing
         return Decimal::round2(BigDecimal::of((string) $unit)->multipliedBy($qty)->multipliedBy($pax));
     }
 
-    public static function lineMargin(BigDecimal|string $unitPrice, BigDecimal|string $unitCost): ?string
+    public static function lineMargin(BigDecimal|string $unitPrice, BigDecimal|string $unitCost, BigDecimal|string $taxPct = '0', bool $taxIncluded = false): ?string
     {
-        $price = BigDecimal::of((string) $unitPrice);
+        $price = $taxIncluded ? PriceTax::split((string) $unitPrice, $taxPct, true)['taxable'] : BigDecimal::of((string) $unitPrice);
 
         return $price->isPositive()
             ? (string) $price->minus((string) $unitCost)->multipliedBy(100)->dividedBy($price, 1, RoundingMode::HALF_UP)

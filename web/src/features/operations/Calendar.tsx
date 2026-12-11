@@ -155,8 +155,8 @@ function EventPanel({ event, options, canAssign, canDepartures, onClose }: { eve
               { label: "Producto", value: linkOr(canDepartures ? `/catalogo/productos/${departure.product.code}` : null, departure.product.name) },
               { label: "Salida", value: <span className="inline-flex items-center gap-2"><span className="font-mono text-[12.5px]">{departure.ref}</span><StatusBadge status={event.status} /></span> },
               { label: "Ocupación", value: <Meter value={departure.sold} total={departure.capacity} tone={departure.sold >= departure.capacity ? "sun" : "ok"} label={`${departure.sold} de ${departure.capacity} cupos`} /> },
-              { label: "Guía", value: departure.guide ?? <span className="font-medium text-warn">Sin guía</span> },
-              { label: "Vehículo", value: departure.vehicle ?? <span className="font-medium text-warn">Sin vehículo</span> },
+              { label: "Guía", value: departure.guide ? `${departure.guide}${departure.guide_from_order ? " (asignado en la orden)" : ""}` : <span className="font-medium text-warn">Sin guía</span> },
+              { label: "Vehículo", value: departure.vehicle ? `${departure.vehicle}${departure.vehicle_from_order ? " (asignado en la orden)" : ""}` : <span className="font-medium text-warn">Sin vehículo</span> },
               { label: "Encuentro", value: departure.meeting_point },
               { label: "Retorno", value: departure.return_point ?? "—" },
             ]}

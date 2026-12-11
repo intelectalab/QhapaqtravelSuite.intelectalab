@@ -4,7 +4,7 @@ export type Money = Record<string, number>;
 
 export interface SupplierSession {
   provider: { ref: string; name: string; type: string; city: string | null; initials: string };
-  agency: { name: string; initials: string };
+  agency: { name: string; initials: string; logo?: { light: string; dark: string } | null };
   user: { name: string; email: string };
   counts: { pending: number; rooming: number; incidents: number };
   frame: SupplierFrame;

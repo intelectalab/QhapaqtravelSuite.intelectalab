@@ -10,6 +10,8 @@ final class PlatformSettings
 {
     public const KEY = 'billing';
 
+    public const TRIAL_PURCHASES = ['cobrar', 'bloquear'];
+
     public const NOTICE_DEFAULTS = ['trial_days' => [7, 3, 1], 'usage_warn_pct' => 80, 'api_key_days' => 7];
 
     private const CONNECTION = 'pgsql_platform';
@@ -57,6 +59,20 @@ final class PlatformSettings
         $notices = [...self::NOTICE_DEFAULTS, ...(array) $this->all()['notices']];
 
         return ['trial_days' => array_values(array_map('intval', (array) $notices['trial_days'])), 'usage_warn_pct' => (int) $notices['usage_warn_pct'], 'api_key_days' => (int) $notices['api_key_days']];
+    }
+
+    public function trialPurchases(): string
+    {
+        $mode = $this->all()['trial_purchases'] ?? self::TRIAL_PURCHASES[0];
+
+        return in_array($mode, self::TRIAL_PURCHASES, true) ? $mode : self::TRIAL_PURCHASES[0];
+    }
+
+    public function jobs(): array
+    {
+        $jobs = (array) ($this->all()['jobs'] ?? []);
+
+        return ['catch_up' => (bool) ($jobs['catch_up'] ?? app()->environment('local'))];
     }
 
     public function version(): int

@@ -187,7 +187,7 @@ export function MovementDetail({ row }: { row: TreasuryMovement }) {
 }
 
 export function MovementsTable({ data }: { data: TreasuryOverview }) {
-  const { movements: rows, can } = data;
+  const { movements: rows = [], can } = data;
 
   const columns: Column<TreasuryMovement>[] = [
     {

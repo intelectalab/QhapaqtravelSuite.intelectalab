@@ -6,12 +6,15 @@ import { useActionState, useState } from "react";
 import type { ProofState } from "@/app/(sitio)/sitio/[agencia]/transfer-actions";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
+import { useSite } from "./SiteContext";
 
 const INITIAL: ProofState = { done: false, message: null };
 
 const MAX_KB = 10 * 1024;
 
 export function TransferProofUpload({ action, uploadedAt, compact = false }: { action: (state: ProofState, form: FormData) => Promise<ProofState>; uploadedAt?: string | null; compact?: boolean }) {
+  const { t, dateLocale } = useSite();
+  const text = t.payment;
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [round, setRound] = useState(0);
@@ -31,7 +34,7 @@ export function TransferProofUpload({ action, uploadedAt, compact = false }: { a
       {uploadedAt && (
         <p data-testid="proof-received" className="flex items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--ok)_10%,var(--surface))] px-3.5 py-2.5 text-[13px] text-fg">
           <FileCheck2 size={16} className="flex-none text-ok" />
-          Constancia recibida el {formatDateTime(uploadedAt)}. La validamos en horario de atención.
+          {text.proofReceived(formatDateTime(uploadedAt, true, dateLocale))}
         </p>
       )}
       <div className={cn("flex flex-wrap items-center gap-3", compact && "gap-2")}>
@@ -40,14 +43,14 @@ export function TransferProofUpload({ action, uploadedAt, compact = false }: { a
             <FileUp size={17} />
           </span>
           <span className="min-w-0 text-[13px]">
-            <b className="block truncate font-semibold text-fg">{file ? file.name : uploadedAt ? "Subir otra constancia" : "Elegir foto o PDF de la constancia"}</b>
-            <span className={cn("block text-[12px]", tooBig ? "text-bad" : "text-fg-3")}>{file ? `${Math.ceil(file.size / 1024)} KB${tooBig ? " · supera 10 MB" : ""}` : "JPG, PNG, WEBP o PDF de hasta 10 MB"}</span>
+            <b className="block truncate font-semibold text-fg">{file ? file.name : uploadedAt ? text.proofAnother : text.proofChoose}</b>
+            <span className={cn("block text-[12px]", tooBig ? "text-bad" : "text-fg-3")}>{file ? `${Math.ceil(file.size / 1024)} KB${tooBig ? text.proofTooBig : ""}` : text.proofHint}</span>
           </span>
           <input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="sr-only" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
         </label>
         <button type="submit" disabled={pending || file === null || tooBig} className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-brand px-5 text-[14px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">
           {pending ? <Loader2 size={16} className="animate-spin" /> : <FileUp size={16} />}
-          Subir constancia
+          {text.proofUpload}
         </button>
       </div>
       {state.message && <p className="text-[13px] text-bad">{state.message}</p>}

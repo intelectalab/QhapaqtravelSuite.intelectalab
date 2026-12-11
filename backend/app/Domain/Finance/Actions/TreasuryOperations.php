@@ -84,6 +84,7 @@ final class TreasuryOperations
     public function transfer(array $data, User $actor, string $kind = 'transfer', ?string $replenishmentId = null): string
     {
         return DB::transaction(function () use ($data, $actor, $kind, $replenishmentId): string {
+            DB::table('fin_treasury_accounts')->whereIn('code', [$data['from'], $data['to']])->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->pluck('id');
             $from = $this->account($data['from'], true);
             $to = $this->account($data['to'], true);
 

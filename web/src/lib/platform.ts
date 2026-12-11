@@ -1,8 +1,43 @@
-import type { AuditEntry } from "@/lib/admin";
+import type { AuditEntry, MfaPolicyMode, MfaRole } from "@/lib/admin";
 import type { Branding } from "@/lib/me";
 export type TenantStatus = "activo" | "prueba" | "suspendido";
 
-export type ConsoleRole = "super_admin" | "contenidos";
+export type ConsoleRole = "super_admin" | "contenidos" | "soporte" | "facturacion";
+
+export interface AssistantRequestPack {
+  plan_code: string;
+  plan_name: string;
+  requests: number;
+  price: string;
+  currency: string;
+  active: boolean;
+  monthly_quota: number | null;
+  updated_at: string | null;
+}
+
+export interface LegacyBackup {
+  name: string;
+  size_bytes: number;
+  modified_at: string;
+  host_path: string;
+  format: string;
+  readonly: boolean;
+}
+
+export interface MailSenderOverview {
+  mode: "agencia_via" | "plataforma";
+  modes: { value: "agencia_via" | "plataforma"; label: string; example: string }[];
+  updated_at: string | null;
+}
+
+export interface LoginLockoutOverview {
+  attempts: number;
+  minutes: number;
+  notify: boolean;
+  configured: boolean;
+  limits: { attempts: [number, number]; minutes: [number, number] };
+  updated_at: string | null;
+}
 
 export interface ConsoleUser {
   id: string;
@@ -42,8 +77,10 @@ export interface PlatformSettingsOverview {
     issuer: { name: string; ruc: string; address: string; email: string; web: string };
     taxes: { igv_pct: number; currency: string };
     notices: { trial_days: number[]; usage_warn_pct: number; api_key_days: number };
+    jobs: { catch_up: boolean };
     dunning: { retry_days: number[]; suspend_after_last: boolean };
     form_protection: { provider: string; enabled: boolean; site_key: string; secret_set: boolean; secret_hint: string | null; verified_at: string | null; status: "activa" | "incompleta" | "apagada" };
+    mfa_policy: { off: boolean; mode: MfaPolicyMode; roles: MfaRole[]; updated_at: string | null };
     outgoing_mail: OutgoingMailSummary;
     whatsapp_webhook: { verify_token_set: boolean; callback_url: string; changed_at: string | null };
     antivirus: { driver: string; simulated: boolean; ok: boolean; message: string | null };

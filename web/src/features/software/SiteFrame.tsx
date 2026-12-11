@@ -5,6 +5,7 @@ import { LandingPopups } from "./blog/LandingPopups";
 import { NewsletterForm } from "./blog/NewsletterForm";
 import { hasAgencySession } from "./data";
 import { DemoTour } from "./DemoTour";
+import { KipuChat } from "./KipuChat";
 import { SiteBrand, SiteHeader } from "./SiteHeader";
 import "./site.css";
 
@@ -67,6 +68,7 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
         </div>
       </footer>
       <LandingPopups signedIn={signedIn} />
+      <KipuChat />
       <Suspense fallback={null}>
         <DemoTour />
       </Suspense>

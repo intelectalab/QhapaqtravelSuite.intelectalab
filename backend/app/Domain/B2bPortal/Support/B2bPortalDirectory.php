@@ -6,8 +6,10 @@ namespace App\Domain\B2bPortal\Support;
 
 use App\Domain\Booking\Actions\ReservationWorkflow;
 use App\Domain\Channels\Support\ChannelKit;
+use App\Domain\Finance\Support\CommissionDirectory;
 use App\Domain\Finance\Support\PaymentMethods;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteLogo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +30,7 @@ final class B2bPortalDirectory
 
         return [
             'agency' => $this->agencyCard($account),
-            'tenant' => ['name' => $tenant->commercial_name, 'initials' => $tenant->logo_initials, 'email' => $tenant->email ?? null, 'phone' => $tenant->phone ?? null],
+            'tenant' => ['name' => $tenant->commercial_name, 'initials' => $tenant->logo_initials, 'logo' => app(SiteLogo::class)->urls(), 'email' => $tenant->email ?? null, 'phone' => $tenant->phone ?? null],
             'user' => ['name' => $account->user->name, 'email' => $account->user->email, 'color' => $account->user->avatar_color],
             'counts' => [
                 'reservations' => $account->reservations()->whereNotIn('status', ReservationWorkflow::CLOSED)->where('travel_to', '>=', $account->today)->count(),
@@ -48,7 +50,7 @@ final class B2bPortalDirectory
         $pax = $this->paxCounts($upcoming->pluck('id')->all());
         $clients = DB::table('crm_clients')->whereIn('id', $upcoming->pluck('client_id')->unique()->all())->pluck('name', 'id');
         $commissions = $this->commissions($account);
-        $monthCommissions = $commissions->filter(fn (object $row): bool => substr((string) $row->created_at, 0, 10) >= $monthStart);
+        $monthCommissions = $commissions->filter(fn (object $row): bool => in_array($row->reservation_status, CommissionDirectory::ELIGIBLE, true) && substr((string) $row->created_at, 0, 10) >= $monthStart);
         $monthSales = $reservations->filter(fn (object $row): bool => $row->status !== 'cancelada' && substr((string) $row->created_at, 0, 10) >= $monthStart);
         $trend = collect(range(5, 0))->map(function (int $back) use ($reservations, $today): array {
             $month = Carbon::parse($today)->startOfMonth()->subMonths($back);
@@ -382,7 +384,7 @@ final class B2bPortalDirectory
     {
         return DB::table('fin_commissions as c')->leftJoin('booking_reservations as r', 'r.id', '=', 'c.reservation_id')
             ->where('c.beneficiary_agency_id', $account->agency->id)->whereNull('c.deleted_at')->orderByDesc('c.created_at')
-            ->get(['c.code', 'c.base_amount', 'c.pct', 'c.amount', 'c.currency', 'c.status', 'c.paid_at', 'c.created_at', 'c.settlement_request_id', 'r.code as reservation', 'r.title as reservation_title']);
+            ->get(['c.code', 'c.base_amount', 'c.pct', 'c.amount', 'c.currency', 'c.status', 'c.paid_at', 'c.created_at', 'c.settlement_request_id', 'r.code as reservation', 'r.title as reservation_title', 'r.status as reservation_status']);
     }
 
     private function reported(array $codes): array

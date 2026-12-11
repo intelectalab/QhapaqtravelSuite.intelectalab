@@ -10,6 +10,7 @@ use App\Domain\Operations\Actions\RoomingWorkflow;
 use App\Domain\Operations\Actions\VoucherWorkflow;
 use App\Domain\Operations\Support\IncidentDirectory;
 use App\Domain\Operations\Support\RoomingDirectory;
+use App\Domain\Operations\Support\RoomingSheet;
 use App\Domain\Operations\Support\RoomTypes;
 use App\Domain\Operations\Support\VoucherDirectory;
 use App\Domain\Shared\Concurrency\IfMatch;
@@ -44,9 +45,11 @@ final class FollowUpContractController
         return $this->json($directory->validateProposal($item, $data['rooms']));
     }
 
-    public function roomingDocument(Request $request, string $id, RoomingDirectory $directory): JsonResponse
+    public function roomingDocument(Request $request, string $id, RoomingDirectory $directory, RoomingSheet $sheet): JsonResponse|Response
     {
-        return $this->json($directory->document($this->roomingItem($request, $id, $directory)));
+        $document = $directory->document($this->roomingItem($request, $id, $directory));
+
+        return $request->query('format') === 'pdf' ? $sheet->response($document) : $this->json($document);
     }
 
     public function replaceRoom(Request $request, string $id, RoomingWorkflow $workflow, RoomingDirectory $directory): JsonResponse

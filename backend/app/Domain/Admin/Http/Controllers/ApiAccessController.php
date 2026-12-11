@@ -62,6 +62,25 @@ final class ApiAccessController
         return response()->json(['data' => $access->key($code)]);
     }
 
+    public function updateKey(Request $request, string $code, ManageApiAccess $access): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'scopes' => ['required', 'array', 'min:1'],
+            'scopes.*' => ['in:'.implode(',', array_keys(ApiDirectory::SCOPES))],
+            'ips' => ['nullable', 'array', 'max:10'],
+            'ips.*' => [IpRange::rule()],
+        ], [
+            'name.*' => 'Ponle un nombre que diga para qué se usa.',
+            'scopes.required' => 'Elige al menos un permiso.',
+            'scopes.*' => 'Elige permisos de la lista.',
+            'ips.*' => 'Escribe direcciones IP o rangos CIDR válidos, separados por comas.',
+        ]);
+        $access->updateKey($code, $data, $this->user($request));
+
+        return response()->json(['data' => $access->key($code)]);
+    }
+
     private function ownerRules(): array
     {
         return [

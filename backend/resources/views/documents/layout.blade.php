@@ -100,7 +100,11 @@
 <header>
     <table class="band">
         <tr>
+            @if (! empty($agency['logo']))
+            <td style="width: 130px"><img src="{{ $agency['logo'] }}" alt="" style="max-height: 38px; max-width: 130px;"></td>
+            @else
             <td style="width: 38px"><table class="badge"><tr><td>{{ $agency['initials'] }}</td></tr></table></td>
+            @endif
             <td class="agency">{{ $agency['name'] }}<small>{{ $agency['legal_name'] }} · RUC {{ $agency['ruc'] }}</small></td>
             <td class="doc"><span>{{ $document['kind'] }}</span><strong>{{ $document['reference'] }}</strong></td>
         </tr>

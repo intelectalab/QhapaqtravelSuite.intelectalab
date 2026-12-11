@@ -84,13 +84,13 @@ export default async function CuentaPage() {
             <div className="mt-3 flex items-center gap-3 rounded-xl bg-surface-2 px-3.5 py-3" data-testid="account-mfa" data-state={me.mfa_enabled ? "activa" : "inactiva"}>
               <KeyRound size={18} className={me.mfa_enabled ? "flex-none text-ok" : "flex-none text-fg-3"} />
               <span className="min-w-0 flex-1 text-[13px]">
-                <b className="block font-semibold">Verificación en dos pasos {me.mfa_enabled ? "activa" : "desactivada"}</b>
+                <b className="block font-semibold">Verificación en dos pasos {me.mfa_off ? "en pausa" : me.mfa_enabled ? "activa" : "desactivada"}</b>
                 <span className="text-[12.5px] text-fg-3">
-                  {me.mfa_required ? "Tu rol la exige: no se puede desactivar." : me.mfa_enabled ? "Puedes desactivarla porque tu rol no la exige." : "Recomendada: pide un código de tu teléfono además de la contraseña."}
+                  {me.mfa_off ? "Tu agencia no pide código por ahora: entras solo con correo y contraseña." : me.mfa_required ? "Tu rol la exige: no se puede desactivar." : me.mfa_enabled ? "Puedes desactivarla porque tu rol no la exige." : "Recomendada: pide un código de tu teléfono además de la contraseña."}
                 </span>
               </span>
               {me.mfa_enabled && !me.mfa_required && <DisableMfaAction />}
-              {!me.mfa_enabled && (
+              {!me.mfa_enabled && !me.mfa_off && (
                 <Button href="/mfa?configurar=1" variant="primary" data-testid="account-mfa-enable">
                   Activar
                 </Button>

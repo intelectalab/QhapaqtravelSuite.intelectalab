@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Crm\Support;
 
 use App\Domain\Admin\Support\NotificationLog;
+use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Jobs\SendNotificationEmail;
 use Illuminate\Support\Carbon;
@@ -119,8 +120,10 @@ final class ClaimNotices
 
     private function claim(string $caseId): object
     {
-        return DB::table('crm_cases as c')->leftJoin('iam_sedes as s', 's.id', '=', 'c.sede_id')->where('c.id', $caseId)
+        $claim = DB::table('crm_cases as c')->leftJoin('iam_sedes as s', 's.id', '=', 'c.sede_id')->where('c.id', $caseId)
             ->first(['c.id', 'c.client_id', 'c.reservation_id', 'c.book_number', 'c.type_code', 'c.received_at', 'c.due_date', 'c.response_days', 'c.consumer', 'c.good', 'c.detail', 'c.request', 's.name as sede']);
+
+        return ClaimText::open($claim) ?? throw ApiException::notFound('La hoja de reclamación no existe.');
     }
 
     private function agency(): string

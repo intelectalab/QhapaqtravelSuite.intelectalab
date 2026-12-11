@@ -10,6 +10,8 @@ use App\Domain\Integrations\Adapters\ExpoPushSender;
 use App\Domain\Integrations\Adapters\FileAccountingGateway;
 use App\Domain\Integrations\Adapters\MetaWhatsappChannel;
 use App\Domain\Integrations\Adapters\MetaWhatsappCloud;
+use App\Domain\Integrations\Adapters\MetaWhatsappMedia;
+use App\Domain\Integrations\Adapters\OpenAiLandingChat;
 use App\Domain\Integrations\Adapters\OpenAiSalesAssistant;
 use App\Domain\Integrations\Adapters\OpenAiSiteContentAi;
 use App\Domain\Integrations\Adapters\SystemDnsResolver;
@@ -18,6 +20,7 @@ use App\Domain\Integrations\Contracts\CaptchaVerifier;
 use App\Domain\Integrations\Contracts\DnsResolver;
 use App\Domain\Integrations\Contracts\FiscalGateway;
 use App\Domain\Integrations\Contracts\FxRateProvider;
+use App\Domain\Integrations\Contracts\LandingChat;
 use App\Domain\Integrations\Contracts\MalwareScanner;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Contracts\OtaConnector;
@@ -28,10 +31,12 @@ use App\Domain\Integrations\Contracts\SalesAssistant;
 use App\Domain\Integrations\Contracts\SiteContentAi;
 use App\Domain\Integrations\Contracts\TravelInventory;
 use App\Domain\Integrations\Contracts\WhatsappCloud;
+use App\Domain\Integrations\Contracts\WhatsappMedia;
 use App\Domain\Integrations\Fake\FakeAccountingGateway;
 use App\Domain\Integrations\Fake\FakeDnsResolver;
 use App\Domain\Integrations\Fake\FakeFiscalGateway;
 use App\Domain\Integrations\Fake\FakeFxRateProvider;
+use App\Domain\Integrations\Fake\FakeLandingChat;
 use App\Domain\Integrations\Fake\FakeMalwareScanner;
 use App\Domain\Integrations\Fake\FakeMessagingChannel;
 use App\Domain\Integrations\Fake\FakeOtaConnector;
@@ -42,12 +47,16 @@ use App\Domain\Integrations\Fake\FakeSalesAssistant;
 use App\Domain\Integrations\Fake\FakeSiteContentAi;
 use App\Domain\Integrations\Fake\FakeTravelInventory;
 use App\Domain\Integrations\Fake\FakeWhatsappCloud;
+use App\Domain\Integrations\Fake\FakeWhatsappMedia;
 use App\Domain\Integrations\Mail\AgencyMailbox;
 use App\Domain\Integrations\Mail\AgencyMailer;
 use App\Domain\Integrations\Mail\PlatformMailTransport;
 use App\Domain\Integrations\Mail\RoutedMessagingChannel;
 use App\Domain\Integrations\Mail\SmtpConnector;
 use App\Domain\Integrations\Support\ConfiguredCaptchaVerifier;
+use App\Domain\Landing\Adapters\GoogleOAuthIdentity;
+use App\Domain\Landing\Contracts\GoogleIdentity;
+use App\Domain\Landing\Fake\FakeGoogleIdentity;
 use App\Domain\Platform\Support\NotificationThrottler;
 use App\Domain\Platform\Support\OutgoingMail;
 use Illuminate\Contracts\Foundation\Application;
@@ -62,12 +71,15 @@ final class IntegrationServiceProvider extends ServiceProvider
         PaymentGateway::class => ['config' => 'integrations.drivers.payments', 'drivers' => ['fake' => FakePaymentGateway::class]],
         MessagingChannel::class => ['config' => 'integrations.drivers.messaging', 'drivers' => ['fake' => FakeMessagingChannel::class, 'meta' => MetaWhatsappChannel::class]],
         WhatsappCloud::class => ['config' => 'integrations.drivers.whatsapp', 'drivers' => ['fake' => FakeWhatsappCloud::class, 'meta' => MetaWhatsappCloud::class]],
+        WhatsappMedia::class => ['config' => 'integrations.drivers.messaging', 'drivers' => ['fake' => FakeWhatsappMedia::class, 'meta' => MetaWhatsappMedia::class]],
         ReviewsProvider::class => ['config' => 'integrations.drivers.reviews', 'drivers' => ['fake' => FakeReviewsProvider::class]],
         FxRateProvider::class => ['config' => 'integrations.drivers.fx', 'drivers' => ['fake' => FakeFxRateProvider::class, 'live' => BcrpFxRateProvider::class]],
         MalwareScanner::class => ['config' => 'integrations.drivers.antivirus', 'drivers' => ['fake' => FakeMalwareScanner::class, 'clamav' => ClamAvMalwareScanner::class]],
         PushSender::class => ['config' => 'integrations.drivers.push', 'drivers' => ['fake' => FakePushSender::class, 'expo' => ExpoPushSender::class]],
         SiteContentAi::class => ['config' => 'integrations.drivers.site_content_ai', 'drivers' => ['fake' => FakeSiteContentAi::class, 'openai' => OpenAiSiteContentAi::class]],
         SalesAssistant::class => ['config' => 'integrations.drivers.sales_ai', 'drivers' => ['fake' => FakeSalesAssistant::class, 'openai' => OpenAiSalesAssistant::class]],
+        LandingChat::class => ['config' => 'integrations.drivers.landing_chat', 'drivers' => ['fake' => FakeLandingChat::class, 'openai' => OpenAiLandingChat::class]],
+        GoogleIdentity::class => ['config' => 'integrations.drivers.google_signup', 'drivers' => ['fake' => FakeGoogleIdentity::class, 'google' => GoogleOAuthIdentity::class]],
         OtaConnector::class => ['config' => 'integrations.drivers.ota', 'drivers' => ['fake' => FakeOtaConnector::class]],
         AccountingGateway::class => ['config' => 'integrations.drivers.accounting', 'drivers' => ['fake' => FakeAccountingGateway::class, 'archivo' => FileAccountingGateway::class]],
         TravelInventory::class => ['config' => 'integrations.drivers.travel_inventory', 'drivers' => ['fake' => FakeTravelInventory::class]],

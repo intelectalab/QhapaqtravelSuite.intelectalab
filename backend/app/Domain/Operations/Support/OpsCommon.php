@@ -16,6 +16,21 @@ final class OpsCommon
 
     public function __construct(private readonly TenantContext $context) {}
 
+    public static function resourcesFor(?string $serviceType): array
+    {
+        return $serviceType === 'Guía' ? ['guide'] : ['guide', 'driver', 'vehicle'];
+    }
+
+    public static function orderResources(string $departure = 'd'): array
+    {
+        $where = "os.departure_id = {$departure}.id and oa.status <> 'cancelada'";
+
+        return [
+            DB::raw("(select og.full_name from ops_assignments oa join booking_reservation_services os on os.id = oa.reservation_service_id join ops_guides og on og.id = oa.guide_id where {$where} order by oa.updated_at desc limit 1) as order_guide"),
+            DB::raw("(select ov.plate || ' · ' || ov.vehicle_type from ops_assignments oa join booking_reservation_services os on os.id = oa.reservation_service_id join ops_vehicles ov on ov.id = oa.vehicle_id where {$where} order by oa.updated_at desc limit 1) as order_vehicle"),
+        ];
+    }
+
     public function now(): CarbonImmutable
     {
         return CarbonImmutable::now($this->context->tenant()->timezone ?: 'America/Lima');

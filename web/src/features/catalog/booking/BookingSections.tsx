@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { SimpleTable } from "@/components/ui/SimpleTable";
-import { BOOKING_SECTION_RULE_NOTE, CHARGE_LABEL, PAX_TYPE_LABEL, PAYMENT_MODE_LABEL, WEEKDAYS, type BookingSectionId, type ProductBookingConfig } from "@/lib/catalog-booking";
+import { BOOKING_SECTION_RULE_NOTE, CHARGE_LABEL, PAX_TYPE_LABEL, PAYMENT_MODE_LABEL, WEEKDAYS, type BookingSectionId, type ProductBookingConfig, type ProductRuleState } from "@/lib/catalog-booking";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
 import { AccommodationAction, AddonAction, AddonDeleteAction, HotelAction, HotelDeleteAction, LegAction, LegDeleteAction, LegMoveButtons, OperationAction, PaxRulesAction, PaxRulesResetAction, PaymentAction, PaymentResetAction, PickupAction, RuleParamsAction, RuleResetAction, RuleToggleAction } from "./BookingForms";
@@ -380,9 +380,9 @@ export function PickupSection({ config }: { config: Config }) {
 
 export function RulesSection({ config }: { config: Config }) {
   const editable = config.can.update && config.product.status !== "ARCHIVED";
-  const own = config.rules.filter((rule) => rule.product_override);
-  const tenantOnly = config.rules.filter((rule) => !rule.product_override);
-  const value = (rule: Config["rules"][number]) => rule.params.map((param) => `${param.label}: ${typeof param.value === "boolean" ? (param.value ? "sí" : "no") : param.value}${param.unit ? ` ${param.unit}` : ""}`).join(" · ");
+  const own = (config.rules ?? []).filter((rule) => rule.product_override);
+  const tenantOnly = (config.rules ?? []).filter((rule) => !rule.product_override);
+  const value = (rule: ProductRuleState) => rule.params.map((param) => `${param.label}: ${typeof param.value === "boolean" ? (param.value ? "sí" : "no") : param.value}${param.unit ? ` ${param.unit}` : ""}`).join(" · ");
   return (
     <BookingCard title="Reglas del producto" hint="Reglas del centro que este producto puede dejar de aplicar o ajustar. Un producto no enciende una regla apagada en la agencia (CAT-RL-02).">
       <SimpleTable

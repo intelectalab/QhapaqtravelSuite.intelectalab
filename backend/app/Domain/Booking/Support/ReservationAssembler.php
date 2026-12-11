@@ -9,7 +9,9 @@ use App\Domain\Booking\Models\Reservation;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Sequences\SequenceService;
 use App\Domain\Shared\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class ReservationAssembler
 {
@@ -61,11 +63,12 @@ final class ReservationAssembler
         return $seq;
     }
 
-    public function placeholders(Reservation $reservation, int $adults, int $children, int $infants): void
+    public function placeholders(Reservation $reservation, int $adults, int $children, int $infants, bool $leadFromClient = false): void
     {
         $rows = [];
         $seq = 0;
         $tenantId = $this->context->idOrFail();
+        $holder = $leadFromClient && $adults > 0 ? $this->holder($reservation) : [];
 
         foreach (['ADT' => $adults, 'CHD' => $children, 'INF' => $infants] as $type => $count) {
             for ($i = 1; $i <= $count; $i++) {
@@ -78,13 +81,44 @@ final class ReservationAssembler
                     'pax_type' => $type,
                     'is_placeholder' => true,
                     'is_lead' => $seq === 1,
+                    ...($seq === 1 ? $holder : []),
                 ];
             }
         }
 
         if ($rows !== []) {
+            DB::table('booking_passengers')->insert(array_shift($rows));
+        }
+
+        if ($rows !== []) {
             DB::table('booking_passengers')->insert($rows);
         }
+    }
+
+    private function holder(Reservation $reservation): array
+    {
+        $client = DB::table('crm_clients')->where('id', $reservation->client_id)->where('kind', 'persona')->whereNull('deleted_at')
+            ->first(['name', 'doc_type', 'doc_number', 'country', 'birth_date', 'email', 'phone']);
+
+        if ($client === null) {
+            return [];
+        }
+
+        $docType = ['DNI' => 'DNI', 'CE' => 'CE', 'PASAPORTE' => 'Pasaporte'][$client->doc_type] ?? null;
+        $age = $client->birth_date && $reservation->travel_from ? (int) CarbonImmutable::parse((string) $client->birth_date)->diffInYears(CarbonImmutable::parse((string) $reservation->travel_from)) : null;
+
+        return [
+            'full_name' => Str::limit((string) $client->name, 145, ''),
+            'doc_type' => $docType,
+            'doc_number' => $docType === null ? null : $client->doc_number,
+            'nationality' => $client->country,
+            'birth_date' => $client->birth_date,
+            'age' => $age,
+            'email' => $client->email === null ? null : Str::limit(Str::lower((string) $client->email), 150, ''),
+            'phone' => $client->phone === null ? null : Str::limit((string) $client->phone, 30, ''),
+            'relationship' => 'Titular',
+            'is_placeholder' => $docType === null || $client->birth_date === null,
+        ];
     }
 
     public function sedeFor(string $ownerId, User $actor): ?string

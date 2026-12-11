@@ -75,6 +75,22 @@ it('crear un contenido lo deja en borrador con su URL generada del título y el 
         ->and(cmsAudit($code, 'crear'))->toBeTrue();
 });
 
+it('el módulo Blog pide solo los artículos con filter[type] y el CMS recibe todos los tipos', function () {
+    actingAsSeed('U02');
+    $article = $this->postJson('/api/v1/cms/contents', cmsBody())->assertCreated()->json('data.code');
+    $banner = $this->postJson('/api/v1/cms/contents', cmsBody(['title' => 'Banner de temporada alta', 'type' => 'Banner', 'slug' => 'banner-temporada']))->assertCreated()->json('data.code');
+
+    $blog = $this->getJson('/api/v1/cms/contents?filter[type]=Artículo')->assertOk()->json('data');
+    $all = $this->getJson('/api/v1/cms/contents')->assertOk()->json('data');
+
+    expect(collect($blog['items'])->pluck('type')->unique()->all())->toBe(['Artículo'])
+        ->and(collect($blog['items'])->pluck('code'))->toContain($article)->not->toContain($banner)
+        ->and($blog['types'])->toBe(['Artículo'])
+        ->and(collect($all['items'])->pluck('code'))->toContain($article)->toContain($banner)
+        ->and($all['types'])->toContain('Banner');
+    expect($this->getJson('/api/v1/cms/contents?filter[type]=Otro'))->toBeApiError(422);
+});
+
 it('CMS-BR-03: la URL es única y se valida el contenido', function () {
     actingAsSeed('U01');
 

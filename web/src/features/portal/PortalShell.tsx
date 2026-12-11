@@ -47,7 +47,7 @@ export function PortalShell({ session, preview = false, children }: { session: P
     <ExternalShell
       home="/portal"
       items={session ? navFor(session) : []}
-      account={{ initials: session?.agency.initials ?? "KC", name: session?.agency.name ?? "Tu agencia", detail: roleLabel }}
+      account={{ initials: session?.agency.initials ?? "KC", name: session?.agency.name ?? "Tu agencia", detail: roleLabel, logo: session?.agency.logo?.dark ?? null }}
       person={session ? { name: session.client.name, email: session.user.email, detail: session.role === "passenger" ? "Pasajero" : "Cliente" } : null}
       preview={preview ? { label: `Vista previa de solo lectura${session ? ` como ${session.user.name}` : ""}. No se guarda ningún cambio.`, exitHref: PORTAL_PREVIEW_EXIT } : null}
       footer={`${session?.agency.name ?? "Tu agencia"} · Tus datos están protegidos según la Ley 29733.`}

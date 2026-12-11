@@ -18,6 +18,7 @@ import type { FeatureOverride, FlagFeature, FlagsOverview } from "@/lib/platform
 import type { ConsoleResult } from "@/lib/server/platformConsole";
 import { toneStyle } from "@/lib/tone";
 import { ConsoleAction } from "./ConsoleAction";
+import { useConsoleReadOnly } from "./ConsoleReadOnly";
 
 const KIND: Record<FlagFeature["kind"], string> = { module: "Módulo", limit: "Con límite", addon: "Complemento", beta: "Beta" };
 
@@ -26,8 +27,16 @@ const initial: ConsoleResult = { message: null, done: false };
 const isoIn = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date(Date.now() + days * 86_400_000));
 
 function FlagCell({ feature, plan }: { feature: FlagFeature; plan: FlagsOverview["plans"][number] }) {
+  const readOnly = useConsoleReadOnly();
   const value = feature.values[plan.code];
   const on = value !== null && value !== undefined;
+  if (readOnly) {
+    return (
+      <span style={toneStyle(planTone(plan.rank))} aria-label={`${feature.label} en ${plan.name}: ${on ? value : "no incluido"}`} className={cn("mx-auto grid h-8 min-w-8 place-items-center rounded-[9px] px-2 text-[12px] font-semibold", on ? "bg-[var(--tint)] text-white" : "bg-surface-2 text-fg-3")}>
+        {on ? value === "incluido" ? <Check size={15} strokeWidth={2.6} /> : capitalize(value) : <Minus size={14} />}
+      </span>
+    );
+  }
   const options = [
     { value: "incluido", label: "Incluido" },
     ...(feature.key === "module.b2b" ? [{ value: "básico", label: "Básico" }] : []),

@@ -6,6 +6,7 @@ namespace App\Domain\Integrations\Mail;
 
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Iam\Models\User;
+use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -22,7 +23,21 @@ class AgencyMailbox
         'otro' => ['label' => 'Otro servidor', 'host' => null, 'port' => null, 'encryption' => null, 'help' => 'Pide a tu proveedor de hosting el servidor SMTP, el puerto y el cifrado de tu correo.'],
     ];
 
+    public const PORTS = [25, 465, 587, 2525];
+
+    public const LOCAL_PORT = 1025;
+
     public function __construct(private readonly TenantSettings $settings) {}
+
+    public static function localRelay(): bool
+    {
+        return app()->environment('local');
+    }
+
+    public static function ports(): array
+    {
+        return self::localRelay() ? [...self::PORTS, self::LOCAL_PORT] : self::PORTS;
+    }
 
     public function raw(): array
     {
@@ -51,6 +66,31 @@ class AgencyMailbox
         return ($raw['verified_at'] ?? null) !== null && $this->connectionFrom($raw, $this->password($raw)) !== null;
     }
 
+    public function sender(): string
+    {
+        return $this->connection() === null ? 'plataforma' : 'agencia';
+    }
+
+    public function replyTo(): ?string
+    {
+        $email = trim((string) ($this->settings->section('general')['email'] ?? app(TenantContext::class)->tenant()->admin_email ?? ''));
+
+        return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
+    }
+
+    public function agencyName(): ?string
+    {
+        $context = app(TenantContext::class);
+
+        if (! $context->has()) {
+            return null;
+        }
+
+        $name = trim((string) ($context->tenant()->getAttribute('commercial_name') ?: $context->tenant()->getAttribute('name')));
+
+        return $name === '' ? null : $name;
+    }
+
     public function connection(): ?array
     {
         $raw = $this->raw();
@@ -63,7 +103,7 @@ class AgencyMailbox
         $provider = self::PROVIDERS[$values['provider'] ?? ''] ?? null;
         $address = mb_strtolower(trim((string) ($values['address'] ?? '')));
 
-        if ($provider === null || $address === '' || $password === '') {
+        if ($provider === null || $address === '' || ($password === '' && ! self::localRelay())) {
             return null;
         }
 
@@ -99,6 +139,7 @@ class AgencyMailbox
             'port' => $provider === 'otro' && isset($raw['port']) ? (int) $raw['port'] : null,
             'encryption' => $provider === 'otro' ? (string) ($raw['encryption'] ?? 'ssl') : null,
             'password_set' => $this->password($raw) !== '',
+            'local_relay' => self::localRelay(),
             'verified_at' => $raw['verified_at'] ?? null,
             'providers' => array_map(fn (string $value, array $row): array => ['value' => $value, 'label' => $row['label'], 'help' => $row['help'], 'host' => $row['host'], 'port' => $row['port'], 'encryption' => $row['encryption']], array_keys(self::PROVIDERS), array_values(self::PROVIDERS)),
         ];

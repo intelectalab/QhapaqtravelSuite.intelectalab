@@ -19,7 +19,8 @@ import { getResource } from "@/lib/server/resource";
 export const metadata: Metadata = { title: "Tesorería (caja y bancos)" };
 
 export default async function TesoreriaPage({ searchParams }: PageProps<"/finanzas/tesoreria">) {
-  const [data, { seccion, tc, vencidas, fijos }] = await Promise.all([getResource<TreasuryOverview>("/treasury/accounts", "No pudimos cargar la tesorería."), searchParams]);
+  const { seccion, tc, vencidas, fijos } = await searchParams;
+  const data = await getResource<TreasuryOverview>(`/treasury/accounts?include=${seccion === "movimientos" ? "movements" : ""}`, "No pudimos cargar la tesorería.");
 
   if (!data) {
     return <PageHeader title="Tesorería (caja y bancos)" subtitle="Tu rol no tiene acceso a esta sección." />;

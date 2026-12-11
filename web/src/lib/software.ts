@@ -124,17 +124,16 @@ export interface ModuleArea {
   id: string;
   title: string;
   pitch: string;
-  tone: Tone;
   groups: NavGroup[];
 }
 
-const AREAS: { id: string; title: string; pitch: string; tone: Tone; groups: string[] }[] = [
-  { id: "vender", title: "Vender", pitch: "Captura cada consulta, cotiza con versiones y convierte la aprobación en reserva sin volver a digitar.", tone: "t3", groups: ["crm", "marketing", "ventas"] },
-  { id: "producto", title: "Diseñar el producto", pitch: "Tours, paquetes, tarifas por temporada, salidas y cupos en un catálogo que todo el equipo comparte.", tone: "t4", groups: ["catalogo"] },
-  { id: "operar", title: "Operar el viaje", pitch: "Órdenes a proveedores, guías y movilidad asignados, vouchers y documentos listos para cada pasajero.", tone: "t1", groups: ["operaciones", "movil"] },
-  { id: "cobrar", title: "Cobrar y rendir", pitch: "Cuotas, pagos, comprobantes, comisiones y caja conciliada con el banco, con la rentabilidad de cada reserva.", tone: "t2", groups: ["finanzas"] },
-  { id: "distribuir", title: "Vender en todos los canales", pitch: "Agencias aliadas, tienda en línea, sitio web y portales para clientes y pasajeros.", tone: "violet", groups: ["canales"] },
-  { id: "dirigir", title: "Dirigir la agencia", pitch: "Panel, aprobaciones, reportes, permisos por rol y auditoría de cada cambio.", tone: "info", groups: ["general", "inteligencia", "admin"] },
+const AREAS: { id: string; title: string; pitch: string; groups: string[] }[] = [
+  { id: "vender", title: "Vender", pitch: "Captura cada consulta, cotiza con versiones y convierte la aprobación en reserva sin volver a digitar.", groups: ["crm", "marketing", "ventas"] },
+  { id: "producto", title: "Diseñar el producto", pitch: "Tours, paquetes, tarifas por temporada, salidas y cupos en un catálogo que todo el equipo comparte.", groups: ["catalogo"] },
+  { id: "operar", title: "Operar el viaje", pitch: "Órdenes a proveedores, guías y movilidad asignados, vouchers y documentos listos para cada pasajero.", groups: ["operaciones", "movil"] },
+  { id: "cobrar", title: "Cobrar y rendir", pitch: "Cuotas, pagos, comprobantes, comisiones y caja conciliada con el banco, con la rentabilidad de cada reserva.", groups: ["finanzas"] },
+  { id: "distribuir", title: "Vender en todos los canales", pitch: "Agencias aliadas, tienda en línea, sitio web y portales para clientes y pasajeros.", groups: ["canales"] },
+  { id: "dirigir", title: "Dirigir la agencia", pitch: "Panel, aprobaciones, reportes, permisos por rol y auditoría de cada cambio.", groups: ["general", "inteligencia", "admin"] },
 ];
 
 export const MODULE_AREAS: ModuleArea[] = AREAS.map((area) => ({

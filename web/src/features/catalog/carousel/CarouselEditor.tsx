@@ -1,16 +1,17 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Eye, EyeOff, ImagePlus, LoaderCircle, Pencil, Star, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, GripVertical, ImagePlus, LoaderCircle, Pencil, Star, Trash2, X } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState, useTransition } from "react";
-import { removeCarouselPhoto, updateCarouselPhoto, uploadCarouselPhoto } from "@/app/(backoffice)/catalogo/productos/carousel-actions";
+import { removeCarouselPhoto, reorderCarouselPhotos, updateCarouselPhoto, uploadCarouselPhoto } from "@/app/(backoffice)/catalogo/productos/carousel-actions";
 import { Button } from "@/components/ui/Button";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import { toast } from "@/components/ui/Toast";
-import { CAROUSEL_LIMIT, carouselOrder, PHOTO_ACCEPT, PHOTO_MAX_BYTES, photoPreviewSrc, suggestedAlt, visibleCount, type CarouselPhoto } from "@/lib/carousel";
+import { CAROUSEL_LIMIT, carouselOrder, PHOTO_ACCEPT, PHOTO_MAX_BYTES, photoPreviewSrc, suggestedAlt, visibleCount, type CarouselPhoto, type PhotoRule } from "@/lib/carousel";
 import { cn } from "@/lib/cn";
+import { PhotoAdviceNotice } from "./PhotoAdvice";
 
 interface Staged {
   key: string;
@@ -27,15 +28,19 @@ interface CarouselEditorProps {
   photos: CarouselPhoto[];
   canEdit: boolean;
   publicHref?: string | null;
+  photoRule?: PhotoRule | null;
+  forSite?: boolean;
 }
 
-export function CarouselEditor({ code, productName, photos: initial, canEdit, publicHref }: CarouselEditorProps) {
+export function CarouselEditor({ code, productName, photos: initial, canEdit, publicHref, photoRule, forSite = false }: CarouselEditorProps) {
   const [photos, setPhotos] = useState(() => carouselOrder(initial));
   const [staged, setStaged] = useState<Staged[]>([]);
   const [editing, setEditing] = useState<CarouselPhoto | null>(null);
   const [removing, setRemoving] = useState<CarouselPhoto | null>(null);
   const [draftAlt, setDraftAlt] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const shown = visibleCount(photos);
@@ -100,22 +105,39 @@ export function CarouselEditor({ code, productName, photos: initial, canEdit, pu
     });
   };
 
-  const move = (photo: CarouselPhoto, direction: -1 | 1) => {
-    const index = photos.findIndex((item) => item.id === photo.id);
-    const other = photos[index + direction];
-    if (!other || other.is_main || photo.is_main) return;
+  const reorder = (photo: CarouselPhoto, target: number) => {
+    const from = photos.findIndex((item) => item.id === photo.id);
+    if (from < 0 || photo.is_main || target === from || photos[target]?.is_main) return;
+    const next = [...photos];
+    next.splice(from, 1);
+    next.splice(target, 0, photo);
+    const previous = photos;
+    setPhotos(next);
     setBusy(photo.id);
     start(async () => {
-      const [first, second] = await Promise.all([updateCarouselPhoto(code, photo.id, { sort_order: other.sort_order }), updateCarouselPhoto(code, other.id, { sort_order: photo.sort_order })]);
+      const result = await reorderCarouselPhotos(code, next.map((item) => item.id));
       setBusy(null);
-      if (!first.ok || !second.ok || !first.photo || !second.photo) {
-        toast(first.message ?? second.message ?? "No pudimos mover la foto.", "bad");
+      if (!result.ok || !result.photos) {
+        setPhotos(previous);
+        toast(result.message ?? "No pudimos mover la foto.", "bad");
         return;
       }
-      const swapped = new Map([[first.photo.id, first.photo], [second.photo.id, second.photo]]);
-      setPhotos((current) => carouselOrder(current.map((item) => swapped.get(item.id) ?? item)));
+      setPhotos(carouselOrder(result.photos));
+      toast("Orden del carrusel guardado.");
     });
   };
+
+  const move = (photo: CarouselPhoto, direction: -1 | 1) => reorder(photo, photos.findIndex((item) => item.id === photo.id) + direction);
+
+  const drop = (targetId: string) => {
+    const dragged = photos.find((item) => item.id === dragging);
+    setDragging(null);
+    setOver(null);
+    if (!dragged) return;
+    reorder(dragged, photos.findIndex((item) => item.id === targetId));
+  };
+
+  const canDrag = (photo: CarouselPhoto) => canEdit && !photo.is_main && !pending;
 
   const remove = (photo: CarouselPhoto) => {
     setRemoving(null);
@@ -161,16 +183,54 @@ export function CarouselEditor({ code, productName, photos: initial, canEdit, pu
         )}
       </div>
 
+      <PhotoAdviceNotice visible={shown} rule={photoRule} forSite={forSite} />
+
+      {canEdit && photos.length > 2 && <p className="-mb-1 text-[12px] text-fg-3">Arrastra una foto para cambiar su lugar, o usa las flechas. La portada siempre va primero.</p>}
+
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
         {photos.map((photo, index) => (
-          <li key={photo.id} data-testid={`carousel-photo:${photo.id}`} className={cn("lift group relative overflow-hidden rounded-[14px] border bg-surface transition", photo.is_visible ? "border-line" : "border-dashed border-line opacity-80")}>
+          <li
+            key={photo.id}
+            data-testid={`carousel-photo:${photo.id}`}
+            draggable={canDrag(photo)}
+            onDragStart={(event) => {
+              event.dataTransfer.effectAllowed = "move";
+              event.dataTransfer.setData("text/plain", photo.id);
+              setDragging(photo.id);
+            }}
+            onDragOver={(event) => {
+              if (!dragging || photo.is_main || dragging === photo.id) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "move";
+              if (over !== photo.id) setOver(photo.id);
+            }}
+            onDragLeave={() => over === photo.id && setOver(null)}
+            onDrop={(event) => {
+              event.preventDefault();
+              drop(photo.id);
+            }}
+            onDragEnd={() => {
+              setDragging(null);
+              setOver(null);
+            }}
+            className={cn(
+              "lift group relative overflow-hidden rounded-[14px] border bg-surface transition",
+              photo.is_visible ? "border-line" : "border-dashed border-line opacity-80",
+              canDrag(photo) && "cursor-grab active:cursor-grabbing",
+              dragging === photo.id && "opacity-40",
+              over === photo.id && "border-accent shadow-[0_0_0_2px_var(--accent)]",
+            )}
+          >
             <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
               <span role="img" aria-label={photo.alt_text} className={cn("absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105", !photo.is_visible && "grayscale")} style={{ backgroundImage: `url(${JSON.stringify(photoPreviewSrc(code, photo.url))})` }} />
               <span className="absolute left-2 top-2 flex gap-1.5">
                 {photo.is_main && <span className="inline-flex items-center gap-1 rounded-full bg-[rgb(14_17_32/0.65)] px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur"><Star size={11} className="fill-current" />Portada</span>}
                 {!photo.is_visible && <span className="inline-flex items-center gap-1 rounded-full bg-[rgb(14_17_32/0.65)] px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur"><EyeOff size={11} />Oculta</span>}
               </span>
-              <span className="absolute right-2 top-2 rounded-full bg-[rgb(14_17_32/0.55)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">{index + 1}</span>
+              <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-[rgb(14_17_32/0.55)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                {canDrag(photo) && <GripVertical size={11} aria-hidden />}
+                {index + 1}
+              </span>
               {busy === photo.id && <span className="absolute inset-0 grid place-items-center bg-[rgb(14_17_32/0.35)] text-white"><LoaderCircle size={20} className="animate-spin" /></span>}
             </div>
             <div className="flex flex-col gap-2 p-3">

@@ -28,7 +28,7 @@ export function SupplierShell({ session, children }: { session: SupplierSession 
     <ExternalShell
       home="/proveedor"
       items={session ? navFor(session) : []}
-      account={{ initials: session?.provider.initials ?? "PR", name: session?.provider.name ?? "Extranet de proveedores", detail: session ? `Extranet de ${session.agency.name}` : "Extranet de proveedores" }}
+      account={{ initials: session?.provider.initials ?? "PR", name: session?.provider.name ?? "Extranet de proveedores", detail: session ? `Extranet de ${session.agency.name}` : "Extranet de proveedores", logo: session?.agency.logo?.dark ?? null }}
       person={session ? { name: session.user.name, email: session.user.email, detail: "Proveedor" } : null}
       footer="Solo se muestran datos vinculados a tu empresa. Los precios de venta de la agencia no forman parte de la extranet."
       banner={session && pathname !== "/proveedor" && <SupplierFrame frame={session.frame} pathname={pathname} />}

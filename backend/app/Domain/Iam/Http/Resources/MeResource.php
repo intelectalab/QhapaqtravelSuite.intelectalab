@@ -6,6 +6,7 @@ namespace App\Domain\Iam\Http\Resources;
 
 use App\Domain\Admin\Support\Branding;
 use App\Domain\Iam\Models\User;
+use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Iam\Support\RoleExperience;
 use App\Domain\Platform\Support\ReadOnlyWindow;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -33,6 +34,7 @@ final class MeResource extends JsonResource
             'home' => $access['home'],
             'mfa_enabled' => $user->mfa_enabled,
             'mfa_required' => $user->mfaMandatory(),
+            'mfa_off' => app(MfaPolicy::class)->isOff(),
             'sede' => ['id' => $user->sede?->getKey(), 'name' => $user->sede?->name],
             'tenant' => [
                 'id' => $tenant->getKey(),

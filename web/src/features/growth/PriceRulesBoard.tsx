@@ -87,7 +87,7 @@ function RuleForm({ page, rule }: { page: PriceRulesPage; rule?: PriceRule }) {
             <TextField label="Techo (%)" name="ceiling_pct" type="number" step="0.01" min={0} max={100} defaultValue={rule?.ceiling_pct ?? "50"} />
           </div>
           <TextField label="Prioridad" name="priority" type="number" min={1} max={999} defaultValue={rule?.priority ?? 100} hint="Menor número, antes se aplica." />
-          <ChipToggleGroup label="Canales" name="channels" options={labelOptions(catalogs.channels)} defaultValue={rule?.channels ?? Object.keys(catalogs.channels)} />
+          <ChipToggleGroup label="Canales" name="channels" options={labelOptions(catalogs.channels)} defaultValue={rule?.channels ?? Object.keys(catalogs.channels)} hint="Con «Sitio web» la regla también ajusta el precio de la ficha, el carrito y el pago en línea. Sin él, el sitio vende con la tarifa de temporada." />
           <div className="grid grid-cols-2 gap-3">
             <DateField label="Vigente desde" name="valid_from" defaultValue={rule?.valid_from} />
             <DateField label="Vigente hasta" name="valid_to" defaultValue={rule?.valid_to} />

@@ -25,8 +25,12 @@ final class PublicPayController
             'session_id' => ['nullable', 'string', 'max:800'],
             'installments' => ['nullable', 'integer', 'between:1,24'],
             'email' => ['nullable', 'email:rfc', 'max:190'],
+            'phone' => ['nullable', 'string', 'regex:/^9\d{8}$/'],
+            'otp' => ['nullable', 'string', 'regex:/^\d{6}$/'],
         ], [
             'method.*' => 'Elige un medio de pago.',
+            'phone.*' => 'Escribe tu celular de 9 dígitos, sin espacios.',
+            'otp.*' => 'El código de aprobación tiene 6 dígitos.',
             'card_token.*' => 'Completa los datos de la tarjeta.',
             'installments.*' => 'Elige de 1 a 24 cuotas.',
             'email.*' => 'Escribe un correo válido para enviarte el comprobante.',
@@ -66,6 +70,11 @@ final class PublicPayController
             'amount' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
             'currency' => ['required', 'in:PEN,USD'],
             'buyer_email' => ['required', 'email:rfc', 'max:190'],
+            'buyer_name' => ['nullable', 'string', 'max:160'],
+            'recipient_name' => ['nullable', 'string', 'max:160'],
+            'recipient_email' => ['nullable', 'email:rfc', 'max:190'],
+            'message' => ['nullable', 'string', 'max:500'],
+            'deliver_at' => ['nullable', 'date'],
         ], GiftCards::messages());
 
         return response()->json(['data' => $cards->paymentSession($data)], 201);

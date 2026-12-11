@@ -5,10 +5,10 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { cityGradient, cityName, readMinutes, RL_LANGUAGES, rlPath, type RlCity, type RlPost } from "@/lib/rutas-libres";
 import type { ShowcaseListing } from "@/lib/vitrina";
 
-export function Cover({ city, className = "", children }: { city: string | null; className?: string; children?: ReactNode }) {
+export function Cover({ city, image, className = "", children }: { city: string | null; image?: string | null; className?: string; children?: ReactNode }) {
   return (
     <div className={`rl-cover ${className}`}>
-      <div aria-hidden className="rl-zoom absolute inset-0" style={{ background: cityGradient(city) }} />
+      <div aria-hidden className="rl-zoom absolute inset-0 bg-cover bg-center" style={image ? { backgroundImage: `linear-gradient(180deg, rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3)), url(${image})` } : { background: cityGradient(city) }} />
       {children}
     </div>
   );
@@ -84,7 +84,7 @@ export function CityTile({ city, base, large = false, index = 0 }: { city: RlCit
 export function PostCard({ post, base, index = 0 }: { post: RlPost; base: string; index?: number }) {
   return (
     <Link href={rlPath(base, `/blog/${post.slug}`)} style={{ animationDelay: `${index * 70}ms` }} className="rl-card rl-hover rl-rise group flex flex-col overflow-hidden">
-      <Cover city={post.city} className="aspect-[16/9]">
+      <Cover city={post.city} image={post.cover_image_id ? rlPath(base, `/blog/imagen/${post.cover_image_id}`) : null} className="aspect-[16/9]">
         <div className="flex h-full items-start p-4">{post.city && <span className="rl-tag rl-tag-glass">{cityName(post.city)}</span>}</div>
       </Cover>
       <div className="flex flex-1 flex-col gap-2 p-5">

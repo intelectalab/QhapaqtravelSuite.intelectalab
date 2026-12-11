@@ -7,14 +7,16 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Platform\Models\Plan;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\PlanCatalog;
+use App\Domain\Platform\Support\PlanPriceLock;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Money\Decimal;
 use Illuminate\Support\Facades\DB;
 
 final class UpdatePlan
 {
     private const CONNECTION = 'pgsql_platform';
 
-    public function __construct(private readonly PlatformSession $session) {}
+    public function __construct(private readonly PlatformSession $session, private readonly PlanPriceLock $locks) {}
 
     public function __invoke(Plan $plan, array $data, PlatformUser $actor): void
     {
@@ -36,6 +38,10 @@ final class UpdatePlan
         DB::connection(self::CONNECTION)->transaction(function () use ($plan, $data, $month, $year, $actor): void {
             $limits = DB::connection(self::CONNECTION)->table('plan_limits')->where('plan_id', $plan->getKey())->pluck('value', 'metric');
             $before = $this->summary((float) $plan->price_month, $limits->all());
+            $oldMonth = Decimal::money($plan->price_month);
+            $oldYear = Decimal::money($plan->price_year);
+            $newMonth = Decimal::money((string) $data['price_month']);
+            $newYear = Decimal::money((string) $data['price_year']);
 
             $plan->forceFill([
                 'price_month' => $month,
@@ -51,6 +57,11 @@ final class UpdatePlan
             }
 
             $this->session->log('Plan', $plan->name, 'editar_plan', $before, $this->summary($month, $data['limits']), $actor);
+
+            if (! $oldMonth->isEqualTo($newMonth) || ! $oldYear->isEqualTo($newYear)) {
+                $locked = $this->locks->lock((string) $plan->getKey(), (string) $plan->name, (string) $oldMonth, (string) $oldYear, (string) $newMonth, (string) $newYear);
+                $this->session->log('Plan', $plan->name, 'cambio_condiciones', "S/ {$oldMonth} / S/ {$oldYear}", "S/ {$newMonth} / S/ {$newYear} · {$locked} suscripciones conservan el precio ".PlanPriceLock::NOTICE_DAYS.' días', $actor);
+            }
         });
     }
 

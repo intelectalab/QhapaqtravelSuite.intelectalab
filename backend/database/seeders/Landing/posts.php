@@ -113,6 +113,8 @@ Google valora las reseñas verificadas y recientes. Pide la reseña al terminar 
 Los datos estructurados le dicen a Google, en su idioma, que tu página describe un tour con un precio, una duración y una calificación. El sitio que crea KipuControl los publica en cada tour, con su versión en inglés y portugués, sin que tengas que escribir código.
 ## Lo que medimos cada mes
 Mide las búsquedas que te traen visitas, las páginas que convierten en reservas y las que reciben visitas pero no ventas. Esas últimas son tu lista de trabajo del mes siguiente.
+## Ficha de Google de la agencia
+Completa la ficha de Google de la agencia con la dirección real de la oficina, el horario, el teléfono de WhatsApp y fotos de tus tours. Mantén el mismo nombre y la misma dirección en tu sitio, en la ficha y en los directorios donde apareces: esa coherencia ayuda a que Google te muestre en el mapa cuando alguien busca agencias en Cusco.
 MD,
         'faq' => [
             ['q' => '¿Cuánto tarda en notarse el SEO?', 'a' => 'Entre ocho y doce semanas para las búsquedas de cola larga, como un tour con su duración y su destino.'],
@@ -142,6 +144,8 @@ La operación de mañana se gana o se pierde la noche anterior. A las seis de la
 El guía marca la asistencia en cada punto de recojo y registra cualquier incidente con foto. Si un pasajero no se presenta, el sistema lo marca como no show y aplica la política de la agencia, sin discusiones al regreso.
 ## Puestos de control
 En Ollantaytambo y Aguas Calientes los controles revisan documento y boleto de cada pasajero. Lleva el manifiesto actualizado y los boletos en el orden en que suben al tren. Un pasajero con el nombre mal escrito en el boleto puede quedarse en el andén.
+## Comunicación con la oficina
+El guía avisa a la oficina cada vez que el grupo pasa un punto clave: recojo completo, llegada a la estación, ingreso al sitio y regreso. Con esos avisos, quien atiende al cliente puede responder al familiar que pregunta dónde está su pasajero sin llamar al guía en pleno recorrido.
 ## Al cierre del día
 El operador cierra el servicio con sus evidencias. Ese cierre dispara el pago al proveedor y la invitación de reseña al pasajero. Si no se cierra, ni el proveedor cobra ni el pasajero opina.
 ## Lo que cambia con KipuControl
@@ -173,6 +177,8 @@ La mayoría de agencias recibe por WhatsApp más del 70 % de sus consultas, pero
 > Dato de temporada alta: una consulta que no recibe respuesta en la primera hora tiene la mitad de probabilidad de convertirse en venta.
 ## Mensajes que avanzan la venta
 Cada etapa tiene un mensaje que la mueve a la siguiente. Al calificar, pregunta fechas y número de viajeros en un solo mensaje. Al cotizar, envía el enlace con el itinerario y el botón de pago, no un PDF. En negociación, ofrece una alternativa concreta en lugar de un descuento.
+## Medir el embudo cada semana
+Revisa cuántas consultas entraron, cuántas se cotizaron y cuántas pagaron el anticipo. Si muchas se quedan en «Nuevo», falta gente o velocidad para responder. Si se quedan en «Cotizado», la propuesta no convence: revisa el precio, el itinerario o la forma de pago. Los motivos de pérdida te dicen qué cambiar en la temporada siguiente.
 ## Recordatorios sin perseguir
 Programa un recordatorio a las 24 horas de enviada la cotización y otro antes de que venza. Si el viajero no responde a ninguno, marca la oportunidad como perdida con el motivo «sin respuesta» y libera al asesor para las consultas nuevas.
 ## Lo que hace KipuControl

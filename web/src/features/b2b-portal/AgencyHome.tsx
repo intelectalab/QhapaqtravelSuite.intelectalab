@@ -58,7 +58,7 @@ export function AgencyHomeView({ home, session }: { home: Home; session: AgencyS
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <TintTile icon={PlaneTakeoff} label="Reservas activas" value={home.active} note={`${home.bookings_month} creadas este mes`} info={<p>Tus reservas que no están canceladas ni completadas. La nota cuenta las que creaste este mes, sin las canceladas.</p>} />
         <TintTile icon={TrendingUp} label="Ventas netas del mes" value={<MoneyLines values={home.sales_month} empty="Sin ventas aún" />} note="Total neto reservado" info={<p>Suma del total neto de las reservas que creaste este mes, sin las canceladas. Se muestra por moneda.</p>} />
-        <TintTile icon={BadgePercent} label="Comisión del mes" value={<MoneyLines values={home.commission_month} empty="—" />} note="Calculada sobre el neto" info={<p>Suma de las comisiones de tu agencia registradas desde el inicio del mes.</p>} />
+        <TintTile icon={BadgePercent} label="Comisión del mes" value={<MoneyLines values={home.commission_month} empty="—" />} note="Calculada sobre el neto" info={<p>Suma de las comisiones de tu agencia registradas desde el inicio del mes, solo de reservas que generan comisión: confirmadas, en operación, completadas, pendientes de pago o de proveedor, parciales o reprogramadas. No cuenta las canceladas ni las que aún esperan aprobación o disponibilidad.</p>} />
         <TintTile icon={HandCoins} label="Comisión por liquidar" value={<MoneyLines values={home.commission_pending} empty="Nada pendiente" />} note="Solicítala en estado de cuenta" info={<p>Suma de tus comisiones calculadas o aprobadas que aún no se pagan.</p>} />
       </section>
 

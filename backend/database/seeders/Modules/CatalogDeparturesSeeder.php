@@ -26,6 +26,8 @@ final class CatalogDeparturesSeeder
     public function run(): void
     {
         $plates = collect(KitSeeds::read('vehicles'))->pluck('plate', 'id');
+        $holds = KitSeeds::read('catalogHolds');
+        $confirmed = collect($holds)->where('status', 'confirmada')->groupBy('depId')->map(fn ($rows): int => (int) $rows->sum('qty'));
         $departures = [];
 
         foreach (KitSeeds::read('products') as $product) {
@@ -37,14 +39,19 @@ final class CatalogDeparturesSeeder
 
             foreach ($product['departures'] ?? [] as $seed) {
                 $capacity = max(1, min(60, (int) $seed['capacity']));
-                $sold = max(0, min($capacity, (int) ($seed['sold'] ?? 0)));
+                $sold = min($capacity, (int) ($confirmed[$seed['id']] ?? 0));
+                $status = in_array($seed['status'] ?? '', self::STATUSES, true) ? $seed['status'] : 'abierta';
                 $departures[$seed['id']] = $this->upsert('catalog_product_departures', ['ref' => $seed['id']], [
                     'product_id' => $productId,
                     'departure_date' => $this->day($seed['date']),
                     'departure_time' => $seed['time'] ?? '08:00',
                     'capacity' => $capacity,
                     'sold' => $sold,
-                    'status' => in_array($seed['status'] ?? '', self::STATUSES, true) ? $seed['status'] : 'abierta',
+                    'status' => match (true) {
+                        $sold >= $capacity => 'completa',
+                        $status === 'completa' => 'abierta',
+                        default => $status,
+                    },
                     'guide_id' => $this->idByCode('ops_guides', $seed['guideId'] ?? null),
                     'vehicle_id' => $this->idByCode('ops_vehicles', $plates[$seed['vehicleId'] ?? ''] ?? null, 'plate'),
                     'meeting_point' => $seed['meeting'] ?? 'Por confirmar',
@@ -54,7 +61,7 @@ final class CatalogDeparturesSeeder
             }
         }
 
-        foreach (KitSeeds::read('catalogHolds') as $seed) {
+        foreach ($holds as $seed) {
             $departureId = $departures[$seed['depId']] ?? null;
 
             if ($departureId === null) {

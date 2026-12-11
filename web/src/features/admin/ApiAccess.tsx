@@ -3,7 +3,7 @@
 import { Activity, Ban, BarChart3, Check, CheckCircle2, Gauge, KeyRound, KeySquare, Link2, Minus, Pause, Play, Plus, Radar, RotateCw, Send, ShieldCheck, Trash2, UserRound, Webhook as WebhookIcon, XCircle } from "lucide-react";
 import Link from "next/link";
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
-import { createApiKey, createWebhook, deleteWebhook, loadDelivery, pingWebhook, redeliverWebhook, revokeApiKey, rotateWebhookSecret, setWebhookStatus, updateApiKeyOwner, updateWebhook } from "@/app/(backoffice)/admin/api/actions";
+import { createApiKey, createWebhook, deleteWebhook, loadDelivery, pingWebhook, redeliverWebhook, revokeApiKey, rotateWebhookSecret, setWebhookStatus, updateApiKey, updateApiKeyOwner, updateWebhook } from "@/app/(backoffice)/admin/api/actions";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
@@ -280,6 +280,21 @@ export function ApiKeysTable({ data }: { data: ApiOverview }) {
       cell: (apiKey) => (
         <RowActions>
           <KeyDetail apiKey={apiKey} scopes={data.scopes} history={data.key_history} />
+          {data.can_manage && apiKey.status === "active" && (
+            <PanelAction<AdminActionState> label="Editar" variant="ghost" size="sm" formId={`key-edit-${apiKey.code}`} trigger={(open) => <RowIcon tone="edit" label="Editar clave" onClick={open} />} title="Editar clave" description={`${apiKey.code} · el token no cambia: los sistemas que la usan siguen funcionando.`} submitLabel="Guardar cambios" action={updateApiKey} initial={ADMIN_INITIAL}>
+              {() => (
+                <>
+                  <input type="hidden" name="code" value={apiKey.code} />
+                  <TextField label="Nombre" name="name" required minLength={3} defaultValue={apiKey.name} />
+                  <div>
+                    <FieldLabel hint="Quitar un permiso corta al instante las llamadas que lo usaban.">Permisos</FieldLabel>
+                    <CheckChips name="scopes" options={data.scopes} defaultValues={apiKey.scopes} />
+                  </div>
+                  <TextField label="IP permitidas (opcional)" name="ips" defaultValue={apiKey.ips.join(", ")} placeholder="200.48.22.17, 161.132.8.0/24" hint="Direcciones o rangos CIDR separados por comas. Si lo dejas vacío, acepta llamadas desde cualquier IP." />
+                </>
+              )}
+            </PanelAction>
+          )}
           {data.can_manage && apiKey.status === "active" && (
             <PanelAction<AdminActionState> label="Responsable" variant="ghost" size="sm" formId={`key-owner-${apiKey.code}`} trigger={(open) => <RowIcon tone="edit" label="Cambiar responsable" icon={<UserRound size={15} />} onClick={open} />} title="Responsable sin asesor" description={`${apiKey.name} · ${ownerLabel(apiKey)}`} submitLabel="Guardar" action={updateApiKeyOwner} initial={ADMIN_INITIAL}>
               {() => (

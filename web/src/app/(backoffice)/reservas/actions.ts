@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ChangeImpact, ConfirmPreview, DirectPayload, DirectPlan, ReschedulePlan } from "@/lib/reservations";
+import type { ChangeImpact, ConfirmPreview, DirectPayload, DirectPlan, OperationOrderPreview, ReschedulePlan } from "@/lib/reservations";
 import { apiFetch } from "@/lib/server/api";
 import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 import { stepByField, wizardFailure, type WizardResult } from "@/lib/wizard";
@@ -79,6 +79,12 @@ export async function previewChange(code: string, payload: Record<string, unknow
 export async function previewConfirm(code: string): Promise<{ plan: ConfirmPreview | null; message: string | null }> {
   const result = await apiFetch<ConfirmPreview>(`/reservations/${encodeURIComponent(code)}/confirm-preview`);
   if (!result.ok) return { plan: null, message: result.error?.message ?? "No pudimos revisar la disponibilidad." };
+  return { plan: result.data ?? null, message: null };
+}
+
+export async function previewOperationOrder(code: string): Promise<{ plan: OperationOrderPreview | null; message: string | null }> {
+  const result = await apiFetch<OperationOrderPreview>(`/reservations/${encodeURIComponent(code)}/operation-order/preview`);
+  if (!result.ok) return { plan: null, message: result.error?.message ?? "No pudimos preparar la vista previa de la orden." };
   return { plan: result.data ?? null, message: null };
 }
 

@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteMessages;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ final class ResolvePublicSite
         $this->context->set($tenant);
         $request->attributes->set('tenant_id', $tenant);
 
-        return $next($request);
+        return app(SiteMessages::class)->translate($next($request));
     }
 
     private function byKey(string $key, Request $request): string

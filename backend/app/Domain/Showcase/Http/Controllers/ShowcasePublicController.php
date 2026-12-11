@@ -75,9 +75,9 @@ final class ShowcasePublicController
         return response()->json(['data' => $directory->posts(true)['items']]);
     }
 
-    public function post(string $slug, ShowcaseDirectory $directory): JsonResponse
+    public function post(Request $request, string $slug, ShowcaseDirectory $directory): JsonResponse
     {
-        return response()->json(['data' => $directory->publicPost($slug)]);
+        return response()->json(['data' => $directory->publicPost($slug, $request->query('lang'))]);
     }
 
     public function register(Request $request, ManageShowcaseAgencies $agencies): JsonResponse

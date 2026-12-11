@@ -21,6 +21,7 @@ use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Jobs\DefaultScheduledJobs;
 use App\Domain\Shared\Sequences\DefaultSequences;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteNavDefaults;
 use Carbon\CarbonImmutable;
 use Database\Seeders\CrmCatalogSeeder;
 use Illuminate\Support\Carbon;
@@ -230,6 +231,7 @@ final class ProvisionTenant
             ],
             'operations' => ['voucher_hours_before' => 72, 'assign_expiry_min' => 120, 'checkin_tolerance_min' => 15, 'modify_min_hours' => 48, 'max_pax_per_guide' => 16, 'offline_sync_min' => 10, 'pay_reminder_days' => 3, 'trip_notice_hours' => 48, 'incident_escalate_min' => 30, ...OperationsSettings::DEFAULTS],
             'channels' => $channels,
+            SiteNavDefaults::SECTION => SiteNavDefaults::forNewSite(),
         ];
 
         foreach ($sections as $section => $values) {

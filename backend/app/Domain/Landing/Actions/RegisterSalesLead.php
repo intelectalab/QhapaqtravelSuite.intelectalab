@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Landing\Actions;
 
+use App\Domain\Landing\Support\LandingChatSessions;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Http\Requests\DemoRequestStoreRequest;
 use App\Domain\Platform\Http\Requests\TenantProvisionRequest;
+use App\Jobs\ChatHandoff;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +21,7 @@ final class RegisterSalesLead
 
     private const KINDS = ['ventas' => 'demo', 'demo' => 'demo', 'prueba' => 'trial'];
 
-    public function __construct(private readonly PlatformSession $session) {}
+    public function __construct(private readonly PlatformSession $session, private readonly LandingChatSessions $chats) {}
 
     public static function validate(array $input): array
     {
@@ -36,6 +38,7 @@ final class RegisterSalesLead
             'plan' => ['nullable', 'string', 'max:20'],
             'message' => ['nullable', 'string', 'max:2000'],
             'transcript' => ['nullable', 'string', 'max:6000'],
+            'chat_session' => ['nullable', 'uuid'],
             'utm' => ['nullable', 'array'],
             'utm.*' => ['nullable', 'string', 'max:120'],
             'consent' => ['accepted'],
@@ -64,6 +67,11 @@ final class RegisterSalesLead
             return ['code' => $previous, 'repeated' => true];
         }
 
+        $chat = ($data['source'] ?? null) === 'chatbot' && filled($data['chat_session'] ?? null) ? $this->chats->find((string) $data['chat_session']) : null;
+        if ($chat !== null && $this->chats->turns($chat) !== []) {
+            $data['transcript'] = $this->chats->transcript($chat);
+        }
+
         $plan = filled($data['plan'] ?? null) ? $db->table('plans')->where('code', $data['plan'])->where('status', 'active')->first(['id']) : null;
         $message = trim(implode("\n\n", array_filter([
             $data['message'] ?? null,
@@ -71,7 +79,7 @@ final class RegisterSalesLead
             ! empty($data['utm']) ? 'Campaña: '.collect($data['utm'])->map(fn ($value, $key) => "{$key}={$value}")->implode(', ') : null,
         ])));
 
-        return $db->transaction(function () use ($db, $data, $email, $plan, $message): array {
+        return $db->transaction(function () use ($db, $data, $email, $plan, $message, $chat): array {
             $code = (string) $db->table('platform_demo_requests')->insertGetId([
                 'kind' => self::KINDS[$data['intent']],
                 'plan_id' => $plan?->id,
@@ -90,6 +98,11 @@ final class RegisterSalesLead
                 'consent_at' => now(),
             ], 'code');
             $this->session->log('Solicitud comercial', $code, 'lead_landing', null, trim((string) $data['company'])." · {$data['intent']} · {$data['source']}");
+
+            if ($chat !== null) {
+                $this->chats->update($chat, ['lead_code' => $code]);
+                ChatHandoff::dispatch((string) $chat->id, ChatHandoff::LEAD)->afterCommit();
+            }
 
             return ['code' => $code, 'repeated' => false];
         });

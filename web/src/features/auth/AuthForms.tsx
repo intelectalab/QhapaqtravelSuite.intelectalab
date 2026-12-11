@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert, Copy, KeyRound, Lock, Mail, ShieldCheck, Smartphone } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
@@ -146,12 +147,24 @@ export function MfaSetupForm({ begin, finish, next, switchHref, reason = "Tu rol
       ) : (
         <form action={action} className="flex flex-col gap-4">
           <ol className="flex flex-col gap-3 text-[13.5px] text-fg-2">
-            <li>
-              <b className="text-fg">1.</b> En tu aplicación elige <b className="text-fg">Agregar</b> y luego <b className="text-fg">Ingresar clave de configuración</b>.
-            </li>
+            {key.qr && (
+              <li className="flex flex-col gap-2">
+                <span>
+                  <b className="text-fg">1.</b> En tu aplicación elige <b className="text-fg">Agregar</b> y luego <b className="text-fg">Escanear un código QR</b>:
+                </span>
+                <span className="self-center rounded-2xl border border-line bg-white p-2.5" data-testid="mfa-qr">
+                  <Image src={key.qr} alt="Código QR para agregar KipuControl a tu aplicación" width={176} height={176} unoptimized className="block h-44 w-44" />
+                </span>
+              </li>
+            )}
+            {!key.qr && (
+              <li>
+                <b className="text-fg">1.</b> En tu aplicación elige <b className="text-fg">Agregar</b> y luego <b className="text-fg">Ingresar clave de configuración</b>.
+              </li>
+            )}
             <li className="flex flex-col gap-2">
               <span>
-                <b className="text-fg">2.</b> Escribe esta clave:
+                <b className="text-fg">2.</b> {key.qr ? "Si no puedes escanearlo, elige «Ingresar clave de configuración» y escribe esta clave:" : "Escribe esta clave:"}
               </span>
               <span className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-3">
                 <code className="min-w-0 flex-1 break-all font-mono text-[14px] font-semibold tracking-wider text-fg">{groupKey(key.secret)}</code>

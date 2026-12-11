@@ -7,9 +7,11 @@ namespace App\Domain\Integrations\Mail;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\OutboundMessage;
-use App\Domain\Integrations\Support\IntegrationCatalog;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\MailSenderName;
 use App\Domain\Platform\Support\NotificationThrottler;
+use Illuminate\Mail\Message;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 final class RoutedMessagingChannel implements MessagingChannel
@@ -35,7 +37,7 @@ final class RoutedMessagingChannel implements MessagingChannel
         $connection = $this->mailbox->connection();
 
         if ($connection === null) {
-            return IntegrationReadiness::enforced() ? AdapterResult::permanent(IntegrationCatalog::missing('email')) : $this->channels->send($message);
+            return IntegrationReadiness::enforced() ? $this->viaPlatform($message) : $this->channels->send($message);
         }
 
         try {
@@ -44,6 +46,31 @@ final class RoutedMessagingChannel implements MessagingChannel
             report($exception);
 
             return AdapterResult::transient($this->smtp->explain($exception, $connection));
+        }
+    }
+
+    private function viaPlatform(OutboundMessage $message): AdapterResult
+    {
+        try {
+            $replyTo = $this->mailbox->replyTo();
+            $agency = $this->mailbox->agencyName();
+            Mail::raw((string) ($message->body ?? ''), function (Message $mail) use ($message, $replyTo, $agency): void {
+                $mail->to($message->to)->subject((string) ($message->subject ?? ''));
+
+                if ($replyTo !== null) {
+                    $mail->replyTo($replyTo);
+                }
+
+                if ($agency !== null) {
+                    $mail->getSymfonyMessage()->getHeaders()->addTextHeader(MailSenderName::HEADER, $agency);
+                }
+            });
+
+            return AdapterResult::success('enviado', null);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return AdapterResult::transient('No pudimos enviar el correo con la cuenta de KipuControl.');
         }
     }
 

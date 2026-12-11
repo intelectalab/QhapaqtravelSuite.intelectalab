@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Platform\Http\Controllers;
 
 use App\Domain\Admin\Support\Branding;
+use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Platform\Actions\UpdateFormProtection;
+use App\Domain\Platform\Actions\UpdateMfaPolicy;
 use App\Domain\Platform\Actions\UpdateOutgoingMail;
 use App\Domain\Platform\Actions\UpdatePlatformSettings;
 use App\Domain\Platform\Models\PlatformUser;
@@ -97,6 +99,22 @@ final class PlatformSettingsController
         return response()->json(['data' => $forms->update((bool) $data['enabled'], (string) ($data['site_key'] ?? ''), $data['secret'] ?? null, $this->user($request))]);
     }
 
+    public function updateMfaPolicy(Request $request, UpdateMfaPolicy $policy): JsonResponse
+    {
+        $data = $request->validate([
+            'off' => ['required', 'boolean'],
+            'mode' => ['required', Rule::in(array_keys(MfaPolicy::MODES))],
+            'roles' => ['present', 'array'],
+            'roles.*' => ['string', Rule::in(MfaPolicy::baseRoleCodes())],
+        ], [
+            'off.*' => 'Indica si se pide el código de verificación.',
+            'mode.*' => 'Elige quién decide los roles que piden código.',
+            'roles.*' => 'Elige roles de la lista.',
+        ]);
+
+        return response()->json(['data' => $policy->update((bool) $data['off'], (string) $data['mode'], $data['roles'], $this->user($request))]);
+    }
+
     public function updateOutgoingMail(Request $request, UpdateOutgoingMail $mail): JsonResponse
     {
         $enabled = $request->boolean('enabled');
@@ -179,8 +197,10 @@ final class PlatformSettingsController
                 'usage_warn_pct' => ['required', 'integer', 'min:50', 'max:99'],
                 'api_key_days' => ['required', 'integer', 'min:1', 'max:30'],
             ],
+            'jobs' => ['catch_up' => ['required', 'boolean']],
             default => throw ApiException::notFound('La sección no existe.'),
         }, [
+            'catch_up.*' => 'Indica si los procesos perdidos se recuperan.',
             'ruc.*' => 'El RUC del emisor tiene 11 dígitos y empieza con 20.',
             'email.*' => 'Escribe un correo válido.',
             'igv_pct.*' => 'El IGV va de 0 a 30 %.',

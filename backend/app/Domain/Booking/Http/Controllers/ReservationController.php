@@ -165,6 +165,11 @@ final class ReservationController
         return response()->json(['data' => ['code' => $code, 'receivables' => $lifecycle->generateReceivables($code, $this->user($request))]]);
     }
 
+    public function operationOrderPreview(Request $request, string $code, ReservationLifecycle $lifecycle, OrderWorkflow $orders): JsonResponse
+    {
+        return response()->json(['data' => $lifecycle->operationOrderPreview($code, $this->user($request), $orders)]);
+    }
+
     public function operationOrder(Request $request, string $code, ReservationLifecycle $lifecycle, OrderWorkflow $orders): JsonResponse
     {
         $data = $request->validate(['coordinator_id' => ['nullable', 'uuid']], ['coordinator_id.*' => 'Elige un responsable de Operaciones.']);

@@ -284,3 +284,17 @@ export const DOC_TYPES = [
   { value: "PASAPORTE", label: "Pasaporte" },
   { value: "CE", label: "Carné de extranjería" },
 ];
+
+export interface ClientDataExport {
+  id: string;
+  code: string;
+  status: "en_cola" | "procesando" | "disponible" | "fallido" | "vencido";
+  case: string | null;
+  size_bytes: number | null;
+  counts: Record<string, number>;
+  requested_by: string | null;
+  created_at: string;
+  finished_at: string | null;
+  expires_at: string;
+  error: string | null;
+}

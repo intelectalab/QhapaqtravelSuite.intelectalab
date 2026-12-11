@@ -1,4 +1,4 @@
-import { Building2, Coins, Hash, History, Landmark, Layers, Radio, ScrollText, Wrench } from "lucide-react";
+import { Building2, Coins, Hash, History, Images, Landmark, Layers, Radio, ScrollText, ShieldCheck, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/shell/NoAccess";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -7,19 +7,48 @@ import { InfoTip } from "@/components/ui/InfoTip";
 import { SectionLayout, SectionNav } from "@/components/ui/SectionNav";
 import { TintCardTitle, TintTile } from "@/components/ui/Tinted";
 import { AuditTrail, KpiGrid } from "@/features/admin/AdminParts";
+import { AgencyLockoutCard, type AgencyLockoutOverview } from "@/features/admin/AgencyLockout";
 import { BusinessHoursCard } from "@/features/admin/BusinessHours";
+import { MfaRolesCard } from "@/features/admin/MfaRoles";
 import { SequencesTable, SettingsSections, type SettingsView } from "@/features/admin/Settings";
 import { TransferSettingsCard } from "@/features/admin/TransferSettings";
-import type { SettingsOverview, TransferValidationSettings } from "@/lib/admin";
+import type { MfaSecurityOverview, SettingsOverview, TransferValidationSettings } from "@/lib/admin";
 import { formatDateTime } from "@/lib/format";
 import { resolveSections } from "@/lib/sections";
 import { getResource } from "@/lib/server/resource";
+import { updateMfaRoles } from "./actions";
 
 export const metadata: Metadata = { title: "Configuración" };
 
 async function TransferPayments({ manage }: { manage: boolean }) {
   const settings = await getResource<TransferValidationSettings>("/settings/transfer-validation", "No pudimos cargar la configuración de pagos.");
   return settings ? <TransferSettingsCard settings={settings} manage={manage} index={0} /> : null;
+}
+
+async function Security({ manage }: { manage: boolean }) {
+  const [security, lockout] = await Promise.all([getResource<MfaSecurityOverview>("/settings/security", "No pudimos cargar la verificación en dos pasos."), getResource<AgencyLockoutOverview>("/settings/security/lockout", "No pudimos cargar el bloqueo por intentos fallidos.")]);
+  if (!security) return null;
+  const notice = security.platform.off
+    ? "La plataforma no pide código de verificación a ninguna agencia por ahora."
+    : !security.editable
+      ? "Los roles que piden código los define la plataforma para todas las agencias."
+      : security.configured
+        ? undefined
+        : "Usas la lista que propone la plataforma. Cámbiala si tu agencia necesita otra.";
+  return (
+    <div className="grid gap-5">
+      <MfaRolesCard
+        index={0}
+        roles={security.roles}
+        off={security.off}
+        updated={security.updated_at}
+        notice={notice}
+        info={<p>Roles internos de la agencia con sus usuarios activos o pendientes. Los clientes, pasajeros, agencias aliadas y proveedores entran por su portal y no usan código. Un usuario marcado «Exigir código» al invitarlo lo sigue usando aunque su rol no lo pida, y quien lo activó en Mi cuenta también, salvo con «No pedir código a nadie». Cada cambio queda en el historial.</p>}
+        editor={manage && security.editable ? { action: updateMfaRoles, version: security.lock_version, description: "Elige a qué roles se les pide el código de su aplicación de autenticación al entrar. Los cambios aplican desde el siguiente ingreso." } : undefined}
+      />
+      {lockout && <AgencyLockoutCard data={lockout} manage={manage} index={1} />}
+    </div>
+  );
 }
 
 export default async function ConfiguracionPage({ searchParams }: PageProps<"/admin/configuracion">) {
@@ -34,8 +63,10 @@ export default async function ConfiguracionPage({ searchParams }: PageProps<"/ad
       { group: "Cómo vende", id: "politicas", label: "Políticas comerciales", icon: <ScrollText size={15} /> },
       { group: "Cómo vende", id: "canales", label: "Canales", icon: <Radio size={15} /> },
       { group: "Cómo vende", id: "pagos", label: "Pagos y transferencias", icon: <Landmark size={15} /> },
+      { group: "Cómo vende", id: "catalogo", label: "Catálogo", icon: <Images size={15} /> },
       { group: "Cómo opera", id: "operacion", label: "Parámetros operativos", icon: <Wrench size={15} /> },
       { group: "Cómo opera", id: "series", label: "Series y correlativos", icon: <Hash size={15} /> },
+      { group: "Control", id: "seguridad", label: "Seguridad", icon: <ShieldCheck size={15} /> },
       { group: "Control", id: "historial", label: "Historial de cambios", icon: <History size={15} /> },
     ],
     seccion,
@@ -49,6 +80,8 @@ export default async function ConfiguracionPage({ searchParams }: PageProps<"/ad
       </Card>
     ) : active === "historial" ? (
       <AuditTrail entries={data.history} empty="Todavía no hay cambios de configuración." />
+    ) : active === "seguridad" ? (
+      <Security manage={data.can_manage} />
     ) : active === "pagos" ? (
       <TransferPayments manage={data.can_manage} />
     ) : active === "agencia" ? (

@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import type { BlogLocale } from "@/lib/blog-locales";
 import type { BlogList, BlogPost, PopupPage, PublicPopup } from "@/lib/landing-content";
 import { apiFetch } from "@/lib/server/api";
 
@@ -23,8 +24,8 @@ export async function getBlogList(filters: { site?: string | null; category?: st
   return result.ok ? result.data : null;
 }
 
-export async function getBlogPost(slug: string): Promise<BlogPost | null> {
-  const result = await apiFetch<BlogPost>(`/public/landing/blog/${encodeURIComponent(slug)}`, { auth: false });
+export async function getBlogPost(slug: string, lang: BlogLocale = "es"): Promise<BlogPost | null> {
+  const result = await apiFetch<BlogPost>(`/public/landing/blog/${encodeURIComponent(slug)}${lang === "es" ? "" : `?lang=${lang}`}`, { auth: false });
   return result.ok ? result.data : null;
 }
 

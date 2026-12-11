@@ -5,10 +5,10 @@ Registro del 6 de noviembre de 2026. Son las rutas que el código expone y que n
 | Grupo | Rutas | Decisión |
 | --- | --- | --- |
 | Alinear con el contrato | 0 | Ninguna. Las 109 que tenían equivalente en el contrato se movieron a su ruta el 6 de noviembre (sitio público, portales y back-office). |
-| Lectura de pantalla | 73 | Se quedan. Evitan varias llamadas por pantalla; se propone sumarlas al contrato como lecturas de interfaz. |
-| Editar, borrar o cambiar estado | 74 | Se quedan. Se propone sumarlas al contrato. |
+| Lectura de pantalla | 74 | Se quedan. Evitan varias llamadas por pantalla; se propone sumarlas al contrato como lecturas de interfaz. |
+| Editar, borrar o cambiar estado | 76 | Se quedan. Se propone sumarlas al contrato. |
 | Acción propia | 27 | Se quedan mientras negocio no las retire; se propone sumarlas al contrato. |
-| **Total** | **174** | |
+| **Total** | **177** | |
 
 Cómo regenerarlo: exportar el OpenAPI (`php artisan scramble:export --path=storage/openapi.generated.json`) y correr `python3 docs/kit/api/compare_contract.py backend/storage/openapi.generated.json --phase 3`; las rutas nuevas fuera del contrato deben agregarse a este registro. Cuando el registro esté vacío de rutas «Alinear», la CI puede correr con `--strict-extra`.
 
@@ -89,6 +89,7 @@ Cómo regenerarlo: exportar el OpenAPI (`php artisan scramble:export --path=stor
 | `GET /reservations/{}/changes/options` | Lectura de pantalla | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). |
 | `PATCH /reservations/{}` | Editar, borrar o cambiar estado | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. |
 | `GET /reservations/{}/confirm-preview` | Lectura de pantalla | Vista previa de disponibilidad por servicio antes de confirmar, con salidas alternativas y «Reprogramar» si hay bloqueo (04 §4.1). Pide `reservations.modify`. |
+| `GET /reservations/{}/operation-order/preview` | Lectura de pantalla | Vista previa de la orden operativa antes de generarla: tareas por defecto y una asignación por cada tour o traslado, sin escribir nada. Pide `operations.view`, como la generación. |
 
 ### Operaciones y móvil · spec 05 (18)
 
@@ -173,7 +174,7 @@ Cómo regenerarlo: exportar el OpenAPI (`php artisan scramble:export --path=stor
 | `PUT /portal/client/profile/consents/{}` | Editar, borrar o cambiar estado | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. |
 | `POST /portal/client/receivables/{}/payment-reports` | Acción propia | «Informar pago» del cliente (transferencia o depósito ya hecho): crea un pago `pendiente` que valida Finanzas. El contrato reserva `POST /portal/client/receivables/{id}/payments` para el pago en línea (08 §6.5); se separa siguiendo el modelo del portal B2B (`POST /b2b/receivables/{id}/payment-reports`, 08:564). Agregada el 11/11/2026. |
 
-### Administración y reportes · spec 09 (16)
+### Administración y reportes · spec 09 (18)
 
 | Ruta | Grupo | Equivalente en el contrato o motivo |
 | --- | --- | --- |
@@ -181,6 +182,8 @@ Cómo regenerarlo: exportar el OpenAPI (`php artisan scramble:export --path=stor
 | `GET /iam/roles/{}` | Lectura de pantalla | Detalle del rol en una sola llamada: experiencia, pantallas que ve (del mapa de acceso), usuarios con el rol y los últimos 30 cambios de permisos de la auditoría. El contrato solo trae la lista de roles y la matriz. Requiere `admin.roles.manage` o `admin.users.manage` (solo lectura, G5-20). |
 | `GET /settings/business-hours` | Lectura de pantalla | Horario de atención de la agencia (G7-25): días, resumen ES/EN, si está abierto ahora, próxima apertura y aviso «Carga tu horario de atención» mientras se usa el valor por defecto (lunes a viernes 08:00–19:00). También viene en `GET /settings` como `business_hours`. `admin.settings.manage`. |
 | `PUT /settings/business-hours` | Editar, borrar o cambiar estado | Guarda el horario estructurado (por día: abierto, apertura y cierre) en `sys_settings` › `general.business_hours`, con `lock_version` de la sección general y auditoría con el resumen antes y después. Lo usan el sitio, los avisos «Solo en horario de atención», el chat fuera de horario y los plazos en horas hábiles. `admin.settings.manage`. |
+| `GET /settings/security` | Lectura de pantalla | Verificación en dos pasos de la agencia (spec 09 §12-4): roles internos con usuarios y si piden código, si la agencia puede editarlos (la consola en «Cada agencia») y la lista de la plataforma. `admin.settings.manage`. |
+| `PUT /settings/security` | Editar, borrar o cambiar estado | Guarda en `sys_settings` › `security` los roles que piden código o «No pedir código a nadie» (`mfa_off`), con `lock_version` y auditoría de cada campo. 409 `CFG-MFA-01` si la consola no deja decidir a la agencia. `admin.settings.manage`. |
 | `GET /admin/api` | Lectura de pantalla | Agregado de la pantalla API y webhooks: entregas, apps OAuth, límites del plan, consumo, catálogos de permisos y eventos. Las listas del contrato (`/integrations/api-keys` y `/integrations/webhooks`) ya existen. |
 | `GET /admin/branding` | Lectura de pantalla | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). |
 | `GET /dashboard/home` | Lectura de pantalla | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). |
@@ -207,7 +210,7 @@ Cómo regenerarlo: exportar el OpenAPI (`php artisan scramble:export --path=stor
 | `GET /inbox/channel-accounts` | Lectura de pantalla | Cuentas de WhatsApp y correo de la bandeja (ID del número, buzón, plazo, estado y si el secreto del webhook está configurado, sin mostrarlo). Panel «Canales e integración» de la bandeja. |
 | `PUT /inbox/channel-accounts/{}` | Editar, borrar o cambiar estado | Crea o edita la cuenta de canal (`collab_channel_accounts`): ID del número o buzón, secreto del webhook cifrado, plazo de primera respuesta y estado (desconectar = `inactivo`). Audita cada campo; el secreto nunca se devuelve. |
 
-### Plataforma SaaS y API · spec 13 (37)
+### Plataforma SaaS y API · spec 13 (38)
 
 | Ruta | Grupo | Equivalente en el contrato o motivo |
 | --- | --- | --- |
@@ -217,6 +220,7 @@ Cómo regenerarlo: exportar el OpenAPI (`php artisan scramble:export --path=stor
 | `PUT /platform/settings/whatsapp-webhook` | Editar, borrar o cambiar estado | Token de verificación de la app de Meta para `GET /integrations/whatsapp/webhook`, desde Configuración de la consola. Se guarda cifrado en `platform_settings`, nunca se devuelve (solo «configurado») y se audita; `clear` lo quita. |
 | `GET /platform/audit-events/export` | Acción propia | Descarga en CSV hasta 5000 eventos de la auditoría de plataforma (7, 30, 90 o 365 días, con los mismos filtros del listado) y registra la exportación. |
 | `PUT /platform/settings/form-protection` | Editar, borrar o cambiar estado | Protección de formularios (Cloudflare Turnstile, spec 15 §585) desde Configuración de la consola. Prueba la clave secreta con Cloudflare, la guarda cifrada en `platform_settings`, nunca la devuelve y audita cada campo. |
+| `PUT /platform/settings/mfa-policy` | Editar, borrar o cambiar estado | Política de verificación en dos pasos de las agencias (SEC-BR-08 y spec 09 §12-4) en `platform_settings` › `mfa_policy`: «No pedir código a nadie», quién decide los roles (consola o cada agencia) y la lista de roles base. Audita cada campo. |
 | `GET /platform/demo-requests` | Lectura de pantalla | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). |
 | `GET /platform/dunning` | Lectura de pantalla | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). |
 | `GET /platform/features` | Lectura de pantalla | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). |
@@ -727,3 +731,174 @@ Agregado el 8 de diciembre de 2026. Diseño `Documentación/Diseños/2026-12-08-
 | `GET /platform/backups/{id}/download` | Lectura de pantalla | Descarga la copia diaria completa (cifrada si hay clave pública). Exige `reason` de 10 a 300 caracteres y audita `descargar_copia_plataforma` (crítica). |
 | `GET /platform/backups/restore-tests` | Lectura de pantalla | Pestaña Pruebas: pruebas de restauración (manuales y la automática del día 1), duración, tablas y filas comparadas, tablas con RLS y diferencias. |
 | `POST /platform/backups/restore-tests` | Acción propia | Prueba de restauración manual de una copia (por defecto la última correcta): la restaura en una base temporal, compara el conteo de filas por tabla con el registrado al respaldar y que las tablas con RLS la conserven, y borra la base. Si la copia está cifrada pide la clave privada. Audita `probar_restauracion`. Exige Idempotency-Key. |
+
+### Chatbot Kipu de la landing · spec 25 LND-15, LND-16 y LND-20 (5 rutas nuevas)
+
+Agregado el 11 de diciembre de 2026. La spec 25 y F3-LND-08 piden el widget `KipuChat` y solo nombran `POST /public/sales-leads` para el lead, que ya existía y se reutiliza con `source = chatbot`, `transcript` y el campo nuevo `chat_session` (enlaza el lead a la conversación, usa la transcripción guardada en el servidor y dispara `ChatHandoff`). El contrato no trae una ruta para conversar ni para configurar el chatbot. La IA es OpenAI con la clave de la consola (driver `landing_chat`, `fake` en pruebas). Sin clave, o con el simulador en producción, el chatbot no se ofrece.
+
+La colección `chat-sessions` de Payload vive en la tabla de plataforma `platform_landing_chat_sessions` (sin RLS, solo `platform_role`): hash del identificador de conversación del navegador, hash diario del visitante, página, mensajes, preguntas, paso a persona, código del lead y consumo de OpenAI (tokens y costo en USD). `PurgeChatSessions` (PLT-LND-2, diario 00:50) borra las de más días que la retención configurada (90 por defecto).
+
+| Ruta | Grupo | Equivalente en el contrato o motivo |
+| --- | --- | --- |
+| `GET /public/landing/chat` | Lectura de pantalla | Configuración pública del widget: `available` (falso si está apagado o sin IA), bienvenida, límites y paso a persona (`open_now` de lunes a viernes de 9:00 a 19:00 de Lima y el WhatsApp de ventas solo dentro de ese horario). 60/min. |
+| `POST /public/landing/chat` | Acción propia | Recibe `session` (UUID del navegador), `text` y `page`. Arma la conversación con lo guardado en el servidor, responde con los planes de `GET /public/plans`, los artículos y las preguntas frecuentes publicadas (LND-15), oculta números de tarjeta antes de enviar y de guardar, y registra tokens y costo. Devuelve `answer`, `intent` (`informacion`, `precios`, `demo`, `ventas`, `persona`, `fuera_de_tema`), `handoff` y `remaining`. 20/min por la ruta y el límite por hora por IP de la consola (429 `LND-15`); más preguntas que el máximo por conversación o un mensaje de más de 600 caracteres → 422 `LND-15`; apagado o sin IA → 409 `LANDING_CHAT_UNAVAILABLE`. Campo trampa `website`. |
+| `POST /public/landing/chat/handoff` | Acción propia | Paso a persona (LND-16): marca la conversación y encola `ChatHandoff` una sola vez, que envía el resumen por el correo de la plataforma al correo comercial configurado o a los Super Admin activos. 10/min; conversación desconocida → 404. |
+| `GET /platform/landing/chat` | Lectura de pantalla | Consola › Marketing de la vitrina › Chatbot Kipu: estado, si la IA está lista, bienvenida, límites, WhatsApp, correo comercial, retención, horario y `usage` del mes (conversaciones, preguntas, pasos a persona, leads, tokens y costo). También lo lee Integraciones › Inteligencia artificial. `admin.tenant.manage`. |
+| `PUT /platform/landing/chat` | Editar, borrar o cambiar estado | Enciende o apaga a Kipu (apagado por defecto) y guarda bienvenida, preguntas por conversación (4 a 40, 12 por defecto), preguntas por hora por IP (10 a 300, 40 por defecto), WhatsApp, correo comercial y días de retención (30 a 365, 90 por defecto). Encenderlo sin la clave de OpenAI → 422 `CFG-CHAT-01`. Audita cada campo como «Chatbot de la landing». `admin.tenant.manage`. |
+
+Diferencias con la spec: `ChatHandoff` avisa por correo y no por WhatsApp, porque la plataforma no tiene un número de WhatsApp propio que envíe mensajes (el conector de mensajería envía en nombre de cada agencia). El visitante, dentro del horario, abre `wa.me` con el resumen. Los textos legales de la landing están solo en `web/` (provisionales): Kipu enlaza a esas páginas pero no los lee.
+
+### Blog editable desde la consola y desde cada agencia (sin rutas nuevas)
+
+Agregado el 11 de diciembre de 2026. Decisión del equipo: los artículos se escriben en KipuControl, no en Payload. La spec 24 §11 y la spec 25 ponen el blog de Rutas Libres y el de la landing en colecciones de Payload. Aquí el editor principal es la consola (Consola › Blog, pestañas KipuControl y Rutas Libres), y cada agencia escribe los suyos en Canales › Blog. El código de `vitrina-cms/` y la ruta `POST /platform/blog/webhooks/payload` se conservan apagados; si algún día se enciende Payload, un artículo editado en la consola deja de estar enlazado a Payload.
+
+- Se quitaron las pantallas que solo mostraban el estado de sincronización con Payload: Consola › Integraciones › Blog de la vitrina, Marketing de la vitrina › Blog en Payload y › Artículos del blog, y la pestaña Blog SEO de Consola › Vitrina. `GET|PUT /platform/integrations/payload` y `POST /platform/integrations/payload/secret` siguen existiendo sin pantalla.
+- Cambio en una ruta existente: `PATCH /platform/showcase/posts/{id}` ya no responde 409 `POST_IN_PAYLOAD`. Si el artículo venía de Payload, guardar lo toma la consola: `payload_id` y `synced_at` quedan en `null` y `source` pasa a `nativo`.
+- Cambio de permiso: `GET|POST /platform/showcase/posts` y `PATCH /platform/showcase/posts/{id}` exigen `platform.blog.manage` (antes `admin.tenant.manage`), igual que las del blog de la landing, para que el rol Contenidos edite los dos blogs. Los nombres de ruta no cambian. Los artículos de Rutas Libres se archivan; no tienen ruta para borrarlos.
+- Cambio en una ruta existente: `GET /cms/contents` acepta `filter[type]` (uno de los tipos del CMS) y devuelve solo ese tipo. Canales › Blog lo usa con `Artículo` y Canales › CMS deja de mostrar los artículos. El cuerpo admite hasta 50 000 caracteres (antes 20 000).
+- Formato del cuerpo: el editor guarda el mismo texto con marcas que ya leían los blogs públicos (`##`, `###`, listas, `> Título: texto`, tablas, `---`, `**negrita**`, `_cursiva_`, `[texto](url)`), así que los artículos existentes no se migran.
+
+### Portada e imágenes en los artículos del blog (4 rutas nuevas)
+
+Agregado el 11 de diciembre de 2026. Extiende el blog editable: cada artículo puede tener una portada y llevar imágenes dentro del texto. Una imagen dentro del cuerpo se guarda como una línea sola `![descripción](imagen:<uuid>)`; los blogs públicos la muestran y el conteo de palabras la ignora (también ignora los símbolos de formato, en el backend con `ArticleText`).
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `POST /platform/blog/images` | Acción propia | Sube una imagen JPG, PNG o WebP de hasta 5 MB para un blog de la plataforma (`site`: `kipucontrol` o `rutaslibres`). Pasa por el antivirus de adjuntos; responde 201 con `id`, `width` y `height`. Error 422 `BLOG-IMG-01`. Audita en la consola. `platform.blog.manage`. |
+| `GET /public/blog/images/{id}` | Lectura pública | Devuelve el archivo de una imagen de los blogs de la plataforma, con caché inmutable. |
+| `POST /cms/images` | Acción propia | Sube una imagen a la galería del sitio de la agencia (la misma de Administración › Personalización) para usarla como portada o dentro de un artículo. `channels.cms.publish`. |
+| `GET /cms/images/{id}` | Lectura de pantalla | Devuelve una imagen de la galería de la agencia para el editor del blog. `channels.cms.publish`. |
+
+Cambios en rutas existentes: `POST|PATCH /platform/landing/posts` y `POST|PATCH /platform/showcase/posts` aceptan `cover_image_id` y `cover_alt`; la portada tiene que ser una imagen del mismo blog (422 `BLOG-IMG-02`). `POST|PATCH /cms/contents` aceptan los mismos campos; la portada tiene que ser una imagen de la galería de la agencia (422 `CMS-BR-07`). Las lecturas públicas del blog devuelven `cover` (`id` y `alt`) o `cover_image_id` y `cover_alt`. `DELETE /admin/site-design/images/{id}` responde 422 `SITE-BR-05` si la imagen es portada o está dentro de un artículo. Columnas nuevas: `cover_image_id` y `cover_alt` en `platform_blog_posts` y `cms_contents`; tabla nueva `platform_blog_images`.
+
+### Tanda del 11 de diciembre, grupo F: WhatsApp, billeteras y dudas del 24 nov
+
+Agregado el 11 de diciembre de 2026.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `POST /inbox/whatsapp-templates/team` | Acción propia | Agrega en borrador las plantillas de avisos al equipo que falten (`servicio_asignado`, `servicio_reasignado`, `servicio_liberado`, `incidencia_critica`) en la cuenta de WhatsApp conectada; responde 201 con `added` y el resumen de plantillas. Audita «Plantilla WhatsApp». `inbox.whatsapp.manage`. |
+| `GET /platform/settings/quota-brake` | Lectura de pantalla | Consola › Configuración › Freno de avisos al 100 % del plan: avisos que se pueden exceptuar del freno (seguridad, invitaciones, ARCO, incidencias críticas), su estado y si es el valor recomendado. `admin.tenant.manage`. |
+| `PUT /platform/settings/quota-brake` | Editar, borrar o cambiar estado | Guarda `exempt[]` (claves de la lista). Sin cambios → 422 `CFG-BR-01`. Audita un evento por aviso como «Freno de avisos al 100 %». `admin.tenant.manage`. |
+
+Cambios en rutas existentes: `PATCH /inbox/whatsapp-templates/{id}` acepta `action: enviar` (solo borradores; otro estado → 409 `WA-STATUS`). `POST /public/pay/{token}/checkout` acepta `phone` (9 dígitos) y `otp` (6 dígitos) para cobrar Yape por la pasarela de la agencia; `GET /public/pay/{token}` devuelve en cada medio `flow` (`tarjeta`, `codigo`, `externo`) y `hint`. `PATCH /settings/operations` acepta `b2b_agreement_email` y `quote_offers_in_documents` (apagados por defecto). `GET /public/quotes/{token}` devuelve `external_offers` (vacío si la agencia no lo activa). `POST /public/me/arco-requests` ya no responde 403 `PORTAL_CUSTOMER_ONLY` al pasajero: abre el caso sobre sus propios datos y el perfil del pasajero lista solo sus solicitudes.
+
+### Tanda del 11 de diciembre, grupo C: robots.txt configurable y alta con Google (8 rutas nuevas)
+
+Agregado el 11 de diciembre de 2026. Decisión 14 de la tanda (rastreadores de entrenamiento de IA) y alta con Google de la spec 25 (paso 1 «con Google Workspace», F3-LND-02).
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /public/landing/robots` | Lectura de pantalla | Lo lee `web/src/app/robots.ts`: `allow_ai_training` (falso por defecto) y las listas de rastreadores de entrenamiento y de asistentes que responden. 60/min. |
+| `GET /platform/landing/crawlers` | Lectura de pantalla | Consola › Marketing de la vitrina › Buscadores e IA. `admin.tenant.manage`. |
+| `PUT /platform/landing/crawlers` | Editar, borrar o cambiar estado | Guarda `allow_ai_training`. Sin cambios → 422 `CFG-BR-01`. Audita «Rastreadores de la landing». `admin.tenant.manage`. |
+| `GET /platform/integrations/google-signup` | Lectura de pantalla | Consola › Integraciones › Alta con Google: estado, ID de cliente, pista del secreto (nunca el secreto), URI de redirección y origen que se registran en Google Cloud, y último uso. `admin.tenant.manage`. |
+| `PUT /platform/integrations/google-signup` | Editar, borrar o cambiar estado | Guarda `enabled`, `client_id` (`*.apps.googleusercontent.com`) y `client_secret` (cifrado; vacío lo conserva). Encender sin ID o sin secreto → 422 `CFG-GOOGLE-01`. Audita cada campo como «Alta con Google». `admin.tenant.manage`. |
+| `GET /public/landing/google` | Lectura de pantalla | `available`: verdadero solo con la conexión encendida y las dos claves. Sin eso el botón no se muestra. 60/min. |
+| `POST /public/landing/google/start` | Acción propia | Recibe `plan` y `cycle`, guarda `state` y `nonce` 10 minutos y devuelve la `url` de Google (`openid email profile`). Sin claves → 409 `GOOGLE_SIGNUP_UNAVAILABLE`. 10/min. |
+| `POST /public/landing/google/callback` | Acción propia | La llama `web/src/app/(software)/software/alta-con-google/route.ts` con `code` y `state`. Canjea el código con el adaptador `GoogleIdentity` (real `GoogleOAuthIdentity`, falso `FakeGoogleIdentity` fuera de producción), exige correo verificado y devuelve un `ticket` de 30 minutos con `plan` y `cycle`. Estado vencido o reusado → 422 `GOOGLE_SIGNUP_EXPIRED`; correo sin verificar → 422 `GOOGLE_EMAIL_UNVERIFIED`; Google rechaza → 422 `GOOGLE_SIGNUP_FAILED`. 10/min. |
+| `GET /public/landing/google/tickets/{ticket}` | Lectura de pantalla | Nombre y correo del ticket para rellenar el formulario. Vencido → 404. 30/min. |
+
+Cambio en una ruta existente: `POST /public/signups` acepta `google_ticket`. Si viene, el correo debe ser el del ticket (si no, 422 `GOOGLE_SIGNUP_EXPIRED` en `email`), el alta guarda `email_verified_via = google` y la auditoría «Alta landing» lo dice. El ticket se borra al crear la cuenta. La contraseña se sigue pidiendo porque el inicio de sesión es con correo y contraseña.
+
+#### Grupo C, segunda parte: vista previa e idiomas del blog de la consola (5 rutas nuevas)
+
+Sobre el blog que se edita en la consola (KipuControl y Rutas Libres, `platform_blog_posts`). Payload sigue apagado. Tabla nueva `platform_blog_post_translations` (migración `2026_12_11_tanda_c_01_traducciones_del_blog`): una fila por artículo e idioma (`en`, `pt`), el español sigue en `platform_blog_posts`. `{site}` es `kipucontrol` o `rutas-libres`.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `POST /platform/blog/{site}/posts/{id}/preview` | Acción propia | Firma (HMAC con la clave de la app) un enlace de vista previa de 30 minutos para el artículo en cualquier estado. 201 con `token`, `expires_at`, `minutes`, `locales`. Audita `vista_previa`. `platform.blog.manage`, 30/min. |
+| `GET /public/blog-preview/{token}` | Lectura de pantalla | El artículo guardado (borrador incluido) para `/software/vista-previa/{token}`, con `?lang=en|pt`. `Cache-Control: no-store` y `X-Robots-Tag: noindex, nofollow`. Firma alterada → 404; vencido → 422 `BLOG-PREVIEW-01`. 60/min. |
+| `GET /platform/blog/{site}/posts/{id}/translations` | Lectura de pantalla | Las dos traducciones (traducida o no, título, resumen, texto, palabras, fecha) y el título y palabras del original. |
+| `PUT /platform/blog/{site}/posts/{id}/translations/{locale}` | Editar | `title` 10–200, `excerpt` 20–320, `body` opcional (vacío = se muestra el texto en español). Idioma distinto de `en`/`pt` → 422 `BLOG-LANG-01`; sin cambios → 422 `CFG-BR-01`. Audita `traducir` o `editar_traduccion`. |
+| `DELETE /platform/blog/{site}/posts/{id}/translations/{locale}` | Eliminar | Quita la traducción. Audita `quitar_traduccion`. |
+
+Cambios en rutas existentes: `GET /public/landing/blog/{slug}` y `GET /showcase/posts/{slug}` aceptan `?lang=en|pt` y devuelven `locale` y `locales` (un idioma sin traducir cae al español). `GET /public/landing/blog` y `GET /showcase/posts` suman `locales` a cada artículo, que la web usa para `hreflang` y para los `xhtml:link` del mapa del sitio.
+
+### Tanda 11 dic · E2: tiempo real y rooming en PDF
+
+Agregado el 11 de diciembre de 2026 (grupo E2). Rutas en `backend/routes/modules/tanda-11dic-e2.php`.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `POST /broadcasting/auth` | Acción propia | Firma la suscripción de Reverb (protocolo Pusher) al canal `private-tenant.{tenant}.user.{user}`. Solo el canal propio del usuario; otro canal → 403 `SEC-BR-12`; `socket_id` mal formado → 422. 60/min. |
+| `GET /me/realtime` | Lectura de pantalla | Dice si el tiempo real está encendido (broadcaster `reverb` con clave), el canal del usuario y el evento `notification.created` que refresca la campana. |
+
+Cambio en una ruta existente: `GET /ops/rooming-lists/{id}/document` acepta `?format=pdf` y devuelve la rooming list en PDF con el membrete de la agencia. Audita «Rooming list» con la acción `descargar_pdf`. Sin el parámetro sigue devolviendo el JSON de vista previa.
+
+### Tanda 11 dic · E1: editar claves de API y compras durante la prueba
+
+Agregado el 11 de diciembre de 2026 (grupo E1). Rutas en `backend/routes/modules/tanda-11dic-e1.php` y `backend/routes/platform/tanda-11dic-e1.php`. El contrato trae crear y revocar claves, pero no editarlas; tampoco un ajuste de consola para las compras de pago único de una agencia en prueba.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `PATCH /integrations/api-keys/{code}` | Editar | `name` (3–120), `scopes` (de `ApiDirectory::SCOPES`, al menos uno) e `ips` (máximo 10, IP o CIDR). Exige `admin.api.manage`. Clave revocada o vencida → 422 `API-BR-01`. El token no cambia. Audita «Clave de API» con la acción `editar`. |
+| `PATCH /platform/trial-purchases` | Editar | `mode` `cobrar` (por defecto) o `bloquear`. Con `bloquear`, una agencia en prueba que compra una plantilla premium o un paquete de créditos recibe 422 `TRIAL_PURCHASE_BLOCKED`. `GET /platform/trials` devuelve `trial_purchases`. Audita «Facturación» (`compras_en_prueba`). |
+
+Cambios sin ruta nueva:
+- PLN-BR-02: `subscriptions.price_locked_until`, `locked_price_month` y `locked_price_year`. Al cambiar el precio de un plan (`PUT`/`PATCH /platform/plans/{code}`), las suscripciones vivas de ese plan conservan el precio anterior 30 días, la agencia recibe el aviso por correo y queda auditado `cambio_condiciones`. `PlatformInvoicer::issue` usa el precio guardado mientras el periodo empiece dentro del plazo.
+- Ajustes de agencia nuevos en `PATCH /settings/{section}`: `operations.rest_gap_mode` (`avisar` por defecto, `bloquear`), `policies.converted_status` (`confirmada` por defecto, `pendiente_proveedor`) y `currency.foreign_zero_tax` (`true` por defecto).
+- `crm_cases.subject` pasa a `text` y las hojas del libro de reclamaciones guardan `subject`, `description`, `detail`, `request` y `consumer` cifrados (`kc1:`); las rutas devuelven el texto legible.
+
+### Catálogo: orden del carrusel, relacionados y personalización · spec 15 (3 rutas nuevas)
+
+Agregado el 11 de diciembre de 2026 (tanda B, `routes/modules/tanda-11dic-B.php`). El contrato trae `GET`, `POST` y `DELETE` para relacionados y grupos de personalización, pero no una ruta para editarlos; tampoco una para ordenar las fotos de un golpe. Las tres exigen `catalog.products.update`, aceptan `lock_version` (o `If-Match`) y quedan en la auditoría del producto.
+
+| Ruta | Grupo | Equivalente en el contrato o motivo |
+| --- | --- | --- |
+| `POST /catalog/products/{id}/media/reorder` | Editar, borrar o cambiar estado | Recibe `ids` con todas las fotos del producto en el nuevo orden (cada una una sola vez) y guarda `sort_order`. Arrastrar y soltar en la ficha y en Catálogo › Carruseles. La portada sigue primero. Falta o sobra una foto → 422. |
+| `PATCH /catalog/products/{id}/related/{relId}` | Editar, borrar o cambiar estado | Cambia `relation` (Complementario, Alternativo, Upgrade, Cross-sell, Upsell). `relId` es el id de la relación o el código del producto relacionado, igual que el `DELETE` del contrato. |
+| `PATCH /catalog/products/{id}/config-groups/{groupId}` | Editar, borrar o cambiar estado | Renombra el grupo y reemplaza sus opciones (2 a 20, `label` y `price_delta`), con la misma validación que el `POST` del contrato. Nombre repetido → 422 `CAT-BR-30`. |
+
+Cambios sin ruta nueva:
+- `POST /catalog/products/{id}/media` acepta `wizard` (booleano). Una foto subida desde el asistente de producto queda con `wizard_pending_at` hasta que el paso Contenido se guarda. `catalog:purge-wizard-photos` (cada hora) borra las que siguen pendientes después de 24 horas (decisión 7).
+- `PATCH /settings/catalog` (sección nueva `catalog`): `site_min_photos` de 0 a 10, 0 por defecto (decisión 6). Con un mínimo mayor que 0, publicar el canal E-commerce o CMS de un producto activo con menos fotos visibles responde 422 `CAT-BR-29` con `minimum` y `visible`. No afecta a cotizaciones, reservas ni otros canales.
+- `GET /catalog/carousels`, `GET /catalog/carousels/{code}` y `GET /catalog/products/form-options` suman `photo_rule` (`recommended` = 3, `minimum`). Cada fila de carrusel suma `for_site`.
+- `POST /ai/requests`, `POST /catalog/imports` y `POST /cms/ai/jobs` (textos) ya no llaman a OpenAI dentro de la petición: responden con el pedido en `pending` o `en_cola` y el trabajo `RunAiTask` corre en la cola `ai`. La pantalla consulta el estado con los `GET` que ya existían.
+- `GET /catalog/imports/{code}` suma `checks` (etiquetas) y, por producto, `place` y `checks`. `confidence` ya no viene del modelo: es la suma de reglas (nombre 30 %, destino del catálogo 20 %, duración dicha 15 %, precio 25 %, moneda dicha 10 %). La fuente muestra el nombre original del archivo (`source_name`).
+- `GET /cms/ai/jobs/{code}` suma `unverified`: cifras de la propuesta que no están en la ficha.
+
+### Sitio web: páginas de fábrica, logo en documentos, secciones libres y SVG · spec 23 (3 rutas nuevas)
+
+Agregado el 11 de diciembre de 2026 (tanda A2, `routes/platform/tanda-11dic-a2.php` y `routes/modules/tanda-11dic-a2.php`). El contrato no trae ajustes para el menú de fábrica de los sitios ni para el uso del logo fuera del sitio.
+
+| Ruta | Grupo | Equivalente en el contrato o motivo |
+| --- | --- | --- |
+| `GET /platform/settings/site-defaults` | Lectura de pantalla | Páginas visibles de fábrica en sitios nuevos (`nav_visible`, `factory`, `pages`, `updated_at`). Exige `admin.tenant.manage` en la consola. |
+| `PUT /platform/settings/site-defaults` | Editar | Recibe `nav_visible` (al menos una página del menú). Sin cambios → 422 `CFG-BR-01`. Audita «Sitios nuevos de las agencias». Se copia a `sys_settings.site_defaults` en el alta; los sitios existentes no cambian (decisión 2). |
+| `PUT /admin/site-design/logo-usage` | Editar | `use_in_documents` (booleano, encendido de fábrica, sección `site_logo`). Exige `admin.settings.manage`; audita «Sitio web» › «Logo en documentos y portales» (decisión 4). |
+
+Cambios sin ruta nueva:
+- `PUT /admin/site-design/draft` ya no rechaza secciones libres incompletas: guarda y devuelve `issues` (campo → mensaje). `GET /admin/site-design` suma `issues`, `collections` (categorías del catálogo) y `logo_usage`.
+- `POST /admin/site-design/publish` responde 422 `SITE-BR-08` con `details.issues` si una sección libre visible está incompleta.
+- Secciones libres nuevas: `servicios`, `colecciones` (`category`), `horarios_hoy`, `prensa`, `clientes`, `casos`; los elementos suman `href` (https) e `image_id`. `GET /public/home` suma `kinds`, `collections` y `today`.
+- `POST /admin/site-design/images` acepta SVG saneado (sin scripts, eventos, `foreignObject` ni enlaces externos); `GET /public/site/images/{id}` lo sirve con CSP `default-src 'none'; sandbox`, responde 404 para imágenes borradas que no usa la versión publicada y cachea 1 hora (antes 1 día, inmutable).
+- Membrete de PDF (`AgencyLetterhead`, `ReportBranding`) y sesiones de los portales de clientes, agencias aliadas y proveedores suman `logo`.
+- Tarea `JOB-WEB-6` (`PurgeSiteImages`, diaria 03:20, cola `low`): borra archivo y fila de las imágenes quitadas de la galería hace más de 30 días, salvo las de la versión publicada.
+
+### Consola, seguridad, respaldos y correo de la plataforma · specs 00, 19, 22, 23 (13 rutas nuevas)
+
+Agregado el 11 de diciembre de 2026 (tanda D, `routes/platform/tanda-11dic-D.php` y `routes/modules/tanda-11dic-D.php`). El contrato no trae ajustes de remitente, bloqueo configurable, paquete ARCO de acceso, vista de la papelera ni paquetes de pedidos del asistente.
+
+| Ruta | Grupo | Equivalente en el contrato o motivo |
+| --- | --- | --- |
+| `GET /platform/settings/mail-sender` | Lectura de pantalla | Nombre del remitente cuando el correo de una agencia sale por la plataforma (`mode`, `modes` con ejemplo, `updated_at`). Exige `admin.tenant.manage`. |
+| `PUT /platform/settings/mail-sender` | Editar | `mode`: `agencia_via` (de fábrica, «Agencia vía KipuControl») o `plataforma`. Sin cambios → 422 `CFG-BR-01`. Audita «Nombre del remitente» (decisión 1). |
+| `GET /platform/settings/login-lockout` | Lectura de pantalla | Bloqueo por intentos fallidos de la plataforma (`attempts`, `minutes`, `notify`, `limits`). Sin valor guardado rigen `LOGIN_LOCKOUT_*` del `.env`. |
+| `PUT /platform/settings/login-lockout` | Editar | `attempts` 3–20, `minutes` 5–1440, `notify` (aviso por correo, encendido de fábrica). Audita cada campo (decisión 12). |
+| `GET /platform/ai/request-packs` | Lectura de pantalla | Paquete extra de pedidos del asistente por plan (`requests`, `price`, `active`, `monthly_quota`). Apagados de fábrica. También para el rol Facturación. |
+| `PUT /platform/ai/request-packs/{plan}` | Editar | `requests` 10–10000, `price`, `active`. Audita «Paquete de pedidos del asistente». |
+| `GET /platform/backups/legacy` | Lectura de pantalla | Volcados `.sql.gz` heredados de `/var/backups/kipucontrol`, solo lectura (nombre, tamaño, fecha, ruta en el servidor). |
+| `GET /settings/security/lockout` | Lectura de pantalla | Bloqueo efectivo de la agencia: valores de la plataforma, los propios y los límites. Exige `admin.settings.manage`. |
+| `PUT /settings/security/lockout` | Editar | `attempts` y `minutes` (vacío = el de la plataforma); solo endurecen: 422 `CFG-LOCK-01`/`CFG-LOCK-02`. Audita en «Configuración». |
+| `GET /admin/trash/{table}/{id}` | Lectura de pantalla | Vista de solo lectura del registro borrado (campos sin secretos ni ids, padres resueltos). Exige `admin.backups.manage`. |
+| `GET /crm/clients/{code}/data-exports` | Lectura de pantalla | Paquetes ARCO de acceso del cliente (estado, tamaño, vence). Vence los disponibles pasados los 7 días. |
+| `POST /crm/clients/{code}/data-exports` | Acción propia | Arma en la cola (`BuildClientDataExport`, cola `reports`) el ZIP con `datos.json`, `resumen.pdf`, `LEEME.txt` y documentos. `case` opcional (solicitud ARCO del cliente, si no 422 `ARCO-04`); uno a la vez (409 `ARCO-06`); asesores con cartera propia → 403 `ARCO-03`. 202. Audita «Datos del cliente». |
+| `GET /crm/data-exports/{id}/download` | Acción propia | URL firmada de 5 minutos; vencido o sin archivo → 410 `ARCO-07`. Audita la descarga. |
+| `POST /ai/request-packs/purchase` | Acción propia | Compra el paquete activo del plan (`admin.billing.manage`, `Idempotency-Key`). Lo suma a la suscripción (`ai_request_pack`) y amplía el cupo del mes. Sin paquete a la venta → 422 `AI_PACK_INACTIVE`. |
+
+Cambios sin ruta nueva:
+- Roles de consola `soporte` y `facturacion` (`config/access.php` › `platform_roles` y `platform_grants`). Un 403 de la consola lista en `required_permissions` el permiso de Super Admin y los alternativos que darían acceso a esa ruta.
+- `POST /ai/requests` y `POST /catalog/imports` con el cupo agotado: 429 `AI_QUOTA_EXCEEDED` ofrece el paquete en `details.offer` solo si está a la venta. `GET /ai/usage` suma `extra` y `pack_offer`.
+- Tarea `JOB-IA-3` (`ExpireAiPacks`, diaria 00:15, cola `low`): vence lo que queda de un paquete de créditos de contenido de pago único a los 12 meses (spec 23 IA-06).
+- `php artisan cifrado:revisar` también revisa los adjuntos cifrados de mensajes (`--sin-archivos` para omitirlos; `--recifrar` los vuelve a cifrar con la clave actual).

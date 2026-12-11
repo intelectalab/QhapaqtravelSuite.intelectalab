@@ -71,6 +71,19 @@ final class QuoteLifecycle
         return ['required' => $required, 'status' => $last?->status, 'note' => $last->decision_note ?? $last?->request_note];
     }
 
+    public function selfApprovalBlocked(object $version, string $userId): bool
+    {
+        $requester = DB::table('quote_internal_approvals')->where('quote_version_id', $version->id)->where('status', 'pendiente')->value('requested_by');
+
+        if ($requester === null || (string) $requester !== $userId) {
+            return false;
+        }
+
+        $forbid = DB::table('collab_approval_rules')->whereNull('deleted_at')->where('request_type', 'quote')->where('level', 1)->where('is_active', true)->value('forbid_self_approval');
+
+        return $forbid === null || (bool) $forbid;
+    }
+
     public function newVersion(string $code, User $actor): void
     {
         DB::transaction(function () use ($code, $actor): void {
@@ -219,6 +232,10 @@ final class QuoteLifecycle
 
             if ($versionNo !== null && $versionNo !== (int) $quote->current_version_no) {
                 throw ApiException::conflict('QTE-BR-15', "Solo se decide sobre la versión vigente (v{$quote->current_version_no}).");
+            }
+
+            if ($this->selfApprovalBlocked($version, (string) $actor->getKey())) {
+                throw ApiException::forbidden('APR-BR-03', 'No puedes decidir tu propia solicitud de aprobación. La decide otra persona de Gerencia.');
             }
 
             if ($approve && $this->overCap($version) && ! $actor->can('quotes.discount_override')) {

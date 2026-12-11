@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Iam\Support\Invitations;
+use App\Domain\Platform\Support\PlatformSettings;
 use App\Domain\Shared\Jobs\JobCatalog;
 use App\Domain\Shared\Outbox\OutboxMessagePublished;
 use App\Jobs\ExpireAvailabilityHolds;
@@ -13,6 +14,7 @@ use App\Jobs\SendPaymentReminders;
 use App\Jobs\SendPlainMail;
 use App\Jobs\SyncSupplierAdapters;
 use App\Jobs\TenantJob;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -57,6 +59,26 @@ it('JOB-02 vence las cotizaciones abiertas con validez pasada y audita como Sist
         ->and($audit->actor_id)->toBeNull()
         ->and(scheduledJob('JOB-02')->last_status)->toBe('ok')
         ->and(scheduledJob('JOB-02')->last_result)->toContain('cotización vencida');
+});
+
+it('JOB-02 anula la aprobación interna pendiente de una cotización vencida y el listado deja de mostrarla', function () {
+    $quote = rowOf('quote_quotes', 'COT-2026-00188');
+    $approvalId = (string) Str::uuid7();
+    inTenantA(function () use ($quote, $approvalId) {
+        DB::table('quote_quotes')->where('id', $quote->id)->update(['status' => 'enviada', 'valid_until' => '2026-09-01']);
+        DB::table('quote_internal_approvals')->where('quote_version_id', $quote->current_version_id)->where('status', 'pendiente')->update(['status' => 'anulada']);
+        DB::table('quote_internal_approvals')->insert(['id' => $approvalId, 'tenant_id' => tenantA()->getKey(), 'quote_version_id' => $quote->current_version_id, 'reasons' => '[]', 'over_cap' => false, 'requested_by' => seedUser('U03')->id, 'requested_at' => now(), 'request_note' => 'Descuento por grupo', 'status' => 'pendiente', 'created_by' => seedUser('U03')->id, 'created_at' => now()->addMinute()]);
+    });
+    actingAsSeed('U01');
+
+    $listed = collect($this->getJson('/api/v1/quotes?filter[code]=COT-2026-00188')->assertOk()->json('data'))->firstWhere('code', 'COT-2026-00188');
+    expect($listed['status'])->toBe('vencida')->and($listed['internal_status'])->toBeNull();
+
+    runTenantJob(new ExpireQuotes);
+
+    $audit = inTenantA(fn () => DB::table('audit_events')->where('entity_id', 'COT-2026-00188')->where('action', 'anular_aprobacion_interna')->first());
+    expect(inTenantA(fn () => DB::table('quote_internal_approvals')->where('id', $approvalId)->value('status')))->toBe('anulada')
+        ->and($audit?->after_value)->toBe('cotización vencida');
 });
 
 it('JOB-02 no toca las cotizaciones vigentes ni las ya convertidas', function () {
@@ -192,6 +214,60 @@ it('el despachador respeta los procesos pausados', function () {
     $this->artisan('jobs:run-due', ['--tenant' => 'TNT-0001', '--at' => '2026-09-29 05:05:00'])->assertSuccessful();
 
     Queue::assertNotPushed(RelayOutbox::class);
+});
+
+function missReminderWindow(?string $lastRun): void
+{
+    inTenantA(fn () => DB::table('sys_scheduled_jobs')->where('code', 'JOB-03')->update(['next_run_at' => '2026-09-28 14:00:00+00', 'last_run_at' => $lastRun]));
+}
+
+it('con la recuperación encendida, un proceso diario perdido corre una sola vez al volver', function () {
+    Queue::fake();
+    app(PlatformSettings::class)->put('jobs', ['catch_up' => true], null);
+    missReminderWindow('2026-09-27 14:01:00+00');
+
+    $this->artisan('jobs:run-due', ['--tenant' => 'TNT-0001', '--at' => '2026-09-29 05:05:00'])->assertSuccessful();
+    $this->artisan('jobs:run-due', ['--tenant' => 'TNT-0001', '--at' => '2026-09-29 05:06:00'])->assertSuccessful();
+
+    Queue::assertPushed(SendPaymentReminders::class, 1);
+    expect(CarbonImmutable::parse((string) inTenantA(fn () => DB::table('sys_scheduled_jobs')->where('code', 'JOB-03')->value('next_run_at')))->utc()->toDateTimeString())->toBe('2026-09-29 14:00:00');
+});
+
+it('la recuperación no repite un proceso que ya corrió después de su última hora', function () {
+    Queue::fake();
+    app(PlatformSettings::class)->put('jobs', ['catch_up' => true], null);
+    missReminderWindow('2026-09-28 14:02:00+00');
+
+    $this->artisan('jobs:run-due', ['--tenant' => 'TNT-0001', '--at' => '2026-09-29 05:05:00'])->assertSuccessful();
+
+    Queue::assertNotPushed(SendPaymentReminders::class);
+});
+
+it('con la recuperación apagada, el proceso perdido espera a su próxima hora', function () {
+    Queue::fake();
+    app(PlatformSettings::class)->put('jobs', ['catch_up' => false], null);
+    missReminderWindow(null);
+
+    $this->artisan('jobs:run-due', ['--tenant' => 'TNT-0001', '--at' => '2026-09-29 05:05:00'])->assertSuccessful();
+
+    Queue::assertNotPushed(SendPaymentReminders::class);
+});
+
+it('la recuperación viene encendida solo en local y se cambia desde la consola con auditoría', function () {
+    expect(app(PlatformSettings::class)->jobs())->toBe(['catch_up' => false]);
+    app()->detectEnvironment(fn () => 'local');
+    expect((new PlatformSettings)->jobs())->toBe(['catch_up' => true]);
+    app()->detectEnvironment(fn () => 'testing');
+
+    actingAsPlatform();
+    $version = (string) (DB::connection('pgsql_platform')->table('platform_settings')->where('key', 'billing')->value('lock_version') ?? 0);
+    $this->patchJson('/api/v1/platform/settings/jobs', ['catch_up' => 'quizá'], ['If-Match' => $version])->assertStatus(422);
+    $this->patchJson('/api/v1/platform/settings/jobs', ['catch_up' => true], ['If-Match' => $version])->assertOk();
+
+    $data = $this->getJson('/api/v1/platform/settings')->assertOk()->json('data');
+
+    expect($data['sections']['jobs'])->toBe(['catch_up' => true])
+        ->and(collect($data['history'])->firstWhere('entity_id', 'Recuperar procesos perdidos'))->not->toBeNull();
 });
 
 it('las particiones mensuales quedan creadas con margen de tres meses', function () {

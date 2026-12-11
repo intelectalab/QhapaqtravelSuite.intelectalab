@@ -90,6 +90,7 @@ final class ProductOptions
             'can_manage_destinations' => $user->can('catalog.products.update'),
             'sees_cost' => $seesCost,
             'sees_margin' => CatalogAccess::seesMargin($user),
+            'photo_rule' => app(SitePhotoRule::class)->summary(),
         ];
     }
 }

@@ -78,6 +78,10 @@ export interface CurrencySettings {
   round_mode?: string;
   invoice_void_days?: number;
   charge_multi_currency?: boolean;
+  foreign_zero_tax?: boolean;
+  cancel_note_total_reason?: string;
+  cancel_note_partial_reason?: string;
+  cancel_note_unaccepted?: string;
 }
 
 export interface PolicySettings {
@@ -93,9 +97,12 @@ export interface PolicySettings {
   modify_text?: string;
   noshow_text?: string;
   refund_text?: string;
+  converted_status?: "confirmada" | "pendiente_proveedor";
 }
 
 export type OperationSettings = Record<string, number>;
+
+export const restGapMode = (values: OperationSettings): "avisar" | "bloquear" => ((values as Record<string, unknown>).rest_gap_mode === "bloquear" ? "bloquear" : "avisar");
 
 export interface SettingsChannel {
   key: string;
@@ -171,6 +178,29 @@ export interface BusinessHoursOverview {
   lock_version: number;
 }
 
+export interface MfaRole {
+  code: string;
+  name: string;
+  required: boolean;
+  mobile?: boolean;
+  custom?: boolean;
+  users?: number;
+}
+
+export type MfaPolicyMode = "obligatoria" | "agencia";
+
+export interface MfaSecurityOverview {
+  editable: boolean;
+  platform: { off: boolean; mode: MfaPolicyMode };
+  configured: boolean;
+  off: boolean;
+  defaults: string[];
+  roles: MfaRole[];
+  updated_at: string | null;
+  updated_by: string | null;
+  lock_version: number;
+}
+
 export interface TransferValidationSettings {
   alert_finance: boolean;
   alert_minutes: number;
@@ -207,6 +237,7 @@ export interface SettingsOverview {
     policies: SectionState<PolicySettings>;
     operations: SectionState<OperationSettings>;
     channels: SectionState<Record<string, boolean>>;
+    catalog?: SectionState<{ site_min_photos: number }>;
   };
   business_hours: BusinessHoursOverview;
   main_sede: string | null;

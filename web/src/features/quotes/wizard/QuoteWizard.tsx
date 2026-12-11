@@ -78,6 +78,7 @@ export function QuoteWizard({ options, quote, opportunityCode, open, onOpenChang
     <WizardPanel
       wizard={wizard}
       steps={QUOTE_STEPS}
+      help="/cotizaciones/nueva"
       hints={hints}
       open={open}
       onOpenChange={onOpenChange}

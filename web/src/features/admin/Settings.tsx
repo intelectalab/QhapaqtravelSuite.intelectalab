@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Building2, CalendarClock, Calculator, Coins, Hash, Mail, MapPin, Pencil, Phone, Plus, Radio, ScrollText, Settings2, ShieldCheck, Timer, TrendingUp, Wrench } from "lucide-react";
+import { Ban, Building2, CalendarClock, Calculator, Coins, Hash, Images, Mail, MapPin, Pencil, Phone, Plus, Radio, ScrollText, Settings2, ShieldCheck, Timer, TrendingUp, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { createSequence, updateSequence, updateSettings } from "@/app/(backoffice)/admin/configuracion/actions";
@@ -17,7 +17,7 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { TintCardTitle } from "@/components/ui/Tinted";
-import { ADMIN_INITIAL, type AdminActionState, type SettingsOverview, type SettingsSequence } from "@/lib/admin";
+import { ADMIN_INITIAL, restGapMode, type AdminActionState, type SettingsOverview, type SettingsSequence } from "@/lib/admin";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { RISE, ToggleField, Warnings } from "./AdminParts";
@@ -37,9 +37,46 @@ const OPERATIONS: { key: string; label: string; unit: string; hint: string }[] =
 
 const OPERATION_LIMITS: Record<string, { min: number; max?: number }> = { max_pax_per_guide: { min: 1, max: 40 }, supplier_response_hours: { min: 1, max: 240 } };
 
+const REST_GAP_OPTIONS = [
+  { value: "avisar", label: "Solo avisar" },
+  { value: "bloquear", label: "Bloquear" },
+];
+
+const CONVERTED_OPTIONS = [
+  { value: "confirmada", label: "Confirmada" },
+  { value: "pendiente_proveedor", label: "Pendiente de proveedor si falta confirmar algún servicio" },
+];
+
 const NO_SHOW_RULES: { key: string; label: string; hint: string }[] = [
   { key: "noshow_notify_advisor", label: "Avisar al asesor de la reserva", hint: "Recibe una notificación con el pasajero y el servicio." },
   { key: "noshow_incident", label: "Abrir una incidencia", hint: "Queda en Operaciones › Incidencias, asignada al coordinador de la orden." },
+];
+
+const NOTICE_RULES: { key: string; label: string; hint: string }[] = [
+  { key: "b2b_agreement_email", label: "Avisar por correo el vencimiento del convenio B2B", hint: "Además de la campana del portal B2B, los usuarios de la agencia aliada reciben un correo a los 30 y 7 días y cuando vence." },
+  { key: "quote_offers_in_documents", label: "Mostrar aéreo y hotel en la propuesta", hint: "El PDF de la propuesta y el enlace del cliente muestran las ofertas vigentes o emitidas, aparte del total del viaje." },
+  { key: "portal_doc_replace", label: "Reemplazar un documento aprobado desde el portal", hint: "El cliente puede volver a subir un documento de viaje ya aprobado. El nuevo vuelve a revisión y, si es identidad o permiso de un menor, frena las entradas nominativas hasta que lo apruebes." },
+];
+
+const CANCEL_TOTAL_REASONS = [
+  { value: "01", label: "01 · Anulación de la operación" },
+  { value: "06", label: "06 · Devolución total" },
+];
+
+const CANCEL_PARTIAL_REASONS = [
+  { value: "09", label: "09 · Disminución en el valor" },
+  { value: "07", label: "07 · Devolución por ítem" },
+];
+
+const CANCEL_UNACCEPTED_OPTIONS = [
+  { value: "pendiente", label: "Cancelar y dejar la nota pendiente" },
+  { value: "bloquear", label: "Esperar a que el OSE lo acepte" },
+];
+
+const PORTAL_DOC_NOTIFY_OPTIONS = [
+  { value: "nadie", label: "No avisar" },
+  { value: "asesor", label: "Al asesor de la reserva" },
+  { value: "asesor_operaciones", label: "Al asesor y a Operaciones" },
 ];
 
 export function SectionCard({ icon, title, updated, children, action, index }: { icon: typeof Building2; title: string; updated?: string | null; children: ReactNode; action?: ReactNode; index: number }) {
@@ -166,7 +203,7 @@ function ChannelDependency({ channel }: { channel: SettingsOverview["channels"][
 
 const numberField = (name: string, label: string, value: number | undefined, min: number, max: number, hint?: string) => <TextField label={label} name={name} type="number" inputMode="numeric" min={min} max={max} required defaultValue={value} hint={hint} />;
 
-export type SettingsView = "agencia" | "moneda" | "politicas" | "operacion" | "canales";
+export type SettingsView = "agencia" | "moneda" | "politicas" | "operacion" | "canales" | "catalogo";
 
 export function SettingsSections({ data, show }: { data: SettingsOverview; show: SettingsView }) {
   const { agency, sections, options, can_manage: manage } = data;
@@ -275,6 +312,15 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
               <SelectField label="Fuente del tipo de cambio" name="fx_source" options={options.fx_sources.map((value) => ({ value, label: value }))} defaultValue={currency.fx_source} />
               {numberField("invoice_void_days", "Plazo para dar de baja un comprobante (días)", currency.invoice_void_days ?? 7, 1, 30, "Días desde la emisión en que una factura o boleta se puede dar de baja ante el OSE. Pasado el plazo, se anula con nota de crédito. Confírmalo con tu contador.")}
               <ToggleField label="Cobrar en varias monedas" name="charge_multi_currency" defaultChecked={Boolean(currency.charge_multi_currency)} hint="Encendido, cada tarifa puede tener su precio en otra moneda de cobro y la tienda en línea cobra ese precio si el cliente elige esa moneda. Apagado, la moneda que elige el cliente solo cambia lo que ve: se cobra en la moneda de la tarifa." />
+              <ToggleField label="IGV 0 % al cliente no domiciliado" name="foreign_zero_tax" defaultChecked={currency.foreign_zero_tax ?? true} hint="Encendido, las cotizaciones y las reservas directas de un cliente con país distinto de Perú salen sin IGV (exportación de servicios). Apagado, se aplica la tasa de la agencia a todos. Confírmalo con tu contador." />
+              <div className="flex flex-col gap-3 border-t border-line-2 pt-4">
+                <p className="text-[13px] font-semibold text-fg">Nota de crédito al cancelar una reserva</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <SelectField label="Motivo si anula todo el comprobante" name="cancel_note_total_reason" options={CANCEL_TOTAL_REASONS} defaultValue={currency.cancel_note_total_reason ?? "01"} />
+                  <SelectField label="Motivo si anula una parte" name="cancel_note_partial_reason" options={CANCEL_PARTIAL_REASONS} defaultValue={currency.cancel_note_partial_reason ?? "09"} />
+                </div>
+                <SelectField label="Si el comprobante aún no está aceptado" name="cancel_note_unaccepted" options={CANCEL_UNACCEPTED_OPTIONS} defaultValue={currency.cancel_note_unaccepted ?? "pendiente"} hint="Con «Esperar», no se puede cancelar la reserva hasta que el OSE acepte la factura o boleta. Confirma los motivos con tu contador." />
+              </div>
             </EditSection>
           )
         }
@@ -286,6 +332,26 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
             { label: "Redondeo", value: `${label(options.rounding, currency.rounding)} · ${label(options.round_modes, currency.round_mode).toLowerCase()}` },
             { label: "Baja de comprobantes", value: `Hasta ${currency.invoice_void_days ?? 7} días desde la emisión` },
             { label: "Cobro en la tienda", value: currency.charge_multi_currency ? "En varias monedas: precio propio por moneda de cobro" : "Solo en la moneda de la tarifa" },
+            {
+              label: "Cliente no domiciliado",
+              value: (
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate">{(currency.foreign_zero_tax ?? true) ? "IGV 0 %" : "Tasa de la agencia"}</span>
+                  <InfoTip label="IGV del cliente no domiciliado">Se aplica igual en la cotización y en la reserva directa, según el país del cliente. Encendido, un cliente de fuera de Perú no paga IGV (exportación de servicios); apagado, paga la tasa de la agencia. Confírmalo con tu contador.</InfoTip>
+                </span>
+              ),
+            },
+            {
+              label: "Nota de crédito al cancelar",
+              value: (
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate">{`Motivo ${currency.cancel_note_total_reason ?? "01"} total · ${currency.cancel_note_partial_reason ?? "09"} parcial`}</span>
+                  <InfoTip label="Nota de crédito al cancelar">
+                    Al cancelar una reserva con devolución, la nota de crédito sale con el motivo del catálogo 09 de SUNAT que elijas: uno si anula todo el comprobante y otro si anula una parte. {(currency.cancel_note_unaccepted ?? "pendiente") === "bloquear" ? "Si la factura o boleta aún no está aceptada por el OSE, la cancelación espera a que lo esté." : "Si la factura o boleta aún no está aceptada por el OSE, la reserva se cancela y la nota queda pendiente en el historial de la reserva."} Confírmalo con tu contador.
+                  </InfoTip>
+                </span>
+              ),
+            },
             {
               label: "Tipo de cambio",
               value: data.fx ? (
@@ -326,6 +392,7 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
               <TextArea label="Cambios" name="modify_text" rows={2} defaultValue={policies.modify_text} />
               <TextArea label="No presentarse" name="noshow_text" rows={2} defaultValue={policies.noshow_text} />
               <TextArea label="Reembolsos" name="refund_text" rows={2} defaultValue={policies.refund_text} />
+              <SelectField label="Estado inicial de la reserva convertida" name="converted_status" options={CONVERTED_OPTIONS} defaultValue={policies.converted_status ?? "confirmada"} hint="Con «Pendiente de proveedor», la reserva pasa sola a confirmada cuando el último proveedor confirma su servicio." />
             </EditSection>
           )
         }
@@ -367,6 +434,15 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                 </span>
               ),
             },
+            {
+              label: "Reserva convertida",
+              value: (
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate">{policies.converted_status === "pendiente_proveedor" ? "Pendiente de proveedor si falta confirmar algún servicio" : "Confirmada"}</span>
+                  <InfoTip label="Estado inicial de la reserva convertida">Estado con el que nace la reserva al convertir una cotización aprobada. «Confirmada» es el comportamiento de siempre. «Pendiente de proveedor» se usa solo si algún servicio obligatorio con proveedor sigue sin confirmar, y la reserva pasa a confirmada cuando el último proveedor responde.</InfoTip>
+                </span>
+              ),
+            },
           ]}
         />
       </SectionCard>
@@ -393,6 +469,18 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                 ))}
                 <p className="text-[12.5px] text-fg-3">No se genera un cargo: la política de no-show del producto solo impide devolver lo pagado.</p>
               </div>
+              <div className="mt-2 border-t border-line-2 pt-4">
+                <SelectField label="Descanso de 6 horas" name="rest_gap_mode" options={REST_GAP_OPTIONS} defaultValue={restGapMode(ops)} hint="Qué pasa si un guía, conductor o vehículo tiene otro servicio de otra orden o una salida programada a menos de 6 horas." />
+              </div>
+              <div className="mt-2 border-t border-line-2 pt-4">
+                <SelectField label="Documento subido desde el portal" name="portal_doc_notify" options={PORTAL_DOC_NOTIFY_OPTIONS} defaultValue={String(ops.portal_doc_notify ?? "nadie")} hint="A quién le llega un aviso en la campana cuando un cliente o pasajero sube un documento de viaje." />
+              </div>
+              <div className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4">
+                <p className="text-[13px] font-semibold text-fg">Avisos y documentos</p>
+                {NOTICE_RULES.map((rule) => (
+                  <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={Boolean(ops[rule.key])} hint={rule.hint} />
+                ))}
+              </div>
             </EditSection>
           )
         }
@@ -406,19 +494,43 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
               </b>
             </li>
           ))}
+          <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+            <span className="flex min-w-0 items-center gap-1 text-fg-2">
+              <span className="truncate">Descanso de 6 horas</span>
+              <InfoTip label="Descanso de 6 horas">Si un recurso tiene otro servicio de otra orden o una salida programada a menos de 6 horas: «Solo avisar» pide confirmar que asumes la advertencia; «Bloquear» impide la asignación, como la regla OPS-BR-21 de la especificación.</InfoTip>
+            </span>
+            <b className="flex-none font-semibold">{label(REST_GAP_OPTIONS, restGapMode(ops))}</b>
+          </li>
+          <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+            <span className="flex min-w-0 items-center gap-1 text-fg-2">
+              <span className="truncate">Documento subido desde el portal</span>
+              <InfoTip label="Documento subido desde el portal">Cuando un cliente o pasajero sube un documento de viaje, puede llegar un aviso a la campana del asesor de la reserva o también a Operaciones. La especificación no lo pide: por defecto no se avisa y el documento espera en Operaciones › Documentos de viaje.</InfoTip>
+            </span>
+            <b className="flex-none font-semibold">{label(PORTAL_DOC_NOTIFY_OPTIONS, String(ops.portal_doc_notify ?? "nadie"))}</b>
+          </li>
         </ul>
-        <p className="mt-4 text-[12.5px] font-semibold text-fg-3">Si un pasajero no se presenta</p>
-        <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
-          {NO_SHOW_RULES.map((rule) => {
-            const on = Boolean(ops[rule.key]);
-            return (
-              <li key={rule.key} title={rule.hint} className="flex items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
-                <span className={cn("h-2 w-2 flex-none rounded-full", on ? "bg-ok" : "bg-[color-mix(in_srgb,var(--fg-3)_45%,transparent)]")} />
-                <span className={cn("truncate", on ? "text-fg" : "text-fg-3")}>{rule.label}</span>
-              </li>
-            );
-          })}
-        </ul>
+        {[
+          { title: "Si un pasajero no se presenta", rules: NO_SHOW_RULES, info: null },
+          { title: "Avisos y documentos", rules: NOTICE_RULES, info: "Apagados por defecto: el aviso del convenio sale solo por la campana del portal B2B, las ofertas de aéreo y hotel quedan solo en la cotización interna y un documento aprobado ya no se puede reemplazar desde el portal." },
+        ].map((group) => (
+          <div key={group.title}>
+            <p className="mt-4 flex items-center gap-1 text-[12.5px] font-semibold text-fg-3">
+              {group.title}
+              {group.info && <InfoTip>{group.info}</InfoTip>}
+            </p>
+            <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
+              {group.rules.map((rule) => {
+                const on = Boolean(ops[rule.key]);
+                return (
+                  <li key={rule.key} title={rule.hint} className="flex items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+                    <span className={cn("h-2 w-2 flex-none rounded-full", on ? "bg-ok" : "bg-[color-mix(in_srgb,var(--fg-3)_45%,transparent)]")} />
+                    <span className={cn("truncate", on ? "text-fg" : "text-fg-3")}>{rule.label}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </SectionCard>
       )}
 
@@ -452,7 +564,54 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
         </ul>
       </SectionCard>
       )}
+
+      {show === "catalogo" && <CatalogSettingsCard section={sections.catalog} manage={manage} />}
     </div>
+  );
+}
+
+const SITE_PHOTOS_RECOMMENDED = 3;
+
+function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["sections"]["catalog"]; manage: boolean }) {
+  const minimum = section?.values.site_min_photos ?? 0;
+  return (
+    <SectionCard
+      index={5}
+      icon={Images}
+      title="Catálogo"
+      updated={section?.updated_at}
+      action={
+        manage &&
+        section && (
+          <EditSection section="catalog" version={section.lock_version} title="Catálogo" description="Reglas del catálogo para publicar en tu sitio web, el widget y el motor de reservas.">
+            <TextField
+              label="Fotos mínimas para publicar en el sitio"
+              name="site_min_photos"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={10}
+              required
+              defaultValue={minimum}
+              hint={`De 0 a 10. Con 0 no se exige ninguna; aun así, el producto muestra un aviso si tiene menos de ${SITE_PHOTOS_RECOMMENDED} fotos visibles.`}
+            />
+          </EditSection>
+        )
+      }
+    >
+      <ul className="grid gap-1.5">
+        <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+          <span className="flex min-w-0 items-center gap-1 text-fg-2">
+            <span className="truncate">Fotos mínimas para publicar en el sitio</span>
+            <InfoTip label="Fotos mínimas para publicar en el sitio">
+              La spec 15 recomienda {SITE_PHOTOS_RECOMMENDED} fotos visibles por producto. Con un mínimo mayor que 0, un producto con menos fotos visibles no se puede publicar en tu sitio web, el widget ni el motor de reservas. No afecta cotizaciones, reservas ni los demás canales. Cada cambio queda en el historial.
+            </InfoTip>
+          </span>
+          <b className="flex-none font-semibold">{minimum === 0 ? "Sin mínimo" : `${minimum} ${minimum === 1 ? "foto" : "fotos"}`}</b>
+        </li>
+      </ul>
+      <p className="mt-2 px-2.5 text-[12.5px] text-fg-3">Con menos de {SITE_PHOTOS_RECOMMENDED} fotos visibles, la ficha, el asistente de producto y Catálogo › Carruseles muestran un aviso para completarlas.</p>
+    </SectionCard>
   );
 }
 

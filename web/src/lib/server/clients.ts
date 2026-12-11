@@ -1,7 +1,7 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { toClientDetail, toClientRow, type ApiClient, type ApiClientDetail, type ClientDetail, type ClientFormOptions, type ClientRow, type ClientTab, type ClientTabData } from "@/lib/clients";
+import { toClientDetail, toClientRow, type ApiClient, type ApiClientDetail, type ClientDataExport, type ClientDetail, type ClientFormOptions, type ClientRow, type ClientTab, type ClientTabData } from "@/lib/clients";
 import { REALMS } from "@/lib/realms";
 import { apiFetch } from "./api";
 
@@ -35,4 +35,9 @@ export const getClientFormOptions = cache(async (): Promise<ClientFormOptions> =
 export async function getClientTab<T extends ClientTab>(code: string, tab: T): Promise<ClientTabData[T]> {
   const result = await crmGet<ClientTabData[T]>(`/crm/clients/${encodeURIComponent(code)}/${tab}`);
   return result?.data ?? ([] as unknown as ClientTabData[T]);
+}
+
+export async function listClientDataExports(code: string): Promise<ClientDataExport[]> {
+  const result = await apiFetch<ClientDataExport[]>(`/crm/clients/${encodeURIComponent(code)}/data-exports`);
+  return result.ok && result.data ? result.data : [];
 }

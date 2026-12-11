@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Landing\Actions;
 
 use App\Domain\Landing\Support\LandingBlog;
+use App\Domain\Landing\Support\PlatformBlogImages;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Shared\Errors\ApiException;
@@ -23,7 +24,7 @@ final class ManageLandingPosts
 
     private const ENTITY = 'Blog KipuControl';
 
-    public function __construct(private readonly PlatformSession $session) {}
+    public function __construct(private readonly PlatformSession $session, private readonly PlatformBlogImages $images) {}
 
     public function list(): array
     {
@@ -167,7 +168,22 @@ final class ManageLandingPosts
             'allow_comments' => (bool) ($data['allow_comments'] ?? true),
             'faq' => json_encode($faq, JSON_UNESCAPED_UNICODE),
             'word_count' => LandingBlog::words($body),
+            'cover_image_id' => $this->cover($data['cover_image_id'] ?? null),
+            'cover_alt' => blank($data['cover_alt'] ?? null) ? null : trim((string) $data['cover_alt']),
         ];
+    }
+
+    private function cover(?string $id): ?string
+    {
+        if (blank($id)) {
+            return null;
+        }
+
+        if (! $this->images->exists($id, LandingBlog::SITE)) {
+            throw ApiException::unprocessable('BLOG-IMG-02', 'La portada no es una imagen de este blog. Súbela de nuevo.');
+        }
+
+        return $id;
     }
 
     private function editable(object $row): array
@@ -184,6 +200,8 @@ final class ManageLandingPosts
             'featured' => (bool) $row->featured,
             'allow_comments' => (bool) $row->allow_comments,
             'faq' => (array) json_decode((string) $row->faq, true),
+            'cover_image_id' => $row->cover_image_id,
+            'cover_alt' => $row->cover_alt,
         ];
     }
 

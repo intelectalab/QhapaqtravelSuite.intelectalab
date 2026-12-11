@@ -10,7 +10,7 @@ import { PLAN_LIMITS, limitValue } from "@/features/platform/planLimits";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
 import { PLAN_STATUS, planTone, tenantTotal, type FeatureKind, type PlanDetail } from "@/lib/platform";
-import { getPlan } from "@/lib/server/platform";
+import { consoleCanManage, getPlan } from "@/lib/server/platform";
 import { toneStyle } from "@/lib/tone";
 
 const KIND_LABEL: Partial<Record<FeatureKind, string>> = { limit: "Con límite", addon: "Se contrata aparte", beta: "En prueba cerrada" };
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/plataforma/planes
 
 export default async function PlanPage({ params }: PageProps<"/plataforma/planes/[code]">) {
   const { code } = await params;
-  const plan = await getPlan(code);
+  const [plan, manage] = await Promise.all([getPlan(code), consoleCanManage()]);
   const tone = planTone(plan.rank);
   const status = PLAN_STATUS[plan.status];
 
@@ -42,7 +42,7 @@ export default async function PlanPage({ params }: PageProps<"/plataforma/planes
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
         }
-        actions={<PlanEditAction plan={plan} supportLevel={plan.support_level} agencies={tenantTotal(plan)} />}
+        actions={manage ? <PlanEditAction plan={plan} supportLevel={plan.support_level} agencies={tenantTotal(plan)} /> : undefined}
       />
 
       <PlanHero plan={plan} />

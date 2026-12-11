@@ -226,7 +226,7 @@ final class PortalController
             'detail.*' => 'Cuéntanos tu pedido en al menos 10 caracteres.',
         ]);
 
-        return $this->json($requests->request($this->customer($request), (string) $data['type'], (string) $data['detail']));
+        return $this->json($requests->request($this->account($request), (string) $data['type'], (string) $data['detail']));
     }
 
     private function account(Request $request): PortalAccount

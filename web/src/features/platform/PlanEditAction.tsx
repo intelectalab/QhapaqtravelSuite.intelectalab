@@ -29,7 +29,7 @@ export function PlanEditAction({ plan, supportLevel, agencies }: { plan: PlanSum
         open={open}
         onOpenChange={setOpen}
         title={`Editar plan ${plan.name}`}
-        description={agencies > 0 ? `${agencies === 1 ? "1 agencia usa" : `${agencies} agencias usan`} este plan. Los cambios de precio rigen desde su siguiente renovación; los límites se aplican de inmediato.` : "Ninguna agencia usa este plan todavía."}
+        description={agencies > 0 ? `${agencies === 1 ? "1 agencia usa" : `${agencies} agencias usan`} este plan. Si cambias el precio, se les avisa por correo y conservan el precio actual 30 días: el nuevo rige desde la primera renovación después de ese plazo. Las agencias nuevas pagan el nuevo precio de inmediato y los límites se aplican al instante.` : "Ninguna agencia usa este plan todavía."}
         footer={
           <>
             <Button variant="ghost" onClick={() => setOpen(false)}>

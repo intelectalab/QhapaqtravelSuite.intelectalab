@@ -20,6 +20,7 @@ function directBody(array $overrides = []): array
 beforeEach(function () {
     Queue::fake();
     freezeBusinessToday();
+    withKitSold('SAL-0402', 'SAL-0403');
 });
 
 it('reservationsAvailabilityCheck lista las salidas y calcula el precio sin IGV', function () {

@@ -6,6 +6,7 @@ namespace App\Domain\Documents\Support;
 
 use App\Domain\Admin\Support\Branding;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteLogo;
 use Illuminate\Support\Facades\DB;
 
 final class AgencyLetterhead
@@ -41,6 +42,7 @@ final class AgencyLetterhead
             'brand' => Branding::printable($this->color($branding['brand'] ?? null, self::BRAND), $accent),
             'accent' => $accent,
             'ink' => $ink,
+            'logo' => app(SiteLogo::class)->dataUri(),
         ];
     }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, Menu, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -22,7 +23,7 @@ export interface ExternalNavItem {
 export interface ExternalShellProps {
   home: string;
   items: ExternalNavItem[];
-  account: { initials: string; name: string; detail: string };
+  account: { initials: string; name: string; detail: string; logo?: string | null };
   person: { name: string; email: string; detail: string } | null;
   preview?: { label: string; exitHref: string } | null;
   actions?: ReactNode;
@@ -46,9 +47,15 @@ function ExternalSidebar({ slot, home, items, account, person }: { slot: Sidebar
       <div className="brand-band h-2 flex-none" />
 
       <div className={cn("flex flex-none items-center gap-2.5", collapsed ? "flex-col px-0 pb-3.5 pt-4" : "px-4 pb-4 pl-[18px] pt-[18px]")}>
-        <Link href={home} onClick={onNavigate} title={collapsed ? account.name : undefined} className="group relative grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-[10px] bg-t2 text-[12px] font-bold text-t2-fg">
-          <span className="relative">{account.initials}</span>
-        </Link>
+        {account.logo ? (
+          <Link href={home} onClick={onNavigate} title={account.name} className={cn("group relative flex h-[34px] flex-none items-center", collapsed ? "w-[34px] justify-center" : "max-w-[112px]")}>
+            <Image src={account.logo} alt={account.name} unoptimized width={240} height={80} data-testid="external-shell-logo" className="h-full w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]" />
+          </Link>
+        ) : (
+          <Link href={home} onClick={onNavigate} title={collapsed ? account.name : undefined} className="group relative grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-[10px] bg-t2 text-[12px] font-bold text-t2-fg">
+            <span className="relative">{account.initials}</span>
+          </Link>
+        )}
         {!collapsed && (
           <span className="min-w-0 flex-1 leading-tight">
             <b className="block truncate text-[14px] font-bold tracking-tight text-white">{account.name}</b>

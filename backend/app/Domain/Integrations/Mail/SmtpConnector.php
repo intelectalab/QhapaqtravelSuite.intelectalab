@@ -30,7 +30,7 @@ class SmtpConnector
             $stream->setTimeout(self::TIMEOUT_SECONDS);
         }
 
-        return $transport->setUsername($connection['username'])->setPassword($connection['password']);
+        return $connection['password'] === '' ? $transport : $transport->setUsername($connection['username'])->setPassword($connection['password']);
     }
 
     public function problem(array $connection): ?string

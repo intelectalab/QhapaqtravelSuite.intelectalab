@@ -83,6 +83,8 @@ final class PlatformShowcaseController
             'linked_listings' => ['nullable', 'array', 'max:12'],
             'linked_listings.*' => ['uuid'],
             'seo_score' => ['nullable', 'integer', 'between:0,100'],
+            'cover_image_id' => ['nullable', 'uuid'],
+            'cover_alt' => ['nullable', 'string', 'max:200'],
         ];
     }
 
@@ -91,6 +93,8 @@ final class PlatformShowcaseController
         return [
             'title.*' => 'El título va de 10 a 200 caracteres.',
             'excerpt.*' => 'El resumen va de 20 a 320 caracteres.',
+            'cover_image_id.*' => 'Elige una portada subida a este blog.',
+            'cover_alt.*' => 'El texto de la portada admite hasta 200 caracteres.',
             'focus_keyword.*' => 'Indica la palabra clave principal.',
             'linked_listings.*' => 'Elige tours de la vitrina.',
         ];

@@ -78,6 +78,33 @@ final class ManageApiAccess
         });
     }
 
+    public function updateKey(string $code, array $data, User $actor): void
+    {
+        DB::transaction(function () use ($code, $data, $actor): void {
+            $key = DB::table('integration_api_keys')->where('code', $code)->lockForUpdate()->first(['id', 'status', 'name', 'scopes', 'ip_allowlist']) ?? throw ApiException::notFound('La clave no existe.');
+
+            if ($key->status !== 'active') {
+                throw ApiException::unprocessable('API-BR-01', 'La clave ya no está activa: crea una nueva.');
+            }
+
+            $scopes = array_values(array_unique($data['scopes']));
+            $ips = array_values(array_unique($data['ips'] ?? []));
+            $before = $this->keyLabel((string) $key->name, PgArray::parse($key->scopes), PgArray::parse($key->ip_allowlist));
+            $after = $this->keyLabel(trim((string) $data['name']), $scopes, $ips);
+
+            if ($before === $after) {
+                return;
+            }
+
+            DB::table('integration_api_keys')->where('id', $key->id)->update([
+                'name' => trim((string) $data['name']),
+                'scopes' => PgArray::from($scopes),
+                'ip_allowlist' => $ips !== [] ? PgArray::from($ips) : null,
+            ]);
+            $this->audit->log('Clave de API', $code, 'editar', $before, $after, actor: $actor);
+        });
+    }
+
     public function key(string $code): array
     {
         return app(ApiDirectory::class)->keys()->firstWhere('code', $code) ?? throw ApiException::notFound('La clave no existe.');
@@ -239,5 +266,13 @@ final class ManageApiAccess
                 $fail('La URL no puede apuntar a una red interna (API-BR-06).');
             }
         }
+    }
+
+    private function keyLabel(string $name, array $scopes, array $ips): string
+    {
+        sort($scopes);
+        sort($ips);
+
+        return $name.' · '.implode(', ', $scopes).' · '.($ips === [] ? 'cualquier IP' : implode(', ', $ips));
     }
 }

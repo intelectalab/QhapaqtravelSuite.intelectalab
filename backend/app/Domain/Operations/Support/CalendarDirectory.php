@@ -114,10 +114,12 @@ final class CalendarDirectory
             ->whereBetween('d.departure_date', [$from, $to])
             ->get([
                 'd.id', 'd.ref', 'd.departure_date', 'd.departure_time', 'd.capacity', 'd.sold', 'd.status', 'd.meeting_point', 'd.return_point', 'd.notes',
-                'p.code as product_code', 'p.name as product_name', 'g.full_name as guide_name', 'v.plate as vehicle_plate', 'v.vehicle_type', 'pr.ref as provider_code', 'pr.name as provider_name',
+                'p.code as product_code', 'p.name as product_name', 'g.full_name as guide_name', 'v.plate as vehicle_plate', 'v.vehicle_type', 'pr.ref as provider_code', 'pr.name as provider_name', ...OpsCommon::orderResources(),
             ])
             ->map(function (object $row): array {
-                $missing = array_values(array_filter([$row->guide_name === null ? 'guía' : null, $row->vehicle_plate === null ? 'vehículo' : null]));
+                $guide = $row->guide_name ?? $row->order_guide;
+                $vehicle = $row->vehicle_plate ? "{$row->vehicle_plate} · {$row->vehicle_type}" : $row->order_vehicle;
+                $missing = array_values(array_filter([$guide === null ? 'guía' : null, $vehicle === null ? 'vehículo' : null]));
 
                 return [
                     'id' => 'dep-'.$row->id,
@@ -140,13 +142,15 @@ final class CalendarDirectory
                         'product' => ['code' => $row->product_code, 'name' => $row->product_name],
                         'capacity' => (int) $row->capacity,
                         'sold' => (int) $row->sold,
-                        'guide' => $row->guide_name,
-                        'vehicle' => $row->vehicle_plate ? "{$row->vehicle_plate} · {$row->vehicle_type}" : null,
+                        'guide' => $guide,
+                        'guide_from_order' => $row->guide_name === null && $guide !== null,
+                        'vehicle' => $vehicle,
+                        'vehicle_from_order' => $row->vehicle_plate === null && $vehicle !== null,
                         'meeting_point' => $row->meeting_point,
                         'return_point' => $row->return_point,
                         'notes' => $row->notes,
                     ],
-                    'resources' => array_values(array_filter([$row->guide_name, $row->vehicle_plate])),
+                    'resources' => array_values(array_filter([$guide, $vehicle === null ? null : explode(' · ', $vehicle)[0]])),
                     'pending' => $missing !== [],
                     'pending_reason' => $missing === [] ? null : 'Sin '.implode(' ni ', $missing),
                 ];

@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [nonce, logo] = await Promise.all([headers().then((list) => list.get(NONCE_HEADER) ?? undefined), currentLogo()]);
   return (
     <html lang="es" data-theme="light" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>
+      <body suppressHydrationWarning>
         <Script id="theme-boot" strategy="beforeInteractive" nonce={nonce}>
           {THEME_BOOT_SCRIPT}
         </Script>

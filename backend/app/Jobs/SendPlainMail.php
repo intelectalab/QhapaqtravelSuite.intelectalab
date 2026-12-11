@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Integrations\Mail\AgencyMailer;
+use App\Domain\Platform\Support\MailSenderName;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Mail\Message;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Mail;
 
@@ -26,6 +28,8 @@ final class SendPlainMail implements ShouldBeEncrypted, ShouldQueue
         public readonly string $subject,
         public readonly string $body,
         public readonly ?array $sender = null,
+        public readonly ?string $replyTo = null,
+        public readonly ?string $agencyName = null,
     ) {
         $this->onQueue('notifications');
     }
@@ -43,6 +47,16 @@ final class SendPlainMail implements ShouldBeEncrypted, ShouldQueue
             return;
         }
 
-        Mail::raw($this->body, fn ($message) => $message->to($this->to, $this->name)->subject($this->subject));
+        Mail::raw($this->body, function (Message $message): void {
+            $message->to($this->to, $this->name)->subject($this->subject);
+
+            if ($this->replyTo !== null) {
+                $message->replyTo($this->replyTo);
+            }
+
+            if ($this->agencyName !== null && trim($this->agencyName) !== '') {
+                $message->getSymfonyMessage()->getHeaders()->addTextHeader(MailSenderName::HEADER, trim($this->agencyName));
+            }
+        });
     }
 }

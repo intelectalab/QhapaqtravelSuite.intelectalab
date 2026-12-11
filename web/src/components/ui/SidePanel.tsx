@@ -15,9 +15,10 @@ interface SidePanelProps {
   subheader?: ReactNode;
   size?: "default" | "medium" | "large" | "wide";
   bodyId?: string;
+  headerExtra?: ReactNode;
 }
 
-export function SidePanel({ open, onOpenChange, title, description, children, footer, subheader, size = "default", bodyId }: SidePanelProps) {
+export function SidePanel({ open, onOpenChange, title, description, children, footer, subheader, size = "default", bodyId, headerExtra }: SidePanelProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -29,6 +30,7 @@ export function SidePanel({ open, onOpenChange, title, description, children, fo
               <Dialog.Title className="text-lg font-bold tracking-tight">{title}</Dialog.Title>
               {description ? <Dialog.Description className="mt-1 text-[13.5px] text-fg-3">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
             </div>
+            {headerExtra}
             <Dialog.Close aria-label="Cerrar" className="grid h-9 w-9 flex-none place-items-center rounded-lg text-fg-3 transition hover:bg-surface-2 hover:text-fg">
               <X size={18} />
             </Dialog.Close>

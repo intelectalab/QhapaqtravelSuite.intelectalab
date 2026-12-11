@@ -12,7 +12,7 @@ export interface PricingApplied {
 
 export function pricingParts(pricing: PricingApplied | null | undefined): string[] {
   if (!pricing) return [];
-  return [pricing.season ? `temporada ${pricing.season.label}` : null, pricing.dynamic ? `precio dinámico: ${pricing.dynamic.label}${pricing.dynamic.clamped ? ", con tope" : ""}` : null].filter((part): part is string => part !== null);
+  return [pricing.season ? `temporada ${pricing.season.label.replace(/^temporada\s+/i, "")}` : null, pricing.dynamic ? `precio dinámico: ${pricing.dynamic.label}${pricing.dynamic.clamped ? ", con tope" : ""}` : null].filter((part): part is string => part !== null);
 }
 
 export function pricingText(pricing: PricingApplied | null | undefined): string {

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { faqFromText } from "@/lib/landing-content";
 import { type ConsoleResult, platformSend } from "@/lib/server/platformConsole";
 
 const BASE = "/plataforma/marketing-vitrina";
@@ -9,7 +8,6 @@ const BASE = "/plataforma/marketing-vitrina";
 const done = (result: ConsoleResult) => {
   if (result.done) {
     revalidatePath(BASE, "layout");
-    revalidatePath("/software/blog", "layout");
   }
   return result;
 };
@@ -61,38 +59,4 @@ export async function changePopupStatus(_state: ConsoleResult, form: FormData): 
 
 export async function deletePopup(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
   return done(await platformSend(`/landing/popups/${id(form, "code")}`, "DELETE", {}, "No pudimos eliminar el popup.", () => "Popup eliminado."));
-}
-
-function postBody(form: FormData) {
-  return {
-    title: text(form, "title"),
-    title_accent: optional(form, "title_accent"),
-    slug: optional(form, "slug"),
-    excerpt: text(form, "excerpt"),
-    body: optional(form, "body"),
-    category: optional(form, "category"),
-    focus_keyword: text(form, "focus_keyword"),
-    author_name: optional(form, "author_name"),
-    author_role: optional(form, "author_role"),
-    featured: form.get("featured") === "on",
-    allow_comments: form.get("allow_comments") === "on",
-    faq: faqFromText(text(form, "faq")),
-  };
-}
-
-export async function createPost(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
-  return done(await platformSend("/landing/posts", "POST", postBody(form), "No pudimos crear el artículo.", () => "Artículo guardado como borrador."));
-}
-
-export async function updatePost(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
-  return done(await platformSend(`/landing/posts/${id(form)}`, "PATCH", postBody(form), "No pudimos guardar el artículo.", () => "Artículo guardado."));
-}
-
-export async function changePostStatus(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
-  const status = text(form, "status");
-  return done(await platformSend(`/landing/posts/${id(form)}/status`, "POST", { status }, "No pudimos cambiar el estado del artículo.", () => (status === "publicado" ? "Artículo publicado en el blog." : status === "archivado" ? "Artículo archivado: ya no se ve en el blog." : "Artículo de vuelta en borrador.")));
-}
-
-export async function deletePost(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
-  return done(await platformSend(`/landing/posts/${id(form)}`, "DELETE", {}, "No pudimos eliminar el artículo.", () => "Borrador eliminado."));
 }

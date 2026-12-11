@@ -60,7 +60,11 @@
 <header>
     <table class="band">
         <tr>
+            @if (! empty($agency['logo']))
+            <td style="width:120px"><img src="{{ $agency['logo'] }}" alt="" style="max-height:36px; max-width:120px;"></td>
+            @else
             <td style="width:36px"><table class="badge"><tr><td>{{ mb_strtoupper($agency['initials']) }}</td></tr></table></td>
+            @endif
             <td class="agency">{{ $agency['name'] }}<small>{{ $agency['legal_name'] }} · RUC {{ $agency['ruc'] }}</small></td>
             <td class="stamp"><strong>Reporte {{ $report['title'] }}</strong>Generado el {{ now()->timezone('America/Lima')->format('d/m/Y H:i') }}</td>
         </tr>

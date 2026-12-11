@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Booking\Rules\RuleResolver;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -191,4 +192,47 @@ it('portal B2B: el neto sale del motor con la regla de agencias y la reserva con
         ->and($snapshot['net_unit'])->toBe($quote['net_unit'])
         ->and($snapshot['net_list'])->toBe($base['net_list'])
         ->and($snapshot['pricing']['dynamic']['pct'])->toBe('10.00');
+});
+
+function pdtSiteUnit(): string
+{
+    return (string) test()->postJson('/api/v1/public/price-quote', ['product' => 'laguna-humantay-full-day', 'date' => pdtDate(), 'adults' => 2], siteOf())->assertOk()->json('data.lines.0.unit');
+}
+
+function pdtSiteDay(): float
+{
+    $days = test()->getJson('/api/v1/public/products/laguna-humantay-full-day/calendar?mes='.substr(pdtDate(), 0, 7).'&viajeros=2', siteOf())->assertOk()->json('data.days');
+
+    return (float) collect($days)->firstWhere('date', pdtDate())['price'];
+}
+
+function pdtDeskUnit(): string
+{
+    return (string) test()->postJson('/api/v1/quotes/pricing/preview', pdtQuote())->assertOk()->json('data.lines.0.unit_price');
+}
+
+it('O5: con el canal web en la regla, el sitio, el carrito y el mostrador cobran lo mismo; sin él, el sitio vende con la tarifa de temporada', function () {
+    $this->withoutMiddleware(ThrottleRequests::class);
+    withinTenant(tenantA(), fn () => DB::table('catalog_rates')->where('channel', 'E-commerce')->update(['status' => 'inactiva']));
+    actingAsSeed('U01');
+
+    $base = pdtDeskUnit();
+    expect(pdtSiteUnit())->toBe($base);
+
+    pdtRule('PDN-T10', '20.00', ['interno', 'web'], ['name' => 'Feriado largo']);
+
+    $desk = pdtDeskUnit();
+    expect($desk)->toBe(pdtTimes($base, '1.20'))
+        ->and(pdtSiteUnit())->toBe($desk)
+        ->and(pdtSiteDay())->toBe((float) $desk);
+
+    $token = (string) $this->postJson('/api/v1/public/carts/current/items', ['product' => 'laguna-humantay-full-day', 'date' => pdtDate(), 'adults' => 2], siteOf(extra: critical()))->assertCreated()->json('data.token');
+    $terms = $this->withCredentials()->withUnencryptedCookie('ah_cart', $token)->postJson('/api/v1/public/checkout/validate', [], siteOf(extra: critical()))->assertOk()->json('data.terms');
+    expect($terms['total'])->toBe(bcmul($desk, '2', 2));
+
+    withinTenant(tenantA(), fn () => DB::table('catalog_dynamic_price_rules')->where('code', 'PDN-T10')->update(['channels' => '{interno}']));
+
+    expect(pdtDeskUnit())->toBe($desk)
+        ->and(pdtSiteUnit())->toBe($base)
+        ->and(pdtSiteDay())->toBe((float) $base);
 });

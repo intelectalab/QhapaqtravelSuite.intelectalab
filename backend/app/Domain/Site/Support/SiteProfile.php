@@ -49,7 +49,7 @@ final class SiteProfile
                 'web' => $general['web'] ?? null,
                 'registry' => $general['mincetur_registry'] ?? null,
                 'emergency_phone' => $general['emergency_phone'] ?? $general['phone'] ?? DB::table('iam_sedes')->whereNull('deleted_at')->where('status', 'activa')->orderByDesc('is_main')->value('phone'),
-                'payment_methods' => array_keys(CheckoutTerms::METHODS),
+                'payment_methods' => app(SitePaymentMethods::class)->forFooter($presentation['design']['footer'] ?? []),
                 'whatsapp' => app(SiteWhatsapp::class)->link($presentation['design']['footer']['social']['whatsapp'] ?? null),
             ],
             'hours' => app(BusinessHours::class)->publicView(),

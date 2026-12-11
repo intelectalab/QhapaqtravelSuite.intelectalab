@@ -157,15 +157,17 @@ it('importa el catálogo desde una planilla con OpenAI y normaliza lo que devuel
     openAiReady();
     actingAsSeed('U01');
     Http::fake(['api.openai.com/v1/responses' => Http::response(openAiAnswer(['products' => [
-        ['name' => 'City tour Arequipa', 'destination' => 'Arequipa', 'duration_days' => 1, 'price' => 'S/ 85.00', 'currency' => 'pen', 'confidence' => 0.93],
-        ['name' => 'Colca 2 días', 'destination' => 'Arequipa', 'duration_days' => 2, 'price' => null, 'currency' => 'USD', 'confidence' => 1.4],
+        ['name' => 'City tour Arequipa', 'destination' => 'Arequipa', 'place' => null, 'duration_days' => 1, 'duration_stated' => true, 'price' => 'S/ 85.00', 'currency' => 'pen', 'currency_stated' => true],
+        ['name' => 'Colca 2 días', 'destination' => null, 'place' => 'Cañón del Colca', 'duration_days' => 2, 'duration_stated' => true, 'price' => null, 'currency' => 'USD', 'currency_stated' => false],
     ]]))]);
 
     $import = $this->postJson('/api/v1/catalog/imports', ['source_type' => 'csv', 'content' => "nombre;destino;dias;precio\nCity tour Arequipa;Arequipa;1;85\nColca 2 días;Arequipa;2;"], critical())->assertSuccessful()->json('data');
 
     expect($import['status'])->toBe('revision')
-        ->and($import['products'][0])->toMatchArray(['key' => 'P1', 'name' => 'City tour Arequipa', 'price' => '85.00', 'currency' => 'PEN', 'confidence' => 0.93])
-        ->and($import['products'][1])->toMatchArray(['key' => 'P2', 'price' => null, 'duration_days' => 2, 'confidence' => 1]);
+        ->and($import['products'][0])->toMatchArray(['key' => 'P1', 'name' => 'City tour Arequipa', 'destination' => 'Arequipa', 'price' => '85.00', 'currency' => 'PEN', 'confidence' => 1])
+        ->and($import['products'][1])->toMatchArray(['key' => 'P2', 'destination' => 'Arequipa', 'place' => 'Cañón del Colca', 'price' => null, 'duration_days' => 2, 'confidence' => 0.65]);
+
+    Http::assertSent(fn (Request $request): bool => in_array('Arequipa', $request['text']['format']['schema']['properties']['products']['items']['properties']['destination']['enum'] ?? [], true));
 
     Http::assertSent(fn (Request $request): bool => str_contains((string) $request['input'][0]['content'][1]['text'], 'City tour Arequipa;Arequipa;1;85'));
 });

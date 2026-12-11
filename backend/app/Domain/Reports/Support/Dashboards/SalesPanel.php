@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reports\Support\Dashboards;
 
+use App\Domain\Crm\Support\LeadConversion;
 use App\Domain\Iam\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -38,11 +39,11 @@ final class SalesPanel
                 'activities' => ['due' => $due->count(), 'pending' => $activities->count()],
                 'conversion' => [
                     'opportunities' => $closed->isEmpty() ? null : round($won / $closed->count() * 100, 1),
-                    'leads' => $leads->isEmpty() ? null : round($leads->filter(fn (string $status): bool => $status === 'convertido')->count() / $leads->count() * 100, 1),
+                    'leads' => LeadConversion::of($leads)['rate'],
                     'won' => $won,
                     'closed' => $closed->count(),
-                    'leads_converted' => $leads->filter(fn (string $status): bool => $status === 'convertido')->count(),
-                    'leads_total' => $leads->count(),
+                    'leads_converted' => LeadConversion::of($leads)['converted'],
+                    'leads_total' => LeadConversion::of($leads)['valid'],
                 ],
                 'commission' => $commissions,
             ],

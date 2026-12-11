@@ -408,6 +408,8 @@ export interface BlogPost {
   linked_listing_ids: string[];
   author: string | null;
   updated_at: string;
+  cover_image_id: string | null;
+  cover_alt: string | null;
 }
 
 export interface PostsOverview {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Showcase\Support;
 
+use App\Domain\Landing\Support\BlogTranslations;
 use App\Domain\Platform\Support\PlatformSequence;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
@@ -19,6 +20,8 @@ final class ShowcaseDirectory
     public const BOOKING_STATUSES = ['confirmada', 'asistio', 'no_show', 'cancelada'];
 
     public const AGENCY_STATUSES = ['en_revision', 'activa', 'suspendida', 'rechazada'];
+
+    public function __construct(private readonly BlogTranslations $translations = new BlogTranslations) {}
 
     private const LISTING_COLUMNS = ['l.id', 'l.code', 'l.agency_id', 'l.slug', 'l.title', 'l.city', 'l.zone', 'l.theme', 'l.duration_hours', 'l.meeting_point', 'l.model', 'l.price', 'l.currency', 'l.capacity', 'l.tenant_product_ref', 'l.status', 'l.reject_reason', 'l.featured_until', 'l.rating', 'l.reviews', 'l.published_at', 'l.created_at', 'l.updated_at', 'a.code as agency_code', 'a.name as agency_name', 'a.slug as agency_slug', 'a.city as agency_city', 'a.status as agency_status', 'a.rating as agency_rating', 'a.reviews as agency_reviews', 'a.tenant_id as agency_tenant_id'];
 
@@ -237,25 +240,30 @@ final class ShowcaseDirectory
         $rows = $this->db()->table('platform_blog_posts as p')->leftJoin('platform_users as u', 'u.id', '=', 'p.author_id')->where('p.site', 'rutaslibres')
             ->when($published, fn (Builder $q) => $q->where('p.status', 'publicado'))
             ->orderByRaw('p.published_at desc nulls first')->orderByDesc('p.created_at')
-            ->get(['p.id', 'p.payload_id', 'p.slug', 'p.title', 'p.excerpt', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author', DB::raw($published ? 'null as body' : 'p.body')]);
+            ->get(['p.id', 'p.payload_id', 'p.slug', 'p.title', 'p.excerpt', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', 'p.cover_image_id', 'p.cover_alt', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author', DB::raw($published ? 'null as body' : 'p.body')]);
+
+        $available = $this->translations->available($rows->pluck('id')->all());
 
         return [
-            'items' => $rows->map(fn (object $row) => $this->post($row, ! $published))->values()->all(),
+            'items' => $rows->map(fn (object $row) => [...$this->post($row, ! $published), 'locales' => [BlogTranslations::DEFAULT, ...($available[$row->id] ?? [])]])->values()->all(),
             'kpis' => collect(['borrador', 'en_revision', 'publicado', 'archivado'])->mapWithKeys(fn (string $status) => [$status => $rows->where('status', $status)->count()])->all(),
             'rules' => ['min_words' => ShowcaseRules::BLOG_MIN_WORDS, 'min_listings' => ShowcaseRules::BLOG_MIN_LISTINGS],
             'listings' => $published ? [] : $this->db()->table('platform_showcase_listings')->where('status', 'publicado')->orderBy('city')->orderBy('title')->get(['id', 'code', 'title', 'city'])->map(fn (object $row) => ['id' => $row->id, 'code' => $row->code, 'title' => $row->title, 'city' => $row->city])->all(),
         ];
     }
 
-    public function publicPost(string $slug): array
+    public function publicPost(string $slug, mixed $locale = null): array
     {
         $row = $this->db()->table('platform_blog_posts as p')->leftJoin('platform_users as u', 'u.id', '=', 'p.author_id')->where('p.site', 'rutaslibres')->where('p.slug', $slug)->where('p.status', 'publicado')
-            ->first(['p.id', 'p.payload_id', 'p.slug', 'p.title', 'p.excerpt', 'p.body', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author'])
+            ->first(['p.id', 'p.payload_id', 'p.slug', 'p.title', 'p.excerpt', 'p.body', 'p.city', 'p.focus_keyword', 'p.status', 'p.word_count', 'p.seo_score', 'p.published_at', 'p.created_at', 'p.updated_at', 'p.cover_image_id', 'p.cover_alt', DB::raw('array_to_json(p.linked_listing_ids) as linked'), 'u.name as author'])
             ?? throw ApiException::notFound('El artículo no existe.');
         $linked = PgArray::parse($row->linked);
         $tours = $linked === [] ? collect() : $this->listings()->whereIn('l.id', $linked)->where('l.status', 'publicado')->where('a.status', 'activa')->get();
 
-        return [...$this->post($row, true), 'tours' => $tours->map(fn (object $tour) => $this->listing($tour))->values()->all()];
+        $locales = $this->translations->locales((string) $row->id);
+        $lang = in_array(BlogTranslations::locale($locale), $locales, true) ? BlogTranslations::locale($locale) : BlogTranslations::DEFAULT;
+
+        return [...$this->post($this->translations->apply($row, $lang), true), 'tours' => $tours->map(fn (object $tour) => $this->listing($tour))->values()->all(), 'locale' => $lang, 'locales' => $locales];
     }
 
     public function listing(object $row): array
@@ -402,6 +410,8 @@ final class ShowcaseDirectory
             'author' => $row->author,
             'source' => $row->payload_id === null ? 'nativo' : 'payload',
             'updated_at' => Carbon::parse($row->updated_at)->toIso8601String(),
+            'cover_image_id' => $row->cover_image_id,
+            'cover_alt' => $row->cover_alt,
         ];
     }
 

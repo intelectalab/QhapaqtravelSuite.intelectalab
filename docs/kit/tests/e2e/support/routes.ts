@@ -53,10 +53,10 @@ export const R = {
   // Portales externos (ver SUPUESTO arriba)
   customerHome: '/portal-cliente/inicio',
   customerQuote: (code: string) => `/portal/propuestas/${code}`,
-  passengerTrip: '/portal-pasajero/viajes',
-  passengerItinerary: '/portal-pasajero/itinerario',
-  passengerVouchers: '/portal-pasajero/vouchers',
-  passengerAlerts: '/portal-pasajero/alertas',
+  passengerTrip: '/portal/viaje',
+  passengerItinerary: '/portal/viajes/RES-2026-000347',
+  passengerVouchers: '/portal/viaje/vouchers',
+  passengerAlerts: '/portal/avisos',
   platformTenants: '/plataforma/tenants',
   /** Vista previa interna (solo lectura, H-05) del portal del pasajero para una reserva. Supuesto de query param. */
   passengerPreview: (res: string) => `/canales/portal-pasajero/viajes?reserva=${res}`,

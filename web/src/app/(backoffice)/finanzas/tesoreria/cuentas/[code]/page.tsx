@@ -26,7 +26,7 @@ const TONE = { bank: "t1", petty_cash: "sun", gateway: "violet" } as const;
 
 export default async function CuentaPage({ params }: PageProps<"/finanzas/tesoreria/cuentas/[code]">) {
   const { code } = await params;
-  const [ledger, overview] = await Promise.all([getLedger(code), getResource<TreasuryOverview>("/treasury/accounts", "No pudimos cargar la tesorería.")]);
+  const [ledger, overview] = await Promise.all([getLedger(code), getResource<TreasuryOverview>("/treasury/accounts?include=", "No pudimos cargar la tesorería.")]);
   const account = overview?.accounts.find((item) => item.code === ledger.code);
   const manage = Boolean(overview?.can.manage) && ledger.active && account !== undefined;
   const Icon = ICON[ledger.kind];

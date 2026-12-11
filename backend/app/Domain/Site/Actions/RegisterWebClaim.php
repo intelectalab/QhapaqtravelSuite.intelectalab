@@ -9,6 +9,7 @@ use App\Domain\Crm\Support\BusinessDays;
 use App\Domain\Crm\Support\ClaimBookDirectory;
 use App\Domain\Crm\Support\ClaimConsumer;
 use App\Domain\Crm\Support\ClaimNotices;
+use App\Domain\Crm\Support\ClaimText;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -54,7 +55,7 @@ final class RegisterWebClaim
         $id = (string) Str::uuid7();
         $due = $this->days->add($now, $responseDays)->toDateString();
 
-        DB::table('crm_cases')->insert([
+        DB::table('crm_cases')->insert(ClaimText::seal([
             'id' => $id,
             'tenant_id' => $this->context->idOrFail(),
             'code' => $code,
@@ -88,7 +89,7 @@ final class RegisterWebClaim
             'due_date' => $due,
             'response_days' => $responseDays,
             'ack_sent_at' => $now,
-        ]);
+        ]));
         DB::table('crm_case_events')->insert([
             'id' => (string) Str::uuid7(),
             'tenant_id' => $this->context->idOrFail(),
@@ -96,7 +97,7 @@ final class RegisterWebClaim
             'event' => 'registro',
             'from_status' => null,
             'to_status' => 'abierta',
-            'message' => "Hoja registrada {$origin['in']} ({$sede->name})".(($data['is_minor'] ?? false) ? " · menor de edad, apoderado {$data['guardian_name']} ({$data['guardian_relation']})" : '').". El consumidor aceptó recibir la respuesta en {$email}; constancia enviada",
+            'message' => ClaimText::event("Hoja registrada {$origin['in']} ({$sede->name})".(($data['is_minor'] ?? false) ? " · menor de edad, apoderado {$data['guardian_name']} ({$data['guardian_relation']})" : '').". El consumidor aceptó recibir la respuesta en {$email}; constancia enviada"),
         ]);
         $this->audit->log('Libro de reclamaciones', $number, 'registrar', null, "{$data['type']} · {$channel}");
         $this->notices->acknowledge($id);

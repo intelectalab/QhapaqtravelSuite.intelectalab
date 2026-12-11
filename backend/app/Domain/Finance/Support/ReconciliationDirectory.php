@@ -64,7 +64,7 @@ final class ReconciliationDirectory
                     'resolution' => $row->resolution ? (self::RESOLUTIONS[$row->resolution] ?? $row->resolution) : null,
                     'note' => $row->resolution_note,
                     'match' => $match,
-                    'difference' => $match ? round(abs($amount) - $match['pen'], 2) : null,
+                    'difference' => $match ? round(abs($amount) - ($match['currency'] === $row->currency ? $match['amount'] : $match['pen']), 2) : null,
                     'closure' => $row->closure_code,
                     'resolved_by' => $row->resolved_by,
                 ];

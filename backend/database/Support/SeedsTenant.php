@@ -64,6 +64,21 @@ trait SeedsTenant
         }, $value) ?? $value;
     }
 
+    protected function shiftShortDates(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+
+        return preg_replace_callback('/\b(\d{1,2}) ('.implode('|', $months).') (\d{4})\b/u', function (array $match) use ($months): string {
+            $date = Carbon::create((int) $match[3], array_search($match[2], $months, true) + 1, (int) $match[1])->addDays($this->shift());
+
+            return $date->day.' '.$months[$date->month - 1].' '.$date->year;
+        }, $value) ?? $value;
+    }
+
     protected function moment(?string $value): ?string
     {
         return $value ? Carbon::parse($value, 'America/Lima')->addDays($this->shift())->toIso8601String() : null;

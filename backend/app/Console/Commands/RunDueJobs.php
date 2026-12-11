@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Platform\Support\PlatformSettings;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Tenancy\TenantDatabase;
 use App\Jobs\PlatformJob;
@@ -21,9 +22,12 @@ final class RunDueJobs extends Command
 
     protected $description = 'Encola los procesos programados que tocan ahora, por agencia y según su cron y su zona horaria';
 
-    public function handle(TenantDatabase $database, TenantContext $context): int
+    private bool $catchUp = false;
+
+    public function handle(TenantDatabase $database, TenantContext $context, PlatformSettings $settings): int
     {
         $now = $this->option('at') ? CarbonImmutable::parse((string) $this->option('at')) : CarbonImmutable::now();
+        $this->catchUp = $settings->jobs()['catch_up'];
         $queued = 0;
 
         $tenants = Tenant::on('pgsql_platform')
@@ -65,7 +69,7 @@ final class RunDueJobs extends Command
     {
         $queued = 0;
 
-        foreach ($query->where('paused', false)->get(['id', 'code', 'job_class', 'cron', 'queue']) as $job) {
+        foreach ($query->where('paused', false)->get(['id', 'code', 'job_class', 'cron', 'queue', 'next_run_at', 'last_run_at']) as $job) {
             if (! class_exists($job->job_class) || ! is_subclass_of($job->job_class, $base)) {
                 continue;
             }
@@ -76,7 +80,7 @@ final class RunDueJobs extends Command
                 continue;
             }
 
-            if ($cron->isDue($local)) {
+            if ($cron->isDue($local) || ($this->catchUp && $this->missed($cron, $job, $local))) {
                 dispatch($make($job->job_class, $job)->onQueue($job->queue))->afterCommit();
                 $queued++;
             }
@@ -88,5 +92,16 @@ final class RunDueJobs extends Command
         }
 
         return $queued;
+    }
+
+    private function missed(CronExpression $cron, object $job, CarbonImmutable $local): bool
+    {
+        if ($job->next_run_at === null || CarbonImmutable::parse((string) $job->next_run_at)->greaterThan($local)) {
+            return false;
+        }
+
+        $previous = CarbonImmutable::instance($cron->getPreviousRunDate($local));
+
+        return $job->last_run_at === null || CarbonImmutable::parse((string) $job->last_run_at)->lessThan($previous);
     }
 }

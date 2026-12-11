@@ -27,9 +27,9 @@ final class PublicLandingContentController
         return response()->json(['data' => $blog->list($filters)]);
     }
 
-    public function post(string $slug, LandingBlog $blog): JsonResponse
+    public function post(Request $request, string $slug, LandingBlog $blog): JsonResponse
     {
-        return response()->json(['data' => $blog->show($slug)]);
+        return response()->json(['data' => $blog->show($slug, $request->query('lang'))]);
     }
 
     public function read(Request $request, string $slug, LandingEngagement $engagement): JsonResponse

@@ -190,6 +190,16 @@ export interface HomeData {
   departures: Departure[];
   reviews: ReviewBlock;
   stats: { products: number; destinations: number; departures: number };
+  kinds?: KindSummary[];
+  collections?: { category: string; count: number; items: ProductCard[] }[];
+  today?: Departure[];
+}
+
+export interface KindSummary {
+  kind: string;
+  count: number;
+  from: Money | null;
+  image: SiteImage | null;
 }
 
 export interface PostSummary {
@@ -199,6 +209,7 @@ export interface PostSummary {
   published_at: string | null;
   author: string | null;
   minutes: number;
+  cover: { id: string; alt: string | null } | null;
 }
 
 export interface PostDetail extends PostSummary {
@@ -293,6 +304,14 @@ export interface ItineraryDay {
   items: { time: string | null; activity: string; type: string | null; location: string | null }[];
 }
 
+export interface RangeSummary {
+  code: string;
+  from: string;
+  to: string;
+  status: "disponible" | "cerrado" | "agotado";
+  note: string | null;
+}
+
 export interface ProductDetail {
   product: ProductCard & {
     description: string | null;
@@ -314,6 +333,7 @@ export interface ProductDetail {
   faqs: { q: string; a: string }[];
   departures: Departure[];
   calendar: CalendarMonth[];
+  ranges?: RangeSummary[];
   booking: BookingConfig;
   reviews: ReviewBlock;
   related: ProductCard[];

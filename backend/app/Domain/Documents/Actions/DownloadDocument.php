@@ -78,7 +78,7 @@ final class DownloadDocument
         };
 
         if ($owner !== null && (string) $owner !== (string) $viewer->getKey()) {
-            throw ApiException::forbidden('SEC-BR-09', 'Este documento pertenece a la cartera de otro asesor.');
+            throw ApiException::forbidden('SEC-BR-09', 'Este documento pertenece a la cartera de otro asesor.', ['crm.records.reassign']);
         }
     }
 }

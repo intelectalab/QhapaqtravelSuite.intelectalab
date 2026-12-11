@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { FormError } from "@/features/auth/AuthForms";
+import { PanelHelpButton } from "@/features/help/PanelHelpButton";
 import { Button } from "./Button";
 import { SidePanel } from "./SidePanel";
 import { toast } from "./Toast";
@@ -9,6 +10,7 @@ import { toast } from "./Toast";
 export interface PanelActionState {
   message: string | null;
   done: boolean;
+  warning?: string | null;
 }
 
 interface PanelActionProps<S extends PanelActionState> {
@@ -30,11 +32,12 @@ interface PanelActionProps<S extends PanelActionState> {
   testId?: string;
   confirmTestId?: string;
   successToast?: string | false | ((state: S) => string | false);
+  help?: string;
 }
 
 const DEFAULT_TOAST = "Cambios guardados.";
 
-export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast = DEFAULT_TOAST }: PanelActionProps<S>) {
+export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast = DEFAULT_TOAST, help }: PanelActionProps<S>) {
   const [open, setOpen] = useState(defaultOpen);
   const [formKey, setFormKey] = useState(0);
   useEffect(() => {
@@ -47,6 +50,7 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
       setFormKey((key) => key + 1);
       const text = typeof successToast === "function" ? successToast(next) : successToast;
       if (text) toast(text, "ok");
+      if (next.warning) toast(next.warning, "warn");
       onDone?.(next);
     }
     return next;
@@ -74,6 +78,7 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
         onOpenChange={setOpen}
         title={title}
         description={description}
+        headerExtra={help ? <PanelHelpButton path={help} /> : undefined}
         footer={
           <>
             <Button variant="ghost" onClick={() => setOpen(false)} data-testid="dialog-cancel">

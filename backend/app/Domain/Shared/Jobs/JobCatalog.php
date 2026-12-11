@@ -18,6 +18,7 @@ use App\Jobs\DeliverGiftCards;
 use App\Jobs\DetectPendingSupplierServices;
 use App\Jobs\DispatchScheduledCampaigns;
 use App\Jobs\EvaluateMinimumGroup;
+use App\Jobs\ExpireAiPacks;
 use App\Jobs\ExpireApiKeys;
 use App\Jobs\ExpireAvailabilityHolds;
 use App\Jobs\ExpireGiftCards;
@@ -36,6 +37,8 @@ use App\Jobs\MarkOverdueReceivables;
 use App\Jobs\MonitorIncidentSla;
 use App\Jobs\NotifyUpcomingTrips;
 use App\Jobs\PollAgencyMailbox;
+use App\Jobs\PurgeChatSessions;
+use App\Jobs\PurgeSiteImages;
 use App\Jobs\PurgeWebhookDeliveries;
 use App\Jobs\RecalculateB2bCredit;
 use App\Jobs\RefreshFxRates;
@@ -130,9 +133,11 @@ final class JobCatalog
         'JOB-WEB-3' => ['class' => RenewCertificates::class, 'name' => 'Renovar certificados SSL', 'cron' => '30 3 * * *', 'label' => 'diario 03:30', 'queue' => 'default'],
         'JOB-WEB-5' => ['class' => AggregateWebAnalytics::class, 'name' => 'Sumar las visitas del sitio', 'cron' => '0 * * * *', 'label' => 'cada hora; a las 03:00 también el día anterior', 'queue' => 'reports'],
         'JOB-WEB-4' => ['class' => SeoNightlyAudit::class, 'name' => 'Auditoría SEO nocturna', 'cron' => '0 2 * * *', 'label' => 'diario 02:00', 'queue' => 'reports'],
+        'JOB-WEB-6' => ['class' => PurgeSiteImages::class, 'name' => 'Borrar imágenes quitadas de la galería del sitio', 'cron' => '20 3 * * *', 'label' => 'diario 03:20', 'queue' => 'low'],
         'JOB-RES-1' => ['class' => SyncExternalReviews::class, 'name' => 'Sincronizar reseñas externas', 'cron' => '0 */6 * * *', 'label' => 'cada 6 h', 'queue' => 'integrations'],
         'JOB-IA-1' => ['class' => GrantMonthlyAiCredits::class, 'name' => 'Asignar créditos de IA del mes', 'cron' => '5 0 1 * *', 'label' => 'mensual, día 1 00:05', 'queue' => 'default'],
         'JOB-IA-2' => ['class' => AiCreditsLow::class, 'name' => 'Avisar créditos de IA por agotarse', 'cron' => '0 9 * * *', 'label' => 'diario 09:00', 'queue' => 'notifications'],
+        'JOB-IA-3' => ['class' => ExpireAiPacks::class, 'name' => 'Vencer paquetes de créditos de IA con 12 meses', 'cron' => '15 0 * * *', 'label' => 'diario 00:15', 'queue' => 'low'],
         'JOB-B2B-1' => ['class' => MarkB2bAgreementsExpired::class, 'name' => 'Avisar convenios B2B por vencer y vencidos', 'cron' => '10 0 * * *', 'label' => 'diario 00:10', 'queue' => 'low'],
         'JOB-B2B-2' => ['class' => RecalculateB2bCredit::class, 'name' => 'Cuadrar el crédito B2B con sus movimientos', 'cron' => '40 0 * * *', 'label' => 'diario 00:40', 'queue' => 'low'],
     ];
@@ -150,6 +155,7 @@ final class JobCatalog
         'PLT-VIT-1' => ['class' => ShowcaseMonthlyFees::class, 'name' => 'Facturar cargos de la vitrina', 'cron' => '0 4 1 * *', 'label' => 'mensual, día 1 04:00', 'queue' => 'critical'],
         'PLT-VIS-1' => ['class' => AggregatePlatformWebAnalytics::class, 'name' => 'Sumar las visitas de la vitrina y el blog', 'cron' => '0 * * * *', 'label' => 'cada hora; a las 03:00 también el día anterior', 'queue' => 'reports'],
         'PLT-LND-1' => ['class' => SendLandingNewsletter::class, 'name' => 'Enviar el boletín mensual de la landing', 'cron' => '0 10 1 * *', 'label' => 'mensual, día 1 10:00', 'queue' => 'notifications'],
+        'PLT-LND-2' => ['class' => PurgeChatSessions::class, 'name' => 'Borrar conversaciones vencidas de Kipu', 'cron' => '50 0 * * *', 'label' => 'diario 00:50', 'queue' => 'low'],
         'PLT-VIT-2' => ['class' => ShowcaseReminder::class, 'name' => 'Recordar salidas de mañana de la vitrina', 'cron' => '0 18 * * *', 'label' => 'diario 18:00', 'queue' => 'notifications'],
     ];
 

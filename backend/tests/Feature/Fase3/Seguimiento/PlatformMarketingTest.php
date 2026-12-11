@@ -135,7 +135,7 @@ it('BLG-03: el índice de Payload solo lista y toma artículos de Rutas Libres',
     expect(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('slug', $kipu)->value('payload_id'))->toBeNull();
 });
 
-it('BLG-03: la vitrina sabe qué artículos vienen de Payload y la consola ya no los edita', function () {
+it('BLG-03: la vitrina sabe qué artículos vienen de Payload y la consola puede tomarlos para editarlos', function () {
     segPayload(segPost())->assertOk();
     $native = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('site', 'rutaslibres')->whereNull('payload_id')->where('status', 'publicado')->value('slug');
 
@@ -144,8 +144,11 @@ it('BLG-03: la vitrina sabe qué artículos vienen de Payload y la consola ya no
 
     actingAsPlatform();
     $id = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('payload_id', '66f1a0c2e4b0a1d2c3f40001')->value('id');
-    expect($this->patchJson("/api/v1/platform/showcase/posts/{$id}", ['title' => 'Otro título para el artículo de Payload']))->toBeApiError(409, 'POST_IN_PAYLOAD');
-    expect(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('id', $id)->value('title'))->toBe('Free tours en Lima: guía completa');
+    $this->patchJson("/api/v1/platform/showcase/posts/{$id}", ['title' => 'Otro título para el artículo de Payload', 'body' => '## Lima a pie', 'status' => 'borrador'])->assertOk();
+    $row = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('id', $id)->first();
+
+    expect($row->title)->toBe('Otro título para el artículo de Payload')->and($row->body)->toBe('## Lima a pie')->and($row->payload_id)->toBeNull()->and($row->synced_at)->toBeNull();
+    expect(collect($this->getJson('/api/v1/platform/showcase/posts')->assertOk()->json('data.items'))->firstWhere('id', $id)['source'])->toBe('nativo');
 });
 
 it('el Tenant Admin no entra a las etiquetas ni a las altas de la plataforma', function () {

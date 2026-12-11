@@ -10,11 +10,14 @@ use App\Domain\Booking\Data\ProductData;
 use App\Domain\Booking\Data\QuoteSelection;
 use App\Domain\Booking\Data\RuleSet;
 use App\Domain\Booking\Rules\RuleResolver;
+use App\Domain\Booking\Support\DynamicPricing;
 use App\Domain\Booking\Support\TenantBookingEngine;
 use App\Domain\Catalog\Support\ProductBookingConfig;
 use App\Domain\Catalog\Support\ProductQuotePreview;
 use App\Domain\Shared\Errors\ApiException;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Closure;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -37,7 +40,17 @@ final class SiteBooking
         private readonly TenantBookingEngine $engine,
         private readonly RuleResolver $rules,
         private readonly SitePricing $pricing,
+        private readonly DynamicPricing $dynamic,
     ) {}
+
+    public function adjuster(string $productId, string $date): Closure
+    {
+        return function (BigDecimal $unit) use ($productId, $date): BigDecimal {
+            $adjusted = $this->dynamic->adjust($productId, $date, DynamicPricing::channelFor(self::CHANNEL), (string) $unit->toScale(2, RoundingMode::HALF_UP));
+
+            return $adjusted === null ? $unit : BigDecimal::of($adjusted['price']);
+        };
+    }
 
     public static function serviceUnits(stdClass $product, ?string $basis, array $pax): ?int
     {
@@ -444,6 +457,7 @@ final class SiteBooking
             'payment_method' => $method,
             'tax' => app(PriceTax::class)->terms(),
             'tour_children' => $selection['tour_children'],
+            'adjust' => $this->adjuster((string) $product->id, $date),
         ];
         $warnings = [];
 
@@ -512,6 +526,7 @@ final class SiteBooking
                 'promo_code' => $data['promo_code'] ?? null,
                 'tax' => app(PriceTax::class)->terms(),
                 'tour_children' => $selection['tour_children'],
+                'adjust' => $this->adjuster((string) $catalog->id, $date),
             ]));
         } catch (DomainException) {
             throw ApiException::unprocessable('R-MULTICURRENCY', "La agencia cotiza solo en soles: {$currency} no está habilitada.", ['currency' => ['La moneda elegida no está habilitada para esta agencia.']]);

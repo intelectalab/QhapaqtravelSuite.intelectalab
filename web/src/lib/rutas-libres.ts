@@ -1,3 +1,4 @@
+import type { BlogLocale } from "@/lib/blog-locales";
 import type { ShowcaseListing } from "@/lib/vitrina";
 
 export interface RlCity {
@@ -45,7 +46,11 @@ export interface RlPost {
   author: string | null;
   source: "payload" | "nativo";
   updated_at: string;
+  cover_image_id: string | null;
+  cover_alt: string | null;
   tours?: ShowcaseListing[];
+  locales?: BlogLocale[];
+  locale?: BlogLocale;
 }
 
 export interface RlBooking {
@@ -95,6 +100,12 @@ export function cityName(city: string): string {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+export const destinationPath = (city: string) => `/blog/destino/${city}`;
+
+export function blogCities(posts: RlPost[]): string[] {
+  return [...new Set(posts.map((post) => post.city).filter((value): value is string => Boolean(value)))];
 }
 
 export function rlPath(base: string, path = ""): string {

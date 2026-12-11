@@ -16,6 +16,7 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { formatDate, formatMoney } from "@/lib/format";
+import { visibleProviderRef } from "@/lib/payment-gateway";
 import type { StepResult } from "@/lib/server/resource";
 import type { GatewayAccount, GatewayConnector, GatewayFee, GatewayFeesOverview, GatewaysOverview } from "@/lib/vitrina";
 import { initialStep, Meter, VitrinaBadge } from "./VitrinaUi";
@@ -60,6 +61,8 @@ export function GatewayFormAction({ gateway, overview }: { gateway?: GatewayAcco
   const [pass, setPass] = useState(gateway?.pass_fee_to_customer ?? false);
   const [provider, setProvider] = useState(gateway?.provider ?? (overview.connectors?.[0]?.provider ?? "pasarela_local"));
   const connector = overview.connectors?.find((item) => item.provider === provider);
+  const connected = new Set((overview.connectors ?? []).map((item) => item.provider));
+  const competing = connector ? overview.items.filter((item) => item.id !== gateway?.id && item.status === "activa" && connected.has(item.provider)) : [];
   return (
     <PanelAction<StepResult>
       label={gateway ? "Configurar" : "Conectar pasarela"}
@@ -96,6 +99,7 @@ export function GatewayFormAction({ gateway, overview }: { gateway?: GatewayAcco
             <SelectField label="Estado" name="status" options={[{ value: "pendiente", label: "Pendiente" }, { value: "activa", label: "Activa" }, { value: "pausada", label: "Pausada" }]} defaultValue={gateway?.status ?? "pendiente"} />
             <SelectField label="Modo" name="mode" options={[{ value: "sandbox", label: "Pruebas" }, { value: "produccion", label: "Producción" }]} defaultValue={gateway?.mode ?? "sandbox"} />
           </div>
+          {competing.length > 0 && <p className="text-[12px] text-fg-3">Cada moneda cobra con una sola pasarela conectada. Ya están activas: {competing.map((item) => `${item.label} en ${item.currency}`).join(" · ")}. Para activar esta en la misma moneda, pasa antes la otra a pausada.</p>}
           <SwitchField label={`Cobra IGV (${overview.igv_pct} %) sobre la comisión`} name="tax_switch" checked={tax} onCheckedChange={setTax} />
           <SwitchField label="Trasladar la comisión al cliente como recargo" name="pass_switch" checked={pass} onCheckedChange={setPass} hint="El recargo se muestra en el checkout antes de pagar y figura en el comprobante." />
           <div className="rounded-tile border border-line p-3.5">
@@ -187,7 +191,7 @@ export function FeesTable({ fees, gateways }: { fees: GatewayFeesOverview; gatew
   const columns: Column<GatewayFee>[] = [
     { id: "date", header: "Fecha", cell: (row) => <span className="whitespace-nowrap text-[13px]">{formatDate(row.paid_on)}</span> },
     { id: "gateway", header: "Pasarela", cell: (row) => <span className="text-[13px]">{row.gateway.label}</span> },
-    { id: "payment", header: "Cobro", mobile: "title", cell: (row) => <span><b className="font-mono text-[12.5px]">{row.payment}</b><span className="block font-mono text-[11.5px] text-fg-3">{row.reservation ?? row.external_ref ?? ""}</span></span> },
+    { id: "payment", header: "Cobro", mobile: "title", cell: (row) => <span><b className="font-mono text-[12.5px]">{row.payment}</b><span className="block font-mono text-[11.5px] text-fg-3">{row.reservation ?? visibleProviderRef(row.external_ref) ?? ""}</span></span> },
     { id: "gross", header: "Bruto", align: "right", cell: (row) => formatMoney(row.gross, row.currency) },
     { id: "fee", header: "Comisión", align: "right", cell: (row) => <span className="text-bad">{formatMoney(row.fee, row.currency)}</span> },
     { id: "tax", header: "IGV comisión", align: "right", wideOnly: true, cell: (row) => (Number(row.fee_tax) ? formatMoney(row.fee_tax, row.currency) : "—") },

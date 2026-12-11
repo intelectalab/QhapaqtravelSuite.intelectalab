@@ -1,7 +1,7 @@
-import { CalendarDays, CircleAlert, FileText, Mail, Users } from "lucide-react";
+import { BedDouble, CalendarDays, CircleAlert, FileText, Mail, Plane, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { apiFetch } from "@/lib/server/api";
 
 export const metadata: Metadata = { title: "Propuesta de viaje", robots: { index: false, follow: false } };
@@ -21,6 +21,7 @@ interface PublicQuote {
   items: { product: string; date: string; qty: number; pax: number; segment: string; unit_price: string; total: string }[];
   totals: { sale: string; discount: string; net: string; tax: string; tax_pct: string; tax_included?: boolean; grand: string } | null;
   conditions: string | null;
+  external_offers?: { kind: string; kind_label: string; summary: string; amount: string; currency: string; expires_at: string | null; issued: boolean }[];
   portal_url: string;
 }
 
@@ -131,6 +132,32 @@ export default async function PublicQuotePage({ params }: PageProps<"/c/[token]"
             </dl>
           )}
         </section>
+
+        {(quote.external_offers ?? []).length > 0 && (
+          <section className="rounded-[18px] border border-line bg-surface p-5" data-testid="public-quote-offers">
+            <h2 className="mb-1 text-[15px] font-semibold">Aéreo y hotel</h2>
+            <p className="mb-3 text-[12.5px] text-fg-3">Se cotizan aparte del total del viaje. Su precio lo fija la aerolínea o el hotel hasta que se emiten.</p>
+            <ul className="flex flex-col">
+              {(quote.external_offers ?? []).map((offer, index) => {
+                const Icon = offer.kind === "aereo" ? Plane : BedDouble;
+                return (
+                  <li key={`${offer.kind}-${index}`} className="flex items-start justify-between gap-4 border-t border-line-2 py-3 text-[13.5px] first:border-t-0">
+                    <span className="flex min-w-0 items-start gap-3">
+                      <span className="grid h-8 w-8 flex-none place-items-center rounded-[10px] bg-surface-2 text-accent">
+                        <Icon size={16} />
+                      </span>
+                      <span className="min-w-0">
+                        <b className="block font-semibold">{offer.summary}</b>
+                        <span className="text-fg-3">{offer.kind_label} · {offer.issued ? "Emitido" : offer.expires_at ? `Precio vigente hasta el ${formatDateTime(offer.expires_at)}` : "Precio sujeto a disponibilidad"}</span>
+                      </span>
+                    </span>
+                    <b className="flex-none font-mono">{formatMoney(offer.amount, offer.currency)}</b>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         {quote.conditions && (
           <section className="rounded-[18px] border border-line bg-surface p-5">

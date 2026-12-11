@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\PlatformAccess;
 use App\Domain\Shared\Errors\ApiException;
 use Closure;
 use Illuminate\Http\Request;
@@ -34,7 +35,11 @@ final class EnsurePlatformUser
         $required = $permission ?? ($stage === 'verified' ? $this->defaultPermission($request) : null);
 
         if ($required !== null && ! $user->hasPlatformPermission($required)) {
-            throw ApiException::forbidden('FORBIDDEN', 'Tu usuario de plataforma no tiene permiso para esta acción.', [$required]);
+            $alternatives = $required === self::DEFAULT_PERMISSION ? PlatformAccess::grantsFor($request->route()?->getName()) : [];
+
+            if (array_intersect($alternatives, $user->platformPermissions()) === []) {
+                throw ApiException::forbidden('FORBIDDEN', 'Tu usuario de plataforma no tiene permiso para esta acción.', [$required, ...$alternatives]);
+            }
         }
 
         return $next($request);

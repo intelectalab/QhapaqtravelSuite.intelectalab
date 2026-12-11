@@ -30,16 +30,23 @@ export async function savePlatformSettings(_state: AdminActionState, form: FormD
       ? { name: text(form, "name"), ruc: text(form, "ruc"), address: text(form, "address"), email: text(form, "email"), web: text(form, "web") || null }
       : section === "taxes"
         ? { igv_pct: text(form, "igv_pct") }
-        : {
-            trial_days: text(form, "trial_days").split(/[\s,;]+/).filter(Boolean).map(Number),
-            usage_warn_pct: text(form, "usage_warn_pct"),
-            api_key_days: text(form, "api_key_days"),
-          };
+        : section === "jobs"
+          ? { catch_up: form.get("catch_up") === "on" }
+          : {
+              trial_days: text(form, "trial_days").split(/[\s,;]+/).filter(Boolean).map(Number),
+              usage_warn_pct: text(form, "usage_warn_pct"),
+              api_key_days: text(form, "api_key_days"),
+            };
   return send(`/settings/${encodeURIComponent(section)}`, "PATCH", { ...body, lock_version }, "No pudimos guardar la configuración.");
 }
 
 export async function saveFormProtection(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   return send("/settings/form-protection", "PUT", { enabled: form.get("enabled") === "on", site_key: text(form, "site_key"), secret: text(form, "secret") }, "No pudimos guardar la protección de formularios.");
+}
+
+export async function saveMfaPolicy(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  const roles = [...form.keys()].filter((key) => key.startsWith("role_") && form.get(key) === "on").map((key) => key.slice(5));
+  return send("/settings/mfa-policy", "PUT", { off: form.get("off") === "on", mode: text(form, "mode") || "obligatoria", roles }, "No pudimos guardar la verificación en dos pasos.");
 }
 
 export async function saveSubscriptionGateway(_state: AdminActionState, form: FormData): Promise<AdminActionState> {

@@ -49,6 +49,27 @@
     </div>
     <p class="muted small" style="margin-top: 5px">{{ $currency_note }}</p>
 
+    @if (($external_offers ?? []) !== [])
+        <h2><span></span>Aéreo y hotel</h2>
+        <div class="card keep">
+            <table class="list">
+                <tr>
+                    <th style="width: 70px">Tipo</th>
+                    <th>Detalle</th>
+                    <th class="num" style="width: 92px">Importe</th>
+                </tr>
+                @foreach ($external_offers as $offer)
+                    <tr>
+                        <td>{{ $offer['kind'] }}</td>
+                        <td><strong>{{ $offer['summary'] }}</strong><br><span class="muted small">{{ $offer['note'] }}</span></td>
+                        <td class="num">{{ $offer['amount'] }}</td>
+                    </tr>
+                @endforeach
+            </table>
+        </div>
+        <p class="muted small" style="margin-top: 5px">Se cotizan aparte del total del viaje y su precio lo fija la aerolínea o el hotel hasta que se emiten.</p>
+    @endif
+
     @if ($inclusions !== [])
         <h2><span></span>Qué incluye</h2>
         @include('documents.partials.inclusions', ['inclusions' => $inclusions])

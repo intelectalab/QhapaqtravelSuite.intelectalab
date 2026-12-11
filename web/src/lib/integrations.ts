@@ -49,6 +49,7 @@ export interface AgencyMailSummary {
   port: number | null;
   encryption: "ssl" | "tls" | "none" | null;
   password_set: boolean;
+  local_relay?: boolean;
   verified_at: string | null;
   providers: MailProviderOption[];
 }
@@ -62,6 +63,7 @@ export interface AgencyInboxSummary {
   port: number | null;
   encryption: "ssl" | "tls" | "none" | null;
   folder: string;
+  first_days?: number;
   checked_at: string | null;
   last_status: "ok" | "error" | null;
   last_error: string | null;

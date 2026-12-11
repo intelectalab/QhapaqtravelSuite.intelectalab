@@ -32,12 +32,18 @@ final class AddonPurchases
         private readonly TenantContext $context,
         private readonly PlatformInvoicer $invoicer,
         private readonly CollectInvoice $collector,
+        private readonly PlatformSettings $settings,
     ) {}
 
     public function once(string $addon, string $description, BigDecimal $price, array $purchase): array
     {
         $result = $this->db()->transaction(function () use ($addon, $description, $price, $purchase): array {
             $subscription = $this->subscription();
+
+            if ($subscription->status === 'trialing' && $price->isPositive() && $this->settings->trialPurchases() === 'bloquear') {
+                throw ApiException::unprocessable('TRIAL_PURCHASE_BLOCKED', 'Las compras de pago único se habilitan cuando activas tu plan. Mientras dure la prueba gratis no se cobran.');
+            }
+
             $today = Carbon::today('America/Lima');
             $item = $this->item($subscription->id, $addon, 'unico');
             $invoice = $price->isPositive() ? $this->invoicer->charge($subscription, 'addon', $today, $today, [[$description, 1, $price, 'addon']]) : null;

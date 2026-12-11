@@ -4,9 +4,12 @@ use App\Domain\Platform\Support\Entitlements;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\TestDatabase;
+use Tests\Support\TestStorage;
 use Tests\TestCase;
 
 require_once __DIR__.'/Support/Helpers.php';
+
+TestStorage::prepare();
 
 uses(TestCase::class)
     ->beforeEach(function () {

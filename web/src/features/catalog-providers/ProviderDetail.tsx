@@ -177,10 +177,13 @@ export function ProviderReservationsTable({ detail }: { detail: ProviderDetail }
     ...(seesCost ? [{ id: "cost", header: "Costo", align: "right" as const, cell: (row: ReservationItem) => <b className="font-mono text-[13px]">{row.cost === null ? "—" : formatMoney(Number(row.cost), row.currency)}</b> }] : []),
     { id: "status", header: "Estado", cell: (row) => <StatusBadge status={row.status} /> },
   ];
+  const counts = detail.reservation_counts ?? null;
+  const partial = counts !== null && counts.total > rows.length;
+  const note = partial ? `Total de ${counts.total}; la tabla muestra los ${rows.length} más recientes` : undefined;
   const metrics: MetricFilter<ReservationItem>[] = [
-    { id: "upcoming", label: "Próximos", tone: "t1", icon: <Hourglass size={19} />, matches: (row) => row.date >= detail.today && row.status !== "cancelado", info: <p>Servicios de este proveedor en tus reservas con fecha de hoy en adelante, sin contar los cancelados.</p> },
-    { id: "pending", label: "Por confirmar", tone: "sun", icon: <CircleAlert size={19} />, matches: (row) => ["solicitado", "pendiente"].includes(row.status), info: <p>Servicios de este proveedor en tus reservas que siguen solicitados o pendientes de confirmación.</p> },
-    { id: "confirmed", label: "Confirmados", tone: "ok", icon: <CircleCheck size={19} />, matches: (row) => ["confirmado", "completado"].includes(row.status), info: <p>Servicios de este proveedor en tus reservas ya confirmados o completados.</p> },
+    { id: "upcoming", label: "Próximos", tone: "t1", icon: <Hourglass size={19} />, display: counts?.upcoming, note, matches: (row) => row.date >= detail.today && row.status !== "cancelado", info: <p>Servicios de este proveedor en tus reservas con fecha de hoy en adelante, sin contar los cancelados.</p> },
+    { id: "pending", label: "Por confirmar", tone: "sun", icon: <CircleAlert size={19} />, display: counts?.pending, matches: (row) => ["solicitado", "pendiente"].includes(row.status), info: <p>Servicios de este proveedor en tus reservas que siguen solicitados o pendientes de confirmación.</p> },
+    { id: "confirmed", label: "Confirmados", tone: "ok", icon: <CircleCheck size={19} />, display: counts?.confirmed, matches: (row) => ["confirmado", "completado"].includes(row.status), info: <p>Servicios de este proveedor en tus reservas ya confirmados o completados.</p> },
   ];
   return (
     <DataTable
@@ -220,10 +223,12 @@ export function ProviderPayablesTable({ detail }: { detail: ProviderDetail }) {
     { id: "balance", header: "Saldo", align: "right", cell: (row) => <b className="font-mono text-[13px]">{formatMoney(Number(row.balance), row.currency)}</b> },
     { id: "status", header: "Estado", cell: (row) => <StatusBadge status={row.status} /> },
   ];
+  const counts = detail.payable_counts ?? null;
+  const note = counts !== null && counts.total > rows.length ? `Total de ${counts.total}; la tabla muestra ${rows.length}, primero las pendientes` : undefined;
   const metrics: MetricFilter<PayableItem>[] = [
-    { id: "open", label: "Con saldo", tone: "sun", icon: <Hourglass size={19} />, matches: (row) => Number(row.balance) > 0, info: <p>Cuentas por pagar a este proveedor con saldo pendiente: monto menos lo ya pagado.</p> },
-    { id: "overdue", label: "Vencidas", tone: "bad", icon: <CircleAlert size={19} />, matches: (row) => row.overdue, info: <p>Cuentas por pagar a este proveedor cuya fecha de vencimiento ya pasó y que no están pagadas ni anuladas.</p> },
-    { id: "paid", label: "Pagadas", tone: "ok", icon: <CircleCheck size={19} />, matches: (row) => row.status === "pagada", info: <p>Cuentas por pagar a este proveedor ya pagadas por completo.</p> },
+    { id: "open", label: "Con saldo", tone: "sun", icon: <Hourglass size={19} />, display: counts?.open, note, matches: (row) => Number(row.balance) > 0 && !["pagada", "cancelada"].includes(row.status), info: <p>Cuentas por pagar a este proveedor con saldo pendiente, monto menos lo ya pagado, sin contar las pagadas ni las canceladas.</p> },
+    { id: "overdue", label: "Vencidas", tone: "bad", icon: <CircleAlert size={19} />, display: counts?.overdue, matches: (row) => row.overdue, info: <p>Cuentas por pagar a este proveedor cuya fecha de vencimiento ya pasó y que no están pagadas ni canceladas.</p> },
+    { id: "paid", label: "Pagadas", tone: "ok", icon: <CircleCheck size={19} />, display: counts?.paid, matches: (row) => row.status === "pagada", info: <p>Cuentas por pagar a este proveedor ya pagadas por completo.</p> },
   ];
   return (
     <DataTable

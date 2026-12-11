@@ -6,7 +6,7 @@ namespace App\Domain\Admin\Support;
 
 final class SettingsCatalog
 {
-    public const SECTIONS = ['general', 'currency', 'policies', 'operations', 'channels'];
+    public const SECTIONS = ['general', 'currency', 'policies', 'operations', 'channels', 'catalog'];
 
     public const CHANNELS = [
         'portal_cliente' => ['label' => 'Portal del cliente', 'plan' => 1, 'description' => 'Cotizaciones, pagos y documentos para el cliente.'],

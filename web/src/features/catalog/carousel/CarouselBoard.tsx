@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, Globe, Images, Search } from "lucide-react";
+import { Eye, EyeOff, Globe, ImagePlus, Images, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -14,14 +14,17 @@ import { CarouselEditor } from "./CarouselEditor";
 
 const typeLabel = (type: string) => capitalize(type.toLowerCase());
 
-type Filter = "todos" | "activos" | "sin_fotos" | "pendientes";
+type Filter = "todos" | "activos" | "sin_fotos" | "pendientes" | "pocas";
 
-const FILTERS: Record<Filter, (row: CarouselRow) => boolean> = {
+const RECOMMENDED = 3;
+
+const filters = (recommended: number): Record<Filter, (row: CarouselRow) => boolean> => ({
   todos: () => true,
   activos: (row) => row.visible > 0,
   sin_fotos: (row) => row.visible === 0,
   pendientes: (row) => row.on_site && row.visible === 0,
-};
+  pocas: (row) => row.visible < recommended,
+});
 
 export function CarouselBoard({ overview, detail, canEdit }: { overview: CarouselOverview; detail: CarouselDetail | null; canEdit: boolean }) {
   const router = useRouter();
@@ -29,6 +32,8 @@ export function CarouselBoard({ overview, detail, canEdit }: { overview: Carouse
   const [type, setType] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const rows = overview.items;
+  const recommended = overview.photo_rule?.recommended ?? RECOMMENDED;
+  const FILTERS = filters(recommended);
   const types = useMemo(() => Array.from(new Set(rows.map((row) => row.type))), [rows]);
   const needle = query.trim().toLowerCase();
   const shown = rows.filter((row) => FILTERS[filter](row) && (type === null || row.type === type) && (needle === "" || `${row.name} ${row.code} ${row.destination}`.toLowerCase().includes(needle)));
@@ -42,6 +47,7 @@ export function CarouselBoard({ overview, detail, canEdit }: { overview: Carouse
         <MetricCard label="Con carrusel" value={count("activos")} icon={<Eye size={16} />} note="Al menos una foto visible" active={filter === "activos"} onClick={() => toggle("activos")} info="Productos con una o más fotos marcadas como visibles; su página pública ya muestra el carrusel." testId="carousel-filter:activos" />
         <MetricCard label="Sin fotos visibles" value={count("sin_fotos")} icon={<EyeOff size={16} />} note="Muestran la ilustración generada" active={filter === "sin_fotos"} onClick={() => toggle("sin_fotos")} info="Productos sin fotos o con todas ocultas. El sitio usa la ilustración automática en su lugar." testId="carousel-filter:sin_fotos" />
         <MetricCard label="En el sitio sin carrusel" value={count("pendientes")} icon={<Globe size={16} />} note="Publicados y por completar" active={filter === "pendientes"} onClick={() => toggle("pendientes")} info="Productos activos y publicados en el sitio web que todavía no tienen fotos visibles: son los primeros a completar." testId="carousel-filter:pendientes" />
+        <MetricCard label={`Con menos de ${recommended} fotos`} value={count("pocas")} icon={<ImagePlus size={16} />} note="Por debajo de lo recomendado" active={filter === "pocas"} onClick={() => toggle("pocas")} info={`Productos con menos de ${recommended} fotos visibles, lo que recomienda la spec 15 para que el tour se vea completo en el sitio. Solo cuenta las fotos marcadas como visibles. Es un aviso: no bloquea la publicación salvo que tu agencia fije un mínimo mayor en Configuración › Catálogo.`} testId="carousel-filter:pocas" />
       </MetricCardRow>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -85,6 +91,7 @@ export function CarouselBoard({ overview, detail, canEdit }: { overview: Carouse
                     <Globe size={12} />
                     {row.on_site ? "Publicado en el sitio" : "No publicado en el sitio"}
                   </p>
+                  {(row.for_site ?? row.on_site) && row.visible < recommended && <p className="mt-1 text-[12px] font-medium text-warn">Te recomendamos al menos {recommended} fotos (tiene {row.visible})</p>}
                 </div>
               </Link>
             </li>
@@ -104,7 +111,7 @@ export function CarouselBoard({ overview, detail, canEdit }: { overview: Carouse
         title={detail ? `Carrusel · ${detail.product.name}` : "Carrusel"}
         description={detail ? <span>{typeLabel(detail.product.type)} · {detail.product.destination} · <Link href={`/catalogo/productos/${encodeURIComponent(detail.product.code)}?seccion=carrusel`} className="font-semibold text-accent">Abrir la ficha</Link></span> : undefined}
       >
-        {detail && <CarouselEditor key={detail.product.code} code={detail.product.code} productName={detail.product.name} photos={detail.photos} canEdit={canEdit && detail.product.status !== "ARCHIVED"} publicHref={publicProductHref(overview.subdomain, detail.product)} />}
+        {detail && <CarouselEditor key={detail.product.code} code={detail.product.code} productName={detail.product.name} photos={detail.photos} canEdit={canEdit && detail.product.status !== "ARCHIVED"} publicHref={publicProductHref(overview.subdomain, detail.product)} photoRule={detail.photo_rule ?? overview.photo_rule} forSite={detail.product.for_site ?? detail.product.on_site} />}
       </SidePanel>
     </div>
   );

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Integrations\Mail;
 
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\MailSenderName;
 use App\Domain\Platform\Support\OutgoingMail;
 use Illuminate\Mail\MailManager;
 use Symfony\Component\Mailer\Envelope;
@@ -22,6 +23,7 @@ final class PlatformMailTransport implements TransportInterface
         private readonly SmtpConnector $smtp,
         private readonly MailManager $mail,
         private readonly string $fallback,
+        private readonly ?MailSenderName $sender = null,
     ) {}
 
     public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
@@ -33,12 +35,18 @@ final class PlatformMailTransport implements TransportInterface
             throw new TransportException('El correo de KipuControl no está configurado en la consola (Integraciones › Correo de salida): el mensaje no se envió.');
         }
 
+        $agency = $message instanceof Email ? MailSenderName::agencyOf($message) : null;
+
         if ($connection === null || ($redirect !== null && ($redirect['to'] === null || ! $message instanceof Email))) {
+            if ($agency !== null && ($from = $message->getFrom()[0] ?? null) !== null) {
+                $message->from(new Address($from->getAddress(), $this->senderName($from->getName(), $agency)));
+            }
+
             return $this->mail->mailer($this->fallback)->getSymfonyTransport()->send($message, $envelope);
         }
 
         if ($message instanceof Email) {
-            $message->from(new Address($connection['from_address'], $connection['from_name']));
+            $message->from(new Address($connection['from_address'], $this->senderName($connection['from_name'], $agency)));
 
             if ($redirect !== null) {
                 $this->redirectTo($message, (string) $redirect['to']);
@@ -48,6 +56,13 @@ final class PlatformMailTransport implements TransportInterface
         }
 
         return $this->smtp->make($connection)->send($message, $envelope);
+    }
+
+    private function senderName(string $platform, ?string $agency): string
+    {
+        $sender = $this->sender ?? app(MailSenderName::class);
+
+        return $sender->name($sender->mode(), $platform, $agency);
     }
 
     private function redirectTo(Email $message, string $to): void

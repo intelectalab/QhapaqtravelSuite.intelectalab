@@ -1,6 +1,6 @@
 "use client";
 
-import { BedDouble, Bus, CalendarDays, CheckCircle2, Clock3, Compass, FileCheck2, FileText, Hotel, MapPin, Phone, ShieldCheck, Ticket, UserRound, type LucideIcon } from "lucide-react";
+import { BedDouble, Bell, Bus, CalendarDays, CheckCircle2, Clock3, Compass, FileCheck2, FileText, Hotel, MapPin, Phone, ShieldCheck, Ticket, UserRound, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -30,7 +30,7 @@ const STATE: Record<string, { label: string; tone: "ok" | "info" | "mute" | "war
 
 export function TripSectionNav({ trip }: { trip: string | null }) {
   const pathname = usePathname();
-  const items = [{ href: trip ? `/portal/viajes/${trip}` : "/portal", label: "Resumen", icon: CalendarDays }, ...TRIP_SECTIONS];
+  const items = [{ href: trip ? `/portal/viajes/${trip}` : "/portal", label: "Resumen", icon: CalendarDays }, ...TRIP_SECTIONS, { href: trip ? `/portal/avisos?trip=${encodeURIComponent(trip)}` : "/portal/avisos", label: "Avisos", icon: Bell }];
   return (
     <nav aria-label="Secciones de tu viaje" className={cn("scroll-thin mb-5 flex gap-1.5 overflow-x-auto", RISE)}>
       {items.map((item) => {
@@ -104,7 +104,7 @@ export function PassengerServicesView({ data }: { data: PaxSection }) {
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-[22px] font-bold tracking-tight text-fg">{copy.title}</h1>
+        <h2 className="text-[22px] font-bold tracking-tight text-fg">{copy.title}</h2>
         <p className="text-[13px] text-fg-3">{copy.subtitle}</p>
       </div>
       {data.items.length === 0 ? (
@@ -126,7 +126,7 @@ export function PassengerVouchersView({ data }: { data: PaxVouchers }) {
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-[22px] font-bold tracking-tight text-fg">Vouchers</h1>
+        <h2 className="text-[22px] font-bold tracking-tight text-fg">Vouchers</h2>
         <p className="text-[13px] text-fg-3">Muéstralos en cada servicio. El código QR lo valida el guía o el proveedor.</p>
       </div>
       {data.items.length === 0 ? (
@@ -137,7 +137,7 @@ export function PassengerVouchersView({ data }: { data: PaxVouchers }) {
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {data.items.map((voucher, index) => (
             <li key={voucher.code} style={rise(index)} className={RISE}>
-              <Link href={`/portal/viaje/vouchers/${encodeURIComponent(voucher.code)}`} className="lift group flex h-full flex-col gap-2 rounded-card border border-line bg-surface p-4 shadow-card">
+              <Link href={`/portal/viaje/vouchers/${encodeURIComponent(voucher.code)}`} data-testid={`pax-voucher-open:${voucher.code}`} className="lift group flex h-full flex-col gap-2 rounded-card border border-line bg-surface p-4 shadow-card">
                 <span className="flex items-center justify-between gap-2">
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--t1)_12%,transparent)] text-t1 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"><Ticket size={17} /></span>
                   <PortalBadge status={voucher.status} />
@@ -176,7 +176,7 @@ export function PassengerVoucherView({ voucher }: { voucher: PaxVoucher }) {
         </ul>
       </SectionCard>
       <Card className="flex flex-col items-center gap-2 text-center">
-        {voucher.qr_image ? <Image src={voucher.qr_image} alt={`Código QR del voucher ${voucher.code}`} width={220} height={220} unoptimized className="rounded-tile bg-white p-2" /> : <EmptyLine>El código QR aún no está disponible.</EmptyLine>}
+        {voucher.qr_image ? <Image src={voucher.qr_image} data-testid="pax-voucher-qr" alt={`Código QR del voucher ${voucher.code}`} width={220} height={220} unoptimized className="rounded-tile bg-white p-2" /> : <EmptyLine>El código QR aún no está disponible.</EmptyLine>}
         <span className="font-mono text-[12px] text-fg-3">{voucher.code}</span>
         <span className="text-[12px] text-fg-3">Muéstralo en el servicio. No hace falta imprimirlo.</span>
       </Card>
@@ -204,7 +204,7 @@ export function PassengerDocumentsView({ data }: { data: PaxDocuments }) {
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="text-[22px] font-bold tracking-tight text-fg">Documentos</h1>
+        <h2 className="text-[22px] font-bold tracking-tight text-fg">Documentos</h2>
         <p className="text-[13px] text-fg-3">Lo que necesitas llevar: itinerario, confirmación, vouchers y el estado de tus documentos de viaje.</p>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-2">

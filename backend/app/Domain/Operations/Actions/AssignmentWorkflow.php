@@ -6,6 +6,7 @@ namespace App\Domain\Operations\Actions;
 
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\OpsNotices;
 use App\Domain\Operations\Support\ResourceDirectory;
@@ -132,6 +133,7 @@ final class AssignmentWorkflow
         $current = $this->recipients($resources);
         $notified = $channels === [] ? 0 : $this->notify($assignment, $current, in_array('whatsapp', $channels, true) ? $resources : null);
         $this->notifyRemoved($assignment, $previous->diff($current), 'asignacion.reasignada', 'Tu servicio pasó a otro operador');
+        $this->whatsappReplaced($assignment, $resources);
 
         return ['warnings' => $warnings, 'notified' => $notified, 'channels' => $channels, 'delivery' => $channels === [] ? null : 'portal'];
     }
@@ -157,6 +159,20 @@ final class AssignmentWorkflow
 
         $date = CarbonImmutable::parse($assignment->service_date)->format('d/m/Y');
         $this->notices->toUsers($users, $event, "{$title}: {$assignment->service_label}", "{$assignment->service_label} del {$date} ({$assignment->order_code}) ya no está a tu cargo.", 'ops_assignment', (string) $assignment->id, $assignment->reservation_id);
+    }
+
+    private function whatsappReplaced(object $assignment, array $resources): void
+    {
+        $guide = filled($assignment->guide_id) && (string) $assignment->guide_id !== (string) ($resources['guide_id'] ?? '') ? (string) $assignment->guide_id : null;
+        $driver = filled($assignment->driver_id) && (string) $assignment->driver_id !== (string) ($resources['driver_id'] ?? '') ? (string) $assignment->driver_id : null;
+
+        if ($guide === null && $driver === null) {
+            return;
+        }
+
+        $date = CarbonImmutable::parse($assignment->service_date)->format('d/m/Y');
+        $this->notices->whatsappResources($guide, $driver, 'asignacion.reasignada', "Tu servicio pasó a otro operador: {$assignment->service_label}",
+            "{$assignment->service_label} del {$date} ({$assignment->order_code}) pasó a otro operador y ya no está a tu cargo.", (string) $assignment->id, $assignment->reservation_id);
     }
 
     private function notify(object $assignment, Collection $recipients, ?array $whatsapp = null): int
@@ -306,6 +322,11 @@ final class AssignmentWorkflow
         $date = $assignment->service_date;
         $today = $this->common->today();
         $soon = $this->common->now()->addDays(30)->toDateString();
+        $type = DB::table('booking_reservation_services as s')->join('catalog_services as cs', 'cs.id', '=', 's.catalog_service_id')->where('s.id', $assignment->reservation_service_id)->value('cs.type');
+
+        if (OpsCommon::resourcesFor($type) === ['guide'] && ($resources['driver_id'] || $resources['vehicle_id'])) {
+            $blocks[] = 'Esta línea es solo de guía: no lleva conductor ni vehículo.';
+        }
 
         if ($resources['guide_id']) {
             $guide = DB::table('ops_guides')->whereNull('deleted_at')->where('id', $resources['guide_id'])->first() ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'El guía no existe.');
@@ -372,6 +393,7 @@ final class AssignmentWorkflow
 
     private function overlaps(string $column, string $resourceId, string $name, object $assignment, array &$blocks, array &$warnings): void
     {
+        $strict = app(OperationsSettings::class)->restGapBlocks();
         $others = DB::table('ops_assignments as a')->join('ops_orders as o', 'o.id', '=', 'a.order_id')
             ->where("a.{$column}", $resourceId)->where('a.id', '<>', $assignment->id)->where('a.service_date', $assignment->service_date)
             ->whereNotIn('a.status', ['completada', 'cancelada'])->where('o.status', '<>', 'cancelada')->whereNull('o.deleted_at')
@@ -381,8 +403,10 @@ final class AssignmentWorkflow
             $gap = $this->gap($assignment->service_time, $other->service_time);
             $sameOrder = $other->order_id === $assignment->order_id;
 
-            if ($gap < self::GAP_MINUTES && ! $sameOrder) {
+            if ($gap < self::GAP_MINUTES && ! $sameOrder && $strict) {
                 $blocks[] = "{$name} ya tiene {$other->service_label} ({$other->code}) a menos de 6 horas.";
+            } elseif ($gap < self::GAP_MINUTES && ! $sameOrder) {
+                $warnings[] = "{$name} ya tiene {$other->service_label} ({$other->code}) a menos de 6 horas: confirma que llega descansado.";
             } elseif ($gap < self::GAP_MINUTES) {
                 $warnings[] = "{$name} tiene otro servicio de esta orden a menos de 6 horas: verifica el encadenamiento.";
             } else {
@@ -402,8 +426,12 @@ final class AssignmentWorkflow
             ->get(['d.ref', 'd.departure_time', 'p.name']);
 
         foreach ($departures as $departure) {
-            if ($this->gap($assignment->service_time, $departure->departure_time) < self::GAP_MINUTES) {
+            $close = $this->gap($assignment->service_time, $departure->departure_time) < self::GAP_MINUTES;
+
+            if ($close && $strict) {
                 $blocks[] = "{$name} ya está en la salida programada {$departure->ref} ({$departure->name}) a menos de 6 horas.";
+            } elseif ($close) {
+                $warnings[] = "{$name} ya está en la salida programada {$departure->ref} ({$departure->name}) a menos de 6 horas: confirma que llega descansado.";
             } else {
                 $warnings[] = "{$name} tiene la salida programada {$departure->ref} ese día: verifica los tiempos de retorno.";
             }

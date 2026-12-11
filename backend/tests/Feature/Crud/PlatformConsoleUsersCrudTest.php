@@ -37,10 +37,10 @@ function consoleActivate(string $token, string $email): string
     test()->flushHeaders();
     test()->postJson("/api/v1/platform/auth/invitations/{$token}/accept", ['password' => 'ClaveBlog2026', 'password_confirmation' => 'ClaveBlog2026'])->assertOk();
     $login = test()->postJson('/api/v1/auth/login', ['email' => $email, 'password' => 'ClaveBlog2026'])->assertOk();
-    expect($login->json('data.mfa_enrolled'))->toBeFalse()->and($login->json('data.home'))->toBe('/plataforma/marketing-vitrina/blog');
+    expect($login->json('data.mfa_enrolled'))->toBeFalse()->and($login->json('data.home'))->toBe('/plataforma/blog');
     useToken($login->json('data.token'));
     $secret = test()->postJson('/api/v1/platform/me/mfa/enroll')->assertOk()->json('data.secret');
-    test()->postJson('/api/v1/platform/me/mfa/confirm', ['code' => app(Google2FA::class)->getCurrentOtp($secret)])->assertOk()->assertJsonPath('data.home', '/plataforma/marketing-vitrina/blog');
+    test()->postJson('/api/v1/platform/me/mfa/confirm', ['code' => app(Google2FA::class)->getCurrentOtp($secret)])->assertOk()->assertJsonPath('data.home', '/plataforma/blog');
 
     return (string) $login->json('data.token');
 }
@@ -61,10 +61,12 @@ it('invita a un usuario de contenidos, que activa su cuenta, configura el códig
     $me = $this->getJson('/api/v1/platform/me')->assertOk()->json('data');
     expect($me['role'])->toBe('contenidos')->and($me['permissions'])->toBe(['platform.blog.manage'])
         ->and($me['console_access']['screens']['/plataforma'])->toBeFalse()
-        ->and($me['console_access']['screens']['/plataforma/marketing-vitrina/blog'])->toBeTrue();
+        ->and($me['console_access']['screens']['/plataforma/blog'])->toBeTrue();
 
     $this->getJson('/api/v1/platform/blog/sync-status')->assertOk();
     $this->getJson('/api/v1/platform/landing/posts')->assertOk();
+    $this->getJson('/api/v1/platform/showcase/posts')->assertOk();
+    expect($this->getJson('/api/v1/platform/showcase/moderation'))->toBeApiError(403);
     $this->getJson('/api/v1/platform/landing/comments')->assertOk();
     $this->getJson('/api/v1/platform/notifications')->assertOk()->assertJsonPath('meta.unread_count', 0);
 
@@ -74,7 +76,7 @@ it('invita a un usuario de contenidos, que activa su cuenta, configura el códig
         ->and($this->getJson('/api/v1/platform/landing/popups'))->toBeApiError(403)
         ->and($this->getJson('/api/v1/platform/console-users'))->toBeApiError(403)
         ->and($this->getJson('/api/v1/platform/integrations/payload'))->toBeApiError(403);
-    expect($this->getJson('/api/v1/platform/invoices')->json('required_permissions'))->toBe(['admin.tenant.manage']);
+    expect($this->getJson('/api/v1/platform/invoices')->json('required_permissions'))->toBe(['admin.tenant.manage', 'platform.billing']);
 });
 
 it('la invitación no se reutiliza ni sirve para un correo que ya entra a una agencia o a la consola', function () {
@@ -82,7 +84,7 @@ it('la invitación no se reutiliza ni sirve para un correo que ya entra a una ag
     expect($this->postJson('/api/v1/platform/console-users', ['name' => 'Otra persona', 'email' => 'BLOG@kipucontrol.com', 'role' => 'contenidos']))->toBeApiError(409, 'EMAIL_TAKEN');
     $agencyEmail = DB::connection('pgsql_platform')->table('iam_users')->value('email');
     expect($this->postJson('/api/v1/platform/console-users', ['name' => 'Otra persona', 'email' => $agencyEmail, 'role' => 'contenidos']))->toBeApiError(409, 'EMAIL_IN_AGENCY')
-        ->and($this->postJson('/api/v1/platform/console-users', ['name' => 'Otra persona', 'email' => 'nuevo@kipucontrol.com', 'role' => 'soporte']))->toBeApiError(422);
+        ->and($this->postJson('/api/v1/platform/console-users', ['name' => 'Otra persona', 'email' => 'nuevo@kipucontrol.com', 'role' => 'auditor']))->toBeApiError(422);
 
     consoleActivate($token, 'blog@kipucontrol.com');
     expect($this->postJson("/api/v1/platform/auth/invitations/{$token}/accept", ['password' => 'OtraClave2026', 'password_confirmation' => 'OtraClave2026']))->toBeApiError(409, 'INVITATION_USED')
@@ -112,7 +114,7 @@ it('edita el rol, desactiva, reactiva, reenvía la invitación y reinicia el có
         ->and($this->postJson("/api/v1/platform/console-users/{$user['id']}/reset-mfa"))->toBeApiError(409, 'MFA_NOT_ENROLLED');
 
     $list = $this->getJson('/api/v1/platform/console-users')->assertOk()->json('data');
-    expect(collect($list['users'])->firstWhere('is_me', true)['email'])->toBe($me->email)->and(collect($list['roles'])->pluck('code')->all())->toBe(['super_admin', 'contenidos']);
+    expect(collect($list['users'])->firstWhere('is_me', true)['email'])->toBe($me->email)->and(collect($list['roles'])->pluck('code')->all())->toBe(['super_admin', 'contenidos', 'soporte', 'facturacion']);
 });
 
 it('un Super Admin puede quitarle el rol a otro, pero nunca a sí mismo, así que siempre queda uno', function () {

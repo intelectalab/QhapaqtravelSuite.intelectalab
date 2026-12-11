@@ -1,9 +1,9 @@
 "use client";
 
-import { CalendarCheck, CalendarPlus, CreditCard, Gift, Hourglass, Sparkles, TimerReset, Users } from "lucide-react";
+import { CalendarCheck, CalendarPlus, CreditCard, Gift, Hourglass, Pencil, ShoppingBag, Sparkles, TimerReset, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { convertTrial, extendTrial, startTrial } from "@/app/plataforma/(consola)/facturacion/actions";
+import { convertTrial, extendTrial, startTrial, updateTrialPurchases } from "@/app/plataforma/(consola)/facturacion/actions";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
@@ -16,6 +16,8 @@ import type { TrialItem, TrialsOverview } from "@/lib/platformBilling";
 import type { Tone } from "@/lib/tone";
 import { ConsoleAction } from "./ConsoleAction";
 
+const TRIAL_PURCHASES: Record<string, string> = { cobrar: "Se cobran al comprar", bloquear: "Al activar el plan" };
+
 const urgency = (days: number | null): Tone => (days === null ? "mute" : days <= 3 ? "bad" : days <= 7 ? "warn" : "info");
 
 const left = (days: number | null) => (days === null ? "Sin fecha" : days < 0 ? `Venció hace ${Math.abs(days)} ${Math.abs(days) === 1 ? "día" : "días"}` : days === 0 ? "Vence hoy" : `${days} ${days === 1 ? "día" : "días"}`);
@@ -26,10 +28,21 @@ export function TrialsBoard({ overview }: { overview: TrialsOverview }) {
 
   return (
     <>
-      <section aria-label="Resumen de pruebas" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <section aria-label="Resumen de pruebas" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <TintTile icon={Hourglass} label="Agencias en prueba" value={overview.items.length} info={<p>Suscripciones que siguen en periodo de prueba gratis.</p>} />
         <TintTile icon={TimerReset} label="Vencen en 7 días" value={soon} info={<p>Pruebas a las que les quedan 7 días o menos, incluidas las que ya vencieron y siguen en prueba.</p>} />
         <TintTile icon={CreditCard} label="Sin tarjeta registrada" value={withoutCard} note="Se suspenden al vencer" info={<p>Agencias en prueba que no tienen un medio de pago principal registrado.</p>} />
+        <TintTile
+          icon={ShoppingBag}
+          label="Compras de pago único"
+          value={TRIAL_PURCHASES[overview.trial_purchases] ?? TRIAL_PURCHASES.cobrar}
+          note={
+            <ConsoleAction id="trial-purchases" label="Cambiar" icon={<Pencil size={14} />} size="sm" variant="ghost" title="Compras de pago único en la prueba" description="Plantillas premium y paquetes de créditos de IA que una agencia compra mientras está en prueba gratis. Los complementos mensuales nunca se cobran durante la prueba." submitLabel="Guardar" action={updateTrialPurchases}>
+              <ChoiceGroup label="Durante la prueba" name="mode" options={Object.entries(TRIAL_PURCHASES).map(([value, label]) => ({ value, label }))} defaultValue={overview.trial_purchases} />
+            </ConsoleAction>
+          }
+          info={<p>«Se cobran al comprar» factura y cobra la compra en el acto, aunque la agencia siga en prueba. «Al activar el plan» no deja comprarlas hasta que la prueba pasa a suscripción pagada. Los complementos mensuales no se cobran durante la prueba en ningún caso.</p>}
+        />
       </section>
       {overview.eligible.length > 0 && (
         <div className="mb-4 flex justify-end">

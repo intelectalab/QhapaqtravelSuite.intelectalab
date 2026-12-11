@@ -189,7 +189,7 @@ export function CharCount({ value, max }: { value: string; max: number }) {
   return <span className={cn("text-[11.5px] tabular-nums", value.length > max ? "font-semibold text-bad" : near ? "text-warn" : "text-fg-3")}>{value.length}/{max}</span>;
 }
 
-export function ImagePicker({ label, hint, value, onChange, images, onImagesChange, imageHref, testId, fit = "cover", backdrop = "claro", note = "JPG, PNG o WebP de hasta 4 MB. Para la portada, mejor horizontal de 1600 px o más." }: { label: string; hint?: string; value: string | null; onChange: (id: string | null) => void; images: SiteImage[]; onImagesChange: (images: SiteImage[]) => void; imageHref: (id: string) => string; testId: string; fit?: "cover" | "contain"; backdrop?: "claro" | "oscuro"; note?: string }) {
+export function ImagePicker({ label, hint, value, onChange, images, onImagesChange, imageHref, testId, fit = "cover", backdrop = "claro", note = "JPG, PNG o WebP de hasta 4 MB. Para la portada, mejor horizontal de 1600 px o más.", vector = false }: { label: string; hint?: string; value: string | null; onChange: (id: string | null) => void; images: SiteImage[]; onImagesChange: (images: SiteImage[]) => void; imageHref: (id: string) => string; testId: string; fit?: "cover" | "contain"; backdrop?: "claro" | "oscuro"; note?: string; vector?: boolean }) {
   const shown = fit === "contain" ? cn("bg-contain bg-no-repeat bg-center bg-origin-content p-1.5", backdrop === "oscuro" ? "bg-menu" : "bg-surface-2") : "bg-cover bg-center bg-surface-2";
   const [open, setOpen] = useState(value === null);
   const [message, setMessage] = useState<string | null>(null);
@@ -262,7 +262,7 @@ export function ImagePicker({ label, hint, value, onChange, images, onImagesChan
           ))}
         </div>
       )}
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) upload(file); event.target.value = ""; }} />
+      <input ref={input} type="file" accept={vector ? "image/jpeg,image/png,image/webp,image/svg+xml,.svg" : "image/jpeg,image/png,image/webp"} className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) upload(file); event.target.value = ""; }} />
       <p className="mt-1.5 text-[12px] text-fg-3">{note}</p>
       {message && <p className="mt-1.5 text-[12.5px] font-semibold text-bad">{message}</p>}
     </div>

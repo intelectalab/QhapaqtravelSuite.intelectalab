@@ -139,3 +139,19 @@ it('rechaza por API las transiciones fuera del grafo de 03 §4.1', function (str
     'nueva versión de una convertida' => ['U01', 'COT-2026-00183', 'versions', [], 'QTE-BR-18'],
     'enviar una convertida' => ['U01', 'COT-2026-00183', 'send', sendBody(), 'QTE-BR-23'],
 ]);
+
+it('APR-BR-03: quien pide la aprobación interna no la decide desde la cotización', function () {
+    actingAsSeed('U01');
+    setCurrentVersion('COT-2026-00185', ['discount_pct' => 12]);
+
+    $this->postJson('/api/v1/quotes/COT-2026-00185/internal-approval-requests', ['note' => 'Descuento por grupo grande'], critical())->assertSuccessful();
+
+    expect($this->getJson('/api/v1/quotes/COT-2026-00185')->assertOk()->json('data.can.approve_internal'))->toBeFalse();
+    expect(decideInternally('COT-2026-00185', 'approve'))->toBeApiError(403, 'APR-BR-03');
+    expect($this->getJson('/api/v1/quotes/COT-2026-00185')->assertOk()->json('data.internal.status'))->toBe('pendiente');
+
+    actingAsSeed('U02');
+    expect($this->getJson('/api/v1/quotes/COT-2026-00185')->assertOk()->json('data.can.approve_internal'))->toBeTrue();
+    decideInternally('COT-2026-00185', 'approve')->assertSuccessful();
+    expect($this->getJson('/api/v1/quotes/COT-2026-00185')->assertOk()->json('data.internal.status'))->toBe('aprobada');
+});

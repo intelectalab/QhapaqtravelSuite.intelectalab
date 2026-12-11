@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FilePlus2, Globe, ImageIcon, Luggage, Mail, MessageCircle, MessagesSquare, Paperclip, Phone, Search, StickyNote, TicketCheck, FileText } from "lucide-react";
+import { Download, FilePlus2, Film, Globe, ImageIcon, Luggage, Mail, MessageCircle, MessagesSquare, Mic, Paperclip, Phone, Search, StickyNote, TicketCheck, FileText } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -149,7 +149,7 @@ export function MessageBubble({ message, index, conversation }: { message: Conve
           const href = `/inbox/adjuntos/${encodeURIComponent(conversation)}/${file.id}`;
           return (
             <p key={file.id} className={cn("mt-2 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px]", outbound ? "bg-white/15" : "bg-surface-2")}>
-              {file.mime.startsWith("image/") ? <ImageIcon size={12} /> : <Paperclip size={12} />}
+              {file.mime.startsWith("image/") ? <ImageIcon size={12} /> : file.mime.startsWith("audio/") ? <Mic size={12} /> : file.mime.startsWith("video/") ? <Film size={12} /> : <Paperclip size={12} />}
               {file.available ? (
                 <a href={`${href}?ver=1`} target="_blank" rel="noopener noreferrer" className="min-w-0 truncate underline-offset-2 hover:underline" title="Ver en una pestaña nueva">
                   {file.name}

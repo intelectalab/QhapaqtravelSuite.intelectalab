@@ -4,7 +4,9 @@ const API_URL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+
+const SVG_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
 export async function GET(_request: Request, { params }: RouteContext<"/sitio/[agencia]/imagen/[id]">) {
   const { agencia, id } = await params;
@@ -15,5 +17,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/sitio/[a
 
   if (!upstream?.ok || !upstream.body || !IMAGE_TYPES.includes(type)) return new Response(null, { status: upstream?.status === 404 ? 404 : 502 });
 
-  return new Response(upstream.body, { status: 200, headers: { "Content-Type": type, "Cache-Control": "public, max-age=86400, immutable", "X-Content-Type-Options": "nosniff" } });
+  return new Response(upstream.body, { status: 200, headers: { "Content-Type": type, "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff", ...(type === "image/svg+xml" ? { "Content-Security-Policy": SVG_POLICY } : {}) } });
 }

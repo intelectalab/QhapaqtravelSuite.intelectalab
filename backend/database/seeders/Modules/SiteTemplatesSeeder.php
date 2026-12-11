@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Modules;
 
-use App\Domain\Integrations\Contracts\SiteContentAi;
+use App\Domain\Integrations\Fake\FakeSiteContentAi;
 use App\Domain\Platform\Models\Tenant;
 use Database\Support\SeedsTenant;
 use Illuminate\Support\Facades\DB;
@@ -230,7 +230,7 @@ final class SiteTemplatesSeeder
     {
         $prompt = 'Grupo de viajeros caminando por el camino inca al amanecer, montañas nevadas al fondo, luz cálida';
         $id = $this->job('IAC-0043', 'imagen', 'libre', null, 'es', null, 'listo', 6, '2026-09-28 16:05', 'U01', null, null, ['prompt' => $prompt, 'style' => 'fotografico', 'count' => 4, 'quality' => 'hd', 'cost' => 6]);
-        $ai = app(SiteContentAi::class);
+        $ai = new FakeSiteContentAi;
         $disk = (string) config('filesystems.default');
         $rows = [
             ['Viajeros en el camino inca al amanecer con nevados al fondo', 2048, 'en_uso', ['Banner de inicio'], 2],

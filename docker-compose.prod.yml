@@ -11,6 +11,7 @@ x-php: &php
     - ./docs:/var/www/docs:ro
     - ./docker/php/php.prod.ini:/usr/local/etc/php/conf.d/zz-kipucontrol-prod.ini:ro
     - ${RESPALDOS_PLATAFORMA:-/var/backups/kipucontrol/plataforma}:/var/backups/plataforma
+    - ${RESPALDOS_HEREDADOS:-/var/backups/kipucontrol}:/var/backups/heredadas:ro
     - pgbackrest_conf:/etc/pgbackrest/conf.d
     - backup_status:/backup-status:ro
   env_file: [ ./backend/.env ]
@@ -20,6 +21,8 @@ x-php: &php
     BACKUP_LOCAL_PATH: /var/backups/plataforma/diarias
     BACKUP_EXTRACTIONS_PATH: /var/backups/plataforma/extracciones
     BACKUP_WORK_PATH: /var/backups/plataforma/trabajo
+    BACKUP_LEGACY_PATH: /var/backups/heredadas
+    BACKUP_LEGACY_HOST_PATH: ${RESPALDOS_HEREDADOS:-/var/backups/kipucontrol}
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }

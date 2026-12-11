@@ -1,15 +1,13 @@
 "use client";
 
-import { BadgeCheck, BookOpen, CircleAlert, Coins, ExternalLink, EyeOff, FileWarning, Rocket, Ticket, Timer, Webhook, XCircle } from "lucide-react";
-import Link from "next/link";
+import { CircleAlert, Coins, EyeOff, Rocket, Ticket, Timer, XCircle } from "lucide-react";
 import { useState } from "react";
 import { DataTable } from "@/components/table/DataTable";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
 import { Badge } from "@/components/ui/Badge";
 import { Sparkline } from "@/components/ui/Charts";
-import { cn } from "@/lib/cn";
 import { formatDateTime, formatMoney, formatNumber, formatPercent } from "@/lib/format";
-import { type AgencyVisits, type BlogSyncStatus, type LandingSignup, type LandingSignups, SIGNUP_TONE } from "@/lib/tracking";
+import { type AgencyVisits, type LandingSignup, type LandingSignups, SIGNUP_TONE } from "@/lib/tracking";
 
 export function AgencyVisitsTable({ rows }: { rows: AgencyVisits[] }) {
   const columns: Column<AgencyVisits>[] = [
@@ -42,58 +40,6 @@ export function AgencyVisitsTable({ rows }: { rows: AgencyVisits[] }) {
   ];
 
   return <DataTable screen="vitrina-agencias" rows={rows} columns={columns} getKey={(row) => row.code} entityLabel="agencias" searchText={(row) => `${row.name} ${row.city}`} searchPlaceholder="Buscar agencia o ciudad" metrics={metrics} filters={filters} sorts={sorts} emptyTitle="Aún no hay agencias en la vitrina" />;
-}
-
-export function BlogSyncPanel({ status }: { status: BlogSyncStatus }) {
-  const last = status.last_webhook;
-  const columns: Column<BlogSyncStatus["posts"][number]>[] = [
-    {
-      id: "post",
-      header: "Artículo",
-      mobile: "title",
-      cell: (row) => (
-        <span className="flex flex-col">
-          <b className="text-[13.5px] font-semibold">{row.title}</b>
-          <span className="font-mono text-[11.5px] text-fg-3">/blog/{row.slug}</span>
-        </span>
-      ),
-    },
-    { id: "source", header: "Origen", cell: (row) => <Badge tone={row.source === "payload" ? "info" : "mute"}>{row.source === "payload" ? "Payload" : "Nativo"}</Badge> },
-    { id: "status", header: "Estado", mobile: "detail", cell: (row) => <Badge tone={row.status === "publicado" ? "ok" : row.status === "archivado" ? "mute" : "warn"}>{row.status === "publicado" ? "Publicado" : row.status === "en_revision" ? "Programado" : row.status === "archivado" ? "Archivado" : "Borrador"}</Badge> },
-    { id: "words", header: "Palabras", align: "right", cell: (row) => <span className={cn("tabular-nums", row.word_count < 800 && "text-bad")}>{formatNumber(row.word_count)}</span> },
-    { id: "seo", header: "SEO", align: "right", wideOnly: true, cell: (row) => <span className="tabular-nums">{row.seo_score ?? "—"}</span> },
-    { id: "synced", header: "Sincronizado", wideOnly: true, cell: (row) => <span className="text-[12.5px] text-fg-2">{row.synced_at ? formatDateTime(row.synced_at) : "—"}</span> },
-  ];
-
-  const blogMetrics: MetricFilter<BlogSyncStatus["posts"][number]>[] = [
-    { id: "synced", label: "Sincronizados", tone: last !== null && !last.ok ? "bad" : "info", icon: <Webhook size={19} />, display: formatNumber(status.kpis.synced), note: `${status.kpis.published} publicados · último webhook ${last ? formatDateTime(last.at) : "sin llamadas"}`, info: <p>Artículos del índice platform_blog_posts que llegaron desde Payload por el webhook firmado (X-Kipu-Signature, HMAC) al publicar, despublicar o cambiar el slug. La nota muestra la última llamada{last ? `: ${last.ok ? "correcta" : "con error"}${last.note ? `, ${last.note}` : ""}` : status.configured ? "; la clave ya está configurada" : "; falta la clave del webhook"}.</p>, matches: (row) => row.source === "payload" },
-    { id: "short", label: "Bajo 800 palabras", tone: status.kpis.below_minimum > 0 ? "warn" : "ok", icon: <FileWarning size={19} />, display: formatNumber(status.kpis.below_minimum), note: "No se pueden publicar (VT-13)", info: <p>Borradores con menos de 800 palabras; la base rechaza publicarlos.</p>, matches: (row) => row.word_count < 800 && row.status !== "publicado" },
-    { id: "native", label: "Nativos sin Payload", tone: "mute", icon: <BookOpen size={19} />, display: formatNumber(status.kpis.pending), note: "Se enlazan por slug", info: <p>Artículos del blog anterior que todavía no tienen una entrada en Payload; al publicarlos en Payload con el mismo slug se enlazan.</p>, matches: (row) => row.source === "nativo" },
-  ];
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-tile border border-line bg-surface-2/50 px-4 py-3 text-[13px] text-fg-2">
-        <span className="inline-flex items-center gap-2">
-          {status.configured ? <BadgeCheck size={16} className="text-ok" /> : <CircleAlert size={16} className="text-warn" />}
-          Los artículos se escriben y publican en Payload; aquí se ve el índice sincronizado y si cumplen las reglas SEO.
-        </span>
-        <span className="inline-flex flex-wrap items-center gap-3">
-          <Link href="/plataforma/integraciones/blog-de-la-vitrina" className="font-semibold text-accent hover:underline">
-            {status.configured ? "Clave de firma" : "Generar la clave de firma"}
-          </Link>
-          {status.admin_url ? (
-            <a href={status.admin_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
-              Abrir panel de Payload <ExternalLink size={13} />
-            </a>
-          ) : (
-            <Link href="/plataforma/integraciones/blog-de-la-vitrina" className="font-semibold text-accent hover:underline">Falta la dirección del panel</Link>
-          )}
-        </span>
-      </div>
-      <DataTable screen="vitrina-blog" rows={status.posts} columns={columns} getKey={(row) => row.payload_id ?? row.slug} entityLabel="artículos" searchText={(row) => `${row.title} ${row.slug} ${row.focus_keyword}`} searchPlaceholder="Buscar artículo o slug" metrics={blogMetrics} emptyTitle="Aún no hay artículos" />
-    </div>
-  );
 }
 
 export function SignupsPanel({ data }: { data: LandingSignups }) {

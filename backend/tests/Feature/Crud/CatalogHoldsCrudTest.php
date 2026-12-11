@@ -55,6 +55,7 @@ it('crea un hold que retiene cupo sin tocar lo vendido', function () {
 
 it('valida el hold y rechaza la sobreventa sugiriendo alternativas', function () {
     actingAsSeed('U01');
+    withKitSold('SAL-0402', 'SAL-0403');
     $available = catHoldAvailable('SAL-0403');
 
     $this->postJson('/api/v1/catalog/holds', ['departure_id' => departureRow('SAL-0403')->id, 'quantity' => 0, 'reference' => 'X'], critical())
@@ -129,6 +130,7 @@ it('liberar un hold confirmado devuelve lo vendido y reabre la salida completa',
 
 it('liberar un hold pendiente devuelve el cupo retenido', function () {
     actingAsSeed('U01');
+    withKitSold('SAL-0103');
     $before = catHoldAvailable('SAL-0103');
 
     catHoldAction('HLD-0001', 'release', ['reason' => 'Cotización vencida'])->assertOk();

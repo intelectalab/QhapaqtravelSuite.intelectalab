@@ -27,15 +27,24 @@ export async function getCollection<T, M>(path: string, failure: string, limit =
 export interface StepResult {
   message: string | null;
   done: boolean;
+  warning?: string | null;
+}
+
+type StepPayload = { data?: { warning?: unknown; warnings?: unknown } | null; meta?: { warning?: unknown; warnings?: unknown } | null } | null;
+
+function stepWarning(payload: StepPayload): string | null {
+  const notes = [payload?.data?.warning, payload?.meta?.warning, ...[payload?.data?.warnings, payload?.meta?.warnings].flatMap((list) => (Array.isArray(list) ? list : []))];
+  const text = notes.filter((note): note is string => typeof note === "string" && note.trim() !== "");
+  return text.length > 0 ? Array.from(new Set(text)).join(" ") : null;
 }
 
 export async function sendStep(path: string, method: "POST" | "PATCH" | "PUT" | "DELETE", body: Record<string, unknown>, failure: string): Promise<StepResult> {
-  const result = await apiFetch(path, { method, body });
+  const result = await apiFetch<StepPayload>(path, { method, body, raw: true });
   if (!result.ok) {
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? failure, done: false };
   }
-  return { message: null, done: true };
+  return { message: null, done: true, warning: stepWarning(result.data) };
 }
 
 export function formValues(form: FormData, fields: string[]): Record<string, unknown> {

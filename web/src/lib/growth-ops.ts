@@ -228,8 +228,13 @@ export interface PublicPayLink {
   client_name: string | null;
   amount: string;
   currency: string;
-  methods: Option[];
+  methods: PayMethodOption[];
   installments_max: number;
   expires_at: string;
   paid_at: string | null;
+}
+
+export interface PayMethodOption extends Option {
+  flow?: "tarjeta" | "codigo" | "externo";
+  hint?: string | null;
 }

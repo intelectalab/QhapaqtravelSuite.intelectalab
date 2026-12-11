@@ -33,6 +33,13 @@ export async function askAssistant(_state: AssistantState, form: FormData): Prom
   return { message: null, done: true, request: result.data };
 }
 
+export async function assistantRequest(id: string): Promise<AiRequest | null> {
+  const result = await apiFetch<AiRequest>(`/ai/requests/${encodeURIComponent(id)}`);
+  if (!result.ok || !result.data) return null;
+  if (result.data.status !== "pending") revalidatePath("/asistente");
+  return result.data;
+}
+
 export async function assistantStep(_state: StepResult, form: FormData): Promise<StepResult> {
   const id = encodeURIComponent(text(form, "id"));
   const step = text(form, "step") === "discard" ? "discard" : "apply";
@@ -40,4 +47,16 @@ export async function assistantStep(_state: StepResult, form: FormData): Promise
   const result = await sendStep(`/ai/requests/${id}/${step}`, "POST", body, step === "apply" ? "No pudimos aplicar el borrador." : "No pudimos descartar el borrador.");
   if (result.done) refresh(form);
   return result;
+}
+
+export interface PackPurchaseState {
+  message: string | null;
+  done: boolean;
+}
+
+export async function buyAssistantPack(): Promise<PackPurchaseState> {
+  const result = await apiFetch("/ai/request-packs/purchase", { method: "POST", body: {} });
+  if (!result.ok) return { done: false, message: result.status === 403 ? "El paquete lo compra quien administra la suscripción de la agencia." : (result.error?.message ?? "No pudimos comprar el paquete.") };
+  revalidatePath("/asistente");
+  return { done: true, message: null };
 }

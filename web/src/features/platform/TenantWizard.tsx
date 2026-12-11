@@ -116,6 +116,7 @@ function TenantWizard({ options, open, onOpenChange }: { options: ProvisionOptio
     <WizardPanel
       wizard={wizard}
       steps={TENANT_STEPS}
+      help="/plataforma/agencias/nueva"
       hints={hints}
       open={open}
       onOpenChange={onOpenChange}

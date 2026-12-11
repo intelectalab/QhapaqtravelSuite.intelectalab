@@ -15,6 +15,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Exceptions\UnauthorizedException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -91,7 +92,25 @@ final class ApiExceptionRenderer
             default => 'fuera del alcance del rol',
         });
 
-        return $this->error(403, 'FORBIDDEN', $code, $message, $cid, $permissions, $details);
+        $response = $this->error(403, 'FORBIDDEN', $code, $message, $cid, $permissions, $details);
+        $body = (array) $response->getData(true);
+        $body['required_permissions'] = array_values($permissions !== [] ? $permissions : $this->routePermissions($request));
+
+        return $response->setData($body);
+    }
+
+    private function routePermissions(Request $request): array
+    {
+        $route = $request->route();
+
+        if (! $route instanceof Route) {
+            return [];
+        }
+
+        return collect($route->gatherMiddleware())
+            ->filter(fn (mixed $middleware): bool => is_string($middleware) && str_starts_with($middleware, 'permission:'))
+            ->flatMap(fn (string $middleware): array => explode('|', explode(',', substr($middleware, 11))[0]))
+            ->unique()->values()->all();
     }
 
     private function notFound(Request $request, string $cid): JsonResponse

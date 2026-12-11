@@ -32,7 +32,7 @@ export function PortalTitle({ title, subtitle, actions, back }: { title: string;
             {back.label}
           </Link>
         )}
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">{title}</h1>
+        <h1 data-testid="page-title" className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">{title}</h1>
         {subtitle && <p className="mt-1 text-[14px] text-fg-2">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

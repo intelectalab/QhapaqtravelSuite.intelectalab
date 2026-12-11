@@ -1,6 +1,7 @@
 "use client";
 
 import { BellRing, CheckCheck, Loader2, Save } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ackAlert, readNotice, saveCompanions } from "@/app/(portal)/portal/actions";
 import { Badge } from "@/components/ui/Badge";
@@ -20,17 +21,71 @@ const PAX: Record<string, string> = { ADT: "Adulto", CHD: "Niño", INF: "Infante
 
 const DOCS = [{ value: "DNI", label: "DNI" }, { value: "CE", label: "Carné ext." }, { value: "Pasaporte", label: "Pasaporte" }];
 
-function AckButton({ code }: { code: string }) {
+function AckButton({ code, onAcked }: { code: string; onAcked: () => void }) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
+  const confirm = () =>
+    start(async () => {
+      const result = await ackAlert(code);
+      setMessage(result.message);
+      if (result.done) onAcked();
+    });
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" disabled={pending} onClick={() => start(async () => setMessage((await ackAlert(code)).message))} className="inline-flex h-10 items-center gap-2 rounded-control bg-brand px-4 text-[13.5px] font-semibold text-brand-fg transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">
+      <button type="button" disabled={pending} data-testid={`pax-alert-read:${code}`} onClick={confirm} className="inline-flex h-10 items-center gap-2 rounded-control bg-brand px-4 text-[13.5px] font-semibold text-brand-fg transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">
         {pending ? <Loader2 size={16} className="animate-spin" /> : <CheckCheck size={16} />}
         Entendido
       </button>
       {message && <span className="text-[12.5px] text-bad">{message}</span>}
     </div>
+  );
+}
+
+function AlertItem({ alert, index }: { alert: PaxAlerts["alerts"][number]; index: number }) {
+  const [acked, setAcked] = useState(alert.acked);
+  return (
+    <li data-testid={`pax-alert:${alert.code}`} data-read={acked ? "true" : "false"} className={cn("rounded-card border bg-surface p-5 shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]", acked ? "border-line" : "border-[color-mix(in_srgb,var(--warn)_40%,transparent)]")} style={{ animationDelay: `${index * 50}ms` }}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={SEVERITY[alert.severity] ?? "mute"}>{alert.type}</Badge>
+            <span className="text-[12px] text-fg-3">{formatDateTime(alert.at)}</span>
+          </div>
+          <h3 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg">{alert.title}</h3>
+          {alert.message && <p className="mt-1 text-[13.5px] leading-relaxed text-fg-2">{alert.message}</p>}
+        </div>
+        {acked ? <Badge tone="ok">Leído</Badge> : <AckButton code={alert.code} onAcked={() => setAcked(true)} />}
+      </div>
+    </li>
+  );
+}
+
+function AlertList({ alerts }: { alerts: PaxAlerts["alerts"] }) {
+  return (
+    <ul className="grid gap-3">
+      {alerts.map((alert, index) => (
+        <AlertItem key={alert.code} alert={alert} index={index} />
+      ))}
+    </ul>
+  );
+}
+
+export function TripAlerts({ alerts, href }: { alerts: PaxAlerts["alerts"]; href: string }) {
+  const [pending] = useState(() => alerts.filter((alert) => !alert.acked));
+  if (pending.length === 0) return null;
+  return (
+    <section aria-label="Avisos pendientes" className="mb-5 grid gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-fg">
+          <BellRing size={16} className="text-warn" />
+          {pending.length === 1 ? "Tienes 1 aviso por confirmar" : `Tienes ${pending.length} avisos por confirmar`}
+        </h2>
+        <Link href={href} className="text-[12.5px] font-semibold text-brand-ink hover:underline">
+          Ver todos los avisos
+        </Link>
+      </div>
+      <AlertList alerts={pending} />
+    </section>
   );
 }
 
@@ -47,23 +102,7 @@ export function PassengerAlertsView({ data }: { data: PaxAlerts }) {
           <EmptyState icon={<BellRing size={22} />} title="Sin avisos por ahora" description="Si algo cambia en tu viaje te lo contaremos aquí y por correo." />
         </Card>
       ) : (
-        <ul className="grid gap-3">
-          {data.alerts.map((alert, index) => (
-            <li key={alert.code} className={cn("rounded-card border bg-surface p-5 shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]", alert.acked ? "border-line" : "border-[color-mix(in_srgb,var(--warn)_40%,transparent)]")} style={{ animationDelay: `${index * 50}ms` }}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={SEVERITY[alert.severity] ?? "mute"}>{alert.type}</Badge>
-                    <span className="text-[12px] text-fg-3">{formatDateTime(alert.at)}</span>
-                  </div>
-                  <h2 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg">{alert.title}</h2>
-                  {alert.message && <p className="mt-1 text-[13.5px] leading-relaxed text-fg-2">{alert.message}</p>}
-                </div>
-                {alert.acked ? <Badge tone="ok">Leído</Badge> : <AckButton code={alert.code} />}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <AlertList alerts={data.alerts} />
       )}
       {open.length === 0 && data.alerts.length > 0 && <p className="text-[13px] text-fg-3">Confirmaste todos los avisos.</p>}
       {data.notices.length > 0 && <ReceivedMessages notices={data.notices} />}

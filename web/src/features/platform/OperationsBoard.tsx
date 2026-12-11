@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowLeftRight, Bell, BookOpen, CircleCheck, CirclePause, CirclePlay, Cog, CreditCard, FileText, Gauge, HeartPulse, Layers, ListChecks, Mail, MessageCircle, Play, Plug, Receipt, RefreshCw, RotateCw, ScanSearch, ServerCog, ShieldCheck, Smartphone, Sparkles, Wrench, XCircle, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Bell, CircleCheck, CirclePause, CirclePlay, Cog, CreditCard, FileText, Gauge, HeartPulse, KeyRound, Layers, ListChecks, Mail, MessageCircle, Play, Plug, Receipt, RefreshCw, RotateCw, ScanSearch, ServerCog, ShieldCheck, Smartphone, Sparkles, Wrench, XCircle, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { pausePlatformJob, resolveIntegrationError, retryIntegrationError, runPlatformJob } from "@/app/plataforma/(consola)/integraciones/actions";
 import { DataTable } from "@/components/table/DataTable";
@@ -34,7 +34,7 @@ const CONNECTIONS: Record<string, { label: string; icon: LucideIcon }> = {
   "proteccion-de-formularios": { label: "Protección de formularios", icon: ShieldCheck },
   "cobro-de-suscripciones": { label: "Cobro de suscripciones", icon: CreditCard },
   antivirus: { label: "Antivirus", icon: ScanSearch },
-  "blog-de-la-vitrina": { label: "Blog de la vitrina", icon: BookOpen },
+  "alta-con-google": { label: "Alta con Google", icon: KeyRound },
 };
 
 export function OperationsKpis({ overview }: { overview: OperationsOverview }) {

@@ -52,7 +52,7 @@ final class AuthenticateUser
 
             if ($user === null || ! Hash::check((string) $request->input('password'), (string) $user->password) || ! $user->isActive()) {
                 $this->audit->logOutsideTransaction('Sesión', $email, 'login_fallido');
-                $this->lockout->fail($lockKey, fn () => $this->audit->logOutsideTransaction('Sesión', $email, 'cuenta_bloqueada', after: $this->lockout->minutes().' min'));
+                $this->lockout->fail($lockKey, fn () => $this->audit->logOutsideTransaction('Sesión', $email, 'cuenta_bloqueada', after: $this->lockout->minutes($lockKey).' min'), $user?->email, $user?->name);
                 throw $this->invalidCredentials();
             }
 

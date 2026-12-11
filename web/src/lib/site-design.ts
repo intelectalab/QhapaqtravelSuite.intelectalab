@@ -11,7 +11,7 @@ export type SiteSectionId = "destinations" | "featured" | "promos" | "offers" | 
 export type SiteNavLinkId = "destinations" | "tours" | "packages" | "experiences" | "transfers" | "offers" | "tailored" | "contact" | "blog" | "about" | "adventures";
 export type SitePageId = SiteNavLinkId | "search" | "account" | "manage" | "changes" | "claims";
 export type SiteFooterColumn = "explore" | "help";
-export type FreeSectionType = "texto_imagen" | "testimonios" | "llamada" | "ubicacion";
+export type FreeSectionType = "texto_imagen" | "testimonios" | "llamada" | "ubicacion" | "servicios" | "colecciones" | "horarios_hoy" | "prensa" | "clientes" | "casos";
 export type ImageSide = "izquierda" | "derecha";
 
 export interface SiteLocalized {
@@ -23,6 +23,8 @@ export interface SiteTestimonial {
   quote: SiteLocalized;
   name: string;
   origin: SiteLocalized;
+  href?: string;
+  image_id?: string | null;
 }
 
 export interface SiteFixedSection {
@@ -45,11 +47,12 @@ export interface SiteFreeSection {
   address: string;
   lat: number | null;
   lng: number | null;
+  category?: string;
 }
 
 export type SiteHomeSection = SiteFixedSection | SiteFreeSection;
 
-export type FreeLimit = "title" | "body" | "cta_label" | "quote" | "name" | "origin" | "address";
+export type FreeLimit = "title" | "body" | "cta_label" | "quote" | "name" | "origin" | "address" | "category";
 
 export interface SiteLink {
   id: string;
@@ -109,6 +112,13 @@ export interface SiteAndesSettings {
   mosaic: boolean;
 }
 
+export type SiteFooterPaymentMode = "auto" | "manual";
+
+export interface SiteFooterPayments {
+  mode: SiteFooterPaymentMode;
+  methods: string[];
+}
+
 export interface SiteDesign {
   theme: { colors: "panel" | "propios"; brand: string; accent: string; menu: string; font: SiteFont; corners: SiteCorners; style: SiteStyle };
   andes: SiteAndesSettings;
@@ -117,7 +127,7 @@ export interface SiteDesign {
   announcement: { mode: "cms" | "propio" | "oculto"; text: string; link_label: string; link_href: string };
   promos: SitePromo[];
   nav: { links: SiteLink[]; show_locale: boolean; show_theme: boolean; show_cart: boolean; show_quote: boolean };
-  footer: { show_sedes: boolean; show_fx: boolean; social: Record<SiteSocial, string>; explore: SiteLink[]; help: SiteLink[] };
+  footer: { show_sedes: boolean; show_fx: boolean; social: Record<SiteSocial, string>; explore: SiteLink[]; help: SiteLink[]; payments?: SiteFooterPayments };
   seo: { title: string; description: string };
   texts: Partial<Record<SiteLocale, Record<string, string>>>;
   brand: SiteBrand;
@@ -167,6 +177,7 @@ export interface SiteDesignCatalog {
   image_sides: Option<ImageSide>[];
   max_free_sections: number;
   max_testimonials: number;
+  item_limits?: Partial<Record<FreeSectionType, number>>;
   free_limits: Record<FreeLimit, number>;
   nav_links: Option<SiteNavLinkId>[];
   site_pages: Option<SitePageId>[];
@@ -175,6 +186,8 @@ export interface SiteDesignCatalog {
   max_footer_links: number;
   link_label_max: number;
   social: Option<SiteSocial>[];
+  footer_payment_modes?: Option<SiteFooterPaymentMode>[];
+  footer_payment_methods?: Option[];
   texts: { key: string; max: number }[];
   max_promos: number;
   logo_sizes: Option<LogoSize>[];
@@ -203,6 +216,9 @@ export interface SiteDesignOverview {
   catalog: SiteDesignCatalog;
   history: AuditEntry[];
   can_manage: boolean;
+  issues?: Record<string, string>;
+  collections?: { value: string; label: string; count: number }[];
+  logo_usage?: { use_in_documents: boolean };
 }
 
 export interface SitePreview {
@@ -345,7 +361,7 @@ export function newFreeSectionId(): string {
 const blank = (): SiteLocalized => ({ es: "", en: "" });
 
 export function newTestimonial(): SiteTestimonial {
-  return { quote: blank(), name: "", origin: blank() };
+  return { quote: blank(), name: "", origin: blank(), href: "", image_id: null };
 }
 
 const FREE_STARTERS: Record<FreeSectionType, Partial<SiteFreeSection>> = {
@@ -353,7 +369,17 @@ const FREE_STARTERS: Record<FreeSectionType, Partial<SiteFreeSection>> = {
   testimonios: { items: [newTestimonial()] },
   llamada: { title: { es: "¿Listo para tu próximo viaje?", en: "Ready for your next trip?" }, cta_label: { es: "Cotizar mi viaje", en: "Plan my trip" }, cta_href: "/viajes-a-medida", tone: "menu" },
   ubicacion: { title: { es: "Visítanos", en: "Visit us" } },
+  servicios: { title: { es: "Lo que hacemos", en: "What we do" } },
+  colecciones: { category: "" },
+  horarios_hoy: { title: { es: "Salidas de hoy", en: "Today's departures" } },
+  prensa: { title: { es: "Hablan de nosotros", en: "In the press" }, items: [newTestimonial()] },
+  clientes: { title: { es: "Confían en nosotros", en: "They trust us" }, items: [newTestimonial()] },
+  casos: { title: { es: "Viajes que organizamos", en: "Trips we organized" }, items: [newTestimonial()] },
 };
+
+export const DATA_SECTIONS: FreeSectionType[] = ["servicios", "colecciones", "horarios_hoy"];
+
+export const ITEM_SECTIONS: FreeSectionType[] = ["testimonios", "prensa", "clientes", "casos"];
 
 export function newFreeSection(type: FreeSectionType, id: string = newFreeSectionId()): SiteFreeSection {
   return { id, visible: true, type, title: blank(), body: blank(), image_id: null, image_side: "izquierda", cta_label: blank(), cta_href: "", tone: "marca", items: [], address: "", lat: null, lng: null, ...FREE_STARTERS[type] };
@@ -364,7 +390,7 @@ export function localized(value: SiteLocalized | null | undefined, locale: SiteL
 }
 
 export function freeSectionLabel(section: SiteFreeSection, typeLabel: string): string {
-  return section.title.es.trim() || (section.type === "testimonios" && section.items[0]?.name.trim() ? `${typeLabel}: ${section.items.map((item) => item.name.trim()).filter(Boolean).join(", ")}` : typeLabel);
+  return section.title.es.trim() || (section.type === "colecciones" && section.category?.trim() ? `${typeLabel}: ${section.category.trim()}` : "") || (ITEM_SECTIONS.includes(section.type) && section.items[0]?.name.trim() ? `${typeLabel}: ${section.items.map((item) => item.name.trim()).filter(Boolean).join(", ")}` : typeLabel);
 }
 
 export function freeSectionLink(section: SiteFreeSection, locale: SiteLocale): ResolvedSiteLink | null {
@@ -377,7 +403,15 @@ export function freeSectionReady(section: SiteFreeSection, locale: SiteLocale): 
   if (section.type === "texto_imagen") return Boolean(localized(section.title, locale) && localized(section.body, locale));
   if (section.type === "testimonios") return section.items.some((item) => localized(item.quote, locale) && item.name.trim());
   if (section.type === "llamada") return Boolean(localized(section.title, locale));
-  return Boolean(section.address.trim());
+  if (section.type === "ubicacion") return Boolean(section.address.trim());
+  if (section.type === "clientes") return section.items.some((item) => item.name.trim());
+  if (section.type === "prensa" || section.type === "casos") return section.items.some((item) => localized(item.quote, locale) && item.name.trim());
+  if (section.type === "colecciones") return Boolean(section.category?.trim());
+  return true;
+}
+
+export function insidePeruMap(lat: number, lng: number): boolean {
+  return lat >= -18.5 && lat <= 0 && lng >= -81.5 && lng <= -68.5;
 }
 
 export function mapsHref(section: Pick<SiteFreeSection, "address" | "lat" | "lng">): string {
@@ -498,12 +532,17 @@ export const TEXT_GROUPS: { title: string; hint: string; keys: { key: string; la
   },
   {
     title: "Por qué elegirnos",
-    hint: "Las tarjetas de confianza. Las de sedes y opiniones se escriben solas con tus datos.",
+    hint: "Las cuatro tarjetas de confianza de la portada. Escribe {sedes}, {ciudades}, {registro}, {ruc}, {calificacion} u {opiniones} para que se llenen solos con tus datos.",
     keys: [
-      { key: "home.priceTitle", label: "Primera tarjeta: título" },
-      { key: "home.priceText", label: "Primera tarjeta: texto", long: true },
-      { key: "home.formalTitle", label: "Tarjeta de agencia formal" },
-      { key: "home.reviewsTitle", label: "Tarjeta de opiniones" },
+      { key: "home.priceTitle", label: "Precio por fecha: título" },
+      { key: "home.priceText", label: "Precio por fecha: texto", long: true },
+      { key: "home.teamTitle", label: "Equipo local: título" },
+      { key: "home.teamText", label: "Equipo local: texto", long: true },
+      { key: "home.formalTitle", label: "Agencia formal: título" },
+      { key: "home.formalText", label: "Agencia formal: texto", long: true },
+      { key: "home.reviewsTitle", label: "Opiniones: título" },
+      { key: "home.reviewsText", label: "Opiniones: texto", long: true },
+      { key: "home.reviewsEmpty", label: "Opiniones: texto sin reseñas", long: true },
     ],
   },
   {
@@ -531,6 +570,28 @@ export const TEXT_GROUPS: { title: string; hint: string; keys: { key: string; la
       { key: "footer.explore", label: "Título de la columna Explorar" },
       { key: "footer.help", label: "Título de la columna de ayuda" },
       { key: "footer.contactTitle", label: "Título de la columna de contacto" },
+    ],
+  },
+  {
+    title: "Enlaces del pie",
+    hint: "El nombre de cada página en las columnas del pie. Es independiente del menú: puedes llamar «Tours» a un enlace arriba y «Tours y excursiones» abajo.",
+    keys: [
+      { key: "footer.exploreLinks.destinations", label: "Destinos" },
+      { key: "footer.exploreLinks.tours", label: "Tours" },
+      { key: "footer.exploreLinks.packages", label: "Paquetes" },
+      { key: "footer.exploreLinks.experiences", label: "Experiencias" },
+      { key: "footer.exploreLinks.transfers", label: "Traslados" },
+      { key: "footer.exploreLinks.offers", label: "Ofertas" },
+      { key: "footer.exploreLinks.tailored", label: "Viajes a medida" },
+      { key: "footer.exploreLinks.search", label: "Buscar por fecha" },
+      { key: "footer.helpLinks.account", label: "Mi cuenta" },
+      { key: "footer.helpLinks.manage", label: "Gestionar mi reserva" },
+      { key: "footer.helpLinks.changes", label: "Cambios y reembolsos" },
+      { key: "footer.helpLinks.about", label: "Nosotros" },
+      { key: "footer.helpLinks.blog", label: "Blog" },
+      { key: "footer.helpLinks.adventures", label: "Aventuras de viajeros" },
+      { key: "footer.helpLinks.contact", label: "Contacto" },
+      { key: "footer.helpLinks.claims", label: "Libro de Reclamaciones" },
     ],
   },
   {
@@ -624,6 +685,17 @@ export const TEXT_GROUPS: { title: string; hint: string; keys: { key: string; la
       { key: "blog.title", label: "Título" },
       { key: "blog.description", label: "Descripción", long: true },
       { key: "blog.empty", label: "Sin artículos", long: true },
+    ],
+  },
+  {
+    title: "Widget de reservas",
+    hint: "Lo que lee quien reserva desde el widget instalado en otra web. Los colores salen del widget y el logo, del sitio.",
+    keys: [
+      { key: "widget.eyebrow", label: "Etiqueta" },
+      { key: "widget.catalogTitle", label: "Título del catálogo" },
+      { key: "widget.continue", label: "Botón para continuar" },
+      { key: "widget.handoffNote", label: "Aviso antes de pagar", long: true },
+      { key: "widget.reviewsTitle", label: "Título de las reseñas" },
     ],
   },
 ];

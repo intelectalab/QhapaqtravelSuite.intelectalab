@@ -6,9 +6,13 @@ namespace App\Jobs;
 
 use App\Domain\Admin\Support\AdapterRetryPolicy;
 use App\Domain\Admin\Support\IntegrationErrors;
+use App\Domain\Inbox\Actions\ConversationAttachments;
 use App\Domain\Inbox\Support\MessageCipher;
 use App\Domain\Inbox\Support\WhatsappAccounts;
+use App\Domain\Integrations\Adapters\MetaWhatsappChannel;
 use App\Domain\Integrations\Contracts\MessagingChannel;
+use App\Domain\Integrations\Contracts\WhatsappMedia;
+use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\OutboundMessage;
 use App\Domain\Platform\Support\UsageMeter;
 use App\Domain\Shared\Tenancy\Jobs\RestoreTenantContext;
@@ -18,7 +22,9 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
 
@@ -54,7 +60,7 @@ final class SendInboxReply implements ShouldQueue
         return [new RestoreTenantContext];
     }
 
-    public function handle(MessagingChannel $channel, WhatsappAccounts $accounts): void
+    public function handle(MessagingChannel $channel, WhatsappAccounts $accounts, WhatsappMedia $media): void
     {
         $message = DB::table('collab_messages as m')->join('collab_conversations as c', 'c.id', '=', 'm.conversation_id')
             ->where('m.id', $this->messageId)
@@ -74,9 +80,12 @@ final class SendInboxReply implements ShouldQueue
         }
 
         $body = MessageCipher::open($message->body);
-        $result = $channel->send($whatsapp
-            ? new OutboundMessage('whatsapp', $to, null, $body, $this->template($message), [], 'es', $accounts->sender())
-            : new OutboundMessage('email', $to, 'Re: '.(MessageCipher::open($message->subject) ?: 'Tu consulta'), $body));
+        $files = $whatsapp ? DB::table('collab_message_attachments')->where('message_id', $message->id)->where('scan_status', 'limpio')->orderBy('created_at')->orderBy('id')->get(['file_name', 'mime', 'storage_path']) : collect();
+        $result = match (true) {
+            $files->isNotEmpty() => $this->withMedia($channel, $media, $accounts->sender(), $to, $body, $files),
+            $whatsapp => $channel->send(new OutboundMessage('whatsapp', $to, null, $body, $this->template($message), [], 'es', $accounts->sender())),
+            default => $channel->send(new OutboundMessage('email', $to, 'Re: '.(MessageCipher::open($message->subject) ?: 'Tu consulta'), $body)),
+        };
 
         if ($result->ok) {
             $this->finish('enviado', $result->externalId, null);
@@ -109,6 +118,55 @@ final class SendInboxReply implements ShouldQueue
             DB::table('collab_messages')->where('id', $this->messageId)->where('delivery_status', 'encolado')
                 ->update(['delivery_status' => 'fallido', 'failure_reason' => mb_substr(IntegrationErrors::describe($e), 0, 500)]);
         });
+    }
+
+    private function withMedia(MessagingChannel $channel, WhatsappMedia $media, ?array $sender, string $to, string $body, Collection $files): AdapterResult
+    {
+        $caption = trim($body);
+        $inCaption = $caption !== '' && mb_strlen($caption) <= MetaWhatsappChannel::CAPTION_LIMIT;
+        $first = null;
+
+        if ($caption !== '' && ! $inCaption) {
+            $text = $channel->send(new OutboundMessage('whatsapp', $to, null, $caption, null, [], 'es', $sender));
+
+            if (! $text->ok) {
+                return $text;
+            }
+
+            $first = $text->externalId;
+        }
+
+        $disk = Storage::disk((string) config('filesystems.default'));
+
+        foreach ($files->values() as $index => $file) {
+            if ($file->storage_path === null || ! $disk->exists((string) $file->storage_path)) {
+                return AdapterResult::permanent('Un adjunto ya no está en el almacenamiento: vuelve a adjuntarlo.');
+            }
+
+            $name = MessageCipher::open($file->file_name) ?: 'adjunto';
+            $mime = (string) $file->mime;
+            $uploaded = $media->upload($sender, MessageCipher::openFile((string) $disk->get((string) $file->storage_path)), $mime, $name);
+
+            if (! $uploaded->ok || $uploaded->externalId === null) {
+                return $uploaded->ok ? AdapterResult::transient('Meta no devolvió el identificador del archivo.') : $uploaded;
+            }
+
+            $type = ConversationAttachments::whatsappType($mime);
+            $sent = $channel->send(new OutboundMessage('whatsapp', $to, null, null, null, [], 'es', $sender, null, [
+                'type' => $type,
+                'id' => $uploaded->externalId,
+                'caption' => $index === 0 && $inCaption ? $caption : null,
+                'filename' => $type === 'document' ? $name : null,
+            ]));
+
+            if (! $sent->ok) {
+                return $sent;
+            }
+
+            $first ??= $sent->externalId;
+        }
+
+        return AdapterResult::success('enviado', $first);
     }
 
     private function template(object $message): ?string

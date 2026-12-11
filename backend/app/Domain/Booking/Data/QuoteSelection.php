@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Booking\Data;
 
+use Closure;
+
 final readonly class QuoteSelection
 {
     public function __construct(
@@ -25,6 +27,7 @@ final readonly class QuoteSelection
         public array $transport = [],
         public ?array $tax = null,
         public array $tourChildren = [],
+        public ?Closure $adjust = null,
     ) {}
 
     public static function fromArray(array $s): self
@@ -50,6 +53,7 @@ final readonly class QuoteSelection
             transport: array_values(array_map(fn (mixed $item): string => (string) (is_array($item) ? ($item['id'] ?? '') : $item), (array) ($s['transport'] ?? []))),
             tax: isset($s['tax']) && is_array($s['tax']) ? $s['tax'] : null,
             tourChildren: array_map('intval', array_filter((array) ($s['tour_children'] ?? $s['tourChildren'] ?? []), 'is_numeric')),
+            adjust: ($s['adjust'] ?? null) instanceof Closure ? $s['adjust'] : null,
         );
     }
 }

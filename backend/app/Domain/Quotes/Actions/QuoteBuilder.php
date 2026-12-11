@@ -7,6 +7,7 @@ namespace App\Domain\Quotes\Actions;
 use App\Domain\Admin\Support\ApiKeyActor;
 use App\Domain\Admin\Support\PriceTax;
 use App\Domain\Admin\Support\TenantSettings;
+use App\Domain\Booking\Support\ConversionPlan;
 use App\Domain\Booking\Support\LineRates;
 use App\Domain\Booking\Support\TenantBookingEngine;
 use App\Domain\Catalog\Support\RateDirectory;
@@ -72,7 +73,7 @@ final class QuoteBuilder
     {
         $today = $this->today();
         $clients = Portfolio::clients(DB::table('crm_clients')->whereNull('deleted_at'), $actor)->orderBy('name')->get(['code', 'name', 'country', 'segment_code'])
-            ->map(fn (object $client): array => ['code' => $client->code, 'name' => $client->name, 'country' => $client->country, 'domestic' => self::domestic($client->country), 'channel' => LineRates::channelFor($client->segment_code)]);
+            ->map(fn (object $client): array => ['code' => $client->code, 'name' => $client->name, 'country' => $client->country, 'domestic' => ! $this->tax->zeroFor($client->country), 'channel' => LineRates::channelFor($client->segment_code)]);
         $opportunities = Portfolio::scope(DB::table('crm_opportunities as o')->join('crm_clients as c', 'c.id', '=', 'o.client_id')->whereNull('o.deleted_at')->whereNotIn('o.stage', ['ganada', 'perdida']), $actor, 'o.owner_id')
             ->orderBy('o.title')->get(['o.code', 'o.title', 'o.currency', 'o.pax', 'c.code as client_code']);
         $rates = DB::table('catalog_rates')->where('status', 'vigente')->where('rate_type', 'Venta')->where('valid_from', '<=', $today)->where('valid_to', '>=', $today)
@@ -165,7 +166,8 @@ final class QuoteBuilder
                 'season_factor' => $item['season_factor'],
                 'pricing' => LineRates::applied($item['season'], $item['price_source'] === 'rate' ? $item['dynamic'] : null),
                 'total' => (string) QuotePricing::lineTotal($item['unit_price'], $item['qty'], $item['pax']),
-                'margin_pct' => $seeMargin ? QuotePricing::lineMargin($item['unit_price'], $item['unit_cost']) : null,
+                'margin_pct' => $seeMargin ? QuotePricing::lineMargin($item['unit_price'], $item['unit_cost'], $tax, $included) : null,
+                'availability' => app(ConversionPlan::class)->lineAvailability((string) $item['product_id'], (string) $item['date'], (int) $item['pax']),
             ])->values(),
             'totals' => [
                 ...$totals,

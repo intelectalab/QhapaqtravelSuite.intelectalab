@@ -13,6 +13,7 @@ import type { ConsoleResult } from "@/lib/server/platformConsole";
 import { LOAD_FAILED, withRetry } from "@/lib/retry";
 import { toneStyle } from "@/lib/tone";
 import { ConsoleAction } from "./ConsoleAction";
+import { useConsoleReadOnly } from "./ConsoleReadOnly";
 
 type Plan = Matrix["plans"][number];
 type Rule = Matrix["groups"][number]["rules"][number];
@@ -93,6 +94,7 @@ function RuleGroup({ group, plans, total }: { group: Matrix["groups"][number]; p
 }
 
 function RuleCell({ rule, plan, minimum, plans }: { rule: Rule; plan: Plan; minimum: number; plans: Plan[] }) {
+  const readOnly = useConsoleReadOnly();
   const isMinimum = plan.code === rule.min_plan;
   const included = plan.rank >= minimum;
   const current = plans.find((item) => item.code === rule.min_plan);
@@ -109,7 +111,7 @@ function RuleCell({ rule, plan, minimum, plans }: { rule: Rule; plan: Plan; mini
     </span>
   );
 
-  if (isMinimum) return <span aria-label={`${rule.name}: se incluye desde ${plan.name}`}>{cell}</span>;
+  if (isMinimum || readOnly) return <span aria-label={isMinimum ? `${rule.name}: se incluye desde ${plan.name}` : `${rule.name} en ${plan.name}: ${included ? "incluida" : "no incluida"}`}>{cell}</span>;
 
   return (
     <PanelAction<ConsoleResult>

@@ -9,6 +9,8 @@ import { TintCardTitle } from "@/components/ui/Tinted";
 import { LeadsTable } from "@/features/leads/LeadsTable";
 import { LeadCreateAction } from "@/features/leads/LeadCreateAction";
 import { LeadJourney } from "@/features/leads/LeadJourney";
+import { formatPercent } from "@/lib/format";
+import { leadConversion } from "@/lib/reports";
 import { ReportChartView } from "@/features/reports/ReportCharts";
 import type { LeadRow } from "@/lib/leads";
 import { getAdvisors, getCatalogs, listLeads } from "@/lib/server/leads";
@@ -21,15 +23,13 @@ const tally = (leads: LeadRow[], key: (lead: LeadRow) => string) =>
 
 export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads">) {
   const [leads, catalogs, advisors, { nuevo }] = await Promise.all([listLeads(), getCatalogs(), getAdvisors(), searchParams]);
-  const valid = leads.filter((lead) => lead.status !== "duplicado");
-  const converted = leads.filter((lead) => lead.status === "convertido").length;
-  const rate = valid.length ? Math.round((converted / valid.length) * 100) : 0;
+  const conversion = leadConversion(leads.map((lead) => lead.status));
 
   return (
     <>
       <PageHeader
         title="Leads"
-        subtitle={`${leads.length} leads · ${rate} % se convirtieron en clientes`}
+        subtitle={`${leads.length} leads · ${formatPercent(conversion.rate ?? 0)} convertidos en cliente y oportunidad`}
         actions={catalogs ? <LeadCreateAction catalogs={catalogs} advisors={advisors} defaultOpen={nuevo === "1"} /> : undefined}
         info={
           <>

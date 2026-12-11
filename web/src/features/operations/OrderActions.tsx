@@ -13,7 +13,8 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/format";
-import type { Assignment, AssignmentPreview, CloseCheck, OrderDetail, ResourceOptions } from "@/lib/operations";
+import { todayIso } from "@/lib/date-field";
+import { driverOptions, guideOnly, type Assignment, type AssignmentPreview, type CloseCheck, type OrderDetail, type ResourceOptions } from "@/lib/operations";
 import { ConfirmNote, OpsStep, ToggleChips } from "./OpsStep";
 
 const NEXT_NOTE: Record<string, string> = {
@@ -211,8 +212,14 @@ export function AssignAction({ assignment, options, trigger }: { assignment: Ass
         </div>
       )}
       <SelectField label="Guía" name="guide_id" testId="assign-guide" options={[...none, ...options.guides]} defaultValue={picked.guide_id} onChange={pick("guide_id")} searchable />
-      <SelectField label="Conductor" name="driver_id" testId="assign-driver" options={[...none, ...options.drivers]} defaultValue={picked.driver_id} onChange={pick("driver_id")} searchable />
-      <SelectField label="Vehículo" name="vehicle_id" testId="assign-vehicle" options={[...none, ...options.vehicles]} defaultValue={picked.vehicle_id} onChange={pick("vehicle_id")} searchable />
+      {guideOnly(assignment) ? (
+        <ConfirmNote>Esta línea es solo de guía: no lleva conductor ni vehículo.</ConfirmNote>
+      ) : (
+        <>
+          <SelectField label="Conductor" name="driver_id" testId="assign-driver" options={[...none, ...driverOptions(options.drivers, assignment.date, todayIso())]} defaultValue={picked.driver_id} onChange={pick("driver_id")} searchable />
+          <SelectField label="Vehículo" name="vehicle_id" testId="assign-vehicle" options={[...none, ...options.vehicles]} defaultValue={picked.vehicle_id} onChange={pick("vehicle_id")} searchable />
+        </>
+      )}
       <PreviewList preview={preview} checking={checking} />
       {preview && preview.warnings.length > 0 && preview.blocks.length === 0 && <SwitchField label="Asumo las advertencias" hint="Quedan registradas con tu nombre en la asignación." name="ack_warnings" testId="assign-warning-ack" checked={ack} onCheckedChange={setAck} />}
       <fieldset className="flex flex-col gap-2.5">

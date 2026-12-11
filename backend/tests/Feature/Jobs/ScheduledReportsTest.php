@@ -30,7 +30,7 @@ it('el reporte semanal compara la semana cerrada con la anterior y suma las vent
         ->and($report['agency']['brand'])->toMatch('/^#[0-9a-f]{6}$/i')
         ->and($report['days'])->toHaveCount(7)
         ->and($sales['value'])->toBe($days)
-        ->and($report['collection']['aging'])->toHaveCount(4);
+        ->and($report['collection']['aging'])->toHaveCount(5);
 });
 
 it('JOB-08 genera el PDF y el Excel, los deja en report_exports y los envía a gerencia una vez por semana', function () {

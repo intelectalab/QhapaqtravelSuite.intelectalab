@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     lockSeededBookings();
+    mergeTenantSetting('operations', ['rest_gap_mode' => 'bloquear']);
 });
 
 function opsAsgAudit(array $where): bool

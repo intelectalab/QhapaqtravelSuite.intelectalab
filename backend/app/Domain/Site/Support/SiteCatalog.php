@@ -132,7 +132,7 @@ final class SiteCatalog
 
     public function product(string $slug): stdClass
     {
-        return $this->products()->firstWhere('slug', $slug) ?? throw ApiException::notFound('Este producto no está disponible para la venta en línea.');
+        return $this->products()->firstWhere('slug', $slug) ?? $this->products()->firstWhere('ref', $slug) ?? throw ApiException::notFound('Este producto no está disponible para la venta en línea.');
     }
 
     public function destinations(): Collection

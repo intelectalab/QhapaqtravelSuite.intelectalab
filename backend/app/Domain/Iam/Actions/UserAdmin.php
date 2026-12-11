@@ -54,13 +54,13 @@ final class UserAdmin
                 'sede_id' => $data['sede_id'],
                 'status' => 'pendiente',
                 'mfa_enabled' => false,
-                'mfa_required' => in_array($role->name, config('access.mfa_roles'), true) || (bool) ($data['require_mfa'] ?? false),
+                'mfa_required' => (bool) ($data['require_mfa'] ?? false),
                 'invited_at' => now(),
                 'invited_by' => $actor->getKey(),
                 'created_by' => $actor->getKey(),
             ]);
             $user->syncRoles([$role]);
-            $token = $this->invitations->create($user, $this->context->idOrFail(), $actor->getKey(), (bool) $user->mfa_required);
+            $token = $this->invitations->create($user, $this->context->idOrFail(), $actor->getKey(), $user->mfaMandatory());
             $this->audit->log('Usuario', $user->code, 'invitar', after: "{$user->email} · {$role->display_name}");
 
             return [$user, $token];
@@ -94,7 +94,7 @@ final class UserAdmin
         }
 
         DB::transaction(function () use ($user, $values, $role, $currentRole, $changed, $actor): void {
-            $user->forceFill([...$values, 'mfa_required' => $user->mfa_required || in_array($role->name, config('access.mfa_roles'), true), 'updated_by' => $actor->getKey()])->save();
+            $user->forceFill([...$values, 'updated_by' => $actor->getKey()])->save();
             if (isset($changed['role'])) {
                 $user->syncRoles([$role]);
                 DB::table('personal_access_tokens')->where('tokenable_id', $user->getKey())->delete();
@@ -162,7 +162,7 @@ final class UserAdmin
 
         DB::transaction(function () use ($user, $reason, $actor): void {
             DB::table('iam_mfa_factors')->where('user_id', $user->getKey())->delete();
-            $user->forceFill(['mfa_enabled' => false, 'mfa_required' => true, 'updated_by' => $actor->getKey()])->save();
+            $user->forceFill(['mfa_enabled' => false, 'updated_by' => $actor->getKey()])->save();
             DB::table('personal_access_tokens')->where('tokenable_id', $user->getKey())->delete();
             $this->audit->log('Usuario', $user->code, 'resetear_mfa', after: $reason);
         });
@@ -179,7 +179,7 @@ final class UserAdmin
         }
 
         $token = DB::transaction(function () use ($user, $actor): string {
-            $token = $this->invitations->create($user, $this->context->idOrFail(), $actor->getKey(), (bool) $user->mfa_required);
+            $token = $this->invitations->create($user, $this->context->idOrFail(), $actor->getKey(), $user->mfaMandatory());
             DB::table('iam_user_invitations')->where('user_id', $user->getKey())->whereNull('accepted_at')->where('token_hash', hash('sha256', $token))->increment('resent_count');
             $this->audit->log('Usuario', $user->code, 'reenviar_invitacion', after: $user->email);
 

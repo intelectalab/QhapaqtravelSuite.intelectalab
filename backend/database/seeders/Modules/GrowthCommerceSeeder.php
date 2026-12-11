@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Modules;
 
+use App\Domain\Inbox\Support\TeamWhatsappTemplates;
 use App\Domain\Platform\Models\Tenant;
 use Database\Support\SeedsTenant;
 use Illuminate\Support\Carbon;
@@ -57,6 +58,18 @@ final class GrowthCommerceSeeder
                 'variables' => '{'.implode(',', array_unique($found[1])).'}',
                 'meta_template_id' => 'wa_tpl_sbx_'.$name,
                 'status' => $status,
+                'created_by' => $admin,
+                'updated_by' => $admin,
+            ]);
+        }
+
+        foreach (TeamWhatsappTemplates::EVENTS as $template) {
+            DB::table('collab_whatsapp_templates')->updateOrInsert(['tenant_id' => $this->tenant->getKey(), 'channel_account_id' => $account, 'name' => $template['name'], 'lang' => 'es'], [
+                'category' => 'utility',
+                'purpose' => 'otro',
+                'body' => $template['body'],
+                'variables' => '{'.implode(',', TeamWhatsappTemplates::VARIABLES).'}',
+                'status' => 'borrador',
                 'created_by' => $admin,
                 'updated_by' => $admin,
             ]);

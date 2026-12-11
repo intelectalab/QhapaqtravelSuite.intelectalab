@@ -95,3 +95,42 @@ it('vincula y desvincula un guía con un usuario del rol Guía y lo audita', fun
         ->and(rowOf('iam_users', 'U10')->guide_id)->toBeNull()
         ->and(calendarAudit(['entity' => 'Guía', 'entity_id' => $free->guide->code, 'action' => 'desvincular_usuario']))->toBeTrue();
 });
+
+it('M4: una salida sin guía propio muestra el guía y el vehículo asignados en la orden de sus reservas', function () {
+    [$departure, $guide] = withinTenant(tenantA(), function (): array {
+        $row = DB::table('ops_assignments')->where('status', '<>', 'cancelada')->orderBy('id')->first(['id', 'reservation_service_id']);
+        $row->departure_id = DB::table('catalog_product_departures')->where('status', '<>', 'cancelada')->orderBy('ref')->value('id');
+        DB::table('booking_reservation_services')->where('id', $row->reservation_service_id)->update(['departure_id' => $row->departure_id]);
+        $guide = DB::table('ops_guides')->whereNull('deleted_at')->orderBy('code')->first(['id', 'full_name']);
+        $vehicle = DB::table('ops_vehicles')->whereNull('deleted_at')->orderBy('plate')->first(['id', 'plate']);
+        DB::table('ops_assignments')->where('id', $row->id)->update(['guide_id' => $guide->id, 'vehicle_id' => $vehicle->id, 'status' => 'asignada']);
+        DB::table('catalog_product_departures')->where('id', $row->departure_id)->update(['guide_id' => null, 'vehicle_id' => null, 'departure_date' => BUSINESS_TODAY, 'status' => 'abierta']);
+
+        return [DB::table('catalog_product_departures')->where('id', $row->departure_id)->first(), $guide->full_name];
+    });
+    actingAsSeed('U01');
+
+    $event = collect($this->getJson('/api/v1/ops/calendar?month='.substr(BUSINESS_TODAY, 0, 7))->assertOk()->json('data.events'))->firstWhere('id', 'dep-'.$departure->id);
+
+    expect($event['departure']['guide'])->toBe($guide)
+        ->and($event['departure']['guide_from_order'])->toBeTrue()
+        ->and($event['departure']['vehicle_from_order'])->toBeTrue()
+        ->and($event['pending'])->toBeFalse();
+
+    $panel = collect($this->getJson('/api/v1/dashboard/executive')->assertOk()->json('data.departures'))->firstWhere('ref', $departure->ref);
+    expect($panel)->toMatchArray(['guide' => $guide, 'guide_from_order' => true]);
+});
+
+it('OPS-BR-26: las opciones de conductor traen el vencimiento de la licencia para marcarlo en la lista', function () {
+    $driver = withinTenant(tenantA(), function (): object {
+        $row = DB::table('ops_drivers')->whereNull('deleted_at')->orderBy('code')->first();
+        DB::table('ops_drivers')->where('id', $row->id)->update(['license_expires_on' => '2026-01-20']);
+
+        return $row;
+    });
+    actingAsSeed('U01');
+
+    $option = collect($this->getJson('/api/v1/ops/calendar?month='.substr(BUSINESS_TODAY, 0, 7))->assertOk()->json('data.options.drivers'))->firstWhere('value', $driver->id);
+
+    expect($option)->toMatchArray(['expires_on' => '2026-01-20', 'status' => $driver->status, 'license_class' => $driver->license_class]);
+});

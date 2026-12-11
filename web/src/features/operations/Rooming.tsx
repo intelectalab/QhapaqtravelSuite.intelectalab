@@ -7,6 +7,7 @@ import { RowIcon } from "@/components/table/RowActions";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DownloadButton } from "@/components/ui/DownloadButton";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SelectField } from "@/components/ui/SelectField";
@@ -155,6 +156,7 @@ function ListActions({ list }: { list: RoomingList }) {
             Confirmar
           </Button>
         )}
+        <DownloadButton href={`/operaciones/rooming/${list.id}/pdf`} label="PDF" size="sm" testId="rooming-pdf" />
         <Button size="sm" variant="primary" icon={<Send size={15} />} disabled={pending || !canSend} title={canSend ? undefined : "Confirma la lista antes de enviarla"} onClick={() => run({ step: "rooming_send", target: list.id, lock_version: String(list.lock_version) })}>
           {list.status === "enviada" ? "Reenviar al hotel" : "Enviar al hotel"}
         </Button>

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { RestoreResult, TrashParent } from "@/lib/backups";
+import type { RestoreResult, TrashParent, TrashRecord } from "@/lib/backups";
 import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 import { apiFetch } from "@/lib/server/api";
 
@@ -25,4 +25,9 @@ export async function restoreRecord(table: string, id: string): Promise<RestoreR
   if (result.ok) return refresh({ ok: true, message: null });
   const parent = (result.error?.details as { parent?: TrashParent } | null | undefined)?.parent;
   return { ok: false, message: result.error?.message ?? "No pudimos restaurar el registro.", ...(parent ? { parent } : {}) };
+}
+
+export async function viewTrashRecord(table: string, id: string): Promise<{ record: TrashRecord | null; message: string | null }> {
+  const result = await apiFetch<TrashRecord>(`/admin/trash/${encodeURIComponent(table)}/${encodeURIComponent(id)}`);
+  return result.ok && result.data ? { record: result.data, message: null } : { record: null, message: result.error?.message ?? "No pudimos abrir el registro." };
 }

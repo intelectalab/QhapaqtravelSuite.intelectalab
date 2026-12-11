@@ -104,7 +104,7 @@ export function ClientSummaryExtras({ client }: { client: ClientDetail }) {
         )}
       </Card>
       <Card>
-        <TintCardTitle icon={Globe2} title="Destinos visitados" aside={<span className="flex items-center gap-2">{client.destinations.length > 0 && <span className="text-[12.5px] text-fg-3">{client.destinations.length}</span>}<InfoTip label="De dónde sale">Departamentos de los productos que reservó (sin borradores ni canceladas) y destinos de sus oportunidades ganadas.</InfoTip></span>} />
+        <TintCardTitle icon={Globe2} title="Destinos visitados" aside={<span className="flex items-center gap-2">{client.destinations.length > 0 && <span className="text-[12.5px] text-fg-3">{client.destinations.length}</span>}<InfoTip label="De dónde sale">Departamentos de los productos de sus viajes completados y destinos de sus oportunidades ganadas. Una reserva cuenta como viaje cuando termina.</InfoTip></span>} />
         {client.destinations.length === 0 ? (
           <p className="text-[13.5px] text-fg-3">Aún no viajó con la agencia.</p>
         ) : (

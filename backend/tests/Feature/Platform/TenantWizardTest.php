@@ -97,7 +97,7 @@ it('el alta completa guarda empresa, moneda y zona, sede, administrador, roles c
     expect($salesPermissions)->not->toBeEmpty()->and($salesPermissions->every(fn (string $name) => str_ends_with($name, '.view')))->toBeTrue();
 
     $settings = $db->table('sys_settings')->where('tenant_id', $tenant->id)->pluck('values', 'section')->map(fn ($values) => json_decode($values, true));
-    expect($settings->keys()->sort()->values()->all())->toBe(['channels', 'currency', 'general', 'operations', 'policies'])
+    expect($settings->keys()->sort()->values()->all())->toBe(['channels', 'currency', 'general', 'operations', 'policies', 'site_defaults'])
         ->and($settings['policies']['quote_validity_days'])->toBe(12)
         ->and($settings['policies']['max_discount_pct'])->toEqual(8)
         ->and($settings['currency']['rounding'])->toBe('0.01')

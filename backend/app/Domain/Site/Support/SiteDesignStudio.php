@@ -10,6 +10,7 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Support\AttachmentGuard;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Storage\SvgSanitizer;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -22,9 +23,13 @@ final class SiteDesignStudio
 {
     public const AUDIT = 'Sitio web';
 
-    public const IMAGE_MIME = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    public const IMAGE_MIME = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/svg+xml' => 'svg'];
+
+    public const SVG_SNIFFED = ['image/svg+xml', 'image/svg', 'text/xml', 'application/xml', 'text/plain', 'text/html'];
 
     public const IMAGE_MAX_BYTES = 4 * 1024 * 1024;
+
+    public const PURGE_AFTER_DAYS = 30;
 
     public function __construct(
         private readonly TenantContext $context,
@@ -32,6 +37,8 @@ final class SiteDesignStudio
         private readonly AuditLogger $audit,
         private readonly AuditDirectory $history,
         private readonly AttachmentGuard $guard,
+        private readonly SvgSanitizer $svg,
+        private readonly SiteLogo $logo,
     ) {}
 
     public function overview(User $viewer): array
@@ -54,9 +61,18 @@ final class SiteDesignStudio
             'images' => $this->imageList(),
             'versions' => $this->versions(),
             'catalog' => SiteDesign::catalog(),
+            'issues' => SiteDesign::withoutPrefix(SiteDesign::sectionIssues($draft)),
+            'collections' => $this->collections(),
+            'logo_usage' => ['use_in_documents' => $this->logo->useInDocuments()],
             'history' => $this->history->recent([self::AUDIT], 8),
             'can_manage' => $viewer->can('admin.settings.manage'),
         ];
+    }
+
+    public function collections(): array
+    {
+        return app(SiteCatalog::class)->products()->countBy('category_name')->sortKeys()
+            ->map(fn (int $count, string $name): array => ['value' => $name, 'label' => $name, 'count' => $count])->values()->all();
     }
 
     public function saveDraft(array $design, int $expected, User $user): array
@@ -83,7 +99,7 @@ final class SiteDesignStudio
             $saved = $this->row();
             $published = $saved->published !== null ? SiteDesign::fill($this->decode($saved->published)) : $this->initial();
 
-            return ['lock_version' => (int) $saved->lock_version, 'draft_updated_at' => Carbon::parse($saved->draft_updated_at)->toIso8601String(), 'pending' => SiteDesign::areas($published, $normalized)];
+            return ['lock_version' => (int) $saved->lock_version, 'draft_updated_at' => Carbon::parse($saved->draft_updated_at)->toIso8601String(), 'pending' => SiteDesign::areas($published, $normalized), 'issues' => SiteDesign::withoutPrefix(SiteDesign::sectionIssues($normalized))];
         });
     }
 
@@ -97,6 +113,12 @@ final class SiteDesignStudio
 
             if ($row !== null && $row->published !== null && $areas === []) {
                 throw ApiException::unprocessable('SITE-BR-02', 'El sitio ya muestra estos cambios: no hay nada nuevo que publicar.');
+            }
+
+            $issues = SiteDesign::sectionIssues($draft, true);
+
+            if ($issues !== []) {
+                throw ApiException::unprocessable('SITE-BR-08', 'Hay secciones de la portada por completar. Revisa las marcadas en Secciones de la portada o ocúltalas antes de publicar.', ['issues' => SiteDesign::withoutPrefix($issues)]);
             }
 
             $version = (int) ($row->published_version ?? 0) + 1;
@@ -146,7 +168,7 @@ final class SiteDesignStudio
             $design = SiteDesign::fill($this->decode($stored));
             $design['hero']['image_id'] = $this->liveImage($design['hero']['image_id']);
             $design['promos'] = array_map(fn (array $promo): array => [...$promo, 'image_id' => $this->liveImage($promo['image_id'])], $design['promos']);
-            $design['sections'] = array_map(fn (array $section): array => isset($section['type']) ? [...$section, 'image_id' => $this->liveImage($section['image_id'])] : $section, $design['sections']);
+            $design['sections'] = array_map(fn (array $section): array => isset($section['type']) ? [...$section, 'image_id' => $this->liveImage($section['image_id']), 'items' => array_map(fn (array $item): array => [...$item, 'image_id' => $this->liveImage($item['image_id'])], $section['items'])] : $section, $design['sections']);
 
             foreach (['logo_light', 'logo_dark', 'favicon'] as $image) {
                 $design['brand'][$image] = $this->liveImage($design['brand'][$image]);
@@ -199,9 +221,11 @@ final class SiteDesignStudio
     public function uploadImage(UploadedFile $file, User $user): array
     {
         $mime = (string) $file->getMimeType();
+        $svg = strtolower($file->getClientOriginalExtension()) === 'svg' && in_array($mime, self::SVG_SNIFFED, true);
+        $mime = $svg ? 'image/svg+xml' : $mime;
 
         if (! isset(self::IMAGE_MIME[$mime])) {
-            throw ApiException::unprocessable('SITE-BR-04', 'Sube una imagen JPG, PNG o WebP.');
+            throw ApiException::unprocessable('SITE-BR-04', 'Sube una imagen JPG, PNG, WebP o SVG.');
         }
 
         if ($file->getSize() > self::IMAGE_MAX_BYTES) {
@@ -211,15 +235,27 @@ final class SiteDesignStudio
         $id = (string) Str::uuid7();
         $name = Str::limit($file->getClientOriginalName() ?: 'imagen.'.self::IMAGE_MIME[$mime], 190, '');
         $this->guard->ensureCleanFile((string) $file->getRealPath(), $name, self::AUDIT, $id);
-        $size = @getimagesize((string) $file->getRealPath()) ?: [null, null];
+        $content = (string) file_get_contents((string) $file->getRealPath());
+
+        if ($mime === 'image/svg+xml') {
+            $content = (string) $this->svg->clean($content);
+            $size = $content !== '' ? $this->svg->size($content) : null;
+
+            if ($size === null) {
+                throw ApiException::unprocessable('SITE-BR-04', 'No pudimos leer el SVG. Expórtalo de nuevo como SVG simple, con viewBox o con ancho y alto.');
+            }
+        } else {
+            $size = @getimagesize((string) $file->getRealPath()) ?: [null, null];
+        }
+
         $disk = (string) config('filesystems.default');
         $path = "tenants/{$this->context->id()}/site/{$id}.".self::IMAGE_MIME[$mime];
 
-        if (! Storage::disk($disk)->put($path, (string) file_get_contents((string) $file->getRealPath()))) {
+        if (! Storage::disk($disk)->put($path, $content)) {
             throw ApiException::unprocessable('SITE-BR-04', 'No pudimos guardar la imagen. Inténtalo de nuevo.');
         }
 
-        DB::table('site_design_images')->insert(['id' => $id, 'file_name' => $name, 'mime' => $mime, 'size_bytes' => (int) $file->getSize(), 'width' => $size[0], 'height' => $size[1], 'storage_disk' => $disk, 'storage_path' => $path, 'uploaded_by' => $user->getKey()]);
+        DB::table('site_design_images')->insert(['id' => $id, 'file_name' => $name, 'mime' => $mime, 'size_bytes' => strlen($content), 'width' => $size[0], 'height' => $size[1], 'storage_disk' => $disk, 'storage_path' => $path, 'uploaded_by' => $user->getKey()]);
         $this->audit->log(self::AUDIT, $id, 'subir imagen', null, $name);
 
         return $this->image(DB::table('site_design_images')->where('id', $id)->first());
@@ -238,6 +274,12 @@ final class SiteDesignStudio
 
         if (in_array($id, $inUse, true)) {
             throw ApiException::unprocessable('SITE-BR-05', 'La imagen se usa en el borrador o en el sitio publicado. Quítala de la portada, del banner, del logo o del favicon antes de borrarla.');
+        }
+
+        $article = DB::table('cms_contents')->whereNull('deleted_at')->where(fn ($query) => $query->where('cover_image_id', $id)->orWhere('body', 'like', '%(imagen:'.$id.')%'))->value('title');
+
+        if ($article !== null) {
+            throw ApiException::unprocessable('SITE-BR-05', "La imagen se usa en el artículo «{$article}» del blog. Quítala del artículo antes de borrarla.");
         }
 
         DB::table('site_design_images')->where('id', $id)->update(['deleted_at' => now()->utc()]);
@@ -260,7 +302,32 @@ final class SiteDesignStudio
     {
         $image = DB::table('site_design_images')->where('id', $id)->first();
 
-        return $image !== null && Storage::disk((string) $image->storage_disk)->exists((string) $image->storage_path) ? $image : null;
+        if ($image === null || ($image->deleted_at !== null && ! in_array($id, $this->publishedImages(), true))) {
+            return null;
+        }
+
+        return Storage::disk((string) $image->storage_disk)->exists((string) $image->storage_path) ? $image : null;
+    }
+
+    public function purgeDeletedImages(Carbon $before): int
+    {
+        $keep = $this->publishedImages();
+        $rows = DB::table('site_design_images')->whereNotNull('deleted_at')->where('deleted_at', '<', $before->copy()->utc())->whereNotIn('id', $keep === [] ? [''] : $keep)->get(['id', 'file_name', 'storage_disk', 'storage_path']);
+
+        foreach ($rows as $row) {
+            Storage::disk((string) $row->storage_disk)->delete((string) $row->storage_path);
+            DB::table('site_design_images')->where('id', $row->id)->delete();
+            $this->audit->log(self::AUDIT, (string) $row->id, 'depurar imagen', $row->file_name, 'Archivo borrado '.self::PURGE_AFTER_DAYS.' días después de quitarla de la galería');
+        }
+
+        return $rows->count();
+    }
+
+    private function publishedImages(): array
+    {
+        $published = DB::table('site_designs')->value('published');
+
+        return $published !== null ? SiteDesign::images(SiteDesign::fill($this->decode($published))) : [];
     }
 
     private function initial(): array

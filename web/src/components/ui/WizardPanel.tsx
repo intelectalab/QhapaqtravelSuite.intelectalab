@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Check, CircleAlert, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { PanelHelpButton } from "@/features/help/PanelHelpButton";
 import type { WizardFailure } from "@/lib/wizard";
 import { Button } from "./Button";
 import { SidePanel } from "./SidePanel";
@@ -49,10 +50,11 @@ interface WizardPanelProps {
   onNext: () => void;
   finish: ReactNode;
   notice?: string | null;
+  help?: string;
   children: ReactNode;
 }
 
-export function WizardPanel({ wizard, steps, hints, open, onOpenChange, title, description, bodyId, onNext, finish, notice, children }: WizardPanelProps) {
+export function WizardPanel({ wizard, steps, hints, open, onOpenChange, title, description, bodyId, onNext, finish, notice, help, children }: WizardPanelProps) {
   const { step, last, furthest, done, failure, busy, setStep } = wizard;
 
   useEffect(() => {
@@ -65,6 +67,7 @@ export function WizardPanel({ wizard, steps, hints, open, onOpenChange, title, d
       onOpenChange={onOpenChange}
       size="wide"
       bodyId={bodyId}
+      headerExtra={help ? <PanelHelpButton path={help} /> : undefined}
       title={title}
       description={description}
       subheader={<StepIndicator steps={steps} hints={hints} current={step} done={(index) => done.has(index)} failed={(index) => failure?.step === index} reachable={(index) => index <= furthest && !busy} onSelect={setStep} />}

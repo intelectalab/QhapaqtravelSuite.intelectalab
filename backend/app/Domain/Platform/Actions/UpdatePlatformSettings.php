@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Actions;
 
+use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Integrations\Contracts\MalwareScanner;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\FormProtection;
@@ -29,6 +30,7 @@ final class UpdatePlatformSettings
         'notices.trial_days' => 'Avisos de fin de prueba',
         'notices.usage_warn_pct' => 'Aviso de uso del plan',
         'notices.api_key_days' => 'Aviso de llaves de API',
+        'jobs.catch_up' => 'Recuperar procesos perdidos',
     ];
 
     public function __construct(private readonly PlatformSettings $settings, private readonly PlatformSession $session, private readonly PlatformAudit $audit, private readonly FormProtection $forms, private readonly OutgoingMail $mail) {}
@@ -40,8 +42,10 @@ final class UpdatePlatformSettings
                 'issuer' => $this->settings->issuer(),
                 'taxes' => ['igv_pct' => $this->settings->igv(), 'currency' => (string) $this->settings->all()['currency']],
                 'notices' => $this->settings->notices(),
+                'jobs' => $this->settings->jobs(),
                 'dunning' => $this->settings->dunning(),
                 'form_protection' => $this->forms->summary(),
+                'mfa_policy' => app(MfaPolicy::class)->platformSummary(),
                 'outgoing_mail' => $this->mail->summary(),
                 'whatsapp_webhook' => app(WhatsappWebhook::class)->summary(),
                 'antivirus' => $this->antivirus(),
@@ -64,6 +68,7 @@ final class UpdatePlatformSettings
                     'usage_warn_pct' => (int) $data['usage_warn_pct'],
                     'api_key_days' => (int) $data['api_key_days'],
                 ]],
+                'jobs' => ['jobs', $this->settings->jobs(), ['catch_up' => (bool) $data['catch_up']]],
                 default => throw ApiException::notFound('La sección no existe.'),
             };
             $changed = array_filter(array_keys($after), fn (string $field): bool => json_encode($before[$field] ?? null) !== json_encode($after[$field]));
@@ -103,6 +108,7 @@ final class UpdatePlatformSettings
     {
         return match (true) {
             $value === null || $value === '' => null,
+            is_bool($value) => $value ? 'Sí' : 'No',
             is_array($value) => implode(', ', $value),
             default => (string) $value,
         };

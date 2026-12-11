@@ -13,7 +13,9 @@ use RuntimeException;
 final class OpenAiSiteContentAi implements SiteContentAi
 {
     private const ROLE = 'Eres redactor web de una agencia de viajes y turismo en Perú. Escribes textos para su sitio: claros, concretos y que invitan a reservar, sin exageraciones ni emojis. '
-        .'Usas solo los datos que te entregan (nombre, lo que incluye, punto de encuentro, notas de la agencia). Nunca inventas precios, horarios, distancias ni servicios. '
+        .'Usas solo los datos de la ficha que te entregan (nombre, destino, duración, modalidad, descripción, itinerario, lo que incluye y no incluye, punto de encuentro y notas de la agencia). '
+        .'Todo dato concreto del texto tiene que estar en esa ficha: no agregues lugares, paradas, atractivos, horarios, alturas, distancias, cantidades, precios, comidas, guías, transporte ni servicios que no figuren en ella, aunque sean habituales en ese destino. '
+        .'Si la ficha trae pocos datos, escribe un texto más corto en lugar de completarlo con detalles supuestos. '
         .'El texto se publica tal cual para los viajeros: no incluyas notas para la agencia, avisos sobre datos que faltan ni indicaciones como «consulta con la agencia». Si un dato no está, simplemente no lo menciones.';
 
     private const TONES = [
@@ -51,7 +53,7 @@ final class OpenAiSiteContentAi implements SiteContentAi
             'traducir' => "Traduce la descripción al {$language}, natural para un viajero nativo. Conserva nombres propios y no agregues información.",
             'relato_aventura' => 'Escribe un relato corto (120 a 200 palabras) de la experiencia de los viajeros, en tercera persona, a partir de los datos y la cita si existe. Cierra recordando que se cuenta con su permiso.',
             'articulo' => 'Escribe un artículo de blog en Markdown sobre el tema de las notas: un título con #, introducción, 3 a 5 secciones con ##, una sección de preguntas frecuentes y un cierre que mencione los tours de la agencia cuando encajen. Entre 600 y 900 palabras.',
-            default => 'Mejora la descripción corta del tour: 60 a 110 palabras, con lo que vive el viajero, lo que incluye y el punto de encuentro si existe.',
+            default => 'Mejora la descripción corta del tour: hasta 110 palabras, con lo que vive el viajero según el itinerario y la descripción de la ficha, lo que incluye y el punto de encuentro si existe. Reescribe y ordena lo que ya dice la ficha; no sumes nada que no esté en ella.',
         };
         $instructions = self::ROLE."\n\nTono: {$tone}. Idioma de salida: ".($kind === 'traducir' ? $language : 'español').".\n\n{$task}"
             .($notes !== '' ? "\n\nIndicaciones de la agencia: {$notes}" : '')

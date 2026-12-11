@@ -15,7 +15,8 @@ import { DepartureCreateAction, DepartureEditAction } from "@/features/catalog-d
 import { OccupancyBar } from "@/features/catalog-shared/CatalogPanels";
 import { MainProviderChangeAction, PriceConfigurator, ProductHistoryTable, SeasonAssociateAction, SeasonDissociateAction } from "./ProductSectionActions";
 import { PromotionsTable } from "@/features/channels/Promotions";
-import type { PromotionCatalog } from "@/lib/channels";
+import type { B2bProductRates, PromotionCatalog } from "@/lib/channels";
+import { RateForm, RemoveRate } from "@/features/channels/B2bPriceLists";
 import type { BookingSectionId, ProductBookingConfig } from "@/lib/catalog-booking";
 import { AddonsSection, LodgingSection, OperationCard, PaxSection, PaymentSection, PickupSection, RulesSection } from "../booking/BookingSections";
 import { costRange } from "@/lib/catalog-cost";
@@ -30,6 +31,7 @@ import { TripSection } from "../trip/TripSection";
 import type { TripCatalogView } from "@/lib/trip";
 import { publicProductHref, type CarouselDetail } from "@/lib/carousel";
 import { CarouselEditor } from "../carousel/CarouselEditor";
+import { ConfigGroupAction, ConfigGroupRemoveAction, RelatedAddAction, RelatedEditAction, RelatedRemoveAction } from "./ProductExtrasActions";
 
 export interface ProductTabContext {
   product: ProductDetail;
@@ -42,6 +44,7 @@ export interface ProductTabContext {
   trip?: TripCatalogView | null;
   departures?: DeparturesOverview | null;
   carousel?: CarouselDetail | null;
+  b2bRates?: B2bProductRates | null;
 }
 
 export interface ProductTab {
@@ -100,10 +103,10 @@ function statusBadge(status: ProductStatus) {
   return <Badge tone={PRODUCT_STATUS[status]?.tone ?? "mute"}>{PRODUCT_STATUS[status]?.label ?? status}</Badge>;
 }
 
-function RelatedTable({ rows, empty }: { rows: RelatedProduct[]; empty: string }) {
+function RelatedTable({ rows, empty, actions }: { rows: RelatedProduct[]; empty: string; actions?: (row: RelatedProduct) => ReactNode }) {
   return (
     <SimpleTable
-      columns={[{ header: "Producto" }, { header: "Relación" }, { header: "Tipo" }, { header: "Precio desde", align: "right" }, { header: "Estado" }]}
+      columns={[{ header: "Producto" }, { header: "Relación" }, { header: "Tipo" }, { header: "Precio desde", align: "right" }, { header: "Estado" }, ...(actions ? [{ header: "Acciones" }] : [])]}
       rows={rows.map((row) => ({
         key: `${row.code}-${row.relation}`,
         muted: row.status !== "ACTIVE",
@@ -123,6 +126,7 @@ function RelatedTable({ rows, empty }: { rows: RelatedProduct[]; empty: string }
             "Sin tarifa"
           ),
           statusBadge(row.status),
+          ...(actions ? [<span key="actions" className="flex items-center gap-1">{actions(row)}</span>] : []),
         ],
       }))}
       empty={empty}
@@ -141,9 +145,13 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
   const heldNow = futureDepartures.reduce((sum, row) => sum + row.held, 0);
   const manageDepartures = ctx.departures?.can.manage ?? false;
   const canSeasons = options.can_manage_rates && product.status !== "ARCHIVED";
+  const canEditExtras = options.can_update && product.status !== "ARCHIVED";
   const b2bRows = overview.b2b ?? [];
   const b2bDiffs = b2bRows.map((row) => row.diff_pct).filter((value): value is number => value !== null);
   const b2bEnabled = product.raw.is_b2b && editor.channels.some((channel) => channel.toUpperCase() === "B2B");
+  const b2bProduct = canEditExtras ? ctx.b2bRates?.products.find((item) => item.code === product.code) : undefined;
+  const b2bAgencies = ctx.b2bRates?.agencies ?? [];
+  const b2bAssignment = (agency: string | null) => b2bProduct?.assignments.find((rate) => rate.agency.code === agency);
 
   const tabs: (ProductTab | false)[] = [
     {
@@ -516,8 +524,21 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
       count: overview.related.length,
       render: () => (
         <div className="flex flex-col gap-5">
-          <Panel title="Productos relacionados" hint="Sugerencias de venta cruzada y alternativas.">
-            <RelatedTable rows={overview.related} empty="Sin productos relacionados." />
+          <Panel title="Productos relacionados" hint="Sugerencias de venta cruzada y alternativas." action={canEditExtras ? <RelatedAddAction product={product} options={options} related={overview.related} /> : undefined}>
+            <RelatedTable
+              rows={overview.related}
+              empty="Sin productos relacionados."
+              actions={
+                canEditExtras
+                  ? (row) => (
+                      <>
+                        <RelatedEditAction product={product} row={row} />
+                        <RelatedRemoveAction product={product} row={row} />
+                      </>
+                    )
+                  : undefined
+              }
+            />
           </Panel>
           <Panel title="Referenciado desde" hint="Productos que sugieren este como relacionado.">
             <RelatedTable rows={overview.referenced_by} empty="Ningún producto lo sugiere." />
@@ -530,7 +551,16 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
       label: "B2B",
       count: overview.b2b.length,
       render: () => (
-        <Panel title="Precios para agencias B2B" hint="Precio diferenciado, comisión, crédito, condición comercial y restricciones por agencia." action={<ModuleLink href="/canales/b2b" label="Agencias B2B" />}>
+        <Panel
+          title="Precios para agencias B2B"
+          hint="Precio diferenciado, comisión, crédito, condición comercial y restricciones por agencia."
+          action={
+            <span className="flex flex-wrap items-center gap-2">
+              {b2bProduct && <RateForm product={b2bProduct} agencies={b2bAgencies} />}
+              <ModuleLink href="/canales/b2b" label="Agencias B2B" />
+            </span>
+          }
+        >
           {!b2bEnabled && <p role="status" className="mb-4 rounded-xl border border-warn/35 bg-warn/[0.09] px-3.5 py-2.5 text-[13px]">El producto no está habilitado para B2B ({product.raw.is_b2b ? "el canal B2B no está elegido" : "el indicador B2B está apagado"}). Las agencias no verán estos precios.</p>}
           <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
@@ -547,7 +577,7 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
             ))}
           </div>
           <SimpleTable
-            columns={[{ header: "Agencia" }, { header: "Lista de precios" }, { header: "Precio", align: "right" }, { header: "Frente al público", align: "right" }, { header: "Comisión", align: "right" }, { header: "Pago" }, { header: "Vigente hasta" }, { header: "Condición y restricciones" }]}
+            columns={[{ header: "Agencia" }, { header: "Lista de precios" }, { header: "Precio", align: "right" }, { header: "Frente al público", align: "right" }, { header: "Comisión", align: "right" }, { header: "Pago" }, { header: "Vigente hasta" }, { header: "Condición y restricciones" }, ...(b2bProduct ? [{ header: "Acciones" }] : [])]}
             rows={b2bRows.map((row, index) => ({
               key: `${row.agency_code}-${index}`,
               muted: row.agency_status !== null && row.agency_status !== "activa",
@@ -560,6 +590,21 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
                 row.is_credit ? "Crédito" : "Prepago",
                 row.valid_to ? formatDate(row.valid_to) : "—",
                 <span key="terms" className="whitespace-normal">{row.conditions ?? "—"}{row.restrictions && <span className="block text-[12px] text-fg-3">{row.restrictions}</span>}</span>,
+                ...(b2bProduct
+                  ? [
+                      <span key="actions" className="flex items-center gap-1">
+                        {(() => {
+                          const rate = b2bAssignment(row.agency_code);
+                          return rate ? (
+                            <>
+                              <RateForm product={b2bProduct} agencies={b2bAgencies} rate={rate} />
+                              <RemoveRate product={b2bProduct} rate={rate} />
+                            </>
+                          ) : null;
+                        })()}
+                      </span>,
+                    ]
+                  : []),
               ],
             }))}
             empty="Sin precios B2B."
@@ -614,14 +659,22 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
       label: "Personalización",
       count: overview.config_groups.length,
       render: () => (
-        <Panel title="Opciones que elige el cliente" hint="Grupos de opciones con su ajuste de precio (por ejemplo, tipo de habitación o almuerzo).">
+        <Panel title="Opciones que elige el cliente" hint="Grupos de opciones con su ajuste de precio (por ejemplo, tipo de habitación o almuerzo)." action={canEditExtras ? <ConfigGroupAction product={product} /> : undefined}>
           {overview.config_groups.length === 0 ? (
             <p className="rounded-[14px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-fg-3">Este producto no tiene opciones de personalización.</p>
           ) : (
             <div className="grid gap-3 lg:grid-cols-2">
               {overview.config_groups.map((group) => (
-                <div key={group.name} className="lift rounded-[14px] border border-line p-4">
-                  <p className="mb-2 text-[13.5px] font-semibold">{group.name}</p>
+                <div key={group.id ?? group.name} className="lift rounded-[14px] border border-line p-4">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="text-[13.5px] font-semibold">{group.name}</p>
+                    {canEditExtras && group.id && (
+                      <span className="flex items-center gap-1">
+                        <ConfigGroupAction product={product} group={group} />
+                        <ConfigGroupRemoveAction product={product} group={group} />
+                      </span>
+                    )}
+                  </div>
                   <ul className="flex flex-col gap-1 text-[13px]">{group.options.map((option) => <li key={option.label} className="flex justify-between"><span>{option.label}</span><span className="font-mono">{formatMoney(option.price_delta)}</span></li>)}</ul>
                 </div>
               ))}
@@ -671,7 +724,7 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
       count: editor.content.media.length,
       render: () => (
         <Panel title="Carrusel de la página pública" hint={<span className="inline-flex items-center gap-1.5">Las fotos visibles se muestran en el carrusel de la página del producto en el sitio de la agencia. <InfoTip>La portada va primero y también ilustra la tarjeta del producto en los listados. Las fotos ocultas se guardan aquí pero el público no las ve. Puedes gestionar todos los carruseles juntos en Catálogo › Carruseles.</InfoTip></span>}>
-          {ctx.carousel ? <CarouselEditor code={product.code} productName={product.name} photos={ctx.carousel.photos} canEdit={options.can_update && product.status !== "ARCHIVED"} publicHref={publicProductHref(ctx.carousel.subdomain, ctx.carousel.product)} /> : null}
+          {ctx.carousel ? <CarouselEditor code={product.code} productName={product.name} photos={ctx.carousel.photos} canEdit={options.can_update && product.status !== "ARCHIVED"} publicHref={publicProductHref(ctx.carousel.subdomain, ctx.carousel.product)} photoRule={ctx.carousel.photo_rule} forSite={ctx.carousel.product.for_site ?? ctx.carousel.product.on_site} /> : null}
         </Panel>
       ),
     },

@@ -8,6 +8,7 @@ use App\Domain\Growth\Shared\GrowthRules;
 use App\Domain\Iam\Models\User;
 use App\Domain\Inbox\Support\ConversationDirectory;
 use App\Domain\Inbox\Support\MessageCipher;
+use App\Domain\Inbox\Support\TeamWhatsappTemplates;
 use App\Domain\Inbox\Support\WhatsappAccounts;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Data\OutboundMessage;
@@ -106,6 +107,7 @@ final class WhatsappTemplates
 
         [$values, $action, $after] = match (true) {
             isset($data['meta_status']) => $this->metaResponse($template, $data),
+            ($data['action'] ?? null) === 'enviar' => $this->submitDraft($template),
             isset($data['action']) => $this->toggle($template, (string) $data['action']),
             default => $this->content($template, $data),
         };
@@ -236,6 +238,27 @@ final class WhatsappTemplates
         $rejected = $result->status === 'rechazada';
 
         return [['status' => $result->status, 'rejected_reason' => $rejected ? trim((string) ($data['rejected_reason'] ?? '')) ?: 'Meta no indicó el motivo.' : null], 'respuesta_meta', $result->status];
+    }
+
+    public function addTeamTemplates(User $actor): array
+    {
+        $this->rules->ensure('R-WHATSAPP-OFFICIAL', self::PERMISSION);
+        $account = $this->account($actor);
+        $added = DB::transaction(fn (): array => app(TeamWhatsappTemplates::class)->ensure($account, (string) $actor->getKey()));
+
+        return ['added' => $added, ...$this->overview()];
+    }
+
+    private function submitDraft(object $template): array
+    {
+        if ($template->status !== 'borrador') {
+            throw ApiException::conflict('WA-STATUS', 'Solo se envía a revisión una plantilla en borrador.');
+        }
+
+        $review = $this->submission->submit((string) $template->channel_account_id, (string) $template->name, (string) $template->lang, (string) $template->category, (string) $template->body, $this->variables((string) $template->body), $template->meta_template_id);
+        $status = $review->status === 'aprobada' ? 'aprobada' : 'enviada';
+
+        return [['status' => $status, 'meta_template_id' => $review->externalId ?? $template->meta_template_id, 'rejected_reason' => null], 'enviar_revision', $status];
     }
 
     private function toggle(object $template, string $action): array

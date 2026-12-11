@@ -49,13 +49,13 @@ final class ArcoRequests
                 'origin' => 'manual',
                 'type_code' => self::CASE_TYPE,
                 'priority' => 'alta',
-                'subject' => "Solicitud ARCO · {$kind['label']}",
+                'subject' => $account->isPassenger() ? mb_substr("Solicitud ARCO · {$kind['label']} · pasajero {$account->user->name}", 0, 200) : "Solicitud ARCO · {$kind['label']}",
                 'description' => $detail,
                 'owner_id' => $owner,
                 'due_date' => $due->toDateString(),
                 'response_days' => $kind['days'],
                 'request' => $type,
-            ], $account->user, "Solicitud de {$kind['label']} enviada desde el portal del cliente");
+            ], $account->user, $account->isPassenger() ? "Solicitud de {$kind['label']} enviada por el pasajero {$account->user->name} desde su portal: es sobre sus propios datos" : "Solicitud de {$kind['label']} enviada desde el portal del cliente");
 
             $recipients = $managers->push((string) $owner)->unique();
             foreach ($recipients as $userId) {
@@ -63,7 +63,7 @@ final class ArcoRequests
                     'event_code' => 'arco.solicitud',
                     'channel' => 'portal',
                     'recipient_user_id' => $userId,
-                    'subject' => "Solicitud ARCO de {$client->code}: {$kind['label']}",
+                    'subject' => $account->isPassenger() ? mb_substr("Solicitud ARCO del pasajero {$account->user->name}: {$kind['label']}", 0, 200) : "Solicitud ARCO de {$client->code}: {$kind['label']}",
                     'body_rendered' => "Respóndela hasta el {$due->format('d/m/Y')} ({$kind['days']} días hábiles). Caso {$code}.",
                     'source_type' => 'crm_case',
                     'source_id' => (string) DB::table('crm_cases')->where('code', $code)->value('id'),

@@ -4,7 +4,8 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { TintTile } from "@/components/ui/Tinted";
 import type { ActivityRow, SalesData } from "@/lib/dashboard";
 import { toneStyle, type Tone } from "@/lib/tone";
-import { capitalize, formatDateTime, formatMoney, formatPercent } from "@/lib/format";
+import { activityTypeLabel } from "@/lib/activities";
+import { formatDateTime, formatMoney, formatPercent } from "@/lib/format";
 import { HBars, MaybeLink, PanelCard, PanelLink, RowList, SubHeading, shortDate, type CanOpen } from "./DashboardBlocks";
 import { byCurrency, money, plural } from "./panelFormat";
 import { CompleteActivityAction, TakeLeadButton } from "./PanelActions";
@@ -29,7 +30,7 @@ function activityItem(activity: ActivityRow, complete = false) {
     icon: PhoneCall,
     tone: activity.status === "vencida" ? ("bad" as const) : ("t4" as const),
     title: activity.subject,
-    detail: [capitalize(activity.type), activity.due_at ? formatDateTime(activity.due_at, false) : null].filter(Boolean).join(" · "),
+    detail: [activityTypeLabel(activity.type), activity.due_at ? formatDateTime(activity.due_at, false) : null].filter(Boolean).join(" · "),
     aside: complete ? <CompleteActivityAction code={activity.code} subject={activity.subject} /> : <StatusBadge status={activity.status} />,
   };
 }
@@ -53,7 +54,7 @@ export function SalesPanel({ data, can }: { data: SalesData; can: CanOpen }) {
         <TintTile icon={Target} label="Mi pipeline" value={money(kpis.pipeline.amount)} note={`${plural(kpis.pipeline.count, "oportunidad", "oportunidades")} · ponderado ${money(kpis.pipeline.weighted)}`} info={<p>Tus oportunidades abiertas, en soles. El ponderado multiplica cada una por su probabilidad.</p>} />
         <TintTile icon={FileText} label="Mis cotizaciones abiertas" value={kpis.quotes.open} note={kpis.quotes.expiring > 0 ? `${kpis.quotes.expiring} vencen en 7 días o menos` : "Ninguna vence esta semana"} info={<p>Tus cotizaciones en borrador, enviadas, vistas o en negociación. Debajo, las enviadas cuya validez termina en los próximos 7 días.</p>} />
         <TintTile icon={CalendarCheck} label="Actividades de hoy" value={kpis.activities.due} note={`${kpis.activities.pending} pendientes en total`} info={<p>Tus actividades sin completar que vencen hoy o ya vencieron. Debajo, todas las que tienes sin completar.</p>} />
-        <TintTile icon={Percent} label="Mi conversión" value={kpis.conversion.opportunities === null ? "—" : formatPercent(kpis.conversion.opportunities, 0)} note={`${kpis.conversion.won} de ${plural(kpis.conversion.closed, "cerrada", "cerradas")} · leads ${kpis.conversion.leads === null ? "—" : formatPercent(kpis.conversion.leads, 0)}`} info={<p>Tus oportunidades ganadas entre las cerradas (ganadas y perdidas). Debajo, cuántas cerraste y tus leads convertidos entre todos tus leads ({kpis.conversion.leads_converted} de {kpis.conversion.leads_total}).</p>} />
+        <TintTile icon={Percent} label="Mi conversión" value={kpis.conversion.opportunities === null ? "—" : formatPercent(kpis.conversion.opportunities, 0)} note={`${kpis.conversion.won} de ${plural(kpis.conversion.closed, "cerrada", "cerradas")} · leads ${kpis.conversion.leads === null ? "—" : formatPercent(kpis.conversion.leads, 0)}`} info={<p>Tus oportunidades ganadas entre las cerradas (ganadas y perdidas). Debajo, cuántas cerraste y tus leads convertidos en cliente y oportunidad entre tus leads sin duplicados ({kpis.conversion.leads_converted} de {kpis.conversion.leads_total}).</p>} />
         <TintTile icon={Coins} label={`Comisión de ${data.month}`} value={formatMoney(kpis.commission.amount)} note={kpis.commission.by_currency.length > 1 ? byCurrency(kpis.commission.by_currency) : "Estimada, sin anuladas"} info={<p>Tus comisiones no anuladas de reservas cuyo viaje empieza este mes, en soles.</p>} />
       </section>
 

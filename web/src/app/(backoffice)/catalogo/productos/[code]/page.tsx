@@ -8,7 +8,7 @@ import { HeroBand, HeroChip, HeroPanel, ToneScope } from "@/components/ui/Tinted
 import { durationLabel, PRODUCT_STATUS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
 import { resolveSections } from "@/lib/sections";
-import type { PromotionCatalog } from "@/lib/channels";
+import type { B2bProductRates, PromotionCatalog } from "@/lib/channels";
 import { getCarousel, getProduct, getProductBookingConfig, getProductEditor, getProductFormOptions, getProductOverview, getProductTranslations } from "@/lib/server/catalog";
 import { getDepartures } from "@/lib/server/catalog-board";
 import { getResource } from "@/lib/server/resource";
@@ -60,17 +60,18 @@ export async function generateMetadata({ params }: PageProps<"/catalogo/producto
 export default async function ProductoPage({ params, searchParams }: PageProps<"/catalogo/productos/[code]">) {
   const { code } = await params;
   const { editar, seccion } = await searchParams;
-  const [product, options, translations, editor, overview, booking] = await Promise.all([getProduct(code), getProductFormOptions(), getProductTranslations(code), getProductEditor(code), getProductOverview(code), getProductBookingConfig(code)]);
+  const [product, options, translations, editor, overview, booking] = await Promise.all([getProduct(code), getProductFormOptions(), getProductTranslations(code), getProductEditor(code), getProductOverview(code), getProductBookingConfig(code, seccion === "reglas")]);
   if (!options || !editor || !overview) notFound();
   const promotions = seccion === "promociones" && options.can_update ? await getResource<PromotionCatalog>("/channels/ecommerce/promotions", "No pudimos cargar las promociones.") : null;
   const trip = booking?.accommodation.enabled ? await getResource<TripCatalogView>(`/catalog/products/${encodeURIComponent(product.code)}/trip`, "No pudimos cargar el viaje por tramos.") : null;
   const departures = seccion === "salidas" ? (await getDepartures()).departures : null;
   const carousel = seccion === "carrusel" ? await getCarousel(code) : null;
+  const b2bRates = seccion === "b2b" && options.can_update && overview.b2b !== null ? await getResource<B2bProductRates>("/channels/b2b/product-rates", "No pudimos cargar las tarifas B2B.") : null;
 
   const status = PRODUCT_STATUS[product.status];
   const editable = options.can_update && product.status !== "ARCHIVED";
   const sale = product.price_from;
-  const tabs = productTabs({ product, editor, overview, options, translations, promotions, booking, trip, departures, carousel });
+  const tabs = productTabs({ product, editor, overview, options, translations, promotions, booking, trip, departures, carousel, b2bRates });
   const requested = Array.isArray(seccion) ? seccion[0] : seccion;
   const hiddenSection = requested !== undefined && requested in SECTION_ICONS && !tabs.some((tab) => tab.id === requested);
   const base = `/catalogo/productos/${encodeURIComponent(product.code)}`;

@@ -49,7 +49,7 @@ return [
         'module.travel_docs' => ['/operaciones/documentos-viaje'],
         'module.b2b' => ['/canales/b2b'],
         'module.ecommerce' => ['/canales/ecommerce', '/canales/integracion-web'],
-        'module.cms' => ['/canales/cms', '/canales/seo', '/canales/aventuras'],
+        'module.cms' => ['/canales/cms', '/canales/blog', '/canales/seo', '/canales/aventuras'],
         'module.site_templates' => ['/canales/plantillas'],
         'module.ai_content' => ['/canales/contenido-ia'],
         'module.portal_client' => ['/canales/portal-cliente'],

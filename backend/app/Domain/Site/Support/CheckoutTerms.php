@@ -32,7 +32,9 @@ final class CheckoutTerms
 
     public static function methods(string $currency): array
     {
-        return collect(self::METHODS)->map(fn (string $label, string $value): array => [
+        $accepted = app(SitePaymentMethods::class)->checkout();
+
+        return collect(self::METHODS)->only($accepted)->map(fn (string $label, string $value): array => [
             'value' => $value,
             'label' => $label,
             'currency' => in_array($value, self::PEN_ONLY, true) ? 'PEN' : null,
@@ -41,8 +43,17 @@ final class CheckoutTerms
         ])->values()->all();
     }
 
+    public static function accepted(): array
+    {
+        return app(SitePaymentMethods::class)->checkout();
+    }
+
     public static function assertMethod(string $method, string $currency): void
     {
+        if (! in_array($method, self::accepted(), true)) {
+            throw ApiException::unprocessable('VALIDATION_ERROR', 'La agencia no acepta ese medio de pago. Elige otro.', ['method' => ['La agencia no acepta ese medio de pago.']]);
+        }
+
         if (in_array($method, self::PEN_ONLY, true) && trim($currency) !== 'PEN') {
             $label = self::METHODS[$method];
             throw ApiException::unprocessable('SIT-BR-11', "{$label} cobra solo en soles: elige soles en el selector de moneda o paga con tarjeta o transferencia.", ['method' => ["{$label} cobra solo en soles."]]);

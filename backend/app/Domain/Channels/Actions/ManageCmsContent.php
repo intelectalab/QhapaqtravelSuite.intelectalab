@@ -118,7 +118,22 @@ final class ManageCmsContent
             'placement' => $data['placement'] ?? null,
             'valid_from' => $data['valid_from'] ?? null,
             'valid_to' => $data['valid_to'] ?? null,
+            'cover_image_id' => $this->cover($data['cover_image_id'] ?? null),
+            'cover_alt' => blank($data['cover_alt'] ?? null) ? null : trim((string) $data['cover_alt']),
         ];
+    }
+
+    private function cover(?string $id): ?string
+    {
+        if (blank($id)) {
+            return null;
+        }
+
+        if (! DB::table('site_design_images')->where('id', $id)->whereNull('deleted_at')->exists()) {
+            throw ApiException::unprocessable('CMS-BR-07', 'La portada ya no está en la galería del sitio. Elige otra imagen.');
+        }
+
+        return $id;
     }
 
     private function slug(?string $slug, string $title, ?string $except = null): string

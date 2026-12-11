@@ -19,18 +19,18 @@ export const PRD011 = {
   ],
   /** dayStatus con 2 asientos (valor por defecto del widget: 2 ADT). */
   daysFor2Seats: {
-    '2026-10-01': { status: 'cerrado', left: 0 },     // antes del primer rango: «Sin salida programada»
+    '2026-10-01': { status: 'no_opera', left: 0 },    // antes del primer rango: «Sin salida»
     '2026-10-02': { status: 'disponible', left: 12 },
     '2026-10-06': { status: 'disponible', left: 12 },
     '2026-10-07': { status: 'cerrado', left: 0 },     // «Ocupado / cerrado»
     '2026-10-08': { status: 'cerrado', left: 0 },
     '2026-10-09': { status: 'cerrado', left: 0 },
-    '2026-10-10': { status: 'disponible', left: 3 },  // «Últimos 3 cupos» (9 vendidos en semillas)
-    '2026-10-12': { status: 'disponible', left: 9 },
-    '2026-10-14': { status: 'disponible', left: 9 },
+    '2026-10-10': { status: 'disponible', left: 8 },  // RES-2026-000350 ocupa 4 cupos por día (una vez por reserva, esp. 16)
+    '2026-10-12': { status: 'disponible', left: 8 },
+    '2026-10-14': { status: 'disponible', left: 8 },
   },
-  /** dayStatus con 4 asientos: el 10/10 ya no alcanza. */
-  daysFor4Seats: { '2026-10-10': { status: 'sin_cupo', left: 3 }, '2026-10-12': { status: 'disponible', left: 9 } },
+  /** dayStatus con 9 asientos: el 10/10 ya no alcanza. */
+  daysFor9Seats: { '2026-10-10': { status: 'sin_cupo', left: 8 }, '2026-10-05': { status: 'disponible', left: 12 } },
 
   /** Reglas de pasajeros del producto (paxRules). */
   pax: {

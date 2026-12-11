@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/server/api";
-import type { FormState } from "@/lib/server/auth";
+import { signOut, type FormState } from "@/lib/server/auth";
+import { REALMS, type Realm } from "@/lib/realms";
 
 export async function acceptInvitation(_state: FormState, form: FormData): Promise<FormState> {
   return accept("/auth/invitations", form);
@@ -22,6 +23,8 @@ async function accept(base: string, form: FormData): Promise<FormState> {
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos activar tu cuenta." };
   }
+
+  for (const realm of Object.keys(REALMS) as Realm[]) await signOut(realm);
 
   const home = result.data?.home;
   const next = home && home.startsWith("/") && !home.startsWith("//") ? `&next=${encodeURIComponent(home)}` : "";

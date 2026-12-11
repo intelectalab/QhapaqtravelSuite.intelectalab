@@ -11,17 +11,29 @@ final class DatabaseInventoryReader implements InventoryReader
 {
     public function soldOn(string $productId, string $date): int
     {
-        $perItem = DB::table('booking_reservation_services as s')
+        return $this->soldBetween([$productId], $date, $date)["{$productId}|{$date}"] ?? 0;
+    }
+
+    public function soldBetween(array $productIds, string $from, string $to): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+
+        $perReservation = DB::table('booking_reservation_services as s')
             ->join('booking_reservations as r', 'r.id', '=', 's.reservation_id')
-            ->where('s.product_id', $productId)
-            ->where('s.service_date', $date)
+            ->whereIn('s.product_id', $productIds)
+            ->whereBetween('s.service_date', [$from, $to])
             ->where('s.status', '<>', 'cancelado')
             ->whereNotIn('r.status', ['borrador', 'cancelada'])
             ->whereNull('r.deleted_at')
-            ->groupBy('s.reservation_id', DB::raw('coalesce(s.quote_item_id, s.id)'))
-            ->selectRaw('max(coalesce(s.pax, 0)) as pax');
+            ->groupBy('s.product_id', 's.service_date', 's.reservation_id')
+            ->selectRaw('s.product_id, s.service_date, max(coalesce(s.pax, 0)) as pax');
 
-        return (int) DB::query()->fromSub($perItem, 'x')->sum('pax');
+        return DB::query()->fromSub($perReservation, 'x')->groupBy('product_id', 'service_date')
+            ->selectRaw('product_id, service_date, sum(pax) as sold')->get()
+            ->mapWithKeys(fn (object $row): array => ["{$row->product_id}|{$row->service_date}" => (int) $row->sold])
+            ->all();
     }
 
     public function heldOn(string $productId, string $date): int

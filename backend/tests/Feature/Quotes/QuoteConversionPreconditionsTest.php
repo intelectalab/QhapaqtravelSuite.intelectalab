@@ -1,6 +1,8 @@
 <?php
 
+use App\Domain\Booking\Support\ConversionPlan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 function fillDepartureOf(string $quoteCode, int $line): object
 {
@@ -89,4 +91,25 @@ it('RT-3: un cliente dado de baja deja la precondición en rojo y la conversión
     expect(collect($data['checks'])->firstWhere('key', 'client')['ok'])->toBeFalse()
         ->and($data['can_convert'])->toBeFalse()
         ->and($this->postJson("/api/v1/quotes/{$quote->code}/convert", [], critical((int) $quote->lock_version, idem('conv'))))->toBeApiError(422, 'RT-3');
+});
+
+it('CAT-BR-21: las salidas alternativas son solo futuras: no ofrece la de hoy que ya partió', function () {
+    lockCatalogProducts();
+
+    [$past, $later] = withinTenant(tenantA(), function () {
+        $plan = app(ConversionPlan::class);
+        $this->travelTo($plan->today()->setTime(9, 0));
+        $base = (array) DB::table('catalog_product_departures')->where('status', 'abierta')->where('departure_date', '>', $plan->today()->toDateString())->first();
+        $rows = [];
+
+        foreach (['04:10:00' => 'SAL-T9001', '15:00:00' => 'SAL-T9002'] as $time => $ref) {
+            DB::table('catalog_product_departures')->insert([...$base, 'id' => (string) Str::uuid7(), 'ref' => $ref, 'departure_date' => $plan->today()->toDateString(), 'departure_time' => $time, 'capacity' => 20, 'sold' => 0]);
+            $rows[] = $ref;
+        }
+
+        return [$rows[0], $plan->alternatives((string) $base['product_id'], 2)->pluck('ref')->all()];
+    });
+
+    expect($later)->not->toContain($past)
+        ->and($later[0])->toBe('SAL-T9002');
 });

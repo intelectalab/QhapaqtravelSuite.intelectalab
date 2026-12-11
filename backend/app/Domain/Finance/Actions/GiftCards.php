@@ -35,6 +35,8 @@ final class GiftCards
 
     private const DELIVERY_HOUR = 8;
 
+    private const PURCHASE_NOTE = 'Compra en el sitio · pasarela ';
+
     public function __construct(
         private readonly TenantContext $context,
         private readonly SequenceService $sequences,
@@ -114,8 +116,70 @@ final class GiftCards
     {
         $this->gate->require(self::RULE);
         $amount = $this->amount((string) $data['amount']);
+        $subject = 'VALE-'.mb_strtoupper(Str::random(8));
+        $session = $this->cards->openSession('gift_card', $subject, (string) $amount, (string) $data['currency'], (string) $data['buyer_email'], null, ['title' => 'Tarjeta de regalo']);
+        $this->cards->rememberIntent('gift_card', $subject, [...collect($data)->only(['currency', 'buyer_name', 'buyer_email', 'recipient_name', 'recipient_email', 'message', 'deliver_at'])->all(), 'amount' => (string) $amount]);
 
-        return $this->cards->openSession('gift_card', 'VALE-'.mb_strtoupper(Str::random(8)), (string) $amount, (string) $data['currency'], (string) $data['buyer_email'], null, ['title' => 'Tarjeta de regalo']);
+        return $session;
+    }
+
+    public function settleFromGateway(string $subject, string $txn, ?string $masked, string $gateway): array
+    {
+        return DB::transaction(function () use ($subject, $txn, $masked, $gateway): array {
+            $this->lockTransaction($txn);
+            $existing = $this->purchasedWith($txn);
+
+            if ($existing !== null) {
+                return ['result' => 'aprobado', 'duplicate' => true, 'code' => $existing];
+            }
+
+            $intent = $this->cards->intent('gift_card', $subject);
+
+            if ($intent === null || empty($intent['buyer_email'])) {
+                $this->audit->log('Vale de regalo', $subject, 'webhook_pago', null, "Pago aprobado sin datos de la sesión; emite el vale a mano · {$gateway} · {$txn}");
+
+                return ['result' => 'sin_efecto'];
+            }
+
+            $amount = Decimal::money($intent['amount']);
+            $deliverAt = $this->deliveryDate($intent['deliver_at'] ?? null, $this->expiry(null), $intent['recipient_email'] ?? $intent['buyer_email']);
+            $issued = $this->issuePurchase($intent, $amount, (string) $intent['currency'], $txn, $masked, $deliverAt);
+            $this->cards->forgetIntent('gift_card', $subject);
+            $this->audit->log('Vale de regalo', $issued['code'], 'pago_confirmado_por_pasarela', null, "{$gateway} · {$txn} · el comprador cerró la ventana antes de ver el código");
+
+            return ['result' => 'aprobado', 'code' => $issued['code']];
+        });
+    }
+
+    private function purchasedWith(string $txn): ?string
+    {
+        $code = DB::table('fin_gift_card_movements as m')->join('fin_gift_cards as g', 'g.id', '=', 'm.gift_card_id')->where('m.kind', 'emision')->where('m.note', self::PURCHASE_NOTE.$txn)->value('g.code');
+
+        return $code === null ? null : (string) $code;
+    }
+
+    private function lockTransaction(string $txn): void
+    {
+        DB::select('select pg_advisory_xact_lock(hashtext(?))', ["{$this->context->idOrFail()}:gateway_txn:{$txn}"]);
+    }
+
+    private function issuePurchase(array $data, BigDecimal $amount, string $currency, string $txn, ?string $masked, ?Carbon $deliverAt): array
+    {
+        $expires = $this->expiry(null);
+        $recipientEmail = $data['recipient_email'] ?? $data['buyer_email'];
+        [$code, $redeem] = $this->create([
+            'initial_amount' => (string) $amount,
+            'currency' => $currency,
+            'recipient_name' => $data['recipient_name'] ?? $data['buyer_name'] ?? null,
+            'recipient_email' => $recipientEmail,
+            'message' => $data['message'] ?? null,
+            'expires_at' => $expires,
+        ], self::PURCHASE_NOTE.$txn, null, $deliverAt);
+
+        $this->deliverOrSchedule($code, $redeem, $recipientEmail, $deliverAt);
+        $this->audit->log('Vale de regalo', $code, 'emitir', after: 'Compra en el sitio · '.Decimal::display($amount, $currency).' · '.($masked ?? 'tarjeta'));
+
+        return ['code' => $code, 'redeem' => $redeem, 'expires' => $expires];
     }
 
     public function purchase(array $data): array
@@ -131,19 +195,26 @@ final class GiftCards
             throw ApiException::unprocessable('PAYMENT_DECLINED', (string) $card['message'], ['code' => $card['code']]);
         }
 
-        return DB::transaction(function () use ($data, $amount, $currency, $card, $deliverAt): array {
-            $expires = $this->expiry(null);
-            [$code, $redeem] = $this->create([
-                'initial_amount' => (string) $amount,
-                'currency' => $currency,
-                'recipient_name' => $data['recipient_name'] ?? $data['buyer_name'],
-                'recipient_email' => $data['recipient_email'] ?? $data['buyer_email'],
-                'message' => $data['message'] ?? null,
-                'expires_at' => $expires,
-            ], 'Compra en el sitio · pasarela '.$card['txn'], null, $deliverAt);
+        return DB::transaction(function () use ($data, $amount, $currency, $card, $deliverAt, $subject): array {
+            $txn = (string) $card['txn'];
+            $this->lockTransaction($txn);
+            $this->cards->forgetIntent('gift_card', $subject);
+            $existing = $this->purchasedWith($txn);
 
-            $this->deliverOrSchedule($code, $redeem, $data['recipient_email'] ?? $data['buyer_email'], $deliverAt);
-            $this->audit->log('Vale de regalo', $code, 'emitir', after: 'Compra en el sitio · '.Decimal::display($amount, $currency).' · '.($card['masked'] ?? 'tarjeta'));
+            if ($existing !== null) {
+                return [
+                    'code' => $existing,
+                    'redeem_code' => null,
+                    'amount' => (string) $amount,
+                    'currency' => $currency,
+                    'expires_at' => DB::table('fin_gift_cards')->where('code', $existing)->value('expires_at'),
+                    'recipient_name' => $data['recipient_name'] ?? $data['buyer_name'],
+                    'deliver_at' => $deliverAt?->toIso8601String(),
+                    'message' => 'Tu compra ya estaba registrada. Enviamos el vale y su código de canje por correo.',
+                ];
+            }
+
+            ['code' => $code, 'redeem' => $redeem, 'expires' => $expires] = $this->issuePurchase($data, $amount, $currency, $txn, $card['masked'] ?? null, $deliverAt);
 
             return [
                 'code' => $code,

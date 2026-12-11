@@ -40,7 +40,7 @@ it('adjuntar un PDF al responder lo guarda revisado, ligado al mensaje y auditad
         ->and($files[0]->scan_status)->toBe('limpio')
         ->and($files[0]->sha256)->toHaveLength(64)
         ->and(Storage::disk((string) config('filesystems.default'))->exists($files[0]->storage_path))->toBeTrue()
-        ->and(withinTenant(tenantA(), fn () => DB::table('audit_events')->where('entity', 'Conversación')->where('entity_id', 'CNV-0105')->where('action', 'adjuntar')->value('after_value')))->toBe('itinerario.pdf');
+        ->and(withinTenant(tenantA(), fn () => DB::table('audit_events')->where('entity', 'Conversación')->where('entity_id', 'CNV-0105')->where('action', 'adjuntar')->value('after_value')))->toBe('1 archivo (pdf)');
 
     $thread = $this->getJson('/api/v1/inbox/conversations/CNV-0105')->assertOk()->json('data');
     expect(collect($thread['messages'])->last()['files'][0]['name'])->toBe('itinerario.pdf');

@@ -17,7 +17,9 @@ use App\Domain\Shared\Mail\QueuedMail;
 use App\Jobs\SendInvoiceToFiscalProvider;
 use App\Jobs\SendPlainMail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 
 function idpEnforceReal(): void
 {
@@ -42,7 +44,7 @@ it('en desarrollo todo funciona con los fakes y la agencia ve lo que le falta co
 
     expect($data['enforced'])->toBeFalse()
         ->and(array_column($data['items'], 'key'))->toBe(['email', 'whatsapp', 'ose', 'payments'])
-        ->and(collect($data['items'])->firstWhere('key', 'email'))->toMatchArray(['status' => 'sin_configurar', 'usable' => true, 'detail' => 'Conecta tu correo para enviar.'])
+        ->and(collect($data['items'])->firstWhere('key', 'email'))->toMatchArray(['status' => 'sin_configurar', 'usable' => true, 'detail' => 'Mientras no conectes el correo de tu agencia, los envíos salen con la cuenta de KipuControl.'])
         ->and($data['pending'])->toBeGreaterThanOrEqual(1)
         ->and(collect($data['features'])->every(fn (array $feature) => $feature['available']))->toBeTrue()
         ->and($data['can_manage'])->toBeTrue();
@@ -57,7 +59,7 @@ it('en producción las funciones de KipuControl sin proveedor real dicen «Próx
     expect($data['enforced'])->toBeTrue()
         ->and($data['features']['sales_ai'])->toMatchArray(['available' => false, 'message' => 'El asistente de ventas con IA estará disponible próximamente.'])
         ->and($data['features']['ruc']['available'])->toBeFalse()
-        ->and(collect($data['items'])->firstWhere('key', 'email')['usable'])->toBeFalse();
+        ->and(collect($data['items'])->firstWhere('key', 'email')['usable'])->toBeTrue();
 
     expect(fn () => app(RucLookup::class)->find('20601234567'))->toThrow(ApiException::class, 'La consulta del RUC en SUNAT estará disponible próximamente.')
         ->and(fn () => app(SalesAssistant::class)->complete('respuesta', 'Hola', []))->toThrow(ApiException::class)
@@ -75,16 +77,18 @@ it('con un proveedor real configurado la función queda disponible aun en produc
         ->and(IntegrationReadiness::usable('site_content_ai'))->toBeFalse();
 });
 
-it('en producción no se envía la cotización por correo sin el correo de la agencia', function () {
+it('M1: en producción, sin el correo de la agencia, la cotización se envía con la cuenta de KipuControl y lo avisa', function () {
     idpEnforceReal();
+    Queue::fake();
     actingAsSeed('U02');
     decideInternally('COT-2026-00189', 'approve')->assertSuccessful();
 
     actingAsSeed('U03');
-    expect($this->postJson('/api/v1/quotes/COT-2026-00189/send', sendBody(), critical((int) rowOf('quote_quotes', 'COT-2026-00189')->lock_version)))
-        ->toBeApiError(409, IntegrationReadiness::CODE);
+    $this->getJson('/api/v1/quotes/COT-2026-00189')->assertOk()->assertJsonPath('data.mail_sender', 'plataforma');
+    $this->postJson('/api/v1/quotes/COT-2026-00189/send', sendBody(), critical((int) rowOf('quote_quotes', 'COT-2026-00189')->lock_version))->assertSuccessful();
 
-    expect(rowOf('quote_quotes', 'COT-2026-00189')->status)->not->toBe('enviada');
+    expect(rowOf('quote_quotes', 'COT-2026-00189')->status)->toBe('enviada');
+    Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $job) => $job->sender === null && str_starts_with($job->subject, 'Cotización COT-2026-00189'));
 });
 
 it('en producción no se emite un comprobante sin OSE conectado', function () {
@@ -165,6 +169,28 @@ it('otro servidor exige servidor, puerto y cifrado', function () {
         ->assertOk()->assertJsonPath('data.host', 'mail.andestravel.pe')->assertJsonPath('data.port', 587);
 });
 
+it('Mailpit en el puerto 1025 y sin clave solo se acepta en local', function () {
+    idpFakeSmtp();
+    actingAsSeed('U01');
+    $mailpit = idpMailboxBody(['provider' => 'otro', 'host' => 'mailpit', 'port' => 1025, 'encryption' => 'none', 'password' => null]);
+
+    expect($this->putJson('/api/v1/settings/outgoing-mail', $mailpit)->assertStatus(422)->getContent())->toContain('Elige el puerto: 465, 587, 25 o 2525.');
+    expect($this->putJson('/api/v1/settings/outgoing-mail', [...$mailpit, 'port' => 587]))->toBeApiError(422, 'VALIDATION_ERROR');
+
+    app()->detectEnvironment(fn () => 'local');
+
+    $data = $this->putJson('/api/v1/settings/outgoing-mail', $mailpit)->assertOk()->json('data');
+    $stored = withinTenant(tenantA(), fn () => app(AgencyMailbox::class)->connection());
+
+    app()->detectEnvironment(fn () => 'testing');
+    $transport = (new SmtpConnector)->make([...$stored, 'password' => '']);
+    assert($transport instanceof EsmtpTransport);
+
+    expect($data)->toMatchArray(['status' => 'conectado', 'port' => 1025, 'password_set' => false, 'local_relay' => true])
+        ->and($stored)->toMatchArray(['host' => 'mailpit', 'port' => 1025, 'encryption' => 'none', 'password' => ''])
+        ->and($transport->getUsername())->toBe('');
+});
+
 it('solo el administrador configura el correo de salida', function () {
     actingAsSeed('U03');
 
@@ -172,16 +198,18 @@ it('solo el administrador configura el correo de salida', function () {
     $this->getJson('/api/v1/integrations/readiness')->assertOk()->assertJsonPath('data.can_manage', false);
 });
 
-it('los correos de la agencia salen de su cuenta y, en producción sin cuenta, no se simulan', function () {
+it('los correos de la agencia salen de su cuenta y, mientras no la conecte, con la de KipuControl y respuesta a la agencia', function () {
     Queue::fake();
     actingAsSeed('U01');
+    $contact = withinTenant(tenantA(), fn () => app(AgencyMailbox::class)->replyTo());
 
     expect(withinTenant(tenantA(), fn () => app(QueuedMail::class)->sendAsAgency('cliente@example.com', null, 'Hola', 'Cuerpo')))->toBeTrue();
-    Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $job) => $job->sender === null);
+    Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $job) => $job->sender === null && $job->replyTo === $contact);
 
     idpEnforceReal();
-    expect(withinTenant(tenantA(), fn () => app(QueuedMail::class)->sendAsAgency('cliente@example.com', null, 'Hola', 'Cuerpo')))->toBeFalse();
-    Queue::assertPushed(SendPlainMail::class, 1);
+    expect(withinTenant(tenantA(), fn () => app(QueuedMail::class)->sendAsAgency('cliente@example.com', null, 'Hola', 'Cuerpo')))->toBeTrue();
+    Queue::assertPushed(SendPlainMail::class, 2);
+    expect($contact)->not->toBeNull();
 
     idpFakeSmtp();
     $this->putJson('/api/v1/settings/outgoing-mail', idpMailboxBody())->assertOk();
@@ -206,6 +234,29 @@ it('los mensajes por correo del motor de avisos usan el correo de la agencia', f
 
     $channel->send(new OutboundMessage('whatsapp', '+51987654321', null, 'Hola'));
     expect($fake->sent)->toHaveCount(2);
+});
+
+it('M1: en producción, sin correo de la agencia, el motor de avisos envía con la cuenta de KipuControl', function () {
+    idpEnforceReal();
+    Mail::fake();
+    $fake = new FakeMessagingChannel;
+    $mailbox = Mockery::mock(AgencyMailbox::class);
+    $mailbox->shouldReceive('connection')->andReturn(null);
+    $mailbox->shouldReceive('replyTo')->andReturn('reservas@agencia.pe');
+    $mailbox->shouldReceive('agencyName')->andReturn('Agencia de prueba');
+    $channel = new RoutedMessagingChannel($fake, $mailbox, Mockery::mock(AgencyMailer::class), new SmtpConnector);
+
+    $sent = $channel->send(new OutboundMessage('email', 'cliente@example.com', 'Hola', 'Cuerpo'));
+
+    expect($sent->ok)->toBeTrue()->and($fake->sent)->toBe([]);
+});
+
+it('M1: con el correo de la agencia conectado, la cotización ya no avisa', function () {
+    idpFakeSmtp();
+    actingAsSeed('U01');
+    $this->putJson('/api/v1/settings/outgoing-mail', idpMailboxBody())->assertOk();
+
+    $this->getJson('/api/v1/quotes/COT-2026-00189')->assertOk()->assertJsonPath('data.mail_sender', 'agencia');
 });
 
 it('la página de planes no consulta el tipo de cambio ni el RUC simulados en producción', function () {

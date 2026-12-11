@@ -10,6 +10,7 @@ use App\Domain\Finance\Support\ReceivableLedger;
 use App\Domain\Portal\Support\PortalAccount;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Sequences\SequenceService;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Site\Support\CardPayments;
@@ -38,6 +39,7 @@ final class SiteAccountPayment
         }
 
         [$receivable, $amount] = $this->payable($account, $code, false);
+        $this->cards->rememberIntent('receivable', (string) $receivable->code, ['amount' => (string) $amount, 'currency' => (string) $receivable->currency, 'user' => (string) $account->user->getKey()]);
 
         return [...$this->cards->openSession('receivable', (string) $receivable->code, (string) $amount, (string) $receivable->currency, (string) ($account->user->email ?? ''), null), 'receivable' => (string) $receivable->code];
     }
@@ -78,34 +80,18 @@ final class SiteAccountPayment
             $txn = $card['txn'] ?? null;
             $orderId = DB::table('booking_reservations')->where('id', $receivable->reservation_id)->value('ecom_order_id');
             $paymentId = null;
-            $today = Carbon::now($this->context->timezone())->toDateString();
+
+            if ($result === 'aprobado' && $txn !== null) {
+                $this->lockTransaction((string) $txn);
+                $this->cards->forgetIntent('receivable', (string) $receivable->code);
+
+                if ($this->settledBy((string) $receivable->id, (string) $txn) !== null) {
+                    return ['result' => 'aprobado', 'amount' => (string) $amount, 'currency' => $receivable->currency, 'message' => 'Pago aprobado. Te enviamos el comprobante por correo.'];
+                }
+            }
 
             if ($result !== 'rechazado') {
-                $paymentId = (string) Str::uuid7();
-                DB::table('fin_payments')->insert([
-                    'id' => $paymentId,
-                    'tenant_id' => $this->context->idOrFail(),
-                    'code' => $this->sequences->next('payment'),
-                    'reservation_id' => $receivable->reservation_id,
-                    'receivable_id' => $receivable->id,
-                    'kind' => 'cobro',
-                    'source' => 'ecommerce',
-                    'method' => $method === 'tarjeta' ? 'tarjeta_e_commerce' : $method,
-                    'amount' => (string) $amount,
-                    'currency' => $receivable->currency,
-                    'fx_rate' => $receivable->fx_rate ?? null,
-                    'paid_on' => $today,
-                    'reference' => $result === 'aprobado' ? $txn : $payment['operation_ref'],
-                    'note' => $result === 'aprobado' ? "Pago en línea de la cuota {$receivable->code} desde Mi cuenta (pasarela {$this->cards->gatewayName()})." : "Pago informado desde Mi cuenta para la cuota {$receivable->code}. Por validar.",
-                    'status' => $result === 'aprobado' ? 'aplicado' : 'pendiente',
-                ]);
-
-                if ($result === 'aprobado') {
-                    DB::table('fin_payment_applications')->insert(['payment_id' => $paymentId, 'receivable_id' => $receivable->id, 'amount' => (string) $amount, 'applied_at' => now()]);
-                    $this->fees->record([$paymentId]);
-                    $this->ledger->recalculate((string) $receivable->id, null);
-                    PaymentApplied::dispatch($paymentId, (string) $account->user->getKey());
-                }
+                $paymentId = $this->record($receivable, (string) $amount, $method === 'tarjeta' ? 'tarjeta_e_commerce' : $method, $result === 'aprobado' ? 'aplicado' : 'pendiente', $result === 'aprobado' ? $txn : $payment['operation_ref'], $result === 'aprobado' ? "Pago en línea de la cuota {$receivable->code} desde Mi cuenta (pasarela {$this->cards->gatewayName()})." : "Pago informado desde Mi cuenta para la cuota {$receivable->code}. Por validar.", (string) $account->user->getKey());
             }
 
             if ($orderId) {
@@ -143,5 +129,89 @@ final class SiteAccountPayment
                 },
             ];
         });
+    }
+
+    public function settleFromGateway(string $code, string $txn, string $gateway): array
+    {
+        return DB::transaction(function () use ($code, $txn, $gateway): array {
+            $this->lockTransaction($txn);
+            $receivable = DB::table('fin_receivables')->where('code', $code)->whereNull('deleted_at')->lockForUpdate()->first();
+
+            if ($receivable === null) {
+                $this->audit->log('Cuenta por cobrar', $code, 'webhook_pago', null, "Cuota inexistente · {$gateway} · {$txn}");
+
+                return ['result' => 'sin_efecto'];
+            }
+
+            $existing = $this->settledBy((string) $receivable->id, $txn);
+
+            if ($existing !== null) {
+                return ['result' => 'aprobado', 'duplicate' => true, 'payment' => $existing];
+            }
+
+            $intent = $this->cards->intent('receivable', $code);
+
+            if ($intent === null || ($intent['currency'] ?? null) !== $receivable->currency) {
+                $this->audit->log('Cuenta por cobrar', $code, 'webhook_pago', null, "Pago aprobado sin datos de la sesión; aplícalo a mano · {$gateway} · {$txn}");
+
+                return ['result' => 'sin_efecto'];
+            }
+
+            $amount = Decimal::money($intent['amount']);
+            $open = SiteAccountDirectory::payable($receivable, SiteAccountDirectory::pending((string) $receivable->id));
+            $applies = ! in_array($receivable->status, ['cancelada', 'pagada'], true) && $open->isGreaterThanOrEqualTo($amount);
+            $paymentId = $this->record($receivable, (string) $amount, 'tarjeta_e_commerce', $applies ? 'aplicado' : 'confirmado', $txn, "Pago en línea de la cuota {$receivable->code} confirmado por la pasarela {$gateway} después de cerrar la ventana.".($applies ? '' : ' La cuota ya no tenía ese saldo: aplícalo desde Finanzas › Pagos.'), isset($intent['user']) ? (string) $intent['user'] : null);
+            $this->cards->forgetIntent('receivable', $code);
+            $paymentCode = (string) DB::table('fin_payments')->where('id', $paymentId)->value('code');
+            $this->audit->log('Cuenta por cobrar', (string) $receivable->code, 'pago_en_linea', null, "Confirmado por la pasarela · {$paymentCode} · {$receivable->currency} {$amount} · {$txn}".($applies ? '' : ' · sin aplicar'));
+
+            return ['result' => 'aprobado', 'payment' => $paymentCode, 'applied' => $applies];
+        });
+    }
+
+    private function record(object $receivable, string $amount, string $method, string $status, ?string $reference, string $note, ?string $actorId): string
+    {
+        $paymentId = (string) Str::uuid7();
+        DB::table('fin_payments')->insert([
+            'id' => $paymentId,
+            'tenant_id' => $this->context->idOrFail(),
+            'code' => $this->sequences->next('payment'),
+            'reservation_id' => $receivable->reservation_id,
+            'receivable_id' => $receivable->id,
+            'kind' => 'cobro',
+            'source' => 'ecommerce',
+            'method' => $method,
+            'amount' => $amount,
+            'currency' => $receivable->currency,
+            'fx_rate' => $receivable->fx_rate ?? null,
+            'paid_on' => Carbon::now($this->context->timezone())->toDateString(),
+            'reference' => $reference,
+            'note' => $note,
+            'status' => $status,
+        ]);
+
+        if ($method === 'tarjeta_e_commerce' && $status !== 'pendiente') {
+            $this->fees->record([$paymentId]);
+        }
+
+        if ($status === 'aplicado') {
+            DB::table('fin_payment_applications')->insert(['payment_id' => $paymentId, 'receivable_id' => $receivable->id, 'amount' => $amount, 'applied_at' => now()]);
+            $this->ledger->recalculate((string) $receivable->id, null);
+            PaymentApplied::dispatch($paymentId, $actorId);
+        }
+
+        return $paymentId;
+    }
+
+    private function settledBy(string $receivableId, string $txn): ?string
+    {
+        $code = DB::table('fin_payments')->where('receivable_id', $receivableId)->where('kind', 'cobro')->where('reference', $txn)->whereNotIn('status', ['rechazado', 'revertido'])->value('code');
+
+        return $code === null ? null : (string) $code;
+    }
+
+    private function lockTransaction(string $txn): void
+    {
+        DB::select('select pg_advisory_xact_lock(hashtext(?))', ["{$this->context->idOrFail()}:gateway_txn:{$txn}"]);
     }
 }

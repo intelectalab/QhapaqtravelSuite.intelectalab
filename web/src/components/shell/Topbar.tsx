@@ -32,7 +32,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         {agency && <QuickCreate />}
         <ThemeToggle />
         <HelpButton realm={agency ? AGENCY_HELP : PLATFORM_HELP} />
-        {agency ? <NotificationBell /> : <NotificationBell feedUrl="/plataforma/configuracion/notificaciones" readAll={readPlatformNotifications} logHref="/plataforma/auditoria" emptyHint="Aquí aparecerán los cobros fallidos, pruebas por vencer, alertas de uso y solicitudes nuevas." />}
+        {agency ? <NotificationBell realtimeUrl="/cuenta/tiempo-real" /> : <NotificationBell feedUrl="/plataforma/configuracion/notificaciones" readAll={readPlatformNotifications} logHref="/plataforma/auditoria" emptyHint="Aquí aparecerán los cobros fallidos, pruebas por vencer, alertas de uso y solicitudes nuevas." />}
       </div>
     </header>
   );

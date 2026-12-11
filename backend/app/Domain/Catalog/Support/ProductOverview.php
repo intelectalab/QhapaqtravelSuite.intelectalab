@@ -113,7 +113,7 @@ final class ProductOverview
                 ->get(['id', 'ref', 'rate_type', 'segment', 'channel', 'currency', 'cost', 'price', 'status', 'valid_from', 'valid_to'])
                 ->map(fn (object $rate) => [...(array) $rate, 'status' => RateDirectory::state($rate, CatalogAccess::today()), 'margin' => number_format((float) $rate->price - (float) $rate->cost, 2, '.', ''), 'margin_pct' => CatalogAccess::marginPct($rate->price, $rate->cost)]) : null,
             'config_groups' => DB::table('catalog_product_config_groups')->where('product_id', $product->id)->orderBy('sort_order')->get(['id', 'name'])
-                ->map(fn (object $group) => ['name' => $group->name, 'options' => DB::table('catalog_product_config_options')->where('group_id', $group->id)->orderBy('sort_order')->get(['label', 'price_delta'])]),
+                ->map(fn (object $group) => ['id' => $group->id, 'name' => $group->name, 'options' => DB::table('catalog_product_config_options')->where('group_id', $group->id)->orderBy('sort_order')->get(['label', 'price_delta'])]),
             'versions' => DB::table('catalog_product_versions as v')->leftJoin('iam_users as u', 'u.id', '=', 'v.created_by')->where('v.product_id', $product->id)->orderByDesc('v.created_at')
                 ->get(['v.version', 'v.status', 'v.valid_from', 'v.reason', 'v.created_at', 'u.name as author']),
             'history' => $viewer->can('catalog.products.update') ? $this->history($product) : null,

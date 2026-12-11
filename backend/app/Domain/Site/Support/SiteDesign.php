@@ -40,7 +40,17 @@ final class SiteDesign
         'testimonios' => 'Testimonios',
         'llamada' => 'Llamada a la acción',
         'ubicacion' => 'Ubicación',
+        'servicios' => 'Servicios',
+        'colecciones' => 'Colección del catálogo',
+        'horarios_hoy' => 'Salidas de hoy',
+        'prensa' => 'Prensa',
+        'clientes' => 'Clientes',
+        'casos' => 'Casos de viaje',
     ];
+
+    public const TITLE_REQUIRED = ['texto_imagen', 'llamada', 'ubicacion'];
+
+    public const ITEM_LIMITS = ['testimonios' => 6, 'prensa' => 6, 'casos' => 6, 'clientes' => 12];
 
     public const IMAGE_SIDES = ['izquierda' => 'Imagen a la izquierda', 'derecha' => 'Imagen a la derecha'];
 
@@ -48,7 +58,9 @@ final class SiteDesign
 
     public const MAX_TESTIMONIALS = 6;
 
-    public const FREE_LIMITS = ['title' => 90, 'body' => 600, 'cta_label' => 30, 'quote' => 280, 'name' => 60, 'origin' => 60, 'address' => 160];
+    public const MAX_ITEMS = 12;
+
+    public const FREE_LIMITS = ['title' => 90, 'body' => 600, 'cta_label' => 30, 'quote' => 280, 'name' => 60, 'origin' => 60, 'address' => 160, 'category' => 80];
 
     public const NAV_LINKS = [
         'destinations' => 'Destinos',
@@ -159,8 +171,13 @@ final class SiteDesign
         'home.departures.more' => 40,
         'home.priceTitle' => 60,
         'home.priceText' => 200,
+        'home.teamTitle' => 60,
+        'home.teamText' => 200,
         'home.formalTitle' => 60,
+        'home.formalText' => 200,
         'home.reviewsTitle' => 60,
+        'home.reviewsText' => 200,
+        'home.reviewsEmpty' => 200,
         'home.reviews.eyebrow' => 40,
         'home.reviews.title' => 90,
         'home.reviews.description' => 200,
@@ -170,6 +187,22 @@ final class SiteDesign
         'footer.explore' => 40,
         'footer.help' => 40,
         'footer.contactTitle' => 40,
+        'footer.exploreLinks.destinations' => 30,
+        'footer.exploreLinks.tours' => 30,
+        'footer.exploreLinks.packages' => 30,
+        'footer.exploreLinks.experiences' => 30,
+        'footer.exploreLinks.transfers' => 30,
+        'footer.exploreLinks.offers' => 30,
+        'footer.exploreLinks.tailored' => 30,
+        'footer.exploreLinks.search' => 30,
+        'footer.helpLinks.account' => 30,
+        'footer.helpLinks.manage' => 30,
+        'footer.helpLinks.changes' => 30,
+        'footer.helpLinks.about' => 30,
+        'footer.helpLinks.blog' => 30,
+        'footer.helpLinks.adventures' => 30,
+        'footer.helpLinks.contact' => 30,
+        'footer.helpLinks.claims' => 30,
         'cards.perPerson' => 30,
         'cards.perVehicle' => 30,
         'cards.nextDeparture' => 30,
@@ -221,6 +254,11 @@ final class SiteDesign
         'blog.title' => 90,
         'blog.description' => 240,
         'blog.empty' => 200,
+        'widget.eyebrow' => 30,
+        'widget.catalogTitle' => 60,
+        'widget.continue' => 30,
+        'widget.handoffNote' => 200,
+        'widget.reviewsTitle' => 60,
     ];
 
     public const MAX_PROMOS = 6;
@@ -245,7 +283,7 @@ final class SiteDesign
             'announcement' => ['mode' => 'cms', 'text' => '', 'link_label' => '', 'link_href' => ''],
             'promos' => [],
             'nav' => [
-                'links' => array_map(fn (string $id): array => ['id' => $id, 'visible' => ! in_array($id, self::NAV_HIDDEN, true)], array_keys(self::NAV_LINKS)),
+                'links' => array_map(fn (string $id): array => ['id' => $id, 'visible' => ! in_array($id, SiteNavDefaults::hidden(), true)], array_keys(self::NAV_LINKS)),
                 'show_locale' => true,
                 'show_theme' => true,
                 'show_cart' => true,
@@ -257,6 +295,7 @@ final class SiteDesign
                 'social' => array_fill_keys(array_keys(self::SOCIAL), ''),
                 'explore' => array_map(fn (string $id): array => ['id' => $id, 'visible' => true], self::FOOTER_DEFAULTS['explore']),
                 'help' => array_map(fn (string $id): array => ['id' => $id, 'visible' => true], self::FOOTER_DEFAULTS['help']),
+                'payments' => ['mode' => 'auto', 'methods' => []],
             ],
             'seo' => ['title' => '', 'description' => ''],
             'texts' => ['es' => (object) [], 'en' => (object) []],
@@ -308,9 +347,12 @@ final class SiteDesign
             'design.sections.*.image_side' => ['sometimes', 'required', $in(self::IMAGE_SIDES)],
             'design.sections.*.cta_href' => $link,
             'design.sections.*.tone' => ['sometimes', 'required', $in(self::PROMO_TONES)],
-            'design.sections.*.items' => ['sometimes', 'array', 'max:'.self::MAX_TESTIMONIALS],
+            'design.sections.*.items' => ['sometimes', 'array', 'max:'.self::MAX_ITEMS],
             'design.sections.*.items.*' => ['array'],
             'design.sections.*.items.*.name' => ['nullable', 'string', 'max:'.self::FREE_LIMITS['name']],
+            'design.sections.*.items.*.href' => ['nullable', 'string', 'max:200', 'regex:/^https:\/\/[^\s]+$/u'],
+            'design.sections.*.items.*.image_id' => ['nullable', 'uuid'],
+            'design.sections.*.category' => ['nullable', 'string', 'max:'.self::FREE_LIMITS['category']],
             'design.sections.*.address' => ['nullable', 'string', 'max:'.self::FREE_LIMITS['address']],
             'design.sections.*.lat' => ['nullable', 'numeric', 'between:-90,90'],
             'design.sections.*.lng' => ['nullable', 'numeric', 'between:-180,180'],
@@ -342,6 +384,10 @@ final class SiteDesign
             'design.footer.social' => ['present', 'array'],
             'design.footer.explore' => ['sometimes', 'array', 'max:'.self::MAX_FOOTER_LINKS],
             'design.footer.help' => ['sometimes', 'array', 'max:'.self::MAX_FOOTER_LINKS],
+            'design.footer.payments' => ['sometimes', 'array'],
+            'design.footer.payments.mode' => ['sometimes', 'required', $in(SitePaymentMethods::MODES)],
+            'design.footer.payments.methods' => ['sometimes', 'array'],
+            'design.footer.payments.methods.*' => ['string', 'distinct', $in(CheckoutTerms::METHODS)],
             'design.seo' => ['required', 'array'],
             'design.seo.title' => ['nullable', 'string', 'max:70'],
             'design.seo.description' => ['nullable', 'string', 'max:160'],
@@ -427,7 +473,10 @@ final class SiteDesign
             'design.sections.*.type.in' => 'Ese tipo de sección no existe.',
             'design.sections.*.image_id.uuid' => 'Elige una imagen de la galería.',
             'design.sections.*.cta_href.regex' => 'El enlace del botón debe empezar con / (una página del sitio) o con https://.',
-            'design.sections.*.items.max' => 'Cada sección admite hasta '.self::MAX_TESTIMONIALS.' testimonios.',
+            'design.sections.*.items.max' => 'Cada sección admite hasta '.self::MAX_ITEMS.' elementos.',
+            'design.sections.*.items.*.href.*' => 'El enlace debe ser una dirección completa con https://.',
+            'design.sections.*.items.*.image_id.uuid' => 'Elige una imagen de la galería.',
+            'design.sections.*.category.max' => 'La categoría admite hasta '.self::FREE_LIMITS['category'].' caracteres.',
             'design.sections.*.title.*.max' => 'El título admite hasta '.self::FREE_LIMITS['title'].' caracteres.',
             'design.sections.*.body.*.max' => 'El texto admite hasta '.self::FREE_LIMITS['body'].' caracteres.',
             'design.sections.*.cta_label.*.max' => 'El texto del botón admite hasta '.self::FREE_LIMITS['cta_label'].' caracteres.',
@@ -517,18 +566,69 @@ final class SiteDesign
 
             $free++;
             $type = (string) ($section['type'] ?? '');
-            $at = "design.sections.{$index}";
-            $filled = fn (mixed $value): bool => trim((string) $value) !== '';
-            $spanish = fn (string $field): string => (string) (((array) ($section[$field] ?? []))['es'] ?? '');
 
             if (! array_key_exists($type, self::FREE_TYPES)) {
-                $errors["{$at}.type"] = ['Elige qué tipo de sección es.'];
+                $errors["design.sections.{$index}.type"] = ['Elige qué tipo de sección es.'];
 
                 continue;
             }
 
-            if ($type !== 'testimonios' && ! $filled($spanish('title'))) {
+            $limit = self::ITEM_LIMITS[$type] ?? null;
+
+            if ($limit !== null && count((array) ($section['items'] ?? [])) > $limit) {
+                $errors["design.sections.{$index}.items"] = ["Esta sección admite hasta {$limit} elementos."];
+            }
+        }
+
+        if ($free > self::MAX_FREE_SECTIONS) {
+            $errors['design.sections'] = ['La portada admite hasta '.self::MAX_FREE_SECTIONS.' secciones libres.'];
+        }
+
+        return $errors;
+    }
+
+    public static function sectionIssues(array $design, bool $onlyVisible = false): array
+    {
+        $errors = [];
+
+        foreach ((array) ($design['sections'] ?? []) as $index => $section) {
+            $section = (array) $section;
+            $type = (string) ($section['type'] ?? '');
+
+            if (preg_match(self::FREE_SECTION, (string) ($section['id'] ?? '')) !== 1 || ! array_key_exists($type, self::FREE_TYPES) || ($onlyVisible && ! (bool) ($section['visible'] ?? true))) {
+                continue;
+            }
+
+            $at = "design.sections.{$index}";
+            $filled = fn (mixed $value): bool => trim((string) $value) !== '';
+            $spanish = fn (string $field): string => (string) (((array) ($section[$field] ?? []))['es'] ?? '');
+
+            if (in_array($type, self::TITLE_REQUIRED, true) && ! $filled($spanish('title'))) {
                 $errors["{$at}.title.es"] = ['Escribe el título de la sección.'];
+            }
+
+            if ($type === 'colecciones' && ! $filled($section['category'] ?? '')) {
+                $errors["{$at}.category"] = ['Elige la categoría del catálogo que quieres mostrar.'];
+            }
+
+            if (isset(self::ITEM_LIMITS[$type]) && $type !== 'testimonios') {
+                $items = (array) ($section['items'] ?? []);
+
+                if ($items === []) {
+                    $errors["{$at}.items"] = [$type === 'clientes' ? 'Agrega al menos un cliente.' : ($type === 'prensa' ? 'Agrega al menos una nota de prensa.' : 'Agrega al menos un caso.')];
+                }
+
+                foreach ($items as $position => $item) {
+                    $item = (array) $item;
+
+                    if (! $filled($item['name'] ?? '')) {
+                        $errors["{$at}.items.{$position}.name"] = [$type === 'prensa' ? 'Escribe el nombre del medio.' : ($type === 'clientes' ? 'Escribe el nombre del cliente.' : 'Escribe quién viajó.')];
+                    }
+
+                    if ($type !== 'clientes' && ! $filled(((array) ($item['quote'] ?? []))['es'] ?? '')) {
+                        $errors["{$at}.items.{$position}.quote.es"] = [$type === 'prensa' ? 'Escribe el titular o la frase de la nota.' : 'Cuenta en pocas líneas cómo fue el viaje.'];
+                    }
+                }
             }
 
             if ($type === 'texto_imagen') {
@@ -585,11 +685,18 @@ final class SiteDesign
             }
         }
 
-        if ($free > self::MAX_FREE_SECTIONS) {
-            $errors['design.sections'] = ['La portada admite hasta '.self::MAX_FREE_SECTIONS.' secciones libres.'];
+        return $errors;
+    }
+
+    public static function withoutPrefix(array $errors): array
+    {
+        $result = [];
+
+        foreach ($errors as $key => $messages) {
+            $result[(string) preg_replace('/^design\./', '', (string) $key)] = (string) (((array) $messages)[0] ?? '');
         }
 
-        return $errors;
+        return $result;
     }
 
     public static function andesErrors(array $andes): array
@@ -683,11 +790,22 @@ final class SiteDesign
                 'social' => $social,
                 'explore' => self::links((array) ($footer['explore'] ?? $defaults['footer']['explore']), self::PAGES, [], self::MAX_FOOTER_LINKS, self::MAX_FOOTER_LINKS),
                 'help' => self::links((array) ($footer['help'] ?? $defaults['footer']['help']), self::PAGES, [], self::MAX_FOOTER_LINKS, self::MAX_FOOTER_LINKS),
+                'payments' => self::footerPayments((array) ($footer['payments'] ?? [])),
             ],
             'seo' => ['title' => trim((string) ($design['seo']['title'] ?? '')), 'description' => trim((string) ($design['seo']['description'] ?? ''))],
             'texts' => self::texts((array) ($design['texts'] ?? [])),
             'brand' => $brand,
             'cards' => self::cards((array) ($design['cards'] ?? [])),
+        ];
+    }
+
+    public static function footerPayments(array $payments): array
+    {
+        $chosen = array_map('strval', (array) ($payments['methods'] ?? []));
+
+        return [
+            'mode' => array_key_exists((string) ($payments['mode'] ?? ''), SitePaymentMethods::MODES) ? (string) $payments['mode'] : 'auto',
+            'methods' => array_values(array_filter(array_keys(CheckoutTerms::METHODS), fn (string $method): bool => in_array($method, $chosen, true))),
         ];
     }
 
@@ -742,8 +860,9 @@ final class SiteDesign
     public static function images(array $design): array
     {
         $brand = (array) ($design['brand'] ?? []);
+        $items = array_merge([], ...array_map(fn (mixed $section): array => array_column((array) (((array) $section)['items'] ?? []), 'image_id'), array_values((array) ($design['sections'] ?? []))));
 
-        return array_values(array_unique(array_filter([$design['hero']['image_id'] ?? null, ...array_column($design['promos'] ?? [], 'image_id'), ...array_column($design['sections'] ?? [], 'image_id'), $brand['logo_light'] ?? null, $brand['logo_dark'] ?? null, $brand['favicon'] ?? null])));
+        return array_values(array_unique(array_filter([$design['hero']['image_id'] ?? null, ...array_column($design['promos'] ?? [], 'image_id'), ...array_column($design['sections'] ?? [], 'image_id'), ...$items, $brand['logo_light'] ?? null, $brand['logo_dark'] ?? null, $brand['favicon'] ?? null])));
     }
 
     public static function fixedSections(array $sections): array
@@ -805,6 +924,7 @@ final class SiteDesign
             'image_sides' => $options(self::IMAGE_SIDES),
             'max_free_sections' => self::MAX_FREE_SECTIONS,
             'max_testimonials' => self::MAX_TESTIMONIALS,
+            'item_limits' => self::ITEM_LIMITS,
             'free_limits' => self::FREE_LIMITS,
             'nav_links' => $options(self::NAV_LINKS),
             'site_pages' => $options(self::PAGES),
@@ -813,6 +933,8 @@ final class SiteDesign
             'max_footer_links' => self::MAX_FOOTER_LINKS,
             'link_label_max' => self::LINK_LABEL_MAX,
             'social' => $options(self::SOCIAL),
+            'footer_payment_modes' => $options(SitePaymentMethods::MODES),
+            'footer_payment_methods' => $options(CheckoutTerms::METHODS),
             'texts' => array_map(fn (string $key, int $max): array => ['key' => $key, 'max' => $max], array_keys(self::TEXTS), self::TEXTS),
             'max_promos' => self::MAX_PROMOS,
             'logo_sizes' => $options(self::LOGO_SIZES),
@@ -893,14 +1015,17 @@ final class SiteDesign
             'cta_label' => $pair($item['cta_label'] ?? []),
             'cta_href' => trim((string) ($item['cta_href'] ?? '')),
             'tone' => $pick('tone', self::PROMO_TONES, 'marca'),
-            'items' => array_values(array_map(fn (mixed $testimonial): array => [
-                'quote' => $pair(((array) $testimonial)['quote'] ?? []),
-                'name' => trim((string) (((array) $testimonial)['name'] ?? '')),
-                'origin' => $pair(((array) $testimonial)['origin'] ?? []),
-            ], array_slice((array) ($item['items'] ?? []), 0, self::MAX_TESTIMONIALS))),
+            'items' => array_values(array_map(fn (mixed $entry): array => [
+                'quote' => $pair(((array) $entry)['quote'] ?? []),
+                'name' => trim((string) (((array) $entry)['name'] ?? '')),
+                'origin' => $pair(((array) $entry)['origin'] ?? []),
+                'href' => trim((string) (((array) $entry)['href'] ?? '')),
+                'image_id' => (((array) $entry)['image_id'] ?? null) ?: null,
+            ], array_slice((array) ($item['items'] ?? []), 0, self::ITEM_LIMITS[(string) $item['type']] ?? self::MAX_TESTIMONIALS))),
             'address' => trim((string) ($item['address'] ?? '')),
             'lat' => $coordinate($item['lat'] ?? null),
             'lng' => $coordinate($item['lng'] ?? null),
+            'category' => trim((string) ($item['category'] ?? '')),
         ];
     }
 
@@ -942,7 +1067,7 @@ final class SiteDesign
 
         foreach ($required as $id) {
             if (! isset($seen[$id])) {
-                $result[] = ['id' => $id, 'visible' => ! in_array($id, self::NAV_HIDDEN, true)];
+                $result[] = ['id' => $id, 'visible' => ! in_array($id, SiteNavDefaults::hidden(), true)];
             }
         }
 

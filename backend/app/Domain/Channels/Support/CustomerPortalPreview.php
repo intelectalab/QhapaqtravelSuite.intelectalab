@@ -59,7 +59,7 @@ final class CustomerPortalPreview
             'advisor' => $advisor ? ['name' => $advisor->name, 'email' => $advisor->email, 'phone' => $advisor->phone ?? null] : null,
             'kpis' => [
                 'next_trip' => $next ? ['code' => $next->code, 'title' => $next->title, 'from' => $next->travel_from] : null,
-                'awaiting_quotes' => $quotes->whereIn('status', self::AWAITING)->count(),
+                'awaiting_quotes' => $quotes->filter(fn (object $row): bool => in_array($row->status, self::AWAITING, true) && ! self::expired($row, $today))->count(),
                 'balance' => $open->groupBy('currency')->map(fn ($group) => ChannelKit::money($group->sum(fn (object $row): float => (float) $row->amount - (float) $row->paid_amount)))->all(),
                 'documents' => $vouchers->count(),
             ],
@@ -88,7 +88,7 @@ final class CustomerPortalPreview
                 'version' => (int) $row->current_version_no,
                 'total' => $row->grand_total !== null ? ChannelKit::money($row->grand_total) : null,
                 'currency' => $row->currency,
-                'expired' => $row->status === 'vencida' || ($row->valid_until && $row->valid_until < $this->kit->today() && in_array($row->status, self::AWAITING, true)),
+                'expired' => self::expired($row, $today),
             ])->values(),
             'payments' => $receivables->map(fn (object $row): array => [
                 'code' => $row->code,
@@ -105,5 +105,10 @@ final class CustomerPortalPreview
             'documents' => $vouchers->map(fn (object $row): array => ['code' => $row->code, 'label' => $row->service_label, 'date' => $row->service_date, 'status' => $row->status, 'version' => (int) $row->version, 'reservation' => $row->reservation])->values(),
             'wishlist' => $wishlist,
         ];
+    }
+
+    private static function expired(object $quote, string $today): bool
+    {
+        return $quote->status === 'vencida' || ($quote->valid_until && $quote->valid_until < $today && in_array($quote->status, self::AWAITING, true));
     }
 }

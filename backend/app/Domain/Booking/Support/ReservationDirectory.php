@@ -142,7 +142,7 @@ final class ReservationDirectory
             'cancel_reason' => $row->cancel_reason,
             'replaces' => DB::table('booking_reservations')->whereIn('id', DB::table('booking_reservations')->where('id', $row->id)->whereNotNull('replaces_reservation_id')->select('replaces_reservation_id'))->value('code'),
             'replaced_by' => DB::table('booking_reservations')->where('replaces_reservation_id', $row->id)->whereNull('deleted_at')->value('code'),
-            ...($view['margin'] ? ['margin_pct' => $price > 0 ? round(($price - $cost) / $price * 100, 1) : null, 'economics' => ['sale_net' => round($price, 2), 'cost' => round($cost, 2), 'profit' => round($price - $cost, 2)]] : []),
+            ...($view['margin'] ? ['margin_pct' => $price > 0 ? round(($price - $cost) / $price * 100, 2) : null, 'economics' => ['sale_net' => round($price, 2), 'cost' => round($cost, 2), 'profit' => round($price - $cost, 2)]] : []),
             'passengers' => DB::table('booking_passengers')->where('reservation_id', $row->id)->orderBy('seq')
                 ->get(['id', 'full_name', 'doc_type', 'doc_number', 'pax_type', 'nationality', 'birth_date', 'age', 'phone', 'email', 'diet_notes', 'relationship', 'is_lead', 'is_placeholder'])
                 ->map(fn (object $passenger): object => (object) [...(array) $passenger, 'age_warning' => $passenger->is_placeholder ? null : app(PassengerAgeCheck::class)->warning((string) $row->id, $passenger->age === null ? null : (int) $passenger->age, (string) $passenger->pax_type)]),

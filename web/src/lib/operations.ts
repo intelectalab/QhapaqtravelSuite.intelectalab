@@ -1,4 +1,5 @@
 import type { SelectOption } from "@/components/ui/Select";
+import { formatDate } from "@/lib/format";
 import type { ReservationWebSnapshot } from "@/lib/reservations";
 
 export interface Person {
@@ -55,6 +56,7 @@ export interface Assignment {
   time: string | null;
   label: string;
   kind: string;
+  needs?: ("guide" | "driver" | "vehicle")[];
   service_code: string;
   service_status: string;
   order_code: string;
@@ -77,11 +79,33 @@ export interface AssignmentPreview {
   context: { passengers: number; languages: string[]; provider: string | null; recipients: number };
 }
 
+export interface DriverOption extends SelectOption {
+  license_class?: string | null;
+  status?: string;
+  expires_on?: string | null;
+}
+
 export interface ResourceOptions {
   guides: SelectOption[];
-  drivers: SelectOption[];
+  drivers: DriverOption[];
   vehicles: SelectOption[];
 }
+
+const addDays = (iso: string, days: number) => {
+  const date = new Date(`${iso}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+export const guideOnly = (assignment: Pick<Assignment, "needs">) => assignment.needs?.length === 1 && assignment.needs[0] === "guide";
+
+export const driverOptions = (drivers: DriverOption[], serviceDate: string, today: string): SelectOption[] =>
+  drivers.map(({ license_class, status, expires_on, ...option }) => {
+    const blocked = Boolean(expires_on && expires_on < serviceDate);
+    const license = !expires_on ? null : expires_on < today ? "licencia vencida" : blocked ? `licencia vence el ${formatDate(expires_on)}, antes del servicio` : expires_on <= addDays(today, 30) ? `licencia vence el ${formatDate(expires_on)}` : null;
+    if (!license) return option;
+    return { ...option, hint: [license_class, status && status !== "disponible" ? status : null, license].filter(Boolean).join(" · "), disabled: blocked };
+  });
 
 export interface CloseCheck {
   id: string;
@@ -172,7 +196,9 @@ export interface CalendarDeparture {
   capacity: number;
   sold: number;
   guide: string | null;
+  guide_from_order?: boolean;
   vehicle: string | null;
+  vehicle_from_order?: boolean;
   meeting_point: string;
   return_point: string | null;
   notes: string | null;

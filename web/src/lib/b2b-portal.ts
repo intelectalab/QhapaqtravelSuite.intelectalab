@@ -18,7 +18,7 @@ export interface AgencyCard {
 
 export interface AgencySession {
   agency: AgencyCard;
-  tenant: { name: string; initials: string; email: string | null; phone: string | null };
+  tenant: { name: string; initials: string; email: string | null; phone: string | null; logo?: { light: string; dark: string } | null };
   user: { name: string; email: string; color: string | null };
   counts: { reservations: number; catalog: number; due: number };
 }

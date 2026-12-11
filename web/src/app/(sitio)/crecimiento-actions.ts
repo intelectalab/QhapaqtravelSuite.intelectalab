@@ -22,6 +22,10 @@ export async function payLink(agencia: string, token: string, _state: PublicStep
     body.card_token = String(form.get("card_token") ?? "");
     body.installments = Number(form.get("installments") ?? 1) || 1;
   }
+  if (form.get("otp") !== null) {
+    body.phone = String(form.get("phone") ?? "").replace(/\D/g, "");
+    body.otp = String(form.get("otp") ?? "").replace(/\D/g, "");
+  }
   const result = await sendSite<Record<string, string | null>>(agencia, `/pay/${encodeURIComponent(token)}/checkout`, body, { "Idempotency-Key": randomUUID() });
   if (!result.ok) return failure(result, "No pudimos procesar el pago.");
   return { message: null, done: true, data: result.data };
@@ -38,7 +42,7 @@ export async function payLinkWithGateway(agencia: string, token: string, input: 
   return { ok: result.data.result === "aprobado", message: result.data.message ?? null, data: result.data };
 }
 
-export async function openGiftPaymentSession(agencia: string, input: { amount: string; currency: string; buyer_email: string }): Promise<SessionResult> {
+export async function openGiftPaymentSession(agencia: string, input: { amount: string; currency: string; buyer_email: string } & Record<string, string | null>): Promise<SessionResult> {
   const result = await sendSite<GatewaySession>(agencia, "/gift-cards/payment-session", input, { "Idempotency-Key": randomUUID() });
   return result.ok && result.data ? { ok: true, session: result.data } : { ok: false, message: failure(result, "La pasarela no respondió. Intenta de nuevo en unos minutos.").message ?? "" };
 }

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/server/api";
 import { sendStep, type StepResult } from "@/lib/server/resource";
-import type { AiJob } from "@/lib/siteTemplates";
+import { aiJobRunning, type AiJob } from "@/lib/siteTemplates";
 
 const done = (result: StepResult) => {
   if (result.done) revalidatePath("/canales/contenido-ia", "layout");
@@ -40,10 +40,10 @@ export async function createAiImages(_state: ImageRequestState, form: FormData):
   return { message: null, done: true, job: result.data.job };
 }
 
-export async function aiImageJobStatus(code: string): Promise<Pick<AiJob, "status" | "error"> | null> {
+export async function aiJobStatus(code: string): Promise<Pick<AiJob, "status" | "error"> | null> {
   const result = await apiFetch<AiJob>(`/cms/ai/jobs/${encodeURIComponent(code)}`);
   if (!result.ok || !result.data) return null;
-  if (result.data.status !== "en_cola" && result.data.status !== "procesando") revalidatePath("/canales/contenido-ia", "layout");
+  if (!aiJobRunning(result.data.status)) revalidatePath("/canales/contenido-ia", "layout");
   return { status: result.data.status, error: result.data.error };
 }
 

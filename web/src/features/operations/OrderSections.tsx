@@ -9,7 +9,7 @@ import { SOFT_TINT, TintCardTitle, ToneScope } from "@/components/ui/Tinted";
 import { ServiceRowActions } from "@/features/reservations/ReservationLifecycleActions";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, shortName } from "@/lib/format";
-import { SEVERITY_LABEL, type EvidenceFile, type IncidentList, type OrderDetail, type VoucherOverview } from "@/lib/operations";
+import { SEVERITY_LABEL, guideOnly, type EvidenceFile, type IncidentList, type OrderDetail, type VoucherOverview } from "@/lib/operations";
 import { PAX_TYPE, SERVICE_KIND } from "@/lib/reservations";
 import { EvidenceSection, ServiceCompleteAction } from "./Evidence";
 import { OrderIncidentCreateAction } from "./Incidents";
@@ -92,7 +92,7 @@ export function ServicesSection({ order, editable }: { order: OrderDetail; edita
                     <span className="text-xs text-fg-3">
                       {formatDate(assignment.date)} · <TimeSlot time={assignment.time} className="min-w-0 text-xs" />
                     </span>
-                    <span className={cn("block truncate text-[12.5px]", people.length ? "text-fg-2" : "text-warn")}>{people.length ? people.join(" · ") : "Sin recursos asignados"}</span>
+                    <span className={cn("block truncate text-[12.5px]", people.length ? "text-fg-2" : "text-warn")}>{people.length ? people.join(" · ") : guideOnly(assignment) ? "Sin guía asignado" : "Sin recursos asignados"}</span>
                     {(assignment.checked_in?.length ?? 0) > 0 && (
                       <span className="block text-[12px] font-medium text-ok">
                         Check-in {assignment.checked_in?.length} de {order.passengers.length}

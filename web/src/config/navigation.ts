@@ -1,4 +1,4 @@
-import { Award, BarChart3, BedDouble, Bell, BellRing, FileSpreadsheet, Gift, ScanLine, Box, Brain, Briefcase, Building, Building2, CalendarCheck, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Coins, CreditCard, Database, DatabaseBackup, FileCheck2, FileText, Filter, Globe, Grid3x3, Handshake, Heart, Images, KeyRound, Layers, Layers3, LayoutDashboard, LayoutTemplate, LifeBuoy, Link2, Luggage, Mail, Map, MapPinned, Megaphone, MessageCircle, MessagesSquare, Network, Palette, Percent, Plug, Radio, Receipt, ReceiptText, RotateCcw, Route, Scale, Send, Settings, Share2, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Star, Tag, Target, Ticket, TrendingUp, TriangleAlert, Truck, type LucideIcon, Upload, User, Users, Wallet } from "lucide-react";
+import { Award, Newspaper, BarChart3, BedDouble, Bell, BellRing, FileSpreadsheet, Gift, ScanLine, Box, Brain, Briefcase, Building, Building2, CalendarCheck, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Coins, CreditCard, Database, DatabaseBackup, FileCheck2, FileText, Filter, Globe, Grid3x3, Handshake, Heart, Images, KeyRound, Layers, Layers3, LayoutDashboard, LayoutTemplate, LifeBuoy, Link2, Luggage, Mail, Map, MapPinned, Megaphone, MessageCircle, MessagesSquare, Network, Palette, Percent, Plug, Radio, Receipt, ReceiptText, RotateCcw, Route, Scale, Send, Settings, Share2, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Star, Tag, Target, Ticket, TrendingUp, TriangleAlert, Truck, type LucideIcon, Upload, User, Users, Wallet } from "lucide-react";
 
 export interface Screen {
   href: string;
@@ -125,6 +125,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/canales/b2b", label: "B2B agencias", icon: Handshake },
       { href: "/canales/ecommerce", label: "E-commerce", icon: ShoppingCart },
       { href: "/canales/cms", label: "CMS", icon: LayoutTemplate },
+      { href: "/canales/blog", label: "Blog", icon: Newspaper },
       { href: "/canales/plantillas", label: "Plantillas del sitio", icon: Palette },
       { href: "/canales/contenido-ia", label: "Contenido con IA", icon: Sparkles },
       { href: "/canales/integracion-web", label: "Integración web y CMS", icon: Link2 },

@@ -24,7 +24,7 @@ export default async function AsignacionesPage({ searchParams }: PageProps<"/ope
       <PageHeader
         title="Asignaciones y recursos"
         subtitle="Guías, conductores y vehículos, y quién cubre cada servicio."
-        info={<InfoTip>Un recurso no puede tener dos servicios de órdenes distintas con menos de 6 horas de diferencia. Las licencias y SOAT se revisan contra la fecha del servicio.</InfoTip>}
+        info={<InfoTip>Si un recurso tiene dos servicios de órdenes distintas con menos de 6 horas de diferencia, se avisa o se bloquea según Configuración › Operación. Las licencias y SOAT se revisan contra la fecha del servicio.</InfoTip>}
       />
       <ResourcesBoard data={data} availability={availability} />
     </>

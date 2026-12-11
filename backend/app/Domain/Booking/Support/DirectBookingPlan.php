@@ -95,11 +95,12 @@ final class DirectBookingPlan
             throw ApiException::unprocessable('RES-BR-06', 'La fecha no puede ser pasada.', ['date' => ['La fecha no puede ser pasada.']]);
         }
 
-        $client = isset($data['client_id']) ? DB::table('crm_clients')->whereNull('deleted_at')->where(self::isUuid((string) $data['client_id']) ? 'id' : 'code', $data['client_id'])->value('id') : null;
+        $clientRow = isset($data['client_id']) ? DB::table('crm_clients')->whereNull('deleted_at')->where(self::isUuid((string) $data['client_id']) ? 'id' : 'code', $data['client_id'])->first(['id', 'country']) : null;
+        $client = $clientRow?->id;
         $channel = (string) ($data['channel'] ?? ($client ? $this->assembler->channelFor((string) $client) : 'Directo'));
         $rate = $this->rate($rates, $data, $date->toDateString(), $channel);
         $price = $this->price((string) $product->id, $rates, $rate, $date->toDateString(), $adults, $children, DynamicPricing::channelFor($channel));
-        $tax = $this->tax->apply($price['total']);
+        $tax = $this->tax->apply($price['total'], $clientRow?->country);
         $free = $departure ? (int) $departure->capacity - (int) $departure->sold : null;
         $available = $departure === null || $free >= $seats;
         $days = $product->duration_unit === 'días' ? max(1, (int) ceil((float) $product->duration_value)) : 1;

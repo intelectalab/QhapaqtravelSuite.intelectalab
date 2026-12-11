@@ -6,6 +6,7 @@ namespace App\Domain\Channels\Support;
 
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Text\ArticleText;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -33,13 +34,14 @@ final class CmsDirectory
         'unpublish' => 'despublicado',
     ];
 
-    public function overview(User $viewer): array
+    public function overview(User $viewer, ?string $type = null): array
     {
         $rows = DB::table('cms_contents as c')
             ->join('iam_users as u', 'u.id', '=', 'c.author_id')
             ->whereNull('c.deleted_at')
+            ->when($type !== null, fn ($query) => $query->where('c.type', $type))
             ->orderByDesc('c.updated_at')
-            ->get(['c.id', 'c.code', 'c.title', 'c.type', 'c.channel', 'c.slug', 'c.body', 'c.seo_title', 'c.seo_description', 'c.status', 'c.placement', 'c.valid_from', 'c.valid_to', 'c.published_at', 'c.unpublished_at', 'c.updated_at', 'c.lock_version', 'u.name as author']);
+            ->get(['c.id', 'c.code', 'c.title', 'c.type', 'c.channel', 'c.slug', 'c.body', 'c.seo_title', 'c.seo_description', 'c.status', 'c.placement', 'c.valid_from', 'c.valid_to', 'c.published_at', 'c.unpublished_at', 'c.updated_at', 'c.lock_version', 'c.cover_image_id', 'c.cover_alt', 'u.name as author']);
 
         $events = DB::table('cms_content_events as e')
             ->join('iam_users as u', 'u.id', '=', 'e.user_id')
@@ -67,10 +69,12 @@ final class CmsDirectory
                 'updated_at' => $row->updated_at,
                 'author' => $row->author,
                 'lock_version' => (int) $row->lock_version,
+                'cover_image_id' => $row->cover_image_id,
+                'cover_alt' => $row->cover_alt,
                 'next' => self::TRANSITIONS[$row->status] ?? [],
                 'log' => $this->log($events->get($row->id, [])),
             ])->values(),
-            'types' => self::TYPES,
+            'types' => $type === null ? self::TYPES : [$type],
             'channels' => self::CHANNELS,
             'can_publish' => $viewer->can('channels.cms.publish'),
         ];
@@ -85,7 +89,7 @@ final class CmsDirectory
     {
         $title = trim((string) ($data['title'] ?? ''));
         $body = trim((string) ($data['body'] ?? ''));
-        $plain = trim((string) preg_replace('/\s+/', ' ', strip_tags($body)));
+        $plain = ArticleText::plain($body);
         $paragraphs = array_values(array_filter(preg_split('/\R{2,}/', $body) ?: [], fn (string $part): bool => trim($part) !== ''));
         $html = implode('', array_map(fn (string $part): string => '<p>'.nl2br(e(trim($part)), false).'</p>', $paragraphs));
         $seoTitle = trim((string) ($data['seo_title'] ?? '')) ?: $title;
@@ -112,7 +116,7 @@ final class CmsDirectory
                     mb_strlen($seoDescription) < 50 ? 'La descripción SEO es muy corta.' : null,
                 ])),
             ],
-            'words' => $plain === '' ? 0 : count(preg_split('/\s+/', $plain) ?: []),
+            'words' => ArticleText::words($body),
         ];
     }
 

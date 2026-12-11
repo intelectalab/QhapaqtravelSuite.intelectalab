@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Building2, Check, ExternalLink, Load
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState, useTransition } from "react";
-import { checkCoupon, createSignup, lookupRuc } from "@/app/(software)/software/suscribirse/actions";
+import { checkCoupon, createSignup, lookupRuc, startGoogleSignup } from "@/app/(software)/software/suscribirse/actions";
 import { Button } from "@/components/ui/Button";
 import { Captcha } from "@/components/ui/Captcha";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
@@ -22,6 +22,48 @@ import { planTone } from "@/lib/platform";
 import { toneStyle } from "@/lib/tone";
 
 const STEPS = ["Plan y ciclo", "Tu agencia", "Pago"];
+
+export interface SignupGoogle {
+  available: boolean;
+  profile: { ticket: string; email: string; name: string } | null;
+  notice: string | null;
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-[18px]">
+      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z" />
+      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z" />
+      <path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9l4-3.1z" />
+      <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" />
+    </svg>
+  );
+}
+
+function GoogleBlock({ google, onStart, pending }: { google: SignupGoogle; onStart: () => void; pending: boolean }) {
+  if (google.profile) {
+    return (
+      <p className="flex items-center gap-2.5 rounded-[14px] border border-[color-mix(in_srgb,var(--ok)_35%,var(--line))] bg-[color-mix(in_srgb,var(--ok)_7%,var(--surface))] px-4 py-3 text-[13px]">
+        <GoogleMark />
+        <span>
+          <b className="block">Correo verificado con Google</b>
+          <span className="text-fg-2">{google.profile.email}. Completa los datos de tu agencia y elige una contraseña.</span>
+        </span>
+      </p>
+    );
+  }
+  if (!google.available) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      <Button type="button" variant="secondary" onClick={onStart} disabled={pending} icon={<GoogleMark />} className="h-12 justify-center">
+        Continuar con Google Workspace
+      </Button>
+      <p className="flex items-center gap-3 text-[12px] text-fg-3">
+        <span className="h-px flex-1 bg-line" />o completa tus datos<span className="h-px flex-1 bg-line" />
+      </p>
+    </div>
+  );
+}
 
 export function SignupStepper({ current }: { current: number }) {
   return (
@@ -117,12 +159,12 @@ function NoRucNotice({ onWrite }: { onWrite: () => void }) {
   );
 }
 
-export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan, initialCycle, attribution }: { catalog: LandingCatalog; businessTypes: string[]; leadOptions: DemoOptions; initialPlan?: string; initialCycle: SignupCycle; attribution: Record<string, string> }) {
+export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan, initialCycle, attribution, google }: { catalog: LandingCatalog; businessTypes: string[]; leadOptions: DemoOptions; initialPlan?: string; initialCycle: SignupCycle; attribution: Record<string, string>; google: SignupGoogle }) {
   const [initialEmail] = useState(signupEmail);
   const router = useRouter();
   const plans = catalog.plans.filter((plan) => plan.self_service);
   const rucLookup = catalog.ruc_lookup !== false;
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(google.profile ? 1 : 0);
   const [planCode, setPlanCode] = useState(plans.some((plan) => plan.code === initialPlan) ? (initialPlan as string) : (plans[1] ?? plans[0])?.code);
   const [cycle, setCycle] = useState<SignupCycle>(initialCycle);
   const [coupon, setCoupon] = useState("");
@@ -131,7 +173,7 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
   const [taxpayer, setTaxpayer] = useState<Taxpayer | null>(null);
   const [rucMessage, setRucMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(google.notice);
   const [leadOpen, setLeadOpen] = useState(false);
   const [pending, start] = useTransition();
   const plan = plans.find((item) => item.code === planCode) ?? plans[0];
@@ -157,6 +199,14 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
       const result = await lookupRuc(value);
       setTaxpayer(result.ok && result.data ? result.data : null);
       if (!result.ok) setRucMessage(result.message ?? "El RUC no es válido.");
+    });
+
+  const continueWithGoogle = () =>
+    start(async () => {
+      setMessage(null);
+      const result = await startGoogleSignup(plan.code, cycle);
+      if (result.ok && result.data) window.location.assign(result.data.url);
+      else setMessage(result.message ?? "No pudimos abrir Google. Completa el formulario.");
     });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -220,9 +270,11 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
             <input type="hidden" name="cycle" value={cycle} />
             <input type="hidden" name="coupon" value={totals.coupon ?? ""} />
             <input type="hidden" name="expected_total" value={totals.total} />
+            {google.profile && <input type="hidden" name="google_ticket" value={google.profile.ticket} />}
             {Object.entries(attribution).map(([key, value]) => (
               <input key={key} type="hidden" name={key} value={value} />
             ))}
+            <GoogleBlock google={google} onStart={continueWithGoogle} pending={pending} />
             {rucLookup ? (
               <div className="flex items-end gap-2">
                 <div className="flex-1">
@@ -260,11 +312,11 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="Tu nombre" name="admin_name" required minLength={3} icon={<User size={16} />} error={errors.admin_name} />
+              <TextField label="Tu nombre" name="admin_name" required minLength={3} defaultValue={google.profile?.name} icon={<User size={16} />} error={errors.admin_name} />
               <TextField label="Teléfono" name="phone" icon={<Phone size={16} />} error={errors.phone} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="Correo de trabajo" name="email" type="email" required defaultValue={initialEmail} icon={<Mail size={16} />} error={errors.email} />
+              <TextField label="Correo de trabajo" name="email" type="email" required defaultValue={google.profile?.email ?? initialEmail} readOnly={google.profile !== null} icon={google.profile ? <Lock size={16} /> : <Mail size={16} />} error={errors.email} />
               <TextField label="Contraseña" name="password" type="password" revealable required minLength={10} hint="10 caracteres o más." error={errors.password} />
             </div>
             <ConsentSwitch name="accept_terms" label="Acepto los términos del servicio y la política de privacidad" hint={errors.accept_terms ?? <TermsLinks />} />

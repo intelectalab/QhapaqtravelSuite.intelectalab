@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Landing\Support;
 
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Text\ArticleText;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -27,6 +28,8 @@ final class LandingBlog
 
     public const WORDS_PER_MINUTE = 200;
 
+    public function __construct(private readonly BlogTranslations $translations = new BlogTranslations) {}
+
     public function list(array $filters): array
     {
         $site = array_key_exists((string) ($filters['site'] ?? ''), self::SITES) ? (string) $filters['site'] : null;
@@ -35,6 +38,10 @@ final class LandingBlog
         $order = array_key_exists((string) ($filters['order'] ?? ''), self::ORDERS) ? (string) $filters['order'] : 'recientes';
 
         $published = $this->published()->when($site !== null, fn (Builder $q) => $q->where('p.site', $site))->get();
+        $available = $this->translations->available($published->pluck('id')->all());
+        $published->each(function (object $row) use ($available): void {
+            $row->locales = [BlogTranslations::DEFAULT, ...($available[$row->id] ?? [])];
+        });
         $rows = $published
             ->when($category !== '', fn (Collection $rows) => $rows->where('category', $category))
             ->when($search !== '', fn (Collection $rows) => $rows->filter(fn (object $row): bool => $this->matches($row, $search)))
@@ -54,9 +61,14 @@ final class LandingBlog
         ];
     }
 
-    public function show(string $slug): array
+    public function show(string $slug, mixed $locale = null): array
     {
-        $row = $this->published()->where('p.site', self::SITE)->where('p.slug', $slug)->first() ?? throw ApiException::notFound('El artículo no existe o ya no está publicado.');
+        $original = $this->published()->where('p.site', self::SITE)->where('p.slug', $slug)->first() ?? throw ApiException::notFound('El artículo no existe o ya no está publicado.');
+        $locales = $this->translations->locales((string) $original->id);
+        $lang = in_array(BlogTranslations::locale($locale), $locales, true) ? BlogTranslations::locale($locale) : BlogTranslations::DEFAULT;
+        $row = $this->translations->apply($original, $lang);
+        $row->locales = $locales;
+        $row->title_accent = $lang === BlogTranslations::DEFAULT ? $original->title_accent : null;
         $others = $this->published()->where('p.site', self::SITE)->where('p.id', '<>', $row->id)->get();
         $related = $others->sortBy(fn (object $other): string => ($other->category === $row->category ? '0' : '1').(9999999999 - Carbon::parse($other->published_at)->timestamp))->take(3);
         $comments = $this->comments((string) $row->id);
@@ -71,6 +83,7 @@ final class LandingBlog
             'comment_count' => collect($comments)->sum(fn (array $comment): int => 1 + count($comment['replies'])),
             'related' => $related->map(fn (object $other): array => $this->card($other))->values()->all(),
             'updated_at' => Carbon::parse($row->updated_at)->toIso8601String(),
+            'locale' => $lang,
         ];
     }
 
@@ -101,12 +114,14 @@ final class LandingBlog
             'reads' => (int) $row->reads,
             'featured' => (bool) $row->featured,
             'href' => $site === self::SITE ? '/software/blog/'.$row->slug : '/vitrina/blog/'.$row->slug,
+            'cover' => ($row->cover_image_id ?? null) !== null ? ['id' => (string) $row->cover_image_id, 'alt' => $row->cover_alt] : null,
+            'locales' => $row->locales ?? [BlogTranslations::DEFAULT],
         ];
     }
 
     public static function words(string $body): int
     {
-        return count(preg_split('/\s+/u', trim(preg_replace('/[#>|*\-\[\]]/u', ' ', strip_tags($body)) ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        return ArticleText::words($body);
     }
 
     private function comments(string $postId): array
@@ -153,7 +168,7 @@ final class LandingBlog
     {
         return $this->db()->table('platform_blog_posts as p')->leftJoin('platform_users as u', 'u.id', '=', 'p.author_id')
             ->where('p.status', 'publicado')->whereNotNull('p.published_at')->where('p.published_at', '<=', now())
-            ->select(['p.id', 'p.slug', 'p.site', 'p.title', 'p.title_accent', 'p.excerpt', 'p.body', 'p.category', 'p.focus_keyword', 'p.author_name', 'p.author_role', 'p.published_at', 'p.updated_at', 'p.word_count', 'p.reads', 'p.featured', 'p.allow_comments', 'p.faq', 'p.useful_yes', 'p.useful_no', 'u.name as platform_author']);
+            ->select(['p.id', 'p.slug', 'p.site', 'p.title', 'p.title_accent', 'p.excerpt', 'p.body', 'p.category', 'p.focus_keyword', 'p.author_name', 'p.author_role', 'p.published_at', 'p.updated_at', 'p.word_count', 'p.reads', 'p.featured', 'p.allow_comments', 'p.faq', 'p.useful_yes', 'p.useful_no', 'p.cover_image_id', 'p.cover_alt', 'u.name as platform_author']);
     }
 
     private function db(): ConnectionInterface

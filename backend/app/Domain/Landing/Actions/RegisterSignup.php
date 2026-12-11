@@ -7,6 +7,7 @@ namespace App\Domain\Landing\Actions;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Landing\Contracts\RucLookup;
 use App\Domain\Landing\Fake\FakeRucLookup;
+use App\Domain\Landing\Support\GoogleSignupFlow;
 use App\Domain\Landing\Support\SignupQuote;
 use App\Domain\Landing\Support\SignupState;
 use App\Domain\Platform\Actions\PlatformSession;
@@ -38,6 +39,7 @@ final class RegisterSignup
         private readonly PlatformSession $session,
         private readonly ConversionWorkflow $conversions,
         private readonly SignupState $state,
+        private readonly GoogleSignupFlow $google,
     ) {}
 
     public static function validate(array $input): array
@@ -67,6 +69,7 @@ final class RegisterSignup
             'utm.*' => ['nullable', 'string', 'max:120'],
             'gclid' => ['nullable', 'string', 'max:200'],
             'fbclid' => ['nullable', 'string', 'max:300'],
+            'google_ticket' => ['nullable', 'string', 'size:48'],
         ], [
             'plan.*' => 'Elige un plan.',
             'cycle.*' => 'Elige mensual, anual o la prueba de 14 días.',
@@ -93,6 +96,8 @@ final class RegisterSignup
         $cycle = (string) $data['cycle'];
         $trial = $cycle === 'prueba';
         $plan = $this->quote->plan((string) $data['plan']);
+        $ticket = isset($data['google_ticket']) ? (string) $data['google_ticket'] : null;
+        $data['email_verified_via'] = $this->google->verifiedEmail($ticket, $email) ? 'google' : null;
 
         if ($this->db()->table('iam_users')->whereRaw('lower(email) = ?', [$email])->whereNull('deleted_at')->exists()) {
             throw ApiException::conflict('SIGNUP_EMAIL_TAKEN', 'Ese correo ya tiene una cuenta en KipuControl. Inicia sesión para continuar.', ['field' => 'email', 'login_url' => '/login']);
@@ -124,7 +129,13 @@ final class RegisterSignup
             throw ApiException::unprocessable('SIGNUP_TOTAL_CHANGED', "El total cambió a S/ {$totals['total']}. Revisa el resumen antes de continuar.", ['totals' => $totals]);
         }
 
-        return $this->db()->transaction(fn (): array => $this->create($data, $email, $ruc, $cycle, $trial, $plan, $taxpayer, $coupon, $addons, $totals));
+        $result = $this->db()->transaction(fn (): array => $this->create($data, $email, $ruc, $cycle, $trial, $plan, $taxpayer, $coupon, $addons, $totals));
+
+        if ($ticket !== null && $data['email_verified_via'] === 'google') {
+            $this->google->consume($ticket);
+        }
+
+        return $result;
     }
 
     private function declared(string $ruc, array $data): ?array
@@ -179,6 +190,7 @@ final class RegisterSignup
             'totals' => $totals,
             'marketing_consent' => (bool) ($data['marketing_consent'] ?? false),
             'terms_version' => $data['terms_version'],
+            'email_verified_via' => $data['email_verified_via'],
             'attribution' => array_filter(['utm' => $data['utm'] ?? null, 'gclid' => $data['gclid'] ?? null, 'fbclid' => $data['fbclid'] ?? null]),
             'ip' => $this->truncatedIp(),
             'created_at' => now()->toIso8601String(),
@@ -198,7 +210,7 @@ final class RegisterSignup
         }
 
         $this->state->put((string) $tenant->getKey(), $signup);
-        $this->session->log('Alta landing', $tenant->code, $trial ? 'alta_prueba' : 'alta_iniciada', null, "{$plan->name} · {$cycle} · S/ {$totals['total']} · términos {$data['terms_version']} · IP {$signup['ip']}");
+        $this->session->log('Alta landing', $tenant->code, $trial ? 'alta_prueba' : 'alta_iniciada', null, "{$plan->name} · {$cycle} · S/ {$totals['total']} · términos {$data['terms_version']} · IP {$signup['ip']}".($data['email_verified_via'] === 'google' ? ' · correo verificado con Google' : ''));
         $this->conversions->record(TagScope::platform(), 'registro_agencia', (string) Str::uuid7(), null, null, $signup['marketing_consent'], ['reference' => $tenant->code]);
 
         return [

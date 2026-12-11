@@ -17,6 +17,9 @@ import { cn } from "@/lib/cn";
 import { getSiteHome, getSiteProfile, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
 import { siteHref } from "@/lib/site";
 import { freeSectionReady, isFreeSection, productGridClass, siteImageHref, type SiteHomeSection, type SiteSectionId } from "@/lib/site-design";
+import { whyReasons } from "@/lib/site-why";
+
+const WHY_ICONS = [CalendarCheck2, Headset, Landmark, BadgeCheck];
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]">): Promise<Metadata> {
   const { agencia } = await params;
@@ -34,12 +37,7 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
   const andes = profile.design.theme.style === "andes";
   const mosaic = andes && profile.design.andes.mosaic;
   const stats = hero.show_stats ? [t.statProducts(home.stats.products), t.statDestinations(home.stats.destinations), t.statDepartures(home.stats.departures)] : [];
-  const reasons = [
-    { icon: CalendarCheck2, title: t.priceTitle, text: t.priceText },
-    { icon: Headset, title: t.teamTitle(profile.sedes.length), text: t.teamText(profile.sedes.map((sede) => sede.city ?? sede.name).join(", ")) },
-    { icon: Landmark, title: t.formalTitle, text: [profile.agency.registry, t.ruc(profile.agency.ruc)].filter(Boolean).join(" · ") },
-    { icon: BadgeCheck, title: t.reviewsTitle, text: home.reviews.count > 0 ? t.reviewsText(home.reviews.average?.toFixed(1) ?? "", home.reviews.count) : t.reviewsEmpty },
-  ];
+  const reasons = whyReasons(t, { sedes: profile.sedes, registry: profile.agency.registry, ruc: profile.agency.ruc, reviews: home.reviews }).map((reason, index) => ({ ...reason, icon: WHY_ICONS[index] }));
 
   const blocks: Record<SiteSectionId, ReactNode> = {
     destinations:
@@ -118,7 +116,7 @@ export default async function SiteHomePage({ params }: PageProps<"/sitio/[agenci
     newsletter: <Newsletter />,
   };
 
-  const render = (section: SiteHomeSection): ReactNode => (isFreeSection(section) ? (freeSectionReady(section, locale) ? <FreeSection section={section} /> : null) : blocks[section.id]);
+  const render = (section: SiteHomeSection): ReactNode => (isFreeSection(section) ? (freeSectionReady(section, locale) ? <FreeSection section={section} data={home} /> : null) : blocks[section.id]);
   const visible = sections.filter((section) => section.visible && render(section) !== null);
 
   if (andes) {

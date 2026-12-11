@@ -178,6 +178,7 @@ final class TreasurySync
     private function insert(object $account, array $values, string $amount, string $currency, mixed $fx, ?string $actorId): string
     {
         $converted = $this->convert($amount, $currency, $fx, (string) $account->currency);
+        DB::table('fin_treasury_accounts')->where('id', $account->id)->lockForUpdate()->value('id');
         $code = $this->sequences->next('treasury_movement');
         DB::table('fin_treasury_movements')->insert([
             ...$values,

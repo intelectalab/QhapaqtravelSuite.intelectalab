@@ -26,9 +26,19 @@ final class PriceTax
         return (bool) ($this->settings->section('currency')['price_with_tax'] ?? true);
     }
 
+    public function exemptsForeign(): bool
+    {
+        return (bool) ($this->settings->section('currency')['foreign_zero_tax'] ?? true);
+    }
+
+    public function zeroFor(?string $country): bool
+    {
+        return $country !== null && ! self::domestic($country) && $this->exemptsForeign();
+    }
+
     public function pct(?string $country = null): string
     {
-        if ($country !== null && ! self::domestic($country)) {
+        if ($this->zeroFor($country)) {
             return '0';
         }
 

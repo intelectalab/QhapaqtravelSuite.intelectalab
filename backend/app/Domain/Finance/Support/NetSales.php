@@ -15,4 +15,9 @@ final class NetSales
 
         return $currency === 'PEN' ? Decimal::withoutIgv($value) : $value->toScale(2);
     }
+
+    public static function sql(string $amount, string $currency, string $fx): string
+    {
+        return "case when {$currency} = 'PEN' then round({$amount} / ".Decimal::IGV_FACTOR.", 2) else {$amount} end * coalesce({$fx}, 1)";
+    }
 }

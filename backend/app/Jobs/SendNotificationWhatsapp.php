@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Admin\Support\AdapterRetryPolicy;
 use App\Domain\Admin\Support\IntegrationErrors;
 use App\Domain\Admin\Support\StaffNotices;
+use App\Domain\Inbox\Support\TeamWhatsappTemplates;
 use App\Domain\Inbox\Support\WhatsappAccounts;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Data\OutboundMessage;
@@ -14,6 +15,7 @@ use App\Domain\Platform\Support\NotificationThrottler;
 use App\Domain\Platform\Support\UsageMeter;
 use App\Domain\Shared\Tenancy\Jobs\RestoreTenantContext;
 use App\Domain\Shared\Tenancy\Jobs\TenantAware;
+use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Tenancy\TenantDatabase;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -77,13 +79,20 @@ final class SendNotificationWhatsapp implements ShouldQueue
         }
 
         $template = $this->template((string) $message->event_code);
+
+        if ($template === null && ! $channel->canSendFreeText((string) $message->recipient_address)) {
+            DB::table('notif_messages')->where('id', $message->id)->update(['status' => 'fallido', 'last_error' => self::withoutTemplate((string) $message->event_code)]);
+
+            return;
+        }
+
         $result = $channel->send(new OutboundMessage(
             channel: 'whatsapp',
             to: (string) $message->recipient_address,
             subject: $message->subject,
             body: (string) $message->body_rendered,
             templateCode: $template?->name,
-            variables: $template === null ? [] : ['mensaje' => (string) $message->body_rendered],
+            variables: $template === null ? [] : ['agencia' => (string) (app(TenantContext::class)->tenant()->commercial_name ?? 'Tu agencia'), 'mensaje' => (string) $message->body_rendered],
             locale: (string) ($template->lang ?? 'es'),
             sender: $sender,
         ));
@@ -134,9 +143,14 @@ final class SendNotificationWhatsapp implements ShouldQueue
         }
     }
 
+    public static function withoutTemplate(string $event): string
+    {
+        return 'No se envió: pasaron más de 24 horas desde el último mensaje de esta persona y la plantilla «'.TeamWhatsappTemplates::name($event).'» aún no está aprobada por Meta. Envíala a revisión en Administración › WhatsApp.';
+    }
+
     private function template(string $event): ?object
     {
-        return DB::table('collab_whatsapp_templates')->where('status', 'aprobada')->where('name', str_replace('.', '_', $event))
+        return DB::table('collab_whatsapp_templates')->where('status', 'aprobada')->where('name', TeamWhatsappTemplates::name($event))
             ->orderByRaw("case when lang = 'es' then 0 else 1 end")->first(['name', 'lang']);
     }
 

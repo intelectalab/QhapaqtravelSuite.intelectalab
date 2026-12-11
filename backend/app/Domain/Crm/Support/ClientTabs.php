@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Support;
 
+use App\Domain\Booking\Enums\ReservationStatus;
 use App\Domain\Finance\Support\PaymentMethods;
 use App\Domain\Iam\Models\User;
 use Illuminate\Database\Query\Builder;
@@ -59,7 +60,7 @@ final class ClientTabs
     {
         $reserved = DB::table('booking_reservation_services as s')->join('booking_reservations as r', 'r.id', '=', 's.reservation_id')
             ->join('catalog_products as p', 'p.id', '=', 's.product_id')->join('catalog_destinations as d', 'd.id', '=', 'p.primary_destination_id')
-            ->where('r.client_id', $clientId)->whereNull('r.deleted_at')->whereNotIn('r.status', ['borrador', 'cancelada'])
+            ->where('r.client_id', $clientId)->whereNull('r.deleted_at')->where('r.status', ReservationStatus::Completada->value)
             ->selectRaw("coalesce(nullif(split_part(d.path, ' / ', 3), ''), d.name) as place, count(distinct r.id) as trips")
             ->groupByRaw("coalesce(nullif(split_part(d.path, ' / ', 3), ''), d.name)")->get()
             ->mapWithKeys(fn (object $row): array => [(string) $row->place => (int) $row->trips]);
@@ -95,7 +96,7 @@ final class ClientTabs
             ],
             'destinations' => $destinations->values(),
             'open_cases' => DB::table('crm_cases')->where('client_id', $client->id)->whereIn('status', ['abierta', 'en_proceso'])->where('type_code', '<>', 'arco')
-                ->orderByDesc('created_at')->get(['code', 'subject', 'priority', 'status']),
+                ->orderByDesc('created_at')->get(['code', 'subject', 'priority', 'status'])->map(fn (object $row): object => ClaimText::open($row) ?? $row),
             'cancelled_trips' => DB::table('booking_reservations')->where('client_id', $client->id)->whereNull('deleted_at')->where('status', 'cancelada')->count(),
         ];
     }
@@ -229,7 +230,7 @@ final class ClientTabs
         }
 
         foreach (DB::table('crm_cases')->where('client_id', $client->id)->get(['code', 'subject', 'created_at']) as $case) {
-            $events[] = self::event('caso', $case->created_at, "Caso: {$case->subject}", $case->code, null);
+            $events[] = self::event('caso', $case->created_at, 'Caso: '.ClaimText::text($case->subject), $case->code, null);
         }
 
         $events = array_values(array_filter($events, fn (array $event): bool => $event['at'] !== null));

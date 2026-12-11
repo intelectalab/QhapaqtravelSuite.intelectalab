@@ -2,6 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import type { BlogLocale } from "@/lib/blog-locales";
 import type { RlListingDetail, RlListings, RlOverview, RlPost } from "@/lib/rutas-libres";
 import { isShowcaseHost, SHOWCASE_PREFIX } from "@/lib/showcase-host";
 import { apiFetch } from "./api";
@@ -34,10 +35,10 @@ export const getRlListing = cache((slug: string) => read<RlListingDetail>(`/list
 
 export const getRlPosts = cache(() => read<RlPost[]>("/posts"));
 
-export const getRlPost = cache((slug: string) => read<RlPost>(`/posts/${encodeURIComponent(slug)}`));
+export const getRlPost = cache((slug: string, lang: BlogLocale = "es") => read<RlPost>(`/posts/${encodeURIComponent(slug)}${lang === "es" ? "" : `?lang=${lang}`}`));
 
-export const getRlArticle = cache(async (slug: string) => {
-  const post = await getRlPost(slug);
+export const getRlArticle = cache(async (slug: string, lang: BlogLocale = "es") => {
+  const post = await getRlPost(slug, lang);
   return { post, payload: post.source === "payload" ? await getPayloadPost(post.slug) : null };
 });
 

@@ -10,7 +10,7 @@ export function AreaCard({ area, detailed = false, index }: { area: ModuleArea; 
 
   return (
     <Reveal delay={index * 70} className="h-full">
-      <article style={toneStyle(area.tone)} className="lift group relative isolate flex h-full flex-col overflow-hidden rounded-card border border-[color-mix(in_srgb,var(--tint)_22%,transparent)] bg-[color-mix(in_srgb,var(--tint)_6%,var(--surface))] p-6 hover:border-[color-mix(in_srgb,var(--tint)_45%,transparent)]">
+      <article style={toneStyle("accent")} className="lift group relative isolate flex h-full flex-col overflow-hidden rounded-card border border-[color-mix(in_srgb,var(--tint)_22%,transparent)] bg-[color-mix(in_srgb,var(--tint)_6%,var(--surface))] p-6 hover:border-[color-mix(in_srgb,var(--tint)_45%,transparent)]">
         <div className="flex items-center gap-3">
           <span className="relative grid h-12 w-12 place-items-center overflow-hidden rounded-[14px] bg-[var(--tint)] text-white shadow-[0_10px_22px_-12px_var(--tint)]">
             {lead && <lead.icon size={21} className="relative transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />}

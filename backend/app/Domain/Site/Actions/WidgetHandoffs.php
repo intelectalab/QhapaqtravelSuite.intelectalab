@@ -117,7 +117,7 @@ final class WidgetHandoffs
             DB::table('channel_widget_handoffs')->where('id', $handoff->id)->update(['status' => 'en_carrito', 'cart_id' => $cartId, 'updated_at' => now()]);
             $this->audit->log('Traspaso del widget', $code, 'en_carrito', 'pendiente', 'en_carrito');
 
-            return $cart;
+            return [...$cart, 'payment_mode' => $handoff->payment_mode];
         });
     }
 

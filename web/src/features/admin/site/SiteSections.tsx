@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, ExternalLink, History, Pencil, Plus, RotateCcw, Roc
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
-import { discardSiteDraft, publishSite, restoreSiteVersion } from "@/app/(backoffice)/admin/personalizacion/actions";
+import { discardSiteDraft, publishSite, restoreSiteVersion, saveLogoUsage } from "@/app/(backoffice)/admin/personalizacion/actions";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -50,6 +50,12 @@ const FREE_HINTS: Record<FreeSectionType, string> = {
   testimonios: "Frases de clientes con nombre y origen.",
   llamada: "Franja de color con un mensaje y un botón.",
   ubicacion: "Dirección, indicaciones y botón para abrir el mapa.",
+  servicios: "Tus tipos de viaje con cuántos ofreces y desde qué precio.",
+  colecciones: "Los tours de una categoría de tu catálogo.",
+  horarios_hoy: "Las salidas programadas para hoy, con hora y cupos.",
+  prensa: "Notas de medios que hablaron de tu agencia.",
+  clientes: "Logos o nombres de empresas y colegios que te eligen.",
+  casos: "Viajes que organizaste, contados en pocas líneas.",
 };
 
 const OVERLAYS = [
@@ -274,7 +280,7 @@ function HeroForm({ studio }: { studio: StudioContext }) {
   );
 }
 
-const LOGO_NOTE = "PNG o WebP con fondo transparente, de hasta 4 MB. Mejor horizontal, de 400 px de ancho o más.";
+const LOGO_NOTE = "SVG, PNG o WebP con fondo transparente, de hasta 4 MB. Mejor horizontal, de 400 px de ancho o más. Del SVG quitamos scripts y enlaces externos.";
 
 const CARD_FIELD_HINTS: Record<CardField, string> = {
   destination: "La etiqueta con el destino en la esquina de la foto.",
@@ -328,12 +334,14 @@ function BrandForm({ studio }: { studio: StudioContext }) {
           <LogoStrip logo={dark} name={data.site.name} showName={brand.show_name} size={brand.logo_size} dark />
         </div>
         <div className="mt-4 grid gap-5">
-          <ImagePicker label="Logo para fondos claros" value={brand.logo_light} onChange={(id) => change((draft) => void (draft.brand.logo_light = id))} {...gallery} fit="contain" note={LOGO_NOTE} testId="site-logo-light" />
-          <ImagePicker label="Logo para fondos oscuros" hint="Se usa en el pie de página y en modo oscuro. Si no subes uno, se usa el de fondos claros." value={brand.logo_dark} onChange={(id) => change((draft) => void (draft.brand.logo_dark = id))} {...gallery} fit="contain" backdrop="oscuro" note={LOGO_NOTE} testId="site-logo-dark" />
+          <ImagePicker label="Logo para fondos claros" value={brand.logo_light} onChange={(id) => change((draft) => void (draft.brand.logo_light = id))} {...gallery} fit="contain" note={LOGO_NOTE} vector testId="site-logo-light" />
+          <ImagePicker label="Logo para fondos oscuros" hint="Se usa en el pie de página y en modo oscuro. Si no subes uno, se usa el de fondos claros." value={brand.logo_dark} onChange={(id) => change((draft) => void (draft.brand.logo_dark = id))} {...gallery} fit="contain" backdrop="oscuro" note={LOGO_NOTE} vector testId="site-logo-dark" />
           <Segmented label="Tamaño del logo" value={brand.logo_size} options={data.catalog.logo_sizes} onChange={(value) => change((draft) => void (draft.brand.logo_size = value))} testId="site-logo-size" />
           <SwitchField label="Mostrar el nombre junto al logo" hint="Apágalo si tu logo ya incluye el nombre de la agencia." name="show_name" checked={brand.show_name} onCheckedChange={(checked) => change((draft) => void (draft.brand.show_name = checked))} />
         </div>
       </Card>
+
+      <LogoUsageCard studio={studio} />
 
       <Card>
         <CardHeader title="Favicon" subtitle="El icono pequeño de la pestaña del navegador y de los favoritos." />
@@ -341,9 +349,30 @@ function BrandForm({ studio }: { studio: StudioContext }) {
           {brand.favicon ? <span className="h-4 w-4 rounded-[3px] bg-cover bg-center" style={{ backgroundImage: `url(${imageHref(brand.favicon)})` }} /> : <span className="h-4 w-4 rounded-[3px] bg-brand" />}
           {data.site.name}
         </span>
-        <ImagePicker label="Imagen del favicon" value={brand.favicon} onChange={(id) => change((draft) => void (draft.brand.favicon = id))} {...gallery} fit="contain" note={`Cuadrada, de ${data.catalog.favicon_min_px} × ${data.catalog.favicon_min_px} px o más. PNG con fondo transparente se ve mejor.`} testId="site-favicon" />
+        <ImagePicker label="Imagen del favicon" value={brand.favicon} onChange={(id) => change((draft) => void (draft.brand.favicon = id))} {...gallery} fit="contain" note={`Cuadrada, de ${data.catalog.favicon_min_px} × ${data.catalog.favicon_min_px} px o más. SVG o PNG con fondo transparente se ve mejor.`} vector testId="site-favicon" />
       </Card>
     </>
+  );
+}
+
+function LogoUsageCard({ studio }: { studio: StudioContext }) {
+  const { data, setData } = studio;
+  const enabled = data.logo_usage?.use_in_documents ?? true;
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, start] = useTransition();
+  const toggle = (checked: boolean) =>
+    start(async () => {
+      const result = await saveLogoUsage(checked);
+      setMessage(result.message);
+      if (result.ok) setData({ ...data, logo_usage: { use_in_documents: checked } });
+    });
+
+  return (
+    <Card>
+      <CardHeader title="Logo fuera del sitio" subtitle="Cotizaciones, vouchers, reportes y los portales de clientes, agencias y proveedores." action={<InfoTip>Se usa el logo de la versión publicada, no el del borrador. Si no hay logo publicado o apagas esta opción, esos documentos y portales muestran las iniciales de la agencia. El cambio se guarda al instante y queda en el historial.</InfoTip>} />
+      <SwitchField label="Usar el logo del sitio en documentos y portales" hint={enabled ? "Encendido: los PDF y los portales llevan tu logo." : "Apagado: los PDF y los portales llevan las iniciales."} name="logo_use_in_documents" checked={enabled} disabled={busy || !data.can_manage} onCheckedChange={toggle} />
+      {message && <p className="mt-2 text-[12.5px] font-semibold text-bad">{message}</p>}
+    </Card>
   );
 }
 
@@ -480,7 +509,16 @@ function SectionsForm({ studio }: { studio: StudioContext }) {
         <span className="text-[12px] text-fg-3">Se agrega al final; súbela a donde quieras.</span>
       </div>
       {errors.sections && <p className="mt-2 text-[12.5px] font-semibold text-bad">{errors.sections}</p>}
-      <FreeSectionPanel studio={studio} sectionId={editing} open={open} onClose={() => setOpen(false)} onRemove={remove} />
+      <FreeSectionPanel
+        studio={studio}
+        sectionId={editing}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          if (editing) studio.reveal(editing);
+        }}
+        onRemove={remove}
+      />
     </Card>
   );
 }
@@ -597,7 +635,8 @@ function MenuForm({ studio }: { studio: StudioContext }) {
   const [column, setColumn] = useState<SiteFooterColumn>("explore");
   const custom = design.texts.es ?? {};
   const navPages = catalog.nav_links.map((item) => ({ value: item.value, label: custom[`header.links.${item.value}`] || item.label, hint: SITE_PAGE_PATHS[item.value] }));
-  const footerPages = catalog.site_pages.map((item) => ({ value: item.value, label: item.label, hint: SITE_PAGE_PATHS[item.value] }));
+  const footerPages = catalog.site_pages.map((item) => ({ value: item.value, label: custom[`footer.${item.value in SITE_TEXT.es.footer.exploreLinks ? "exploreLinks" : "helpLinks"}.${item.value}`] || item.label, hint: SITE_PAGE_PATHS[item.value] }));
+  const payments = design.footer.payments ?? { mode: "auto", methods: [] };
   const columnTitle = (key: SiteFooterColumn) => custom[`footer.${key}`] || defaultText(SITE_TEXT.es, `footer.${key}`);
   const toggles: { key: keyof Omit<SiteDesign["nav"], "links">; label: string; hint: string }[] = [
     { key: "show_quote", label: "Botón para cotizar", hint: "Lleva al formulario de viajes a medida." },
@@ -642,6 +681,26 @@ function MenuForm({ studio }: { studio: StudioContext }) {
         <div className="grid gap-3.5">
           <SwitchField label="Mostrar las sedes" hint="Nombre y dirección de cada sede activa." name="show_sedes" checked={design.footer.show_sedes} onCheckedChange={(checked) => change((draft) => void (draft.footer.show_sedes = checked))} />
           <SwitchField label="Mostrar el tipo de cambio" hint="El dólar del día, útil si vendes en soles y dólares." name="show_fx" checked={design.footer.show_fx} onCheckedChange={(checked) => change((draft) => void (draft.footer.show_fx = checked))} />
+        </div>
+      </Card>
+      <Card>
+        <CardHeader
+          title="Medios de pago del pie"
+          subtitle="Los sellos de pago que ve el visitante al final de cada página."
+          action={<InfoTip>En automático se muestran solo los que aceptas de verdad: la tarjeta si tienes una pasarela activa, y la transferencia, Yape o Plin si están activos en Finanzas › Tesorería › Medios de cobro. A mano eliges tú cuáles mostrar; si no marcas ninguno, el bloque no aparece.</InfoTip>}
+        />
+        <div className="grid gap-3.5">
+          <Segmented label="Qué medios mostrar" value={payments.mode} options={catalog.footer_payment_modes ?? []} onChange={(mode) => change((draft) => void (draft.footer.payments = { mode, methods: draft.footer.payments?.methods ?? [] }))} testId="site-footer-payments-mode" />
+          {payments.mode === "manual" &&
+            (catalog.footer_payment_methods ?? []).map((method) => (
+              <SwitchField
+                key={method.value}
+                label={method.label}
+                name={`payment_${method.value}`}
+                checked={payments.methods.includes(method.value)}
+                onCheckedChange={(checked) => change((draft) => void (draft.footer.payments = { mode: "manual", methods: (catalog.footer_payment_methods ?? []).map((item) => item.value).filter((value) => (value === method.value ? checked : (draft.footer.payments?.methods ?? []).includes(value))) }))}
+              />
+            ))}
         </div>
       </Card>
       <Card>
@@ -743,7 +802,7 @@ function SeoForm({ studio }: { studio: StudioContext }) {
 }
 
 function PublishForm({ studio }: { studio: StudioContext }) {
-  const { data, pending, load, status } = studio;
+  const { data, pending, load, status, showIssues } = studio;
   const [note, setNote] = useState("");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -751,12 +810,14 @@ function PublishForm({ studio }: { studio: StudioContext }) {
   const home = `/sitio/${data.site.subdomain}`;
   const busySaving = status === "saving" || status === "dirty";
 
-  const run = (action: () => Promise<{ ok: true; overview: typeof data; message: string } | { ok: false; message: string }>, after?: () => void) =>
+  const run = (action: () => Promise<{ ok: true; overview: typeof data; message: string } | { ok: false; message: string; issues?: Record<string, string> }>, after?: () => void) =>
     start(async () => {
       const result = await action();
       if (result.ok) {
         load(result.overview);
         after?.();
+      } else if (result.issues) {
+        showIssues(result.issues);
       }
       setFeedback({ ok: result.ok, text: result.message });
     });

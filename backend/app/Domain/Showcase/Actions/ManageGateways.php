@@ -45,6 +45,7 @@ final class ManageGateways
         $secrets = $this->secrets((string) $data['provider'], $data['mode'] ?? 'sandbox', [], $data['credentials'] ?? null, $data['status'] ?? 'pendiente');
         $credentials = $this->storeCredentials($id, $secrets);
         $this->assertProduction($data['status'] ?? 'pendiente', $data['mode'] ?? 'sandbox', $credentials);
+        $this->assertSingleActive($id, (string) $data['provider'], $data['status'] ?? 'pendiente', (string) $data['currency']);
 
         try {
             DB::table('fin_gateway_accounts')->insert([
@@ -112,6 +113,7 @@ final class ManageGateways
         $secrets = $this->secrets((string) $account->provider, $mode, $current, $incoming, $status);
         $credentials = $incoming !== null || ($mode !== $account->mode && $secrets !== []) ? $this->storeCredentials($account->id, $secrets) : $account->credentials_ref;
         $this->assertProduction($status, $mode, $credentials);
+        $this->assertSingleActive((string) $account->id, (string) $account->provider, $status, (string) $account->currency);
         $merged = [
             'fee_pct' => $data['fee_pct'] ?? $account->fee_pct,
             'fee_fixed' => $data['fee_fixed'] ?? $account->fee_fixed,
@@ -251,6 +253,19 @@ final class ManageGateways
     {
         if ($status === 'activa' && $mode === 'produccion' && $credentials === null) {
             throw ApiException::unprocessable('VT-10', 'Para activar la pasarela en producción registra sus credenciales. Se guardan cifradas y nunca se muestran.', ['field' => 'credentials']);
+        }
+    }
+
+    private function assertSingleActive(string $id, string $provider, string $status, string $currency): void
+    {
+        if ($status !== 'activa' || ! ConnectorCatalog::has($provider)) {
+            return;
+        }
+
+        $other = DB::table('fin_gateway_accounts')->where('status', 'activa')->where('currency', $currency)->where('id', '<>', $id)->whereIn('provider', ConnectorCatalog::providers())->first(['provider', 'label']);
+
+        if ($other !== null) {
+            throw ApiException::unprocessable('VT-GATEWAY-ACTIVE', "Ya cobras en {$currency} con {$other->label}. Pásala a pausada antes de activar esta cuenta: cada moneda cobra con una sola pasarela conectada.", ['field' => 'status']);
         }
     }
 

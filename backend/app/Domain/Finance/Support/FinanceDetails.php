@@ -177,8 +177,8 @@ final class FinanceDetails
         $mainProvider = $payables->filter(fn (object $row): bool => $row->provider_ref !== null)->sortByDesc(fn (object $row): float => (float) $row->amount)->first();
         $payables = $payables->reject(fn (object $row): bool => $row->kind === 'costo_adicional' && $row->approved_at === null)->values();
         $commissions = DB::table('fin_commissions')->where('reservation_id', $reservation->id)->whereNull('deleted_at')->where('status', '<>', 'anulada')->get(['code', 'kind', 'amount', 'currency', 'fx_rate', 'status']);
-        $income = $receivables->reduce(fn (BigDecimal $sum, object $row) => $sum->plus($pen($reservation->currency === 'PEN' ? Decimal::withoutIgv((string) $row->amount) : $row->amount, (string) ($row->fx_rate ?: $fx))), BigDecimal::zero());
         $collectedGross = $receivables->reduce(fn (BigDecimal $sum, object $row) => $sum->plus($pen($row->amount, (string) ($row->fx_rate ?: $fx))), BigDecimal::zero());
+        $income = NetSales::of($collectedGross, (string) $reservation->currency);
         $collected = $receivables->reduce(fn (BigDecimal $sum, object $row) => $sum->plus($pen($row->paid_amount, (string) ($row->fx_rate ?: $fx))), BigDecimal::zero());
         $costOf = fn (iterable $rows): BigDecimal => collect($rows)->reduce(fn (BigDecimal $sum, object $row) => $sum->plus($pen($row->amount, (string) ($row->fx_rate ?: 1))), BigDecimal::zero());
         $extraCost = $costOf($payables->where('kind', 'costo_adicional'));

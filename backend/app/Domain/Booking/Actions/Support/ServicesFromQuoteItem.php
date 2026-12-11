@@ -64,7 +64,7 @@ final class ServicesFromQuoteItem
         $rows = [];
 
         foreach ($components->values() as $index => $component) {
-            [$kind, $assign] = $this->kindFor((string) $component->type);
+            [$kind, $assign] = $this->kindFor((string) $component->type, (string) $component->unit);
             $quantity = $this->quantity($component);
             $times = $quantity->isGreaterThan(1) ? ' ×'.$quantity->strippedOfTrailingZeros() : '';
 
@@ -112,10 +112,11 @@ final class ServicesFromQuoteItem
         return $time === null ? null : substr((string) $time, 0, 5);
     }
 
-    private function kindFor(string $type): array
+    private function kindFor(string $type, string $unit): array
     {
         return match ($type) {
-            'Traslado', 'Transporte' => ['traslado', true],
+            'Transporte' => ['traslado', $unit !== 'pax'],
+            'Traslado' => ['traslado', true],
             'Guía', 'Tour', 'Actividad' => ['tour', true],
             'Tren', 'Entrada' => ['tren_entrada', false],
             'Alojamiento' => ['alojamiento', false],

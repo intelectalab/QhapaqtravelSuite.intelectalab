@@ -18,6 +18,8 @@ final class CardPayments
 {
     private const SESSION_MINUTES = 30;
 
+    private const INTENT_DAYS = 3;
+
     public const FAKE_TOKEN = '/^tok_(ok|51|14)_\d{4}$/';
 
     public function __construct(private readonly AgencyPaymentGateways $gateways, private readonly TenantContext $context) {}
@@ -115,6 +117,28 @@ final class CardPayments
             'txn' => $result->ok ? $result->externalId : null,
             'three_ds' => $result->payload['three_ds'] ?? null,
         ];
+    }
+
+    public function rememberIntent(string $scope, string $subject, array $data): void
+    {
+        Cache::put($this->intentKey($scope, $subject), $data, now()->addDays(self::INTENT_DAYS));
+    }
+
+    public function intent(string $scope, string $subject): ?array
+    {
+        $data = Cache::get($this->intentKey($scope, $subject));
+
+        return is_array($data) ? $data : null;
+    }
+
+    public function forgetIntent(string $scope, string $subject): void
+    {
+        Cache::forget($this->intentKey($scope, $subject));
+    }
+
+    private function intentKey(string $scope, string $subject): string
+    {
+        return 'payments:intent:'.hash('sha256', $this->context->idOrFail().'|'.$scope.'|'.$subject);
     }
 
     public function sessionSubject(?string $sessionId, string $scope): ?string

@@ -52,7 +52,7 @@ final class Portfolio
             $owner = DB::table($table)->where(Str::isUuid($code) ? 'id' : 'code', $code)->value($ownerColumn);
 
             if ($owner !== null && (string) $owner !== (string) $viewer->getKey()) {
-                return ApiException::forbidden('SEC-BR-09', "{$entity} pertenece a la cartera de otro asesor. Si necesitas trabajarla, pide a tu gerente que te la reasigne.");
+                return ApiException::forbidden('SEC-BR-09', "{$entity} pertenece a la cartera de otro asesor. Si necesitas trabajarla, pide a tu gerente que te la reasigne.", ['crm.records.reassign']);
             }
         }
 

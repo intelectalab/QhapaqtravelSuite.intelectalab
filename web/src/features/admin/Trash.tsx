@@ -4,6 +4,7 @@ import { RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { restoreRecord } from "@/app/(backoffice)/admin/respaldos/actions";
+import { TrashRecordPanel } from "./TrashRecordPanel";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions } from "@/components/table/RowActions";
 import type { Column, FilterConfig, SortOption } from "@/components/table/types";
@@ -27,6 +28,7 @@ interface Blocked {
 }
 
 export function TrashTable({ rows }: { rows: TrashItem[] }) {
+  const [viewing, setViewing] = useState<TrashItem | null>(null);
   const router = useRouter();
   const [pending, start] = useTransition();
   const [working, setWorking] = useState<string | null>(null);
@@ -53,7 +55,9 @@ export function TrashTable({ rows }: { rows: TrashItem[] }) {
       mobile: "title",
       cell: (row) => (
         <span className="block min-w-0">
-          <b className="block truncate text-[13.5px] font-semibold">{row.label}</b>
+          <button type="button" data-testid={`trash-view:${row.table}:${row.id}`} onClick={() => setViewing(row)} className="block max-w-full truncate text-left text-[13.5px] font-semibold hover:underline">
+            {row.label}
+          </button>
           <span className="text-[11.5px] text-fg-3">{row.module}</span>
         </span>
       ),
@@ -133,6 +137,14 @@ export function TrashTable({ rows }: { rows: TrashItem[] }) {
         emptyTitle="La papelera está vacía"
       />
       <p className="mt-3 flex items-center gap-1.5 text-[12px] text-fg-3"><Trash2 size={13} />Lo borrado se queda aquí hasta que lo restaures. Los respaldos también lo incluyen.</p>
+      <TrashRecordPanel
+        item={viewing}
+        onClose={() => setViewing(null)}
+        onRestore={(item) => {
+          setViewing(null);
+          restore(item.table, item.id, item.label, item);
+        }}
+      />
     </>
   );
 }

@@ -12,7 +12,7 @@ import { MiniTable, ProgressBar } from "@/components/ui/MiniTable";
 import { ThresholdGauge } from "@/components/ui/ThresholdGauge";
 import { SOFT_TINT, TintCardTitle } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMargin, formatMoney } from "@/lib/format";
 import type { QuoteAuditEvent, QuoteDetail, QuoteTimelineEvent } from "@/lib/quotes";
 import { statusLabel } from "@/lib/tone";
 import { QuoteRecordViewAction } from "./QuoteActions";
@@ -105,7 +105,7 @@ export function VersionsSection({ quote }: { quote: QuoteDetail }) {
             <td>{version.author}</td>
             <td className="text-right tabular-nums">{version.item_count ?? version.items.length}</td>
             <td className="text-right font-mono">{formatMoney(version.totals.grand, quote.currency)}</td>
-            {quote.see_margin && <td className={cn("text-right font-mono", version.totals.margin_pct !== null && Number(version.totals.margin_pct) < Number(quote.approval_rules.margin_floor) ? "text-warn" : "text-ok")}>{version.totals.margin_pct !== null ? `${version.totals.margin_pct} %` : "—"}</td>}
+            {quote.see_margin && <td className={cn("text-right font-mono", version.totals.margin_pct !== null && Number(version.totals.margin_pct) < Number(quote.approval_rules.margin_floor) ? "text-warn" : "text-ok")}>{version.totals.margin_pct !== null ? formatMargin(version.totals.margin_pct) : "—"}</td>}
             <td className="text-right tabular-nums">{Number(version.discount_pct) > 0 ? `${version.discount_pct} %` : "—"}</td>
             <td>
               <span className="flex flex-wrap items-center gap-1.5">
@@ -181,7 +181,7 @@ export function PricingSection({ quote }: { quote: QuoteDetail }) {
           <dd className="text-right font-mono">{formatMoney(version.totals.discount, quote.currency)}</dd>
           <dt className="border-t border-line-2 pt-1.5 font-semibold">Utilidad</dt>
           <dd className="border-t border-line-2 pt-1.5 text-right font-mono font-semibold">
-            {formatMoney(version.totals.profit ?? 0, quote.currency)} · {version.totals.margin_pct ?? "—"} %
+            {formatMoney(version.totals.profit ?? 0, quote.currency)} · {version.totals.margin_pct !== null ? formatMargin(version.totals.margin_pct) : "—"}
           </dd>
         </dl>
       </Card>

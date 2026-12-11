@@ -54,7 +54,7 @@ function RateFields({ product, agencies, rate }: { product: Product; agencies: A
   );
 }
 
-function RateForm({ product, agencies, rate }: { product: Product; agencies: Agency[]; rate?: B2bRate }) {
+export function RateForm({ product, agencies, rate }: { product: Product; agencies: Agency[]; rate?: B2bRate }) {
   const router = useRouter();
   return (
     <PanelAction<StepResult>
@@ -73,7 +73,7 @@ function RateForm({ product, agencies, rate }: { product: Product; agencies: Age
   );
 }
 
-function RemoveRate({ product, rate }: { product: Product; rate: B2bRate }) {
+export function RemoveRate({ product, rate }: { product: Product; rate: B2bRate }) {
   const router = useRouter();
   return (
     <PanelAction<StepResult>

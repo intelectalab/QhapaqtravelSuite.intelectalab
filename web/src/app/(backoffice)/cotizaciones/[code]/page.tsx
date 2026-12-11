@@ -16,7 +16,7 @@ import { QuoteDuplicateAction, QuoteReassignAction } from "@/features/quotes/Quo
 import { QuoteExternalOffers } from "@/features/quotes/QuoteExternalOffers";
 import { ActivitySection, DetailSection, PricingSection, TrackingSection, VersionsSection } from "@/features/quotes/QuoteSections";
 import { QuoteWizardAction } from "@/features/quotes/wizard/QuoteWizard";
-import { formatDate, formatDateTime, formatMoney, shortName } from "@/lib/format";
+import { formatDate, formatDateTime, formatMargin, formatMoney, shortName } from "@/lib/format";
 import { paxLabel, QUOTE_JOURNEY } from "@/lib/quotes";
 import { resolveSections } from "@/lib/sections";
 import { isOutOfPortfolio } from "@/lib/server/detail";
@@ -101,7 +101,7 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
             <QuoteLifecycleActions quote={quote} />
             {quote.can.duplicate && <QuoteDuplicateAction quote={quote} />}
             {quote.can.reassign && quote.status !== "convertida" && <QuoteReassignAction quote={quote} advisors={advisors} />}
-            {conversion && <QuoteConvertAction conversion={conversion} lockVersion={quote.lock_version} canVersion={quote.can.edit} />}
+            {conversion && <QuoteConvertAction conversion={conversion} lockVersion={quote.lock_version} canVersion={quote.can.edit} hasOpportunity={quote.opportunity !== null} />}
           </div>
         }
       />
@@ -144,7 +144,7 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
         {quote.margin_pct === null ? (
           <TintTile icon={Percent} label="Descuento" value={`${Number(quote.versions[0]?.discount_pct ?? 0)} %`} note={`Versión ${quote.version}`} info={<p>Descuento aplicado en la última versión de la cotización.</p>} />
         ) : (
-          <TintTile icon={Wallet} label="Margen" value={`${quote.margin_pct} %`} note={`Descuento ${Number(quote.versions[0]?.discount_pct ?? 0)} %`} info={<p>Margen de la versión vigente: venta neta sin impuestos menos el costo de los servicios, dividido entre la venta neta.</p>} />
+          <TintTile icon={Wallet} label="Margen" value={formatMargin(quote.margin_pct)} note={`Descuento ${Number(quote.versions[0]?.discount_pct ?? 0)} %`} info={<p>Margen de la versión vigente: venta neta sin impuestos menos el costo de los servicios, dividido entre la venta neta.</p>} />
         )}
         <TintTile icon={BriefcaseBusiness} label="Vendedor" value={<span className="flex items-center gap-2 text-[16px]"><Avatar name={quote.owner.name} size="xs" solid />{shortName(quote.owner.name)}</span>} note="Responsable de la cotización" info={<p>Asesor dueño de la cotización: quien la creó o a quien se la reasignaron después.</p>} />
       </section>

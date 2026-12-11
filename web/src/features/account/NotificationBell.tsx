@@ -8,6 +8,7 @@ import { readAllNotifications } from "@/app/(backoffice)/cuenta/actions";
 import { cn } from "@/lib/cn";
 import type { NotificationFeed } from "@/lib/account";
 import { formatDateTime } from "@/lib/format";
+import { useRealtimeNotice } from "@/lib/realtime";
 
 const REFRESH_MS = 60_000;
 
@@ -34,7 +35,7 @@ async function fetchFeed(url: string): Promise<FeedResult> {
   }
 }
 
-export function NotificationBell({ feedUrl = "/cuenta/notificaciones", readAll = readAllNotifications, logHref = "/admin/notificaciones", emptyHint = "Aquí aparecerán los avisos que te envíe el sistema." }: { feedUrl?: string; readAll?: () => Promise<number | null>; logHref?: string; emptyHint?: string } = {}) {
+export function NotificationBell({ feedUrl = "/cuenta/notificaciones", readAll = readAllNotifications, logHref = "/admin/notificaciones", emptyHint = "Aquí aparecerán los avisos que te envíe el sistema.", realtimeUrl = null }: { feedUrl?: string; readAll?: () => Promise<number | null>; logHref?: string; emptyHint?: string; realtimeUrl?: string | null } = {}) {
   const [feed, setFeed] = useState<NotificationFeed | null>(null);
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -50,6 +51,8 @@ export function NotificationBell({ feedUrl = "/cuenta/notificaciones", readAll =
       }
     });
   }, [feedUrl]);
+
+  useRealtimeNotice(expired ? null : realtimeUrl, refresh);
 
   useEffect(() => {
     if (expired) return;

@@ -13,6 +13,7 @@ import { TextArea } from "@/components/ui/TextArea";
 import { cn } from "@/lib/cn";
 import type { PaymentRow, PaymentsOverview, TransferProofState } from "@/lib/finance";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { visibleProviderRef } from "@/lib/payment-gateway";
 import { statusLabel } from "@/lib/tone";
 import { FinanceStep, SummaryBox, type StepButton } from "./FinanceStep";
 
@@ -22,7 +23,7 @@ function paymentSummary(row: PaymentRow) {
   return [
     { label: "Pago", value: `${row.code} · ${row.method}` },
     { label: "Reserva", value: `${row.reservation.code}${row.client ? ` · ${row.client}` : ""}` },
-    { label: "Referencia", value: row.reference ?? "Sin referencia" },
+    { label: "Referencia", value: visibleProviderRef(row.reference) ?? "Sin referencia" },
     { label: "Monto", value: formatMoney(row.amount, row.currency), strong: true },
   ];
 }
@@ -173,7 +174,7 @@ export function PaymentsTable({ data }: { data: PaymentsOverview }) {
         <div className="min-w-0">
           <span className="font-semibold">{row.method}</span>
           <small className="block text-xs text-fg-3">
-            {row.code} · {row.gateway_refund_ref ? `Devuelto por la pasarela · ${row.gateway_refund_ref}` : (row.reference ?? "Sin referencia")}
+            {row.code} · {row.gateway_refund_ref ? ["Devuelto por la pasarela", visibleProviderRef(row.gateway_refund_ref)].filter(Boolean).join(" · ") : (visibleProviderRef(row.reference) ?? "Sin referencia")}
           </small>
         </div>
       ),

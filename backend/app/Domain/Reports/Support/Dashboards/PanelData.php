@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Reports\Support\Dashboards;
 
 use App\Domain\Crm\Support\Portfolio;
+use App\Domain\Finance\Support\NetSales;
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Reports\Support\KpiReport;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Database\Query\Builder;
@@ -60,7 +62,7 @@ final class PanelData
         $start = $this->monthStart()->subMonths(self::MONTHS - 1);
         $month = "to_char(r.created_at at time zone '{$timezone}', 'YYYY-MM')";
         $sold = $this->reservations($viewer)->whereIn('r.status', KpiReport::SOLD)->where('r.created_at', '>=', $start->copy()->utc());
-        $sales = (clone $sold)->selectRaw("{$month} as month, sum(r.total_amount * r.fx_rate) as sales, count(*) as total")->groupBy('month')->get()->keyBy('month');
+        $sales = (clone $sold)->selectRaw("{$month} as month, sum(r.total_amount * r.fx_rate) as sales, sum(".NetSales::sql('r.total_amount', 'r.currency', 'r.fx_rate').') as net, count(*) as total')->groupBy('month')->get()->keyBy('month');
         $costs = (clone $sold)->join('booking_reservation_services as s', 's.reservation_id', '=', 'r.id')->where('s.status', '<>', 'cancelado')
             ->selectRaw("{$month} as month, sum(s.cost_amount * coalesce(s.fx_rate, 1)) as cost")->groupBy('month')->pluck('cost', 'month');
         $leads = Portfolio::scope(DB::table('crm_leads as r')->whereNull('r.deleted_at'), $viewer, 'r.owner_id')->where('r.status', '<>', 'duplicado')->where('r.created_at', '>=', $start->copy()->utc())
@@ -72,6 +74,7 @@ final class PanelData
             $date = $start->copy()->addMonths($offset);
             $key = $date->format('Y-m');
             $amount = round((float) ($sales[$key]->sales ?? 0), 2);
+            $net = round((float) ($sales[$key]->net ?? 0), 2);
             $cost = round((float) ($costs[$key] ?? 0), 2);
 
             return [
@@ -79,7 +82,7 @@ final class PanelData
                 'label' => ucfirst(rtrim($date->locale('es')->isoFormat('MMM'), '.')),
                 'sales' => $amount,
                 'cost' => $cost,
-                'margin' => $amount > 0 && $cost > 0 ? round(($amount - $cost) / $amount * 100, 1) : null,
+                'margin' => $net > 0 && $cost > 0 ? round(($net - $cost) / $net * 100, 1) : null,
                 'reservations' => (int) ($sales[$key]->total ?? 0),
                 'leads' => (int) ($leads[$key] ?? 0),
                 'quotes' => (int) ($quotes[$key] ?? 0),
@@ -174,7 +177,7 @@ final class PanelData
             ->leftJoin('ops_guides as g', 'g.id', '=', 'd.guide_id')
             ->whereNull('p.deleted_at')->whereIn('d.status', ['abierta', 'completa'])->where('d.departure_date', '>=', $this->today())
             ->orderBy('d.departure_date')->orderBy('d.departure_time')->limit($limit)
-            ->get(['d.ref', 'd.departure_date', 'd.departure_time', 'd.capacity', 'd.sold', 'd.status', 'p.name as product', 'g.full_name as guide'])
+            ->get(['d.ref', 'd.departure_date', 'd.departure_time', 'd.capacity', 'd.sold', 'd.status', 'p.name as product', 'g.full_name as guide', ...OpsCommon::orderResources()])
             ->map(fn (object $row): array => [
                 'ref' => $row->ref,
                 'product' => $row->product,
@@ -182,7 +185,8 @@ final class PanelData
                 'time' => $row->departure_time === null ? null : substr((string) $row->departure_time, 0, 5),
                 'capacity' => (int) $row->capacity,
                 'sold' => (int) $row->sold,
-                'guide' => $row->guide,
+                'guide' => $row->guide ?? $row->order_guide,
+                'guide_from_order' => $row->guide === null && $row->order_guide !== null,
             ]);
     }
 

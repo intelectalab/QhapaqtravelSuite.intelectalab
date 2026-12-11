@@ -125,7 +125,7 @@ export function AdminStep({ form, set, errors }: StepProps) {
       <Grid>
         <TextField label="Teléfono (opcional)" name="admin_phone" value={form.admin_phone} onChange={(event) => set({ admin_phone: event.target.value })} error={errors.admin_phone} inputMode="tel" icon={<Phone size={17} />} />
         <div className="flex items-end pb-1">
-          <SwitchField label="Verificación en dos pasos obligatoria" name="admin_mfa" checked={form.admin_mfa} onCheckedChange={(checked) => set({ admin_mfa: checked })} hint="Se le pedirá en su primer acceso." />
+          <SwitchField label="Exigirle siempre la verificación en dos pasos" name="admin_mfa" checked={form.admin_mfa} onCheckedChange={(checked) => set({ admin_mfa: checked })} hint="Se le pide aunque la política de roles de Configuración no lo haga, salvo con «No pedir código a nadie»." />
         </div>
       </Grid>
       <Note>Recibirá una invitación con un enlace de un solo uso, válido 72 horas. La contraseña nunca viaja por correo.</Note>
@@ -272,7 +272,7 @@ export function ReviewStep({ form, options }: StepProps) {
     ["Empresa", [["Razón social", form.legal_name], ["RUC", form.ruc], ["Tipo", form.business_type]]],
     ["Región", [["País", form.country], ["Monedas", `${form.base_currency} y ${form.alt_currency}`], ["Zona", form.timezone]]],
     ["Sede y administrador", [["Sede", `${form.sede_name} · ${form.sede_city}`], ["Administrador", form.admin_name], ["Correo", form.admin_email]]],
-    ["Acceso", [["Roles", `${roles.length}: ${roles.map((role) => role.name).join(", ")}`], ["Plantilla", options.templates.find((item) => item.value === form.permission_template)?.label ?? ""], ["Dos pasos", form.admin_mfa ? "Obligatoria" : "Opcional"]]],
+    ["Acceso", [["Roles", `${roles.length}: ${roles.map((role) => role.name).join(", ")}`], ["Plantilla", options.templates.find((item) => item.value === form.permission_template)?.label ?? ""], ["Dos pasos", form.admin_mfa ? "Siempre" : "Según la política de roles"]]],
     ["Configuración", [["Cotización", `${form.quote_validity_days} días · bloqueo ${form.hold_minutes} min`], ["Impuesto", `IGV ${form.tax_pct} % · anticipo ${form.advance_pct} %`], ["Series", `${form.invoice_series} y ${form.receipt_series}`], ["Canales", channels.map((channel) => channel.label).join(", ") || "Ninguno"]]],
   ];
   const checks: [string, boolean][] = [

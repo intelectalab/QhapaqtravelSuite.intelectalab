@@ -28,7 +28,12 @@ final class OpenAiSalesAssistant implements SalesAssistant
         'summary' => 'Resume el registro o el texto del pedido para alguien del equipo que lo retoma: qué quiere el cliente, fechas, pasajeros, presupuesto, lo acordado y lo pendiente. Máximo 150 palabras.',
     ];
 
-    private const IMPORT_TASK = 'Extrae los productos turísticos (tours, paquetes, traslados, excursiones) que se ofrecen en el material. Para cada uno: name es el nombre comercial; destination la ciudad o región principal, escrita como en la lista de destinos conocidos si coincide; duration_days los días que dura (1 si es un tour de horas o de un día); price el precio por persona solo con números y punto decimal, o null si no aparece; currency el código ISO de la moneda (PEN si dice S/ o soles, USD si dice US$ o dólares); confidence de 0 a 1 según qué tan claro está el dato en el material. No inventes productos ni precios. Ignora menús, avisos legales y textos que no sean productos.';
+    private const IMPORT_TASK = 'Extrae los productos turísticos (tours, paquetes, traslados, excursiones) que se ofrecen en el material. Para cada uno: name es el nombre comercial; '
+        .'destination es el destino del catálogo de la agencia donde se vende el producto, escrito exactamente como aparece en la lista de destinos de la agencia: elige la ciudad o el departamento desde donde se opera (un tour al Cañón del Colca va en Arequipa; uno a Machu Picchu, en Cusco) y usa el atractivo solo si la lista no tiene su ciudad; si ningún destino de la lista encaja, null. Nunca escribas un destino que no esté en la lista; '
+        .'place es el lugar o atractivo tal como lo nombra el material (por ejemplo, Cañón del Colca), o null; '
+        .'duration_days los días que dura (1 si es un tour de horas o de un día) y duration_stated true solo si el material dice la duración; '
+        .'price el precio por persona solo con números y punto decimal, o null si no aparece; currency el código ISO de la moneda (PEN si dice S/ o soles, USD si dice US$ o dólares) y currency_stated true solo si el material muestra la moneda. '
+        .'No inventes productos, precios, duraciones ni destinos. Ignora menús, avisos legales y textos que no sean productos.';
 
     public function __construct(private readonly OpenAiClient $client, private readonly DocumentText $documents) {}
 
@@ -64,10 +69,10 @@ final class OpenAiSalesAssistant implements SalesAssistant
 
         try {
             $content = [
-                ['type' => 'input_text', 'text' => 'Destinos conocidos de la agencia: '.(implode(', ', array_values($context['destinations'] ?? [])) ?: 'ninguno todavía').'.'],
+                ['type' => 'input_text', 'text' => "Destinos de la agencia (ruta y tipo):\n".(implode("\n", array_values($context['destination_tree'] ?? $context['destinations'] ?? [])) ?: 'ninguno todavía')],
                 ...$this->material($sourceType, $source, $context),
             ];
-            $result = $this->client->structured(self::ROLE."\n\n".self::IMPORT_TASK, $content, 'productos_importados', $this->productsSchema());
+            $result = $this->client->structured(self::ROLE."\n\n".self::IMPORT_TASK, $content, 'productos_importados', $this->productsSchema(array_values($context['destinations'] ?? [])));
         } catch (RuntimeException $e) {
             return AiCompletion::failed($e->getMessage());
         }
@@ -86,10 +91,12 @@ final class OpenAiSalesAssistant implements SalesAssistant
                 'key' => 'P'.($index + 1),
                 'name' => $name,
                 'destination' => filled($item['destination'] ?? null) ? trim((string) $item['destination']) : null,
+                'place' => filled($item['place'] ?? null) ? Str::limit(trim((string) $item['place']), 120, '') : null,
                 'duration_days' => max(1, min(60, (int) ($item['duration_days'] ?? 1))),
+                'duration_stated' => (bool) ($item['duration_stated'] ?? false),
                 'price' => $price !== null && $price !== '' && is_numeric($price) ? $price : null,
                 'currency' => preg_match('/^[A-Z]{3}$/', $currency) === 1 ? $currency : 'PEN',
-                'confidence' => round(max(0.0, min(1.0, (float) ($item['confidence'] ?? 0.5))), 2),
+                'currency_stated' => (bool) ($item['currency_stated'] ?? false),
             ];
         }
 
@@ -184,17 +191,19 @@ final class OpenAiSalesAssistant implements SalesAssistant
         };
     }
 
-    private function productsSchema(): array
+    private function productsSchema(array $destinations): array
     {
         $nullableText = ['type' => ['string', 'null']];
 
         return $this->object(['products' => ['type' => 'array', 'items' => $this->object([
             'name' => ['type' => 'string'],
-            'destination' => $nullableText,
+            'destination' => $destinations === [] ? $nullableText : ['type' => ['string', 'null'], 'enum' => [...array_map('strval', $destinations), null]],
+            'place' => $nullableText,
             'duration_days' => ['type' => 'integer'],
+            'duration_stated' => ['type' => 'boolean'],
             'price' => $nullableText,
             'currency' => ['type' => 'string'],
-            'confidence' => ['type' => 'number'],
+            'currency_stated' => ['type' => 'boolean'],
         ])]]);
     }
 

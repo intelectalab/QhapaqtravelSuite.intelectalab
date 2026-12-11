@@ -67,6 +67,21 @@
         <env name="TELESCOPE_ENABLED" value="false" force="true"/>
         <env name="NIGHTWATCH_ENABLED" value="false" force="true"/>
         <env name="DNS_RESOLVER" value="fake" force="true"/>
+        <env name="FISCAL_GATEWAY" value="fake" force="true"/>
+        <env name="PAYMENT_GATEWAY" value="fake" force="true"/>
+        <env name="MESSAGING_CHANNEL" value="fake" force="true"/>
+        <env name="WHATSAPP_CLOUD" value="fake" force="true"/>
+        <env name="REVIEWS_PROVIDER" value="fake" force="true"/>
+        <env name="FX_RATE_PROVIDER" value="fake" force="true"/>
+        <env name="ANTIVIRUS_PROVIDER" value="fake" force="true"/>
+        <env name="PUSH_PROVIDER" value="fake" force="true"/>
+        <env name="OTA_PROVIDER" value="fake" force="true"/>
+        <env name="ACCOUNTING_PROVIDER" value="fake" force="true"/>
+        <env name="TRAVEL_INVENTORY_PROVIDER" value="fake" force="true"/>
+        <env name="RUC_LOOKUP_PROVIDER" value="fake" force="true"/>
+        <env name="PLATFORM_CHECKOUT_PROVIDER" value="fake" force="true"/>
+        <env name="DOMAIN_PROVISIONER" value="fake" force="true"/>
+        <env name="TRACKING_PROVIDER" value="fake" force="true"/>
         <env name="BACKUP_LOCAL_PATH" value="/tmp/kipu-pruebas-respaldos/diarias" force="true"/>
         <env name="BACKUP_EXTRACTIONS_PATH" value="/tmp/kipu-pruebas-respaldos/extracciones" force="true"/>
         <env name="BACKUP_WORK_PATH" value="/tmp/kipu-pruebas-respaldos/trabajo" force="true"/>

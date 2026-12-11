@@ -1,9 +1,9 @@
 "use client";
 
-import { Ban, BookOpenText, CheckCircle2, CircleSlash, Clock, ExternalLink, Eye, FilePen, Mail, MailCheck, MailX, MegaphoneOff, MessageSquareReply, MessagesSquare, MousePointerClick, Pause, Play, Plus, Send, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
+import { Ban, CheckCircle2, Clock, ExternalLink, Eye, FilePen, Mail, MailCheck, MailX, MegaphoneOff, MessageSquareReply, MessagesSquare, MousePointerClick, Pause, Play, Plus, Send, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { changePopupStatus, changePostStatus, createPopup, createPost, deleteComment, deletePopup, deletePost, moderateComment, replyComment, updatePopup, updatePost } from "@/app/plataforma/(consola)/marketing-vitrina/landing-actions";
+import { changePopupStatus, createPopup, deleteComment, deletePopup, moderateComment, replyComment, updatePopup } from "@/app/plataforma/(consola)/marketing-vitrina/landing-actions";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
@@ -11,19 +11,16 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { ChipToggleGroup } from "@/components/ui/ChipToggleGroup";
 import { SelectField } from "@/components/ui/SelectField";
-import { SwitchField } from "@/components/ui/SwitchField";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { type CommentsOverview, type ConsoleComment, type ConsolePopup, type ConsolePost, faqToText, type PopupsOverview, type PostsOverview, type Subscriber, type SubscribersOverview } from "@/lib/landing-content";
+import { type CommentsOverview, type ConsoleComment, type ConsolePopup, type PopupsOverview, type Subscriber, type SubscribersOverview } from "@/lib/landing-content";
 import type { Tone } from "@/lib/tone";
 import { ConsoleAction } from "./ConsoleAction";
 
 const COMMENT_TONE: Record<ConsoleComment["status"], Tone> = { pendiente: "warn", aprobado: "ok", rechazado: "mute", spam: "bad" };
 
 const POPUP_TONE: Record<ConsolePopup["status"], Tone> = { borrador: "mute", activo: "ok", pausado: "warn" };
-
-const POST_TONE: Record<ConsolePost["status"], Tone> = { borrador: "warn", publicado: "ok", archivado: "mute" };
 
 const SUBSCRIBER_TONE: Record<Subscriber["status"], Tone> = { pendiente: "warn", confirmado: "ok", baja: "mute" };
 
@@ -181,78 +178,4 @@ export function SubscribersTable({ overview }: { overview: SubscribersOverview }
     { id: "source", label: "Mejor origen", tone: "t1", icon: <MousePointerClick size={19} />, display: best?.label ?? "—", note: best ? `${best.confirmed} ${best.confirmed === 1 ? "confirmado" : "confirmados"}` : undefined, info: <p>Lugar de la página que trajo más suscriptores confirmados: pie, blog, 60 % del artículo o popup al salir.</p>, matches: (row) => row.source === best?.value },
   ];
   return <DataTable screen="plataforma-landing-boletin" rows={overview.items} columns={columns} getKey={(row) => row.id} entityLabel="suscriptores" searchText={(row) => row.email} searchPlaceholder="Buscar correo" metrics={metrics} filters={[{ id: "origen", label: "Origen", options: overview.sources, value: (row) => row.source }]} sorts={[{ id: "created", label: "Fecha", type: "date", value: (row) => row.created_at }]} emptyTitle="Aún no hay suscriptores" />;
-}
-
-function PostFields({ overview, post }: { overview: PostsOverview; post?: ConsolePost }) {
-  const [category, setCategory] = useState(post?.category ?? overview.categories[0]?.value ?? "");
-  const [featured, setFeatured] = useState(post?.featured ?? false);
-  const [comments, setComments] = useState(post?.allow_comments ?? true);
-  return (
-    <>
-      <TextField label="Título" name="title" required maxLength={200} defaultValue={post?.title} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Complemento del título" name="title_accent" maxLength={120} defaultValue={post?.title_accent ?? ""} hint="Opcional, se muestra en color." />
-        <TextField label="Dirección" name="slug" maxLength={150} defaultValue={post?.slug ?? ""} hint="Se arma del título si la dejas vacía." />
-      </div>
-      <TextArea label="Resumen" name="excerpt" rows={2} required maxLength={320} defaultValue={post?.excerpt} hint="Se usa en las tarjetas y como descripción para buscadores." />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField label="Categoría" name="category" options={overview.categories} value={category} onChange={setCategory} />
-        <TextField label="Palabra clave" name="focus_keyword" required maxLength={120} defaultValue={post?.focus_keyword} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Autor" name="author_name" maxLength={80} defaultValue={post?.author_name ?? ""} />
-        <TextField label="Cargo del autor" name="author_role" maxLength={120} defaultValue={post?.author_role ?? ""} />
-      </div>
-      <TextArea label="Contenido" name="body" rows={14} defaultValue={post?.body ?? ""} hint={`Al menos ${overview.rules.min_words} palabras para publicar. «## » abre una sección del índice, «- » una lista, «> Título: texto» un consejo, «| a | b |» una tabla y [[maqueta:cotizador]] la maqueta del cotizador.`} />
-      <TextArea label="Preguntas frecuentes" name="faq" rows={5} defaultValue={post ? faqToText(post.faq) : ""} hint="Una pregunta por bloque: la pregunta en la primera línea y la respuesta debajo. Deja una línea en blanco entre bloques." />
-      <SwitchField label="Destacar en el blog" name="featured" checked={featured} onCheckedChange={setFeatured} hint="Solo un artículo se destaca a la vez." />
-      <SwitchField label="Recibir comentarios" name="allow_comments" checked={comments} onCheckedChange={setComments} />
-    </>
-  );
-}
-
-function PostActions({ post, overview }: { post: ConsolePost; overview: PostsOverview }) {
-  return (
-    <RowActions>
-      <RowIcon tone="view" label="Ver en el blog" icon={<ExternalLink size={15} />} href={post.status === "publicado" ? post.href : undefined} disabledHint={post.status === "publicado" ? undefined : "Todavía no está publicado"} />
-      <ConsoleAction id={`post-editar-${post.id}`} label="Editar" icon={<FilePen size={15} />} rowTone="edit" title="Editar artículo" description={post.title} submitLabel="Guardar" action={updatePost} fields={{ id: post.id }}>
-        <PostFields overview={overview} post={post} />
-      </ConsoleAction>
-      {post.next.map((next) => (
-        <ConsoleAction key={next.value} id={`post-${next.value}-${post.id}`} label={next.label} icon={next.value === "publicado" ? <Sparkles size={15} /> : next.value === "archivado" ? <CircleSlash size={15} /> : <FilePen size={15} />} rowTone="neutral" title={`${next.label}: ${post.title}`} description={next.value === "publicado" ? `Se publica en /software/blog con ${post.word_count} palabras.` : next.value === "archivado" ? "Deja de verse en el blog; conserva lecturas y comentarios." : "Sale del blog y vuelve a borrador para editarlo."} submitLabel={next.label} action={changePostStatus} fields={{ id: post.id, status: next.value }} />
-      ))}
-      {post.deletable ? (
-        <ConsoleAction id={`post-eliminar-${post.id}`} label="Eliminar" icon={<Trash2 size={15} />} rowTone="delete" title="Eliminar borrador" description={post.title} submitLabel="Eliminar" action={deletePost} fields={{ id: post.id }} />
-      ) : (
-        <RowIcon tone="delete" label="Eliminar" disabledHint="Ya se publicó: archívalo para retirarlo" />
-      )}
-    </RowActions>
-  );
-}
-
-export function PostsTable({ overview }: { overview: PostsOverview }) {
-  const columns: Column<ConsolePost>[] = [
-    { id: "post", header: "Artículo", mobile: "title", cell: (row) => <span className="flex max-w-[420px] flex-col whitespace-normal"><b className="text-[13.5px] leading-snug">{row.title}</b><small className="text-[12px] text-fg-3">{row.category_label ?? "Sin categoría"} · {row.author_name ?? "Equipo KipuControl"}{row.featured ? " · destacado" : ""}</small></span> },
-    { id: "words", header: "Palabras", align: "right", wideOnly: true, cell: (row) => <span className={row.word_count < overview.rules.min_words ? "font-mono text-[13px] text-bad" : "font-mono text-[13px]"}>{formatNumber(row.word_count)}</span> },
-    { id: "reads", header: "Lecturas", align: "right", cell: (row) => <span className="font-mono text-[13px]">{formatNumber(row.reads)}</span> },
-    { id: "comments", header: "Comentarios", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.comments.approved}{row.comments.pending > 0 && <small className="block text-[11.5px] text-warn">{row.comments.pending} por revisar</small>}</span> },
-    { id: "published", header: "Publicado", wideOnly: true, cell: (row) => <span className="whitespace-nowrap text-[12.5px] text-fg-2">{row.published_at ? formatDateTime(row.published_at) : "—"}</span> },
-    { id: "status", header: "Estado", mobile: "detail", cell: (row) => <Badge tone={POST_TONE[row.status]}>{row.status_label}</Badge> },
-    { id: "actions", header: "", cell: (row) => <PostActions post={row} overview={overview} /> },
-  ];
-  const metrics: MetricFilter<ConsolePost>[] = [
-    { id: "published", label: "Publicados", tone: "ok", icon: <BookOpenText size={19} />, info: <p>Artículos visibles en /software/blog. También salen en el sitemap y en /llms.txt.</p>, matches: (row) => row.status === "publicado" },
-    { id: "drafts", label: "Borradores", tone: "warn", icon: <FilePen size={19} />, info: <p>Artículos en preparación. Para publicarlos necesitan categoría y al menos {overview.rules.min_words} palabras.</p>, matches: (row) => row.status === "borrador" },
-    { id: "reads", label: "Lecturas", tone: "t1", icon: <Eye size={19} />, display: formatNumber(overview.counts.reads), note: "Una por visitante al día", info: <p>Suma de lecturas de todos los artículos. Se cuenta una vez por visitante y día, sin cookies.</p>, matches: (row) => row.reads > 0 },
-  ];
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
-        <ConsoleAction id="post-nuevo" label="Nuevo artículo" icon={<Plus size={16} />} variant="primary" title="Nuevo artículo" description="Se guarda como borrador en el blog de KipuControl." submitLabel="Crear borrador" action={createPost}>
-          <PostFields overview={overview} />
-        </ConsoleAction>
-      </div>
-      <DataTable screen="plataforma-landing-articulos" rows={overview.items} columns={columns} getKey={(row) => row.id} entityLabel="artículos" searchText={(row) => `${row.title} ${row.focus_keyword} ${row.author_name ?? ""}`} searchPlaceholder="Buscar artículo o palabra clave" metrics={metrics} filters={[{ id: "categoria", label: "Categoría", options: overview.categories, value: (row) => row.category ?? "" }]} sorts={[{ id: "reads", label: "Lecturas", type: "number", value: (row) => row.reads }]} emptyTitle="Aún no hay artículos" />
-    </div>
-  );
 }

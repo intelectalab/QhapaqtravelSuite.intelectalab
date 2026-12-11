@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Reports\Support;
 
+use App\Domain\Crm\Support\LeadConversion;
 use App\Domain\Crm\Support\Portfolio;
+use App\Domain\Finance\Support\DebtAging;
+use App\Domain\Finance\Support\NetSales;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Database\Query\Builder;
@@ -38,7 +41,7 @@ final class KpiReport
                 'sales' => $current['sales'],
                 'sales_previous' => $previous['sales'] ?? 0,
                 'sales_period' => $months->sum('sales'),
-                'margin_pct' => $months->sum('sales') > 0 ? round(($months->sum('sales') - $months->sum('cost')) / $months->sum('sales') * 100, 1) : null,
+                'margin_pct' => $months->sum('net') > 0 ? round(($months->sum('net') - $months->sum('cost')) / $months->sum('net') * 100, 1) : null,
                 'reservations' => $months->sum('reservations'),
                 'ticket' => $months->sum('reservations') > 0 ? round($months->sum('sales') / $months->sum('reservations'), 2) : null,
                 'lead_conversion' => $leads['rate'],
@@ -67,7 +70,7 @@ final class KpiReport
         $timezone = $this->context->timezone();
         $month = "to_char(r.created_at at time zone '{$timezone}', 'YYYY-MM')";
         $sold = $this->reservations($viewer)->whereIn('r.status', self::SOLD)->where('r.created_at', '>=', $start->copy()->utc());
-        $sales = (clone $sold)->selectRaw("{$month} as month, sum(r.total_amount * r.fx_rate) as sales, count(*) as total")->groupBy('month')->get()->keyBy('month');
+        $sales = (clone $sold)->selectRaw("{$month} as month, sum(r.total_amount * r.fx_rate) as sales, sum(".NetSales::sql('r.total_amount', 'r.currency', 'r.fx_rate').') as net, count(*) as total')->groupBy('month')->get()->keyBy('month');
         $costs = (clone $sold)->join('booking_reservation_services as s', 's.reservation_id', '=', 'r.id')->where('s.status', '<>', 'cancelado')
             ->selectRaw("{$month} as month, sum(s.cost_amount * coalesce(s.fx_rate, 1)) as cost")->groupBy('month')->pluck('cost', 'month');
         $leads = Portfolio::scope(DB::table('crm_leads as r')->whereNull('r.deleted_at'), $viewer, 'r.owner_id')->where('r.created_at', '>=', $start->copy()->utc())
@@ -79,14 +82,16 @@ final class KpiReport
             $date = $start->copy()->addMonths($offset);
             $key = $date->format('Y-m');
             $amount = round((float) ($sales[$key]->sales ?? 0), 2);
+            $net = round((float) ($sales[$key]->net ?? 0), 2);
             $cost = round((float) ($costs[$key] ?? 0), 2);
 
             return [
                 'key' => $key,
                 'label' => ucfirst(rtrim($date->locale('es')->isoFormat('MMM'), '.')),
                 'sales' => $amount,
+                'net' => $net,
                 'cost' => $cost,
-                'margin_pct' => $amount > 0 && $cost > 0 ? round(($amount - $cost) / $amount * 100, 1) : null,
+                'margin_pct' => $net > 0 && $cost > 0 ? round(($net - $cost) / $net * 100, 1) : null,
                 'reservations' => (int) ($sales[$key]->total ?? 0),
                 'leads' => (int) ($leads[$key] ?? 0),
                 'quotes' => (int) ($quotes[$key] ?? 0),
@@ -97,13 +102,9 @@ final class KpiReport
     private function leads(User $viewer, Carbon $start): array
     {
         $rows = Portfolio::scope(DB::table('crm_leads')->whereNull('deleted_at'), $viewer, 'owner_id')->where('created_at', '>=', $start->copy()->utc())->pluck('status');
-        $valid = $rows->reject(fn (string $status): bool => $status === 'duplicado');
-        $converted = $valid->filter(fn (string $status): bool => $status === 'convertido')->count();
 
         return [
-            'total' => $rows->count(),
-            'converted' => $converted,
-            'rate' => $valid->isEmpty() ? null : round($converted / $valid->count() * 100, 1),
+            ...LeadConversion::of($rows),
             'by_status' => $rows->countBy()->map(fn (int $count, string $status): array => ['status' => $status, 'count' => $count])->sortByDesc('count')->values()->all(),
         ];
     }
@@ -139,18 +140,9 @@ final class KpiReport
         $today = $now->toDateString();
         $overdue = $open->filter(fn (object $row): bool => $row->status === 'vencida' || $row->due_date < $today);
 
-        $bucket = function (object $row) use ($now): string {
-            $late = (int) Carbon::parse($row->due_date)->diffInDays($now->copy()->startOfDay(), false);
-
-            return match (true) {
-                $late <= 0 => 'Por vencer',
-                $late <= 30 => '1 a 30 días',
-                $late <= 60 => '31 a 60 días',
-                default => 'Más de 60 días',
-            };
-        };
+        $bucket = fn (object $row): string => DebtAging::bucket((int) Carbon::parse($row->due_date)->diffInDays($now->copy()->startOfDay(), false));
         $grouped = $open->groupBy($bucket);
-        $aging = collect(['Por vencer', '1 a 30 días', '31 a 60 días', 'Más de 60 días'])->map(fn (string $label): array => [
+        $aging = collect(DebtAging::LABELS)->map(fn (string $label): array => [
             'label' => $label,
             'amount' => round($grouped->get($label, collect())->sum(fn ($row): float => $pen($row, (float) $row->amount - (float) $row->paid_amount)), 2),
             'count' => $grouped->get($label, collect())->count(),

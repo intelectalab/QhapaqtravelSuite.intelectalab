@@ -14,7 +14,9 @@ use App\Domain\Quotes\Models\Quote;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Jobs\RunAiTask;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -33,6 +35,8 @@ final class AssistantWorkflow
 
     public const PERMISSION = 'ai.assistant.use';
 
+    private const RECORD_CACHE = 'ai-request-record:';
+
     public function __construct(
         private readonly SalesAssistant $assistant,
         private readonly PromptSanitizer $sanitizer,
@@ -50,7 +54,7 @@ final class AssistantWorkflow
         $usage = $this->usage($actor);
 
         if ($usage['exhausted']) {
-            throw new ApiException(429, 'AI_QUOTA_EXCEEDED', 'AI_QUOTA_EXCEEDED', 'La agencia ya usó los '.$usage['limit'].' pedidos de IA del mes. El cupo se renueva el 1 del mes siguiente o con un paquete adicional.');
+            throw app(AssistantRequestPacks::class)->exhausted((int) $usage['limit']);
         }
 
         [$sourceId, $input, $record] = $this->source($data['source_type'] ?? null, $data['source_code'] ?? null, $actor);
@@ -68,9 +72,24 @@ final class AssistantWorkflow
             'status' => 'pending',
             'created_by' => $actor->getKey(),
         ]);
+        Cache::put(self::RECORD_CACHE.$id, $record, now()->addHours(2));
+        dispatch((new RunAiTask(RunAiTask::ASSISTANT, $id))->captureTenant());
 
-        $completion = $this->assistant->complete((string) $data['kind'], $prompt, [...$this->catalogContext(), 'client' => $input['client'] ?? [], 'record' => $record]);
-        DB::table('sys_ai_requests')->where('id', $id)->update([
+        return $this->show($id, $actor);
+    }
+
+    public function run(string $id): void
+    {
+        $request = DB::table('sys_ai_requests')->where('id', $id)->first();
+
+        if ($request === null || $request->status !== 'pending' || $request->output !== null) {
+            return;
+        }
+
+        $input = (array) json_decode((string) $request->input_ref, true);
+        $record = Cache::pull(self::RECORD_CACHE.$id, []);
+        $completion = $this->assistant->complete((string) $request->kind, (string) $request->prompt, [...$this->catalogContext(), 'client' => $input['client'] ?? [], 'record' => $record]);
+        DB::table('sys_ai_requests')->where('id', $id)->where('status', 'pending')->update([
             'status' => $completion->ok ? 'completed' : 'failed',
             'output' => $completion->ok ? json_encode($completion->output, JSON_UNESCAPED_UNICODE) : null,
             'model' => $completion->model,
@@ -83,8 +102,13 @@ final class AssistantWorkflow
         if ($completion->ok) {
             UsageMeter::record($this->context->idOrFail(), 'ai_requests');
         }
+    }
 
-        return $this->show($id, $actor);
+    public function fail(string $id): void
+    {
+        Cache::forget(self::RECORD_CACHE.$id);
+        DB::table('sys_ai_requests')->where('id', $id)->where('status', 'pending')
+            ->update(['status' => 'failed', 'error' => 'El asistente no respondió a tiempo. Vuelve a pedirlo: este pedido no cuenta en tu cupo.', 'completed_at' => now()]);
     }
 
     public function show(string $id, User $actor): array
@@ -139,6 +163,9 @@ final class AssistantWorkflow
         $tenant = DB::table('tenants as t')->join('plans as p', 'p.id', '=', 't.plan_id')->where('t.id', $tenantId)->first(['p.id', 'p.name']);
         $plan = (string) ($tenant->name ?? '');
         $limit = $tenant === null ? 0 : EffectiveLimits::limit($tenantId, (string) $tenant->id, self::QUOTA_METRIC);
+        $packs = app(AssistantRequestPacks::class);
+        $extra = $limit === null ? 0 : $packs->extraThisMonth();
+        $limit = $limit === null ? null : $limit + $extra;
         $month = DB::table('sys_ai_requests')->where('created_at', '>=', $start)->where('status', '<>', 'failed');
         $totals = (clone $month)->selectRaw('count(*) as used, coalesce(sum(tokens_in), 0) as tokens_in, coalesce(sum(tokens_out), 0) as tokens_out, coalesce(sum(cost_usd), 0) as cost')->first();
         $byKind = (clone $month)->groupBy('kind')->selectRaw('kind, count(*) as total')->pluck('total', 'kind')->map(fn ($total): int => (int) $total)->all();
@@ -155,6 +182,8 @@ final class AssistantWorkflow
             'exhausted' => $limit !== null && $used >= $limit,
             'pct' => $pct,
             'warning' => $pct >= 80,
+            'extra' => $extra,
+            'pack_offer' => $packs->offer(),
             'by_kind' => $byKind,
             'tokens_in' => (int) ($totals->tokens_in ?? 0),
             'tokens_out' => (int) ($totals->tokens_out ?? 0),

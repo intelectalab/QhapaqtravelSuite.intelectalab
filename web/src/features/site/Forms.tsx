@@ -18,7 +18,7 @@ import { CheckBox, ChipGroup, Consent, FieldError, FormAlert } from "./FormBits"
 import { Stepper } from "./SearchBar";
 import { useSite } from "./SiteContext";
 
-const INTERESTS = ["Cultura e historia", "Naturaleza", "Aventura", "Gastronomía", "Fotografía", "Bienestar", "Viaje en familia"].map((value) => ({ value, label: value }));
+const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 function Field({ children, error }: { children: ReactNode; error?: string }) {
   return (
@@ -68,7 +68,8 @@ function errorsOf(state: SiteFormState): Record<string, string> {
 }
 
 export function TailorMadeForm({ destinations, initial }: { destinations: Option[]; initial: { destino?: string; fecha?: string; viajeros?: string; producto?: string } }) {
-  const { agencia, name, href } = useSite();
+  const { agencia, name, href, t, dateLocale } = useSite();
+  const text = t.tailored;
   const [state, action, pending] = useActionState(sendLead.bind(null, agencia), IDLE);
   const [adults, setAdults] = useState(Math.max(1, Number(initial.viajeros ?? 2)));
   const [children, setChildren] = useState(0);
@@ -78,9 +79,9 @@ export function TailorMadeForm({ destinations, initial }: { destinations: Option
   if (state.status === "done") {
     const sla = state.data?.sla_due_at as string | undefined;
     return (
-      <Done title="Recibimos tu solicitud" action={<Link href={href("/tours")} className="inline-flex h-11 items-center rounded-control border border-line px-5 text-[14px] font-semibold text-fg transition hover:bg-surface-2">Ver tours mientras tanto</Link>}>
+      <Done title={text.doneTitle} action={<Link href={href("/tours")} className="inline-flex h-11 items-center rounded-control border border-line px-5 text-[14px] font-semibold text-fg transition hover:bg-surface-2">{text.browse}</Link>}>
         <p>
-          Tu código es <b className="text-fg">{String(state.data?.code)}</b>. Un asesor te escribirá con una propuesta {sla ? <>antes del <b className="text-fg">{formatDateTime(sla)}</b></> : "en las próximas 24 horas hábiles"}.
+          {text.codeIs} <b className="text-fg">{String(state.data?.code)}</b>. {sla ? text.proposalBefore(formatDateTime(sla, true, dateLocale)) : text.proposalSoon}
         </p>
       </Done>
     );
@@ -89,69 +90,69 @@ export function TailorMadeForm({ destinations, initial }: { destinations: Option
   return (
     <form action={action} className="grid gap-6">
       {initial.producto && <input type="hidden" name="product" value={initial.producto} />}
-      <Section title="Tu viaje" hint="Elige uno o varios destinos; armamos la ruta contigo.">
-        <ChipGroup name="destinations" label="Destinos" options={destinations} defaultValue={initial.destino ? [initial.destino] : []} error={errors.destinations} />
+      <Section title={text.trip} hint={text.tripHint}>
+        <ChipGroup name="destinations" label={text.destinations} options={destinations} defaultValue={initial.destino ? [initial.destino] : []} error={errors.destinations} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field error={errors.start_date}>
-            <DateField label="Fecha de inicio" name="start_date" defaultValue={initial.fecha} disabled={undefinedDates} />
+            <DateField label={text.start} name="start_date" defaultValue={initial.fecha} disabled={undefinedDates} />
           </Field>
           <Field error={errors.end_date}>
-            <DateField label="Fecha de regreso" name="end_date" disabled={undefinedDates} />
+            <DateField label={text.end} name="end_date" disabled={undefinedDates} />
           </Field>
         </div>
-        <CheckBox name="undefined_dates" label="Aún no defino las fechas" onChange={setUndefinedDates} />
-        <SelectField label="Flexibilidad" name="flexibility" options={[{ value: "exactas", label: "Fechas exactas" }, { value: "3_dias", label: "± 3 días" }, { value: "semana", label: "± 1 semana" }, { value: "mes", label: "Cualquier fecha del mes" }]} defaultValue="3_dias" />
+        <CheckBox name="undefined_dates" label={text.undefinedDates} onChange={setUndefinedDates} />
+        <SelectField label={text.flexibility} name="flexibility" options={options(text.flexibilities)} defaultValue="3_dias" />
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex items-center justify-between rounded-control border border-line px-4 py-3">
             <span>
-              <b className="block text-[13.5px] font-semibold text-fg">Adultos</b>
-              <span className="text-[11.5px] text-fg-3">12 años o más</span>
+              <b className="block text-[13.5px] font-semibold text-fg">{text.adults}</b>
+              <span className="text-[11.5px] text-fg-3">{text.adultsHint}</span>
             </span>
-            <Stepper value={adults} min={1} max={40} onChange={setAdults} label="adulto" />
+            <Stepper value={adults} min={1} max={40} onChange={setAdults} label={text.adult} removeLabel={t.common.remove(text.adult)} addLabel={t.common.add(text.adult)} />
             <input type="hidden" name="adults" value={adults} />
           </div>
           <div className="flex items-center justify-between rounded-control border border-line px-4 py-3">
             <span>
-              <b className="block text-[13.5px] font-semibold text-fg">Niños</b>
-              <span className="text-[11.5px] text-fg-3">Menores de 12</span>
+              <b className="block text-[13.5px] font-semibold text-fg">{text.children}</b>
+              <span className="text-[11.5px] text-fg-3">{text.childrenHint}</span>
             </span>
-            <Stepper value={children} min={0} max={20} onChange={setChildren} label="niño" />
+            <Stepper value={children} min={0} max={20} onChange={setChildren} label={text.child} removeLabel={t.common.remove(text.child)} addLabel={t.common.add(text.child)} />
             <input type="hidden" name="children" value={children} />
           </div>
         </div>
       </Section>
 
-      <Section title="Preferencias" hint="Opcional: nos ayuda a acertar con la primera propuesta.">
-        <ChipGroup name="interests" label="Intereses" options={INTERESTS} />
+      <Section title={text.preferences} hint={text.preferencesHint}>
+        <ChipGroup name="interests" label={text.interests} options={options(text.interestOptions)} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field error={errors.budget}>
-            <TextField label="Presupuesto por persona (US$)" name="budget" inputMode="numeric" placeholder="Ej. 1500" />
+            <TextField label={text.budget} name="budget" inputMode="numeric" placeholder={text.budgetPlaceholder} />
           </Field>
-          <SelectField label="Hotel" name="hotel" placeholder="Sin preferencia" options={[{ value: "economico", label: "Económico" }, { value: "turista", label: "Turista (3 estrellas)" }, { value: "superior", label: "Superior (4 estrellas)" }, { value: "lujo", label: "Lujo (5 estrellas)" }, { value: "sin_hotel", label: "No necesito hotel" }]} />
+          <SelectField label={text.hotel} name="hotel" placeholder={text.hotelPlaceholder} options={options(text.hotels)} />
         </div>
-        <ChoiceGroup label="Tipo de servicio" name="service_mode" options={[{ value: "indistinto", label: "Indistinto" }, { value: "compartido", label: "Compartido" }, { value: "privado", label: "Privado" }]} defaultValue="indistinto" />
-        <TextArea label="Cuéntanos más" name="comments" rows={4} placeholder="Ocasión especial, ritmo de viaje, restricciones alimentarias…" />
+        <ChoiceGroup label={text.serviceMode} name="service_mode" options={options(text.serviceModes)} defaultValue="indistinto" />
+        <TextArea label={text.comments} name="comments" rows={4} placeholder={text.commentsPlaceholder} />
       </Section>
 
-      <Section title="Tus datos">
+      <Section title={text.you}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field error={errors.name}>
-            <TextField label="Nombres y apellidos" name="name" autoComplete="name" />
+            <TextField label={text.name} name="name" autoComplete="name" />
           </Field>
           <Field error={errors.email}>
-            <TextField label="Correo electrónico" name="email" type="email" autoComplete="email" />
+            <TextField label={text.email} name="email" type="email" autoComplete="email" />
           </Field>
           <Field error={errors.phone}>
-            <TextField label="Celular o WhatsApp" name="phone" type="tel" autoComplete="tel" />
+            <TextField label={text.phone} name="phone" type="tel" autoComplete="tel" />
           </Field>
-          <TextField label="País" name="country" defaultValue="Perú" />
+          <TextField label={text.country} name="country" defaultValue={text.countryDefault} autoComplete="country-name" />
         </div>
-        <ChoiceGroup label="¿Cómo prefieres que te contactemos?" name="preferred_contact" options={[{ value: "whatsapp", label: "WhatsApp" }, { value: "email", label: "Correo" }, { value: "llamada", label: "Llamada" }]} defaultValue="whatsapp" />
+        <ChoiceGroup label={text.contactBy} name="preferred_contact" options={options(text.contactOptions)} defaultValue="whatsapp" />
         <Consent agency={name} error={errors.consent} />
       </Section>
 
       {state.status === "error" && <FormAlert message={state.message} />}
-      <Submit pending={pending} label="Enviar solicitud" />
+      <Submit pending={pending} label={text.send} />
     </form>
   );
 }
@@ -201,7 +202,8 @@ export function ContactForm({ reasons }: { reasons: Option[] }) {
 }
 
 export function ClaimForm({ sedes, responseDays }: { sedes: Option[]; responseDays: number }) {
-  const { agencia } = useSite();
+  const { agencia, t, dateLocale } = useSite();
+  const text = t.claims;
   const [state, action, pending] = useActionState(sendClaim.bind(null, agencia), IDLE);
   const [minor, setMinor] = useState(false);
   const errors = errorsOf(state);
@@ -212,12 +214,13 @@ export function ClaimForm({ sedes, responseDays }: { sedes: Option[]; responseDa
 
   if (state.status === "done") {
     return (
-      <Done title="Hoja de reclamación registrada">
+      <Done title={text.doneTitle}>
         <p>
-          Número de hoja <b className="text-fg">{String(state.data?.number)}</b>, registrada el {formatDateTime(String(state.data?.received_at))} en {String(state.data?.sede)}.
+          {text.sheetNumber} <b className="text-fg">{String(state.data?.number)}</b>
+          {text.registered(formatDateTime(String(state.data?.received_at), true, dateLocale), String(state.data?.sede))}
         </p>
         <p className="mt-2">
-          Te responderemos a más tardar el <b className="text-fg">{formatDate(String(state.data?.due_date))}</b> ({responseDays} días hábiles). Enviamos la constancia a {String(state.data?.email)}.
+          {text.replyBy} <b className="text-fg">{formatDate(String(state.data?.due_date), "short", dateLocale)}</b> {text.replyDays(responseDays, String(state.data?.email))}
         </p>
       </Done>
     );
@@ -225,70 +228,70 @@ export function ClaimForm({ sedes, responseDays }: { sedes: Option[]; responseDa
 
   return (
     <form action={action} className="grid gap-6">
-      <Section title="1. Identificación del consumidor">
+      <Section title={text.consumer}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field error={errors.name}>
-            <TextField label="Nombres y apellidos" name="name" autoComplete="name" />
+            <TextField label={text.name} name="name" autoComplete="name" />
           </Field>
           <div className="grid grid-cols-[130px_1fr] gap-2">
-            <SelectField label="Documento" name="doc_type" options={[{ value: "DNI", label: "DNI" }, { value: "CE", label: "Carné ext." }, { value: "Pasaporte", label: "Pasaporte" }, { value: "RUC", label: "RUC" }]} defaultValue="DNI" />
+            <SelectField label={text.document} name="doc_type" options={options(text.docTypes)} defaultValue="DNI" />
             <Field error={errors.doc_number}>
-              <TextField label="Número" name="doc_number" />
+              <TextField label={text.number} name="doc_number" />
             </Field>
           </div>
           <Field error={errors.email}>
-            <TextField label="Correo electrónico" name="email" type="email" autoComplete="email" />
+            <TextField label={text.email} name="email" type="email" autoComplete="email" />
           </Field>
           <Field error={errors.phone}>
-            <TextField label="Teléfono" name="phone" type="tel" autoComplete="tel" />
+            <TextField label={text.phone} name="phone" type="tel" autoComplete="tel" />
           </Field>
           <div className="sm:col-span-2">
             <Field error={errors.address}>
-              <TextField label="Domicilio" name="address" autoComplete="street-address" />
+              <TextField label={text.address2} name="address" autoComplete="street-address" />
             </Field>
           </div>
         </div>
-        <CheckBox name="is_minor" label="El consumidor es menor de edad (completa los datos del padre, madre o apoderado)" onChange={setMinor} />
-        {minor && <GuardianFields errors={errors} />}
+        <CheckBox name="is_minor" label={text.minor} onChange={setMinor} />
+        {minor && <GuardianFields errors={errors} text={{ ...text.guardian, docTypes: text.docTypes }} />}
       </Section>
 
-      <Section title="2. Bien contratado">
+      <Section title={text.good}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field error={errors.sede_id}>
-            <SelectField label="Establecimiento" name="sede_id" options={sedes} placeholder="Elige la sede" />
+            <SelectField label={text.sede} name="sede_id" options={sedes} placeholder={text.sedePlaceholder} />
           </Field>
-          <ChoiceGroup label="Tipo de bien" name="good_kind" options={[{ value: "servicio", label: "Servicio" }, { value: "producto", label: "Producto" }]} defaultValue="servicio" />
+          <ChoiceGroup label={text.goodKind} name="good_kind" options={options(text.goodKinds)} defaultValue="servicio" />
           <div className="sm:col-span-2">
             <Field error={errors.good_description}>
-              <TextField label="Descripción" name="good_description" placeholder="Ej. Tour Laguna Humantay del 10 de noviembre" />
+              <TextField label={text.goodDescription} name="good_description" placeholder={text.goodPlaceholder} />
             </Field>
           </div>
           <div className="grid grid-cols-[110px_1fr] gap-2">
-            <SelectField label="Moneda" name="good_currency" options={[{ value: "PEN", label: "Soles" }, { value: "USD", label: "Dólares" }]} defaultValue="PEN" />
+            <SelectField label={text.currency} name="good_currency" options={options(text.currencies)} defaultValue="PEN" />
             <Field error={errors.good_amount}>
-              <TextField label="Monto reclamado" name="good_amount" inputMode="decimal" />
+              <TextField label={text.amount} name="good_amount" inputMode="decimal" />
             </Field>
           </div>
-          <TextField label="Código de reserva (opcional)" name="reservation" placeholder="RES-2026-…" />
+          <TextField label={text.reservation} name="reservation" placeholder="RES-2026-…" />
         </div>
       </Section>
 
-      <Section title="3. Detalle de la reclamación" hint="Reclamo: disconformidad con el producto o servicio. Queja: malestar con la atención, sin relación directa con el servicio.">
-        <ChoiceGroup label="Tipo" name="type" options={[{ value: "reclamo", label: "Reclamo" }, { value: "queja", label: "Queja" }]} defaultValue="reclamo" />
+      <Section title={text.detailTitle} hint={text.detailHint}>
+        <ChoiceGroup label={text.type} name="type" options={options(text.types)} defaultValue="reclamo" />
         <Field error={errors.detail}>
-          <TextArea label="Detalle" name="detail" rows={5} placeholder="Describe lo ocurrido con fechas y personas involucradas." />
+          <TextArea label={text.detail} name="detail" rows={5} placeholder={text.detailPlaceholder} />
         </Field>
         <Field error={errors.request}>
-          <TextArea label="Pedido del consumidor" name="request" rows={3} placeholder="¿Qué solicitas a la agencia?" />
+          <TextArea label={text.request} name="request" rows={3} placeholder={text.requestPlaceholder} />
         </Field>
       </Section>
 
       <div className="grid gap-3">
-        <CheckBox name="declaration" error={errors.declaration} label="Declaro que la información es verdadera y autorizo que la respuesta se me envíe al correo indicado. La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el Indecopi." />
+        <CheckBox name="declaration" error={errors.declaration} label={text.declaration} />
       </div>
       {state.status === "error" && <FormAlert message={state.message} />}
       <div>
-        <Submit pending={pending} label="Registrar hoja de reclamación" />
+        <Submit pending={pending} label={text.send} />
       </div>
     </form>
   );

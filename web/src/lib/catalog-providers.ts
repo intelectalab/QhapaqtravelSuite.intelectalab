@@ -55,6 +55,8 @@ export interface ProviderDetail extends Pick<ProvidersOverview, "today" | "optio
   services: { ref: string; name: string; type: string; unit: string; cost: string | null; currency: string; valid_to: string; state: SupplyState }[];
   products: { code: string; name: string; status: string; role: "principal" | "componente" }[];
   reservations: { code: string; client: string; service_code: string; service: string; date: string; pax: number; status: string; confirmation_code: string | null; cost: string | null; currency: string }[] | null;
+  reservation_counts?: { total: number; upcoming: number; pending: number; confirmed: number } | null;
+  payable_counts?: { total: number; open: number; overdue: number; paid: number } | null;
   payables: { code: string; reservation: string | null; concept: string; due_date: string | null; overdue: boolean; amount: string; balance: string; currency: string; status: string }[] | null;
   history: CatalogHistoryEvent[] | null;
   extranet_users: ProviderExtranetUser[] | null;

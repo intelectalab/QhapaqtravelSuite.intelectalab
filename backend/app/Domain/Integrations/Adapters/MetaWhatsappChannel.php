@@ -16,6 +16,10 @@ use Throwable;
 
 final class MetaWhatsappChannel implements MessagingChannel
 {
+    public const CAPTION_LIMIT = 1024;
+
+    public const MEDIA_TYPES = ['image', 'document', 'audio', 'video'];
+
     private const TEXT_LIMIT = 4096;
 
     public function __construct(
@@ -46,7 +50,11 @@ final class MetaWhatsappChannel implements MessagingChannel
             return AdapterResult::permanent('El número de WhatsApp del destinatario no es válido. Escríbelo con el código de país.');
         }
 
-        $payload = $message->templateCode !== null ? $this->template($message) : $this->text($message, $to);
+        $payload = match (true) {
+            $message->templateCode !== null => $this->template($message),
+            $message->media !== null => $this->media($message->media, $to),
+            default => $this->text($message, $to),
+        };
 
         if ($payload instanceof AdapterResult) {
             return $payload;
@@ -121,6 +129,33 @@ final class MetaWhatsappChannel implements MessagingChannel
         }
 
         return ['type' => 'template', 'template' => $template];
+    }
+
+    private function media(array $media, string $to): array|AdapterResult
+    {
+        $type = (string) ($media['type'] ?? '');
+        $id = trim((string) ($media['id'] ?? ''));
+
+        if (! in_array($type, self::MEDIA_TYPES, true) || $id === '') {
+            return AdapterResult::permanent('El adjunto no se pudo preparar para WhatsApp.');
+        }
+
+        if (! $this->canSendFreeText($to)) {
+            return AdapterResult::permanent('Pasaron más de 24 horas desde el último mensaje del cliente: en WhatsApp solo puedes enviar una plantilla aprobada.');
+        }
+
+        $caption = trim((string) ($media['caption'] ?? ''));
+        $object = ['id' => $id];
+
+        if ($caption !== '' && $type !== 'audio') {
+            $object['caption'] = mb_substr($caption, 0, self::CAPTION_LIMIT);
+        }
+
+        if ($type === 'document' && filled($media['filename'] ?? null)) {
+            $object['filename'] = mb_substr((string) $media['filename'], 0, 240);
+        }
+
+        return ['type' => $type, $type => $object];
     }
 
     private function text(OutboundMessage $message, string $to): array|AdapterResult

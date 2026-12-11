@@ -489,10 +489,11 @@ final class BookingEngine implements BookingEngineInterface
         $optionDelta = $this->optionDelta($p, $sel);
 
         $round = fn (BigDecimal $unit): BigDecimal => $sel->roundUnits && $this->rounding !== null ? ($this->rounding)($unit) : $unit;
-        $adtUnit = $adtRate !== null ? $round(RateResolver::base($adtRate)->multipliedBy($factor))->plus($optionDelta->multipliedBy($factor)) : BigDecimal::zero();
+        $adjust = fn (BigDecimal $unit): BigDecimal => $sel->adjust === null ? $unit : $round(($sel->adjust)($unit));
+        $adtUnit = $adtRate !== null ? $adjust($round(RateResolver::base($adtRate)->multipliedBy($factor)))->plus($optionDelta->multipliedBy($factor)) : BigDecimal::zero();
         $chdUnit = ! empty($r['childPays'])
             ? ($chdRate !== null
-                ? $round(RateResolver::base($chdRate)->multipliedBy($factor))
+                ? $adjust($round(RateResolver::base($chdRate)->multipliedBy($factor)))
                 : $round($adtUnit->multipliedBy((string) ($r['childPricePct'] ?? 100))->dividedBy(100, 6, RoundingMode::HALF_UP)))
             : BigDecimal::zero();
         $infUnit = ! empty($r['infantPays']) ? $chdUnit : BigDecimal::zero();

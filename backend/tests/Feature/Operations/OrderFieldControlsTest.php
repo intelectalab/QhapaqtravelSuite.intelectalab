@@ -50,6 +50,7 @@ it('la validación en vivo devuelve bloqueos y advertencias sin guardar la asign
 });
 
 it('la validación en vivo detecta el cruce de horario con otra orden', function () {
+    mergeTenantSetting('operations', ['rest_gap_mode' => 'bloquear']);
     $assignment = fieldAssignment();
     $guide = withinTenant(tenantA(), function () use ($assignment): string {
         $guide = (string) DB::table('ops_guides')->whereNull('deleted_at')->orderBy('code')->value('id');

@@ -69,8 +69,9 @@ export function QuoteLines({ lines, currency, onToggle, busyKey, compact = false
       {sortLines(lines).map((line) => {
         const Icon = KIND_ICON[line.kind];
         const free = Number(line.amount) <= 0;
+        const mark = LINE_MARKS[line.key] ?? line.key;
         return (
-          <li key={line.key} data-testid={`bk-line:${LINE_MARKS[line.key] ?? line.key}`} data-amount={Number(line.amount).toFixed(2)} data-removed={line.removed ? "true" : "false"} className={cn("group flex items-start justify-between gap-3 text-[13px] transition", line.removed ? "text-fg-3" : "text-fg-2")}>
+          <li key={line.key} data-testid={`bk-line:${mark}`} data-amount={Number(line.amount).toFixed(2)} data-removed={line.removed ? "true" : "false"} className={cn("group flex items-start justify-between gap-3 text-[13px] transition", line.removed ? "text-fg-3" : "text-fg-2")}>
             <span className="flex min-w-0 items-start gap-2">
               {Icon && <Icon size={14} className={cn("mt-0.5 flex-none", line.removed ? "text-fg-3/60" : "text-t1")} />}
               <span className={cn("min-w-0", line.removed && "line-through decoration-fg-3/40")}>
@@ -85,6 +86,7 @@ export function QuoteLines({ lines, currency, onToggle, busyKey, compact = false
                   type="button"
                   onClick={() => onToggle(line)}
                   disabled={busyKey === line.key}
+                  data-testid={`bk-line-${line.removed ? "restore" : "remove"}:${mark}`}
                   aria-label={`${line.removed ? t.booking.restoreItem : t.booking.removeItem}: ${line.label}`}
                   title={line.removed ? t.booking.restoreItem : t.booking.removeItem}
                   className={cn("grid h-6 w-6 place-items-center rounded-full border transition disabled:opacity-50", line.removed ? "border-accent text-accent hover:bg-accent hover:text-white" : "border-line text-fg-3 hover:border-bad hover:text-bad")}

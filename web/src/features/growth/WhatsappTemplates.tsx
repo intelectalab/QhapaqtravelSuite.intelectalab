@@ -1,11 +1,13 @@
 "use client";
 
-import { BadgeCheck, CircleCheck, Clock3, FileText, MessageCircle, Pause, Play, Plus, XCircle } from "lucide-react";
+import { BadgeCheck, CircleCheck, Clock3, FilePen, FileText, MessageCircle, Pause, Play, Plus, Send, Users, XCircle } from "lucide-react";
 import { useActionState, useState } from "react";
-import { saveWhatsappTemplate, whatsappTemplateStep } from "@/app/(backoffice)/admin/whatsapp/actions";
+import { addTeamWhatsappTemplates, saveWhatsappTemplate, whatsappTemplateStep } from "@/app/(backoffice)/admin/whatsapp/actions";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
+import { Button } from "@/components/ui/Button";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextArea } from "@/components/ui/TextArea";
@@ -103,6 +105,36 @@ function ToggleAction({ template }: { template: WhatsappTemplate }) {
   );
 }
 
+function SubmitDraftAction({ template }: { template: WhatsappTemplate }) {
+  const [state, run, pending] = useActionState(whatsappTemplateStep, initial);
+  if (template.status !== "borrador") return null;
+  return (
+    <form action={run} className="contents">
+      <input type="hidden" name="id" value={template.id} />
+      <input type="hidden" name="step" value="enviar" />
+      <button type="submit" disabled={pending} title={state.message ?? "Enviar a revisión de Meta"} aria-label="Enviar a revisión de Meta" data-testid={`wa-template-submit:${template.name}`} className="grid h-8 w-8 place-items-center rounded-[9px] bg-surface-2 text-fg-2 transition hover:-translate-y-0.5 hover:text-accent">
+        <Send size={15} />
+      </button>
+    </form>
+  );
+}
+
+function TeamTemplatesAction() {
+  const [state, run, pending] = useActionState(addTeamWhatsappTemplates, initial);
+  return (
+    <form action={run} className="flex items-center gap-1.5">
+      <Button type="submit" variant="secondary" disabled={pending} data-testid="wa-team-templates">
+        <Users size={15} />
+        {pending ? "Agregando…" : "Avisos del equipo"}
+      </Button>
+      <InfoTip>
+        <p>Agrega en borrador las plantillas de los avisos a guías, conductores y gerencia: servicio asignado, reasignado o liberado e incidencia crítica. Revísalas y envíalas a Meta con el botón de enviar. Mientras no estén aprobadas, esos avisos solo salen por WhatsApp si la persona escribió en las últimas 24 horas; si no, quedan registrados como no enviados con el motivo.</p>
+        {state.message && <p className="mt-1.5 text-bad">{state.message}</p>}
+      </InfoTip>
+    </form>
+  );
+}
+
 export function WhatsappBoard({ overview }: { overview: WhatsappOverview }) {
   const { kpis, account, catalogs } = overview;
   return (
@@ -118,6 +150,7 @@ export function WhatsappBoard({ overview }: { overview: WhatsappOverview }) {
         metrics={[
           { id: "aprobada", label: "Aprobadas", tone: "ok", icon: <CircleCheck size={19} />, note: `de ${kpis.total} plantillas · ${account ? `${account.phone ?? account.name}${account.mode ? ` (${account.mode})` : ""}` : "número sin conectar"}`, info: <p>Plantillas que Meta aprobó; son las únicas que se pueden enviar fuera de la ventana de 24 horas. La nota muestra la cuenta de WhatsApp Business registrada en la bandeja omnicanal (en modo de prueba los envíos se simulan).</p>, matches: (template) => template.status === "aprobada" },
           { id: "enviada", label: "En revisión", tone: "sun", icon: <Clock3 size={19} />, info: <p>Plantillas enviadas a Meta, nuevas o editadas, que esperan respuesta.</p>, matches: (template) => template.status === "enviada" },
+          { id: "borrador", label: "Borradores", tone: "mute", icon: <FilePen size={19} />, info: <p>Plantillas que aún no se enviaron a Meta, como las de avisos al equipo. Envíalas a revisión con el botón de enviar de cada fila.</p>, matches: (template) => template.status === "borrador" },
           { id: "rechazada", label: "Rechazadas", tone: "bad", icon: <XCircle size={19} />, info: <p>Plantillas que Meta rechazó; edita el texto para volver a enviarlas.</p>, matches: (template) => template.status === "rechazada" },
         ]}
         filters={[
@@ -128,7 +161,12 @@ export function WhatsappBoard({ overview }: { overview: WhatsappOverview }) {
           { id: "name", label: "Nombre", value: (template) => template.name },
           { id: "updated", label: "Última edición", type: "date", value: (template) => template.updated_at },
         ]}
-        toolbarEnd={<TemplateForm overview={overview} />}
+        toolbarEnd={
+          <div className="flex items-center gap-2">
+            <TeamTemplatesAction />
+            <TemplateForm overview={overview} />
+          </div>
+        }
         emptyTitle="Aún no hay plantillas"
         columns={[
           {
@@ -178,6 +216,7 @@ export function WhatsappBoard({ overview }: { overview: WhatsappOverview }) {
             align: "right",
             cell: (template) => (
               <RowActions>
+                <SubmitDraftAction template={template} />
                 <ToggleAction template={template} />
                 <ReviewAction template={template} />
                 <TemplateForm overview={overview} template={template} />

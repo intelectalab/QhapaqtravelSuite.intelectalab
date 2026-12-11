@@ -119,7 +119,7 @@ final class SiteAccountDirectory
             'totals' => ['payable' => $this->sum($open, 'payable'), 'pending' => $this->sum($open, 'pending')],
             'by_tour' => $this->byTour($open),
             'split_hint' => TransferDeadlines::SPLIT_HINT,
-            'methods' => collect(CheckoutTerms::METHODS)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values()->all(),
+            'methods' => collect(CheckoutTerms::METHODS)->only(CheckoutTerms::accepted())->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values()->all(),
             'bank_accounts' => CheckoutTerms::bankAccounts(),
         ];
     }

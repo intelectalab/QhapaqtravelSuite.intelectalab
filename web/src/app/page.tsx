@@ -12,6 +12,7 @@ import { ArrowLink, Section, SectionHead } from "@/features/software/Section";
 import { SiteFrame } from "@/features/software/SiteFrame";
 import { softwareNodes } from "@/features/software/seo";
 import { StructuredData } from "@/features/site/StructuredData";
+import { landingAlternates } from "@/lib/landing-seo";
 import { softwareOrigin } from "@/lib/server/landing-content";
 import { MODULE_AREAS, MODULE_SCREEN_COUNT, trialDays } from "@/lib/software";
 
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: "KipuControl · Software para agencias de viaje" },
     description: "Gestión integral para agencias de viaje y operadores turísticos del Perú: leads, cotizaciones, reservas, operación y cobranza en un solo sistema.",
-    alternates: { canonical: `${await softwareOrigin()}/` },
+    alternates: landingAlternates(`${await softwareOrigin()}/`),
   };
 }
 

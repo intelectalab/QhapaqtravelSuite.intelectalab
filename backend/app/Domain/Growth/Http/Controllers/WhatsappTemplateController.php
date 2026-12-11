@@ -20,7 +20,7 @@ final class WhatsappTemplateController
         'purpose.*' => 'Elige para qué se usa la plantilla.',
         'body.*' => 'Escribe el texto de la plantilla (10 a 1024 caracteres).',
         'meta_status.*' => 'Indica si Meta la aprobó o la rechazó.',
-        'action.*' => 'La acción debe ser pausar o reanudar.',
+        'action.*' => 'La acción debe ser pausar, reanudar o enviar a revisión.',
         'rejected_reason.*' => 'El motivo admite hasta 300 caracteres.',
     ];
 
@@ -49,7 +49,7 @@ final class WhatsappTemplateController
         $data = $request->validate([
             'meta_status' => ['nullable', Rule::in(SandboxTemplateReviewer::RESPONSES)],
             'rejected_reason' => ['nullable', 'string', 'max:300'],
-            'action' => ['nullable', Rule::in(['pausar', 'reanudar'])],
+            'action' => ['nullable', Rule::in(['pausar', 'reanudar', 'enviar'])],
             'category' => ['nullable', Rule::in(array_keys(WhatsappTemplates::CATEGORIES))],
             'purpose' => ['nullable', Rule::in(array_keys(WhatsappTemplates::PURPOSES))],
             'body' => ['nullable', 'string', 'min:10', 'max:1024'],

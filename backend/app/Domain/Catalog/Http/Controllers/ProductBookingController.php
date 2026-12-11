@@ -9,6 +9,7 @@ use App\Domain\Catalog\Http\Controllers\Concerns\ResolvesActor;
 use App\Domain\Catalog\Support\CatalogAccess;
 use App\Domain\Catalog\Support\ProductBookingConfig;
 use App\Domain\Catalog\Support\ProductQuotePreview;
+use App\Domain\Shared\Http\Includes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -43,7 +44,7 @@ final class ProductBookingController
 
     public function show(Request $request, string $product): JsonResponse
     {
-        $config = $this->config->config($product, $this->actor($request));
+        $config = $this->config->config($product, $this->actor($request), Includes::wants($request, 'rules'));
 
         return response()->json(['data' => [...$config, 'examples' => [
             'lodging' => $config['accommodation']['enabled'] ? $this->preview->lodgingExample($config['product']['id'], $config['accommodation']['legs']) : null,

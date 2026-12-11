@@ -10,6 +10,7 @@ use App\Domain\Catalog\Support\CatalogAccess;
 use App\Domain\Catalog\Support\ProductChecklist;
 use App\Domain\Catalog\Support\ProductReview;
 use App\Domain\Catalog\Support\ProductSectionRules;
+use App\Domain\Catalog\Support\SitePhotoRule;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -160,6 +161,11 @@ final class ProductWorkflow
             }
 
             $values = $this->values($data, $product);
+
+            if ($product->status === 'ACTIVE' && ($values['is_ecommerce'] ?? false) && ! $product->is_ecommerce) {
+                app(SitePhotoRule::class)->ensure($product);
+            }
+
             $changed = array_filter(self::FIELDS, fn (string $label, string $field) => array_key_exists($field, $values) && $this->differs($values[$field], $product->{$field}), ARRAY_FILTER_USE_BOTH);
 
             if (array_key_exists('secondary_destination_ids', $data) && is_array($data['secondary_destination_ids'])) {

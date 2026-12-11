@@ -20,6 +20,8 @@ use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Sequences\SequenceService;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Site\Support\CardPayments;
+use App\Domain\Site\Support\SitePaymentMethods;
+use App\Domain\Site\Support\WalletCharges;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -203,7 +205,7 @@ final class PaymentLinks
             'client_name' => $this->client($link)->name ?? null,
             'amount' => (string) $link->amount,
             'currency' => (string) $link->currency,
-            'methods' => array_map(fn (string $method) => ['key' => $method, 'label' => self::METHODS[$method]], $this->methods($link)),
+            'methods' => array_map(fn (string $method) => ['key' => $method, 'label' => self::METHODS[$method], 'flow' => app(WalletCharges::class)->flow($method, (string) $link->currency), 'hint' => WalletCharges::HINTS[$method] ?? null], $this->offered($link)),
             'installments_max' => (int) $link->installments_max,
             'expires_at' => Carbon::parse((string) $link->expires_at)->toIso8601String(),
             'paid_at' => $link->paid_at ? Carbon::parse((string) $link->paid_at)->toIso8601String() : null,
@@ -245,7 +247,7 @@ final class PaymentLinks
         $link = $this->activeLink($token);
         $method = (string) $data['method'];
 
-        if (! in_array($method, $this->methods($link), true)) {
+        if (! in_array($method, $this->offered($link), true)) {
             throw ApiException::unprocessable('PAYMENT_METHOD_NOT_ALLOWED', 'Ese medio de pago no está habilitado para este link.');
         }
 
@@ -255,6 +257,22 @@ final class PaymentLinks
 
         $this->ensureBalance($link);
         $email = (string) ($data['email'] ?? ($this->client($link)->email ?? ''));
+
+        if ($method !== 'card' && app(WalletCharges::class)->supports($method, (string) $link->currency)) {
+            if (! preg_match('/^9\d{8}$/', (string) ($data['phone'] ?? '')) || ! preg_match('/^\d{6}$/', (string) ($data['otp'] ?? ''))) {
+                throw ApiException::unprocessable('VALIDATION_ERROR', 'Escribe tu celular de 9 dígitos y el código de aprobación de 6 dígitos de '.self::METHODS[$method].'.', ['otp' => ['Escribe el código de aprobación de 6 dígitos.']]);
+            }
+
+            $wallet = app(WalletCharges::class)->charge($method, 'payment_link', (string) $link->code, (string) $link->amount, (string) $link->currency, $email, (string) $data['phone'], (string) $data['otp']);
+
+            if (! $wallet['approved']) {
+                $this->audit->log('Link de pago', (string) $link->code, 'pago_rechazado', after: self::METHODS[$method].' · código '.$wallet['code']);
+
+                throw ApiException::unprocessable('PAYMENT_DECLINED', (string) $wallet['message'], ['code' => $wallet['code']]);
+            }
+
+            return $this->settle((string) $link->code, $method, (string) $wallet['txn'], null);
+        }
 
         if ($method !== 'card') {
             $session = $this->cards->openSession('payment_link', (string) $link->code, (string) $link->amount, (string) $link->currency, $email, (string) $link->url);
@@ -477,6 +495,11 @@ final class PaymentLinks
         $reservation = $this->reservation($link);
 
         return DB::table('crm_clients')->where('id', $reservation->client_id)->first(['name', 'email', 'phone']) ?? (object) [];
+    }
+
+    private function offered(object $link): array
+    {
+        return app(SitePaymentMethods::class)->forLink($this->methods($link));
     }
 
     private function methods(object $link): array

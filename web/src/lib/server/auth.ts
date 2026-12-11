@@ -83,15 +83,16 @@ export interface MfaSetupState {
   message: string | null;
   secret?: string;
   uri?: string;
+  qr?: string;
   codes?: string[];
   next?: string;
 }
 
 export async function startMfaSetup(realm: Realm = "agency"): Promise<MfaSetupState> {
-  const result = await apiFetch<{ secret: string; otpauth_uri: string }>(`${API_PREFIX[realm]}/me/mfa/enroll`, { method: "POST", realm });
+  const result = await apiFetch<{ secret: string; otpauth_uri: string; qr_data_uri?: string }>(`${API_PREFIX[realm]}/me/mfa/enroll`, { method: "POST", realm });
   if (result.status === 401) redirect(REALMS[realm].logout);
   if (!result.ok || !result.data) return { message: result.error?.message ?? "No pudimos generar tu clave." };
-  return { message: null, secret: result.data.secret, uri: result.data.otpauth_uri };
+  return { message: null, secret: result.data.secret, uri: result.data.otpauth_uri, qr: result.data.qr_data_uri };
 }
 
 export async function confirmMfaSetup(state: MfaSetupState, form: FormData, realm: Realm = "agency"): Promise<MfaSetupState> {

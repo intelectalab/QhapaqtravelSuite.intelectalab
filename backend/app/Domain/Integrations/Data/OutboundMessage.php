@@ -16,5 +16,6 @@ final readonly class OutboundMessage
         public ?string $locale = 'es',
         public ?array $sender = null,
         public ?string $html = null,
+        public ?array $media = null,
     ) {}
 }

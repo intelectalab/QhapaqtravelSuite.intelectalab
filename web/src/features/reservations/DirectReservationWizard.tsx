@@ -97,6 +97,7 @@ export function DirectReservationWizard({ options, open, onOpenChange }: DirectR
     <WizardPanel
       wizard={wizard}
       steps={DIRECT_STEPS}
+      help="/reservas/nueva"
       hints={hints}
       open={open}
       onOpenChange={onOpenChange}

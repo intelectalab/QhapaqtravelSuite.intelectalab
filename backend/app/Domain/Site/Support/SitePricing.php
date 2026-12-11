@@ -6,7 +6,10 @@ namespace App\Domain\Site\Support;
 
 use App\Domain\Admin\Support\PriceRounding;
 use App\Domain\Booking\Rules\RuleResolver;
+use App\Domain\Booking\Support\DynamicPricing;
 use App\Domain\Catalog\Support\RateResolver;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -23,7 +26,7 @@ final class SitePricing
 
     private ?bool $seasonsOn = null;
 
-    public function __construct(private readonly RuleResolver $rules) {}
+    public function __construct(private readonly RuleResolver $rules, private readonly DynamicPricing $dynamic) {}
 
     private array $rates = [];
 
@@ -87,11 +90,11 @@ final class SitePricing
         $direct = in_array($adult->channel, self::WEB_CHANNELS, true) ? RateResolver::pick($rates, $date, ['Adulto', 'Pasajero'], RateResolver::FALLBACK_CHANNEL, $seasonId) : null;
         $child = $child instanceof stdClass ? $child : null;
         $direct = $direct instanceof stdClass ? $direct : null;
-        $adultPrice = $this->apply($adult, $season);
+        $adultPrice = $this->apply($adult, $season, $productId, $date);
         $seasonDiscount = $season !== null && $season->factor < 1 ? (int) round((1 - $season->factor) * 100) : null;
         $listPrice = max(
-            $direct && $direct->currency === $adult->currency ? $this->apply($direct, $season) : 0.0,
-            $seasonDiscount !== null ? $this->apply($direct && $direct->currency === $adult->currency ? $direct : $adult, null) : 0.0,
+            $direct && $direct->currency === $adult->currency ? $this->apply($direct, $season, $productId, $date) : 0.0,
+            $seasonDiscount !== null ? $this->apply($direct && $direct->currency === $adult->currency ? $direct : $adult, null, $productId, $date) : 0.0,
         ) ?: null;
 
         return [
@@ -99,7 +102,7 @@ final class SitePricing
             'currency' => $adult->currency,
             'basis' => $adult->price_basis,
             'adult' => $adultPrice,
-            'child' => $child && $child->currency === $adult->currency ? $this->apply($child, $season) : $adultPrice,
+            'child' => $child && $child->currency === $adult->currency ? $this->apply($child, $season, $productId, $date) : $adultPrice,
             'list' => $listPrice !== null && $listPrice > $adultPrice ? $listPrice : null,
             'web_rate' => in_array($adult->channel, self::WEB_CHANNELS, true),
             'season' => $season ? ['name' => $season->name, 'type' => $season->type, 'factor' => $season->factor, 'level' => $this->level($season), 'discount_pct' => $seasonDiscount] : null,
@@ -116,10 +119,12 @@ final class SitePricing
         };
     }
 
-    private function apply(stdClass $rate, ?stdClass $season): float
+    private function apply(stdClass $rate, ?stdClass $season, string $productId, string $date): float
     {
-        $price = RateResolver::seasonal($rate, $season?->exact === null ? null : (string) $season->exact);
+        $rounding = app(PriceRounding::class);
+        $price = $rounding->apply(RateResolver::seasonal($rate, $season?->exact === null ? null : (string) $season->exact));
+        $adjusted = $this->dynamic->adjust($productId, $date, DynamicPricing::channelFor(self::WEB_CHANNELS[0]), (string) $price->toScale(2, RoundingMode::HALF_UP));
 
-        return app(PriceRounding::class)->apply($price)->toFloat();
+        return ($adjusted === null ? $price : $rounding->apply(BigDecimal::of($adjusted['price'])))->toFloat();
     }
 }

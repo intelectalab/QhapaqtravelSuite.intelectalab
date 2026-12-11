@@ -126,7 +126,7 @@ final class CreateDirectReservation
             'service_date' => $plan['date'],
         ];
         $this->assembler->addServices($reservation, $item, $plan['departure']['id'] ?? null, '0', $plan['currency'], $plan['fx_rate'], $plan['main_provider_id'], 0, $actor, $available);
-        $this->assembler->placeholders($reservation, (int) $plan['pax']['adt'], (int) $plan['pax']['chd'], (int) $plan['pax']['inf']);
+        $this->assembler->placeholders($reservation, (int) $plan['pax']['adt'], (int) $plan['pax']['chd'], (int) $plan['pax']['inf'], true);
         $this->receivables->create($reservation, $actor, BigDecimal::of($plan['total']));
         $this->payables->handle((string) $reservation->id, $actor);
 

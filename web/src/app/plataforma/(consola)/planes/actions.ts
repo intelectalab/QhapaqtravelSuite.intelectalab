@@ -19,6 +19,12 @@ export async function applyPlanRule(_state: ConsoleResult, form: FormData): Prom
   return outcome;
 }
 
+export async function saveAssistantPack(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
+  const outcome = await platformSend(`/ai/request-packs/${encodeURIComponent(text(form, "plan"))}`, "PUT", { requests: Number(text(form, "requests")), price: text(form, "price"), active: form.get("active") === "on" }, "No pudimos guardar el paquete.");
+  revalidatePath("/plataforma/planes");
+  return outcome;
+}
+
 export async function decideRuleRequest(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
   const outcome = await platformSend(`/rule-requests/${encodeURIComponent(text(form, "code"))}/decision`, "POST", { decision: text(form, "decision"), reason: text(form, "reason") || null, linked_rule: text(form, "linked_rule") || null, lock_version: Number(text(form, "lock_version")) || null }, "No pudimos guardar la decisión.");
   revalidatePath("/plataforma/planes/pedidos");

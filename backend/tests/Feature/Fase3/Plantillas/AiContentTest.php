@@ -66,7 +66,7 @@ it('IA-03: mejora una descripción con costo previo, muestra antes y después y 
     expect($job)->toMatchArray(['status' => 'listo', 'credits_used' => 2, 'kind' => 'mejorar_texto'])
         ->and($job['before']['text'])->toBe($product->short_description)
         ->and($job['after']['text'])->toContain('Mencionar el recojo desde el hotel')
-        ->and($job['warning'])->toBe('Revise cifras, horarios y precios antes de aplicar.')
+        ->and($job['warning'])->toBe(AiContent::WARNING)
         ->and(plantillasCredits()['contenido']['balance'])->toBe(392)
         ->and(plantillasProduct('CUS-MAPI-FD')->short_description)->toBe($product->short_description);
 

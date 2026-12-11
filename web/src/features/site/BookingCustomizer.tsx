@@ -4,6 +4,7 @@ import { BedDouble, Check, Compass, MapPin, Plane, Route, Sparkles, Ticket } fro
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
+import { autoRooms } from "@/lib/lodging-rooms";
 import type { BookingConfig, BookingExtras, BookingHotel, LodgingChoice, TripConfig, TripTransport } from "@/lib/site";
 import { SectionHeading } from "./Bits";
 import { useBooking } from "./ProductBooking";
@@ -51,9 +52,9 @@ function Block({ icon, title, hint, children, index }: { icon: ReactNode; title:
   );
 }
 
-function Toggle({ active, onClick, children, className }: { active: boolean; onClick: () => void; children: ReactNode; className?: string }) {
+function Toggle({ active, onClick, children, className, testId }: { active: boolean; onClick: () => void; children: ReactNode; className?: string; testId?: string }) {
   return (
-    <button type="button" role="checkbox" aria-checked={active} onClick={onClick} className={cn("lift relative rounded-2xl border p-3.5 text-left transition", active ? "border-accent bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))]" : "border-line bg-surface hover:border-[color-mix(in_srgb,var(--accent)_45%,transparent)]", className)}>
+    <button type="button" role="checkbox" aria-checked={active} onClick={onClick} data-testid={testId} className={cn("lift relative rounded-2xl border p-3.5 text-left transition", active ? "border-accent bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))]" : "border-line bg-surface hover:border-[color-mix(in_srgb,var(--accent)_45%,transparent)]", className)}>
       <span className={cn("absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full border transition", active ? "border-accent bg-accent text-white" : "border-line text-transparent")}>
         <Check size={12} />
       </span>
@@ -102,10 +103,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
     const order = lodging?.legs.map((leg) => leg.id) ?? [];
     update({ lodging: next.sort((a, b) => order.indexOf(a.leg_id) - order.indexOf(b.leg_id)), removed: extras.removed.filter((key) => !key.startsWith(`lodge-${legId}-`)) });
   };
-  const pickHotel = (legId: string, hotel: BookingHotel) => {
-    const room = [...hotel.rooms].filter((item) => item.capacity >= 2).sort((a, b) => Number(a.price) - Number(b.price))[0] ?? hotel.rooms[0];
-    setChoice(legId, { leg_id: legId, hotel_id: hotel.id, rooms: room ? [{ type: room.type, qty: Math.max(1, Math.ceil(seats / room.capacity)) }] : [] });
-  };
+  const pickHotel = (legId: string, hotel: BookingHotel) => setChoice(legId, { leg_id: legId, hotel_id: hotel.id, rooms: autoRooms(hotel, seats) });
   const setRooms = (legId: string, choice: LodgingChoice, type: string, qty: number) => {
     const rooms = [...choice.rooms.filter((room) => room.type !== type), ...(qty > 0 ? [{ type, qty }] : [])];
     setChoice(legId, rooms.length > 0 ? { ...choice, rooms } : null);
@@ -145,7 +143,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
           {lodging.optional && (
             <div role="radiogroup" aria-label={t.booking.lodging} className="mb-4 inline-flex rounded-full border border-line p-1">
               {[false, true].map((none) => (
-                <button key={String(none)} type="button" role="radio" aria-checked={extras.no_lodging === none} onClick={() => update(none ? { no_lodging: true, lodging: [] } : { no_lodging: false, lodging: lodging.legs.flatMap((leg) => { const hotel = [...leg.hotels].sort((a, b) => cheapest(a) - cheapest(b))[0]; const room = hotel?.rooms.filter((item) => item.capacity >= 2).sort((a, b) => Number(a.price) - Number(b.price))[0]; return hotel && room ? [{ leg_id: leg.id, hotel_id: hotel.id, rooms: [{ type: room.type, qty: Math.max(1, Math.ceil(seats / room.capacity)) }] }] : []; }) })} className={cn("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition", extras.no_lodging === none ? "bg-accent text-white" : "text-fg-2 hover:text-accent")}>
+                <button key={String(none)} type="button" role="radio" aria-checked={extras.no_lodging === none} data-testid={none ? undefined : "bk-lodging-toggle"} onClick={() => update(none ? { no_lodging: true, lodging: [] } : { no_lodging: false, lodging: lodging.legs.flatMap((leg) => { const hotel = leg.hotels[0]; const rooms = hotel ? autoRooms(hotel, seats) : []; return hotel && rooms.length > 0 ? [{ leg_id: leg.id, hotel_id: hotel.id, rooms }] : []; }) })} className={cn("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition", extras.no_lodging === none ? "bg-accent text-white" : "text-fg-2 hover:text-accent")}>
                   {none ? t.booking.noLodging : t.booking.withLodging}
                 </button>
               ))}
@@ -309,7 +307,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
         <Block icon={<Ticket size={17} />} title={t.booking.addons} index={index++}>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {config.addons.map((addon) => (
-              <Toggle key={addon.id} active={addonOn(addon.id) || !addon.optional} onClick={() => addon.optional && toggleAddon(addon.id)} className={addon.optional ? undefined : "cursor-default"}>
+              <Toggle key={addon.id} testId={`bk-addon-inc:${addon.id}`} active={addonOn(addon.id) || !addon.optional} onClick={() => addon.optional && toggleAddon(addon.id)} className={addon.optional ? undefined : "cursor-default"}>
                 <b className="block pr-6 text-[13.5px] font-semibold leading-snug text-fg">{addon.name}</b>
                 <span className="mt-1 flex items-center justify-between gap-2 text-[12px] text-fg-3">
                   {addon.category && <span>{addon.category}</span>}

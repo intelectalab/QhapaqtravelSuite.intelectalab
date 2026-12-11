@@ -27,6 +27,13 @@ export async function startImport(_state: StepResult, form: FormData): Promise<S
   return refresh(await sendStep("/catalog/imports", "POST", formValues(form, ["source_type", "source_url", "content"]), "No pudimos iniciar la importación."));
 }
 
+export async function importStatus(code: string): Promise<{ status: string; error: string | null } | null> {
+  const result = await apiFetch<{ status: string; error: string | null }>(`/catalog/imports/${encodeURIComponent(code)}`);
+  if (!result.ok || !result.data) return null;
+  if (result.data.status !== "en_cola" && result.data.status !== "procesando") revalidatePath("/catalogo/importar");
+  return { status: result.data.status, error: result.data.error };
+}
+
 export async function confirmImport(_state: StepResult, form: FormData): Promise<StepResult> {
   const code = encodeURIComponent(text(form, "code"));
   if (text(form, "step") === "cancel") return refresh(await sendStep(`/catalog/imports/${code}/cancel`, "POST", {}, "No pudimos cancelar la importación."));

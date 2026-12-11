@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { GiftShopView } from "@/features/growth-ops/PublicPay";
-import { getSitePaymentGateway, getSiteProfile } from "@/lib/server/site";
+import { getSitePaymentGateway, getSiteProfile, getSiteText } from "@/lib/server/site";
 
-export const metadata: Metadata = { title: "Vale de regalo" };
+export async function generateMetadata({ params }: { params: Promise<{ agencia: string }> }): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).gift.metaTitle };
+}
 
 export default async function GiftCardShopPage({ params }: { params: Promise<{ agencia: string }> }) {
   const { agencia } = await params;

@@ -8,6 +8,8 @@ use App\Domain\Admin\Actions\UpdateSettings;
 use App\Domain\Admin\Support\Branding;
 use App\Domain\Admin\Support\SettingsCatalog;
 use App\Domain\Admin\Support\SettingsDirectory;
+use App\Domain\Booking\Support\ConversionStatus;
+use App\Domain\Catalog\Support\SitePhotoRule;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Errors\ApiException;
@@ -34,6 +36,10 @@ final class SettingsController
         if ($section === 'currency') {
             $data['price_with_tax'] = $request->boolean('price_with_tax');
             $data['charge_multi_currency'] = $request->boolean('charge_multi_currency');
+
+            if ($request->has('foreign_zero_tax')) {
+                $data['foreign_zero_tax'] = $request->boolean('foreign_zero_tax');
+            }
         }
 
         $expected = $request->input('lock_version');
@@ -184,7 +190,13 @@ final class SettingsController
                 'rounding' => ['required', 'in:'.implode(',', array_keys(SettingsCatalog::ROUNDING))],
                 'round_mode' => ['required', 'in:'.implode(',', array_keys(SettingsCatalog::ROUND_MODES))],
                 'invoice_void_days' => ['sometimes', 'required', 'integer', 'between:1,30'],
+                'cancel_note_total_reason' => ['sometimes', 'required', 'in:'.implode(',', CreditNoteDefaults::TOTAL_REASONS)],
+                'cancel_note_partial_reason' => ['sometimes', 'required', 'in:'.implode(',', CreditNoteDefaults::PARTIAL_REASONS)],
+                'cancel_note_unaccepted' => ['sometimes', 'required', 'in:'.implode(',', CreditNoteDefaults::UNACCEPTED)],
             ], [
+                'cancel_note_total_reason.*' => 'Elige el motivo de la nota de crédito por cancelación total: 01 o 06.',
+                'cancel_note_partial_reason.*' => 'Elige el motivo de la nota de crédito por cancelación parcial: 09 o 07.',
+                'cancel_note_unaccepted.*' => 'Elige qué pasa si el comprobante aún no está aceptado por el OSE.',
                 'base_currency.*' => 'Elige la moneda base.',
                 'alt_currency.*' => 'Elige la moneda alterna.',
                 'tax_pct.*' => 'El IGV debe estar entre 0 y 30 % (CFG-BR-04).',
@@ -206,7 +218,9 @@ final class SettingsController
                 'modify_text' => ['nullable', 'string', 'max:1000'],
                 'noshow_text' => ['nullable', 'string', 'max:1000'],
                 'refund_text' => ['nullable', 'string', 'max:1000'],
+                'converted_status' => ['sometimes', 'required', 'in:'.implode(',', ConversionStatus::OPTIONS)],
             ], [
+                'converted_status.*' => 'Elige el estado inicial de la reserva convertida.',
                 'quote_validity_days.*' => 'La validez de la cotización va de 1 a 60 días (CFG-BR-09).',
                 'hold_minutes.*' => 'El bloqueo de cupos va de 5 a 1 440 minutos (CFG-BR-09).',
                 'markup_pct.*' => 'Revisa el margen sugerido.',
@@ -230,14 +244,27 @@ final class SettingsController
                 'supplier_response_hours' => ['sometimes', 'required', 'integer', 'between:1,'.OperationsSettings::MAX_RESPONSE_HOURS],
                 'noshow_notify_advisor' => ['sometimes', 'boolean'],
                 'noshow_incident' => ['sometimes', 'boolean'],
+                'rest_gap_mode' => ['sometimes', 'required', 'in:'.implode(',', OperationsSettings::REST_GAP_MODES)],
+                'b2b_agreement_email' => ['sometimes', 'boolean'],
+                'quote_offers_in_documents' => ['sometimes', 'boolean'],
+                'portal_doc_notify' => ['sometimes', 'required', 'in:'.implode(',', OperationsSettings::PORTAL_DOC_NOTIFY)],
+                'portal_doc_replace' => ['sometimes', 'boolean'],
             ], [
+                'portal_doc_notify.*' => 'Elige a quién avisar cuando el cliente sube un documento.',
+                'portal_doc_replace.*' => 'Indica si el cliente puede reemplazar un documento aprobado.',
                 'max_pax_per_guide.*' => 'Los pasajeros por guía van de 1 a 40 (CFG-BR-10).',
                 'supplier_response_hours.*' => 'El plazo de respuesta del proveedor va de 1 a '.OperationsSettings::MAX_RESPONSE_HOURS.' horas.',
+                'rest_gap_mode.*' => 'Elige si la regla de las 6 horas bloquea o solo avisa.',
                 'noshow_notify_advisor.*' => 'Indica si se avisa al asesor cuando un pasajero no se presenta.',
                 'noshow_incident.*' => 'Indica si se abre una incidencia cuando un pasajero no se presenta.',                '*.required' => 'Completa todos los parámetros operativos (CFG-BR-10).',
                 '*.*' => 'Los parámetros operativos son números enteros desde 0 (CFG-BR-10).',
             ]],
             'channels' => [[], []],
+            'catalog' => [[
+                'site_min_photos' => ['required', 'integer', 'between:0,'.SitePhotoRule::MAX_MINIMUM],
+            ], [
+                'site_min_photos.*' => 'Las fotos mínimas para publicar en el sitio van de 0 a '.SitePhotoRule::MAX_MINIMUM.'.',
+            ]],
             default => throw ApiException::notFound('La sección no existe.'),
         };
     }

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 function contractProduct(): object
 {
@@ -75,13 +76,20 @@ it('GET /catalog/products/kpis cuenta productos y muestra el margen solo con ren
     expect($this->getJson('/api/v1/catalog/products/kpis')->assertOk()->json('data.avg_margin_pct'))->toBeNull();
 });
 
-it('GET /catalog/products/export devuelve el CSV y audita exportar', function () {
+it('GET /catalog/products/export genera el CSV en la cola y audita exportar', function () {
+    Storage::fake('local');
     $user = actingAsSeed('U01');
     $product = contractProduct();
 
     $data = $this->getJson('/api/v1/catalog/products/export?filter[q]='.$product->code)->assertOk()->json('data');
+    $export = withinTenant(tenantA(), fn () => DB::table('report_exports')->where('id', $data['export_id'])->first());
 
-    expect($data['format'])->toBe('CSV')->and($data['rows'])->toBeGreaterThanOrEqual(1)->and($data['content'])->toContain($product->code)
+    expect($data['format'])->toBe('CSV')->and($data['status'])->toBeIn(['en_cola', 'disponible'])->and($data['download_url'])->toEndWith($data['export_id'].'/download')
+        ->and($data)->not->toHaveKey('content')
+        ->and($export->report_key)->toBe('catalogo_productos')
+        ->and($export->status)->toBe('disponible')
+        ->and((int) $export->rows_count)->toBeGreaterThanOrEqual(1)
+        ->and((string) Storage::disk('local')->get($export->file_path))->toContain($product->code)
         ->and(contractAudit(['entity' => 'Exportación', 'action' => 'exportar', 'actor_id' => $user->getKey()]))->toBeTrue();
 });
 

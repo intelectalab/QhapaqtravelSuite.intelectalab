@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Admin\Listeners\QueueWebhookDeliveries;
 use App\Domain\Booking\Events\ReservationConfirmed;
 use App\Domain\Booking\Listeners\NotifyReservationConfirmed;
 use App\Domain\Booking\Listeners\SettleInTripOffer;
@@ -18,6 +19,7 @@ use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Operations\Listeners\CreateTravelDocChecklist;
 use App\Domain\Quotes\Models\Quote;
 use App\Domain\Quotes\Policies\QuotePolicy;
+use App\Domain\Shared\Outbox\OutboxMessagePublished;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -43,10 +45,12 @@ final class AppServiceProvider extends ServiceProvider
         $this->freezeBusinessDay();
         Gate::policy(Quote::class, QuotePolicy::class);
         Gate::policy(Reservation::class, ReservationPolicy::class);
+        require base_path('routes/channels.php');
         Event::listen(ReservationConfirmed::class, NotifyReservationConfirmed::class);
         Event::listen(ReservationConfirmed::class, CreateTravelDocChecklist::class);
         Event::listen(ConsumeAllotmentOnServiceChange::EVENTS, ConsumeAllotmentOnServiceChange::class);
         Event::listen(TreasurySyncListener::EVENTS, TreasurySyncListener::class);
+        Event::listen(OutboxMessagePublished::class, QueueWebhookDeliveries::class);
         Event::listen(SalesTargetClosed::class, CreateTargetBonus::class);
         Event::listen(PaymentApplied::class, SettleInTripOffer::class);
         Sanctum::usePersonalAccessTokenModel(AccessToken::class);

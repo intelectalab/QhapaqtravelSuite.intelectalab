@@ -46,6 +46,9 @@ final class SitePages
             'offers' => $this->offers(),
             'departures' => $this->upcomingDepartures(60, 6),
             'reviews' => $this->reviews(null, 6),
+            'kinds' => $this->kindSummary($products),
+            'collections' => $this->collections($products),
+            'today' => $this->todayDepartures(),
             'stats' => [
                 'products' => $products->count(),
                 'destinations' => $this->catalog->destinations()->filter(fn (stdClass $d): bool => $d->products->isNotEmpty())->count(),
@@ -244,6 +247,7 @@ final class SitePages
             ],
             'departures' => $departures->all(),
             'calendar' => [$this->month($product, $start->format('Y-m'), $pax), $this->month($product, $start->copy()->startOfMonth()->addMonth()->format('Y-m'), $pax)],
+            'ranges' => $this->availability->rangesSummary($product->id),
             'reviews' => $this->reviews([$product->id], 6),
             'related' => $relatedProducts->unique('id')->take(3)->map(fn (stdClass $p): array => $this->catalog->card($p))->values()->all(),
         ];
@@ -267,7 +271,7 @@ final class SitePages
             $next = $this->availability->sellable($day) ? $date : null;
         }
 
-        return [...$calendar, 'next_available' => $next];
+        return [...$calendar, 'ranges_summary' => $this->availability->rangesSummary($product->id), 'next_available' => $next];
     }
 
     public function check(string $slug, string $date, int $pax): array
@@ -375,6 +379,7 @@ final class SitePages
                 'currency' => $day['price']['currency'] ?? null,
                 'season' => $day['price']['season'] ?? null,
                 'spots' => $day['spots'],
+                'left' => $day['spots'],
                 'time' => $day['departure']['time'] ?? null,
                 'note' => $day['note'],
             ];
@@ -442,6 +447,54 @@ final class SitePages
             ->map(fn (stdClass $p): array => ['card' => $this->catalog->card($p), 'promotions' => $p->promotions])
             ->filter(fn (array $o): bool => $o['promotions'] !== [] || $o['card']['list'] !== null)
             ->map(fn (array $o): array => $o['card'] + ['promotion' => $o['promotions'][0] ?? null])
+            ->values()
+            ->all();
+    }
+
+    private function kindSummary(Collection $products): array
+    {
+        return collect(SiteCatalog::KINDS)->keys()
+            ->map(function (string $kind) use ($products): ?array {
+                $cards = $products->where('kind', $kind)->map(fn (stdClass $p): array => $this->catalog->card($p))->filter(fn (array $card): bool => $card['from'] !== null)->values();
+
+                if ($cards->isEmpty()) {
+                    return null;
+                }
+
+                $cheapest = $cards->groupBy(fn (array $card): string => (string) $card['from']['currency'])->sortByDesc(fn (Collection $group): int => $group->count())->first()?->sortBy(fn (array $card): float => (float) $card['from']['amount'])->first();
+
+                return ['kind' => $kind, 'count' => $cards->count(), 'from' => $cheapest['from'] ?? null, 'image' => $cards->first(fn (array $card): bool => $card['image'] !== null)['image'] ?? null];
+            })
+            ->filter()->values()->all();
+    }
+
+    private function collections(Collection $products): array
+    {
+        return $products->groupBy('category_name')->sortKeys()
+            ->map(fn (Collection $group, string $name): array => ['category' => $name, 'count' => $group->count(), 'items' => $group->take(8)->map(fn (stdClass $p): array => $this->catalog->card($p))->filter(fn (array $card): bool => $card['from'] !== null)->values()->all()])
+            ->filter(fn (array $collection): bool => $collection['items'] !== [])
+            ->values()->all();
+    }
+
+    private function todayDepartures(): array
+    {
+        $today = $this->catalog->today();
+        $date = $today->toDateString();
+
+        return $this->catalog->products()
+            ->flatMap(fn (stdClass $p): Collection => $this->availability->departures($p->id)
+                ->filter(fn (stdClass $d): bool => $d->departure_date === $date)
+                ->map(function (stdClass $d) use ($p, $today): array {
+                    $day = $this->availability->day($p, $d->departure_date, 1, $today);
+
+                    return $this->availability->departure($d, $p) + [
+                        'product' => ['slug' => $p->slug, 'name' => $p->name, 'destination' => $p->destination_name],
+                        'price' => $day['price'] ? ['amount' => $day['price']['adult'], 'currency' => $day['price']['currency']] : null,
+                        'bookable' => $this->availability->sellable($day) && $this->availability->free($d) > 0,
+                    ];
+                }))
+            ->sortBy([['time', 'asc'], ['product.name', 'asc']])
+            ->take(12)
             ->values()
             ->all();
     }

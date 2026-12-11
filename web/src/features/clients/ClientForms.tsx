@@ -17,7 +17,8 @@ import { TextArea } from "@/components/ui/TextArea";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
-import { DOC_TYPES, segmentLabel, type ClientDetail, type ClientFormOptions } from "@/lib/clients";
+import { DOC_TYPES, segmentLabel, type ClientDataExport, type ClientDetail, type ClientFormOptions } from "@/lib/clients";
+import { ClientDataExportAction, ClientDataExportList } from "./ClientDataExport";
 import { formatDate } from "@/lib/format";
 
 const initial: ClientActionState = { message: null, done: false };
@@ -259,7 +260,7 @@ export function ClientAnonymizeAction({ client }: { client: Pick<ClientDetail, "
   );
 }
 
-export function ClientDataRightsCard({ client, canErase }: { client: Pick<ClientDetail, "id" | "name" | "arcoRequests">; canErase: boolean }) {
+export function ClientDataRightsCard({ client, canErase, exports = [] }: { client: Pick<ClientDetail, "id" | "name" | "arcoRequests">; canErase: boolean; exports?: ClientDataExport[] }) {
   const pending = client.arcoRequests;
   return (
     <Card>
@@ -286,7 +287,11 @@ export function ClientDataRightsCard({ client, canErase }: { client: Pick<Client
       )}
       {canErase && (
         <div className="mt-3 border-t border-line-2 pt-3">
-          <ClientAnonymizeAction client={client} />
+          <div className="flex flex-wrap gap-1">
+            <ClientDataExportAction client={client} />
+            <ClientAnonymizeAction client={client} />
+          </div>
+          <ClientDataExportList rows={exports} />
         </div>
       )}
     </Card>

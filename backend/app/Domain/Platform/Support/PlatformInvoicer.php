@@ -38,7 +38,7 @@ final class PlatformInvoicer
 
     public function issue(object $subscription, object $plan, string $cycle, Carbon $from, Carbon $to, ?object $coupon = null, iterable $addons = []): array
     {
-        $price = $this->price($plan, $cycle);
+        $price = PlanPriceLock::price($subscription, $plan, $cycle, $from) ?? $this->price($plan, $cycle);
         $period = "{$from->locale('es')->translatedFormat('d M Y')} al {$to->locale('es')->translatedFormat('d M Y')}";
         $lines = [$this->line("Suscripción plan {$plan->name} — periodo {$period}", 1, $price, 'plan')];
 

@@ -138,3 +138,36 @@ it('valida las tareas y no las cambia en una orden cerrada', function () {
     actingAsSeed('U09');
     expect($this->postJson('/api/v1/ops/orders/OP-2026-0413/tasks', ['title' => 'Tarea del guía']))->toBeApiError(403);
 });
+
+it('OPS-BR-03: la orden replica solo los servicios que requieren recursos', function () {
+    actingAsSeed('U05');
+    $coordinator = seedUser('U06')->getKey();
+    $reservation = reservationRow('RES-2026-000344');
+    withinTenant(tenantA(), fn () => DB::table('booking_reservation_services')->where('reservation_id', $reservation->id)->whereIn('service_kind', ['tour', 'traslado'])->update(['requires_assignment' => false]));
+
+    $code = $this->postJson('/api/v1/ops/orders', ['reservation_code' => 'RES-2026-000344', 'coordinator_id' => $coordinator], critical())->assertCreated()->json('data.code');
+
+    expect(opsCrudOrderAssignments($code))->toHaveCount(0);
+});
+
+it('M10: una línea de tipo Guía solo pide guía y rechaza conductor y vehículo', function () {
+    actingAsSeed('U05');
+    $coordinator = seedUser('U06')->getKey();
+    $code = $this->postJson('/api/v1/ops/orders', ['reservation_code' => 'RES-2026-000344', 'coordinator_id' => $coordinator], critical())->assertCreated()->json('data.code');
+    $assignment = opsCrudOrderAssignments($code)[0];
+    [$driver, $guide] = withinTenant(tenantA(), function () use ($assignment): array {
+        $serviceId = DB::table('ops_assignments')->where('id', $assignment->id)->value('reservation_service_id');
+        $catalog = DB::table('catalog_services')->where('type', 'Guía')->value('id');
+        DB::table('booking_reservation_services')->where('id', $serviceId)->update(['catalog_service_id' => $catalog]);
+
+        return [DB::table('ops_drivers')->whereNull('deleted_at')->orderBy('code')->value('id'), DB::table('ops_guides')->whereNull('deleted_at')->orderBy('code')->value('id')];
+    });
+
+    $detail = collect($this->getJson("/api/v1/ops/orders/{$code}")->assertOk()->json('data.assignments'))->firstWhere('id', $assignment->id);
+    $blocked = $this->postJson("/api/v1/ops/assignments/{$assignment->id}/validate", ['driver_id' => $driver])->assertOk()->json('data');
+
+    expect($detail['needs'])->toBe(['guide'])
+        ->and($blocked['blocks'])->toContain('Esta línea es solo de guía: no lleva conductor ni vehículo.')
+        ->and($blocked['ready'])->toBeFalse()
+        ->and($this->postJson("/api/v1/ops/assignments/{$assignment->id}/validate", ['guide_id' => $guide])->json('data.blocks'))->not->toContain('Esta línea es solo de guía: no lleva conductor ni vehículo.');
+});

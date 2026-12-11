@@ -278,6 +278,7 @@ final class ResourceDirectory
             ->join('ops_orders as o', 'o.id', '=', 'a.order_id')
             ->join('booking_reservations as r', 'r.id', '=', 'o.reservation_id')
             ->join('booking_reservation_services as s', 's.id', '=', 'a.reservation_service_id')
+            ->leftJoin('catalog_services as cs', 'cs.id', '=', 's.catalog_service_id')
             ->leftJoin('ops_guides as g', 'g.id', '=', 'a.guide_id')
             ->leftJoin('ops_drivers as d', 'd.id', '=', 'a.driver_id')
             ->leftJoin('ops_vehicles as v', 'v.id', '=', 'a.vehicle_id')
@@ -296,7 +297,7 @@ final class ResourceDirectory
         $rows = $query->orderBy('a.service_date')->orderBy('a.service_time')->get([
             'a.id', 'a.lock_version', 'a.status', 'a.service_date', 'a.service_time', 'a.service_label', 'a.first_checkin_at', 'a.confirmed_at', 'a.warnings_ack',
             'o.code as order_code', 'o.status as order_status', 'o.title as order_title', 'r.id as reservation_id', 'r.code as reservation_code',
-            's.code as service_code', 's.service_kind', 's.status as service_status',
+            's.code as service_code', 's.service_kind', 's.status as service_status', 'cs.type as service_type',
             'g.id as guide_id', 'g.full_name as guide_name', 'd.id as driver_id', 'd.full_name as driver_name', 'v.id as vehicle_id', 'v.plate as vehicle_plate', 'v.vehicle_type', 'v.capacity as vehicle_capacity',
         ]);
         $passengers = DB::table('booking_passengers')->whereIn('reservation_id', $rows->pluck('reservation_id')->unique())->selectRaw('reservation_id, count(*) as total')->groupBy('reservation_id')->pluck('total', 'reservation_id');
@@ -309,6 +310,7 @@ final class ResourceDirectory
             'time' => OpsCommon::time($row->service_time),
             'label' => $row->service_label,
             'kind' => $row->service_kind,
+            'needs' => OpsCommon::resourcesFor($row->service_type),
             'service_code' => $row->service_code,
             'service_status' => $row->service_status,
             'order_code' => $row->order_code,
@@ -329,8 +331,8 @@ final class ResourceDirectory
         return [
             'guides' => DB::table('ops_guides')->whereNull('deleted_at')->orderBy('full_name')->get(['id', 'code', 'full_name', 'status', 'languages'])
                 ->map(fn (object $row): array => ['value' => $row->id, 'code' => $row->code, 'label' => $row->full_name, 'hint' => implode(' · ', $this->languages($row->languages)).' · '.$row->status])->values(),
-            'drivers' => DB::table('ops_drivers')->whereNull('deleted_at')->orderBy('full_name')->get(['id', 'code', 'full_name', 'status', 'license_class'])
-                ->map(fn (object $row): array => ['value' => $row->id, 'code' => $row->code, 'label' => $row->full_name, 'hint' => trim(($row->license_class ?? '').' · '.$row->status, ' ·')])->values(),
+            'drivers' => DB::table('ops_drivers')->whereNull('deleted_at')->orderBy('full_name')->get(['id', 'code', 'full_name', 'status', 'license_class', 'license_expires_on'])
+                ->map(fn (object $row): array => ['value' => $row->id, 'code' => $row->code, 'label' => $row->full_name, 'hint' => trim(($row->license_class ?? '').' · '.$row->status, ' ·'), 'license_class' => $row->license_class, 'status' => $row->status, 'expires_on' => $row->license_expires_on])->values(),
             'vehicles' => DB::table('ops_vehicles')->whereNull('deleted_at')->orderBy('plate')->get(['id', 'plate', 'vehicle_type', 'capacity', 'status'])
                 ->map(fn (object $row): array => ['value' => $row->id, 'code' => $row->plate, 'label' => "{$row->plate} · {$row->vehicle_type}", 'hint' => "{$row->capacity} plazas · {$row->status}"])->values(),
         ];

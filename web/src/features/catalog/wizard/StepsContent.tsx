@@ -11,7 +11,8 @@ import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { AVAILABILITY_LABEL, CHANNEL_INFO, CHECK_STEP, PRODUCT_STATUS, type ProductContentDraft, type ProductPoliciesDraft, type ProductReview } from "@/lib/catalog";
 import { costRange } from "@/lib/catalog-cost";
-import { photoPreviewSrc, uploadKey } from "@/lib/carousel";
+import { PhotoAdviceNotice } from "../carousel/PhotoAdvice";
+import { PhotoSource } from "../carousel/PhotoSource";
 import { PenaltyTiersEditor } from "../PenaltyTiers";
 import { ErrorList, Group, type StepProps } from "./fields";
 
@@ -60,7 +61,7 @@ function SearchPreview({ title, description, slug }: { title: string; descriptio
   );
 }
 
-export function ContentStep({ draft, set, options, errors }: StepProps) {
+export function ContentStep({ draft, set, options, errors, productCode, onUploaded }: StepProps & { productCode: string | null; onUploaded: (lockVersion: number) => void }) {
   const content = draft.content;
   const [slugNote, setSlugNote] = useState<{ typed: string; slug: string } | null>(null);
   const change = (patch: Partial<ProductContentDraft>) => set((current) => ({ content: { ...current.content, ...patch } }));
@@ -121,32 +122,35 @@ export function ContentStep({ draft, set, options, errors }: StepProps) {
       <Group title="Tramos de penalidad por cancelación" hint="Cada tramo dice desde cuántos días antes del servicio rige y qué porcentaje del precio se cobra. Con estos tramos se calcula la penalidad al cancelar una reserva.">
         <PenaltyTiersEditor tiers={draft.policies.penalty_tiers} fromText={draft.policies.tiers_from_text} error={Object.entries(errors).find(([key]) => key.includes("penalty_tiers"))?.[1]} onChange={(penalty_tiers) => policy({ penalty_tiers, tiers_from_text: false })} />
       </Group>
-      <Group title="Fotos del carrusel" hint="Forman el carrusel de la página pública del producto; la marcada con estrella es la portada. Para subir archivos desde tu equipo usa la sección Carrusel de la ficha.">
+      <Group title="Fotos del carrusel" hint="Forman el carrusel de la página pública del producto; la marcada con estrella es la portada. Cada foto puede venir de un archivo de tu equipo o de un enlace.">
         <ErrorList errors={errors} prefix={["media", "content.media"]} />
+        <PhotoAdviceNotice visible={content.media.filter((row) => row.url.trim() !== "" && row.is_visible !== false).length} rule={options.photo_rule} forSite={draft.master.is_ecommerce} />
         <RowsEditor
           testId="field:media"
           rows={content.media}
           onChange={(media) => change({ media })}
           create={() => ({ url: "", alt_text: "", is_main: content.media.length === 0, is_visible: true })}
           itemLabel="Imagen"
-          addLabel="Agregar imagen por enlace"
+          addLabel="Agregar foto"
           max={20}
           render={(row, update, index) => (
-            <div className="grid items-end gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
-              {uploadKey(row.url) && draft.master.code ? (
-                <div className="flex h-12 items-center gap-3 rounded-control border border-line px-2">
-                  <span className="h-9 w-14 flex-none rounded-[8px] bg-surface-2 bg-cover bg-center" style={{ backgroundImage: `url(${JSON.stringify(photoPreviewSrc(draft.master.code, row.url))})` }} />
-                  <span className="text-[12.5px] text-fg-3">Foto subida{row.is_visible === false ? " · oculta en el sitio" : ""}</span>
-                </div>
-              ) : (
-                <TextField label="Enlace de la imagen" name={`media.${index}.url`} type="url" value={row.url} placeholder="https://" onChange={(event) => update({ url: event.target.value })} />
-              )}
+            <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
+              <PhotoSource
+                name={`media.${index}`}
+                productCode={productCode}
+                url={row.url}
+                alt={row.alt_text}
+                visible={row.is_visible !== false}
+                error={field(`media.${index}.url`)}
+                onChange={update}
+                onUploaded={onUploaded}
+              />
               <TextField label="Descripción" name={`media.${index}.alt_text`} value={row.alt_text} placeholder="Qué se ve en la foto" onChange={(event) => update({ alt_text: event.target.value })} />
               <button
                 type="button"
                 aria-pressed={row.is_main}
                 onClick={() => change({ media: content.media.map((item, position) => ({ ...item, is_main: position === index })) })}
-                className={cn("inline-flex h-12 items-center gap-1.5 rounded-control border px-3 text-[13px] font-semibold transition", row.is_main ? "border-t2 bg-t2/15 text-fg" : "border-line text-fg-3 hover:text-fg")}
+                className={cn("inline-flex h-12 items-center gap-1.5 rounded-control border px-3 text-[13px] font-semibold transition lg:mt-[26px]", row.is_main ? "border-t2 bg-t2/15 text-fg" : "border-line text-fg-3 hover:text-fg")}
               >
                 <Star size={15} className={row.is_main ? "fill-t2 text-t2" : undefined} />
                 Portada

@@ -158,7 +158,11 @@ final class PlatformLandingController
             'faq' => ['sometimes', 'array', 'max:10'],
             'faq.*.q' => ['required_with:faq', 'string', 'max:200'],
             'faq.*.a' => ['required_with:faq', 'string', 'max:800'],
+            'cover_image_id' => ['nullable', 'uuid'],
+            'cover_alt' => ['nullable', 'string', 'max:200'],
         ], [
+            'cover_image_id.*' => 'Elige una portada subida a este blog.',
+            'cover_alt.*' => 'El texto de la portada admite hasta 200 caracteres.',
             'title.*' => 'El título va de 10 a 200 caracteres.',
             'excerpt.*' => 'El resumen va de 30 a 320 caracteres.',
             'focus_keyword.*' => 'Escribe la palabra clave del artículo.',

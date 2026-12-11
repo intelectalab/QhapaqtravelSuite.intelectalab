@@ -3,7 +3,7 @@
 import { ArrowRight, BookOpen, CircleHelp, Compass, Pencil } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { SidePanel } from "@/components/ui/SidePanel";
@@ -22,6 +22,29 @@ async function fetchScreen(url: string, path: string): Promise<ScreenResult> {
   } catch {
     return { kind: "unavailable" };
   }
+}
+
+const CACHE_MS = 5 * 60_000;
+
+type CachedScreen = { at: number; promise: Promise<ScreenResult>; result?: ScreenResult };
+
+const screens = new Map<string, CachedScreen>();
+
+export function forgetHelpScreens() {
+  screens.clear();
+}
+
+function screenFor(url: string, path: string): CachedScreen {
+  const key = `${url}?${path}`;
+  const hit = screens.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit;
+  const entry: CachedScreen = { at: Date.now(), promise: fetchScreen(url, path) };
+  entry.promise.then((result) => {
+    if (result.kind === "ok") entry.result = result;
+    else if (screens.get(key) === entry) screens.delete(key);
+  });
+  screens.set(key, entry);
+  return entry;
 }
 
 export function HelpLinkList({ title, items, realm, onOpen }: { title: string; items: HelpArticleSummary[]; realm: HelpRealm; onOpen?: () => void }) {
@@ -84,18 +107,31 @@ function PanelContent({ screen, pending, failed, realm, close }: { screen: HelpS
   );
 }
 
-export function HelpButton({ realm }: { realm: HelpRealm }) {
-  const pathname = usePathname();
+export function HelpButton({ realm, path, label = "Ayuda de esta pantalla" }: { realm: HelpRealm; path?: string; label?: string }) {
+  const currentPath = usePathname();
+  const pathname = path ?? currentPath;
   const [open, setOpen] = useState(false);
   const [screen, setScreen] = useState<HelpScreen | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  const prefetch = useCallback(() => void screenFor(realm.screenUrl, pathname), [realm.screenUrl, pathname]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(prefetch, 1200);
+    return () => window.clearTimeout(timer);
+  }, [prefetch]);
+
   const load = useCallback(() => {
-    setScreen(null);
+    const entry = screenFor(realm.screenUrl, pathname);
     setFailed(false);
+    if (entry.result?.kind === "ok") {
+      setScreen(entry.result.screen);
+      return;
+    }
+    setScreen(null);
     startTransition(async () => {
-      const result = await fetchScreen(realm.screenUrl, pathname);
+      const result = await entry.promise;
       if (result.kind === "ok") setScreen(result.screen);
       if (result.kind === "unavailable") setFailed(true);
       if (result.kind === "expired") window.location.reload();
@@ -120,9 +156,11 @@ export function HelpButton({ realm }: { realm: HelpRealm }) {
           setOpen(true);
           load();
         }}
-        aria-label="Ayuda de esta pantalla"
-        title="Ayuda de esta pantalla"
-        data-testid="help-button"
+        onPointerEnter={prefetch}
+        onFocus={prefetch}
+        aria-label={label}
+        title={label}
+        data-testid={path ? "panel-help-button" : "help-button"}
         className="group relative grid h-10 w-10 flex-none place-items-center rounded-xl text-fg-2 transition hover:bg-surface-2 hover:text-fg"
       >
         <CircleHelp size={18} className="transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
@@ -131,7 +169,7 @@ export function HelpButton({ realm }: { realm: HelpRealm }) {
         open={open}
         onOpenChange={setOpen}
         title={article?.title ?? "Ayuda"}
-        description={article ? "Ayuda de la pantalla en la que estás." : "Guías y respuestas para trabajar en KipuControl."}
+        description={article ? (path ? "Ayuda del panel que tienes abierto." : "Ayuda de la pantalla en la que estás.") : "Guías y respuestas para trabajar en KipuControl."}
         footer={
           <>
             {article && screen?.can_manage && (

@@ -4,6 +4,10 @@ use App\Domain\Booking\Rules\RuleResolver;
 use App\Domain\Booking\Support\LineRates;
 use Illuminate\Support\Facades\DB;
 
+beforeEach(function () {
+    withinTenant(tenantA(), fn () => DB::table('catalog_dynamic_price_rules')->update(['active' => false]));
+});
+
 function humantayWebDate(): string
 {
     for ($offset = 2; $offset < 30; $offset++) {

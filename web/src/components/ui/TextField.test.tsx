@@ -63,6 +63,12 @@ describe("campo numérico", () => {
     expect(secondMouseUp.defaultPrevented).toBe(false);
   });
 
+  it("muestra los decimales con punto como el resto de la app", () => {
+    render(<TextField label="Monto" name="amount" type="number" step="0.01" defaultValue="1155.34" />);
+    expect(field("amount")).toHaveAttribute("lang", "en");
+    expect(field("amount").value).toBe("1155.34");
+  });
+
   it("no toca los campos de texto comunes", () => {
     const select = vi.spyOn(HTMLInputElement.prototype, "select");
     render(<TextField label="Nombre" name="name" value="Valle" onChange={() => undefined} />);

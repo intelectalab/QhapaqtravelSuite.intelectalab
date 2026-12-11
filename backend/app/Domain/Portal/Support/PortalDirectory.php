@@ -9,10 +9,12 @@ use App\Domain\Channels\Support\CustomerPortalPreview;
 use App\Domain\Corporate\Support\CorporateMember;
 use App\Domain\Crm\Actions\ArcoRequests;
 use App\Domain\Crm\Support\ClaimConsumer;
+use App\Domain\Crm\Support\ClaimText;
 use App\Domain\Finance\Support\PaymentMethods;
 use App\Domain\Inbox\Support\MessageCipher;
 use App\Domain\Operations\Support\TravelDocDirectory;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteLogo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -38,11 +40,11 @@ final class PortalDirectory
 
         return [
             'role' => $account->role,
-            'agency' => ['name' => $tenant->commercial_name, 'initials' => $tenant->logo_initials, 'email' => $tenant->email ?? null, 'phone' => $tenant->phone ?? null],
+            'agency' => ['name' => $tenant->commercial_name, 'initials' => $tenant->logo_initials, 'logo' => app(SiteLogo::class)->urls(), 'email' => $tenant->email ?? null, 'phone' => $tenant->phone ?? null],
             'client' => ['code' => $account->client->code, 'name' => $account->client->name, 'email' => $account->client->email],
             'user' => ['name' => $account->user->name, 'email' => $account->user->email, 'color' => $account->user->avatar_color],
             'trip' => $account->isPassenger() ? $account->reservations()->first()?->code : null,
-            'counts' => ['quotes' => $awaiting, 'trips' => $account->reservations()->count()],
+            'counts' => ['quotes' => $awaiting, 'trips' => $account->reservations()->where('status', '!=', 'cancelada')->count()],
             'corporate' => $account->isPassenger() ? null : CorporateMember::badge($account->user),
         ];
     }
@@ -245,7 +247,7 @@ final class PortalDirectory
         $claims = DB::table('crm_cases as c')->leftJoin('booking_reservations as r', 'r.id', '=', 'c.reservation_id')->where('c.client_id', $client->id)->where('c.is_book', true)->orderByDesc('c.received_at')
             ->leftJoin('iam_sedes as s', 's.id', '=', 'c.sede_id')
             ->get(['c.code', 'c.book_number', 'c.type_code', 'c.status', 'c.book_status', 'c.received_at', 'c.due_date', 'c.subject', 'c.detail', 'c.request', 'c.response', 'c.response_days', 'c.consumer', 'c.good', 's.name as sede', 'r.code as reservation']);
-        $arco = DB::table('crm_cases')->where('client_id', $client->id)->where('type_code', ArcoRequests::CASE_TYPE)->when($account->isPassenger(), fn ($query) => $query->whereRaw('false'))
+        $arco = DB::table('crm_cases')->where('client_id', $client->id)->where('type_code', ArcoRequests::CASE_TYPE)->when($account->isPassenger(), fn ($query) => $query->where('created_by', $account->user->getKey()))
             ->orderByDesc('created_at')->limit(10)->get(['code', 'subject', 'status', 'due_date', 'created_at', 'resolution']);
 
         return [
@@ -270,7 +272,7 @@ final class PortalDirectory
                 'source' => $consents[$channel]->source ?? null,
                 'policy' => $consents[$channel]->policy_version ?? null,
             ])->values(),
-            'claims' => $account->isPassenger() ? [] : $claims->map(fn (object $row): array => [
+            'claims' => $account->isPassenger() ? [] : $claims->each(fn (object $row) => ClaimText::open($row))->map(fn (object $row): array => [
                 'code' => $row->code,
                 'number' => $row->book_number,
                 'type' => $row->type_code,

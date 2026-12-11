@@ -31,7 +31,7 @@ function pr16QuoteBody(array $overrides = []): array
 
 function pr16Direct(): array
 {
-    return ['step' => 2, 'client_id' => 'CLI-0003', 'product_id' => 'CUS-HUM-FD', 'adt' => 2, 'departure_id' => departureRow('SAL-0403')->id, 'channel' => 'Directo'];
+    return ['step' => 2, 'client_id' => 'CLI-0001', 'product_id' => 'CUS-HUM-FD', 'adt' => 2, 'departure_id' => departureRow('SAL-0403')->id, 'channel' => 'Directo'];
 }
 
 function pr16SiteDate(): string

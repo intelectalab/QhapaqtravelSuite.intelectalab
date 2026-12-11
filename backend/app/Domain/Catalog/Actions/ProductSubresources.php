@@ -113,7 +113,7 @@ final class ProductSubresources
             }
 
             $file = $upload === null ? [] : array_diff_key($upload, ['storage_path' => true]);
-            $id = $this->insert('catalog_product_media', $product, ['kind' => 'image', 'storage_path' => $url, 'alt_text' => $alt, 'is_main' => $main, 'is_visible' => $visible, 'sort_order' => $this->nextOrder('catalog_product_media', $product), ...$file], $actor);
+            $id = $this->insert('catalog_product_media', $product, ['kind' => 'image', 'storage_path' => $url, 'alt_text' => $alt, 'is_main' => $main, 'is_visible' => $visible, 'sort_order' => $this->nextOrder('catalog_product_media', $product), 'wizard_pending_at' => ($data['wizard'] ?? false) ? now() : null, ...$file], $actor);
             $this->note($product, ($upload === null ? 'Agregó la imagen' : 'Subió la foto')." «{$alt}»".($visible ? '' : ' (oculta en el sitio)'));
             if ($main) {
                 $this->note($product, "Cambió la portada a «{$alt}»");
@@ -233,6 +233,70 @@ final class ProductSubresources
             $this->audit->log('Producto', $product->code, 'cambio_personalizacion', null, "Agregó el grupo «{$name}» con ".count($data['options']).' opciones');
 
             return $id;
+        });
+    }
+
+    public function changeRelation(string $code, ?int $version, User $actor, string $id, string $relation): void
+    {
+        $this->within($code, $version, $actor, function (object $product) use ($id, $relation): void {
+            $row = DB::table('catalog_product_related as r')->join('catalog_products as p', 'p.id', '=', 'r.related_product_id')->where('r.product_id', $product->id)
+                ->where(Str::isUuid($id) ? 'r.id' : 'p.code', $id)->first(['r.id', 'r.relation', 'p.code', 'p.name']) ?? throw ApiException::notFound('La relación no existe.');
+
+            if ($row->relation === $relation) {
+                return;
+            }
+
+            DB::table('catalog_product_related')->where('id', $row->id)->update(['relation' => $relation]);
+            $this->audit->log('Producto', $product->code, 'relacionar', "{$row->code} {$row->name} · {$row->relation}", "{$row->code} {$row->name} · {$relation}");
+        });
+    }
+
+    public function updateConfigGroup(string $code, ?int $version, User $actor, string $id, array $data): void
+    {
+        $this->within($code, $version, $actor, function (object $product) use ($actor, $id, $data): void {
+            $row = $this->owned('catalog_product_config_groups', $product, $id, 'El grupo de personalización no existe.');
+            $name = trim($data['name']);
+
+            if (DB::table('catalog_product_config_groups')->where('product_id', $product->id)->where('id', '<>', $row->id)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
+                throw ApiException::unprocessable('CAT-BR-30', "Ya existe el grupo «{$name}».");
+            }
+
+            $labels = array_map(fn (array $option) => mb_strtolower(trim($option['label'])), $data['options']);
+            if (count(array_unique($labels)) !== count($labels)) {
+                throw ApiException::unprocessable('CAT-BR-30', "Hay opciones repetidas en «{$name}».");
+            }
+
+            $before = DB::table('catalog_product_config_options')->where('group_id', $row->id)->orderBy('sort_order')->get(['label', 'price_delta'])
+                ->map(fn (object $option): string => $option->label.' '.$option->price_delta)->implode(', ');
+            DB::table('catalog_product_config_groups')->where('id', $row->id)->update(['name' => $name]);
+            DB::table('catalog_product_config_options')->where('group_id', $row->id)->delete();
+            DB::table('catalog_product_config_options')->insert(array_map(fn (array $option, int $index) => [
+                'id' => (string) Str::uuid7(), 'group_id' => $row->id, 'label' => trim($option['label']), 'price_delta' => number_format((float) ($option['price_delta'] ?? 0), 2, '.', ''), 'sort_order' => $index + 1, 'created_by' => $actor->getKey(),
+            ], $data['options'], array_keys($data['options'])));
+            $after = collect($data['options'])->map(fn (array $option): string => trim($option['label']).' '.number_format((float) ($option['price_delta'] ?? 0), 2, '.', ''))->implode(', ');
+            $this->audit->log('Producto', $product->code, 'cambio_personalizacion', mb_substr("«{$row->name}»: {$before}", 0, 500), mb_substr("«{$name}»: {$after}", 0, 500));
+        });
+    }
+
+    public function reorderMedia(string $code, ?int $version, User $actor, array $ids): void
+    {
+        $this->within($code, $version, $actor, function (object $product) use ($actor, $ids): void {
+            $current = DB::table('catalog_product_media')->where('product_id', $product->id)->orderByDesc('is_main')->orderBy('sort_order')->pluck('id')->map(fn ($id): string => (string) $id)->all();
+            $ids = array_values($ids);
+
+            if (count($ids) !== count($current) || array_diff($ids, $current) !== []) {
+                throw ApiException::unprocessable('CAT-BR-29', 'Envía todas las fotos del producto, cada una una sola vez.');
+            }
+
+            if ($ids === $current) {
+                return;
+            }
+
+            foreach ($ids as $index => $id) {
+                DB::table('catalog_product_media')->where('id', $id)->update(['sort_order' => $index + 1, 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+            }
+
+            $this->note($product, 'Reordenó las fotos del carrusel');
         });
     }
 

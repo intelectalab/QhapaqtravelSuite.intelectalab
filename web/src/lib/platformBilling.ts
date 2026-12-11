@@ -177,6 +177,7 @@ export interface TrialItem {
 export interface TrialsOverview {
   items: TrialItem[];
   eligible: { code: string; name: string; plan: string | null; reason: string }[];
+  trial_purchases: "cobrar" | "bloquear";
   coupons: { code: string; label: string; plans: string[] }[];
   plans: { code: string; name: string; rank: number; price_month: number; price_year: number }[];
 }

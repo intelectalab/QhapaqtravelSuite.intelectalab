@@ -24,6 +24,24 @@ it('showCrmClientsByCodeByTab entrega cada pestaña del cliente 360', function (
     $this->getJson('/api/v1/crm/clients/CLI-0005/inventada')->assertNotFound();
 });
 
+it('los destinos visitados cuentan solo los viajes de reservas completadas', function () {
+    actingAsSeed('U01');
+    $reservation = withinTenant(tenantA(), function (): string {
+        $client = DB::table('crm_clients')->where('code', 'CLI-0005')->value('id');
+        DB::table('booking_reservations')->where('client_id', $client)->whereNull('deleted_at')->update(['status' => 'confirmada']);
+
+        return (string) DB::table('booking_reservations as r')->join('booking_reservation_services as s', 's.reservation_id', '=', 'r.id')->join('catalog_products as p', 'p.id', '=', 's.product_id')
+            ->where('r.client_id', $client)->whereNull('r.deleted_at')->whereNotNull('p.primary_destination_id')->orderBy('r.code')->value('r.id');
+    });
+    $trips = fn (): int => (int) collect($this->getJson('/api/v1/crm/clients/CLI-0005')->assertOk()->json('data.destinations'))->sum('trips');
+
+    expect($trips())->toBe(0);
+
+    withinTenant(tenantA(), fn () => DB::table('booking_reservations')->where('id', $reservation)->update(['status' => 'completada']));
+
+    expect($trips())->toBeGreaterThanOrEqual(1);
+});
+
 it('createCrmClientsContacts agrega, edita, hace principal y quita contactos', function () {
     actingAsSeed('U01');
 

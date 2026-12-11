@@ -65,7 +65,11 @@
 <header>
     <table class="band">
         <tr>
+            @if (! empty($report['agency']['logo']))
+            <td style="width:130px"><img src="{{ $report['agency']['logo'] }}" alt="" style="max-height:40px; max-width:130px;"></td>
+            @else
             <td style="width:40px"><table class="badge"><tr><td>{{ $report['agency']['initials'] }}</td></tr></table></td>
+            @endif
             <td class="agency">{{ $report['agency']['name'] }}<small>{{ $report['agency']['legal_name'] }} · RUC {{ $report['agency']['ruc'] }}</small></td>
             <td class="stamp"><strong>Reporte semanal de gerencia</strong>Generado el {{ $report['period']['generated_at'] }}</td>
         </tr>

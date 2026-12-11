@@ -1,20 +1,22 @@
 "use client";
 
-import { Check, CircleCheck, FileSearch, Globe, PackagePlus, Plus, Sparkles, Upload, XCircle } from "lucide-react";
+import { Check, CircleCheck, FileSearch, Globe, LoaderCircle, PackagePlus, Plus, Sparkles, Upload, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { confirmImport, startImport } from "@/app/(backoffice)/catalogo/importar/actions";
+import { confirmImport, importStatus, startImport } from "@/app/(backoffice)/catalogo/importar/actions";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
 import { Button } from "@/components/ui/Button";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { FilePicker } from "@/components/ui/FilePicker";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { useJobWatch } from "@/components/ui/JobWatch";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatDateTime, formatMoney } from "@/lib/format";
-import { labelOptions, type CatalogImportDetail, type ImportedProduct, type ImportsOverview } from "@/lib/growth";
+import { importRunning, labelOptions, type CatalogImportDetail, type ImportedProduct, type ImportsOverview } from "@/lib/growth";
 import type { StepResult } from "@/lib/server/resource";
 import { PlanNotice, StatusPill } from "./GrowthUi";
 
@@ -47,30 +49,51 @@ function NewImport({ overview }: { overview: ImportsOverview }) {
   );
 }
 
-function ProductPick({ product, selected, onToggle }: { product: ImportedProduct; selected: boolean; onToggle: () => void }) {
+function ProductPick({ product, labels, selected, onToggle }: { product: ImportedProduct; labels: Record<string, string>; selected: boolean; onToggle: () => void }) {
   const done = product.created_code !== null;
   const confidence = Math.round(product.confidence * 100);
+  const checks = Object.entries(product.checks ?? {});
   return (
-    <li>
-      <button type="button" disabled={done} aria-pressed={selected} onClick={onToggle} className={cn("lift flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition", selected ? "border-accent bg-accent/5" : "border-line bg-surface", done && "opacity-70")}>
+    <li className="relative">
+      <button type="button" disabled={done} aria-pressed={selected} onClick={onToggle} className={cn("lift flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 pr-24 text-left transition", selected ? "border-accent bg-accent/5" : "border-line bg-surface", done && "opacity-70")}>
         <span className={cn("mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-md border", selected || done ? "border-accent bg-accent text-white" : "border-line")}>{(selected || done) && <Check size={13} />}</span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold leading-snug">{product.name}</span>
           <span className="mt-0.5 block text-[12.5px] text-fg-3">
-            {product.destination ?? "Sin destino"}
-            {!product.destination_known && product.destination ? " · destino nuevo, se usará el principal" : ""} · {product.duration_days} {product.duration_days === 1 ? "día" : "días"}
-            {product.price ? ` · ${formatMoney(product.price, product.currency)}` : ""}
+            {product.destination ?? "Sin destino del catálogo: se usará el principal"}
+            {product.place ? ` · menciona ${product.place}` : ""} · {product.duration_days} {product.duration_days === 1 ? "día" : "días"}
+            {product.price ? ` · ${formatMoney(product.price, product.currency)}` : " · sin precio"}
           </span>
           {done && <span className="mt-1 block font-mono text-[12px] text-ok">Creado como {product.created_code}</span>}
         </span>
-        <span className="flex-none text-right">
+      </button>
+      <span className="absolute right-3.5 top-3 flex items-start gap-1 text-right">
+        <span>
           <span className={cn("block text-[15px] font-bold", confidence >= 90 ? "text-ok" : confidence >= 75 ? "text-[var(--t2)]" : "text-bad")}>{confidence} %</span>
           <span className="block text-[11px] text-fg-3">confianza</span>
         </span>
-      </button>
+        {checks.length > 0 && (
+          <InfoTip label="Cómo se calcula la confianza">
+            <p className="mb-1.5">Suma lo que la fuente deja claro de este producto:</p>
+            <ul className="flex flex-col gap-1">
+              {checks.map(([key, ok]) => (
+                <li key={key} className="flex items-center gap-1.5">
+                  {ok ? <Check size={13} className="text-ok" /> : <XCircle size={13} className="text-bad" />}
+                  {labels[key] ?? key}
+                </li>
+              ))}
+            </ul>
+          </InfoTip>
+        )}
+      </span>
       {selected && <input type="hidden" name="products" value={product.key} />}
     </li>
   );
+}
+
+function ImportWatch({ code }: { code: string }) {
+  useJobWatch(true, { check: () => importStatus(code), running: importRunning });
+  return null;
 }
 
 function ReviewAction({ detail }: { detail: CatalogImportDetail }) {
@@ -104,7 +127,7 @@ function ReviewAction({ detail }: { detail: CatalogImportDetail }) {
           </div>
           <ul className="grid gap-2">
             {detail.products.map((product) => (
-              <ProductPick key={product.key} product={product} selected={selected.includes(product.key)} onToggle={() => toggle(product.key)} />
+              <ProductPick key={product.key} product={product} labels={detail.checks ?? {}} selected={selected.includes(product.key)} onToggle={() => toggle(product.key)} />
             ))}
           </ul>
         </>
@@ -143,7 +166,17 @@ export function CatalogImportBoard({ overview, details }: { overview: ImportsOve
         columns={[
           { id: "code", header: "Importación", mobile: "title", cell: (row) => <div><p className="font-mono font-semibold">{row.code}</p><p className="max-w-[320px] truncate text-[12px] text-fg-3" title={row.source ?? undefined}>{row.source_label}{row.source ? ` · ${row.source}` : ""}</p></div> },
           { id: "products", header: "Productos", cell: (row) => <span className="text-[13px]"><b>{row.products_detected}</b> detectados · <b>{row.products_created}</b> creados</span> },
-          { id: "status", header: "Estado", cell: (row) => <StatusPill status={row.status} label={row.status_label} /> },
+          {
+            id: "status",
+            header: "Estado",
+            cell: (row) => (
+              <span className="inline-flex items-center gap-1.5">
+                {importRunning(row.status) && <LoaderCircle size={14} className="animate-spin text-accent" aria-label="La IA está leyendo la fuente" />}
+                <StatusPill status={row.status} label={row.status_label} />
+                {importRunning(row.status) && <ImportWatch code={row.code} />}
+              </span>
+            ),
+          },
           { id: "created", header: "Fecha", wideOnly: true, cell: (row) => <span className="text-[12.5px] text-fg-3">{formatDateTime(row.created_at)}{row.created_by ? ` · ${row.created_by}` : ""}</span> },
           {
             id: "actions",

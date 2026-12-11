@@ -8,7 +8,7 @@ import { addToCart, loadMonth, quoteProduct } from "@/app/(sitio)/sitio/[agencia
 import { cn } from "@/lib/cn";
 import { trackSiteEvent } from "@/lib/site-analytics";
 import { capitalize, formatDate, formatMoney, monthName } from "@/lib/format";
-import { listingQuery, NO_EXTRAS, type BookingConfig, type BookingExtras, type CalendarDay, type CalendarMonth, type PaymentMode, type ProductDetail, type Quote, type QuoteLine } from "@/lib/site";
+import { listingQuery, NO_EXTRAS, type BookingConfig, type BookingExtras, type CalendarDay, type CalendarMonth, type PaymentMode, type ProductDetail, type Quote, type QuoteLine, type RangeSummary } from "@/lib/site";
 import { QuoteLines, TripCategories } from "./QuoteLines";
 import { Stepper } from "./SearchBar";
 import { useSite } from "./SiteContext";
@@ -35,6 +35,7 @@ interface BookingValue {
   days: Map<string, CalendarDay>;
   months: CalendarMonth[];
   setMonths: (months: CalendarMonth[]) => void;
+  ranges: RangeSummary[];
 }
 
 const BookingContext = createContext<BookingValue | null>(null);
@@ -43,6 +44,16 @@ export function useBooking(): BookingValue {
   const value = useContext(BookingContext);
   if (!value) throw new Error("BookingProvider requerido");
   return value;
+}
+
+const RANGE_DOT: Record<RangeSummary["status"], string> = {
+  disponible: "bg-ok",
+  cerrado: "bg-bad",
+  agotado: "bg-fg-3",
+};
+
+function rangeDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`)).replace(/\./g, "");
 }
 
 const LEVEL_RING: Record<string, string> = {
@@ -85,21 +96,23 @@ export function BookingProvider({ detail, initialDate, children }: { detail: Pro
   const [extras, setExtras] = useState<BookingExtras>(() => initialExtras(config, Math.max(1, Math.min(2, product.group.max))));
   const [mode, setMode] = useState<PaymentMode | null>(null);
 
-  return <BookingContext.Provider value={{ slug: product.slug, product, config, extras, setExtras, mode, setMode, date, setDate, pax, setPax, days, months, setMonths }}>{children}</BookingContext.Provider>;
+  return <BookingContext.Provider value={{ slug: product.slug, product, config, extras, setExtras, mode, setMode, date, setDate, pax, setPax, days, months, setMonths, ranges: detail.ranges ?? [] }}>{children}</BookingContext.Provider>;
 }
 
 export function AvailabilityCalendar() {
-  const { agencia, t } = useSite();
-  const { slug, date, setDate, pax, months, setMonths } = useBooking();
+  const { agencia, t, dateLocale, locale } = useSite();
+  const { slug, date, setDate, pax, months, setMonths, ranges } = useBooking();
   const [index, setIndex] = useState(0);
   const [loading, startLoading] = useTransition();
-  const seats = pax.adults + pax.children;
+  const [notice, setNotice] = useState<string | null>(null);
+  const seats = Math.min(CALENDAR_MAX_SEATS, Math.max(1, pax.adults + pax.children));
   const lastSeats = useRef(seats);
 
   useEffect(() => {
     if (lastSeats.current === seats) return;
     const timer = setTimeout(() => {
       lastSeats.current = seats;
+      setNotice(null);
       startLoading(async () => {
         const loaded = await Promise.all(months.map((month) => loadMonth(agencia, slug, month.month, seats)));
         if (lastSeats.current !== seats) return;
@@ -148,13 +161,20 @@ export function AvailabilityCalendar() {
             key={month.month}
             month={month}
             selected={date}
-            onSelect={(value, available) => {
-              trackSiteEvent("select_date", { item_id: slug, date: value, adults: pax.adults, children: pax.children, available, source: "ficha" });
-              if (available) setDate(value);
+            onSelect={(day) => {
+              trackSiteEvent("select_date", { item_id: slug, date: day.date, adults: pax.adults, children: pax.children, available: day.sellable, source: "ficha" });
+              setNotice(day.sellable ? null : t.booking.dayNotice(capitalize(formatDate(day.date, "long", dateLocale)), day.label, day.spots));
+              if (day.sellable) setDate(day.date);
             }}
           />
         ))}
       </div>
+      {notice && (
+        <p data-testid="bk-day-notice" role="status" className="mt-3 flex items-start gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-[12.5px] text-fg-2">
+          <TriangleAlert size={14} className="mt-0.5 flex-none text-warn" />
+          {notice}
+        </p>
+      )}
       <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-4 text-[11.5px] text-fg-3">
         {(["baja", "media", "alta", "especial"] as const).map((level) => (
           <li key={level} className={cn("relative inline-flex items-center pl-3.5 before:absolute before:left-0 before:top-1/2 before:h-2 before:w-2 before:-translate-y-1/2 before:rounded-full", LEVEL_RING[level])}>
@@ -170,6 +190,21 @@ export function AvailabilityCalendar() {
           {t.booking.unavailable}
         </li>
       </ul>
+      {ranges.length > 0 && (
+        <div data-testid="bk-ranges-summary" className="mt-3 border-t border-line pt-3">
+          <p className="mb-2 text-[11.5px] font-semibold text-fg-2">{t.booking.rangesTitle}</p>
+          <ul className="flex flex-wrap gap-1.5">
+            {ranges.map((range) => (
+              <li key={range.code} data-testid={`bk-range:${range.code}`} title={range.note ?? undefined} className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-[11.5px] text-fg-2 transition hover:border-accent">
+                <span className={cn("h-1.5 w-1.5 flex-none rounded-full", RANGE_DOT[range.status])} />
+                <b className="font-semibold text-fg">{t.booking.rangeStatus[range.status]}</b>
+                {t.booking.rangeSpan(rangeDate(range.from, dateLocale), rangeDate(range.to, dateLocale))}
+                {range.note && locale === "es" && <span className="min-w-0 truncate text-fg-3">· {range.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -180,7 +215,9 @@ const PAX_LIMITS = { adults: 40, children: 20, infants: 10 };
 
 const QUOTE_DELAY = 250;
 
-function MonthGrid({ month, selected, onSelect }: { month: CalendarMonth; selected: string | null; onSelect: (date: string, available: boolean) => void }) {
+const CALENDAR_MAX_SEATS = 40;
+
+function MonthGrid({ month, selected, onSelect }: { month: CalendarMonth; selected: string | null; onSelect: (day: CalendarDay) => void }) {
   const first = new Date(`${month.month}-01T12:00:00`);
   const { t, dateLocale } = useSite();
   const offset = (first.getDay() + 6) % 7;
@@ -212,7 +249,7 @@ function MonthGrid({ month, selected, onSelect }: { month: CalendarMonth; select
               data-status={day.status}
               disabled={!day.sellable && !SOLD_OUT.includes(day.status)}
               aria-disabled={!day.sellable}
-              onClick={() => onSelect(day.date, day.sellable)}
+              onClick={() => onSelect(day)}
               title={day.sellable ? `${formatDate(day.date, "long", dateLocale)} · ${day.season?.name ?? ""}${day.spots !== null ? t.booking.daySpots(day.spots) : ""}` : `${day.label}${day.note ? ` · ${day.note}` : ""}`}
               className={cn(
                 "relative flex h-[50px] flex-col items-center justify-center rounded-xl border text-[12.5px] transition",
@@ -266,7 +303,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
     const ticket = ++latestQuote.current;
     const timer = setTimeout(() => {
       startQuote(async () => {
-        const result = await quoteProduct(agencia, slug, { date, ...pax, promo: appliedPromo || undefined, extras, payment_mode: mode ?? undefined });
+        const result = await quoteProduct(agencia, slug, { date, ...pax, promo: appliedPromo || undefined, extras, payment_mode: mode ?? undefined }).catch(() => ({ quote: null, error: t.booking.blocked.retry, paxErrors: [] }));
         if (ticket !== latestQuote.current) return;
         setQuote(result.quote);
         setError(result.error);
@@ -275,7 +312,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
       });
     }, QUOTE_DELAY);
     return () => clearTimeout(timer);
-  }, [agencia, slug, date, pax, appliedPromo, extras, mode, onQuote]);
+  }, [agencia, slug, date, pax, appliedPromo, extras, mode, onQuote, t.booking.blocked.retry]);
 
   const toggleLine = (line: QuoteLine) => setExtras({ ...extras, removed: line.removed ? extras.removed.filter((key) => key !== line.key) : [...extras.removed, line.key] });
 
@@ -285,7 +322,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
       const selection: BookingSelection = { product: slug, date, ...pax, promo: appliedPromo || undefined, extras: current?.extras ?? extras, payment_mode: mode ?? undefined, quote_token: current?.quote_token };
       if (onReserve) {
         const result = await onReserve(selection);
-        if (!result.ok) setError(result.message);
+        if (!result.ok) setError(result.message ?? t.booking.blocked.retry);
         return;
       }
       const result = await addToCart(agencia, { product: selection.product, date: selection.date, adults: selection.adults, children: selection.children, infants: selection.infants, promo: selection.promo, extras: selection.extras, quote_token: selection.quote_token });
@@ -298,6 +335,8 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
   const tailorQuery = listingQuery({ destino: product.destination.slug ?? undefined, fecha: date ?? undefined, viajeros: String(seats) });
   const tailorHref = href(`/viajes-a-medida${tailorQuery}${tailorQuery ? "&" : "?"}producto=${slug}`);
   const current = date && quote?.date === date ? quote : null;
+
+  const blocked = adding || quoting || !date ? null : seats === 0 ? t.booking.blocked.travelers : day && !day.sellable ? (SOLD_OUT.includes(day.status) ? t.booking.blocked.seats(day.spots ?? 0, seats) : t.booking.blocked.day(day.label)) : error ? t.booking.blocked.review : !current ? t.booking.blocked.retry : null;
 
   const listPrice = day?.sellable ? day.list : product.list;
   const listCurrency = day?.sellable ? (day.currency ?? "PEN") : (product.from?.currency ?? "PEN");
@@ -374,7 +413,9 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
             {current.rooms > 0 && (
               <p className="flex items-center gap-1.5 text-[12px] text-fg-3">
                 <BedDouble size={13} />
-                {t.booking.roomsNights(current.rooms, current.nights)}
+                <span>
+                  <b data-testid="bk-rooms-total" className="font-semibold text-fg-2">{current.rooms}</b> {t.booking.roomsUnit(current.rooms)} · <b data-testid="bk-nights-total" className="font-semibold text-fg-2">{current.nights}</b> {t.booking.nightsUnit(current.nights)}
+                </span>
               </p>
             )}
             {config.trip && current.by_category && <TripCategories categories={current.by_category} currency={current.currency} />}
@@ -397,43 +438,53 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
               <dt className="font-semibold text-fg">{t.common.total}</dt>
               <dd className="text-right">
                 {current.list_total !== null && <s className="mr-2 text-[12px] text-fg-3">{formatMoney(current.list_total, current.currency)}</s>}
-                <b className="text-[20px] font-bold tabular-nums text-fg">{formatMoney(current.total, current.currency)}</b>
+                <b data-testid="bk-total" data-amount={Number(current.total).toFixed(2)} className="text-[20px] font-bold tabular-nums text-fg">{formatMoney(current.total, current.currency)}</b>
                 <Referential amount={current.total} currency={current.currency} />
                 {current.tax?.included && Number(current.tax.tax) > 0 && <span data-testid="site-tax-included" className="block text-[11.5px] text-fg-3">{t.common.taxIncluded(current.tax.pct, formatMoney(current.tax.tax, current.currency))}</span>}
               </dd>
             </div>
-            {current.modes.length > 1 && (
+            {current.modes.length > 0 && (
               <div className="mt-1 grid gap-2">
                 <div role="radiogroup" aria-label={t.booking.payment} className="flex flex-wrap gap-1.5">
                   {current.modes.map((value) => (
-                    <button key={value} type="button" role="radio" aria-checked={current.payment_mode === value} onClick={() => setMode(value)} className={cn("rounded-full border px-3 py-1 text-[12px] font-semibold transition", current.payment_mode === value ? "border-accent bg-accent text-white" : "border-line text-fg-2 hover:border-accent hover:text-accent")}>
+                    <button key={value} type="button" role="radio" aria-checked={current.payment_mode === value} data-testid={`bk-pay-mode:${value}`} onClick={() => setMode(value)} className={cn("rounded-full border px-3 py-1 text-[12px] font-semibold transition", current.payment_mode === value ? "border-accent bg-accent text-white" : "border-line text-fg-2 hover:border-accent hover:text-accent")}>
                       {value === "adelanto" ? t.booking.modes.adelanto(config.payment.deposit_pct) : value === "pagar_despues" ? t.booking.modes.pagar_despues(config.payment.hold_hours) : t.booking.modes.total}
                     </button>
                   ))}
                 </div>
                 {current.payment_mode !== "total" && (
                   <p className="text-[12px] text-fg-2">
-                    {t.booking.depositNow(formatMoney(current.deposit, current.currency))}
-                    {current.balance_due && Number(current.balance) > 0 && <span className="block text-fg-3">{t.booking.balanceDue(formatMoney(current.balance, current.currency), formatDate(current.balance_due, "long", dateLocale))}</span>}
+                    <span data-testid="bk-deposit" data-amount={Number(current.deposit).toFixed(2)}>{t.booking.depositNow(formatMoney(current.deposit, current.currency))}</span>
+                    {Number(current.balance) > 0 && <span data-testid="bk-balance" data-amount={Number(current.balance).toFixed(2)} className="block text-fg-3">{current.balance_due ? t.booking.balanceDue(formatMoney(current.balance, current.currency), formatDate(current.balance_due, "long", dateLocale)) : t.booking.balancePending(formatMoney(current.balance, current.currency))}</span>}
                   </p>
                 )}
               </div>
             )}
-            {current.warnings.map((warning) => (
-              <p key={warning} className="flex items-start gap-1.5 text-[12px] text-warn">
-                <TriangleAlert size={13} className="mt-0.5 flex-none" />
-                {warning}
-              </p>
-            ))}
+            {current.warnings.length > 0 && (
+              <div data-testid="bk-warning" className="grid gap-1">
+                {current.warnings.map((warning) => (
+                  <p key={warning} className="flex items-start gap-1.5 text-[12px] text-warn">
+                    <TriangleAlert size={13} className="mt-0.5 flex-none" />
+                    {warning}
+                  </p>
+                ))}
+              </div>
+            )}
             {appliedPromo && !current.discount && <p className="text-[12px] text-warn">{t.booking.promoInvalid(appliedPromo)}</p>}
           </dl>
         )}
       </div>
 
-      <button type="button" onClick={reserve} disabled={!current || Boolean(error) || adding} data-site-cta data-testid="bk-continue" className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:pointer-events-none disabled:opacity-50">
+      <button type="button" onClick={reserve} disabled={!current || Boolean(error) || adding || Boolean(blocked)} aria-describedby={blocked ? "bk-blocked-reason" : undefined} data-site-cta data-testid="bk-continue" className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:pointer-events-none disabled:opacity-50">
         {adding ? <Loader2 size={17} className="animate-spin" /> : <ShoppingBag size={17} />}
         {reserveLabel ?? t.booking.reserve}
       </button>
+      {blocked && (
+        <p id="bk-blocked-reason" data-testid="bk-blocked-reason" role="status" className="mt-2 flex items-start gap-1.5 text-[12px] leading-snug text-fg-2">
+          <TriangleAlert size={13} className="mt-0.5 flex-none text-warn" />
+          {blocked}
+        </p>
+      )}
       {!onReserve && (
         <Link href={tailorHref} className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-control border border-line text-[14px] font-semibold text-fg transition hover:bg-surface-2">
           <MessageSquareText size={16} />

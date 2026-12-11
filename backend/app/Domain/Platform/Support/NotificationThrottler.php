@@ -14,10 +14,6 @@ final class NotificationThrottler
 
     public const METRICS = ['email' => 'email_month', 'whatsapp' => 'whatsapp_month'];
 
-    public const EXEMPT_EVENTS = ['usuario.invitado', 'arco.solicitud'];
-
-    public const EXEMPT_PREFIXES = ['seguridad.'];
-
     private const LABELS = ['email_month' => 'correos', 'whatsapp_month' => 'mensajes de WhatsApp'];
 
     private const ZONE = 'America/Lima';
@@ -26,21 +22,7 @@ final class NotificationThrottler
 
     public static function exempt(?string $event): bool
     {
-        if ($event === null || $event === '') {
-            return false;
-        }
-
-        if (in_array($event, self::EXEMPT_EVENTS, true)) {
-            return true;
-        }
-
-        foreach (self::EXEMPT_PREFIXES as $prefix) {
-            if (str_starts_with($event, $prefix)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $event !== null && $event !== '' && QuotaBrakeExemptions::covers($event);
     }
 
     public function reason(string $channel, ?string $tenantId = null, ?string $event = null): ?string

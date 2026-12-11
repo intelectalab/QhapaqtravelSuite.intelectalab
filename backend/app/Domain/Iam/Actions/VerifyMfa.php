@@ -62,7 +62,7 @@ final class VerifyMfa
         try {
             return $check();
         } catch (ApiException $invalid) {
-            $this->lockout->fail($lockKey, fn () => $this->audit->logOutsideTransaction('Sesión', (string) $user->code, 'cuenta_bloqueada', after: $this->lockout->minutes().' min'));
+            $this->lockout->fail($lockKey, fn () => $this->audit->logOutsideTransaction('Sesión', (string) $user->code, 'cuenta_bloqueada', after: $this->lockout->minutes($lockKey).' min'), (string) $user->email, $user->name);
             throw $invalid;
         }
     }

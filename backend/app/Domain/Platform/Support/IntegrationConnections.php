@@ -15,7 +15,6 @@ final class IntegrationConnections
         'proteccion-de-formularios' => 'Protección de formularios',
         'cobro-de-suscripciones' => 'Cobro de suscripciones',
         'antivirus' => 'Antivirus',
-        'blog-de-la-vitrina' => 'Blog de la vitrina',
     ];
 
     private const KINDS = ['fiscal' => 'facturacion-electronica', 'email' => 'correo-de-salida', 'messaging' => 'whatsapp'];
@@ -28,7 +27,6 @@ final class IntegrationConnections
         '/sunat|\bose\b|comprobante|facturaci[oó]n electr[oó]nica/iu' => 'facturacion-electronica',
         '/antivirus|clamav/iu' => 'antivirus',
         '/turnstile|captcha/iu' => 'proteccion-de-formularios',
-        '/payload/iu' => 'blog-de-la-vitrina',
     ];
 
     public static function for(string $target, ?string $adapterKind = null): ?string

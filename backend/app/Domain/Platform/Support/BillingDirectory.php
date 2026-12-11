@@ -168,6 +168,7 @@ final class BillingDirectory
         return [
             'items' => $items->values(),
             'eligible' => StartTrial::eligible(),
+            'trial_purchases' => $this->settings->trialPurchases(),
             'coupons' => $coupons->map(fn (object $coupon) => ['code' => $coupon->code, 'label' => $this->couponLabel($coupon), 'plans' => $plans->whereIn('id', $this->uuids($coupon->plan_ids))->pluck('code')->values()])->values(),
             'plans' => $plans->map(fn (object $plan) => ['code' => $plan->code, 'name' => $plan->name, 'rank' => (int) $plan->rank, 'price_month' => (float) $plan->price_month, 'price_year' => (float) $plan->price_year])->values(),
         ];

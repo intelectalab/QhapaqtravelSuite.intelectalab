@@ -1,3 +1,21 @@
+export interface LeadConversion {
+  total: number;
+  valid: number;
+  converted: number;
+  rate: number | null;
+}
+
+export const leadConversion = (statuses: string[]): LeadConversion => {
+  const valid = statuses.filter((status) => status !== "duplicado");
+  const converted = valid.filter((status) => status === "convertido").length;
+  return { total: statuses.length, valid: valid.length, converted, rate: valid.length ? Math.round((converted / valid.length) * 1000) / 10 : null };
+};
+
+export const leadConversionText = ({ total, valid, converted }: Pick<LeadConversion, "total" | "valid" | "converted">): string => {
+  const duplicates = total - valid;
+  return `${converted} de ${valid} ${valid === 1 ? "lead" : "leads"} se convirtieron en cliente y oportunidad${duplicates > 0 ? ` · ${duplicates} ${duplicates === 1 ? "duplicado no cuenta" : "duplicados no cuentan"}` : ""}`;
+};
+
 export interface ReportMonth {
   key: string;
   label: string;
@@ -33,7 +51,7 @@ export interface KpiOverview {
     collection_rate: number | null;
   };
   months: ReportMonth[];
-  leads: { total: number; converted: number; rate: number | null; by_status: { status: string; count: number }[] };
+  leads: { total: number; valid: number; converted: number; rate: number | null; by_status: { status: string; count: number }[] };
   quotes: { total: number; open: number; won: number; win_rate: number | null; pipeline_pen: number; avg_margin: number | null; by_status: { status: string; count: number }[] };
   collection: { open: number; overdue: number; overdue_count: number; collected: number; billed: number; rate: number | null; aging: { label: string; amount: number; count: number }[] };
   channels: Breakdown[];

@@ -14,7 +14,7 @@ const KEY = process.env.E2E_WIDGET_PUBLIC_KEY ?? 'pk_demo';
  * Anónimo (sitio/widget). Fase 1 = motor básico; widget/sitio = Fase 2.
  */
 test.describe('Motor · disponibilidad por rangos (PRD-011) @fase1 @motor @responsive', () => {
-  test.fixme('calendario del widget respeta los tres rangos', { annotation: { type: 'pendiente', description: 'PRD-011 descuenta 9 vendidos el 10/10 porque el prototipo suma los pasajeros por cada línea de servicio de RES-2026-000350; la app no descuenta reservas en productos por rangos (ver pendientes 25 nov); el resumen por rango usa bk-range:RG-1101, pero catalog_availability_ranges no guarda el código del rango (ver pendientes 25 nov)' } }, async ({ page }) => {
+  test('calendario del widget respeta los tres rangos', async ({ page }) => {
     await page.goto(R.widget(PRD011.code, `?lang=es&currency=PEN&key=${KEY}`));
     const cal = page.getByTestId(T.bkCalendar);
     await expect(cal).toBeVisible();
@@ -22,11 +22,11 @@ test.describe('Motor · disponibilidad por rangos (PRD-011) @fase1 @motor @respo
     for (const [date, exp] of Object.entries(PRD011.daysFor2Seats)) {
       const day = page.getByTestId(T.bkDay(date));
       await expect(day, date).toHaveAttribute('data-status', exp.status);
-      if (exp.status === 'cerrado') await expect(day).toBeDisabled();
-      else await expect(day).toBeEnabled();
+      if (exp.status === 'disponible') await expect(day).toBeEnabled();
+      else await expect(day).toBeDisabled();
     }
     await expect(page.getByTestId(T.bkDay('2026-10-08'))).toHaveAttribute('title', /Ocupado/);
-    await expect(page.getByTestId(T.bkDay('2026-10-10'))).toHaveAttribute('title', /Últimos 3 cupos/);
+    await expect(page.getByTestId(T.bkDay('2026-10-10'))).toHaveAttribute('title', /8 cupos/);
 
     // Resumen de rangos («Disponible del 02 al 06 oct · Ocupado del 07 al 09 oct · …»)
     const sum = page.getByTestId(T.bkRangesSummary);
@@ -36,19 +36,19 @@ test.describe('Motor · disponibilidad por rangos (PRD-011) @fase1 @motor @respo
     await expectNoHorizontalScroll(page);
   });
 
-  test.fixme('con 4 asientos el 10/10 queda sin cupo', { annotation: { type: 'pendiente', description: 'PRD-011 descuenta 9 vendidos el 10/10 porque el prototipo suma los pasajeros por cada línea de servicio de RES-2026-000350; la app no descuenta reservas en productos por rangos (ver pendientes 25 nov)' } }, async ({ page }) => {
+  test('con 9 asientos el 10/10 queda sin cupo', async ({ page }) => {
     await page.goto(R.widget(PRD011.code, `?lang=es&key=${KEY}`));
-    await page.getByTestId(T.bkPaxInc('adt')).click();
-    await page.getByTestId(T.bkPaxInc('adt')).click(); // 2 → 4 adultos
-    await expect(page.getByTestId(T.bkDay('2026-10-10'))).toHaveAttribute('data-status', 'sin_cupo');
-    await expect(page.getByTestId(T.bkDay('2026-10-12'))).toHaveAttribute('data-status', 'disponible');
+    for (let i = 0; i < 7; i++) await page.getByTestId(T.bkPaxInc('adt')).click();
+    for (const [date, exp] of Object.entries(PRD011.daysFor9Seats)) {
+      await expect(page.getByTestId(T.bkDay(date)), date).toHaveAttribute('data-status', exp.status);
+    }
   });
 
-  test.fixme('API pública devuelve el mismo estado por día (el front no calcula)', { annotation: { type: 'pendiente', description: 'PRD-011 descuenta 9 vendidos el 10/10 porque el prototipo suma los pasajeros por cada línea de servicio de RES-2026-000350; la app no descuenta reservas en productos por rangos (ver pendientes 25 nov)' } }, async () => {
+  test('API pública devuelve el mismo estado por día (el front no calcula)', async () => {
     const api = await request.newContext({ baseURL: `${API_URL}/`, extraHTTPHeaders: { 'X-KipuControl-Key': KEY } });
     const r = await api.get(API.publicAvailability(PRD011.code, '2026-10', 2).slice(1));
     expect(r.ok()).toBeTruthy();
-    const days = Object.fromEntries(((await r.json()).data as any[]).map((d) => [d.date, d]));
+    const days = Object.fromEntries(((await r.json()).data.days as any[]).map((d) => [d.date, d]));
     for (const [date, exp] of Object.entries(PRD011.daysFor2Seats)) {
       expect(days[date].status, date).toBe(exp.status);
       expect(days[date].left, date).toBe(exp.left);
@@ -66,7 +66,7 @@ test.describe('Motor · disponibilidad por rangos (PRD-011) @fase1 @motor @respo
     await api.dispose();
   });
 
-  test.fixme('R-AVAIL-RANGES apagada: sin resumen de rangos (la regla desaparece limpiamente)', { annotation: { type: 'pendiente', description: 'el resumen por rango usa bk-range:RG-1101, pero catalog_availability_ranges no guarda el código del rango (ver pendientes 25 nov)' } }, async ({ page }) => {
+  test('R-AVAIL-RANGES apagada: sin resumen de rangos (la regla desaparece limpiamente)', async ({ page }) => {
     const restore = await setRule('R-AVAIL-RANGES', false);
     try {
       await page.goto(R.widget(PRD011.code, `?lang=es&key=${KEY}`));

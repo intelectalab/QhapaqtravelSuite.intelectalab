@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Admin\Support;
 
+use App\Domain\Catalog\Support\SitePhotoRule;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Errors\ApiException;
@@ -29,6 +30,7 @@ final class SettingsDirectory
         $rank = $this->planRank();
         $sections = $this->settings->sections(SettingsCatalog::SECTIONS);
         $sections['operations']['values'] = OperationsSettings::withDefaults($sections['operations']['values']);
+        $sections['catalog']['values'] = SitePhotoRule::withDefaults($sections['catalog']['values']);
         $channels = $sections['channels']['values'];
         $general = $sections['general']['values'];
         $fx = DB::table('fin_fx_rates')->where('currency_code', $sections['currency']['values']['alt_currency'] ?? 'USD')->orderByDesc('rate_date')->orderByDesc('effective_at')->first(['rate_pen', 'rate_date', 'source']);

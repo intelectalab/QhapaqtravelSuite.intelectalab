@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Support;
 
+use App\Domain\Booking\Inventory\DatabaseInventoryReader;
+use App\Domain\Booking\Rules\RuleResolver;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -23,13 +25,17 @@ final class SiteAvailability
         'pasado' => 'Fecha pasada',
     ];
 
+    private const SUMMARY_LIMIT = 6;
+
     private array $departures = [];
 
     private array $ranges = [];
 
     private array $holds = [];
 
-    public function __construct(private readonly SitePricing $pricing) {}
+    private array $sold = [];
+
+    public function __construct(private readonly SitePricing $pricing, private readonly DatabaseInventoryReader $inventory, private readonly RuleResolver $rules) {}
 
     public function pricing(): SitePricing
     {
@@ -50,10 +56,11 @@ final class SiteAvailability
             ->get(['id', 'ref', 'product_id', 'departure_date', 'departure_time', 'capacity', 'sold', 'status', 'meeting_point']);
         $ranges = DB::table('catalog_availability_ranges')->whereIn('product_id', $missing)->whereNull('deleted_at')
             ->where('date_to', '>=', $from)->where('date_from', '<=', $to)
-            ->get(['product_id', 'date_from', 'date_to', 'status', 'capacity_per_day', 'note']);
+            ->orderBy('date_from')->get(['code', 'product_id', 'date_from', 'date_to', 'status', 'capacity_per_day', 'note']);
         $holds = DB::table('catalog_availability_holds')->where('status', 'hold')->where('expires_at', '>', now())
             ->where(fn ($q) => $q->whereIn('departure_id', $departures->pluck('id'))->orWhereIn('product_id', $missing))
             ->get(['departure_id', 'product_id', 'service_date', 'quantity']);
+        $this->sold = $this->inventory->soldBetween($missing, $from, $to) + $this->sold;
         $everDepartures = DB::table('catalog_product_departures')->whereIn('product_id', $missing)->distinct()->pluck('product_id')->all();
 
         foreach ($missing as $id) {
@@ -110,28 +117,23 @@ final class SiteAvailability
             }
 
             $free = $departure->status === 'abierta' ? $this->free($departure) : 0;
-            $status = match (true) {
-                $free <= 0 => 'agotado',
-                $free < $seats => 'sin_cupo',
-                $free <= 4 => 'pocos',
-                default => 'disponible',
-            };
-            $result = ['status' => $status, 'spots' => $free, 'departure' => $this->departure($departure, $product)] + $result;
+            $result = ['status' => $this->level($free, $seats), 'spots' => $free, 'departure' => $this->departure($departure, $product)] + $result;
         } else {
             $range = $this->ranges[$product->id]->first(fn (stdClass $r): bool => $r->date_from <= $date && $r->date_to >= $date && $r->status !== 'disponible')
                 ?? $this->ranges[$product->id]->first(fn (stdClass $r): bool => $r->date_from <= $date && $r->date_to >= $date);
 
             if ($range === null && $this->ranges[$product->id]->isNotEmpty()) {
-                return ['status' => 'no_opera', 'note' => 'Sin programación para esta fecha.'] + $result;
+                return ['status' => 'no_opera', 'spots' => 0, 'note' => 'Sin programación para esta fecha.'] + $result;
             }
 
             if ($range !== null && $range->status !== 'disponible') {
-                return ['status' => $range->status === 'agotado' ? 'agotado' : 'cerrado', 'note' => $range->note] + $result;
+                return ['status' => $range->status === 'agotado' ? 'agotado' : 'cerrado', 'spots' => 0, 'note' => $range->note] + $result;
             }
 
             if ($range !== null) {
-                $free = max(0, (int) $range->capacity_per_day - ($this->holds["{$product->id}|{$date}"] ?? 0));
-                $result = ['status' => $free < $seats ? 'sin_cupo' : ($free <= 4 ? 'pocos' : 'disponible'), 'spots' => $free] + $result;
+                $key = "{$product->id}|{$date}";
+                $free = max(0, (int) $range->capacity_per_day - ($this->sold[$key] ?? 0) - ($this->holds[$key] ?? 0));
+                $result = ['status' => $this->level($free, $seats), 'spots' => $free] + $result;
             }
         }
 
@@ -142,9 +144,32 @@ final class SiteAvailability
         return $result;
     }
 
+    public function rangesSummary(string $productId): array
+    {
+        [$disabled] = $this->rules->productOverrides($productId);
+
+        if (! $this->rules->on('R-AVAIL-RANGES') || array_key_exists('R-AVAIL-RANGES', $disabled)) {
+            return [];
+        }
+
+        return ($this->ranges[$productId] ?? collect())->take(self::SUMMARY_LIMIT)
+            ->map(fn (stdClass $r): array => ['code' => $r->code, 'from' => $r->date_from, 'to' => $r->date_to, 'status' => $r->status, 'note' => $r->note])
+            ->values()->all();
+    }
+
     public function sellable(array $day): bool
     {
         return in_array($day['status'], ['disponible', 'pocos'], true);
+    }
+
+    private function level(int $free, int $seats): string
+    {
+        return match (true) {
+            $free <= 0 => 'agotado',
+            $free < $seats => 'sin_cupo',
+            $free <= 4 => 'pocos',
+            default => 'disponible',
+        };
     }
 
     public function departure(stdClass $departure, stdClass $product): array

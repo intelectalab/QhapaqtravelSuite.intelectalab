@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import { UnsubscribeForm } from "@/features/site/Account";
+import { getSiteText } from "@/lib/server/site";
 import { AuthFrame } from "../../cuenta/AuthFrame";
 
-export const metadata: Metadata = { title: "Darse de baja del boletín", robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/boletin/baja">): Promise<Metadata> {
+  const { agencia } = await params;
+  return { title: (await getSiteText(agencia)).account.newsletter.unsubscribeMeta, robots: { index: false, follow: false } };
+}
 
-export default async function NewsletterUnsubscribePage({ searchParams }: PageProps<"/sitio/[agencia]/boletin/baja">) {
-  const { token } = await searchParams;
+export default async function NewsletterUnsubscribePage({ params, searchParams }: PageProps<"/sitio/[agencia]/boletin/baja">) {
+  const [{ agencia }, { token }] = await Promise.all([params, searchParams]);
+  const t = (await getSiteText(agencia)).account;
 
   return (
-    <AuthFrame eyebrow="Boletín" title="Darte de baja" description="Dejarás de recibir ofertas y novedades por correo. Los correos de tus reservas siguen llegando.">
+    <AuthFrame eyebrow={t.newsletter.eyebrow} title={t.newsletter.unsubscribeTitle} description={t.newsletter.unsubscribeDescription} perks={t.perks}>
       <UnsubscribeForm token={typeof token === "string" ? token : ""} />
     </AuthFrame>
   );

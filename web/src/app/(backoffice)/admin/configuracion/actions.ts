@@ -5,7 +5,7 @@ import { flag, sendAdmin, text } from "@/lib/server/admin";
 
 const PATH = "/admin/configuracion";
 
-const SWITCHES: Record<string, string[]> = { currency: ["price_with_tax"], operations: ["noshow_notify_advisor", "noshow_incident"] };
+const SWITCHES: Record<string, string[]> = { currency: ["price_with_tax", "foreign_zero_tax"], operations: ["noshow_notify_advisor", "noshow_incident", "b2b_agreement_email", "quote_offers_in_documents", "portal_doc_replace"], catalog: ["dynamic_round_after", "dynamic_rule_names_b2b"] };
 
 export async function updateSettings(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   const section = text(form, "section") ?? "";
@@ -31,4 +31,14 @@ export async function updateSequence(_state: AdminActionState, form: FormData): 
 
 export async function createSequence(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   return sendAdmin("/settings/sequences", "POST", { doc_type: text(form, "doc_type"), prefix: text(form, "prefix")?.toUpperCase(), next_number: text(form, "next_number"), pad_width: text(form, "pad_width"), year_reset: flag(form, "year_reset") }, PATH, "No pudimos crear la serie.");
+}
+
+export async function updateMfaRoles(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  const roles = [...form.keys()].filter((key) => key.startsWith("role_") && flag(form, key)).map((key) => key.slice(5));
+  return sendAdmin("/settings/security", "PUT", { off: flag(form, "off"), roles, lock_version: text(form, "lock_version") ?? null }, PATH, "No pudimos guardar la verificación en dos pasos.");
+}
+
+export async function updateAgencyLockout(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  const number = (key: string) => (text(form, key) ? Number(text(form, key)) : null);
+  return sendAdmin("/settings/security/lockout", "PUT", { attempts: number("attempts"), minutes: number("minutes") }, PATH, "No pudimos guardar el bloqueo por intentos fallidos.");
 }

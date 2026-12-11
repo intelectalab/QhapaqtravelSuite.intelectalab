@@ -15,6 +15,7 @@ import { PLATFORM_NAV_GROUPS } from "@/config/platformNavigation";
 import { HiddenFields, STEP_INITIAL } from "@/features/catalog-shared/CatalogPanels";
 import type { HelpArticle, HelpAudience, HelpOptions } from "@/lib/help";
 import type { StepResult } from "@/lib/server/resource";
+import { forgetHelpScreens } from "./HelpButton";
 
 type Step = (state: StepResult, form: FormData) => Promise<StepResult>;
 
@@ -98,7 +99,7 @@ export function HelpEditAction({ article, actions, defaultOpen = false }: { arti
       submitLabel="Guardar cambios"
       action={actions.save}
       initial={STEP_INITIAL}
-      onDone={() => router.refresh()}
+      onDone={() => { forgetHelpScreens(); router.refresh(); }}
       defaultOpen={defaultOpen}
       testId="help-edit"
     >
@@ -115,7 +116,7 @@ export function HelpEditAction({ article, actions, defaultOpen = false }: { arti
 function ConfirmAction({ article, action, label, icon, title, description, submitLabel, testId }: { article: HelpArticle; action: Step; label: string; icon: React.ReactNode; title: string; description: string; submitLabel: string; testId: string }) {
   const router = useRouter();
   return (
-    <PanelAction<StepResult> label={label} icon={icon} variant="ghost" size="sm" formId={`${testId}-${article.slug}`} title={title} description={description} submitLabel={submitLabel} action={action} initial={STEP_INITIAL} onDone={() => router.refresh()} testId={testId}>
+    <PanelAction<StepResult> label={label} icon={icon} variant="ghost" size="sm" formId={`${testId}-${article.slug}`} title={title} description={description} submitLabel={submitLabel} action={action} initial={STEP_INITIAL} onDone={() => { forgetHelpScreens(); router.refresh(); }} testId={testId}>
       {() => <HiddenFields values={{ slug: article.slug, lock_version: article.lock_version }} />}
     </PanelAction>
   );

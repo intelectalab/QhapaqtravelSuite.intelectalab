@@ -1,5 +1,7 @@
 import { CalendarCheck, CloudOff, Headset, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
+import { landingAlternates } from "@/lib/landing-seo";
+import { softwareOrigin } from "@/lib/server/landing-content";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getDemoOptions, getPlansCatalog } from "@/features/software/data";
 import { DemoForm } from "@/features/software/DemoForm";
@@ -9,10 +11,13 @@ import { trialDays } from "@/lib/software";
 import { toneStyle, type Tone } from "@/lib/tone";
 import { requestDemo } from "./actions";
 
-export const metadata: Metadata = {
-  title: "Solicitar demo",
-  description: "Solicita una demo de KipuControl o empieza tu prueba gratuita para tu agencia de viajes.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Solicitar demo",
+    description: "Solicita una demo de KipuControl o empieza tu prueba gratuita para tu agencia de viajes.",
+    alternates: landingAlternates(`${await softwareOrigin()}/software/contacto`),
+  };
+}
 
 export default async function ContactoPage({ searchParams }: PageProps<"/software/contacto">) {
   const [{ tipo, plan, ciclo }, options, catalog] = await Promise.all([searchParams, getDemoOptions(), getPlansCatalog()]);

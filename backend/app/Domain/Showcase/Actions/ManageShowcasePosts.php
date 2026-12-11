@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Showcase\Actions;
 
+use App\Domain\Landing\Support\PlatformBlogImages;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Text\ArticleText;
 use App\Domain\Showcase\Support\PgArray;
 use App\Domain\Showcase\Support\ShowcaseRules;
 use Illuminate\Database\ConnectionInterface;
@@ -17,7 +19,7 @@ final class ManageShowcasePosts
 {
     public const STATUSES = ['borrador', 'en_revision', 'publicado', 'archivado'];
 
-    public function __construct(private readonly PlatformSession $session) {}
+    public function __construct(private readonly PlatformSession $session, private readonly PlatformBlogImages $images) {}
 
     public function create(array $data, PlatformUser $actor): array
     {
@@ -46,10 +48,6 @@ final class ManageShowcasePosts
         return $this->db()->transaction(function () use ($id, $data, $actor): array {
             $post = $this->db()->table('platform_blog_posts')->where('id', $id)->where('site', 'rutaslibres')->lock('for no key update')->first(['*', DB::raw('array_to_json(linked_listing_ids) as linked')]) ?? throw ApiException::notFound('El artículo no existe.');
 
-            if ($post->payload_id !== null) {
-                throw ApiException::conflict('POST_IN_PAYLOAD', 'Este artículo se edita en el panel de Payload. Los cambios llegan a KipuControl cuando se publica allí.');
-            }
-
             $merged = [
                 'title' => $data['title'] ?? $post->title,
                 'excerpt' => $data['excerpt'] ?? $post->excerpt,
@@ -59,6 +57,8 @@ final class ManageShowcasePosts
                 'linked_listings' => $data['linked_listings'] ?? PgArray::parse($post->linked),
                 'seo_score' => $data['seo_score'] ?? $post->seo_score,
                 'word_count' => $post->word_count,
+                'cover_image_id' => array_key_exists('cover_image_id', $data) ? $data['cover_image_id'] : $post->cover_image_id,
+                'cover_alt' => array_key_exists('cover_alt', $data) ? $data['cover_alt'] : $post->cover_alt,
             ];
             $status = $data['status'] ?? $post->status;
             $fields = $this->fields($merged);
@@ -72,6 +72,8 @@ final class ManageShowcasePosts
                 ...$fields,
                 'slug' => $slug,
                 'status' => $status,
+                'payload_id' => null,
+                'synced_at' => null,
                 'published_at' => $status === 'publicado' ? ($post->published_at ?? now()) : ($status === 'archivado' ? $post->published_at : null),
                 'updated_at' => now(),
             ]);
@@ -111,10 +113,25 @@ final class ManageShowcasePosts
             'body' => $body === '' ? null : $body,
             'city' => blank($data['city'] ?? null) ? null : Str::lower(trim((string) $data['city'])),
             'focus_keyword' => trim((string) $data['focus_keyword']),
-            'word_count' => $body === '' ? (int) ($data['word_count'] ?? 0) : count(preg_split('/\s+/u', trim(strip_tags($body)), -1, PREG_SPLIT_NO_EMPTY) ?: []),
+            'word_count' => $body === '' ? (int) ($data['word_count'] ?? 0) : ArticleText::words($body),
             'seo_score' => isset($data['seo_score']) ? (int) $data['seo_score'] : null,
             'linked_listing_ids' => PgArray::literal($ids),
+            'cover_image_id' => $this->cover($data['cover_image_id'] ?? null),
+            'cover_alt' => blank($data['cover_alt'] ?? null) ? null : trim((string) $data['cover_alt']),
         ];
+    }
+
+    private function cover(?string $id): ?string
+    {
+        if (blank($id)) {
+            return null;
+        }
+
+        if (! $this->images->exists($id, 'rutaslibres')) {
+            throw ApiException::unprocessable('BLOG-IMG-02', 'La portada no es una imagen de este blog. Súbela de nuevo.');
+        }
+
+        return $id;
     }
 
     private function slug(?string $slug, string $title, ?string $ignore = null): string

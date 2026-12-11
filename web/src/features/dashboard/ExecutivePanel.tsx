@@ -4,7 +4,8 @@ import { ProgressBar } from "@/components/ui/MiniTable";
 import { SimpleTable } from "@/components/ui/SimpleTable";
 import { TintTile } from "@/components/ui/Tinted";
 import type { ExecutiveData, ManagerData } from "@/lib/dashboard";
-import { capitalize, formatDateTime, formatMoney, formatPercent } from "@/lib/format";
+import { activityTypeLabel } from "@/lib/activities";
+import { formatDateTime, formatMoney, formatPercent } from "@/lib/format";
 import { CriticalAlert, DepartureList, HBars, IncidentList, MaybeLink, PanelCard, PanelLink, RowList, ServicesTable, StatLine, SubHeading, shortDate, type CanOpen } from "./DashboardBlocks";
 import { ApproveQuoteAction } from "./PanelActions";
 import { closedMonths, deltaNote, money } from "./panelFormat";
@@ -59,7 +60,7 @@ export function ExecutivePanel({ data, can }: { data: ExecutiveData; can: CanOpe
               icon: ClipboardList,
               tone: activity.status === "vencida" ? "bad" : "t4",
               title: activity.subject,
-              detail: [capitalize(activity.type), activity.due_at ? formatDateTime(activity.due_at, false) : null, activity.owner?.split(" ")[0]].filter(Boolean).join(" · "),
+              detail: [activityTypeLabel(activity.type), activity.due_at ? formatDateTime(activity.due_at, false) : null, activity.owner?.split(" ")[0]].filter(Boolean).join(" · "),
               aside: <StatusBadge status={activity.status} />,
             }))}
           />

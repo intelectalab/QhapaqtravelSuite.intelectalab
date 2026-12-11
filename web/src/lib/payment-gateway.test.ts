@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { paymentTarget } from "./payment-csp";
-import { embedOf, parseGatewayInfo, testModeNote } from "./payment-gateway";
+import { embedOf, parseGatewayInfo, testModeNote, visibleProviderRef } from "./payment-gateway";
 import { contentSecurityPolicy } from "./security-headers";
 
 describe("pasarela de la agencia", () => {
@@ -26,6 +26,14 @@ describe("pasarela de la agencia", () => {
   it("la sesión sin datos incrustados se trata como pasarela local", () => {
     expect(embedOf({ session_id: "x", gateway: "fake", amount: "1", currency: "PEN", expires_at: "", embed: "sandbox" }).provider).toBe("sandbox");
     expect(embedOf({ session_id: "x", gateway: "culqi", amount: "1", currency: "PEN", expires_at: "", embed: { provider: "culqi", public_key: "pk_test_1" } }).public_key).toBe("pk_test_1");
+  });
+
+  it("las referencias de la pasarela de prueba no se muestran", () => {
+    expect(visibleProviderRef("FAKE-REF-SBX-ABC123")).toBeNull();
+    expect(visibleProviderRef("SBX-9QWERTY")).toBeNull();
+    expect(visibleProviderRef("  ")).toBeNull();
+    expect(visibleProviderRef(null)).toBeNull();
+    expect(visibleProviderRef("OP-778812")).toBe("OP-778812");
   });
 });
 

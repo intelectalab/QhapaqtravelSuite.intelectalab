@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Documents\Support;
 
 use App\Domain\Admin\Support\PriceTax;
+use App\Domain\Quotes\Support\SharedExternalOffers;
 use App\Domain\Shared\Money\Decimal;
+use App\Domain\Shared\Tenancy\TenantContext;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 final class QuoteProposalSheet
@@ -73,6 +76,12 @@ final class QuoteProposalSheet
             ])),
             'grand_total' => DocumentFormat::money((string) $version->grand_total, $currency),
             'currency_note' => $currency === 'USD' ? 'Importes en dólares estadounidenses. Tipo de cambio referencial: S/ '.number_format((float) $version->fx_rate, 3, '.', '').' por dólar.' : 'Importes en soles.',
+            'external_offers' => array_map(fn (array $offer): array => [
+                'kind' => $offer['kind_label'],
+                'summary' => $offer['summary'],
+                'amount' => DocumentFormat::money($offer['amount'], $offer['currency']),
+                'note' => $offer['issued'] ? 'Emitido' : ($offer['expires_at'] ? 'Precio vigente hasta el '.Carbon::parse($offer['expires_at'])->setTimezone(app(TenantContext::class)->timezone())->format('d/m/Y H:i') : 'Precio sujeto a disponibilidad'),
+            ], app(SharedExternalOffers::class)->forQuote((string) $quote->id)),
             'inclusions' => $this->itinerary->inclusions($productIds),
             'conditions' => trim((string) $version->conditions) ?: null,
             'payment_terms' => $this->policies->paymentTerms(),

@@ -2,6 +2,7 @@
 
 use App\Jobs\SendPlainMail;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -176,4 +177,16 @@ it('el pasajero abre un mensaje recibido y queda leído; marcar todos cuenta par
     $status = withinTenant(tenantA(), fn () => DB::table('notif_pax_messages')->whereIn('code', ['PXM-T1', 'PXM-T2'])->pluck('status')->unique()->values()->all());
 
     expect($notice('PXM-T2')['read'])->toBeTrue()->and($status)->toBe(['leido']);
+});
+
+it('los mensajes de ejemplo del pasajero nombran las fechas de su viaje, no las del kit', function () {
+    actingAsSeed('U15');
+    $from = withinTenant(tenantA(), fn () => Carbon::parse(DB::table('booking_reservations')->where('code', 'RES-2026-000347')->value('travel_from')));
+    $months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+
+    $pickup = collect($this->getJson('/api/v1/portal/passenger/alerts')->assertOk()->json('data.notices'))->first(fn (array $notice): bool => str_starts_with((string) $notice['subject'], 'Recojo confirmado'));
+
+    expect($pickup)->not->toBeNull()
+        ->and($pickup['subject'])->toContain($from->day.' '.$months[$from->month - 1].' '.$from->year)
+        ->and($pickup['body'])->toContain($from->day.' '.$months[$from->month - 1].' '.$from->year);
 });

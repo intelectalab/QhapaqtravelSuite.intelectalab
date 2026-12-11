@@ -14,7 +14,9 @@ use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Sequences\SequenceService;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\SiteTemplates\Support\AiCredits;
+use App\Domain\SiteTemplates\Support\AiFactCheck;
 use App\Jobs\GenerateAiImages;
+use App\Jobs\RunAiTask;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -50,7 +52,7 @@ final class AiContent
 
     public const BLOCKED_WORDS = ['logo', 'logotipo', 'marca registrada', 'famoso', 'famosa', 'celebridad', 'presidente', 'futbolista'];
 
-    public const WARNING = 'Revise cifras, horarios y precios antes de aplicar.';
+    public const WARNING = 'La IA debe usar solo los datos de la ficha. Antes de aplicar, revisa que cada lugar, horario, cifra, precio y servicio de la propuesta esté en la ficha del producto.';
 
     public function __construct(
         private readonly TenantContext $context,
@@ -408,33 +410,49 @@ final class AiContent
             return $code;
         });
 
-        $this->process($id, $kind, $target, $locale, $tone, $notes, $cost, $attempt, $user);
+        dispatch((new RunAiTask(RunAiTask::CONTENT, $id))->captureTenant());
 
         return $this->show($code);
     }
 
-    private function process(string $id, string $kind, array $target, string $locale, ?string $tone, ?string $notes, int $cost, int $attempt, User $user): void
+    public function runText(string $id): void
     {
+        $job = DB::table('cms_ai_content_jobs')->where('id', $id)->where('kind', '<>', 'imagen')->first();
+
+        if ($job === null || $job->status !== 'en_cola') {
+            return;
+        }
+
         DB::table('cms_ai_content_jobs')->where('id', $id)->update(['status' => 'procesando']);
+        $input = $this->decode($job->input);
+        $target = (array) ($input['source'] ?? []);
+        $cost = (int) ($input['cost'] ?? 0);
 
         try {
-            $result = $this->ai->write($kind, $target, ['locale' => $locale, 'tone' => $tone, 'notes' => $notes, 'attempt' => $attempt]);
+            $result = $this->ai->write((string) $job->kind, $target, ['locale' => $job->locale, 'tone' => $job->tone, 'notes' => $input['notes'] ?? null, 'attempt' => (int) ($input['attempt'] ?? 0)]);
         } catch (Throwable $e) {
             report($e);
-            DB::table('cms_ai_content_jobs')->where('id', $id)->update(['status' => 'fallido', 'error' => 'El proveedor de IA no respondió. No se descontaron créditos.', 'credits_used' => 0]);
+            $this->failText($id);
 
             return;
         }
 
-        DB::transaction(function () use ($id, $result, $cost, $user): void {
-            $code = (string) DB::table('cms_ai_content_jobs')->where('id', $id)->value('code');
-            $this->credits->append('contenido', 'consumo', -$cost, null, $id, $code, $user->getKey());
-            DB::table('cms_ai_content_jobs')->where('id', $id)->update([
+        $unverified = AiFactCheck::unverified((array) $result['after'], $target);
+
+        DB::transaction(function () use ($job, $result, $cost, $unverified): void {
+            $this->credits->append('contenido', 'consumo', -$cost, null, $job->id, $job->code, $job->created_by);
+            DB::table('cms_ai_content_jobs')->where('id', $job->id)->where('status', 'procesando')->update([
                 'status' => 'listo',
                 'credits_used' => $cost,
-                'output' => json_encode(['after' => $result['after'], 'model' => $result['model'] ?? null, 'provider' => $this->ai->provider(), 'tokens_in' => (int) ($result['tokens_in'] ?? 0), 'tokens_out' => (int) ($result['tokens_out'] ?? 0), 'warning' => self::WARNING], JSON_UNESCAPED_UNICODE),
+                'output' => json_encode(['after' => $result['after'], 'model' => $result['model'] ?? null, 'provider' => $this->ai->provider(), 'tokens_in' => (int) ($result['tokens_in'] ?? 0), 'tokens_out' => (int) ($result['tokens_out'] ?? 0), 'warning' => self::WARNING, 'unverified' => $unverified], JSON_UNESCAPED_UNICODE),
             ]);
         });
+    }
+
+    public function failText(string $id): void
+    {
+        DB::table('cms_ai_content_jobs')->where('id', $id)->where('kind', '<>', 'imagen')->whereIn('status', ['en_cola', 'procesando'])
+            ->update(['status' => 'fallido', 'error' => 'El proveedor de IA no respondió. No se descontaron créditos.', 'credits_used' => 0]);
     }
 
     private function target(string $kind, string $type, ?string $reference, ?string $notes): array
@@ -466,10 +484,29 @@ final class AiContent
             throw ApiException::notFound('Ese producto no existe.');
         }
 
-        $includes = DB::table('catalog_product_inclusions')->where('product_id', $product->id)->where('kind', 'include')->orderBy('sort_order')->limit(6)->pluck('text')->all();
+        $inclusions = DB::table('catalog_product_inclusions')->where('product_id', $product->id)->orderBy('sort_order')->limit(30)->get(['kind', 'text']);
         $before = $kind === 'meta_seo' ? ['title' => (string) ($product->seo_title ?: $product->name), 'desc' => (string) ($product->seo_description ?? '')] : ['text' => (string) ($product->short_description ?? '')];
+        $facts = [
+            'destination' => DB::table('catalog_destinations')->where('id', $product->primary_destination_id)->value('path'),
+            'duration' => trim($product->duration_value.' '.$product->duration_unit),
+            'modality' => $product->modality,
+            'passengers' => $product->minimum_passengers.' a '.$product->maximum_passengers,
+            'description' => Str::limit((string) $product->long_description, 1500, ''),
+            'includes' => $inclusions->where('kind', 'include')->pluck('text')->values()->all(),
+            'excludes' => $inclusions->where('kind', '<>', 'include')->pluck('text')->values()->all(),
+            'itinerary' => $this->itinerary((string) $product->id),
+            'meeting' => $product->pickup_text,
+            'words' => str_word_count((string) $product->short_description.' '.(string) $product->long_description),
+        ];
 
-        return ['id' => $product->id, 'code' => $product->code, 'label' => $product->name, 'agency' => $this->context->tenant()->commercial_name, 'before' => $before, 'facts' => ['includes' => $includes, 'meeting' => $product->pickup_text, 'words' => str_word_count((string) $product->short_description.' '.(string) $product->long_description)]];
+        return ['id' => $product->id, 'code' => $product->code, 'label' => $product->name, 'agency' => $this->context->tenant()->commercial_name, 'before' => $before, 'facts' => $facts];
+    }
+
+    private function itinerary(string $productId): array
+    {
+        return DB::table('catalog_itinerary_days as d')->join('catalog_itineraries as i', 'i.id', '=', 'd.itinerary_id')
+            ->where('i.product_id', $productId)->orderBy('d.day_number')->limit(15)
+            ->get(['d.day_number', 'd.title'])->map(fn (object $day): string => 'Día '.$day->day_number.': '.$day->title)->all();
     }
 
     private function page(string $reference): array
@@ -599,6 +636,7 @@ final class AiContent
                 'after' => $output['after'] ?? null,
                 'applied_ref' => $output['applied_ref'] ?? null,
                 'warning' => $row->kind === 'imagen' ? null : self::WARNING,
+                'unverified' => $row->kind === 'imagen' ? [] : array_values((array) ($output['unverified'] ?? [])),
                 'images' => $row->kind === 'imagen' ? DB::table('cms_ai_images')->where('job_id', $row->id)->orderBy('created_at')->get()->map($this->presentImage(...))->all() : [],
             ] : []),
         ];

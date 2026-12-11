@@ -187,7 +187,7 @@ export function DepartureList({ rows, can }: { rows: DepartureRow[]; can: CanOpe
                 </div>
                 <p className="mb-1.5 mt-0.5 text-[12px] text-fg-3">
                   {shortDate(row.date)}
-                  {row.time && ` · ${row.time}`} · {row.guide ?? <span className="text-warn">sin guía</span>} · {Math.max(0, row.capacity - row.sold)} libres
+                  {row.time && ` · ${row.time}`} · {row.guide ? <span title={row.guide_from_order ? "Asignado en la orden operativa de una de sus reservas; la salida no tiene guía propio." : undefined}>{row.guide}{row.guide_from_order && " (por orden)"}</span> : <span className="text-warn">sin guía</span>} · {Math.max(0, row.capacity - row.sold)} libres
                 </p>
                 <ProgressBar value={pct} tone={pct >= 100 ? "warn" : "ok"} />
               </li>

@@ -14,7 +14,7 @@ import { formatDate } from "@/lib/format";
 import type { Advisor } from "@/lib/leads";
 import type { ReservationDetail, ReservationService } from "@/lib/reservations";
 import { Step } from "./ReservationActions";
-import { ConfirmChecklist } from "./ReservationConfirm";
+import { ConfirmChecklist, OperationOrderPreviewList } from "./ReservationConfirm";
 import { useReservationLock } from "./ReservationLock";
 
 const LIFT = "transition-transform duration-300 hover:-translate-y-0.5";
@@ -70,7 +70,9 @@ export function ReservationOrderAction({ code }: { code: string }) {
       description="Se crea la orden con sus tareas y una asignación por cada tour o traslado. Quedas como responsable; puedes cambiarlo desde Operaciones."
       submitLabel="Generar orden"
       trigger={(open) => <Button iconOnly icon={<ClipboardList size={16} />} label="Generar orden operativa" onClick={open} data-testid="action:operation-order" className={LIFT} />}
-    />
+    >
+      <OperationOrderPreviewList code={code} />
+    </Step>
   );
 }
 

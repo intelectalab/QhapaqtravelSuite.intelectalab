@@ -9,7 +9,7 @@ import { SectionTitle, StatCard } from "@/components/ui/Details";
 import { SectionLayout, SectionNav } from "@/components/ui/SectionNav";
 import { formatMoney } from "@/lib/format";
 import { resolveSections } from "@/lib/sections";
-import { getClient, getClientFormOptions, getClientTab } from "@/lib/server/clients";
+import { getClient, getClientFormOptions, getClientTab, listClientDataExports } from "@/lib/server/clients";
 import { getOpportunityFormOptions } from "@/lib/server/opportunities";
 import { getRelatedOptions } from "@/lib/server/activities";
 import { ActivityCreateAction } from "@/features/activities/ActivityForms";
@@ -104,7 +104,7 @@ export default async function ClientePage({ params, searchParams }: PageProps<"/
             <ClientSummaryExtras client={client} />
             <div className="grid items-start gap-5 xl:grid-cols-2">
               <ClientPortalAccessCard client={client} canManage={options.canManage} />
-              {options.canManage && <ClientDataRightsCard client={client} canErase={options.canReassign} />}
+              {options.canManage && <ClientDataRightsCard client={client} canErase={options.canReassign} exports={options.canReassign ? await listClientDataExports(client.id) : []} />}
             </div>
           </div>
         );

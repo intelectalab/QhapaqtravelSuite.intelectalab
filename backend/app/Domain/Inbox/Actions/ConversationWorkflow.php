@@ -7,6 +7,7 @@ namespace App\Domain\Inbox\Actions;
 use App\Domain\Crm\Support\Advisors;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
+use App\Domain\Inbox\Support\AttachmentAudit;
 use App\Domain\Inbox\Support\ConversationDirectory;
 use App\Domain\Inbox\Support\InboxNotices;
 use App\Domain\Inbox\Support\MessageCipher;
@@ -117,7 +118,7 @@ final class ConversationWorkflow
             $this->audit->log('Conversación', $conversation->code, $action, $conversation->status, $values['status'] ?? $conversation->status);
 
             if ($files !== []) {
-                $this->audit->log('Conversación', $conversation->code, 'adjuntar', null, implode(', ', array_column($files, 'file_name')));
+                $this->audit->log('Conversación', $conversation->code, 'adjuntar', null, AttachmentAudit::summary(array_column($files, 'file_name')));
             }
         });
 

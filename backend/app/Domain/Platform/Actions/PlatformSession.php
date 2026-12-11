@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Actions;
 
+use App\Domain\Documents\Support\QrImage;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Support\LoginLockout;
 use App\Domain\Iam\Support\TotpVerifier;
@@ -43,7 +44,7 @@ final class PlatformSession
 
         if ($user === null || ! Hash::check($password, (string) $user->password) || ! $user->isActive()) {
             $this->log('Sesión de plataforma', Str::lower($email), 'login_fallido');
-            $this->recordFailure($lockKey, Str::lower($email));
+            $this->recordFailure($lockKey, Str::lower($email), null, $user);
             throw new ApiException(401, 'UNAUTHENTICATED', null, 'El correo o la contraseña no son correctos.');
         }
 
@@ -67,7 +68,9 @@ final class PlatformSession
         $secret = $this->google2fa->generateSecretKey(32);
         Cache::put($this->pendingKey($user), Crypt::encryptString($secret), now()->addMinutes(15));
 
-        return ['secret' => $secret, 'otpauth_uri' => $this->google2fa->getQRCodeUrl('KipuControl', (string) $user->email, $secret)];
+        $uri = $this->google2fa->getQRCodeUrl('KipuControl', (string) $user->email, $secret);
+
+        return ['secret' => $secret, 'otpauth_uri' => $uri, 'qr_data_uri' => QrImage::dataUri($uri, 5)];
     }
 
     public function confirmMfaSetup(PlatformUser $user, AccessToken $token, string $code): array
@@ -116,7 +119,7 @@ final class PlatformSession
             $step = $this->totp->verify((string) $user->mfa_secret, $code, $last === null ? null : (int) $last);
         } catch (ApiException $invalid) {
             $this->log('Sesión de plataforma', $user->email, 'login_fallido', after: 'MFA', actor: $user);
-            $this->recordFailure($lockKey, (string) $user->email, $user);
+            $this->recordFailure($lockKey, (string) $user->email, $user, $user);
             throw $invalid;
         }
 
@@ -129,9 +132,9 @@ final class PlatformSession
         return ['mfa_required' => false, 'home' => $user->home()];
     }
 
-    private function recordFailure(string $lockKey, string $email, ?PlatformUser $actor = null): void
+    private function recordFailure(string $lockKey, string $email, ?PlatformUser $actor = null, ?PlatformUser $owner = null): void
     {
-        $this->lockout->fail($lockKey, fn () => $this->log('Sesión de plataforma', $email, 'cuenta_bloqueada', after: $this->lockout->minutes().' min', actor: $actor));
+        $this->lockout->fail($lockKey, fn () => $this->log('Sesión de plataforma', $email, 'cuenta_bloqueada', after: $this->lockout->minutes($lockKey).' min', actor: $actor), $owner?->email, $owner?->name);
     }
 
     public function logout(PlatformUser $user, AccessToken $token): void

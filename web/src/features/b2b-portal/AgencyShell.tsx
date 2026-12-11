@@ -22,7 +22,7 @@ export function AgencyShell({ session, preview = false, children }: { session: A
     <ExternalShell
       home={AGENCY_HOME}
       items={session ? navFor(session) : []}
-      account={{ initials: session?.agency.initials ?? "AG", name: session?.agency.name ?? "Agencia aliada", detail: `Agencias aliadas · ${session?.tenant.name ?? "KipuControl"}` }}
+      account={{ initials: session?.agency.initials ?? "AG", name: session?.agency.name ?? "Agencia aliada", detail: `Agencias aliadas · ${session?.tenant.name ?? "KipuControl"}`, logo: session?.tenant.logo?.dark ?? null }}
       person={session ? { name: session.user.name, email: session.user.email, detail: "Agencia aliada" } : null}
       preview={preview ? { label: `Vista previa de solo lectura${session ? ` como ${session.user.name}` : ""}. No se guarda ningún cambio.`, exitHref: AGENCY_PREVIEW_EXIT } : null}
       footer={`${session?.tenant.name ?? "Tu operador"} · Tarifas netas confidenciales para agencias con convenio.`}

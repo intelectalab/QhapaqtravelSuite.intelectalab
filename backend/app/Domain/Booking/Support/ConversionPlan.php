@@ -70,15 +70,41 @@ final class ConversionPlan
         ];
     }
 
+    public function lineAvailability(string $productId, string $date, int $pax): ?array
+    {
+        if (DB::table('catalog_products')->where('id', $productId)->value('availability_model') !== 'POR_SALIDA') {
+            return null;
+        }
+
+        $departure = DB::table('catalog_product_departures')->where('product_id', $productId)->where('departure_date', $date)
+            ->whereNotIn('status', ['cerrada', 'cancelada'])->orderBy('departure_time')->first(['ref', 'capacity', 'sold']);
+        $free = $departure === null ? 0 : max(0, (int) $departure->capacity - (int) $departure->sold);
+        $status = $departure === null ? 'sin_salida' : ($free >= $pax ? 'disponible' : 'sin_cupo');
+
+        return [
+            'status' => $status,
+            'departure' => $departure?->ref,
+            'free' => $free,
+            'note' => match ($status) {
+                'sin_salida' => 'No hay salida programada en esa fecha.',
+                'sin_cupo' => "La salida {$departure->ref} tiene {$free} cupos libres y la línea pide {$pax}.",
+                default => "Salida {$departure->ref}: quedan {$free} cupos.",
+            },
+            'alternatives' => $status === 'disponible' ? [] : $this->alternatives($productId, $pax, $date)->all(),
+        ];
+    }
+
     public function alternatives(string $productId, int $pax, ?string $except = null): Collection
     {
         return DB::table('catalog_product_departures')
             ->where('product_id', $productId)
-            ->where('departure_date', '>=', $this->today()->toDateString())
+            ->where(fn ($query) => $query->where('departure_date', '>', $this->today()->toDateString())
+                ->orWhere(fn ($today) => $today->where('departure_date', $this->today()->toDateString())->where('departure_time', '>', CarbonImmutable::now($this->context->timezone())->format('H:i:s'))))
             ->when($except !== null, fn ($query) => $query->where('departure_date', '<>', $except))
             ->whereNotIn('status', ['cerrada', 'cancelada', 'completa'])
             ->whereRaw('capacity - sold >= ?', [$pax])
             ->orderBy('departure_date')
+            ->orderBy('departure_time')
             ->limit(5)
             ->get(['ref', 'departure_date', DB::raw('capacity - sold as available')])
             ->map(fn (object $row): array => ['ref' => $row->ref, 'date' => (string) $row->departure_date, 'free' => (int) $row->available]);
@@ -238,7 +264,7 @@ final class ConversionPlan
         $deposit = Decimal::round2($total->multipliedBy($pct)->dividedBy(100, 6, RoundingMode::HALF_UP));
 
         return [
-            ['kind' => 'anticipo', 'concept' => "Anticipo {$pct}%", 'amount' => $deposit, 'due' => $soon],
+            ['kind' => 'anticipo', 'concept' => "Anticipo {$pct}%", 'amount' => $deposit, 'due' => $soon->min($balanceDue)],
             ['kind' => 'saldo', 'concept' => 'Saldo '.(100 - $pct).'%', 'amount' => $total->minus($deposit), 'due' => $balanceDue],
         ];
     }

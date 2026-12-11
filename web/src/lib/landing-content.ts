@@ -1,3 +1,5 @@
+import type { BlogLocale } from "@/lib/blog-locales";
+
 export type BlogSite = "kipucontrol" | "rutaslibres";
 
 export interface BlogCard {
@@ -18,6 +20,8 @@ export interface BlogCard {
   reads: number;
   featured: boolean;
   href: string;
+  cover: { id: string; alt: string | null } | null;
+  locales?: BlogLocale[];
 }
 
 export interface BlogOption {
@@ -66,6 +70,7 @@ export interface BlogPost extends BlogCard {
   comment_count: number;
   related: BlogCard[];
   updated_at: string;
+  locale?: BlogLocale;
 }
 
 export type PopupTrigger = "salida" | "scroll_60" | "tiempo_30s";
@@ -97,61 +102,7 @@ export interface FormResult {
 
 export const BLOG_BASE = "/software/blog";
 
-export type ArticleBlock =
-  | { kind: "heading"; id: string; text: string }
-  | { kind: "paragraph"; text: string }
-  | { kind: "list"; items: string[] }
-  | { kind: "tip"; title: string; text: string }
-  | { kind: "table"; head: string[]; rows: string[][] }
-  | { kind: "mock"; name: string };
-
-export function slugify(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-const cells = (line: string) =>
-  line
-    .replace(/^\|/, "")
-    .replace(/\|$/, "")
-    .split("|")
-    .map((cell) => cell.trim());
-
-export function parseArticle(body: string): ArticleBlock[] {
-  const blocks: ArticleBlock[] = [];
-  for (const raw of body.split("\n")) {
-    const line = raw.trim();
-    const last = blocks[blocks.length - 1];
-    if (line === "") continue;
-    if (line.startsWith("#")) {
-      const text = line.replace(/^#+\s*/, "");
-      blocks.push({ kind: "heading", id: slugify(text), text });
-    } else if (line.startsWith("- ")) {
-      if (last?.kind === "list") last.items.push(line.slice(2));
-      else blocks.push({ kind: "list", items: [line.slice(2)] });
-    } else if (line.startsWith(">")) {
-      const content = line.replace(/^>\s*/, "");
-      const split = content.indexOf(":");
-      blocks.push(split > 0 && split < 60 ? { kind: "tip", title: content.slice(0, split).trim(), text: content.slice(split + 1).trim() } : { kind: "tip", title: "Consejo", text: content });
-    } else if (line.startsWith("|")) {
-      if (last?.kind === "table") last.rows.push(cells(line));
-      else blocks.push({ kind: "table", head: cells(line), rows: [] });
-    } else if (/^\[\[maqueta:[a-z-]+\]\]$/.test(line)) {
-      blocks.push({ kind: "mock", name: line.slice(10, -2) });
-    } else {
-      blocks.push({ kind: "paragraph", text: line });
-    }
-  }
-  return blocks;
-}
-
-export function articleOutline(body: string): { id: string; text: string }[] {
-  return parseArticle(body).flatMap((block) => (block.kind === "heading" ? [{ id: block.id, text: block.text }] : []));
-}
+export { type ArticleBlock, articleOutline, parseArticle, slugify } from "./article";
 
 export function blogHref(filters: { site?: string | null; category?: string | null; q?: string | null; order?: string | null }): string {
   const params = new URLSearchParams();
@@ -307,6 +258,8 @@ export interface ConsolePost {
   updated_at: string;
   href: string;
   deletable: boolean;
+  cover_image_id: string | null;
+  cover_alt: string | null;
 }
 
 export interface PostsOverview {

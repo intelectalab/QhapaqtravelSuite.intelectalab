@@ -5,27 +5,33 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Faq } from "@/features/software/Faq";
 import { DemoTourButton } from "@/features/software/DemoTour";
+import { ArticleFigure } from "@/components/ui/ArticleFigure";
 import { ArticleBody } from "@/features/software/blog/ArticleBody";
+import { blogImageHref } from "@/lib/platform-blog";
 import { ArticleOutline } from "@/features/software/blog/ArticleProgress";
 import { AuthorAvatar, PostCard, PostMeta } from "@/features/software/blog/BlogCards";
 import { CommentThread } from "@/features/software/blog/CommentThread";
 import { breadcrumbNode, faqNode, StructuredData } from "@/features/site/StructuredData";
 import { articleOutline, BLOG_BASE, blogHref } from "@/lib/landing-content";
+import { BlogLanguages } from "@/components/blog/BlogLanguages";
+import { BLOG_LOCALES, blogAlternates, blogLocale, localizedBlogUrl } from "@/lib/blog-locales";
 import { getBlogPost, softwareOrigin } from "@/lib/server/landing-content";
 
 type Params = Promise<{ slug: string }>;
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getBlogPost(slug);
+  const post = await getBlogPost(slug, blogLocale((await searchParams).lang));
   if (!post) return { title: "Artículo no encontrado" };
   const url = `${await softwareOrigin()}${post.href}`;
   return {
     title: post.title,
     description: post.excerpt,
     keywords: [post.keyword],
-    alternates: { canonical: url },
-    openGraph: { type: "article", title: post.title, description: post.excerpt, url, publishedTime: post.published_at, authors: [post.author] },
+    alternates: blogAlternates(url, post.locales, post.locale),
+    openGraph: { type: "article", title: post.title, description: post.excerpt, url: localizedBlogUrl(url, post.locale ?? "es"), publishedTime: post.published_at, authors: [post.author] },
   };
 }
 
@@ -47,17 +53,18 @@ function InlineCta() {
   );
 }
 
-export default async function BlogPostPage({ params }: { params: Params }) {
+export default async function BlogPostPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { slug } = await params;
-  const post = await getBlogPost(slug);
+  const post = await getBlogPost(slug, blogLocale((await searchParams).lang));
   if (!post) notFound();
   const origin = await softwareOrigin();
-  const url = `${origin}${post.href}`;
+  const locale = post.locale ?? "es";
+  const url = localizedBlogUrl(`${origin}${post.href}`, locale);
   const outline = [...articleOutline(post.body), ...(post.faq.length > 0 ? [{ id: "preguntas", text: "Preguntas frecuentes" }] : []), { id: "comentarios", text: "Comentarios" }];
   const categoryHref = post.category ? blogHref({ category: post.category }) : BLOG_BASE;
 
   return (
-    <article>
+    <article lang={BLOG_LOCALES[locale].hreflang}>
       <header className="relative isolate overflow-hidden border-b border-line">
         <span aria-hidden className="ambient-glow absolute inset-0 -z-10" />
         <div className="mx-auto max-w-[1200px] px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
@@ -79,6 +86,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             {post.title} {post.title_accent && <span className="text-t3">{post.title_accent}</span>}
           </h1>
           <p className="mt-5 max-w-3xl text-[17px] leading-relaxed text-fg-2">{post.excerpt}</p>
+          <BlogLanguages path={post.href} locales={post.locales} current={locale} className="mt-4 text-fg-3" linkClassName="font-semibold text-t1 hover:underline" />
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             <span className="flex items-center gap-3">
               <AuthorAvatar name={post.author} size={42} />
@@ -97,6 +105,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
       <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div id="articulo" className="min-w-0 max-w-[740px]">
+          {post.cover && <ArticleFigure src={blogImageHref(post.cover.id)} alt={post.cover.alt ?? post.title} ratio="cover" priority className="mb-10 rounded-[20px]" />}
           <ArticleBody body={post.body} after={{ index: 2, node: <InlineCta /> }} />
           {post.faq.length > 0 && (
             <section id="preguntas" aria-labelledby="preguntas-titulo" className="mt-14 scroll-mt-28">

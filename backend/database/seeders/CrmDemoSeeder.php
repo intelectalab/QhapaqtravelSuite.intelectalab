@@ -18,6 +18,15 @@ final class CrmDemoSeeder
 
     private const DOC_TYPES = ['DNI' => 'DNI', 'RUC' => 'RUC', 'Pasaporte' => 'PASAPORTE', 'Passport' => 'PASAPORTE', 'CE' => 'CE'];
 
+    private const CALENDAR_PHRASES = [
+        'Año Nuevo Cusco 5*' => 'Cusco 5* en familia',
+        'Año Nuevo en Cusco — Familia Castañeda' => 'Cusco en familia — Familia Castañeda',
+        'Temporada Año Nuevo' => 'Temporada alta',
+        'Fiestas Patrias Arequipa' => 'Arequipa en familia',
+        'bloque MAPI setiembre' => 'bloque MAPI',
+        'Cupo mayorista Wayra — octubre' => 'Cupo mayorista Wayra',
+    ];
+
     private const SLA_HOURS = ['critica' => 2, 'alta' => 4, 'media' => 12, 'baja' => 24];
 
     private int $shift;
@@ -522,6 +531,8 @@ final class CrmDemoSeeder
 
     private function text(string $value): string
     {
+        $value = $this->shift === 0 ? $value : strtr($value, self::CALENDAR_PHRASES);
+
         return preg_replace_callback('#(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])#', function (array $match): string {
             $date = Carbon::create((int) substr(self::KIT_TODAY, 0, 4), (int) $match[2], (int) $match[1])->addDays($this->shift);
 

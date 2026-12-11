@@ -36,7 +36,7 @@ function ConfirmLineAction({ row }: { row: BankLineRow }) {
   return (
     <FinanceStep step="line_confirm" itemKey={row.code} label="Confirmar" title="Confirmar coincidencia" description={row.match?.kind === "payment" && row.match.status === "pendiente" ? "El pago pendiente pasa a confirmado; su aplicación a la cuota se hace en Pagos." : "La línea queda conciliada con su contraparte."} submitLabel="Confirmar" trigger={(open) => <RowIcon tone="edit" label="Confirmar coincidencia" icon={<CircleCheck size={15} />} onClick={open} />}>
       <SummaryBox rows={lineSummary(row)} />
-      {row.difference !== null && Math.abs(row.difference) >= 0.5 && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg-2">Diferencia de {formatMoney(row.difference)} entre el banco y el documento en soles.</p>}
+      {row.difference !== null && Math.abs(row.difference) >= 0.5 && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg-2">Diferencia de {formatMoney(row.difference, row.currency)} entre el banco y el documento.</p>}
     </FinanceStep>
   );
 }
@@ -99,7 +99,7 @@ function CandidatePicker({ code, credit }: { code: string; credit: boolean }) {
                 <span className="font-mono font-semibold">{formatMoney(row.amount, row.currency)}</span>
                 <span className="flex gap-1">
                   {row.reference_hit && <Badge tone="info">Referencia</Badge>}
-                  {exact ? <Badge tone="ok">Mismo importe</Badge> : <Badge tone="warn">Dif. {formatMoney(row.difference)}</Badge>}
+                  {exact ? <Badge tone="ok">Mismo importe</Badge> : <Badge tone="warn">Dif. {formatMoney(row.difference, row.currency)}</Badge>}
                 </span>
               </span>
             </button>
@@ -219,7 +219,7 @@ export function BankLinesTable({ data }: { data: ReconciliationOverview }) {
       header: "Contraparte",
       cell: (row) =>
         row.match ? (
-          <span className="text-[13px]" title={row.difference !== null ? `Diferencia ${formatMoney(row.difference)}` : undefined}>
+          <span className="text-[13px]" title={row.difference !== null ? `Diferencia ${formatMoney(row.difference, row.currency)}` : undefined}>
             <span className="flex items-center gap-1.5 font-semibold">
               <Link2 size={13} className="text-fg-3" />
               {row.match.code}

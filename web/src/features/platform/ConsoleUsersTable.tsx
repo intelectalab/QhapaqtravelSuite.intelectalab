@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CirclePause, CirclePlay, Crown, KeyRound, MailCheck, MessagesSquare, Newspaper, Pencil, Send, ShieldCheck, ShieldOff, UserCheck, UserPlus, UserX } from "lucide-react";
+import { Activity, Ban, Building2, CirclePause, CirclePlay, Crown, Inbox, KeyRound, MailCheck, MessagesSquare, Newspaper, Pencil, ReceiptText, Send, ShieldCheck, ShieldOff, Ticket, UserCheck, UserPlus, UserX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { inviteConsoleUser, resendConsoleInvitation, resetConsoleMfa, setConsoleUserStatus, updateConsoleUser } from "@/app/plataforma/(consola)/usuarios/actions";
 import { DataTable } from "@/components/table/DataTable";
@@ -18,9 +18,19 @@ type RoleOption = ConsoleUsersOverview["roles"][number];
 const ROLE_SCOPE: Record<ConsoleRole, { icon: ReactNode; label: string }[]> = {
   super_admin: [{ icon: <Crown size={15} />, label: "Toda la consola: agencias, planes, facturación, integraciones, configuración y usuarios" }],
   contenidos: [
-    { icon: <BookOpen size={15} />, label: "Blog en Payload de Rutas Libres y el botón para abrir su panel" },
-    { icon: <Newspaper size={15} />, label: "Artículos del blog de la landing de KipuControl" },
+    { icon: <Newspaper size={15} />, label: "Módulo Blog: artículos de KipuControl y de Rutas Libres" },
     { icon: <MessagesSquare size={15} />, label: "Comentarios del blog de la landing" },
+  ],
+  soporte: [
+    { icon: <Building2 size={15} />, label: "Agencias en modo consulta: ficha, uso y salud de cada una" },
+    { icon: <Inbox size={15} />, label: "Solicitudes de demo: atenderlas, convertirlas y descartarlas" },
+    { icon: <Activity size={15} />, label: "Monitoreo de integraciones: tareas, colas, salud y errores" },
+    { icon: <Ban size={15} />, label: "Sin facturación, cobranza ni cambios de planes" },
+  ],
+  facturacion: [
+    { icon: <ReceiptText size={15} />, label: "Facturación: facturas, cobranza, pruebas, cupones y uso" },
+    { icon: <Ticket size={15} />, label: "Planes y funcionalidades en modo consulta" },
+    { icon: <Ban size={15} />, label: "Sin alta, edición ni suspensión de agencias" },
   ],
 };
 

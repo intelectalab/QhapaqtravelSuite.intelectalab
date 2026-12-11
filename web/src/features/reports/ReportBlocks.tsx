@@ -1,4 +1,6 @@
 import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { Card } from "@/components/ui/Card";
 import { TintCardTitle } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
@@ -53,11 +55,18 @@ export function StatusStrip({ items }: { items: { status: string; count: number 
   );
 }
 
-export function Ratio({ label, value, note, tone }: { label: string; value: number | null; note: string; tone: Tone }) {
+export function Ratio({ label, value, note, tone, info }: { label: string; value: number | null; note: string; tone: Tone; info?: ReactNode }) {
   const pct = value ?? 0;
   return (
     <div style={toneStyle(tone)} className={cn("lift rounded-tile border border-[color-mix(in_srgb,var(--tint)_22%,transparent)] bg-[color-mix(in_srgb,var(--tint)_7%,var(--surface))] p-4")}>
-      <p className="text-[12.5px] font-semibold text-[var(--tint)]">{label}</p>
+      <p className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--tint)]">
+        {label}
+        {info && (
+          <InfoTip label={`De dónde sale: ${label}`} className="h-4 w-4 text-[var(--tint)]">
+            {info}
+          </InfoTip>
+        )}
+      </p>
       <p className="mt-1 text-[26px] font-bold leading-none tracking-tight">{value === null ? "—" : `${pct.toLocaleString("es-PE", { maximumFractionDigits: 1 })} %`}</p>
       <div className="mt-3 h-1.5 rounded-full bg-surface">
         <div className="h-full origin-left rounded-full bg-[var(--tint)] motion-safe:animate-[fill-x_900ms_cubic-bezier(0.4,0,0.2,1)_backwards]" style={{ width: `${Math.min(100, pct)}%` }} />

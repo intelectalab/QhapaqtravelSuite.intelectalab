@@ -1,7 +1,10 @@
 import { Lightbulb, MessageCircle, TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
+import { ArticleFigure } from "@/components/ui/ArticleFigure";
+import { ArticleInline } from "@/components/ui/ArticleInline";
+import { type ArticleBlock, parseArticle } from "@/lib/article";
+import { blogImageHref } from "@/lib/platform-blog";
 import { cn } from "@/lib/cn";
-import { type ArticleBlock, parseArticle } from "@/lib/landing-content";
 
 function QuoteMock() {
   const rows = [
@@ -53,23 +56,34 @@ const MOCKS: Record<string, () => ReactNode> = { cotizador: QuoteMock };
 function Block({ block }: { block: ArticleBlock }) {
   switch (block.kind) {
     case "heading":
+      if (block.level === 3) return <h3 id={block.id} className="mt-8 scroll-mt-28 text-[19px] font-bold leading-snug tracking-[-0.015em] text-fg">{block.text}</h3>;
       return (
         <h2 id={block.id} className="site-display mt-12 scroll-mt-28 text-[25px] font-bold leading-tight tracking-[-0.025em] text-fg first:mt-0 sm:text-[29px]">
           {block.text}
         </h2>
       );
     case "paragraph":
-      return <p className="mt-4 text-[16.5px] leading-[1.75] text-fg-2">{block.text}</p>;
+      return <p className="mt-4 text-[16.5px] leading-[1.75] text-fg-2"><ArticleInline text={block.text} linkClassName="text-accent" /></p>;
     case "list":
-      return (
+      return block.ordered ? (
+        <ol className="mt-4 grid list-decimal gap-2.5 pl-6 marker:font-semibold marker:text-t3">
+          {block.items.map((item, index) => (
+            <li key={`${index}-${item}`} className="pl-1 text-[16px] leading-relaxed text-fg-2"><ArticleInline text={item} linkClassName="text-accent" /></li>
+          ))}
+        </ol>
+      ) : (
         <ul className="mt-4 grid gap-2.5">
-          {block.items.map((item) => (
-            <li key={item} className="relative pl-6 text-[16px] leading-relaxed text-fg-2 before:absolute before:left-1 before:top-[0.65em] before:h-2 before:w-2 before:rounded-[3px] before:bg-t3">
-              {item}
+          {block.items.map((item, index) => (
+            <li key={`${index}-${item}`} className="relative pl-6 text-[16px] leading-relaxed text-fg-2 before:absolute before:left-1 before:top-[0.65em] before:h-2 before:w-2 before:rounded-[3px] before:bg-t3">
+              <ArticleInline text={item} linkClassName="text-accent" />
             </li>
           ))}
         </ul>
       );
+    case "quote":
+      return <blockquote className="mt-6 border-l-[3px] border-t3 pl-5 text-[18px] italic leading-relaxed text-fg"><ArticleInline text={block.text} linkClassName="text-accent" /></blockquote>;
+    case "rule":
+      return <hr className="mt-8 border-line" />;
     case "tip":
       return (
         <aside className="mt-6 flex gap-3.5 rounded-[18px] border border-[color-mix(in_srgb,var(--t2)_45%,transparent)] bg-[color-mix(in_srgb,var(--t2)_12%,var(--surface))] p-5">
@@ -78,7 +92,7 @@ function Block({ block }: { block: ArticleBlock }) {
           </span>
           <span>
             <b className="block text-[14.5px] text-fg">{block.title}</b>
-            <span className="mt-1 block text-[15px] leading-relaxed text-fg-2">{block.text}</span>
+            <span className="mt-1 block text-[15px] leading-relaxed text-fg-2"><ArticleInline text={block.text} linkClassName="text-accent" /></span>
           </span>
         </aside>
       );
@@ -100,7 +114,7 @@ function Block({ block }: { block: ArticleBlock }) {
                 <tr key={row.join("|")} className="border-t border-line transition hover:bg-surface-2">
                   {row.map((cell, index) => (
                     <td key={`${cell}-${index}`} className={cn("px-4 py-3", index === 0 ? "text-fg" : "text-right font-mono text-fg-2")}>
-                      {cell}
+                      <ArticleInline text={cell} linkClassName="text-accent" />
                     </td>
                   ))}
                 </tr>
@@ -109,6 +123,8 @@ function Block({ block }: { block: ArticleBlock }) {
           </table>
         </div>
       );
+    case "image":
+      return <ArticleFigure src={blogImageHref(block.id)} alt={block.alt} className="mt-7 rounded-[18px]" />;
     case "mock": {
       const Mock = MOCKS[block.name];
       return Mock ? <Mock /> : null;

@@ -9,6 +9,7 @@ use App\Domain\Crm\Support\BusinessDays;
 use App\Domain\Crm\Support\ClaimBookDirectory;
 use App\Domain\Crm\Support\ClaimConsumer;
 use App\Domain\Crm\Support\ClaimNotices;
+use App\Domain\Crm\Support\ClaimText;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -45,7 +46,7 @@ final class ClaimBookWorkflow
             $code = $this->codes->next('crm_cases', 'REC-');
             $id = (string) Str::uuid7();
 
-            DB::table('crm_cases')->insert([
+            DB::table('crm_cases')->insert(ClaimText::seal([
                 'id' => $id,
                 'code' => $code,
                 'client_id' => $clientId,
@@ -72,7 +73,7 @@ final class ClaimBookWorkflow
                 'ack_sent_at' => $now,
                 'submitted_by' => $actor->getKey(),
                 'created_by' => $actor->getKey(),
-            ]);
+            ]));
             $minor = ($data['is_minor'] ?? false) ? " · menor de edad, apoderado {$data['guardian_name']} ({$data['guardian_relation']})" : '';
             $this->log($id, 'registro', null, 'abierta', "Hoja registrada en {$sede->name} (presencial){$minor}. El consumidor aceptó recibir la respuesta en {$data['consumer_email']}", $actor);
             $this->audit->log('Libro de reclamaciones', $number, 'registrar', null, "{$data['type']} · {$data['consumer_name']}");
@@ -196,7 +197,7 @@ final class ClaimBookWorkflow
                 'status' => 'resuelta',
                 'resolution' => $data['text'],
                 'resolved_at' => $now,
-                'response' => json_encode([
+                'response' => json_encode(ClaimText::sealResponse([
                     'decision' => $data['decision'],
                     'text' => $data['text'],
                     'actions' => $data['actions'] ?? null,
@@ -205,7 +206,7 @@ final class ClaimBookWorkflow
                     'sent_at' => $notification ? $now->toIso8601String() : null,
                     'sent_to' => $notification ? ($consumer['email'] ?? null) : null,
                     'notification_id' => $notification,
-                ], JSON_UNESCAPED_UNICODE),
+                ]), JSON_UNESCAPED_UNICODE),
                 'lock_version' => DB::raw('lock_version + 1'),
                 'updated_by' => $actor->getKey(),
                 'updated_at' => now(),
@@ -229,9 +230,9 @@ final class ClaimBookWorkflow
             $notification = $this->notices->respond((string) $claim->id, (string) ($response['decision'] ?? ''), (string) $response['text'], $response['actions'] ?? null, (string) $actor->getKey())
                 ?? throw ApiException::unprocessable('LR-BR-06', 'El consumidor no dejó un correo válido: entrega la respuesta por otro medio.');
             $consumer = ClaimConsumer::read(json_decode((string) $claim->consumer, true) ?: []);
-            DB::table('crm_cases')->where('id', $claim->id)->update(['response' => json_encode([...$response, 'sent_at' => now()->toIso8601String(), 'sent_to' => $consumer['email'] ?? null, 'notification_id' => $notification, 'resent' => (int) ($response['resent'] ?? 0) + 1], JSON_UNESCAPED_UNICODE), 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+            DB::table('crm_cases')->where('id', $claim->id)->update(['response' => json_encode(ClaimText::sealResponse([...$response, 'sent_at' => now()->toIso8601String(), 'sent_to' => $consumer['email'] ?? null, 'notification_id' => $notification, 'resent' => (int) ($response['resent'] ?? 0) + 1]), JSON_UNESCAPED_UNICODE), 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
             $this->log($claim->id, 'seguimiento', $claim->status, $claim->status, 'Respuesta reenviada a '.($consumer['email'] ?? ''), $actor);
-            $this->audit->log('Libro de reclamaciones', $claim->book_number, 'reenviar_respuesta', null, (string) ($consumer['email'] ?? ''));
+            $this->audit->log('Libro de reclamaciones', $claim->book_number, 'reenviar_respuesta', null, ClaimText::mask((string) ($consumer['email'] ?? '')));
 
             return (string) ($consumer['email'] ?? '');
         });
@@ -359,7 +360,7 @@ final class ClaimBookWorkflow
 
     private function find(string $code): object
     {
-        return DB::table('crm_cases')->where('is_book', true)->where('code', $code)->first() ?? throw ApiException::notFound('La hoja de reclamación no existe.');
+        return ClaimText::open(DB::table('crm_cases')->where('is_book', true)->where('code', $code)->first()) ?? throw ApiException::notFound('La hoja de reclamación no existe.');
     }
 
     private function log(string $caseId, string $event, ?string $from, ?string $to, string $message, User $actor): void
@@ -370,7 +371,7 @@ final class ClaimBookWorkflow
             'event' => $event,
             'from_status' => $from,
             'to_status' => $to,
-            'message' => $message,
+            'message' => ClaimText::event($message),
             'user_id' => $actor->getKey(),
             'created_by' => $actor->getKey(),
         ]);

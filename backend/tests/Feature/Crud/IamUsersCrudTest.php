@@ -67,13 +67,16 @@ it('invita a un usuario: queda pendiente, con su rol, una invitación de 72 h y 
     Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $mail) => $mail->to === 'rccori@andeshorizonte.pe' && str_contains($mail->body, '/invitacion/') && ! str_contains($mail->body, 'contraseña:'));
 });
 
-it('el rol que exige MFA marca al invitado con la verificación obligatoria', function () {
+it('el rol que exige MFA marca la invitación con la verificación obligatoria sin fijarla en el usuario', function () {
     Queue::fake();
     actingAsSeed('U01');
 
     $code = iamInvite(['email' => 'finanzas2@andeshorizonte.pe', 'role' => 'finance'])->assertCreated()->json('data.code');
 
-    expect((bool) iamUserRow($code)->mfa_required)->toBeTrue();
+    $user = iamUserRow($code);
+    $invitation = withinTenant(tenantA(), fn () => DB::table('iam_user_invitations')->where('user_id', $user->id)->first());
+
+    expect((bool) $user->mfa_required)->toBeFalse()->and((bool) $invitation->require_mfa)->toBeTrue();
 });
 
 it('la invitación exige Idempotency-Key y valida sus campos', function (array $body, string $field) {

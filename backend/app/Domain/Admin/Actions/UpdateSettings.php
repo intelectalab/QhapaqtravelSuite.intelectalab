@@ -19,7 +19,7 @@ final class UpdateSettings
 {
     private const AGENCY_FIELDS = ['commercial_name', 'logo_initials', 'timezone', 'fiscal_address', 'legal_rep'];
 
-    private const INTEGERS = ['tax_pct', 'quote_validity_days', 'hold_minutes', 'markup_pct', 'max_discount_pct', 'approval_margin_pct', 'discount_cap_pct', 'advance_pct', 'balance_days_before'];
+    private const INTEGERS = ['tax_pct', 'quote_validity_days', 'hold_minutes', 'markup_pct', 'max_discount_pct', 'approval_margin_pct', 'discount_cap_pct', 'advance_pct', 'balance_days_before', 'site_min_photos'];
 
     public function __construct(
         private readonly TenantSettings $settings,
@@ -181,7 +181,7 @@ final class UpdateSettings
         return collect($data)->map(function (mixed $value, string $key): mixed {
             return match (true) {
                 in_array($key, self::INTEGERS, true), str_ends_with($key, '_min'), str_ends_with($key, '_hours'), str_ends_with($key, '_days'), str_ends_with($key, '_before'), $key === 'max_pax_per_guide' => (int) $value,
-                $key === 'price_with_tax', $key === 'charge_multi_currency', in_array($key, OperationsSettings::SWITCHES, true) => (bool) $value,
+                $key === 'price_with_tax', $key === 'charge_multi_currency', $key === 'foreign_zero_tax', in_array($key, OperationsSettings::SWITCHES, true) => (bool) $value,
                 default => $value,
             };
         })->all();

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 
 beforeEach(fn () => Queue::fake());
 
@@ -44,6 +45,28 @@ it('la liquidación muestra el estado de resultados y solo se cierra cuando todo
     expect($this->postJson('/api/v1/finance/reservations/RES-2026-000346/settlement'))->toBeApiError(409, 'FIN-BR-37');
     $snapshot = withinTenant(tenantA(), fn () => json_decode((string) DB::table('fin_settlements as s')->join('booking_reservations as r', 'r.id', '=', 's.reservation_id')->where('r.code', 'RES-2026-000346')->value('s.snapshot'), true));
     expect($snapshot)->toHaveKey('statement')->not->toHaveKeys(['cost_form', 'can']);
+});
+
+it('la lista y el detalle de rentabilidad dan los mismos céntimos de ingreso y margen', function () {
+    actingAsSeed('U01');
+    $code = withinTenant(tenantA(), function (): string {
+        $reservation = DB::table('booking_reservations as r')->where('r.currency', 'PEN')->whereNull('r.deleted_at')->whereNotIn('r.status', ['borrador', 'cancelada'])
+            ->whereExists(fn ($query) => $query->from('fin_receivables as f')->whereColumn('f.reservation_id', 'r.id')->whereNull('f.deleted_at')->where('f.status', '<>', 'cancelada'))
+            ->orderBy('r.code')->first(['r.id', 'r.code']);
+        $receivables = DB::table('fin_receivables')->where('reservation_id', $reservation->id)->whereNull('deleted_at')->where('status', '<>', 'cancelada')->orderBy('due_date')->pluck('id');
+        DB::table('fin_receivables')->whereIn('id', $receivables->slice(1))->update(['deleted_at' => now()]);
+        DB::table('fin_receivables')->where('id', $receivables->first())->update(['amount' => '1155.34', 'currency' => 'PEN']);
+        DB::table('fin_receivables')->insert([...(array) DB::table('fin_receivables')->where('id', $receivables->first())->first(), 'id' => (string) Str::uuid(), 'code' => 'CXC-B4-TEST', 'amount' => '1733.00', 'paid_amount' => '0.00']);
+        DB::table('booking_reservations')->where('id', $reservation->id)->update(['total_amount' => '2888.34', 'fx_rate' => 1]);
+
+        return $reservation->code;
+    });
+
+    $row = collect($this->getJson('/api/v1/finance/profitability')->assertOk()->json('data.rows'))->firstWhere('code', $code);
+    $statement = $this->getJson("/api/v1/finance/reservations/{$code}/settlement")->assertOk()->json('data.statement');
+
+    expect($statement['income'])->toBe('2447.75')
+        ->and(number_format((float) $row['income_pen'], 2, '.', ''))->toBe($statement['income']);
 });
 
 it('la rentabilidad de la reserva trae los costos por aprobar y el formulario de costo', function () {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Integrations\Payments\Adapters;
 
 use App\Domain\Integrations\Contracts\SavesCards;
+use App\Domain\Integrations\Contracts\WalletPayments;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
@@ -12,13 +13,15 @@ use App\Domain\Integrations\Data\PaymentWebhook;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 
-final class CulqiGateway extends GatewayAdapter implements SavesCards
+final class CulqiGateway extends GatewayAdapter implements SavesCards, WalletPayments
 {
     public const API = 'https://api.culqi.com/v2';
 
     public const SCRIPT = 'https://checkout.culqi.com/js/v4';
 
     public const SCRIPT_3DS = 'https://3ds.culqi.com';
+
+    public const YAPE_TOKENS = 'https://secure.culqi.com/v2/tokens/yape';
 
     public const AUTH_FIELDS = ['eci', 'xid', 'cavv', 'protocolVersion', 'directoryServerTransactionId'];
 
@@ -81,6 +84,36 @@ final class CulqiGateway extends GatewayAdapter implements SavesCards
             }
 
             return $this->failure($response);
+        });
+    }
+
+    public function walletMethods(string $currency): array
+    {
+        return $currency === 'PEN' ? ['yape'] : [];
+    }
+
+    public function payWallet(string $method, PaymentRequest $request, string $phone, string $code): AdapterResult
+    {
+        if ($method !== 'yape' || $request->currency !== 'PEN') {
+            return $this->declined('metodo', 'Con Culqi, Yape cobra solo en soles. Elige otro medio de pago.');
+        }
+
+        return $this->call(function () use ($request, $phone, $code): AdapterResult {
+            $token = $this->http()->withToken($this->account->secret('public_key'))->post(self::YAPE_TOKENS, [
+                'amount' => (string) self::cents($request->amount),
+                'fingerprint' => hash('sha256', $request->reference.'|'.$phone),
+                'number_phone' => $phone,
+                'otp' => $code,
+            ]);
+            $id = (string) $token->json('id', '');
+
+            if (! $token->successful() || preg_match('/^ype_(test|live)_[A-Za-z0-9]+$/', $id) !== 1) {
+                return $token->serverError()
+                    ? AdapterResult::transient(self::UNREACHABLE)
+                    : $this->declined('yape_codigo', 'Yape no aceptó el código de aprobación. Genera uno nuevo en tu app e inténtalo otra vez.');
+            }
+
+            return $this->createCharge(new PaymentRequest($request->reference, $request->amount, $request->currency, 'yape', $request->customerEmail, null, [...$request->metadata, 'card_token' => $id]));
         });
     }
 
@@ -150,7 +183,7 @@ final class CulqiGateway extends GatewayAdapter implements SavesCards
             $device = is_array($data) && is_string($data['device'] ?? null) && preg_match('/^[A-Za-z0-9_-]{8,120}$/', $data['device']) === 1 ? $data['device'] : null;
         }
 
-        return preg_match('/^(tkn|crd)_(test|live)_[A-Za-z0-9]+$/', $raw) === 1 ? [$raw, $authentication, $device] : [null, null, null];
+        return preg_match('/^(tkn|crd|ype)_(test|live)_[A-Za-z0-9]+$/', $raw) === 1 ? [$raw, $authentication, $device] : [null, null, null];
     }
 
     public function refund(string $externalId, string $amount, string $currency, string $reason): AdapterResult

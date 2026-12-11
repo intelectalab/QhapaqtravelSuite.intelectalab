@@ -38,6 +38,7 @@ export interface DepartureRow {
   capacity: number;
   sold: number;
   guide: string | null;
+  guide_from_order?: boolean;
 }
 
 export interface IncidentRow {

@@ -549,7 +549,7 @@ export interface CashSession {
 
 export interface TreasuryOverview {
   accounts: TreasuryAccount[];
-  movements: TreasuryMovement[];
+  movements?: TreasuryMovement[];
   sessions: CashSession[];
   replenishments: { code: string; amount: number; status: string; status_label: string; requested_at: string; note: string | null; reject_reason: string | null; account: string; account_code: string; requested_by: string | null; requested_by_id: string }[];
   kpis: { bank_pen: number; cash_pen: number; gateway_pen: number; total_pen: number; in_month_pen: number; out_month_pen: number; open_sessions: number; projected_30_pen?: number | null };

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Inbox\Actions;
 
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Inbox\Jobs\FetchWhatsappMedia;
+use App\Domain\Inbox\Support\AttachmentAudit;
 use App\Domain\Inbox\Support\InboxNotices;
 use App\Domain\Inbox\Support\InboxResponseTimes;
 use App\Domain\Inbox\Support\MessageCipher;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -74,10 +77,18 @@ final class InboundMessages
         ]);
         $files = $this->attach($messageId, $code, (array) ($message['attachments'] ?? []));
 
+        if ($channel === 'whatsapp') {
+            foreach (array_slice((array) ($message['media'] ?? []), 0, ConversationAttachments::MAX_FILES) as $media) {
+                if (is_array($media) && filled($media['id'] ?? null)) {
+                    dispatch(new FetchWhatsappMedia($messageId, app(TenantContext::class)->idOrFail(), $accountId, $media))->afterCommit();
+                }
+            }
+        }
+
         $this->audit->log('Conversación', $code, $before === null ? 'crear' : 'mensaje_entrante', $before, $before === null ? $channel : 'abierta');
 
         if ($files !== []) {
-            $this->audit->log('Conversación', $code, 'adjuntar', null, implode(', ', $files));
+            $this->audit->log('Conversación', $code, 'adjuntar', null, AttachmentAudit::summary($files));
         }
 
         $before === null ? $this->notices->created($id) : $this->notices->inbound($id);

@@ -11,7 +11,7 @@ import { SectionLayout, SectionNav } from "@/components/ui/SectionNav";
 import { resolveSections } from "@/lib/sections";
 import { HeroBand, HeroChip, HeroPanel, TintTile, ToneScope } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
-import { amountAttr, formatDate, formatDateTime, formatMoney, shortName } from "@/lib/format";
+import { amountAttr, formatDate, formatDateTime, formatMargin, formatMoney, shortName } from "@/lib/format";
 import { PendingChanges, ReservationModifyAction, ReservationRescheduleAction } from "@/features/reservations/ReservationChangeActions";
 import { ReservationCancelAction, ReservationEditAction, ReservationPartialCancelAction, ReservationRejectRequestAction, ReservationRequestCancelAction } from "@/features/reservations/ReservationActions";
 import { ReservationOrderAction, ReservationReassignAction, ReservationStateActions } from "@/features/reservations/ReservationLifecycleActions";
@@ -343,7 +343,7 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
           <TintTile icon={UserRound} label="Cliente" value={<Link href={`/crm/clientes/${reservation.client.code}`} className="text-[16px] hover:underline">{reservation.client.name}</Link>} />
           <TintTile icon={Users} label="Responsable" value={<span className="text-[16px]">{shortName(reservation.owner.name)}</span>} note={reservation.sede ?? undefined} />
           <TintTile icon={FileText} label="Cotización" value={<span className="text-[16px]">{reservation.quote ? <Link href={`/cotizaciones/${reservation.quote.code}`} className="hover:underline">{reservation.quote.code}</Link> : "Venta directa"}</span>} />
-          <TintTile icon={reservation.margin_pct === undefined ? ClipboardCheck : Receipt} label={reservation.margin_pct === undefined ? "Servicios confirmados" : "Margen"} value={reservation.margin_pct === undefined ? `${reservation.services.filter((service) => !service.replaced && CONFIRMED_SERVICE.includes(service.status)).length} de ${reservation.services.filter((service) => !service.replaced && !["cancelado", "rechazado"].includes(service.status)).length}` : reservation.margin_pct === null ? <span className="text-[14px] text-fg-3">Sin servicios activos</span> : `${reservation.margin_pct} %`} />
+          <TintTile icon={reservation.margin_pct === undefined ? ClipboardCheck : Receipt} label={reservation.margin_pct === undefined ? "Servicios confirmados" : "Margen"} value={reservation.margin_pct === undefined ? `${reservation.services.filter((service) => !service.replaced && CONFIRMED_SERVICE.includes(service.status)).length} de ${reservation.services.filter((service) => !service.replaced && !["cancelado", "rechazado"].includes(service.status)).length}` : reservation.margin_pct === null ? <span className="text-[14px] text-fg-3">Sin servicios activos</span> : formatMargin(reservation.margin_pct)} />
         </section>
 
         <SectionLayout nav={<SectionNav label="Secciones de la reserva" groups={groups} active={current} testId="reservation-sections" />}>{body}</SectionLayout>

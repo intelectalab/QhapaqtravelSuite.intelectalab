@@ -1,16 +1,20 @@
 import { CircleCheckBig, Hourglass } from "lucide-react";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/Badge";
+import { siteStatusLabel } from "@/lib/site-values";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OrderPayment } from "@/features/site/PayButton";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
-import { getSitePaymentGateway, getSiteProfile, requireAccount, siteBase } from "@/lib/server/site";
+import { getSitePaymentGateway, getSiteProfile, getSiteText, requireAccount, siteBase, siteLocale } from "@/lib/server/site";
 import { siteHref, type AccountMe, type AccountReceivables } from "@/lib/site";
+import { DATE_LOCALE } from "@/lib/site-i18n";
 
 export default async function AccountPaymentsPage({ params }: PageProps<"/sitio/[agencia]/cuenta/pagos">) {
   const { agencia } = await params;
-  const [data, me, profile, base, gateway] = await Promise.all([requireAccount<AccountReceivables>(agencia, "/me/receivables?status=open"), requireAccount<AccountMe>(agencia, "/me"), getSiteProfile(agencia), siteBase(agencia), getSitePaymentGateway(agencia)]);
+  const [data, me, profile, base, gateway, site, locale] = await Promise.all([requireAccount<AccountReceivables>(agencia, "/me/receivables?status=open"), requireAccount<AccountMe>(agencia, "/me"), getSiteProfile(agencia), siteBase(agencia), getSitePaymentGateway(agencia), getSiteText(agencia), siteLocale()]);
+  const t = site.account.payments;
+  const pay = site.checkout.payNow;
   const payable = data.totals.payable.filter((money) => Number(money.amount) > 0);
   const pending = data.totals.pending.filter((money) => Number(money.amount) > 0);
   const tours = data.by_tour ?? [];
@@ -18,29 +22,29 @@ export default async function AccountPaymentsPage({ params }: PageProps<"/sitio/
   return (
     <>
       <div>
-        <h2 className="text-[20px] font-bold tracking-tight text-fg">Pagos pendientes</h2>
-        <p className="text-[13px] text-fg-3">Cuotas abiertas o vencidas de tus reservas. Lo que ya informaste por transferencia o Yape aparece como «por validar».</p>
+        <h2 className="text-[20px] font-bold tracking-tight text-fg">{t.title}</h2>
+        <p className="text-[13px] text-fg-3">{t.description}</p>
       </div>
 
       {me.passenger ? (
         <div className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <EmptyState icon={<CircleCheckBig size={22} />} title="Los pagos los ve quien compró el viaje" description="Si necesitas un comprobante, pídeselo al titular de la reserva." />
+          <EmptyState icon={<CircleCheckBig size={22} />} title={t.passengerTitle} description={t.passengerBody} />
         </div>
       ) : data.items.length === 0 ? (
         <div className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <EmptyState icon={<CircleCheckBig size={22} />} title="Estás al día" description="No tienes cuotas pendientes." />
+          <EmptyState icon={<CircleCheckBig size={22} />} title={t.clearTitle} description={t.clearBody} />
         </div>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="lift rounded-card border border-line bg-surface p-4 shadow-card">
-              <span className="text-[12.5px] font-semibold text-fg-3">Por pagar</span>
+              <span className="text-[12.5px] font-semibold text-fg-3">{t.toPay}</span>
               <b className="mt-1 block text-[20px] font-bold text-fg">{payable.length > 0 ? payable.map((money) => formatMoney(money.amount, money.currency)).join(" + ") : formatMoney(0)}</b>
             </div>
             <div className="lift rounded-card border border-line bg-surface p-4 shadow-card">
               <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-fg-3">
                 <Hourglass size={13} />
-                En validación
+                {t.validating}
               </span>
               <b className="mt-1 block text-[20px] font-bold text-fg">{pending.length > 0 ? pending.map((money) => formatMoney(money.amount, money.currency)).join(" + ") : "—"}</b>
             </div>
@@ -48,7 +52,7 @@ export default async function AccountPaymentsPage({ params }: PageProps<"/sitio/
 
           {tours.length > 1 && (
             <div className="lift rounded-card border border-line bg-surface p-4 shadow-card">
-              <span className="text-[12.5px] font-semibold text-fg-3">Monto de cada tour</span>
+              <span className="text-[12.5px] font-semibold text-fg-3">{t.perTour}</span>
               <ul className="mt-2 grid gap-1.5">
                 {tours.map((tour) => (
                   <li key={tour.code} className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-1.5 text-[13.5px] transition-colors hover:bg-surface-2">
@@ -78,31 +82,31 @@ export default async function AccountPaymentsPage({ params }: PageProps<"/sitio/
                       </span>
                       <h3 className="text-[15.5px] font-bold tracking-tight text-fg">{item.concept}</h3>
                       <p className="text-[13px] text-fg-2">
-                        {item.reservation_title} · {overdue ? "venció" : "vence"} el {formatDate(item.due_date)}
+                        {item.reservation_title} · {t.due(overdue, formatDate(item.due_date, "short", DATE_LOCALE[locale]))}
                       </p>
                     </div>
                     <div className="text-right">
-                      <StatusBadge status={item.status} />
-                      <b className="mt-1.5 block text-[17px] font-bold text-fg">{item.can_pay ? formatMoney(item.payable, item.currency) : "Por validar"}</b>
+                      <StatusBadge status={item.status} label={siteStatusLabel(locale, item.status)} />
+                      <b className="mt-1.5 block text-[17px] font-bold text-fg">{item.can_pay ? formatMoney(item.payable, item.currency) : t.toValidate}</b>
                       <span className="text-[12px] text-fg-3">
-                        de {formatMoney(item.amount, item.currency)}
-                        {Number(item.paid) > 0 ? ` · pagado ${formatMoney(item.paid, item.currency)}` : ""}
+                        {t.of(formatMoney(item.amount, item.currency))}
+                        {Number(item.paid) > 0 ? t.paidSoFar(formatMoney(item.paid, item.currency)) : ""}
                       </span>
                     </div>
                   </div>
                   {Number(item.pending) > 0 && (
                     <p className="mt-3 rounded-xl bg-[color-mix(in_srgb,var(--info)_8%,var(--surface))] px-3.5 py-2.5 text-[13px] text-fg-2">
-                      Estamos validando {formatMoney(item.pending, item.currency)} que informaste. {item.can_pay ? "Puedes pagar el resto." : "No necesitas pagar de nuevo."}
+                      {t.pending(formatMoney(item.pending, item.currency), item.can_pay)}
                     </p>
                   )}
                   {item.can_pay && (
                     <details className="group mt-4 rounded-xl border border-line">
                       <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-[14px] font-semibold text-fg">
-                        Pagar {formatMoney(item.payable, item.currency)}
-                        <span className="text-[12.5px] font-medium text-fg-3 group-open:hidden">Tarjeta, transferencia, Yape o Plin</span>
+                        {pay(formatMoney(item.payable, item.currency))}
+                        <span className="text-[12.5px] font-medium text-fg-3 group-open:hidden">{data.methods.map((method) => site.payment.methods[method.value] ?? method.label).join(" · ")}</span>
                       </summary>
                       <div className="border-t border-line p-4">
-                        <OrderPayment target="receivable" code={item.code} label={`Pagar ${formatMoney(item.payable, item.currency)}`} amountLabel={formatMoney(item.payable, item.currency)} methods={data.methods} accounts={data.bank_accounts} walletPhone={profile.agency.phone} gateway={gateway} />
+                        <OrderPayment target="receivable" code={item.code} label={pay(formatMoney(item.payable, item.currency))} amountLabel={formatMoney(item.payable, item.currency)} methods={data.methods} accounts={data.bank_accounts} walletPhone={profile.agency.phone} gateway={gateway} />
                       </div>
                     </details>
                   )}

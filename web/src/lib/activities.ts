@@ -1,4 +1,5 @@
 import { CalendarCheck, Mail, MessageCircle, Phone, Repeat, Users, type LucideIcon } from "lucide-react";
+import { capitalize } from "./format";
 import type { RecordEvent } from "./history";
 import type { Tone } from "./tone";
 
@@ -59,7 +60,11 @@ export const ACTIVITY_TYPES: Record<ActivityType, { label: string; icon: LucideI
   postventa: { label: "Postventa", icon: Repeat, tone: "t4" },
 };
 
-export const BUCKETS: { id: ActivityBucket; title: string; tone: Tone }[] = [
+export function activityTypeLabel(type: string): string {
+  return ACTIVITY_TYPES[type as ActivityType]?.label ?? capitalize(type);
+}
+
+export const BUCKETS:{ id: ActivityBucket; title: string; tone: Tone }[] = [
   { id: "overdue", title: "Vencidas", tone: "bad" },
   { id: "today", title: "Hoy", tone: "t1" },
   { id: "week", title: "Próximos 7 días", tone: "violet" },

@@ -2,13 +2,13 @@
 
 import { CircleAlert, CloudCheck, ExternalLink, LoaderCircle, Maximize2, Minimize2, Monitor, PencilLine, RefreshCw, Rocket, Smartphone, Tablet } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { saveSiteDraft } from "@/app/(backoffice)/admin/personalizacion/actions";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { SectionLayout } from "@/components/ui/SectionNav";
 import { cn } from "@/lib/cn";
-import { PREVIEW_MESSAGE, type SiteDesign, type SiteDesignOverview, type SiteThemeVars } from "@/lib/site-design";
+import { isFreeSection, PREVIEW_MESSAGE, type SiteDesign, type SiteDesignOverview, type SiteThemeVars } from "@/lib/site-design";
 import { PersonalizationNav } from "./PersonalizationNav";
 import type { SiteSectionKey } from "./sections";
 import { SiteSectionForm } from "./SiteSections";
@@ -44,6 +44,22 @@ export interface StudioContext {
   status: SaveStatus;
   pending: string[];
   imageHref: (id: string) => string;
+  reveal: (id?: string) => void;
+  showIssues: (issues: Record<string, string>) => void;
+}
+
+function freeIds(design: SiteDesign): string[] {
+  return design.sections.filter(isFreeSection).map((section) => section.id);
+}
+
+function visibleIssues(issues: Record<string, string>, design: SiteDesign, revealed: Set<string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(issues).filter(([key]) => {
+      const index = Number(key.split(".")[1]);
+      const section = design.sections[index];
+      return section !== undefined && revealed.has(section.id);
+    }),
+  );
 }
 
 function effectiveTheme(design: SiteDesign, panel: SiteDesignOverview["panel_colors"]): SiteThemeVars {
@@ -57,6 +73,8 @@ export function SiteStudio({ data: initial, section }: { data: SiteDesignOvervie
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [issues, setIssues] = useState<Record<string, string>>(initial.issues ?? {});
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set(freeIds(initial.draft)));
   const [pending, setPending] = useState(initial.pending);
   const [savedAt, setSavedAt] = useState(initial.draft_updated_at);
   const latest = useRef(initial.draft);
@@ -88,6 +106,7 @@ export function SiteStudio({ data: initial, section }: { data: SiteDesignOvervie
       setPending(result.pending);
       setSavedAt(result.draft_updated_at);
       setErrors({});
+      setIssues(result.issues);
       setMessage(null);
       post({ action: "refresh" });
       if (again.current || latest.current !== snapshot) {
@@ -133,6 +152,8 @@ export function SiteStudio({ data: initial, section }: { data: SiteDesignOvervie
       setPending(next.pending);
       setSavedAt(next.draft_updated_at);
       setErrors({});
+      setIssues(next.issues ?? {});
+      setRevealed(new Set(freeIds(next.draft)));
       setMessage(null);
       setStatus("saved");
       post({ action: "refresh" });
@@ -149,7 +170,19 @@ export function SiteStudio({ data: initial, section }: { data: SiteDesignOvervie
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const context: StudioContext = { data, design, change, errors, setData, load, status, pending, imageHref };
+  const reveal = useCallback(
+    (id?: string) => setRevealed((current) => (id === undefined ? new Set(freeIds(latest.current)) : current.has(id) ? current : new Set([...current, id]))),
+    [],
+  );
+  const showIssues = useCallback(
+    (next: Record<string, string>) => {
+      setIssues(next);
+      reveal();
+    },
+    [reveal],
+  );
+  const shown = useMemo(() => ({ ...visibleIssues(issues, design, revealed), ...errors }), [issues, design, revealed, errors]);
+  const context: StudioContext = { data, design, change, errors: shown, setData, load, status, pending, imageHref, reveal, showIssues };
 
   return (
     <SectionLayout nav={<PersonalizationNav active={section} pending={pending.length} />}>

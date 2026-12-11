@@ -120,7 +120,7 @@ export function ContentFormAction({ content, overview, iconOnly = false }: { con
   );
 }
 
-function TransitionAction({ content, to }: { content: CmsContent; to: string }) {
+export function TransitionAction({ content, to }: { content: CmsContent; to: string }) {
   const meta = CMS_ACTIONS[to];
   return (
     <PanelAction<StepResult>
@@ -150,7 +150,7 @@ function TransitionAction({ content, to }: { content: CmsContent; to: string }) 
   );
 }
 
-function ArchiveAction({ content }: { content: CmsContent }) {
+export function ArchiveAction({ content }: { content: CmsContent }) {
   if (content.status === "publicado") return <RowIcon tone="delete" label="Archivar" icon={<Archive size={15} />} disabledHint="Despublícalo antes de archivarlo" />;
   return (
     <PanelAction<StepResult>

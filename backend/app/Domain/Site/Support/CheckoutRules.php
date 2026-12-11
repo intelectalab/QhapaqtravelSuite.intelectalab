@@ -182,7 +182,7 @@ final class CheckoutRules
         $method = (string) ($data['method'] ?? 'tarjeta');
 
         return Validator::make([...$data, 'method' => $method], [
-            'method' => ['required', 'in:'.implode(',', array_keys(CheckoutTerms::METHODS))],
+            'method' => ['required', 'in:'.implode(',', CheckoutTerms::accepted())],
             'card_token' => app(CardPayments::class)->tokenRules($method === 'tarjeta'),
             'card_holder' => ['nullable', 'string', 'max:80'],
             'session_id' => ['nullable', 'string', 'max:800'],
@@ -200,7 +200,7 @@ final class CheckoutRules
         $cardNow = $method === 'tarjeta' && ! ($terms['gateway']['embedded'] ?? false);
         $values = Validator::make(['pay_mode' => 'total', ...$data], [
             'pay_mode' => ['required', 'in:'.implode(',', array_column($terms['modes'], 'value'))],
-            'method' => [($data['pay_mode'] ?? null) === CheckoutTerms::PAY_LATER ? 'prohibited' : 'nullable', 'in:'.implode(',', array_keys(CheckoutTerms::METHODS))],
+            'method' => [($data['pay_mode'] ?? null) === CheckoutTerms::PAY_LATER ? 'prohibited' : 'nullable', 'in:'.implode(',', CheckoutTerms::accepted())],
             'card_token' => ($terms['gateway']['embedded'] ?? false) ? ['prohibited'] : app(CardPayments::class)->tokenRules($cardNow),
             'card_holder' => [$cardNow ? 'required' : 'nullable', 'string', 'min:3', 'max:80'],
             'operation_ref' => [$method !== '' && $method !== 'tarjeta' ? 'required' : 'nullable', 'string', 'min:4', 'max:40'],

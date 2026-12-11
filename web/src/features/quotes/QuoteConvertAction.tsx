@@ -45,7 +45,7 @@ function Preconditions({ checks }: { checks: QuoteConversion["checks"] }) {
   );
 }
 
-export function QuoteConvertAction({ conversion, lockVersion, canVersion }: { conversion: QuoteConversion; lockVersion: number; canVersion: boolean }) {
+export function QuoteConvertAction({ conversion, lockVersion, canVersion, hasOpportunity }: { conversion: QuoteConversion; lockVersion: number; canVersion: boolean; hasOpportunity: boolean }) {
   const router = useRouter();
   const [key] = useState(() => uuid());
   const blocked = conversion.blocked;
@@ -79,6 +79,7 @@ export function QuoteConvertAction({ conversion, lockVersion, canVersion }: { co
           <input type="hidden" name="lock_version" value={lockVersion} />
           <input type="hidden" name="idempotency_key" value={key} />
           <input type="hidden" name="edit" value={redatable ? "0" : "1"} />
+          {redatable && canVersion && <input type="hidden" name="required_dates" value={blockedItems.length} />}
 
           <Preconditions checks={conversion.checks} />
 
@@ -91,7 +92,8 @@ export function QuoteConvertAction({ conversion, lockVersion, canVersion }: { co
                     <ChoiceGroup
                       label="Salida alternativa"
                       name={`date_${item.line}`}
-                      hint="Entre paréntesis, los cupos libres."
+                      defaultValue=""
+                      hint="Elige una. Entre paréntesis, los cupos libres."
                       options={item.alternatives.slice(0, 4).map((alternative) => ({ value: alternative.date, label: `${shortDay(alternative.date)} (${alternative.free})` }))}
                     />
                   </span>
@@ -123,7 +125,7 @@ export function QuoteConvertAction({ conversion, lockVersion, canVersion }: { co
           ) : (
             <div className="flex items-start gap-2.5 rounded-xl bg-[color-mix(in_srgb,var(--ok)_9%,transparent)] px-3.5 py-3 text-[13px]" data-testid="quote-convert-ready">
               <CircleCheck size={16} className="mt-0.5 flex-none text-ok" />
-              <span className="text-fg-2">Disponibilidad verificada. Los servicios quedan pendientes de pedir al proveedor, se crean las cuotas por cobrar y la oportunidad pasa a ganada.</span>
+              <span className="text-fg-2">{`Disponibilidad verificada. Los servicios quedan pendientes de pedir al proveedor${hasOpportunity ? ", se crean las cuotas por cobrar y la oportunidad pasa a ganada." : " y se crean las cuotas por cobrar."}`}</span>
             </div>
           )}
 

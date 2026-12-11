@@ -75,6 +75,11 @@ export function testModeNote(info: Pick<GatewayInfo, "provider" | "label" | "mod
   return info.provider !== "sandbox" && info.mode !== "produccion" ? `${info.label} está en modo prueba: usa sus tarjetas de prueba; no se cobra dinero real.` : null;
 }
 
+export function visibleProviderRef(ref: string | null | undefined): string | null {
+  const value = ref?.trim();
+  return value && !/^(FAKE|SBX)-/i.test(value) ? value : null;
+}
+
 const loading = new Map<string, Promise<void>>();
 
 export function loadScript(src: string, attributes: Record<string, string> = {}): Promise<void> {

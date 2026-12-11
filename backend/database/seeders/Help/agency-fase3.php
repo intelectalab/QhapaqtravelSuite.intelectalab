@@ -29,11 +29,12 @@ return [
         ['¿Puedo suspender una cuenta?', 'Sí. Mientras esté suspendida, el panel corporativo desaparece del portal de esa empresa.'],
     ], ['corporativo', 'empresa', 'centro de costo', 'aprobacion', 'credito']),
     $article('catalogo-importar', 'Catálogo', '/catalogo/importar', 'Importar productos', 'Carga tours desde una página web, un CSV, un PDF o un Excel. El sistema propone los productos y tú los revisas antes de crearlos.', [
-        ['Subir el origen', 'Pega la dirección de la página o sube el archivo y pulsa «Analizar».'],
-        ['Revisar y confirmar', 'Revisa cada producto propuesto, corrige lo necesario y confirma. Se crean en borrador con la marca «Detectado por IA».'],
+        ['Subir el origen', 'Pega la dirección de la página o sube el archivo y pulsa «Analizar». La lectura corre en segundo plano: la fila muestra «En cola» o «Procesando» y se actualiza sola cuando termina. La columna Fuente muestra el nombre original de tu archivo.'],
+        ['Revisar y confirmar', 'Revisa cada producto propuesto, corrige lo necesario y confirma. El destino siempre es una ciudad o destino de tu catálogo: si la fuente nombra un atractivo, como el Cañón del Colca, el producto queda en su ciudad (Arequipa) y el atractivo se muestra aparte. Se crean en borrador con la marca «Detectado por IA».'],
     ], [
         ['¿Se publican solos?', 'No. Quedan en borrador hasta que completes la ficha y los actives.'],
-    ], ['importar', 'catalogo', 'csv', 'excel', 'ia']),
+        ['¿De dónde sale la confianza?', 'De lo que la fuente deja claro de cada producto: nombre (30 %), destino de tu catálogo (20 %), duración escrita (15 %), precio (25 %) y moneda escrita (10 %). El icono junto al porcentaje dice qué faltó.'],
+    ], ['importar', 'catalogo', 'csv', 'excel', 'ia', 'confianza', 'destino']),
     $article('catalogo-precios-dinamicos', 'Catálogo', '/catalogo/precios-dinamicos', 'Precios dinámicos', 'Reglas que suben o bajan el precio según la ocupación, la anticipación o el día, siempre dentro de un piso y un techo.', [
         ['Crear una regla', 'Elige el producto o la categoría, la condición, el ajuste y su prioridad.'],
         ['Simular', 'Antes de activarla, usa el simulador para ver el precio resultante en una fecha y con una ocupación dadas.'],
@@ -42,10 +43,11 @@ return [
         ['¿Dónde se aplican?', 'Las reglas del canal «Venta interna» ajustan el precio de la tarifa en el cotizador y en la reserva directa de los canales Directo y Corporativo; las de «Agencias B2B», el neto que ve cada agencia en su portal y la reserva directa del canal B2B; las de «Sitio web», la reserva directa del canal E-commerce. Cotizaciones y reservas guardan el ajuste usado, así que cambiar o apagar una regla no altera lo ya vendido.'],
     ], ['precio', 'dinamico', 'ocupacion', 'simulador']),
     $article('asistente-ia', 'General', '/asistente', 'Asistente con IA', 'Pide al asistente borradores de cotizaciones, respuestas o resúmenes. Nada se aplica sin que lo revises.', [
-        ['Hacer un pedido', 'Escribe qué necesitas y elige sobre qué registro trabajar.'],
+        ['Hacer un pedido', 'Escribe qué necesitas y elige sobre qué registro trabajar. El borrador se prepara en segundo plano: la tarjeta dice «Procesando» y se completa sola, normalmente en menos de un minuto, mientras sigues trabajando.'],
         ['Desde la cotización, el lead o la bandeja', 'Pulsa «Asistente» en la ficha de la cotización, en la del lead o en la conversación de la bandeja. El panel lateral ya trae los datos del registro (nombre del cliente, pasajeros, fechas, destinos, servicios o los últimos mensajes) y te propone un pedido que puedes cambiar. Correos, teléfonos y notas internas no se envían.'],
         ['Responder en la bandeja', 'En una conversación, «Responder» pega el borrador en la caja de respuesta. Revísalo y envíalo tú: el asistente nunca envía solo.'],
         ['Aplicar o descartar', 'Revisa el borrador y aplícalo o descártalo. Los datos sensibles del cliente no se envían al asistente.'],
+        ['Si se acaba el cupo', 'Al agotar los pedidos del mes, el cupo se renueva el 1 del mes siguiente. Si la plataforma ofrece un paquete extra para tu plan, quien administra la suscripción lo compra desde el aviso del asistente y vale para ese mes.'],
         ['Aplicar a una cotización ya enviada', 'Si la cotización está en borrador, el texto se agrega a la versión vigente. Si ya la enviaste, aplicar crea una versión nueva en borrador y pide confirmar: el cliente sigue viendo la versión anterior hasta que envíes la nueva. Si el cliente ya la aprobó o hay una aprobación interna pendiente, el aviso sale en rojo y pide un segundo clic porque esa aprobación se anula. Una cotización convertida en reserva no cambia.'],
     ], [
         ['¿Tiene límite?', 'Sí, un cupo mensual según tu plan. Lo ves en la misma pantalla.'],
@@ -81,9 +83,12 @@ return [
     $article('admin-whatsapp', 'Administración', '/admin/whatsapp', 'WhatsApp de la agencia', 'Configura el número de WhatsApp y las plantillas de mensaje que se usan para escribir a los clientes.', [
         ['Número', 'Registra el número de la agencia. Mientras no se conecte el proveedor, funciona en modo de prueba.'],
         ['Plantillas', 'Crea las plantillas y envíalas a revisión. Solo las aprobadas se pueden usar.'],
+        ['Avisos del equipo', 'Pulsa «Avisos del equipo» para agregar en borrador las plantillas de los avisos a guías, conductores y gerencia: servicio asignado, reasignado o liberado e incidencia crítica. Al conectar el número se agregan solas. Revisa el texto y envíalas a Meta con el botón de enviar de cada fila.'],
+        ['Fotos, audios y documentos', 'En la Bandeja puedes adjuntar fotos y documentos a una respuesta de WhatsApp. Lo que envía el cliente se descarga, pasa por el antivirus y se guarda cifrado en la conversación; si un archivo no pasa la revisión, queda una nota y no se guarda.'],
     ], [
         ['¿Puedo escribir a cualquier cliente?', 'Solo con una plantilla aprobada y si el cliente aceptó recibir mensajes.'],
-    ], ['whatsapp', 'plantilla', 'mensajes']),
+        ['¿Por qué un aviso al guía figura como no enviado?', 'Pasaron más de 24 horas desde el último mensaje de esa persona y la plantilla del aviso aún no está aprobada por Meta. El motivo queda en el aviso; envía la plantilla a revisión para que la próxima vez salga.'],
+    ], ['whatsapp', 'plantilla', 'mensajes', 'avisos al equipo', 'adjuntos']),
     $article('operaciones-checkin', 'Operaciones', '/operaciones/checkin', 'Check-in con QR', 'Registra la llegada de cada pasajero leyendo el código QR de su pase, y gestiona los deslindes que deben firmar.', [
         ['Servicios del día', 'Elige el servicio y abre su manifiesto.'],
         ['Escanear', 'Lee el QR del pase. Cada pase sirve una sola vez y solo el día del servicio.'],
@@ -104,9 +109,11 @@ return [
         ['Crear', 'Elige la cuota o la reserva, el monto y la vigencia.'],
         ['Enviar', 'Envíalo por correo o WhatsApp, o copia el enlace.'],
         ['Seguimiento', 'Cuando el cliente paga, el cobro se registra y se aplica solo.'],
+        ['Yape en el link', 'Si tu pasarela es Culqi o Mercado Pago y el link es en soles, el cliente paga con Yape dentro del link: escribe su celular y el código de aprobación que genera en su app, y el pago se confirma al instante.'],
     ], [
         ['¿Puedo cancelar un link?', 'Sí, mientras no esté pagado.'],
-    ], ['link de pago', 'cobro', 'pago en linea']),
+        ['¿Y Plin o PagoEfectivo?', 'Ninguna pasarela conectada cobra Plin directo, así que siguen el flujo de la pasarela y el link se confirma cuando ella avisa. PagoEfectivo por Izipay se activará cuando se valide con la cuenta de la agencia.'],
+    ], ['link de pago', 'cobro', 'pago en linea', 'yape', 'plin', 'pagoefectivo']),
     $article('finanzas-vales', 'Finanzas', '/finanzas/vales', 'Vales de regalo', 'Vende y administra vales de regalo que el cliente usa para pagar sus viajes.', [
         ['Emitir', 'Crea el vale con su monto y vigencia. El código se muestra una sola vez. Si eliges «Enviar el», el correo con el código sale ese día a las 8:00; mientras tanto el código queda guardado cifrado.'],
         ['Canjear o anular', 'Desde el detalle registra un canje o anula el vale.'],

@@ -18,11 +18,13 @@ final class ReconciliationCandidates
         $references = preg_match_all('/\d{5,}/', (string) $line->description, $found) ? $found[0] : [];
         $hit = fn (?string $text): bool => $text !== null && collect($references)->contains(fn (string $number): bool => str_contains($text, $number));
         $target = abs((float) $line->amount);
+        $currency = (string) ($line->currency ?? 'PEN');
+        $account = isset($line->statement_id) ? DB::table('fin_bank_statements')->where('id', $line->statement_id)->value('bank_account_id') : null;
 
-        $rows = (float) $line->amount > 0 ? $this->payments($line->id, $hit) : $this->payables($line->id, $hit);
+        $rows = (float) $line->amount > 0 ? $this->payments($line->id, $hit, $currency, $account) : $this->payables($line->id, $hit, $currency, $account);
 
         return $rows
-            ->map(fn (array $row): array => [...$row, 'difference' => round($target - $row['pen'], 2)])
+            ->map(fn (array $row): array => [...$row, 'difference' => round($target - $row['amount'], 2)])
             ->sortBy(fn (array $row): array => [abs($row['difference']) >= self::TOLERANCE ? 1 : 0, $row['reference_hit'] ? 0 : 1, abs($row['difference'])])
             ->values();
     }
@@ -34,7 +36,7 @@ final class ReconciliationCandidates
         return $match ?: null;
     }
 
-    private function payments(string $lineId, callable $hit): Collection
+    private function payments(string $lineId, callable $hit, string $currency, ?string $account): Collection
     {
         $labels = $this->methods->labels();
 
@@ -42,7 +44,9 @@ final class ReconciliationCandidates
             ->leftJoin('booking_reservations as b', 'b.id', '=', 'p.reservation_id')
             ->leftJoin('channel_ecom_orders as o', 'o.id', '=', 'b.ecom_order_id')
             ->where('p.kind', 'cobro')
+            ->where('p.currency', $currency)
             ->whereNotIn('p.status', ['revertido', 'rechazado'])
+            ->when($account !== null, fn ($query) => $query->whereNotExists(fn ($moved) => $moved->from('fin_treasury_movements as m')->whereColumn('m.source_id', 'p.id')->where('m.source_type', 'payment')->where('m.account_id', '<>', $account)))
             ->whereNotIn('p.id', $this->taken('matched_payment_id', $lineId))
             ->orderByDesc('p.paid_on')
             ->limit(400)
@@ -61,11 +65,13 @@ final class ReconciliationCandidates
             ]);
     }
 
-    private function payables(string $lineId, callable $hit): Collection
+    private function payables(string $lineId, callable $hit, string $currency, ?string $account): Collection
     {
         return DB::table('fin_payables as x')
             ->leftJoin('catalog_providers as v', 'v.id', '=', 'x.provider_id')
             ->whereNull('x.deleted_at')
+            ->where('x.currency', $currency)
+            ->when($account !== null, fn ($query) => $query->where(fn ($scheduled) => $scheduled->whereNull('x.scheduled_bank_account_id')->orWhere('x.scheduled_bank_account_id', $account)))
             ->where('x.status', '<>', 'cancelada')
             ->where(fn ($query) => $query->whereNotNull('x.approved_at')->orWhere('x.status', 'pagada'))
             ->whereNotIn('x.id', $this->taken('matched_payable_id', $lineId))

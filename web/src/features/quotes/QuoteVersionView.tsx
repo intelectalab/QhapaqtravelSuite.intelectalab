@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { SOFT_TINT } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMargin, formatMoney } from "@/lib/format";
 import { pricingText } from "@/lib/pricing-applied";
 import type { QuoteVersion } from "@/lib/quotes";
 import { statusLabel } from "@/lib/tone";
@@ -78,7 +78,7 @@ export function QuoteVersionView({ version, currency, current, seeMargin }: { ve
               {seeMargin && version.totals.margin_pct !== null && (
                 <div className="flex justify-between text-[12.5px]">
                   <dt className="text-fg-3">Margen</dt>
-                  <dd className="font-mono">{version.totals.margin_pct} %</dd>
+                  <dd className="font-mono">{formatMargin(version.totals.margin_pct)}</dd>
                 </div>
               )}
             </dl>

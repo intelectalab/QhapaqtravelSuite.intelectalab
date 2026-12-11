@@ -127,9 +127,10 @@ final class FakeSalesAssistant implements SalesAssistant
                 'name' => Str::limit($name, 150, ''),
                 'destination' => $map['destination'] !== null ? trim((string) ($cells[$map['destination']] ?? '')) : null,
                 'duration_days' => $map['duration_days'] !== null ? max(1, (int) ($cells[$map['duration_days']] ?? 1)) : 1,
+                'duration_stated' => $map['duration_days'] !== null && trim((string) ($cells[$map['duration_days']] ?? '')) !== '',
                 'price' => $price !== '' && is_numeric($price) ? $price : null,
                 'currency' => $map['currency'] !== null ? Str::upper(trim((string) ($cells[$map['currency']] ?? 'PEN'))) ?: 'PEN' : 'PEN',
-                'confidence' => 0.97,
+                'currency_stated' => $map['currency'] !== null && trim((string) ($cells[$map['currency']] ?? '')) !== '',
             ];
         }
 
@@ -150,9 +151,10 @@ final class FakeSalesAssistant implements SalesAssistant
                 'name' => self::SAMPLE_NAMES[($seed + $index * 3) % count(self::SAMPLE_NAMES)].' '.$destination.($days > 1 ? " {$days} días" : ''),
                 'destination' => $destination,
                 'duration_days' => $days,
-                'price' => (string) (90 + (($seed >> $index) % 40) * 25),
+                'duration_stated' => $days > 1,
+                'price' => (($seed >> $index) % 4) === 0 ? null : (string) (90 + (($seed >> $index) % 40) * 25),
                 'currency' => 'PEN',
-                'confidence' => round(0.7 + ((($seed >> ($index + 2)) % 25) / 100), 2),
+                'currency_stated' => (($seed >> ($index + 2)) % 3) !== 0,
             ];
         }
 

@@ -11,9 +11,9 @@ import { TextArea } from "@/components/ui/TextArea";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMargin, formatMoney } from "@/lib/format";
 import { pricingText } from "@/lib/pricing-applied";
-import { MANUAL_RATE, paxLabel, rateValidOn, type QuoteFormOptions, type QuoteLineInput, type QuotePreview, type QuoteRateOption, type QuoteSegmentOption } from "@/lib/quotes";
+import { MANUAL_RATE, availabilityWarning, paxLabel, rateValidOn, type QuoteFormOptions, type QuoteLineInput, type QuotePreview, type QuoteRateOption, type QuoteSegmentOption } from "@/lib/quotes";
 import { QuoteItinerary } from "../QuoteItinerary";
 import { lineKey, lineReady, type QuoteDraft, type QuotePatch } from "./draft";
 
@@ -170,7 +170,7 @@ function Totals({ preview, currency, floor, compact = false }: { preview: QuoteP
       {totals?.margin_pct !== null && totals?.margin_pct !== undefined && (
         <div className="flex justify-between text-[12.5px]">
           <dt className="text-fg-3">Margen</dt>
-          <dd className={cn("font-semibold", marginTone(totals.margin_pct, floor))}>{totals.margin_pct} %</dd>
+          <dd className={cn("font-semibold", marginTone(totals.margin_pct, floor))}>{formatMargin(totals.margin_pct)}</dd>
         </div>
       )}
     </dl>
@@ -284,6 +284,12 @@ export function ItemsStep({ draft, set, options, errors, preview }: QuoteStepPro
                     Ninguna tarifa está vigente para esa fecha: elige «Precio manual» y escribe precio y costo.
                   </p>
                 )}
+                {availabilityWarning(result?.availability) && (
+                  <p className="mt-2 flex items-start gap-1.5 text-[12.5px] text-warn" data-testid={`quote-line-availability:${position + 1}`}>
+                    <CircleAlert size={13} className="mt-0.5 flex-none" />
+                    {availabilityWarning(result?.availability)}
+                  </p>
+                )}
                 {lineErrors.map((message) => (
                   <p key={message} role="alert" className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-bad">
                     <CircleAlert size={13} />
@@ -298,7 +304,7 @@ export function ItemsStep({ draft, set, options, errors, preview }: QuoteStepPro
                       {result.pricing ? ` · ${pricingText(result.pricing)}` : result.season_factor && Number(result.season_factor) !== 1 ? ` · temporada ×${Number(result.season_factor).toFixed(2)}` : ""}
                     </span>
                     <span className="flex items-center gap-3">
-                      {result.margin_pct !== null && <span className={cn("font-semibold", marginTone(result.margin_pct, floor))}>{result.margin_pct} % margen</span>}
+                      {result.margin_pct !== null && <span className={cn("font-semibold", marginTone(result.margin_pct, floor))}>{formatMargin(result.margin_pct)} margen</span>}
                       <b className="font-mono">{formatMoney(result.total, currency)}</b>
                     </span>
                   </p>

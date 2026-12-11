@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Booking\Actions;
 
 use App\Domain\Booking\Enums\ReservationStatus as S;
-use App\Domain\Booking\Events\ReservationConfirmed;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\StateMachines\ReservationStateMachine;
+use App\Domain\Booking\Support\ReservationConfirmation;
 use App\Domain\Booking\Support\ReservationNotices;
 use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Catalog\Listeners\ConsumeAllotmentOnServiceChange;
@@ -108,8 +108,7 @@ final class ReservationLifecycle
             $this->payables->handle((string) $reservation->id, $actor);
             app(ConsumeAllotmentOnServiceChange::class)->syncReservation((string) $reservation->id);
             $this->audit->log('Reserva', $reservation->code, 'confirmar', $from, S::Confirmada->value, actor: $actor);
-            $this->outbox->add('booking_reservation', (string) $reservation->id, 'ReservationConfirmed', ['reservation_id' => (string) $reservation->id, 'reservation_code' => $reservation->code]);
-            ReservationConfirmed::dispatch($this->context->idOrFail(), (string) $reservation->id, $reservation->code, $reservation->quote_id, (string) $actor->getKey());
+            app(ReservationConfirmation::class)->announce((string) $reservation->id, (string) $reservation->code, $reservation->quote_id, (string) $actor->getKey(), once: $from !== S::Reprogramada->value);
 
             return $reservation;
         });
@@ -251,6 +250,15 @@ final class ReservationLifecycle
 
             return $this->receivables->create($reservation, $actor);
         });
+    }
+
+    public function operationOrderPreview(string $code, User $actor, OrderWorkflow $orders): array
+    {
+        $reservation = Reservation::query()->where('code', $code)->first()
+            ?? throw Portfolio::missing($actor, 'booking_reservations', $code, 'La reserva no existe.', 'Esta reserva');
+        Gate::forUser($actor)->authorize('view', $reservation);
+
+        return ['code' => $reservation->code, ...$orders->preview((string) $reservation->id, (string) $reservation->status)];
     }
 
     public function operationOrder(string $code, ?string $coordinatorId, User $actor, OrderWorkflow $orders): string

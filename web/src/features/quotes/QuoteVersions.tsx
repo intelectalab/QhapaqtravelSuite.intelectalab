@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { DownloadButton } from "@/components/ui/DownloadButton";
 import { SOFT_TINT } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMargin, formatMoney } from "@/lib/format";
 import type { QuoteVersion } from "@/lib/quotes";
 
 export function QuoteVersions({ code, versions, currency, seeMargin }: { code: string; versions: QuoteVersion[]; currency: string; seeMargin: boolean }) {
@@ -56,7 +56,7 @@ export function QuoteVersions({ code, versions, currency, seeMargin }: { code: s
               </span>
               <span className="text-right">
                 <b className="block font-mono text-[13.5px]">{formatMoney(item.total, currency)}</b>
-                {item.margin_pct !== null && <span className={cn("text-[11.5px] font-medium", Number(item.margin_pct) < 15 ? "text-warn" : "text-ok")}>{item.margin_pct} % margen</span>}
+                {item.margin_pct !== null && <span className={cn("text-[11.5px] font-medium", Number(item.margin_pct) < 15 ? "text-warn" : "text-ok")}>{formatMargin(item.margin_pct)} margen</span>}
               </span>
             </li>
           ))}
@@ -85,7 +85,7 @@ export function QuoteVersions({ code, versions, currency, seeMargin }: { code: s
             <div className="flex justify-between text-[12.5px]">
               <dt className="text-fg-3">Utilidad</dt>
               <dd className={cn("font-mono font-semibold", Number(version.totals.margin_pct) < 15 ? "text-warn" : "text-ok")}>
-                {formatMoney(version.totals.profit ?? 0, currency)} · {version.totals.margin_pct} %
+                {formatMoney(version.totals.profit ?? 0, currency)} · {formatMargin(version.totals.margin_pct)}
               </dd>
             </div>
           )}

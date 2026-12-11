@@ -31,7 +31,7 @@ function Itinerary({ trip }: { trip: PortalTrip }) {
       {trip.days.map((day, dayIndex) => {
         const today = day.date === trip.today;
         return (
-          <li key={day.date} style={rise(dayIndex)} className={cn("relative grid grid-cols-[40px_minmax(0,1fr)] gap-3", RISE)}>
+          <li key={day.date} data-testid={`pax-itinerary-day:${day.date}`} style={rise(dayIndex)} className={cn("relative grid grid-cols-[40px_minmax(0,1fr)] gap-3", RISE)}>
             <span style={toneStyle(today ? "t2" : day.date < trip.today ? "ok" : "t1")} className="relative z-10 grid h-10 w-10 place-items-center rounded-xl bg-[var(--tint)] text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_var(--tint)]">
               {day.number > 0 ? day.number : "·"}
             </span>

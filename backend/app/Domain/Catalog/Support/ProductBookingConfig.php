@@ -51,7 +51,7 @@ final class ProductBookingConfig
             ?? throw ApiException::notFound('El producto no existe.');
     }
 
-    public function config(string $product, User $viewer): array
+    public function config(string $product, User $viewer, bool $withRules = true): array
     {
         $row = $this->product($product);
         $data = $this->engineProduct($row->id);
@@ -66,7 +66,7 @@ final class ProductBookingConfig
             'accommodation' => $this->accommodation($row),
             'payment' => $this->payment($row, $set, $data),
             'pickup' => $this->pickup($row),
-            'rules' => $this->ruleOverrides($row->id, $set, $data),
+            ...($withRules ? ['rules' => $this->ruleOverrides($row->id, $set, $data)] : []),
             'summary' => $this->summary($row, $set, $data),
             'options' => $this->options(),
             'can' => [

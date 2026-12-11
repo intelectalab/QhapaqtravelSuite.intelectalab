@@ -70,6 +70,8 @@ export interface AiUsage {
   recent: AiRequest[];
   kinds: Labels;
   sources: Labels;
+  extra?: number;
+  pack_offer?: { requests: number; price: string; currency: string } | null;
 }
 
 export interface WhatsappTemplate {
@@ -159,10 +161,15 @@ export interface ImportedProduct {
   confidence: number;
   created_code: string | null;
   destination_known: boolean;
+  place?: string | null;
+  checks?: Record<string, boolean> | null;
 }
+
+export const importRunning = (status: string) => status === "en_cola" || status === "procesando";
 
 export interface CatalogImportDetail extends CatalogImportSummary {
   error: string | null;
+  checks?: Record<string, string>;
   products: ImportedProduct[];
 }
 

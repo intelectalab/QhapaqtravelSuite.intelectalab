@@ -66,6 +66,7 @@ export function TextField({ label, hint, tip, icon, revealable = false, error, t
           type={inputType}
           data-testid={input.name ? `field:${input.name}` : undefined}
           aria-invalid={error ? true : undefined}
+          lang={inputType === "number" ? "en" : undefined}
           {...input}
           {...numberProps}
           className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-3"

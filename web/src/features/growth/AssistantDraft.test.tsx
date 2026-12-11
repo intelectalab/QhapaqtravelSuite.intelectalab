@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AiRequest } from "@/lib/growth";
 import { DraftBody, draftSummary } from "./AssistantDraft";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/app/(backoffice)/asistente/actions", () => ({ askAssistant: vi.fn(), assistantStep: vi.fn() }));
 
 const { RequestCard, usagePct } = await import("./AssistantBoard");

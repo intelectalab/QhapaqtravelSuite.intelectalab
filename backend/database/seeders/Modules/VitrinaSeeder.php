@@ -6,6 +6,7 @@ namespace Database\Seeders\Modules;
 
 use App\Domain\Platform\Models\Tenant;
 use App\Domain\Shared\Money\Decimal;
+use App\Domain\Shared\Text\ArticleText;
 use App\Domain\Showcase\Support\GatewayFees;
 use App\Domain\Showcase\Support\PgArray;
 use App\Domain\Showcase\Support\SeoAuditor;
@@ -303,7 +304,10 @@ final class VitrinaSeeder
             ]);
         }
 
+        $bodies = require database_path('seeders/Vitrina/posts.php');
+
         foreach ($data['posts'] as $seed) {
+            $body = $bodies[$seed['slug']] ?? null;
             $linked = $db->table('platform_showcase_listings')->where('status', 'publicado')->when($seed['city'], fn ($q) => $q->where('city', $seed['city']))->orderBy('code')->limit(3)->pluck('id')->all();
             $this->platformUpsert('platform_blog_posts', ['slug' => $seed['slug']], [
                 'title' => $seed['title'],
@@ -311,7 +315,8 @@ final class VitrinaSeeder
                 'city' => $seed['city'],
                 'focus_keyword' => $seed['keyword'],
                 'status' => $seed['status'],
-                'word_count' => (int) $seed['words'],
+                'body' => $body,
+                'word_count' => $body === null ? (int) $seed['words'] : ArticleText::words($body),
                 'seo_score' => (int) $seed['seoScore'],
                 'published_at' => $seed['publishedAt'] ? $this->moment($seed['publishedAt'].' 09:00') : null,
                 'linked_listing_ids' => PgArray::literal($linked),

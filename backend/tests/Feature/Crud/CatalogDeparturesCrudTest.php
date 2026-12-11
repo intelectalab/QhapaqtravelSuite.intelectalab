@@ -129,6 +129,7 @@ it('edita la salida: capacidad nueva libera cupo y se audita', function () {
 
 it('bajar la capacidad al vendido marca la salida completa y no se puede bajar de lo vendido y retenido', function () {
     actingAsSeed('U01');
+    withKitSold('SAL-0403', 'SAL-0404');
     $row = departureRow('SAL-0404');
     $sold = (int) $row->sold;
 

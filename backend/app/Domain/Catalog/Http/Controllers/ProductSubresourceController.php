@@ -37,7 +37,7 @@ final class ProductSubresourceController
 
     public function export(Request $request, ExportProductCatalog $export): JsonResponse
     {
-        return response()->json(['data' => $export(array_intersect_key(CursorPage::filters($request), array_flip(ExportProductCatalog::FILTERS)))]);
+        return response()->json(['data' => $export(array_intersect_key(CursorPage::filters($request), array_flip(ExportProductCatalog::FILTERS)), $this->actor($request))]);
     }
 
     public function usage(Request $request, string $id, ProductOverview $overview): JsonResponse
@@ -168,6 +168,7 @@ final class ProductSubresourceController
         ], ['file.*' => 'Elige la foto que quieres subir.', 'url.*' => 'Escribe el enlace de la imagen o sube una foto.', 'alt_text.*' => 'Describe la imagen en al menos 3 letras.', 'is_main.*' => 'Indica si es la portada.', 'is_visible.*' => 'Indica si la foto se ve en el sitio.']);
         $data['is_main'] = $request->boolean('is_main');
         $data['is_visible'] = $request->has('is_visible') ? $request->boolean('is_visible') : true;
+        $data['wizard'] = $request->boolean('wizard');
         $file = $request->file('file');
         $upload = $file instanceof UploadedFile ? $photos->store($file, $this->code($id)) : null;
 

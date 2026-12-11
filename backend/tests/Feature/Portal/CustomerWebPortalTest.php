@@ -45,3 +45,13 @@ it('CAN-V21: el cliente completa acompañantes por código de reserva y paga una
     expect($paid['result'])->toBe('aprobado')
         ->and(withinTenant(tenantA(), fn () => DB::table('fin_receivables')->where('code', $receivable)->value('status')))->toBe('pagada');
 });
+
+it('el contador de viajes del portal no cuenta los cancelados', function () {
+    actingAsSeed('U14');
+    $code = custWebReservation();
+    $before = $this->getJson('/api/v1/portal/client/session')->assertOk()->json('data.counts.trips');
+
+    withinTenant(tenantA(), fn () => DB::table('booking_reservations')->where('code', $code)->update(['status' => 'cancelada', 'cancelled_at' => now()]));
+
+    expect($this->getJson('/api/v1/portal/client/session')->assertOk()->json('data.counts.trips'))->toBe($before - 1);
+});

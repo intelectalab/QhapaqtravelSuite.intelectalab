@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Booking\Actions;
 
 use App\Domain\Booking\Enums\ReservationStatus;
-use App\Domain\Booking\Events\ReservationConfirmed;
 use App\Domain\Booking\Events\ReservationCreated;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\StateMachines\ReservationStateMachine;
 use App\Domain\Booking\Support\ConversionPlan;
+use App\Domain\Booking\Support\ConversionStatus;
 use App\Domain\Booking\Support\ExternalOfferIssuer;
 use App\Domain\Booking\Support\ReservationAssembler;
+use App\Domain\Booking\Support\ReservationConfirmation;
 use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Corporate\Actions\CorporateApprovals;
 use App\Domain\Finance\Actions\SyncServicePayables;
@@ -37,7 +38,7 @@ use Illuminate\Support\Facades\DB;
 
 final class ConvertQuoteToReservation
 {
-    private const EVENTS = ['QuoteConverted', 'ReservationCreated', 'ReservationConfirmed'];
+    private const EVENTS = ['QuoteConverted', 'ReservationCreated'];
 
     public function __construct(
         private readonly TenantContext $context,
@@ -137,9 +138,14 @@ final class ConvertQuoteToReservation
             $reservation = $this->createReservation($quote, $version, $reservationTotal, $actor, $notes);
             $seq = $this->createServicesAndHolds($reservation, $items, $products, $departureByItem, $version, $actor);
             $this->externalOffers->issue($reservation, (string) $quote->code, $offers, (string) $version->fx_rate, $seq, $idempotencyKey, $actor);
-            $this->assembler->placeholders($reservation, (int) $quote->pax_adt, (int) $quote->pax_chd, (int) $quote->pax_inf);
+            $this->assembler->placeholders($reservation, (int) $quote->pax_adt, (int) $quote->pax_chd, (int) $quote->pax_inf, true);
             $this->receivables->create($reservation, $actor, $reservationTotal);
             $this->payables->handle((string) $reservation->id, $actor);
+            $initial = app(ConversionStatus::class)->forReservation((string) $reservation->id);
+
+            if ($initial !== $reservation->status) {
+                $reservation->forceFill(['status' => $initial])->save();
+            }
 
             $before = $this->quoteStates->transition($quote, QuoteStatus::Convertida);
             $quote->forceFill(['reservation_id' => $reservation->id, 'converted_at' => now(), 'updated_by' => $actor->getKey()])->save();
@@ -147,7 +153,7 @@ final class ConvertQuoteToReservation
             $this->winOpportunity($quote, $today, $actor);
 
             $this->audit->log('Reserva', $reservation->code, 'crear_desde_cotizacion', "{$quote->code} v{$version->version_no}",
-                "confirmada · {$reservation->currency} {$reservationTotal}", actor: $actor);
+                "{$reservation->status} · {$reservation->currency} {$reservationTotal}", actor: $actor);
             $this->audit->log('Cotización', $quote->code, 'convertir', $before, 'convertida → '.$reservation->code,
                 evidence: ['idempotency_key' => $idempotencyKey], actor: $actor);
 
@@ -242,6 +248,9 @@ final class ConvertQuoteToReservation
         $actorId = (string) $actor->getKey();
         QuoteConverted::dispatch($tenantId, $reservationId, $reservation->code, $quoteId, $actorId);
         ReservationCreated::dispatch($tenantId, $reservationId, $reservation->code, $quoteId, $actorId);
-        ReservationConfirmed::dispatch($tenantId, $reservationId, $reservation->code, $quoteId, $actorId);
+
+        if ($reservation->status === ReservationStatus::Confirmada->value) {
+            app(ReservationConfirmation::class)->announce($reservationId, (string) $reservation->code, $quoteId, $actorId, $payload);
+        }
     }
 }

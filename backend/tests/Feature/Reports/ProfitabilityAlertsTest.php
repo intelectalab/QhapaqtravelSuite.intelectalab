@@ -86,6 +86,7 @@ it('Meta en riesgo: avisa de la meta vigente que no proyecta llegar y calla la q
 
 it('Demanda alta: avisa de salidas casi llenas o agotadas y de productos muy cotizados en la semana', function () {
     actingAsSeed('U07');
+    withKitSold('SAL-0101', 'SAL-0102');
     $quotes = withinTenant(tenantA(), function (): int {
         $ids = DB::table('quote_items as i')->join('quote_versions as v', 'v.id', '=', 'i.quote_version_id')->join('catalog_products as p', 'p.id', '=', 'i.product_id')
             ->where('p.code', 'CUS-PKG-5D4N')->distinct()->pluck('v.quote_id');

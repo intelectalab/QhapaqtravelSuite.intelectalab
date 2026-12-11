@@ -4088,7 +4088,7 @@
     "markupPct": 40,
     "components": [
       {
-        "serviceId": "SRV-007",
+        "serviceId": "SRV-018",
         "qty": 1,
         "unit": "pax",
         "order": 1,
@@ -4167,7 +4167,7 @@
           "mainProviderId": "PRV-007",
           "components": [
             {
-              "serviceId": "SRV-007",
+              "serviceId": "SRV-018",
               "qty": 1,
               "unit": "pax",
               "order": 1,

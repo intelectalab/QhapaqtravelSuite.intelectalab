@@ -1,3 +1,4 @@
+import type { PhotoRule } from "@/lib/carousel";
 import type { ChildRatio } from "@/lib/child-ratio";
 import type { DepartureRow } from "./catalog-departures";
 import type { Tone } from "./tone";
@@ -95,6 +96,7 @@ export interface ProductFormOptions {
   can_manage_destinations: boolean;
   sees_cost: boolean;
   sees_margin: boolean;
+  photo_rule?: PhotoRule;
 }
 
 export interface ProductMaster {
@@ -372,7 +374,7 @@ export interface ProductOverview {
   season_prices: Record<string, SeasonPrice>;
   promotions: { ref: string; name: string; kind: string; value: string; channel: string | null; promo_code: string | null; min_pax: number | null; date_from: string; date_to: string; status: string; result_price: { amount: string; currency: string } | null }[];
   profitability: { id: string; ref: string; rate_type: string; segment: string; channel: string; currency: string; cost: string; price: string; status: string; margin: string; margin_pct: number | null }[] | null;
-  config_groups: { name: string; options: { label: string; price_delta: string }[] }[];
+  config_groups: { id?: string; name: string; options: { label: string; price_delta: string }[] }[];
   versions: { version: string; status: string; valid_from: string | null; reason: string | null; created_at: string; author: string | null }[];
   history: { code: string; entity: string; entity_id: string; scope: "producto" | "tarifa" | "salida"; action: string; before_value: string | null; after_value: string | null; occurred_at: string; actor: string | null }[] | null;
   usage: { quotes: { code: string; title: string; status: string; client: string }[]; reservations: { code: string; title: string; status: string; client: string }[] };

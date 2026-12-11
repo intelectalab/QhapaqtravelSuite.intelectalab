@@ -217,6 +217,8 @@ export interface CmsContent {
   updated_at: string;
   author: string;
   lock_version: number;
+  cover_image_id: string | null;
+  cover_alt: string | null;
   next: string[];
   log: CmsLogEntry[];
 }
@@ -236,6 +238,13 @@ export interface CmsOverview {
 }
 
 export const CMS_FLOW = ["borrador", "en_revision", "aprobado", "publicado", "despublicado"];
+
+export const CMS_ARTICLE = "Artículo";
+
+export function withoutArticles(overview: CmsOverview): CmsOverview {
+  const items = overview.items.filter((item) => item.type !== CMS_ARTICLE);
+  return { ...overview, items, types: overview.types.filter((type) => type !== CMS_ARTICLE), kpis: Object.fromEntries(CMS_FLOW.map((status) => [status, items.filter((item) => item.status === status).length])) };
+}
 
 export const CMS_ACTIONS: Record<string, { label: string; reason: boolean; hint: string }> = {
   en_revision: { label: "Enviar a revisión", reason: false, hint: "Queda a la espera de un editor." },

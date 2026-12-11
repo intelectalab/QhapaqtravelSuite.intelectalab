@@ -3,10 +3,11 @@
 import { Check, Copy, Eye, FileText, Gauge, MessageSquareText, PackagePlus, Reply, Route, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { askAssistant, assistantStep, type AssistantState } from "@/app/(backoffice)/asistente/actions";
+import { askAssistant, assistantRequest, assistantStep, type AssistantState } from "@/app/(backoffice)/asistente/actions";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { JobPending, useJobWatch } from "@/components/ui/JobWatch";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
 import { SidePanel } from "@/components/ui/SidePanel";
@@ -18,6 +19,7 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import { labelOptions, type AiApplyImpact, type AiRequest, type AiUsage } from "@/lib/growth";
 import type { StepResult } from "@/lib/server/resource";
 import { DraftBody, draftSummary } from "./AssistantDraft";
+import { AssistantPackOffer } from "./AssistantPackOffer";
 import { KpiRow, PlanNotice, StatusPill } from "./GrowthUi";
 
 const initial: StepResult = { message: null, done: false };
@@ -153,7 +155,17 @@ function SourceTag({ source }: { source: AiRequest["source"] }) {
   );
 }
 
-export function RequestCard({ request, index, returnPath, onReply, inline = false }: { request: AiRequest; index: number; returnPath?: string; onReply?: (text: string) => void; inline?: boolean }) {
+export function RequestCard({ request: initialRequest, index, returnPath, onReply, inline = false }: { request: AiRequest; index: number; returnPath?: string; onReply?: (text: string) => void; inline?: boolean }) {
+  const [fresh, setFresh] = useState<AiRequest | null>(null);
+  const request = fresh && fresh.id === initialRequest.id && initialRequest.status === "pending" ? fresh : initialRequest;
+  useJobWatch(request.status === "pending", {
+    check: async () => {
+      const next = await assistantRequest(request.id);
+      if (next && next.status !== "pending") setFresh(next);
+      return next ? { status: next.status, error: next.error } : null;
+    },
+    running: (status) => status === "pending",
+  });
   const Icon = KIND_ICONS[request.kind] ?? Sparkles;
   const [open, setOpen] = useState(false);
   const title = request.draft?.title || request.kind_label;
@@ -190,6 +202,11 @@ export function RequestCard({ request, index, returnPath, onReply, inline = fals
             <p className="mt-0.5 text-[15px] font-semibold leading-snug">{title}</p>
           )}
           {summary && <p className="mt-1 text-[12.5px] text-fg-2">{summary}</p>}
+          {request.status === "pending" && (
+            <JobPending title="El asistente está preparando el borrador" className="mt-2">
+              Suele tardar menos de un minuto. Puedes seguir trabajando: el borrador aparece aquí solo.
+            </JobPending>
+          )}
           {request.error && <p className="mt-2 text-[12.5px] text-bad">{request.error}</p>}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11.5px] text-fg-3">{meta}</span>
@@ -243,6 +260,7 @@ export function AssistantBoard({ usage }: { usage: AiUsage }) {
   return (
     <>
       <PlanNotice enabled={usage.enabled} feature="El asistente de ventas con IA" />
+      <AssistantPackOffer usage={usage} />
       <KpiRow>
         <TintTile icon={Gauge} label="Cupo del mes" value={usage.limit === null ? formatNumber(usage.used) : `${formatNumber(usage.used)} / ${formatNumber(usage.limit)}`} note={usage.warning ? "Más del 80 % usado" : `Plan ${usage.plan}`} info={<p>Pedidos de IA de toda la agencia en el mes, incluido el importador de productos. El cupo lo fija el plan; al llegar a él se pausan hasta el mes siguiente.</p>} />
         <TintTile icon={Route} label="Itinerarios" value={usage.by_kind.itinerary ?? 0} info={<p>Itinerarios día por día pedidos este mes.</p>} />

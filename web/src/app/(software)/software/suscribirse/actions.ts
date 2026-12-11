@@ -32,9 +32,15 @@ export async function createSignup(form: FormData): Promise<ActionResult<{ token
     utm: Object.fromEntries(["source", "medium", "campaign"].map((key) => [key, String(form.get(`utm_${key}`) ?? "").trim() || null]).filter(([, value]) => value !== null)),
     gclid: String(form.get("gclid") ?? "").trim() || null,
     fbclid: String(form.get("fbclid") ?? "").trim() || null,
+    google_ticket: String(form.get("google_ticket") ?? "").trim() || null,
   };
   const result = await apiFetch<{ token: string; state: string; totals: SignupTotals }>("/public/signups", { method: "POST", body, auth: false, headers: captchaHeaders(form) });
   return result.ok && result.data ? { ok: true, data: result.data } : failure(result, "No pudimos crear tu cuenta. Inténtalo de nuevo.");
+}
+
+export async function startGoogleSignup(plan: string, cycle: SignupCycle): Promise<ActionResult<{ url: string }>> {
+  const result = await apiFetch<{ url: string }>("/public/landing/google/start", { method: "POST", body: { plan, cycle }, auth: false });
+  return result.ok && result.data ? { ok: true, data: result.data } : failure(result, "No pudimos abrir Google. Completa el formulario.");
 }
 
 export async function payCheckout(token: string, method: PaymentMethod, payment: Record<string, string>): Promise<ActionResult<{ state: string; payment?: { qr: string | null; expires_at: string | null; message: string | null } }>> {
@@ -50,7 +56,7 @@ export async function signupStatus(token: string): Promise<SignupStatus | null> 
 const LEAD_FIELDS = ["full_name", "email", "phone", "company", "business_type", "team_size", "intent", "message", "website"];
 
 export async function sendSalesLead(_state: DemoFormState, form: FormData): Promise<DemoFormState> {
-  const body = { ...formValues(form, LEAD_FIELDS), source: "formulario", plan: String(form.get("plan") ?? "") || null, consent: form.get("consent") === "on" };
+  const body = { ...formValues(form, LEAD_FIELDS), source: String(form.get("source") ?? "") || "formulario", transcript: String(form.get("transcript") ?? "") || null, chat_session: String(form.get("chat_session") ?? "") || null, plan: String(form.get("plan") ?? "") || null, consent: form.get("consent") === "on" };
   const result = await apiFetch<{ code: string; repeated: boolean; message: string }>("/public/sales-leads", { method: "POST", body, auth: false });
 
   if (!result.ok || !result.data) {

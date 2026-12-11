@@ -86,33 +86,16 @@ final class TreasuryDirectory
             })->values();
     }
 
-    public function overview(User $viewer): array
+    public function overview(User $viewer, bool $withMovements = true): array
     {
         $accounts = $this->accounts();
-
-        $movements = $this->movementQuery()
-            ->orderByDesc('m.movement_date')
-            ->orderByDesc('m.code')
-            ->limit(500)
-            ->get()
-            ->map(fn (object $row): array => $this->movement($row))
-            ->values();
-        $audit = DB::table('audit_events as e')->leftJoin('iam_users as u', 'u.id', '=', 'e.actor_id')->where('e.entity', 'Movimiento de tesorería')->whereIn('e.entity_id', $movements->pluck('code')->all())
-            ->orderByDesc('e.occurred_at')->get(['e.id', 'e.entity_id', 'e.action', 'e.before_value', 'e.after_value', 'e.occurred_at', 'u.name as actor']);
-        $trail = [];
-
-        foreach ($audit as $event) {
-            $trail[(string) $event->entity_id][] = ['code' => (string) $event->id, 'action' => $event->action, 'before' => $event->before_value, 'after' => $event->after_value, 'actor' => $event->actor, 'ip' => null, 'at' => $event->occurred_at];
-        }
-
-        $movements = $movements->map(fn (array $row): array => [...$row, 'audit' => $trail[$row['code']] ?? []]);
-
         $monthStart = $this->money->monthStart();
+        $movements = $this->latestMovements($withMovements ? [] : ['from' => $monthStart]);
         $posted = $movements->where('status', 'posted')->where('date', '>=', $monthStart)->whereNotIn('type', ['transfer', 'replenishment', 'gateway_settlement']);
 
         return [
             'accounts' => $accounts,
-            'movements' => $movements,
+            ...($withMovements ? ['movements' => $this->withAudit($movements)] : []),
             'sessions' => $this->sessions(),
             'replenishments' => DB::table('fin_cash_replenishments as r')->join('fin_treasury_accounts as a', 'a.id', '=', 'r.account_id')->leftJoin('iam_users as u', 'u.id', '=', 'r.requested_by')
                 ->orderByDesc('r.requested_at')->get(['r.code', 'r.amount', 'r.status', 'r.requested_at', 'r.requested_by as requested_by_id', 'r.note', 'r.reject_reason', 'a.code as account_code', 'a.name as account', 'u.name as requested_by'])
@@ -153,6 +136,30 @@ final class TreasuryDirectory
             'today' => $this->money->today(),
             'can' => ['manage' => $viewer->can('finance.treasury'), 'settings' => $viewer->can('admin.settings.manage'), 'revalue' => $viewer->can('finance.invoicing')],
         ];
+    }
+
+    private function latestMovements(array $filters): Collection
+    {
+        return $this->movementQuery($filters)
+            ->orderByDesc('m.movement_date')
+            ->orderByDesc('m.code')
+            ->limit(500)
+            ->get()
+            ->map(fn (object $row): array => $this->movement($row))
+            ->values();
+    }
+
+    private function withAudit(Collection $movements): Collection
+    {
+        $audit = DB::table('audit_events as e')->leftJoin('iam_users as u', 'u.id', '=', 'e.actor_id')->where('e.entity', 'Movimiento de tesorería')->whereIn('e.entity_id', $movements->pluck('code')->all())
+            ->orderByDesc('e.occurred_at')->get(['e.id', 'e.entity_id', 'e.action', 'e.before_value', 'e.after_value', 'e.occurred_at', 'u.name as actor']);
+        $trail = [];
+
+        foreach ($audit as $event) {
+            $trail[(string) $event->entity_id][] = ['code' => (string) $event->id, 'action' => $event->action, 'before' => $event->before_value, 'after' => $event->after_value, 'actor' => $event->actor, 'ip' => null, 'at' => $event->occurred_at];
+        }
+
+        return $movements->map(fn (array $row): array => [...$row, 'audit' => $trail[$row['code']] ?? []]);
     }
 
     public function movementQuery(array $filters = []): Builder

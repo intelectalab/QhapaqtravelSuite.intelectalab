@@ -1,5 +1,6 @@
 import { CloudOff } from "lucide-react";
 import type { Metadata } from "next";
+import { landingAlternates } from "@/lib/landing-seo";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CallToAction } from "@/features/software/Blocks";
 import { getDemoOptions, getPlansCatalog } from "@/features/software/data";
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Planes y precios",
     description: "Planes de KipuControl para agencias de viaje: precios mensuales y anuales en soles, límites, funciones y adicionales.",
-    alternates: { canonical: `${await softwareOrigin()}/software/planes` },
+    alternates: landingAlternates(`${await softwareOrigin()}/software/planes`),
   };
 }
 

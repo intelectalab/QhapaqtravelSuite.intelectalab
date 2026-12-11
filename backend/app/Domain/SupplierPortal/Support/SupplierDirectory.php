@@ -11,6 +11,7 @@ use App\Domain\Finance\Support\PayableDirectory;
 use App\Domain\Finance\Support\ReceivableLedger;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteLogo;
 use App\Domain\SupplierPortal\Actions\ProposeAlternative;
 use App\Domain\SupplierPortal\Actions\SupplierInvoices;
 use App\Domain\SupplierPortal\Actions\SupplierRateRequests;
@@ -40,7 +41,7 @@ final class SupplierDirectory
 
         return [
             'provider' => ['ref' => $account->provider->ref, 'name' => $account->provider->name, 'type' => $account->provider->type, 'city' => $account->provider->city, 'initials' => $this->initials($account->provider->name)],
-            'agency' => ['name' => $tenant->commercial_name, 'initials' => $tenant->logo_initials],
+            'agency' => ['name' => $tenant->commercial_name, 'initials' => $tenant->logo_initials, 'logo' => app(SiteLogo::class)->urls()],
             'user' => ['name' => $account->user->name, 'email' => $account->user->email],
             'counts' => ['pending' => (clone $account->services())->whereIn('s.status', ProviderServiceResponse::OPEN)->count(), 'rooming' => $this->operations->pendingRooming($account), 'incidents' => $this->operations->openIncidents($account)],
             'frame' => $this->frame($account),

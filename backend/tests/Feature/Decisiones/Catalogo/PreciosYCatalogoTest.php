@@ -59,6 +59,7 @@ function dcPatchRate(string $product, string $ref, array $overrides = [])
 beforeEach(function () {
     lockCatalogProducts();
     Queue::fake();
+    withinTenant(tenantA(), fn () => DB::table('catalog_dynamic_price_rules')->update(['active' => false]));
 });
 
 it('muestra en la ficha el precio que calcula el motor para la primera fecha vendible de cada temporada', function () {

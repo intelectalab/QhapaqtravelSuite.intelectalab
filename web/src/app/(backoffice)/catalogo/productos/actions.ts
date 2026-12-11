@@ -40,6 +40,42 @@ async function send(path: string, method: "POST" | "PATCH" | "PUT" | "DELETE", b
   return { message: null, done: true, code: result.data?.code };
 }
 
+const productPath = (form: FormData, rest: string) => `/catalog/products/${encodeURIComponent(text(form, "code") ?? "")}/${rest}`;
+
+export async function relateProduct(_state: ProductActionState, form: FormData): Promise<ProductActionState> {
+  if (!text(form, "related_product_id")) return { message: "Elige el producto que quieres sugerir.", done: false };
+  if (!text(form, "relation")) return { message: "Elige el tipo de relación.", done: false };
+  return send(productPath(form, "related"), "POST", { related_product_id: text(form, "related_product_id"), relation: text(form, "relation"), lock_version: number(form, "lock_version") });
+}
+
+export async function changeRelation(_state: ProductActionState, form: FormData): Promise<ProductActionState> {
+  if (!text(form, "relation")) return { message: "Elige el tipo de relación.", done: false };
+  return send(productPath(form, `related/${encodeURIComponent(text(form, "related") ?? "")}`), "PATCH", { relation: text(form, "relation"), lock_version: number(form, "lock_version") });
+}
+
+export async function unrelateProduct(_state: ProductActionState, form: FormData): Promise<ProductActionState> {
+  return send(productPath(form, `related/${encodeURIComponent(text(form, "related") ?? "")}`), "DELETE", { lock_version: number(form, "lock_version") });
+}
+
+const configGroupBody = (form: FormData) => {
+  let options: { label: string; price_delta: string }[] = [];
+  try {
+    options = JSON.parse(text(form, "options") ?? "[]") as { label: string; price_delta: string }[];
+  } catch {
+    options = [];
+  }
+  return { name: text(form, "name"), options: options.map((option) => ({ label: option.label.trim(), price_delta: option.price_delta.trim() === "" ? "0" : option.price_delta.trim() })).filter((option) => option.label !== ""), lock_version: number(form, "lock_version") };
+};
+
+export async function saveConfigGroup(_state: ProductActionState, form: FormData): Promise<ProductActionState> {
+  const group = text(form, "group");
+  return send(productPath(form, group ? `config-groups/${encodeURIComponent(group)}` : "config-groups"), group ? "PATCH" : "POST", configGroupBody(form));
+}
+
+export async function removeConfigGroup(_state: ProductActionState, form: FormData): Promise<ProductActionState> {
+  return send(productPath(form, `config-groups/${encodeURIComponent(text(form, "group") ?? "")}`), "DELETE", { lock_version: number(form, "lock_version") });
+}
+
 export async function changeProductStatus(_state: ProductActionState, form: FormData): Promise<ProductActionState> {
   return send(`/catalog/products/${encodeURIComponent(text(form, "code") ?? "")}/${text(form, "action")}`, "POST", { reason: text(form, "reason"), lock_version: number(form, "lock_version") });
 }

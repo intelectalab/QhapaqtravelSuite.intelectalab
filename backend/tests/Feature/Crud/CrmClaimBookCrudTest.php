@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Crm\Support\ClaimText;
+use App\Domain\Inbox\Support\MessageCipher;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -31,7 +33,7 @@ function crmHojaDatos(array $extra = []): array
 
 function crmHojaEdicion(string $code, array $extra = []): array
 {
-    $row = rowOf('crm_cases', $code);
+    $row = ClaimText::open(rowOf('crm_cases', $code));
     $consumer = json_decode((string) $row->consumer, true);
     $good = json_decode((string) $row->good, true);
 
@@ -85,15 +87,15 @@ it('registrar una hoja le asigna correlativo de la sede, plazo hábil y aparece 
         ->and($due->gt(Carbon::parse(BUSINESS_TODAY)->addDays(15)))->toBeTrue()
         ->and($due->isWeekend())->toBeFalse()
         ->and($claim->ack_sent_at)->not->toBeNull()
-        ->and(json_decode((string) $claim->consumer, true)['doc_number'])->toBe('41553200')
+        ->and(ClaimText::consumer($claim->consumer)['doc_number'])->toBe('41553200')
         ->and(crmHojaEventos($code))->toBe(['registro'])
         ->and(crmHojaAuditoria('LR-LIM-2026-000008', 'registrar'))->not->toBeNull()
         ->and(collect($this->getJson('/api/v1/crm/claim-book')->assertOk()->json('data.claims'))->pluck('code'))->toContain($code);
 
     $ack = DB::table('notif_messages')->where('source_id', $claim->id)->where('event_code', 'reclamacion.constancia')->first();
     expect($ack)->not->toBeNull()
-        ->and($ack->recipient_address)->toBe(json_decode((string) $claim->consumer, true)['email'])
-        ->and($ack->body_rendered)->toContain('LR-LIM-2026-000008')->toContain('41553200')->toContain((string) $claim->request);
+        ->and($ack->recipient_address)->toBe(ClaimText::consumer($claim->consumer)['email'])
+        ->and($ack->body_rendered)->toContain('LR-LIM-2026-000008')->toContain('41553200')->toContain((string) ClaimText::text($claim->request));
 });
 
 it('una queja sin cliente vinculado toma la reserva para ubicar al cliente', function () {
@@ -132,7 +134,7 @@ it('una hoja de un menor exige al padre, madre o apoderado y lo guarda con el fo
     $code = $this->postJson('/api/v1/crm/claim-book', ['sede_id' => crmHojaSede(), ...crmHojaDatos(['is_minor' => true, 'guardian_name' => 'Rosa Carpio Delgado', 'guardian_doc_type' => 'DNI', 'guardian_doc_number' => '29654102', 'guardian_relation' => 'Madre'])], critical())
         ->assertCreated()->json('data.code');
 
-    $consumer = json_decode((string) rowOf('crm_cases', $code)->consumer, true);
+    $consumer = json_decode(MessageCipher::open((string) rowOf('crm_cases', $code)->consumer), true);
     $sheet = collect($this->getJson('/api/v1/crm/claim-book')->assertOk()->json('data.claims'))->firstWhere('code', $code);
 
     expect($consumer['is_minor'])->toBeTrue()

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Iam\Models;
 
+use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -65,11 +66,11 @@ final class User extends Authenticatable
 
     public function needsMfa(): bool
     {
-        return $this->mfa_required || $this->mfa_enabled;
+        return app(MfaPolicy::class)->asksFor($this);
     }
 
     public function mfaMandatory(): bool
     {
-        return (bool) $this->mfa_required || in_array((string) $this->getRoleNames()->first(), (array) config('access.mfa_roles', []), true);
+        return app(MfaPolicy::class)->mandatoryFor($this);
     }
 }

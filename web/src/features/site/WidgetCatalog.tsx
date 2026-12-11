@@ -4,6 +4,7 @@ import { ChevronRight, MapPin } from "lucide-react";
 import Link from "next/link";
 import type { WidgetConfig } from "@/lib/site";
 import { useSite } from "./SiteContext";
+import { WidgetSignature } from "./WidgetBooking";
 
 export function WidgetCatalog({ config, query }: { config: WidgetConfig; query: string }) {
   const { t } = useSite();
@@ -31,6 +32,7 @@ export function WidgetCatalog({ config, query }: { config: WidgetConfig; query: 
           ))}
         </ul>
       )}
+      <WidgetSignature name={config.agency.name} />
     </section>
   );
 }

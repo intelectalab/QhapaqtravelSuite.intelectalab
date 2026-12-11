@@ -10,7 +10,7 @@ final class IntegrationCatalog
         'email' => [
             'label' => 'Correo de salida',
             'description' => 'Cotizaciones, vouchers y avisos a tus clientes salen desde tu propio correo.',
-            'missing' => 'Conecta tu correo para enviar.',
+            'missing' => 'Mientras no conectes el correo de tu agencia, los envíos salen con la cuenta de KipuControl.',
             'href' => '/admin/integraciones?conectar=correo',
             'cta' => 'Conectar correo',
             'driver' => null,

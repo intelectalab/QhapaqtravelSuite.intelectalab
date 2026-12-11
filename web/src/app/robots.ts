@@ -1,18 +1,13 @@
 import type { MetadataRoute } from "next";
+import { crawlerRules, DEFAULT_CRAWLER_POLICY, type CrawlerPolicy } from "@/lib/crawlers";
+import { apiFetch } from "@/lib/server/api";
 import { SITE_PRIVATE_PATHS } from "@/lib/server/site-seo";
 
-const PRIVATE = ["/api/", "/plataforma", "/portal", "/proveedor", "/propuesta", "/widget", "/c/", "/software/suscribirse", "/software/bienvenido", "/software/boletin", ...SITE_PRIVATE_PATHS.map((path) => `/sitio/*${path}`)];
+export const dynamic = "force-dynamic";
 
-const TRAINING_CRAWLERS = ["GPTBot", "Google-Extended", "CCBot", "anthropic-ai", "ClaudeBot", "Applebot-Extended", "Bytespider", "meta-externalagent"];
+const PRIVATE = ["/api/", "/plataforma", "/portal", "/proveedor", "/propuesta", "/widget", "/c/", "/software/suscribirse", "/software/bienvenido", "/software/boletin", "/software/alta-con-google", "/software/vista-previa", ...SITE_PRIVATE_PATHS.map((path) => `/sitio/*${path}`)];
 
-const ANSWER_CRAWLERS = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Claude-User"];
-
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: [
-      { userAgent: "*", allow: ["/", "/sitio/", "/software", "/llms.txt", "/llms-full.txt"], disallow: PRIVATE },
-      { userAgent: ANSWER_CRAWLERS, allow: ["/", "/software", "/llms.txt", "/llms-full.txt"], disallow: PRIVATE },
-      { userAgent: TRAINING_CRAWLERS, allow: ["/llms.txt"], disallow: ["/"] },
-    ],
-  };
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const result = await apiFetch<CrawlerPolicy>("/public/landing/robots", { auth: false }).catch(() => null);
+  return { rules: crawlerRules(result?.ok && result.data ? result.data : DEFAULT_CRAWLER_POLICY, PRIVATE) };
 }

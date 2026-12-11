@@ -1,21 +1,24 @@
 "use client";
 
-import { BellRing, Building2, Mail, MapPin, Percent } from "lucide-react";
-import { savePlatformSettings } from "@/app/plataforma/(consola)/configuracion/actions";
+import { BellRing, Building2, Mail, MapPin, Percent, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { saveMfaPolicy, savePlatformSettings } from "@/app/plataforma/(consola)/configuracion/actions";
 import { FieldList } from "@/components/ui/Details";
+import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
+import { MfaRolesCard } from "@/features/admin/MfaRoles";
 import { EditSection, SectionCard } from "@/features/admin/Settings";
 import type { PlatformSettingsOverview } from "@/lib/platform";
 
 const days = (list: number[]) => (list.length === 0 ? "—" : list.map((day) => (day === 0 ? "el mismo día" : `${day} ${day === 1 ? "día" : "días"}`)).join(", "));
 
 export function PlatformSettingsSections({ data }: { data: PlatformSettingsOverview }) {
-  const { issuer, taxes, notices } = data.sections;
+  const { issuer, taxes, notices, jobs, mfa_policy: mfa } = data.sections;
   const version = data.lock_version;
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <div className="lg:row-span-2">
+      <div className="lg:row-span-3">
         <SectionCard
           index={0}
           icon={Building2}
@@ -83,6 +86,36 @@ export function PlatformSettingsSections({ data }: { data: PlatformSettingsOverv
           ]}
         />
       </SectionCard>
+
+      <SectionCard
+        index={3}
+        icon={RotateCcw}
+        title="Procesos programados"
+        action={
+          <EditSection section="jobs" version={version} action={savePlatformSettings} title="Procesos programados" description="Los procesos de cada agencia y de la plataforma corren a su hora. Si el servidor estuvo apagado a esa hora, este ajuste decide qué pasa al volver.">
+            <CatchUpField initial={jobs.catch_up} />
+          </EditSection>
+        }
+      >
+        <FieldList fields={[{ label: "Proceso perdido", value: jobs.catch_up ? "Corre una vez al volver a encender" : "Espera a su próxima hora" }]} />
+      </SectionCard>
+
+      <div className="lg:col-span-2">
+        <MfaRolesCard
+          index={4}
+          roles={mfa.roles}
+          off={mfa.off}
+          updated={mfa.updated_at}
+          info={<p>Política de la plataforma para los usuarios de todas las agencias. El Super Admin siempre entra con código. Un usuario marcado «Exigir código» al invitarlo lo sigue usando aunque su rol no lo pida, y quien lo activó por su cuenta también, salvo con «No pedir código a nadie».</p>}
+          notice={mfa.off ? undefined : mfa.mode === "agencia" ? "Cada agencia decide sus roles en Configuración. Esta lista es la que usan mientras no la cambien." : "Esta lista aplica a todas las agencias."}
+          editor={{ action: saveMfaPolicy, version: 0, mode: mfa.mode, description: "Elige a qué roles de las agencias se les pide el código de su aplicación de autenticación al entrar." }}
+        />
+      </div>
     </div>
   );
+}
+
+function CatchUpField({ initial }: { initial: boolean }) {
+  const [checked, setChecked] = useState(initial);
+  return <SwitchField label="Recuperar procesos perdidos" name="catch_up" checked={checked} onCheckedChange={setChecked} hint="Un proceso que no corrió a su hora se ejecuta una sola vez al volver, aunque se haya perdido varios días. Útil en un equipo que se apaga de noche." />;
 }

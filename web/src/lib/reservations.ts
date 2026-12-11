@@ -340,6 +340,16 @@ export interface ChangeImpact {
 
 export const CHANGE_TYPE: Record<string, string> = { pax: "Pasajeros", servicio: "Servicio", upgrade: "Mejora", otro: "Otro ajuste" };
 
+export interface OperationOrderPreview {
+  code: string;
+  ready: boolean;
+  blocker: string | null;
+  existing_order: string | null;
+  status: "planificada" | "pendiente_asignacion";
+  tasks: string[];
+  assignments: { name: string; date: string; time: string | null }[];
+}
+
 export interface ConfirmPreview {
   code: string;
   status: string;

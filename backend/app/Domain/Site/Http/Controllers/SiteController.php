@@ -159,9 +159,10 @@ final class SiteController
         $data = $request->validate([
             'month' => ['required', 'date_format:Y-m'],
             'pax' => ['nullable', 'integer', 'min:1', 'max:40'],
-        ], ['month.*' => 'El mes no es válido.', 'pax.*' => 'Indica entre 1 y 40 viajeros.']);
+            'seats' => ['nullable', 'integer', 'min:1', 'max:40'],
+        ], ['month.*' => 'El mes no es válido.', 'pax.*' => 'Indica entre 1 y 40 viajeros.', 'seats.*' => 'Indica entre 1 y 40 viajeros.']);
 
-        return response()->json(['data' => $pages->availability($slug, $data['month'], (int) ($data['pax'] ?? 2))]);
+        return response()->json(['data' => $pages->availability($slug, $data['month'], (int) ($data['pax'] ?? $data['seats'] ?? 2))]);
     }
 
     public function reviews(Request $request, SitePages $pages, SiteReviewWidget $widget): JsonResponse

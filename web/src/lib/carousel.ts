@@ -20,6 +20,29 @@ export interface CarouselProduct {
   type: string;
   destination: string;
   on_site: boolean;
+  for_site?: boolean;
+}
+
+export interface PhotoRule {
+  recommended: number;
+  minimum: number;
+}
+
+export interface PhotoAdvice {
+  tone: "warn" | "bad";
+  title: string;
+  text: string;
+}
+
+export function photoAdvice(visible: number, rule: PhotoRule | null | undefined, forSite: boolean): PhotoAdvice | null {
+  if (!rule || !forSite) return null;
+  if (rule.minimum > visible) {
+    return { tone: "bad", title: `Tu agencia pide al menos ${rule.minimum} ${rule.minimum === 1 ? "foto visible" : "fotos visibles"} para publicar en el sitio (tiene ${visible})`, text: "Mientras no las tenga, no se puede publicar en tu sitio web, el widget ni el motor de reservas. Las cotizaciones y reservas no cambian." };
+  }
+  if (visible < rule.recommended) {
+    return { tone: "warn", title: `Te recomendamos al menos ${rule.recommended} fotos para que el tour se vea completo en tu sitio (tiene ${visible})`, text: "Es una recomendación: el producto se puede publicar igual." };
+  }
+  return null;
 }
 
 export interface CarouselRow extends CarouselProduct {
@@ -30,11 +53,13 @@ export interface CarouselRow extends CarouselProduct {
 
 export interface CarouselOverview {
   subdomain: string;
+  photo_rule?: PhotoRule;
   items: CarouselRow[];
 }
 
 export interface CarouselDetail {
   subdomain: string;
+  photo_rule?: PhotoRule;
   product: CarouselProduct;
   photos: CarouselPhoto[];
 }

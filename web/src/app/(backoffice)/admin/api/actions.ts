@@ -14,6 +14,11 @@ export async function createApiKey(_state: AdminActionState, form: FormData): Pr
   return sendAdmin("/integrations/api-keys", "POST", { ...fields(form, ["name", "environment", "expires_at"]), ...keyOwner(form), scopes: list(form, "scopes"), ips }, PATH, "No pudimos crear la clave.");
 }
 
+export async function updateApiKey(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  const ips = (text(form, "ips") ?? "").split(/[\s,]+/).filter(Boolean);
+  return sendAdmin(`/integrations/api-keys/${code(form)}`, "PATCH", { name: text(form, "name"), scopes: list(form, "scopes"), ips }, PATH, "No pudimos guardar la clave.");
+}
+
 export async function updateApiKeyOwner(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   return sendAdmin(`/integrations/api-keys/${code(form)}/owner`, "PATCH", keyOwner(form), PATH, "No pudimos cambiar el responsable.");
 }

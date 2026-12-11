@@ -44,6 +44,10 @@ export async function updateDunningPolicy(_state: ConsoleResult, form: FormData)
   return finish(platformSend("/dunning-policy", "PATCH", { retry_days: days, suspend_after_last: text(form, "suspend_after_last") === "1" }, "No pudimos guardar la política."));
 }
 
+export async function updateTrialPurchases(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
+  return finish(platformSend("/trial-purchases", "PATCH", { mode: text(form, "mode") }, "No pudimos guardar el ajuste."));
+}
+
 export async function extendTrial(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
   return finish(platformSend(`/trials/${encodeURIComponent(text(form, "tenant"))}/extend`, "POST", { days: Number(text(form, "days") || 7) }, "No pudimos extender la prueba."));
 }

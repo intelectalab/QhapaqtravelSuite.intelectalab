@@ -22,3 +22,7 @@ export async function whatsappTemplateStep(_state: StepResult, form: FormData): 
   if (step === "review") return refresh(await sendStep(`/inbox/whatsapp-templates/${id}`, "PATCH", formValues(form, ["meta_status", "rejected_reason"]), "No pudimos registrar la respuesta de Meta."));
   return refresh(await sendStep(`/inbox/whatsapp-templates/${id}`, "PATCH", { action: step }, "No pudimos cambiar el estado de la plantilla."));
 }
+
+export async function addTeamWhatsappTemplates(): Promise<StepResult> {
+  return refresh(await sendStep("/inbox/whatsapp-templates/team", "POST", {}, "No pudimos agregar las plantillas de avisos al equipo."));
+}

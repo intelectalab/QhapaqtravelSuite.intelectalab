@@ -1,9 +1,11 @@
 "use client";
 
 import { MapPin, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { startWidgetHandoff } from "@/app/(sitio)/widget/actions";
 import type { ProductDetail, Quote, WidgetConfig } from "@/lib/site";
+import { siteLogos } from "@/lib/site-design";
 import { RatingLine } from "./Bits";
 import { BookingCustomizer } from "./BookingCustomizer";
 import { AvailabilityCalendar, BookingPanel, BookingProvider, type BookingSelection } from "./ProductBooking";
@@ -106,10 +108,18 @@ export function WidgetBooking({ config, detail, widgetKey, currency, reviews }: 
           <BookingPanel onReserve={onReserve} onQuote={onQuote} reserveLabel={t.widget.continue} />
         </div>
       </div>
-      <p className="mt-5 flex items-center justify-center gap-1.5 text-[11.5px] text-fg-3">
-        <ShieldCheck size={13} />
-        {t.widget.poweredBy(config.agency.name)}
-      </p>
+      <WidgetSignature name={config.agency.name} />
     </BookingProvider>
+  );
+}
+
+export function WidgetSignature({ name }: { name: string }) {
+  const { t, design, base } = useSite();
+  const logo = siteLogos(design, base, null).light;
+  return (
+    <p className="mt-5 flex items-center justify-center gap-2 text-[11.5px] text-fg-3">
+      {logo ? <Image src={logo} alt={name} unoptimized width={240} height={80} className="h-5 w-auto max-w-[96px] object-contain" /> : <ShieldCheck size={13} />}
+      {t.widget.poweredBy(name)}
+    </p>
   );
 }

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Admin\Support;
 
+use App\Domain\Admin\Events\NotificationCreated;
+use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Throwable;
 
 final class NotificationLog
 {
@@ -26,6 +29,24 @@ final class NotificationLog
             ...$values,
         ]);
 
-        return DB::table('notif_messages')->where('id', $id)->first();
+        $row = DB::table('notif_messages')->where('id', $id)->first();
+        $this->announce($row);
+
+        return $row;
+    }
+
+    private function announce(?object $row): void
+    {
+        $tenantId = app(TenantContext::class)->id();
+
+        if ($row === null || $tenantId === null || $row->channel !== 'portal' || $row->recipient_user_id === null || config('broadcasting.default') === 'null') {
+            return;
+        }
+
+        try {
+            NotificationCreated::dispatch((string) $tenantId, (string) $row->recipient_user_id, (string) $row->code, (string) ($row->subject ?? ''), $row->event_code ?? null);
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 }

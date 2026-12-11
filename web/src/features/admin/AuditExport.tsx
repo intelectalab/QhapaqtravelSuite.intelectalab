@@ -19,7 +19,7 @@ const FORMATS = [
 export function AuditExportAction({ days, label }: { days: number; label: string }) {
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState("CSV");
-  const [result, setResult] = useState<{ id: string; code: string; rows: number; truncated: boolean } | null>(null);
+  const [result, setResult] = useState<{ id: string; code: string; rows: number | null; truncated: boolean; ready: boolean } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const run = () =>
@@ -39,13 +39,27 @@ export function AuditExportAction({ days, label }: { days: number; label: string
           <ChoiceGroup label="Formato" name="format" options={FORMATS} defaultValue={format} onChange={setFormat} hint="El PDF incluye hasta 2 000 eventos; para más, usa CSV o Excel." />
           <FieldError message={message} />
           {result ? (
-            <div className="rounded-[14px] bg-surface-2 p-3.5 text-[13px]">
-              <p className="font-semibold">{result.code} lista · {formatNumber(result.rows)} eventos</p>
-              {result.truncated && <p className="mt-1 text-[12.5px] text-fg-3">El PDF quedó con los 2 000 eventos más recientes.</p>}
-              <div className="mt-3">
-                <DownloadButton href={`/reportes/exportaciones/${result.id}/descargar`} label={`Descargar ${format}`} size="sm" />
+            result.ready ? (
+              <div className="rounded-[14px] bg-surface-2 p-3.5 text-[13px]">
+                <p className="font-semibold">
+                  {result.code} lista · {formatNumber(result.rows ?? 0)} eventos
+                </p>
+                {result.truncated && <p className="mt-1 text-[12.5px] text-fg-3">El PDF quedó con los 2 000 eventos más recientes.</p>}
+                <div className="mt-3">
+                  <DownloadButton href={`/reportes/exportaciones/${result.id}/descargar`} label={`Descargar ${format}`} size="sm" />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-[14px] bg-surface-2 p-3.5 text-[13px]">
+                <p className="font-semibold">{result.code} en preparación</p>
+                <p className="mt-1 text-[12.5px] text-fg-3">La bitácora se genera en segundo plano. Te avisamos en la campana cuando esté lista y la descargas desde Reportes, Exportaciones.</p>
+                <div className="mt-3">
+                  <Button variant="secondary" size="sm" href="/reportes/exportaciones">
+                    Ir a Exportaciones
+                  </Button>
+                </div>
+              </div>
+            )
           ) : (
             <Button onClick={run} disabled={pending} icon={<FileDown size={15} />}>
               {pending ? "Generando…" : "Generar archivo"}

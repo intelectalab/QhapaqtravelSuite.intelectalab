@@ -39,7 +39,7 @@ final class AgencyIntegrations
             'description' => $row['description'],
             'status' => $status,
             'detail' => $simulated ? IntegrationCatalog::TRIAL_SIMULATION[$key] : ($detail ?? ($status === 'conectado' ? null : $row['missing'])),
-            'usable' => ! $enforced || ($status === 'conectado' && $real) || $simulated,
+            'usable' => ! $enforced || $key === 'email' || ($status === 'conectado' && $real) || $simulated,
             'href' => $row['href'],
             'cta' => $status === 'conectado' ? 'Ver conexión' : $row['cta'],
         ];

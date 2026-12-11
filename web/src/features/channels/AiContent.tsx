@@ -1,9 +1,8 @@
 "use client";
 
 import { Ban, Check, CircleCheck, Coins, ImageIcon, ImagePlus, LoaderCircle, RefreshCw, Sparkles, TextCursorInput, Trash2, TriangleAlert, Wand2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import { aiImageJobStatus, aiJobAction, createAiImages, createAiJob, purchaseAiPack, updateAiImage, type ImageRequestState } from "@/app/(backoffice)/canales/contenido-ia/actions";
+import { startTransition, useActionState, useCallback, useMemo, useState, useTransition } from "react";
+import { aiJobAction, aiJobStatus, createAiImages, createAiJob, purchaseAiPack, updateAiImage, type ImageRequestState } from "@/app/(backoffice)/canales/contenido-ia/actions";
 import { DataTable } from "@/components/table/DataTable";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
 import { Badge } from "@/components/ui/Badge";
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { JobPending, useJobWatch } from "@/components/ui/JobWatch";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextArea } from "@/components/ui/TextArea";
@@ -19,7 +19,7 @@ import { FormError } from "@/features/auth/AuthForms";
 import { cn } from "@/lib/cn";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { StepResult } from "@/lib/server/resource";
-import { AI_STATUS_TONE, type AiCreditsSummary, type AiImage, type AiJob, type AiKind, type AiLedgerRow, type AiOptions, type AiPack, type AiPacksOverview } from "@/lib/siteTemplates";
+import { AI_STATUS_TONE, aiJobRunning, type AiCreditsSummary, type AiImage, type AiJob, type AiKind, type AiLedgerRow, type AiOptions, type AiPack, type AiPacksOverview } from "@/lib/siteTemplates";
 
 const initial: StepResult = { message: null, done: false };
 
@@ -83,12 +83,46 @@ function JobActions({ job }: { job: AiJob }) {
   );
 }
 
+function PendingText({ job }: { job: AiJob }) {
+  useJobWatch(true, { check: () => aiJobStatus(job.code), running: aiJobRunning });
+  return (
+    <JobPending title={`${job.kind_label} · ${job.target_label}`}>
+      La IA está escribiendo la propuesta. Suele tardar menos de un minuto: puedes seguir trabajando y aparecerá aquí sola para revisarla.
+    </JobPending>
+  );
+}
+
+function ReviewWarning({ job }: { job: AiJob }) {
+  const unverified = job.unverified ?? [];
+  return (
+    <div role="note" className="mt-3 flex items-start gap-2.5 rounded-[12px] border border-warn/40 bg-warn/[0.09] px-3.5 py-3 text-[13px]">
+      <TriangleAlert size={16} className="mt-0.5 flex-none text-warn" />
+      <span className="min-w-0">
+        <b className="block font-semibold">Revisa los datos antes de aplicar</b>
+        <span className="text-fg-2">{job.warning ?? "La IA debe usar solo los datos de la ficha. Antes de aplicar, revisa que cada lugar, horario, cifra, precio y servicio de la propuesta esté en la ficha del producto."}</span>
+        {unverified.length > 0 && (
+          <span className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-[12.5px] font-semibold text-fg">No están en la ficha:</span>
+            {unverified.map((value) => (
+              <span key={value} className="rounded-full bg-surface px-2 py-0.5 font-mono text-[12px] text-bad">{value}</span>
+            ))}
+          </span>
+        )}
+      </span>
+    </div>
+  );
+}
+
 export function ReviewQueue({ jobs }: { jobs: AiJob[] }) {
   const pending = jobs.filter((job) => job.status === "listo" && job.kind !== "imagen");
+  const running = jobs.filter((job) => job.kind !== "imagen" && aiJobRunning(job.status));
   const failed = jobs.filter((job) => job.status === "fallido").slice(0, 2);
 
   return (
     <div className="flex flex-col gap-4">
+      {running.map((job) => (
+        <PendingText key={job.code} job={job} />
+      ))}
       {failed.map((job) => (
         <div key={job.code} className="flex items-start gap-2.5 rounded-[12px] bg-bad/[0.08] px-3.5 py-3 text-[13px] text-bad">
           <TriangleAlert size={16} className="mt-0.5 flex-none" />
@@ -97,7 +131,7 @@ export function ReviewQueue({ jobs }: { jobs: AiJob[] }) {
           </span>
         </div>
       ))}
-      {pending.length === 0 ? (
+      {pending.length === 0 && running.length === 0 ? (
         <EmptyState icon={<Sparkles size={20} />} title="Nada por revisar" description="Elige qué mejorar y pulsa Generar. Verás el antes y el después para aplicar o descartar." />
       ) : (
         pending.map((job) => (
@@ -111,10 +145,7 @@ export function ReviewQueue({ jobs }: { jobs: AiJob[] }) {
               </span>
             </div>
             <BeforeAfter job={job} />
-            <p className="mt-2 flex items-center gap-1.5 text-[12px] text-warn">
-              <TriangleAlert size={13} />
-              {job.warning ?? "Revisa cifras, horarios y precios antes de aplicar."}
-            </p>
+            <ReviewWarning job={job} />
             <JobActions job={job} />
           </article>
         ))
@@ -219,27 +250,14 @@ function DiscardImage({ image }: { image: AiImage }) {
   );
 }
 
-const IMAGE_POLL_MS = 4000;
-
 const imageInitial: ImageRequestState = { message: null, done: false, job: null };
 
 function PendingImages({ job, onFinished }: { job: AiJob; onFinished: (code: string, error: string | null) => void }) {
-  const router = useRouter();
-
-  useEffect(() => {
-    let active = true;
-    const timer = window.setInterval(async () => {
-      const status = await aiImageJobStatus(job.code);
-      if (!active || !status || status.status === "en_cola" || status.status === "procesando") return;
-      window.clearInterval(timer);
-      onFinished(job.code, status.status === "fallido" ? (status.error ?? "No pudimos crear las imágenes. No se descontaron créditos.") : null);
-      router.refresh();
-    }, IMAGE_POLL_MS);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [job.code, onFinished, router]);
+  useJobWatch(true, {
+    check: () => aiJobStatus(job.code),
+    running: aiJobRunning,
+    onFinished: (status) => onFinished(job.code, status.status === "fallido" ? (status.error ?? "No pudimos crear las imágenes. No se descontaron créditos.") : null),
+  });
 
   return (
     <figure className="overflow-hidden rounded-[12px] border border-dashed border-line bg-surface" aria-live="polite">
@@ -260,7 +278,7 @@ export function AiImagesView({ images, requests, options, costs, balance }: { im
   const [state, run, pending] = useActionState(createAiImages, imageInitial);
   const [finished, setFinished] = useState<Record<string, string | null>>({});
   const cost = Number(count) * (quality === "hd" ? costs.imagen_hd : costs.imagen);
-  const inFlight = requests.filter((job) => job.kind === "imagen" && (job.status === "en_cola" || job.status === "procesando") && !(job.code in finished));
+  const inFlight = requests.filter((job) => job.kind === "imagen" && aiJobRunning(job.status) && !(job.code in finished));
   const failure = Object.values(finished).find((error) => error !== null) ?? null;
   const markFinished = useCallback((code: string, error: string | null) => setFinished((current) => ({ ...current, [code]: error })), []);
 

@@ -8,6 +8,7 @@ use App\Domain\Platform\Models\Tenant;
 use App\Domain\Shared\Sequences\DefaultSequences;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Database\Support\KitSeeds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -292,6 +293,17 @@ function departureRow(string $ref): object
     return rowOf('catalog_product_departures', $ref, column: 'ref');
 }
 
+function withKitSold(string ...$refs): void
+{
+    $seeds = collect(KitSeeds::read('products'))->flatMap(fn (array $product): array => $product['departures'] ?? [])->keyBy('id');
+
+    withinTenant(tenantA(), function () use ($refs, $seeds): void {
+        foreach ($refs as $ref) {
+            DB::table('catalog_product_departures')->where('ref', $ref)->update(['sold' => (int) $seeds[$ref]['sold'], 'status' => $seeds[$ref]['status'] ?? 'abierta']);
+        }
+    });
+}
+
 function sequenceOf(string $docType, ?int $year = null): object
 {
     $year ??= CarbonImmutable::now('America/Lima')->year;
@@ -364,6 +376,14 @@ function webTravelers(int $adults, int $children = 0, int $infants = 0): array
 function siteOf(string $subdomain = 'andes', array $extra = []): array
 {
     return ['X-Forwarded-Host' => $subdomain.'.'.config('sites.domain'), ...$extra];
+}
+
+function mergeTenantSetting(string $section, array $values, ?Tenant $tenant = null): void
+{
+    withinTenant($tenant ?? tenantA(), function () use ($section, $values): void {
+        $current = (array) json_decode((string) (DB::table('sys_settings')->where('section', $section)->value('values') ?? '{}'), true);
+        DB::table('sys_settings')->updateOrInsert(['section' => $section], ['values' => json_encode([...$current, ...$values], JSON_UNESCAPED_UNICODE), 'updated_at' => now()]);
+    });
 }
 
 function detachFromPortfolio(string $clientCode, string $userCode): void

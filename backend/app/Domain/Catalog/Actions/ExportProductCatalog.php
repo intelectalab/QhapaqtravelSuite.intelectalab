@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Catalog\Actions;
 
 use App\Domain\Catalog\Support\ProductDirectory;
-use App\Domain\Shared\Audit\AuditLogger;
+use App\Domain\Iam\Models\User;
+use App\Domain\Reports\Actions\QueueRecordExport;
+use App\Domain\Reports\Support\RecordExports;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Collection;
 
@@ -28,16 +30,29 @@ final class ExportProductCatalog
         'featured' => 'Destacado',
     ];
 
-    public function __construct(private readonly ProductDirectory $directory, private readonly AuditLogger $audit) {}
+    public const MAX_ROWS = 5000;
 
-    public function __invoke(array $filters): array
+    public function __construct(private readonly ProductDirectory $directory, private readonly QueueRecordExport $queue) {}
+
+    public function __invoke(array $filters, User $actor): array
     {
-        $rows = $this->filtered($this->directory->list(), $filters);
+        $filters = array_intersect_key($filters, array_flip(self::FILTERS));
+        $rows = $this->filtered($this->directory->list(), $filters)->count();
 
-        if ($rows->count() > 5000) {
-            throw ApiException::unprocessable('EXPORT_TOO_LARGE', 'La exportación supera 5000 productos. Aplica un filtro y vuelve a intentarlo.');
+        if ($rows > self::MAX_ROWS) {
+            throw ApiException::unprocessable('EXPORT_TOO_LARGE', 'La exportación supera '.self::MAX_ROWS.' productos. Aplica un filtro y vuelve a intentarlo.');
         }
 
+        return [
+            ...($this->queue)($actor, RecordExports::CATALOG, 'Productos del catálogo', $filters, 'CSV'),
+            'filename' => 'productos-'.now('America/Lima')->format('Ymd-Hi').'.csv',
+            'content_type' => 'text/csv; charset=UTF-8',
+        ];
+    }
+
+    public function build(array $filters): array
+    {
+        $rows = $this->filtered($this->directory->list(), $filters)->take(self::MAX_ROWS);
         $handle = fopen('php://temp', 'w+');
         fputcsv($handle, array_values(self::COLUMNS));
         foreach ($rows as $row) {
@@ -60,17 +75,7 @@ final class ExportProductCatalog
         $csv = "\u{FEFF}".stream_get_contents($handle);
         fclose($handle);
 
-        $described = collect($filters)->map(fn (string $value, string $key) => "{$key}={$value}")->implode(', ');
-        $this->audit->log('Exportación', 'catalog-products', 'exportar', null, 'Productos del catálogo · CSV · '.$rows->count().' filas'.($described === '' ? '' : " · {$described}"));
-
-        return [
-            'format' => 'CSV',
-            'filename' => 'productos-'.now('America/Lima')->format('Ymd-Hi').'.csv',
-            'content_type' => 'text/csv; charset=UTF-8',
-            'rows' => $rows->count(),
-            'filters' => (object) $filters,
-            'content' => $csv,
-        ];
+        return ['content' => $csv, 'rows' => $rows->count()];
     }
 
     private function filtered(Collection $rows, array $filters): Collection

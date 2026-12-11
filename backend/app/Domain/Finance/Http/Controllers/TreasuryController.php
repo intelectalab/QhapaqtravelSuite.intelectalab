@@ -16,6 +16,7 @@ use App\Domain\Finance\Support\TreasuryRouting;
 use App\Domain\Finance\Support\TreasurySettings;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Http\CursorPage;
+use App\Domain\Shared\Http\Includes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -29,7 +30,7 @@ final class TreasuryController
 
     public function index(Request $request, TreasuryDirectory $directory): JsonResponse
     {
-        return response()->json(['data' => $directory->overview($this->actor($request))]);
+        return response()->json(['data' => $directory->overview($this->actor($request), Includes::wants($request, 'movements'))]);
     }
 
     public function movements(Request $request, TreasuryDirectory $directory): JsonResponse

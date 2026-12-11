@@ -21,8 +21,11 @@ Route::middleware('platform.user:verified,admin.tenant.manage')->name('vitrina.'
         Route::post('listings/{code}/decision', 'decide')->name('listings.decision');
         Route::post('agencies/{code}/verify', 'verify')->name('agencies.verify');
         Route::get('funnel', 'funnel')->name('funnel');
-        Route::get('posts', 'posts')->name('posts.index');
-        Route::post('posts', 'storePost')->name('posts.store');
-        Route::patch('posts/{id}', 'updatePost')->name('posts.update');
     });
+});
+
+Route::middleware('platform.user:verified,platform.blog.manage')->prefix('showcase')->name('vitrina.showcase.')->controller(PlatformShowcaseController::class)->group(function (): void {
+    Route::get('posts', 'posts')->name('posts.index');
+    Route::post('posts', 'storePost')->name('posts.store');
+    Route::patch('posts/{id}', 'updatePost')->name('posts.update');
 });

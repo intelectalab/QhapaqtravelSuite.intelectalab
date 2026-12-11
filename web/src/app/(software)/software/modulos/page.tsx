@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { landingAlternates } from "@/lib/landing-seo";
+import { softwareOrigin } from "@/lib/server/landing-content";
 import { CallToAction, Journey } from "@/features/software/Blocks";
 import { getPlansCatalog } from "@/features/software/data";
 import { FeatureAvailability } from "@/features/software/FeatureAvailability";
@@ -7,10 +9,13 @@ import { ArrowLink, PageHero, Section, SectionHead } from "@/features/software/S
 import { NAV_GROUPS } from "@/config/navigation";
 import { MODULE_AREAS, MODULE_SCREEN_COUNT, trialDays } from "@/lib/software";
 
-export const metadata: Metadata = {
-  title: "Módulos",
-  description: "CRM, catálogo turístico, cotizaciones, reservas, operaciones, finanzas, canales y administración: los módulos de KipuControl.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Módulos",
+    description: "CRM, catálogo turístico, cotizaciones, reservas, operaciones, finanzas, canales y administración: los módulos de KipuControl.",
+    alternates: landingAlternates(`${await softwareOrigin()}/software/modulos`),
+  };
+}
 
 export default async function ModulosPage() {
   const catalog = await getPlansCatalog();

@@ -33,7 +33,7 @@ final class ManageAgencyMail
             'password' => ['nullable', 'string', 'max:200'],
             'from_name' => ['nullable', 'string', 'max:120'],
             'host' => ['exclude_unless:provider,otro', 'required', 'string', 'max:150', 'regex:/^[A-Za-z0-9.-]+$/'],
-            'port' => ['exclude_unless:provider,otro', 'required', 'integer', Rule::in([25, 465, 587, 2525])],
+            'port' => ['exclude_unless:provider,otro', 'required', 'integer', Rule::in(AgencyMailbox::ports())],
             'encryption' => ['exclude_unless:provider,otro', 'required', Rule::in(['ssl', 'tls', 'none'])],
         ], [
             'provider.*' => 'Elige dónde está tu correo.',
@@ -41,7 +41,7 @@ final class ManageAgencyMail
             'password.*' => 'La clave de aplicación admite hasta 200 caracteres.',
             'from_name.*' => 'El nombre del remitente admite hasta 120 caracteres.',
             'host.*' => 'Escribe el servidor SMTP de tu correo.',
-            'port.*' => 'Elige el puerto: 465, 587, 25 o 2525.',
+            'port.*' => AgencyMailbox::localRelay() ? 'Elige el puerto: 465, 587, 25, 2525 o 1025 (Mailpit en local).' : 'Elige el puerto: 465, 587, 25 o 2525.',
             'encryption.*' => 'Elige el cifrado de la conexión.',
         ])->validate();
 
@@ -50,7 +50,7 @@ final class ManageAgencyMail
         $samePassword = $password === '' && mb_strtolower((string) ($before['address'] ?? '')) === mb_strtolower((string) $data['address']);
         $password = $samePassword ? $this->mailbox->password($before) : $password;
 
-        if ($password === '') {
+        if ($password === '' && ! AgencyMailbox::localRelay()) {
             throw ApiException::unprocessable('VALIDATION_ERROR', 'Escribe la clave de aplicación de tu correo.', ['field' => 'password']);
         }
 

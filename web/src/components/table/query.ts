@@ -1,12 +1,12 @@
 import { normalize } from "@/lib/format";
 import type { FilterConfig, MetricFilter, SortDirection, SortOption, SortType } from "./types";
 
-export const ROW_OPTIONS = [8, 16, 25, 50, 100, 500];
+export const ROW_OPTIONS = [6, 12, 25, 50, 100, 500];
 
 export const MAX_ROWS = 1000;
 
 export const LONG_PAGE = 12;
-export const DEFAULT_ROWS = 8;
+export const DEFAULT_ROWS = 6;
 
 export const SORT_DIRECTIONS: Record<SortType, { first: SortDirection; asc: string; desc: string }> = {
   text: { first: "asc", asc: "A → Z", desc: "Z → A" },

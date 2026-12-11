@@ -15,7 +15,7 @@ export interface PortalAdvisor {
 
 export interface PortalSession {
   role: PortalRole;
-  agency: { name: string; initials: string; email: string | null; phone: string | null };
+  agency: { name: string; initials: string; email: string | null; phone: string | null; logo?: { light: string; dark: string } | null };
   client: { code: string; name: string; email: string | null };
   user: { name: string; email: string; color: string | null };
   trip: string | null;

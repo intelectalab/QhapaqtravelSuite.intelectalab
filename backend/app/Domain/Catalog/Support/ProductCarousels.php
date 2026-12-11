@@ -11,7 +11,7 @@ use stdClass;
 
 final class ProductCarousels
 {
-    public function __construct(private readonly TenantContext $context, private readonly ProductSubresourceViews $views) {}
+    public function __construct(private readonly TenantContext $context, private readonly ProductSubresourceViews $views, private readonly SitePhotoRule $rule) {}
 
     public function overview(): array
     {
@@ -35,7 +35,7 @@ final class ProductCarousels
             ];
         })->all();
 
-        return ['subdomain' => $this->subdomain(), 'items' => $items];
+        return ['subdomain' => $this->subdomain(), 'photo_rule' => $this->rule->summary(), 'items' => $items];
     }
 
     public function show(string $code): array
@@ -43,7 +43,7 @@ final class ProductCarousels
         $product = $this->views->product($code);
         $row = $this->products()->where('p.id', $product->id)->first();
 
-        return ['subdomain' => $this->subdomain(), 'product' => $this->summary($row), 'photos' => $this->views->media($product)];
+        return ['subdomain' => $this->subdomain(), 'photo_rule' => $this->rule->summary(), 'product' => $this->summary($row), 'photos' => $this->views->media($product)];
     }
 
     private function products(): Builder
@@ -59,7 +59,7 @@ final class ProductCarousels
 
     private function summary(stdClass $row): array
     {
-        return ['code' => $row->code, 'name' => $row->name, 'slug' => $row->slug, 'status' => $row->status, 'type' => $row->type_name, 'destination' => $row->destination_name, 'on_site' => (bool) $row->is_ecommerce && $row->status === 'ACTIVE' && $row->slug !== null];
+        return ['code' => $row->code, 'name' => $row->name, 'slug' => $row->slug, 'status' => $row->status, 'type' => $row->type_name, 'destination' => $row->destination_name, 'on_site' => (bool) $row->is_ecommerce && $row->status === 'ACTIVE' && $row->slug !== null, 'for_site' => (bool) $row->is_ecommerce];
     }
 
     private function subdomain(): string

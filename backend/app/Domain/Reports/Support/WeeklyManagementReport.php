@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Reports\Support;
 
+use App\Domain\Finance\Support\DebtAging;
+use App\Domain\Finance\Support\NetSales;
 use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Brick\Math\BigDecimal;
@@ -62,9 +64,10 @@ final class WeeklyManagementReport
     {
         [$start, $end] = $this->bounds($from, $to);
         $sold = $this->sold()->where('r.created_at', '>=', $start)->where('r.created_at', '<', $end);
-        $totals = (clone $sold)->selectRaw('coalesce(sum(r.total_amount * coalesce(r.fx_rate, 1)), 0) as sales, count(*) as total')->first();
+        $totals = (clone $sold)->selectRaw('coalesce(sum(r.total_amount * coalesce(r.fx_rate, 1)), 0) as sales, coalesce(sum('.NetSales::sql('r.total_amount', 'r.currency', 'r.fx_rate').'), 0) as net, count(*) as total')->first();
         $cost = (string) ((clone $sold)->join('booking_reservation_services as s', 's.reservation_id', '=', 'r.id')->where('s.status', '<>', 'cancelado')->selectRaw('coalesce(sum(s.cost_amount * coalesce(s.fx_rate, 1)), 0) as cost')->value('cost') ?? '0');
         $sales = Decimal::money($totals->sales ?? '0');
+        $net = Decimal::money($totals->net ?? '0');
         $count = (int) ($totals->total ?? 0);
         $collected = DB::table('fin_payments')->where('status', 'aplicado')->where('kind', 'cobro')->whereBetween('paid_on', [$from->toDateString(), $to->toDateString()])
             ->selectRaw('coalesce(sum(amount * coalesce(fx_rate, 1)), 0) as total')->value('total');
@@ -74,7 +77,7 @@ final class WeeklyManagementReport
             'sales' => $sales,
             'reservations' => $count,
             'ticket' => $count > 0 ? $sales->dividedBy($count, 2, RoundingMode::HALF_UP) : null,
-            'margin_pct' => $sales->isPositive() && Decimal::of($cost)->isPositive() ? $sales->minus(Decimal::of($cost))->multipliedBy(100)->dividedBy($sales, 1, RoundingMode::HALF_UP) : null,
+            'margin_pct' => $net->isPositive() && Decimal::of($cost)->isPositive() ? $net->minus(Decimal::of($cost))->multipliedBy(100)->dividedBy($net, 1, RoundingMode::HALF_UP) : null,
             'collected' => Decimal::money($collected ?? '0'),
             'quotes' => (clone $quotes)->count(),
             'quotes_won' => DB::table('quote_quotes')->whereNull('deleted_at')->whereIn('status', ['aprobada', 'convertida'])->where('updated_at', '>=', $start)->where('updated_at', '<', $end)->count(),
@@ -135,17 +138,11 @@ final class WeeklyManagementReport
     private function collection(CarbonImmutable $today): array
     {
         $rows = DB::table('fin_receivables')->whereNull('deleted_at')->whereNotIn('status', ['pagada', 'cancelada'])->get(['amount', 'paid_amount', 'fx_rate', 'due_date']);
-        $buckets = ['Por vencer' => BigDecimal::zero(), '1 a 30 días' => BigDecimal::zero(), '31 a 60 días' => BigDecimal::zero(), 'Más de 60 días' => BigDecimal::zero()];
+        $buckets = array_fill_keys(DebtAging::LABELS, BigDecimal::zero());
         $counts = array_fill_keys(array_keys($buckets), 0);
 
         foreach ($rows as $row) {
-            $late = (int) CarbonImmutable::parse($row->due_date, $today->getTimezone())->diffInDays($today, false);
-            $key = match (true) {
-                $late <= 0 => 'Por vencer',
-                $late <= 30 => '1 a 30 días',
-                $late <= 60 => '31 a 60 días',
-                default => 'Más de 60 días',
-            };
+            $key = DebtAging::bucket((int) CarbonImmutable::parse($row->due_date, $today->getTimezone())->diffInDays($today, false));
             $buckets[$key] = $buckets[$key]->plus(Decimal::of($row->amount)->minus(Decimal::of($row->paid_amount))->multipliedBy(Decimal::of($row->fx_rate ?: '1')));
             $counts[$key]++;
         }

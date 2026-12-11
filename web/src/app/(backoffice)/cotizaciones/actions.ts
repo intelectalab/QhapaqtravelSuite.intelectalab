@@ -112,6 +112,7 @@ export async function createAlternativeVersion(_state: ConvertState, form: FormD
   const dates = [...form.entries()]
     .filter(([key, value]) => key.startsWith("date_") && typeof value === "string" && value !== "")
     .map(([key, value]) => ({ line: Number(key.slice(5)), date: String(value) }));
+  if (dates.length < Number(form.get("required_dates") ?? 0)) return { message: "Elige una salida alternativa para cada ítem bloqueado.", done: false };
   const lock = Number(form.get("lock_version"));
   const body = { ...(dates.length > 0 ? { dates } : {}), ...(Number.isInteger(lock) ? { lock_version: lock } : {}) };
   const result = await apiFetch<{ code: string; version?: number }>(`/quotes/${encodeURIComponent(code)}/versions`, { method: "POST", body });

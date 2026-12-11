@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
@@ -51,6 +52,27 @@ it('la ficha del proveedor trae servicios, productos, reservas y cuentas por pag
     $this->getJson('/api/v1/catalog/providers/PRV-999')->assertNotFound();
 });
 
+it('las cifras de reservas del proveedor cuentan todos los servicios aunque la tabla muestre los 60 más recientes', function () {
+    actingAsSeed('U01');
+    $provider = supplyProvider('PRV-004');
+    $future = date('Y-m-d', strtotime('+30 days'));
+    withinTenant(tenantA(), function () use ($provider, $future): void {
+        $row = Arr::except((array) DB::table('booking_reservation_services')->where('provider_id', $provider->id)->first(), ['id', 'created_at', 'updated_at']);
+        foreach (range(1, 40) as $n) {
+            DB::table('booking_reservation_services')->insert([...$row, 'code' => "SV-CNT-{$n}", 'status' => 'pendiente', 'service_date' => $future, 'confirmation_code' => null, 'replaced_by_id' => null, 'alt_of_id' => null]);
+        }
+    });
+    $expected = withinTenant(tenantA(), fn () => DB::table('booking_reservation_services as s')->join('booking_reservations as r', 'r.id', '=', 's.reservation_id')->whereNull('r.deleted_at')->where('s.provider_id', $provider->id)
+        ->selectRaw("count(*) as total, count(*) filter (where s.status in ('solicitado', 'pendiente')) as pending")->first());
+
+    $data = $this->getJson('/api/v1/catalog/providers/PRV-004')->assertOk()->json('data');
+
+    expect($data['reservations'])->toHaveCount(60)
+        ->and($data['reservation_counts']['total'])->toBe((int) $expected->total)->toBeGreaterThan(60)
+        ->and($data['reservation_counts']['pending'])->toBe((int) $expected->pending)->toBeGreaterThanOrEqual(40)
+        ->and($data['reservation_counts']['upcoming'])->toBeGreaterThanOrEqual(40);
+});
+
 it('renueva el contrato y califica al proveedor con auditoría', function () {
     actingAsSeed('U05');
     $before = supplyProvider('PRV-004');
@@ -77,6 +99,7 @@ it('ventas y finanzas no renuevan ni califican proveedores', function (string $u
 
 it('la venta directa suma lo vendido, deja el registro confirmado y valida versión y cupo', function () {
     actingAsSeed('U05');
+    withKitSold('SAL-0402', 'SAL-0405');
     $departure = departureRow('SAL-0405');
 
     $response = $this->postJson('/api/v1/catalog/departures/SAL-0405/confirm-seats', ['quantity' => 2, 'reference' => 'RES-2026-00042', 'lock_version' => $departure->lock_version], critical())->assertOk();

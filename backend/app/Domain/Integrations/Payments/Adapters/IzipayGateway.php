@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace App\Domain\Integrations\Payments\Adapters;
 
 use App\Domain\Integrations\Contracts\SavesCards;
+use App\Domain\Integrations\Contracts\WalletPayments;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
 use App\Domain\Integrations\Data\PaymentWebhook;
 use Illuminate\Http\Client\PendingRequest;
 
-final class IzipayGateway extends GatewayAdapter implements SavesCards
+final class IzipayGateway extends GatewayAdapter implements SavesCards, WalletPayments
 {
     public const API = 'https://api.micuentaweb.pe/api-payment/V4';
 
     public const STATIC = 'https://static.micuentaweb.pe/static/js/krypton-client/V4.0';
+
+    public const PENDING_METHODS = ['pagoefectivo' => 'El cobro con PagoEfectivo por Izipay se activa cuando se valide con la cuenta de la agencia. Por ahora elige otro medio de pago.'];
+
+    public function walletMethods(string $currency): array
+    {
+        return [];
+    }
+
+    public function payWallet(string $method, PaymentRequest $request, string $phone, string $code): AdapterResult
+    {
+        return $this->declined('metodo', self::PENDING_METHODS[$method] ?? 'Izipay no cobra con ese medio de pago.');
+    }
 
     public function createCharge(PaymentRequest $request): AdapterResult
     {

@@ -153,8 +153,11 @@ export interface AiJob {
   after?: { text?: string; title?: string; desc?: string } | null;
   applied_ref?: string | null;
   warning?: string | null;
+  unverified?: string[];
   images?: AiImage[];
 }
+
+export const aiJobRunning = (status: string) => status === "en_cola" || status === "procesando";
 
 export interface AiBalance {
   balance: number;

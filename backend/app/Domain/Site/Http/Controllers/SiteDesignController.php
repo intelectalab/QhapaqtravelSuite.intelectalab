@@ -8,6 +8,7 @@ use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Iam\Models\User;
 use App\Domain\Site\Support\SiteDesign;
 use App\Domain\Site\Support\SiteDesignStudio;
+use App\Domain\Site\Support\SiteLogo;
 use App\Domain\Site\Support\SiteProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -80,9 +81,17 @@ final class SiteDesignController
 
         return response((string) Storage::disk((string) $image->storage_disk)->get((string) $image->storage_path), 200, [
             'Content-Type' => $image->mime,
-            'Cache-Control' => 'public, max-age=86400, immutable',
+            'Cache-Control' => 'public, max-age=3600',
             'X-Content-Type-Options' => 'nosniff',
+            ...($image->mime === 'image/svg+xml' ? ['Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; sandbox"] : []),
         ]);
+    }
+
+    public function logoUsage(Request $request, SiteLogo $logo): JsonResponse
+    {
+        $data = $request->validate(['use_in_documents' => ['required', 'boolean']], ['use_in_documents.*' => 'Indica si el logo del sitio se usa en documentos y portales.']);
+
+        return response()->json(['data' => ['use_in_documents' => $logo->setUseInDocuments((bool) $data['use_in_documents'], $this->user($request))]]);
     }
 
     public function productPhoto(string $key, ProductPhotos $photos): Response

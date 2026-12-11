@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { addProductRate, createProductFromDraft, previewProductDraft, removeProductRate, saveProductSection, setProductRateActive, updateProductRate, type ProductSection, type WizardFailure } from "@/app/(backoffice)/catalogo/productos/wizard-actions";
 import { Button } from "@/components/ui/Button";
 import { SidePanel } from "@/components/ui/SidePanel";
+import { PanelHelpButton } from "@/features/help/PanelHelpButton";
 import { StepIndicator } from "@/components/ui/StepIndicator";
 import { PRODUCT_STEPS, type ProductDraft, type ProductEditorState, type ProductFormOptions, type ProductRateDraft, type ProductReview } from "@/lib/catalog";
 import { draftFromState, emptyDraft, SECTION_OF_STEP, stepSummary, type DraftPatch } from "./draft";
@@ -171,7 +172,7 @@ export function ProductWizard({ options, initial, open, onOpenChange, initialSte
     <RatesStep key="6" {...props} review={review} saved={saved ? saved.rates : null} onAdd={addRate} onToggle={toggleRate} onUpdate={updateRate} onRemove={removeRate} />,
     <SeasonsStep key="7" {...props} rates={rates} />,
     <AvailabilityStep key="8" {...props} />,
-    <ContentStep key="9" {...props} />,
+    <ContentStep key="9" {...props} productCode={saved?.code ?? null} onUploaded={(lock_version) => setSaved((current) => (current ? { ...current, lock_version } : current))} />,
     <PublishStep key="10" {...props} review={review} creating={creating} onGo={setStep} />,
   ];
 
@@ -185,6 +186,7 @@ export function ProductWizard({ options, initial, open, onOpenChange, initialSte
       onOpenChange={onOpenChange}
       size="wide"
       bodyId={BODY}
+      headerExtra={<PanelHelpButton path="/catalogo/productos/nuevo" />}
       title={title}
       description={creating ? "Se crea en borrador: editable y no comercializable hasta pasar revisión, aprobación y el checklist de activación." : `${saved?.code} · cada paso se guarda al pasar al siguiente.`}
       subheader={<StepIndicator steps={PRODUCT_STEPS} hints={summaries} current={step} done={(index) => done.has(index)} failed={(index) => failure?.step === index} reachable={(index) => index <= furthest && !busy} onSelect={setStep} />}

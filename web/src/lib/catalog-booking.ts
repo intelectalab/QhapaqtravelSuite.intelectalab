@@ -132,7 +132,7 @@ export interface ProductBookingConfig {
     effective_modes: string[];
   };
   pickup: { required: boolean; ask_flight: boolean; points: { id: string; sequence: number; label: string; kind: string; requires_address: boolean }[] };
-  rules: ProductRuleState[];
+  rules?: ProductRuleState[];
   summary: { ranges: number; pax: string; addons: number; lodging: { cities: number; nights: number } | null; payment: string[]; pickup_points: number; overrides: number };
   options: {
     currencies: string[];

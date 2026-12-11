@@ -15,7 +15,7 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMargin, formatMoney } from "@/lib/format";
 import type { QuoteDetail } from "@/lib/quotes";
 
 const initial: QuoteStepState = { message: null, done: false };
@@ -84,7 +84,9 @@ function NewVersionSwitch({ version }: { version: number }) {
   return <SwitchField label="Crear una nueva versión para ajustar" hint={`Se copia la versión ${version} como borrador para aplicar lo que pidió el cliente.`} name="new_version" checked={on} onCheckedChange={setOn} />;
 }
 
-function SendFields({ quote }: { quote: QuoteDetail }) {
+export const PLATFORM_MAIL_NOTICE = "Tu agencia aún no conecta su correo: el envío por correo sale con la cuenta de KipuControl y las respuestas del cliente llegan a tu correo de contacto. Conéctalo en Administración › Integraciones.";
+
+export function SendFields({ quote }: { quote: QuoteDetail }) {
   const internalOk = !quote.internal?.required || quote.internal.status === "aprobada";
   const valid = quote.days_left === null || quote.days_left >= 0;
   return (
@@ -94,6 +96,7 @@ function SendFields({ quote }: { quote: QuoteDetail }) {
         <CheckRow ok title="Documento" detail={`Se comparte la propuesta de la versión ${quote.version} con su PDF.`} />
         <CheckRow ok title="Enlace con token" detail={quote.share?.active ? `Se usa el enlace activo, vigente hasta el ${formatDate(quote.share.expires_at ?? quote.valid_until)}.` : "Se crea al enviar y vence con la cotización."} />
         <CheckRow ok={valid} warn={!valid} title="Validez" detail={valid ? `Válida hasta el ${formatDate(quote.valid_until)}.` : "La validez ya pasó: se renueva al enviar el borrador."} />
+        {quote.mail_sender === "plataforma" && <CheckRow ok={false} warn title="Correo de salida" detail={PLATFORM_MAIL_NOTICE} />}
       </ul>
       <ChipToggleGroup label="Canales" name="channels" options={SEND_CHANNELS} defaultValue={["Email"]} hint="Elige uno o varios. Se registra un envío por canal." />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -205,7 +208,7 @@ export function QuoteLifecycleActions({ quote }: { quote: QuoteDetail }) {
     );
   } else if (status === "borrador" && blockedInternal && can.send) {
     actions.push(
-      <LockedButton key="send-blocked" reason={`Bloqueada: requiere la aprobación de Gerencia${quote.margin_pct !== null ? ` (margen ${quote.margin_pct} %)` : ""}`} testId="quote-send-blocked">
+      <LockedButton key="send-blocked" reason={`Bloqueada: requiere la aprobación de Gerencia${quote.margin_pct !== null ? ` (margen ${formatMargin(quote.margin_pct)})` : ""}`} testId="quote-send-blocked">
         Enviar al cliente
       </LockedButton>,
     );

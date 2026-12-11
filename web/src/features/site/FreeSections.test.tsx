@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { freeSectionLabel, freeSectionLink, freeSectionReady, isFreeSection, localized, mapsHref, newFreeSection, newFreeSectionId, type SiteFreeSection } from "@/lib/site-design";
+import { freeSectionLabel, freeSectionLink, freeSectionReady, insidePeruMap, isFreeSection, localized, mapsHref, newFreeSection, newFreeSectionId, type SiteFreeSection } from "@/lib/site-design";
 import type { SiteLocale } from "@/lib/site-i18n";
 import { FreeSection } from "./FreeSections";
 import { SiteProvider } from "./SiteContext";
@@ -84,5 +84,52 @@ describe("secciones libres de la portada", () => {
       </SiteProvider>,
     );
     expect(screen.queryByText(/° S/)).toBeNull();
+  });
+
+  it("una ubicación fuera del Perú no dibuja el mapa: muestra la dirección, el punto y cómo llegar", () => {
+    show({ ...newFreeSection("ubicacion"), address: "Calle Gran Vía 1, Madrid", lat: 40.42, lng: -3.7 });
+    expect(insidePeruMap(40.42, -3.7)).toBe(false);
+    expect(insidePeruMap(-13.5, -72)).toBe(true);
+    expect(screen.getByText("40.42° N · 3.70° O")).toBeInTheDocument();
+    expect(screen.queryByRole("figure")).toBeNull();
+    expect(screen.getByRole("link", { name: /Cómo llegar/ })).toHaveAttribute("href", expect.stringContaining("query=40.42%2C-3.7"));
+  });
+
+  it("servicios, colección y salidas de hoy leen los datos reales y se ocultan sin datos", () => {
+    const home = {
+      kinds: [{ kind: "tours", count: 3, from: { amount: 120, currency: "PEN" }, image: null }],
+      collections: [{ category: "Cultural", count: 1, items: [] }],
+      today: [],
+    };
+    render(
+      <SiteProvider value={{ agencia: "andes", base: "/sitio/andes", name: "Andes", locale: "en", design: null }}>
+        <FreeSection section={newFreeSection("servicios")} data={home} />
+        <FreeSection section={{ ...newFreeSection("colecciones"), category: "Cultural" }} data={home} />
+        <FreeSection section={newFreeSection("horarios_hoy")} data={home} />
+      </SiteProvider>,
+    );
+    expect(screen.getByTestId("site-free:servicios")).toBeInTheDocument();
+    expect(screen.getByText("3 options available")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Tours/ })).toHaveAttribute("href", "/sitio/andes/tours?tipo=tours");
+    expect(screen.queryByTestId("site-free:colecciones")).toBeNull();
+    expect(screen.queryByTestId("site-free:horarios_hoy")).toBeNull();
+    expect(freeSectionReady({ ...newFreeSection("colecciones"), category: "" }, "es")).toBe(false);
+  });
+
+  it("prensa, clientes y casos muestran lo que escribe la agencia, con enlace externo y en su idioma", () => {
+    const item = { quote: { es: "La mejor agencia", en: "The best agency" }, name: "El Comercio", origin: { es: "Marzo", en: "March" }, href: "https://elcomercio.pe/nota", image_id: null };
+    render(
+      <SiteProvider value={{ agencia: "andes", base: "/sitio/andes", name: "Andes", locale: "en", design: null }}>
+        <FreeSection section={{ ...newFreeSection("prensa"), title: { es: "", en: "" }, items: [item] }} />
+        <FreeSection section={{ ...newFreeSection("clientes"), items: [{ ...item, name: "Minera Andina", href: "https://minera.pe" }, { ...item, name: "" }] }} />
+        <FreeSection section={{ ...newFreeSection("casos"), items: [{ ...item, name: "Colegio San Andrés", href: "" }] }} />
+      </SiteProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "In the press" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Read the article/ })).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: /Minera Andina/ })).toHaveAttribute("href", "https://minera.pe");
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText("Colegio San Andrés")).toBeInTheDocument();
+    expect(freeSectionLabel({ ...newFreeSection("clientes"), title: { es: "", en: "" }, items: [{ ...item, name: "Minera Andina" }] }, "Clientes")).toBe("Clientes: Minera Andina");
   });
 });

@@ -52,8 +52,7 @@ final class OrderWorkflow
                 throw ApiException::conflict('OPS-BR-02', 'Esta reserva ya tiene una orden operativa.');
             }
 
-            $services = DB::table('booking_reservation_services')->where('reservation_id', $reservation->id)->where('status', '<>', 'cancelado')
-                ->whereIn('service_kind', OrderDirectory::REPLICATED_KINDS)->orderBy('service_date')->orderBy('service_time')->get(['id', 'name', 'service_date', 'service_time']);
+            $services = $this->assignable((string) $reservation->id);
             $code = $this->sequences->next('ops_order', year: (int) substr((string) $reservation->travel_from, 0, 4));
             $orderId = (string) Str::uuid7();
             DB::table('ops_orders')->insert([
@@ -61,7 +60,7 @@ final class OrderWorkflow
                 'code' => $code,
                 'reservation_id' => $reservation->id,
                 'title' => $reservation->title,
-                'status' => $services->isEmpty() ? 'planificada' : 'pendiente_asignacion',
+                'status' => $services === [] ? 'planificada' : 'pendiente_asignacion',
                 'coordinator_id' => $coordinatorId,
                 'date_from' => $reservation->travel_from,
                 'date_to' => $reservation->travel_to,
@@ -84,11 +83,37 @@ final class OrderWorkflow
                 ]);
             }
 
-            $this->audit->log('Orden operativa', $code, 'crear', null, "{$reservation->code} · {$services->count()} servicios");
+            $this->audit->log('Orden operativa', $code, 'crear', null, "{$reservation->code} · ".count($services).' servicios');
             app(ReservationNotices::class)->orderCreated($orderId, $code, DB::table('ops_orders')->where('id', $orderId)->value('coordinator_id'), (string) $actor->getKey());
 
             return $code;
         });
+    }
+
+    public function preview(string $reservationId, string $status): array
+    {
+        $existing = DB::table('ops_orders')->where('reservation_id', $reservationId)->whereNull('deleted_at')->value('code');
+        $orderable = in_array($status, ReservationLifecycle::ORDERABLE, true);
+        $services = $this->assignable($reservationId);
+
+        return [
+            'ready' => $orderable && $existing === null,
+            'blocker' => match (true) {
+                $existing !== null => "Esta reserva ya tiene la orden operativa {$existing}.",
+                ! $orderable => 'Solo una reserva confirmada, pendiente de pago o de proveedor, reprogramada o en operación genera orden operativa.',
+                default => null,
+            },
+            'existing_order' => $existing,
+            'status' => $services === [] ? 'planificada' : 'pendiente_asignacion',
+            'tasks' => self::DEFAULT_TASKS,
+            'assignments' => array_map(fn (object $service): array => ['name' => $service->name, 'date' => $service->service_date, 'time' => $service->service_time === null ? null : substr((string) $service->service_time, 0, 5)], $services),
+        ];
+    }
+
+    private function assignable(string $reservationId): array
+    {
+        return DB::table('booking_reservation_services')->where('reservation_id', $reservationId)->where('status', '<>', 'cancelado')
+            ->whereIn('service_kind', OrderDirectory::REPLICATED_KINDS)->where('requires_assignment', true)->orderBy('service_date')->orderBy('service_time')->get(['id', 'name', 'service_date', 'service_time'])->all();
     }
 
     public function update(string $code, string $coordinatorId, User $actor): void

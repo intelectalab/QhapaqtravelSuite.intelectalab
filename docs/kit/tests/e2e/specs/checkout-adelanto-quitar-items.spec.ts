@@ -72,6 +72,49 @@ test.describe('Checkout · adelanto y quitar ítems @fase2 @motor @responsive', 
     } finally { await restore(); }
   });
 
+  test('pago total elegido en el widget: el checkout cobra el total hoy', async ({ page }) => {
+    await page.goto(R.widget(PRD011.code, '?lang=es&currency=USD'));
+    await page.getByTestId(T.bkDay('2026-10-12')).click();
+    await page.getByTestId(T.bkPaxInc('chd')).click();
+    await page.getByTestId(T.bkPaxInc('inf')).click();
+    await page.getByTestId(T.bkLodgingToggle).check();
+    await page.getByTestId(T.bkAddonInc('ADD-1101')).click();
+    await page.getByTestId(T.bkPayMode('total')).check();
+    await expect(page.getByTestId(T.bkTotal)).toHaveAttribute('data-amount', WIDGET_USD.before.total);
+
+    await page.getByTestId(T.bkContinue).click();
+    await expect(page).toHaveURL(new RegExp(`${R.checkout}`));
+    await expect(page.getByTestId(T.checkoutPayMode('total'))).toBeChecked();
+    await expect(page.getByTestId(T.checkoutAmountToday)).toHaveAttribute('data-amount', WIDGET_USD.before.total);
+  });
+
+  test('R-PAY-LATER encendida: pagar después guarda los cupos sin cobrar hoy', async ({ page }) => {
+    const restore = await setRule('R-PAY-LATER', true);
+    try {
+      await page.goto(R.widget(PRD011.code, '?lang=es&currency=USD'));
+      await page.getByTestId(T.bkDay('2026-10-12')).click();
+      await page.getByTestId(T.bkPayMode('pagar_despues')).check();
+      await expect(page.getByTestId(T.bkPayMode('pagar_despues'))).toBeChecked();
+
+      await page.getByTestId(T.bkContinue).click();
+      await expect(page).toHaveURL(new RegExp(`${R.checkout}`));
+      await expect(page.getByTestId(T.checkoutPayMode('pagar_despues'))).toBeChecked();
+      await expect(page.getByTestId(T.checkoutAmountToday)).toHaveAttribute('data-amount', '0.00');
+
+      await page.getByTestId(T.checkoutPayMode('adelanto')).check();
+      await expect(page.getByTestId(T.checkoutAmountToday)).not.toHaveAttribute('data-amount', '0.00');
+    } finally { await restore(); }
+  });
+
+  test('R-PAY-LATER apagada: el widget no ofrece pagar después', async ({ page }) => {
+    const restore = await setRule('R-PAY-LATER', false);
+    try {
+      await page.goto(R.widget(PRD011.code, '?lang=es&currency=USD'));
+      await page.getByTestId(T.bkDay('2026-10-12')).click();
+      await expect(page.getByTestId(T.bkPayMode('pagar_despues'))).toHaveCount(0);
+    } finally { await restore(); }
+  });
+
   test('R-DEPOSIT apagada: solo pago total', async ({ page }) => {
     const restore = await setRule('R-DEPOSIT', false);
     try {

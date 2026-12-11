@@ -280,7 +280,7 @@ return [
         'module' => 'Canales',
         'screen' => '/canales/cms',
         'title' => 'CMS',
-        'summary' => 'Páginas, artículos, banners, landings y textos legales del sitio web y los portales, con un flujo de revisión antes de publicar.',
+        'summary' => 'Páginas, banners, landings y textos legales del sitio web y los portales, con un flujo de revisión antes de publicar. Los artículos del blog están en Canales › Blog.',
         'steps' => [
             ['title' => 'Crear un contenido', 'text' => 'Pulsa «Nuevo contenido», escribe el título, elige tipo y canal, y redacta el cuerpo. Usa ## para subtítulos y - para listas. Si dejas la URL vacía, se genera desde el título. Se guarda como borrador con «Crear borrador».'],
             ['title' => 'Enviar a revisión y aprobar', 'text' => 'En la fila pulsa «Enviar a revisión». Quien revisa puede «Aprobar» o «Devolver a borrador» con un motivo que el autor verá en la bitácora.'],
@@ -293,7 +293,30 @@ return [
             ['question' => 'No puedo archivar un contenido', 'answer' => 'Un contenido publicado no se archiva. Despublícalo antes y luego archívalo.'],
             ['question' => '¿Para qué sirve la vigencia?', 'answer' => 'En banners y landings define desde y hasta cuándo se muestran. En el resto puedes dejarla vacía y queda sin límite.'],
         ],
-        'keywords' => ['página', 'blog', 'banner', 'seo', 'publicar', 'contenido'],
+        'keywords' => ['página', 'banner', 'legal', 'seo', 'publicar', 'contenido'],
+        'roles' => [],
+    ],
+    [
+        'slug' => 'canales-blog',
+        'audience' => 'agency',
+        'module' => 'Canales',
+        'screen' => '/canales/blog',
+        'title' => 'Blog',
+        'summary' => 'Los artículos del blog de tu sitio web: se escriben con un editor que respeta el formato y pasan por revisión antes de publicarse.',
+        'steps' => [
+            ['title' => 'Escribir un artículo', 'text' => 'Pulsa «Nuevo artículo». Escribe el título, el resumen y el contenido; la barra da negrita, cursiva, subtítulos, listas, citas, enlaces, imágenes y separadores. «Crear borrador» lo guarda.'],
+            ['title' => 'Poner portada e imágenes', 'text' => 'En «Portada» pulsa «Subir portada» y describe la imagen: sale en la tarjeta del artículo y arriba del texto. Para una imagen dentro del texto deja el cursor donde va, pulsa «Imagen», elige el archivo (JPG, PNG o WebP, hasta 5 MB), descríbela y pulsa «Insertar».'],
+            ['title' => 'Prepararlo para buscadores', 'text' => 'A la derecha completa el título SEO, que es obligatorio para publicar, y la dirección. El resumen es la descripción que muestran Google y la lista del blog.'],
+            ['title' => 'Revisar y publicar', 'text' => '«Enviar a revisión» lo deja a la espera de un editor, que puede «Aprobar» o «Devolver a borrador» con un motivo. Un artículo aprobado se publica con «Publicar» y aparece en el blog de tu sitio.'],
+            ['title' => 'Retirarlo', 'text' => '«Despublicar» pide un motivo y lo conserva. «Archivar» lo saca de la lista y libera su dirección; antes hay que despublicarlo.'],
+        ],
+        'faqs' => [
+            ['question' => '¿Por qué no aparece en mi sitio?', 'answer' => 'Solo se ven los artículos publicados en un canal con «Web». Revisa el estado y el canal en la página del artículo.'],
+            ['question' => '¿Se ve igual en el sitio?', 'answer' => 'Sí. Subtítulos, listas, citas, enlaces y negritas se guardan con el texto y el sitio los muestra con tu diseño.'],
+            ['question' => '¿Dónde quedan las imágenes?', 'answer' => 'En la galería de imágenes del sitio, en Administración › Personalización. Mientras un artículo use una imagen, la galería no deja borrarla.'],
+            ['question' => '¿Y las historias de mis clientes?', 'answer' => 'Están en Canales › Blog de aventuras, porque necesitan el consentimiento de cada cliente.'],
+        ],
+        'keywords' => ['blog', 'artículos', 'editor', 'publicar', 'seo', 'contenido'],
         'roles' => [],
     ],
     [
@@ -401,6 +424,7 @@ return [
         ],
         'faqs' => [
             ['question' => '¿Cómo ingresa el pasajero?', 'answer' => 'Con el correo y la contraseña de su usuario de pasajero, por el mismo ingreso que el resto. Solo ve su viaje: inicio, mi viaje, mensajes, comentarios, «Califica tu viaje» y sus datos.'],
+            ['question' => '¿El pasajero puede pedir sus datos o que los borren?', 'answer' => 'Sí. En «Mis datos», la tarjeta «Tus derechos sobre tus datos» le deja pedir acceso, rectificación, cancelación u oposición sobre sus propios datos (Ley 29733). Llega como caso ARCO en Postventa con el nombre del pasajero y el plazo legal, y él solo ve sus propias solicitudes.'],
             ['question' => '¿Qué hago si el comentario es un reclamo?', 'answer' => 'Un reclamo o una incidencia llega además como conversación en la Bandeja omnicanal (al asesor o al coordinador) y queda «En atención». Respóndelo y, si el viajero quiere un reclamo formal, el portal le muestra el enlace al Libro de reclamaciones.'],
             ['question' => '¿Dónde quedan las reseñas que deja el pasajero?', 'answer' => 'En «Reseñas de clientes». Si autorizó publicarla, sin alertas y con nota alta, se publica sola cuando la moderación está apagada; si no, queda por moderar. Sin autorización solo la lee la agencia.'],
             ['question' => '¿Por qué un mensaje figura como fallido?', 'answer' => 'No se pudo entregar. Abre el mensaje con «Ver mensaje» para leer el error y revisa el contacto del pasajero.'],

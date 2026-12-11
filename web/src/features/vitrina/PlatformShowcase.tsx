@@ -1,25 +1,18 @@
 "use client";
 
-import { Building2, CheckCircle2, Pause, Percent, Play, Plus, ShieldCheck, TrendingUp, XCircle } from "lucide-react";
+import { Building2, CheckCircle2, Pause, Percent, Play, ShieldCheck, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import { decideListing, moderateAgency, publishPost, savePost } from "@/app/plataforma/(consola)/vitrina/actions";
+import { decideListing, moderateAgency } from "@/app/plataforma/(consola)/vitrina/actions";
 import { DataTable } from "@/components/table/DataTable";
-import { RowActions, RowIcon } from "@/components/table/RowActions";
+import { RowActions } from "@/components/table/RowActions";
 import type { Column, MetricFilter, SortOption } from "@/components/table/types";
-import { ChipToggleGroup } from "@/components/ui/ChipToggleGroup";
-import { PanelAction } from "@/components/ui/PanelAction";
-import { SelectField } from "@/components/ui/SelectField";
 import { TextArea } from "@/components/ui/TextArea";
-import { TextField } from "@/components/ui/TextField";
 import { ConsoleAction } from "@/features/platform/ConsoleAction";
-import { formatDate, formatMoney, formatNumber } from "@/lib/format";
-import type { ConsoleResult } from "@/lib/server/platformConsole";
-import { cityLabel, monthLabel, type BlogPost, type FunnelMonth, type ModerationOverview, type PostsOverview, type ShowcaseListing } from "@/lib/vitrina";
+import { formatMoney, formatNumber } from "@/lib/format";
+import { cityLabel, monthLabel, type FunnelMonth, type ModerationOverview, type ShowcaseListing } from "@/lib/vitrina";
 import { Meter, TabCard, VitrinaBadge } from "./VitrinaUi";
 
 type Agency = ModerationOverview["agencies"][number];
-
-const initial: ConsoleResult = { message: null, done: false };
 
 const STEPS: { key: keyof FunnelMonth; label: string }[] = [
   { key: "visita", label: "Visitas" },
@@ -125,79 +118,13 @@ function FunnelPanel({ months }: { months: FunnelMonth[] }) {
   );
 }
 
-function PostFormAction({ post, posts }: { post?: BlogPost; posts: PostsOverview }) {
-  return (
-    <PanelAction<ConsoleResult>
-      label={post ? "Editar" : "Nuevo artículo"}
-      icon={<Plus size={15} />}
-      size="sm"
-      formId={post ? `post-${post.id}` : "post-new"}
-      title={post ? "Editar artículo" : "Nuevo artículo"}
-      description={`Para publicar: ${posts.rules.min_words} palabras o más, palabra clave y ${posts.rules.min_listings} tours enlazados de la ciudad.`}
-      submitLabel={post ? "Guardar" : "Crear borrador"}
-      action={savePost}
-      initial={initial}
-      trigger={post ? (open) => <RowIcon tone="edit" label="Editar" onClick={open} /> : undefined}
-    >
-      {() => (
-        <>
-          {post && <input type="hidden" name="id" value={post.id} />}
-          <TextField label="Título" name="title" required minLength={10} maxLength={200} defaultValue={post?.title} />
-          <div className="grid grid-cols-2 gap-3">
-            <TextField label="Palabra clave" name="focus_keyword" required maxLength={120} defaultValue={post?.focus_keyword} />
-            <SelectField label="Ciudad" name="city" options={[{ value: "", label: "Todo Perú" }, ...Array.from(new Set(posts.listings.map((listing) => listing.city))).map((city) => ({ value: city, label: cityLabel(city) }))]} defaultValue={post?.city ?? ""} />
-          </div>
-          <TextArea label="Resumen" name="excerpt" rows={2} required minLength={20} maxLength={320} defaultValue={post?.excerpt} />
-          <TextArea label="Artículo" name="body" rows={8} defaultValue={post?.body ?? undefined} hint={post && !post.body ? `El texto vive en Payload (${post.word_count} palabras); escriba aquí solo para reemplazarlo.` : "Se cuenta el número de palabras al guardar."} />
-          <ChipToggleGroup label="Tours enlazados" name="linked_listings" options={posts.listings.map((listing) => ({ value: listing.id, label: `${listing.title} · ${cityLabel(listing.city)}` }))} defaultValue={post?.linked_listing_ids ?? []} />
-        </>
-      )}
-    </PanelAction>
-  );
-}
-
-function PostsPanel({ posts }: { posts: PostsOverview }) {
-  const columns: Column<BlogPost>[] = [
-    { id: "title", header: "Artículo", mobile: "title", cell: (row) => <span className="min-w-0"><b className="block truncate text-[13.5px]">{row.title}</b><span className="font-mono text-[12px] text-fg-3">/blog/{row.slug}</span></span> },
-    { id: "keyword", header: "Palabra clave", cell: (row) => <span className="text-[13px]">{row.focus_keyword}</span> },
-    { id: "words", header: "Palabras", cell: (row) => <span className="flex min-w-[110px] flex-col gap-1"><span className="font-mono text-[12.5px]">{formatNumber(row.word_count)}</span><Meter value={row.word_count} max={posts.rules.min_words} tone={row.word_count >= posts.rules.min_words ? "ok" : "warn"} /></span> },
-    { id: "tours", header: "Tours", align: "right", wideOnly: true, cell: (row) => <span className={`font-mono text-[13px] ${row.linked_listing_ids.length >= posts.rules.min_listings ? "" : "text-warn"}`}>{row.linked_listing_ids.length}</span> },
-    { id: "published", header: "Publicado", wideOnly: true, cell: (row) => <span className="text-[12.5px] text-fg-2">{row.published_at ? formatDate(row.published_at) : "—"}</span> },
-    { id: "status", header: "Estado", mobile: "detail", cell: (row) => <VitrinaBadge status={row.status} /> },
-    {
-      id: "actions",
-      header: "",
-      cell: (row) => (
-        <RowActions>
-          {row.status !== "publicado" ? (
-            <ConsoleAction id={`post-pub-${row.id}`} label="Publicar" icon={<TrendingUp size={15} />} rowTone="view" title="Publicar artículo" description={`${row.title}. Se valida el mínimo de palabras, la palabra clave y los tours enlazados.`} submitLabel="Publicar" action={publishPost} fields={{ id: row.id, status: "publicado" }} />
-          ) : (
-            <ConsoleAction id={`post-arch-${row.id}`} label="Archivar" icon={<XCircle size={15} />} rowTone="delete" title="Archivar artículo" description={`${row.title} deja de mostrarse en el blog de la vitrina.`} submitLabel="Archivar" action={publishPost} fields={{ id: row.id, status: "archivado" }} />
-          )}
-          <PostFormAction post={row} posts={posts} />
-        </RowActions>
-      ),
-    },
-  ];
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[72ch] text-[13px] text-fg-2">Los artículos se escriben en Payload y aquí queda el índice sincronizado. Flujo sugerido: palabra clave, borrador revisado, 3 tours de la ciudad, publicar y medir a los 28 días.</p>
-        <PostFormAction posts={posts} />
-      </div>
-      <DataTable screen="plataforma-vitrina-blog" rows={posts.items} columns={columns} getKey={(row) => row.id} entityLabel="artículos" searchText={(row) => `${row.title} ${row.focus_keyword} ${row.slug}`} searchPlaceholder="Buscar artículo o palabra clave" emptyTitle="Sin artículos" />
-    </div>
-  );
-}
-
-export function PlatformShowcaseTabs({ overview, funnel, posts }: { overview: ModerationOverview; funnel: FunnelMonth[]; posts: PostsOverview }) {
+export function PlatformShowcaseTabs({ overview, funnel }: { overview: ModerationOverview; funnel: FunnelMonth[] }) {
   return (
     <TabCard
       tabs={[
         { id: "moderacion", label: "Moderación", count: overview.kpis.pending_listings, content: <ListingsQueue listings={overview.listings} kpis={overview.kpis} /> },
         { id: "agencias", label: "Agencias", count: overview.agencies.length, content: <AgenciesTable agencies={overview.agencies} kpis={overview.kpis} /> },
         { id: "embudo", label: "Embudo", content: <FunnelPanel months={funnel} /> },
-        { id: "blog", label: "Blog SEO", count: posts.items.length, content: <PostsPanel posts={posts} /> },
       ]}
     />
   );

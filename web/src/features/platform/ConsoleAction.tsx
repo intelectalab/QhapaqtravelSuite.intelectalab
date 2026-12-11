@@ -5,6 +5,7 @@ import { RowIcon } from "@/components/table/RowActions";
 import { Button } from "@/components/ui/Button";
 import { PanelAction } from "@/components/ui/PanelAction";
 import type { ConsoleResult } from "@/lib/server/platformConsole";
+import { useConsoleReadOnly } from "./ConsoleReadOnly";
 
 type RowTone = "view" | "edit" | "delete" | "neutral";
 
@@ -26,6 +27,8 @@ interface ConsoleActionProps {
 const initial: ConsoleResult = { message: null, done: false };
 
 export function ConsoleAction({ id, label, icon, title, description, submitLabel, action, fields = {}, rowTone, variant = "secondary", size = "md", children }: ConsoleActionProps) {
+  const readOnly = useConsoleReadOnly();
+  if (readOnly) return null;
   return (
     <PanelAction<ConsoleResult>
       label={label}

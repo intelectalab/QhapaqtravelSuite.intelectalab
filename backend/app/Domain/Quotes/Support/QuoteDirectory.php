@@ -8,6 +8,7 @@ use App\Domain\Admin\Support\PriceTax;
 use App\Domain\Booking\Support\LineRates;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
+use App\Domain\Integrations\Mail\AgencyMailbox;
 use App\Domain\Quotes\Actions\QuoteAccessTokens;
 use App\Domain\Quotes\Actions\QuoteLifecycle;
 use App\Domain\Quotes\Http\Controllers\QuoteController;
@@ -284,11 +285,12 @@ final class QuoteDirectory
                 'duplicate' => $viewer->can('quotes.create'),
                 'edit' => $viewer->can('quotes.create'),
                 'send' => $viewer->can('quotes.send'),
-                'approve_internal' => $viewer->can('quotes.approve_internal'),
+                'approve_internal' => $viewer->can('quotes.approve_internal') && ! ($current && app(QuoteLifecycle::class)->selfApprovalBlocked($current, (string) $viewer->getKey())),
                 'register_approval' => $viewer->can('reservations.create'),
                 'external_offers' => $viewer->can('quotes.external_offers'),
             ],
             'contact' => DB::table('crm_clients')->where('id', $row->client_id)->first(['email', 'phone']),
+            'mail_sender' => app(AgencyMailbox::class)->sender(),
             'share' => $viewer->can('quotes.send') ? app(QuoteAccessTokens::class)->state((string) $row->id) : null,
             'evidence_types' => QuoteController::EVIDENCE,
             'versions' => $versions->map(fn (object $version): array => [
@@ -329,11 +331,11 @@ final class QuoteDirectory
                 'profit' => $seeMargin ? Decimal::toApi((string) $version->profit_total) : null,
                 'margin_pct' => $seeMargin ? (string) $version->margin_pct : null,
             ],
-            'items' => $items->map(fn (object $item): array => $this->item($item, $seeMargin))->values(),
+            'items' => $items->map(fn (object $item): array => $this->item($item, $seeMargin, $version))->values(),
         ];
     }
 
-    private function item(object $item, bool $seeMargin): array
+    private function item(object $item, bool $seeMargin, object $version): array
     {
         return [
             'line' => (int) $item->line_no,
@@ -349,7 +351,7 @@ final class QuoteDirectory
             'rate_ref' => isset($item->rate_snapshot) ? (json_decode((string) $item->rate_snapshot, true)['ref'] ?? null) : null,
             'price_source' => $item->price_source ?? 'rate',
             'pricing' => self::pricing($item),
-            'margin_pct' => $seeMargin ? QuotePricing::lineMargin((string) $item->sale_total, (string) $item->cost_total) : null,
+            'margin_pct' => $seeMargin ? QuotePricing::lineMargin((string) $item->sale_total, (string) $item->cost_total, (string) $version->tax_pct, PriceTax::storedIncluded($version)) : null,
         ];
     }
 
@@ -401,7 +403,7 @@ final class QuoteDirectory
             'total_pen' => (string) Decimal::round2($total->multipliedBy((string) $row->fx_rate)),
             'margin_pct' => $this->seesMargin($viewer, (string) $row->owner_id) && $row->version_margin !== null ? (string) $row->version_margin : null,
             'lock_version' => (int) $row->lock_version,
-            'internal_status' => $this->internalStatus($row),
+            'internal_status' => $this->internalStatus($row, $status),
             'version_count' => (int) ($row->version_count ?? 1),
             'travel_from' => $row->travel_from,
             'travel_to' => $row->travel_to,
@@ -412,9 +414,13 @@ final class QuoteDirectory
         ];
     }
 
-    private function internalStatus(object $row): ?string
+    private function internalStatus(object $row, string $status): ?string
     {
         $last = $row->internal_last ?? null;
+
+        if ($status === 'vencida' && in_array($last, [null, 'pendiente', 'anulada'], true)) {
+            return null;
+        }
 
         if ($last === 'pendiente') {
             return 'pend';

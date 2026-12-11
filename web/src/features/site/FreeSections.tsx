@@ -1,12 +1,17 @@
 "use client";
 
-import { ArrowRight, MapPin, Navigation, Quote } from "lucide-react";
-import { LocationMap } from "@/features/site/Content";
-import { SectionHeading } from "@/features/site/Bits";
+import { ArrowRight, ArrowUpRight, MapPin, Navigation, Newspaper, Quote } from "lucide-react";
+import Link from "next/link";
+import { coordinatesLabel, LocationMap } from "@/features/site/Content";
+import { PriceTag, SectionHeading } from "@/features/site/Bits";
+import { DepartureCard, ProductCard } from "@/features/site/Cards";
+import { Scenery } from "@/features/site/Scenery";
 import { SiteAnchor } from "@/features/site/SiteAnchor";
 import { useSite } from "@/features/site/SiteContext";
 import { cn } from "@/lib/cn";
-import { freeSectionLink, localized, mapsHref, siteImageHref, type PromoTone, type ResolvedSiteLink, type SiteFreeSection } from "@/lib/site-design";
+import type { Departure, HomeData, KindSummary } from "@/lib/site";
+import { freeSectionLink, insidePeruMap, localized, mapsHref, productGridClass, SITE_PAGE_PATHS, siteImageHref, type PromoTone, type ResolvedSiteLink, type SiteFreeSection, type SitePageId } from "@/lib/site-design";
+import { freeText } from "@/lib/site-free-i18n";
 
 const TONES: Record<PromoTone, string> = {
   marca: "bg-brand text-brand-fg",
@@ -116,7 +121,8 @@ export function LocationSection({ section }: { section: SiteFreeSection }) {
   const { locale, t } = useSite();
   const title = localized(section.title, locale);
   const body = localized(section.body, locale);
-  const mapped = section.lat !== null && section.lng !== null;
+  const located = section.lat !== null && section.lng !== null;
+  const mapped = located && insidePeruMap(section.lat as number, section.lng as number);
   const directions: ResolvedSiteLink = { key: `${section.id}-mapa`, path: mapsHref(section), label: t.content.directions, external: true };
   return (
     <section data-testid="site-free:ubicacion" className={cn("grid items-stretch gap-5", mapped && "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]")}>
@@ -125,21 +131,187 @@ export function LocationSection({ section }: { section: SiteFreeSection }) {
         {body && <Paragraphs text={body} className="text-[15px] leading-relaxed text-fg-2" />}
         <p className="mt-5 flex items-start gap-3 rounded-2xl bg-surface-2 px-4 py-3.5 text-[14.5px] font-semibold text-fg">
           <MapPin size={18} className="mt-0.5 flex-none text-brand-ink transition-transform duration-300 group-hover:-translate-y-0.5" />
-          <span className="select-text">{section.address}</span>
+          <span className="select-text">
+            {section.address}
+            {located && !mapped && <span className="mt-0.5 block text-[12.5px] font-normal tabular-nums text-fg-3">{coordinatesLabel(section.lat as number, section.lng as number, t.content.west)}</span>}
+          </span>
         </p>
         <SiteAnchor link={directions} className="group/button mt-5 inline-flex w-fit items-center gap-2 rounded-control border border-line px-4 py-2.5 text-[13.5px] font-semibold text-accent transition hover:-translate-y-0.5 hover:border-accent">
           <Navigation size={15} className="transition-transform group-hover/button:rotate-12" />
           {directions.label}
         </SiteAnchor>
       </div>
-      {section.lat !== null && section.lng !== null && <LocationMap name={title || section.address} lat={section.lat} lng={section.lng} />}
+      {mapped && <LocationMap name={title || section.address} lat={section.lat as number} lng={section.lng as number} />}
     </section>
   );
 }
 
-export function FreeSection({ section }: { section: SiteFreeSection }) {
+const KIND_PAGES: Record<string, SitePageId> = { tours: "tours", paquetes: "packages", experiencias: "experiences", traslados: "transfers" };
+
+export function ServicesSection({ section, kinds }: { section: SiteFreeSection; kinds: KindSummary[] }) {
+  const { locale, t, href } = useSite();
+  const text = freeText(locale);
+  if (kinds.length === 0) return null;
+  return (
+    <section data-testid="site-free:servicios">
+      <SectionHeading eyebrow={text.services} title={localized(section.title, locale) || text.servicesTitle} description={localized(section.body, locale) || undefined} />
+      <div className={cn("grid gap-4 sm:grid-cols-2", kinds.length >= 3 && "lg:grid-cols-3", kinds.length >= 4 && "xl:grid-cols-4")}>
+        {kinds.map((kind, index) => (
+          <Link key={kind.kind} href={href(SITE_PAGE_PATHS[KIND_PAGES[kind.kind] ?? "tours"])} className="lift group flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 70}ms` }}>
+            <Scenery seed={kind.kind} image={kind.image} className="aspect-[16/9]" />
+            <span className="flex flex-1 flex-col gap-3 p-5">
+              <span>
+                <b className="block text-[16px] font-semibold text-fg transition-colors group-hover:text-brand-ink">{t.listing.kinds[kind.kind]?.title ?? kind.kind}</b>
+                <span className="mt-1 block text-[13px] leading-relaxed text-fg-2">{t.listing.kinds[kind.kind]?.description}</span>
+              </span>
+              <span className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
+                <PriceTag from={kind.from} />
+                <span className="text-right text-[12px] text-fg-3">{text.products(kind.count)}</span>
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function CollectionSection({ section, collections }: { section: SiteFreeSection; collections: NonNullable<HomeData["collections"]> }) {
+  const { locale, base, href, design } = useSite();
+  const text = freeText(locale);
+  const collection = collections.find((item) => item.category === section.category);
+  if (!collection || collection.items.length === 0) return null;
+  return (
+    <section data-testid="site-free:colecciones">
+      <SectionHeading eyebrow={text.collection} title={localized(section.title, locale) || collection.category} description={localized(section.body, locale) || undefined} action={<Link href={href("/tours")} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent transition hover:gap-2.5">{text.seeAll}<ArrowRight size={15} /></Link>} />
+      <div className={productGridClass(design?.cards)}>
+        {collection.items.map((product, index) => (
+          <ProductCard key={product.slug} product={product} base={base} index={index} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function TodaySection({ section, departures }: { section: SiteFreeSection; departures: Departure[] }) {
+  const { locale, base } = useSite();
+  const text = freeText(locale);
+  if (departures.length === 0) return null;
+  return (
+    <section data-testid="site-free:horarios_hoy">
+      <SectionHeading eyebrow={text.today} title={localized(section.title, locale) || text.todayTitle} description={localized(section.body, locale) || undefined} />
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {departures.map((departure, index) => (
+          <DepartureCard key={departure.ref} departure={departure} base={base} index={index} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ItemLogo({ id, name, className }: { id: string | null | undefined; name: string; className?: string }) {
+  const { base } = useSite();
+  if (!id) return null;
+  return <span role="img" aria-label={name} className={cn("block bg-contain bg-center bg-no-repeat", className)} style={{ backgroundImage: `url(${siteImageHref(base, id)})` }} />;
+}
+
+export function PressSection({ section }: { section: SiteFreeSection }) {
+  const { locale } = useSite();
+  const text = freeText(locale);
+  const items = section.items.filter((item) => localized(item.quote, locale) && item.name.trim());
+  if (items.length === 0) return null;
+  return (
+    <section data-testid="site-free:prensa">
+      <SectionHeading eyebrow={text.press} title={localized(section.title, locale) || text.pressTitle} />
+      <div className={cn("grid gap-4", items.length >= 2 && "md:grid-cols-2", items.length >= 3 && "lg:grid-cols-3")}>
+        {items.map((item, index) => {
+          const link: ResolvedSiteLink | null = item.href ? { key: `${section.id}-${index}`, path: item.href, label: text.readArticle, external: true } : null;
+          return (
+            <figure key={index} className="lift group flex flex-col rounded-card border border-line bg-surface p-6 shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 70}ms` }}>
+              <figcaption className="flex items-center gap-3">
+                {item.image_id ? <ItemLogo id={item.image_id} name={item.name} className="h-8 w-24 opacity-80 grayscale transition group-hover:opacity-100 group-hover:grayscale-0" /> : <Newspaper size={20} className="text-brand-ink" />}
+                <span className="min-w-0">
+                  <b className="block truncate text-[13.5px] font-semibold text-fg">{item.name.trim()}</b>
+                  {localized(item.origin, locale) && <span className="block truncate text-[12px] text-fg-3">{localized(item.origin, locale)}</span>}
+                </span>
+              </figcaption>
+              <blockquote className="mt-4 flex-1 text-[16px] font-semibold leading-snug text-fg">{localized(item.quote, locale)}</blockquote>
+              {link && (
+                <SiteAnchor link={link} className="group/button mt-5 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-accent">
+                  {link.label}
+                  <ArrowUpRight size={14} className="transition-transform group-hover/button:-translate-y-0.5 group-hover/button:translate-x-0.5" />
+                </SiteAnchor>
+              )}
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function ClientsSection({ section }: { section: SiteFreeSection }) {
+  const { locale } = useSite();
+  const text = freeText(locale);
+  const items = section.items.filter((item) => item.name.trim());
+  if (items.length === 0) return null;
+  return (
+    <section data-testid="site-free:clientes">
+      <SectionHeading eyebrow={text.clients} title={localized(section.title, locale) || text.clientsTitle} />
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        {items.map((item, index) => {
+          const body = item.image_id ? <ItemLogo id={item.image_id} name={item.name} className="h-12 w-full opacity-75 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0" /> : <b className="line-clamp-2 text-center text-[14px] font-semibold text-fg-2 transition-colors group-hover:text-fg">{item.name.trim()}</b>;
+          const card = "lift group grid h-24 place-items-center rounded-card border border-line bg-surface px-4 shadow-card";
+          return (
+            <li key={index} title={item.name.trim()} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 50}ms` }}>
+              {item.href ? (
+                <SiteAnchor link={{ key: `${section.id}-${index}`, path: item.href, label: item.name, external: true }} className={card}>
+                  {body}
+                </SiteAnchor>
+              ) : (
+                <span className={card}>{body}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function CasesSection({ section }: { section: SiteFreeSection }) {
+  const { locale, base } = useSite();
+  const text = freeText(locale);
+  const items = section.items.filter((item) => localized(item.quote, locale) && item.name.trim());
+  if (items.length === 0) return null;
+  return (
+    <section data-testid="site-free:casos">
+      <SectionHeading eyebrow={text.cases} title={localized(section.title, locale) || text.casesTitle} description={localized(section.body, locale) || undefined} />
+      <div className={cn("grid gap-4", items.length >= 2 && "md:grid-cols-2", items.length >= 3 && "lg:grid-cols-3")}>
+        {items.map((item, index) => (
+          <article key={index} className="lift group flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 70}ms` }}>
+            {item.image_id && <span role="img" aria-label={item.name} className="block aspect-[16/9] bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url(${siteImageHref(base, item.image_id)})` }} />}
+            <div className="flex flex-1 flex-col p-6">
+              {localized(item.origin, locale) && <span className="w-fit rounded-full bg-[color-mix(in_srgb,var(--t1)_12%,transparent)] px-2.5 py-1 text-[11.5px] font-semibold text-t1">{localized(item.origin, locale)}</span>}
+              <b className="mt-3 text-[16px] font-semibold text-fg">{item.name.trim()}</b>
+              <Paragraphs text={localized(item.quote, locale)} className="mt-2 text-[14px] leading-relaxed text-fg-2" />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function FreeSection({ section, data }: { section: SiteFreeSection; data?: Pick<HomeData, "kinds" | "collections" | "today"> }) {
   if (section.type === "texto_imagen") return <TextImageSection section={section} />;
   if (section.type === "testimonios") return <TestimonialsSection section={section} />;
   if (section.type === "llamada") return <CallToActionBand section={section} />;
+  if (section.type === "servicios") return <ServicesSection section={section} kinds={data?.kinds ?? []} />;
+  if (section.type === "colecciones") return <CollectionSection section={section} collections={data?.collections ?? []} />;
+  if (section.type === "horarios_hoy") return <TodaySection section={section} departures={data?.today ?? []} />;
+  if (section.type === "prensa") return <PressSection section={section} />;
+  if (section.type === "clientes") return <ClientsSection section={section} />;
+  if (section.type === "casos") return <CasesSection section={section} />;
   return <LocationSection section={section} />;
 }

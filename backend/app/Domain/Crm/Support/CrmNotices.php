@@ -57,7 +57,7 @@ final class CrmNotices
     public function caseAssigned(string $code, ?string $ownerId, ?string $actorId): void
     {
         $case = DB::table('crm_cases')->where('code', $code)->first(['id', 'subject']);
-        $this->notices->toUser($ownerId, 'caso.asignado', "{$code} · caso de postventa a tu cargo", $case?->subject, 'case', $case?->id, null, $actorId);
+        $this->notices->toUser($ownerId, 'caso.asignado', "{$code} · caso de postventa a tu cargo", ClaimText::text($case?->subject), 'case', $case?->id, null, $actorId);
     }
 
     public function detractor(string $caseCode, ?string $ownerId, string $client, int $score, ?string $comment): void
@@ -76,7 +76,8 @@ final class CrmNotices
             return null;
         }
 
-        $body = "Hola, {$case->name}:\n\nCerramos tu caso {$case->code} ({$case->subject}).\n\n".($case->resolution ? "Resolución: {$case->resolution}\n\n" : '').'Gracias por ayudarnos a mejorar.'."\n\n".$this->notices->agency();
+        $subject = ClaimText::text($case->subject);
+        $body = "Hola, {$case->name}:\n\nCerramos tu caso {$case->code} ({$subject}).\n\n".($case->resolution ? "Resolución: {$case->resolution}\n\n" : '').'Gracias por ayudarnos a mejorar.'."\n\n".$this->notices->agency();
 
         return $this->notices->email($case->email, 'caso.cerrado', "Tu caso {$case->code} quedó cerrado · ".$this->notices->agency(), $body, 'case', $caseId, 'client', ['client_id' => $case->client_id]);
     }

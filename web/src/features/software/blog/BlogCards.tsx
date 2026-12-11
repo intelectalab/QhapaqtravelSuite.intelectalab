@@ -1,5 +1,6 @@
 import { ArrowUpRight, Clock, Eye, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { blogImageHref } from "@/lib/platform-blog";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { type BlogCard, formatReads } from "@/lib/landing-content";
@@ -41,6 +42,11 @@ export function PostMeta({ card, className }: { card: BlogCard; className?: stri
 export function PostCard({ card }: { card: BlogCard }) {
   return (
     <Link href={card.href} className="lift group flex h-full flex-col rounded-[20px] border border-line bg-surface p-5 hover:border-[color-mix(in_srgb,var(--t1)_35%,transparent)]">
+      {card.cover && (
+        <span className="-mx-5 -mt-5 mb-5 block overflow-hidden rounded-t-[20px] border-b border-line">
+          <span role="img" aria-label={card.cover.alt ?? card.title} className="block aspect-[16/9] bg-surface-2 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url(${blogImageHref(card.cover.id)})` }} />
+        </span>
+      )}
       <span className="flex flex-wrap items-center gap-2">
         <SiteTag card={card} />
         {card.category_label && <span className="text-[12px] font-semibold text-fg-2">{card.category_label}</span>}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Integrations\Payments\Adapters;
 
 use App\Domain\Integrations\Contracts\SavesCards;
+use App\Domain\Integrations\Contracts\WalletPayments;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
@@ -12,11 +13,13 @@ use App\Domain\Integrations\Data\PaymentWebhook;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Str;
 
-final class MercadoPagoGateway extends GatewayAdapter implements SavesCards
+final class MercadoPagoGateway extends GatewayAdapter implements SavesCards, WalletPayments
 {
     public const API = 'https://api.mercadopago.com';
 
     public const SCRIPT = 'https://sdk.mercadopago.com/js/v2';
+
+    public const YAPE_TOKENS = self::API.'/platforms/pci/yape/v1/payment';
 
     private const SIGNATURE_WINDOW_SECONDS = 600;
 
@@ -88,6 +91,53 @@ final class MercadoPagoGateway extends GatewayAdapter implements SavesCards
                 $response->successful() => $this->declined($detail !== '' ? $detail : 'rechazado', self::MESSAGES[$detail] ?? null, $last4),
                 default => $this->declined('datos', 'Revisa los datos de la tarjeta y vuelve a intentarlo.'),
             };
+        });
+    }
+
+    public function walletMethods(string $currency): array
+    {
+        return $currency === 'PEN' && $this->account->currency === 'PEN' ? ['yape'] : [];
+    }
+
+    public function payWallet(string $method, PaymentRequest $request, string $phone, string $code): AdapterResult
+    {
+        if ($method !== 'yape' || $request->currency !== 'PEN' || $this->account->currency !== 'PEN') {
+            return $this->declined('metodo', 'Con Mercado Pago, Yape cobra solo en soles. Elige otro medio de pago.');
+        }
+
+        return $this->call(function () use ($request, $phone, $code): AdapterResult {
+            $token = $this->http()->post(self::YAPE_TOKENS.'?public_key='.rawurlencode($this->account->secret('public_key')), ['phoneNumber' => $phone, 'otp' => $code, 'requestId' => (string) Str::uuid()]);
+            $id = (string) $token->json('id', '');
+
+            if (! $token->successful() || $id === '') {
+                return $token->serverError()
+                    ? AdapterResult::transient(self::UNREACHABLE)
+                    : $this->declined('yape_codigo', 'Yape no aceptó el código de aprobación. Genera uno nuevo en tu app e inténtalo otra vez.');
+            }
+
+            $response = $this->client((string) Str::uuid())->post(self::API.'/v1/payments', array_filter([
+                'token' => $id,
+                'transaction_amount' => (float) $request->amount,
+                'description' => mb_substr('Pago '.$request->reference, 0, 120),
+                'installments' => 1,
+                'payment_method_id' => 'yape',
+                'payer' => ['email' => $request->customerEmail],
+                'external_reference' => $request->reference,
+                'notification_url' => $this->notificationUrl(),
+                'metadata' => $this->metadata([...$request->metadata, 'reference' => $request->reference]),
+                'binary_mode' => true,
+            ], fn ($value) => $value !== null));
+
+            if ($response->serverError()) {
+                return AdapterResult::transient(self::UNREACHABLE);
+            }
+
+            $payment = (array) $response->json();
+            $detail = (string) ($payment['status_detail'] ?? '');
+
+            return $response->successful() && ($payment['status'] ?? '') === 'approved'
+                ? $this->approved((string) $payment['id'], null, ['three_ds' => 'no_requerido'])
+                : $this->declined($detail !== '' ? $detail : 'rechazado', $detail === 'cc_rejected_insufficient_amount' ? 'Tu Yape no tiene saldo suficiente para este pago.' : 'Yape no aprobó el pago. Revisa tu app o elige otro medio de pago.');
         });
     }
 

@@ -47,6 +47,7 @@ final class InboundPayloads
                         'contact_phone' => $from,
                         'body' => $this->whatsappBody($message),
                         'sent_at' => is_numeric($message['timestamp'] ?? null) ? Carbon::createFromTimestampUTC((int) $message['timestamp'])->toIso8601String() : null,
+                        'media' => $this->whatsappMedia($message),
                     ];
                 }
             }
@@ -87,6 +88,28 @@ final class InboundPayloads
         $list = is_array($to) ? $to : explode(',', (string) $to);
 
         return array_values(array_filter(array_map(fn ($item): ?string => $this->address((string) $item)[1], $list)));
+    }
+
+    private function whatsappMedia(array $message): array
+    {
+        $type = (string) ($message['type'] ?? 'text');
+        $media = (array) ($message[$type] ?? []);
+        $id = trim((string) ($media['id'] ?? ''));
+
+        if (! isset(self::MEDIA[$type]) || $id === '') {
+            return [];
+        }
+
+        $mime = mb_strtolower(trim(explode(';', (string) ($media['mime_type'] ?? ''))[0]));
+        $extension = explode('/', $mime)[1] ?? 'bin';
+        $name = trim((string) ($media['filename'] ?? '')) ?: match ($type) {
+            'image', 'sticker' => 'foto-del-cliente.'.$extension,
+            'audio', 'voice' => 'audio-del-cliente.'.$extension,
+            'video' => 'video-del-cliente.'.$extension,
+            default => 'documento-del-cliente.'.$extension,
+        };
+
+        return [['id' => Str::limit($id, 120, ''), 'mime' => $mime, 'file_name' => Str::limit($name, 200, ''), 'type' => $type]];
     }
 
     private function whatsappBody(array $message): string

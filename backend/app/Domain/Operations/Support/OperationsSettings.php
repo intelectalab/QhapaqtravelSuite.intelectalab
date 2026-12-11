@@ -12,9 +12,18 @@ final class OperationsSettings
         'supplier_response_hours' => 24,
         'noshow_notify_advisor' => true,
         'noshow_incident' => false,
+        'b2b_agreement_email' => false,
+        'quote_offers_in_documents' => false,
+        'rest_gap_mode' => 'avisar',
+        'portal_doc_notify' => 'nadie',
+        'portal_doc_replace' => false,
     ];
 
-    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident'];
+    public const REST_GAP_MODES = ['avisar', 'bloquear'];
+
+    public const PORTAL_DOC_NOTIFY = ['nadie', 'asesor', 'asesor_operaciones'];
+
+    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace'];
 
     public const MAX_RESPONSE_HOURS = 240;
 
@@ -42,6 +51,23 @@ final class OperationsSettings
     public function responseHoursFor(mixed $providerHours): int
     {
         return is_numeric($providerHours) && (int) $providerHours > 0 ? (int) $providerHours : $this->supplierResponseHours();
+    }
+
+    public function enabled(string $switch): bool
+    {
+        return in_array($switch, self::SWITCHES, true) && (bool) $this->values()[$switch];
+    }
+
+    public function restGapBlocks(): bool
+    {
+        return $this->values()['rest_gap_mode'] === 'bloquear';
+    }
+
+    public function portalDocNotify(): string
+    {
+        $mode = (string) $this->values()['portal_doc_notify'];
+
+        return in_array($mode, self::PORTAL_DOC_NOTIFY, true) ? $mode : self::DEFAULTS['portal_doc_notify'];
     }
 
     public function noShowRules(): array

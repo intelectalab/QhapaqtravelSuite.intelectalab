@@ -3,7 +3,10 @@
 use App\Domain\Booking\Rules\RuleResolver;
 use Illuminate\Support\Facades\DB;
 
-beforeEach(fn () => freezeBusinessToday());
+beforeEach(function () {
+    freezeBusinessToday();
+    withinTenant(tenantA(), fn () => DB::table('catalog_dynamic_price_rules')->update(['active' => false]));
+});
 
 function pbSlug(): string
 {

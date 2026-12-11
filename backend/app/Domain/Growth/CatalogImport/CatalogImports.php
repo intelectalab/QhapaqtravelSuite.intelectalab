@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Growth\CatalogImport;
 
 use App\Domain\Catalog\Actions\ProductWorkflow;
+use App\Domain\Growth\Assistant\AssistantRequestPacks;
 use App\Domain\Growth\Assistant\AssistantWorkflow;
 use App\Domain\Growth\Shared\GrowthRules;
 use App\Domain\Iam\Models\User;
@@ -15,6 +16,7 @@ use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Sequences\SequenceService;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Jobs\RunAiTask;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -37,6 +39,7 @@ final class CatalogImports
         private readonly AttachmentGuard $guard,
         private readonly AuditLogger $audit,
         private readonly TenantContext $context,
+        private readonly ImportReading $reading,
     ) {}
 
     public function index(): array
@@ -63,48 +66,80 @@ final class CatalogImports
         $usage = $this->quota->usage($actor);
 
         if ($usage['exhausted']) {
-            throw new ApiException(429, 'AI_QUOTA_EXCEEDED', 'AI_QUOTA_EXCEEDED', 'La agencia ya usó los '.$usage['limit'].' pedidos de IA del mes.');
+            throw app(AssistantRequestPacks::class)->exhausted((int) $usage['limit']);
         }
 
         $type = (string) $data['source_type'];
-        [$path, $source] = $this->source($type, $data, $file);
-        $fileContext = $path === null ? null : ['path' => Storage::disk('local')->path($path), 'name' => $file?->getClientOriginalName() ?? basename($path)];
+        $path = $this->source($type, $data, $file);
+        $name = $file !== null ? Str::limit($file->getClientOriginalName(), 250, '') : ($type === 'csv' ? 'Planilla pegada' : null);
         $id = (string) Str::uuid7();
 
-        $code = DB::transaction(function () use ($id, $type, $data, $path, $actor): string {
+        $code = DB::transaction(function () use ($id, $type, $data, $path, $name, $actor): string {
             $code = $this->sequences->next('catalog_import');
             DB::table('catalog_import_jobs')->insert([
                 'id' => $id,
                 'code' => $code,
                 'source_type' => $type,
                 'source_url' => $type === 'url' ? $data['source_url'] : null,
+                'source_name' => $name,
                 'file_path' => $path,
-                'status' => 'procesando',
+                'status' => 'en_cola',
                 'created_by' => $actor->getKey(),
                 'updated_by' => $actor->getKey(),
             ]);
-            $this->audit->log('Importación de productos', $code, 'crear', null, self::SOURCES[$type]);
+            $this->audit->log('Importación de productos', $code, 'crear', null, self::SOURCES[$type].($name !== null ? " · {$name}" : ''));
 
             return $code;
         });
 
-        $this->process($id, $code, $type, $source, $actor, $fileContext);
+        dispatch((new RunAiTask(RunAiTask::IMPORT, $id))->captureTenant());
 
         return $this->show($code);
+    }
+
+    public function run(string $id): void
+    {
+        $job = DB::table('catalog_import_jobs')->where('id', $id)->first();
+
+        if ($job === null || $job->status !== 'en_cola') {
+            return;
+        }
+
+        DB::table('catalog_import_jobs')->where('id', $id)->update(['status' => 'procesando', 'updated_at' => now()]);
+        $actor = User::query()->findOrFail($job->created_by);
+        $type = (string) $job->source_type;
+        $disk = Storage::disk('local');
+        $file = $job->file_path === null ? null : ['path' => $disk->path((string) $job->file_path), 'name' => (string) ($job->source_name ?? basename((string) $job->file_path))];
+        $source = match (true) {
+            $type === 'url' => (string) $job->source_url,
+            $type === 'csv' => (string) $disk->get((string) $job->file_path),
+            default => ($file['name'] ?? '').'|'.($job->file_path !== null && $disk->exists((string) $job->file_path) ? $disk->size((string) $job->file_path) : 0),
+        };
+
+        $this->process($id, (string) $job->code, $type, $source, $actor, $file);
+    }
+
+    public function fail(string $id): void
+    {
+        DB::table('catalog_import_jobs')->where('id', $id)->whereIn('status', ['en_cola', 'procesando'])
+            ->update(['status' => 'fallido', 'error' => 'La IA no terminó de leer la fuente. Vuelve a intentarlo: no se descontó del cupo.', 'updated_at' => now()]);
     }
 
     public function show(string $code): array
     {
         $row = DB::table('catalog_import_jobs as j')->leftJoin('iam_users as u', 'u.id', '=', 'j.created_by')->where('j.code', $code)->first(['j.*', 'u.name as created_by_name'])
             ?? throw ApiException::notFound('La importación no existe.');
-        $destinations = DB::table('catalog_destinations')->whereNull('deleted_at')->pluck('name')->map(fn (string $name): string => $this->normal($name))->flip();
+        $catalog = $this->reading->catalog();
 
         return [
             ...$this->summary($row),
             'error' => $row->error,
+            'checks' => ImportReading::CHECKS,
             'products' => collect((array) json_decode((string) $row->extracted, true))->map(fn (array $item): array => [
                 ...$item,
-                'destination_known' => isset($item['destination']) && $destinations->has($this->normal((string) $item['destination'])),
+                'place' => $item['place'] ?? null,
+                'checks' => $item['checks'] ?? null,
+                'destination_known' => isset($item['destination_id']) && $catalog->has($item['destination_id']),
             ])->values()->all(),
         ];
     }
@@ -166,8 +201,7 @@ final class CatalogImports
 
     private function process(string $id, string $code, string $type, string $source, User $actor, ?array $file = null): void
     {
-        $context = ['destinations' => DB::table('catalog_destinations')->whereNull('deleted_at')->orderBy('name')->limit(50)->pluck('name')->all(), 'file' => $file];
-        $completion = $this->assistant->extractProducts($type, $source, $context);
+        $completion = $this->assistant->extractProducts($type, $source, [...$this->reading->context(), 'file' => $file]);
         $requestId = (string) Str::uuid7();
 
         DB::transaction(function () use ($id, $code, $type, $completion, $requestId, $actor): void {
@@ -190,7 +224,7 @@ final class CatalogImports
                 'completed_at' => now(),
                 'created_by' => $actor->getKey(),
             ]);
-            $products = array_map(fn (array $item): array => [...$item, 'created_code' => null], $completion->output['products'] ?? []);
+            $products = array_map(fn (array $item): array => [...$this->reading->read($item), 'created_code' => null], $completion->output['products'] ?? []);
             DB::table('catalog_import_jobs')->where('id', $id)->update([
                 'status' => $completion->ok ? 'revision' : 'fallido',
                 'extracted' => json_encode($products, JSON_UNESCAPED_UNICODE),
@@ -206,17 +240,17 @@ final class CatalogImports
         }
     }
 
-    private function source(string $type, array $data, ?UploadedFile $file): array
+    private function source(string $type, array $data, ?UploadedFile $file): ?string
     {
         if ($type === 'url') {
-            return [null, (string) $data['source_url']];
+            return null;
         }
 
         if ($file === null && $type === 'csv' && trim((string) ($data['content'] ?? '')) !== '') {
             $path = 'imports/'.$this->context->idOrFail().'/'.Str::uuid7().'.csv';
             Storage::disk('local')->put($path, (string) $data['content']);
 
-            return [$path, (string) $data['content']];
+            return $path;
         }
 
         if ($file === null) {
@@ -232,9 +266,8 @@ final class CatalogImports
 
         $contents = (string) file_get_contents((string) $file->getRealPath());
         $this->guard->ensureClean($contents, $file->getClientOriginalName(), 'Importación de productos', $type);
-        $path = (string) Storage::disk('local')->putFile('imports/'.$this->context->idOrFail(), $file);
 
-        return [$path, $type === 'csv' ? $contents : $file->getClientOriginalName().'|'.strlen($contents)];
+        return (string) Storage::disk('local')->putFile('imports/'.$this->context->idOrFail(), $file);
     }
 
     private function defaults(): array
@@ -252,7 +285,9 @@ final class CatalogImports
 
     private function productData(object $job, array $item, array $defaults): array
     {
-        $destination = $defaults['destinations']->first(fn (object $row): bool => $this->normal($row->name) === $this->normal((string) ($item['destination'] ?? ''))) ?? $defaults['destinations']->first();
+        $destination = $defaults['destinations']->firstWhere('id', $item['destination_id'] ?? null)
+            ?? $defaults['destinations']->first(fn (object $row): bool => $this->normal($row->name) === $this->normal((string) ($item['destination'] ?? '')))
+            ?? $defaults['destinations']->first();
         $days = max(1, (int) ($item['duration_days'] ?? 1));
         $confidence = (int) round(((float) ($item['confidence'] ?? 0)) * 100);
         $price = isset($item['price']) ? ' · tarifa sugerida '.($item['currency'] ?? 'PEN').' '.$item['price'] : '';
@@ -288,7 +323,7 @@ final class CatalogImports
             'code' => $row->code,
             'source_type' => $row->source_type,
             'source_label' => self::SOURCES[$row->source_type] ?? $row->source_type,
-            'source' => $row->source_url ?? ($row->file_path !== null ? basename((string) $row->file_path) : null),
+            'source' => $row->source_url ?? $row->source_name ?? null,
             'status' => $row->status,
             'status_label' => self::STATUSES[$row->status] ?? $row->status,
             'products_detected' => (int) $row->products_detected,

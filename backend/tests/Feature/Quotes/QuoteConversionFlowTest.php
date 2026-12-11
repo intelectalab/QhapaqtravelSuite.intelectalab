@@ -103,10 +103,60 @@ it('D-04: el anticipo y el plazo del saldo salen de las políticas comerciales d
 
     expect($this->getJson("/api/v1/quotes/{$quote->code}/conversion-preview")->json('data.receivables.0.concept'))->toBe('Anticipo 40%');
 
-    withinTenant(tenantA(), fn () => DB::table('sys_settings')->where('section', 'policies')->update(['values' => DB::raw("values || '{\"advance_pct\": 30, \"balance_days_before\": 20}'::jsonb")]));
+    withinTenant(tenantA(), fn () => DB::table('sys_settings')->where('section', 'policies')->update(['values' => DB::raw("values || '{\"advance_pct\": 30, \"balance_days_before\": 10}'::jsonb")]));
 
     $data = $this->getJson("/api/v1/quotes/{$quote->code}/conversion-preview")->json('data');
     expect(array_column($data['receivables'], 'concept'))->toBe(['Anticipo 30%', 'Saldo 70%'])
         ->and($data['receivables'][0]['amount'])->toBe(number_format(round((float) $data['total'] * 0.30, 2), 2, '.', ''))
         ->and(bcadd($data['receivables'][0]['amount'], $data['receivables'][1]['amount'], 2))->toBe($data['total']);
+});
+
+it('CAT-PY-02: el anticipo nunca vence después del saldo; con el saldo ya exigible ambos vencen hoy', function () {
+    $quote = approvedQuote('COT-2026-00188');
+    actingAsSeed('U03');
+
+    withinTenant(tenantA(), fn () => DB::table('sys_settings')->where('section', 'policies')->update(['values' => DB::raw("values || '{\"advance_pct\": 40, \"balance_days_before\": 400}'::jsonb")]));
+
+    $data = $this->getJson("/api/v1/quotes/{$quote->code}/conversion-preview")->assertOk()->json('data');
+
+    expect(array_column($data['receivables'], 'concept'))->toBe(['Anticipo 40%', 'Saldo 60%'])
+        ->and($data['receivables'][0]['due'])->toBe($data['receivables'][1]['due'])
+        ->and($data['receivables'][0]['due'])->toBe(BUSINESS_TODAY);
+});
+
+it('M9: al convertir, el pasajero titular toma los datos del cliente persona', function () {
+    $quote = approvedQuote('COT-2026-00188');
+    $client = withinTenant(tenantA(), function () use ($quote): object {
+        $id = DB::table('quote_quotes')->where('code', $quote->code)->value('client_id');
+        DB::table('crm_clients')->where('id', $id)->update(['kind' => 'persona', 'doc_type' => 'DNI', 'doc_number' => '45879632', 'birth_date' => '1988-04-12', 'country' => 'Perú', 'email' => 'Titular@Ejemplo.pe', 'phone' => '987654321']);
+
+        return DB::table('crm_clients')->where('id', $id)->first();
+    });
+    actingAsSeed('U03');
+
+    $code = $this->postJson("/api/v1/quotes/{$quote->code}/convert", [], critical((int) $quote->lock_version, idem('titular')))->assertCreated()->json('data.code');
+    $passengers = withinTenant(tenantA(), fn () => DB::table('booking_passengers as p')->join('booking_reservations as r', 'r.id', '=', 'p.reservation_id')->where('r.code', $code)->orderBy('p.seq')->get(['p.*']));
+    $lead = $passengers->first();
+
+    expect($lead->is_lead)->toBeTrue()
+        ->and($lead->full_name)->toBe($client->name)
+        ->and($lead->doc_type)->toBe('DNI')
+        ->and($lead->doc_number)->toBe('45879632')
+        ->and($lead->nationality)->toBe('Perú')
+        ->and($lead->birth_date)->toBe('1988-04-12')
+        ->and($lead->email)->toBe('titular@ejemplo.pe')
+        ->and($lead->relationship)->toBe('Titular')
+        ->and($lead->is_placeholder)->toBeFalse()
+        ->and($passengers->skip(1)->every(fn (object $row): bool => (bool) $row->is_placeholder && str_contains($row->full_name, 'por completar')))->toBeTrue();
+});
+
+it('M9: si el cliente es empresa, el titular sigue por completar', function () {
+    $quote = approvedQuote('COT-2026-00188');
+    withinTenant(tenantA(), fn () => DB::table('crm_clients')->where('id', DB::table('quote_quotes')->where('code', $quote->code)->value('client_id'))->update(['kind' => 'empresa', 'doc_type' => 'RUC', 'doc_number' => '20601234567']));
+    actingAsSeed('U03');
+
+    $code = $this->postJson("/api/v1/quotes/{$quote->code}/convert", [], critical((int) $quote->lock_version, idem('empresa')))->assertCreated()->json('data.code');
+    $lead = withinTenant(tenantA(), fn () => DB::table('booking_passengers as p')->join('booking_reservations as r', 'r.id', '=', 'p.reservation_id')->where('r.code', $code)->where('p.seq', 1)->first(['p.full_name', 'p.is_placeholder']));
+
+    expect($lead->is_placeholder)->toBeTrue()->and($lead->full_name)->toContain('por completar');
 });

@@ -2,10 +2,10 @@
 
 import { CircleAlert, LoaderCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { previewConfirm } from "@/app/(backoffice)/reservas/actions";
+import { previewConfirm, previewOperationOrder } from "@/app/(backoffice)/reservas/actions";
 import { CheckItem } from "@/components/ui/CheckItem";
 import { formatDate } from "@/lib/format";
-import type { ConfirmPreview } from "@/lib/reservations";
+import type { ConfirmPreview, OperationOrderPreview } from "@/lib/reservations";
 import { withRetry } from "@/lib/retry";
 import { ReservationRescheduleAction } from "./ReservationChangeActions";
 
@@ -14,6 +14,61 @@ function Check({ ok, title, detail, delay, children }: { ok: boolean; title: str
     <CheckItem tone={ok ? "ok" : "bad"} title={title} detail={detail} delay={delay}>
       {children}
     </CheckItem>
+  );
+}
+
+export function OperationOrderPreviewList({ code }: { code: string }) {
+  const [plan, setPlan] = useState<OperationOrderPreview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    withRetry(() => previewOperationOrder(code))
+      .then((result) => {
+        if (!active) return;
+        setPlan(result.plan);
+        setError(result.message);
+      })
+      .catch(() => {
+        if (active) setError("No pudimos preparar la vista previa. Cierra el panel y vuelve a abrirlo.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [code]);
+
+  if (error) return <p className="text-[13px] text-bad">{error}</p>;
+  if (!plan)
+    return (
+      <p className="flex items-center gap-2 text-[13px] text-fg-3">
+        <LoaderCircle size={15} className="animate-spin" />
+        Preparando la orden…
+      </p>
+    );
+
+  return (
+    <section className="flex flex-col gap-4" data-testid="operation-order-preview">
+      {plan.blocker && <CheckItem tone="bad" title="No se puede generar" detail={plan.blocker} />}
+      <div className="flex flex-col gap-2">
+        <h3 className="text-[13px] font-semibold text-fg-2">{plan.assignments.length === 0 ? "Sin asignaciones" : plan.assignments.length === 1 ? "1 asignación por cubrir" : `${plan.assignments.length} asignaciones por cubrir`}</h3>
+        {plan.assignments.length === 0 ? (
+          <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-2">La reserva no tiene tours ni traslados que necesiten guía, conductor o vehículo. La orden nace planificada.</p>
+        ) : (
+          plan.assignments.map((item, index) => <CheckItem key={`${item.name}-${item.date}-${index}`} compact tone="warn" title={item.name} detail={`${formatDate(item.date)}${item.time ? ` · ${item.time}` : ""} · guía, conductor y vehículo por asignar`} delay={index * 40} />)
+        )}
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-[13px] font-semibold text-fg-2">{plan.tasks.length} tareas de seguimiento</h3>
+        <ol className="flex flex-col gap-1 rounded-xl bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-2">
+          {plan.tasks.map((task, index) => (
+            <li key={task} className="flex gap-2">
+              <span className="w-4 flex-none text-fg-3 tabular-nums">{index + 1}.</span>
+              {task}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }
 

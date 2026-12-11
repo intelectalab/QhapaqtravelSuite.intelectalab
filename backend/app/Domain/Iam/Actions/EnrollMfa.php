@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Iam\Actions;
 
+use App\Domain\Documents\Support\QrImage;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Models\MfaFactor;
 use App\Domain\Iam\Models\User;
@@ -37,9 +38,12 @@ final class EnrollMfa
         $secret = $this->google2fa->generateSecretKey(32);
         MfaFactor::query()->create(['user_id' => $user->getKey(), 'type' => 'totp', 'secret' => $secret]);
 
+        $uri = $this->google2fa->getQRCodeUrl('KipuControl', $user->email, $secret);
+
         return [
             'secret' => $secret,
-            'otpauth_uri' => $this->google2fa->getQRCodeUrl('KipuControl', $user->email, $secret),
+            'otpauth_uri' => $uri,
+            'qr_data_uri' => QrImage::dataUri($uri, 5),
         ];
     }
 

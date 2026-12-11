@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import type { PricingApplied } from "@/lib/pricing-applied";
 import type { QuoteQuote } from "@/lib/api/types";
 
@@ -135,6 +136,7 @@ export interface QuoteDetail extends QuoteRow {
   internal: { required: boolean; status: string | null; note: string | null } | null;
   can: { edit: boolean; send: boolean; approve_internal: boolean; register_approval: boolean; reassign: boolean; duplicate: boolean; external_offers?: boolean };
   contact: { email: string | null; phone: string | null } | null;
+  mail_sender?: "agencia" | "plataforma";
   share: { active: boolean; url: string | null; created_at: string | null; expires_at: string | null; last_view_at: string | null; last_view_source: string | null } | null;
   evidence_types: string[];
   versions: QuoteVersion[];
@@ -214,7 +216,22 @@ export interface QuotePreviewLine {
   pricing?: PricingApplied | null;
   total: string;
   margin_pct: string | null;
+  availability?: QuoteLineAvailability | null;
 }
+
+export interface QuoteLineAvailability {
+  status: "disponible" | "sin_salida" | "sin_cupo";
+  departure: string | null;
+  free: number;
+  note: string;
+  alternatives: { ref: string; date: string; free: number }[];
+}
+
+export const availabilityWarning = (availability: QuoteLineAvailability | null | undefined): string | null => {
+  if (!availability || availability.status === "disponible") return null;
+  const options = availability.alternatives.slice(0, 3).map((item) => `${formatDate(item.date)} (${item.free})`);
+  return `${availability.note} ${options.length > 0 ? `Con cupo: ${options.join(" · ")}.` : "No hay otra salida con cupo para esos pasajeros."} Si la dejas así, la conversión en reserva se bloquea.`;
+};
 
 export interface QuotePreview {
   lines: QuotePreviewLine[];

@@ -29,7 +29,41 @@ final class ConversationAttachments
         'application/pdf' => 'pdf',
     ];
 
+    public const INBOUND_MIME = [
+        ...self::MIME,
+        'image/gif' => 'gif',
+        'audio/ogg' => 'ogg',
+        'audio/mpeg' => 'mp3',
+        'audio/mp4' => 'm4a',
+        'audio/aac' => 'aac',
+        'audio/amr' => 'amr',
+        'video/mp4' => 'mp4',
+        'video/3gpp' => '3gp',
+        'text/plain' => 'txt',
+        'application/msword' => 'doc',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'application/vnd.ms-excel' => 'xls',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+        'application/vnd.ms-powerpoint' => 'ppt',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+    ];
+
     private const TTL_MINUTES = 30;
+
+    public static function baseMime(string $mime): string
+    {
+        return mb_strtolower(trim(explode(';', $mime)[0]));
+    }
+
+    public static function whatsappType(string $mime): string
+    {
+        return match (true) {
+            str_starts_with($mime, 'image/') && $mime !== 'image/gif' => 'image',
+            str_starts_with($mime, 'audio/') => 'audio',
+            str_starts_with($mime, 'video/') => 'video',
+            default => 'document',
+        };
+    }
 
     public function __construct(private readonly AttachmentGuard $guard, private readonly TenantContext $context) {}
 
@@ -55,7 +89,12 @@ final class ConversationAttachments
 
     public function storeInbound(string $base64, string $fileName, string $mime, string $conversationCode): array
     {
-        $mime = $this->mime($mime);
+        $mime = self::baseMime($mime);
+
+        if (! isset(self::INBOUND_MIME[$mime])) {
+            throw ApiException::unprocessable('INB-BR-11', 'La bandeja no guarda archivos de ese tipo.');
+        }
+
         $contents = base64_decode($base64, true);
 
         if ($contents === false) {
@@ -182,7 +221,7 @@ final class ConversationAttachments
 
     private function path(string $tenantId, string $id, string $mime): string
     {
-        return "tenants/{$tenantId}/inbox/{$id}.".self::MIME[$mime];
+        return "tenants/{$tenantId}/inbox/{$id}.".(self::INBOUND_MIME[$mime] ?? 'bin');
     }
 
     private function key(string $tenantId, string $uploadId): string

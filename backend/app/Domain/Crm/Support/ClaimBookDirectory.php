@@ -191,7 +191,8 @@ final class ClaimBookDirectory
 
     private function present(object $row, Collection $events, int $alertDays, Carbon $today): array
     {
-        $response = $row->response ? json_decode((string) $row->response, true) : null;
+        $row = ClaimText::open($row) ?? $row;
+        $response = $row->response ? ClaimText::openResponse(json_decode((string) $row->response, true)) : null;
         $consumer = $row->consumer ? json_decode((string) $row->consumer, true) : [];
         $good = $row->good ? json_decode((string) $row->good, true) : null;
         $due = $row->due_date ? Carbon::parse($row->due_date) : null;
@@ -244,7 +245,7 @@ final class ClaimBookDirectory
             'client' => $row->client_code ? ['code' => $row->client_code, 'name' => $row->client] : null,
             'reservation' => $row->reservation,
             'owner' => $row->owner,
-            'log' => $events->map(fn ($event): array => ['message' => $event->message, 'at' => $event->created_at, 'by' => $event->name ?? 'Consumidor'])->values(),
+            'log' => $events->map(fn ($event): array => ['message' => ClaimText::text($event->message), 'at' => $event->created_at, 'by' => $event->name ?? 'Consumidor'])->values(),
         ];
     }
 

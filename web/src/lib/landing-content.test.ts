@@ -6,7 +6,7 @@ describe("parseArticle", () => {
     const blocks = parseArticle(["## Cierre inmediato", "Texto", "- uno", "- dos", "> Dato de conversión: 38 % más", "| A | B |", "| 1 | 2 |", "[[maqueta:cotizador]]"].join("\n"));
 
     expect(blocks.map((block) => block.kind)).toEqual(["heading", "paragraph", "list", "tip", "table", "mock"]);
-    expect(blocks[0]).toEqual({ kind: "heading", id: "cierre-inmediato", text: "Cierre inmediato" });
+    expect(blocks[0]).toEqual({ kind: "heading", level: 2, id: "cierre-inmediato", text: "Cierre inmediato" });
     expect(blocks[3]).toEqual({ kind: "tip", title: "Dato de conversión", text: "38 % más" });
     expect(blocks[4]).toEqual({ kind: "table", head: ["A", "B"], rows: [["1", "2"]] });
     expect(articleOutline("## Uno\ntexto\n## Matriz de márgenes")).toEqual([{ id: "uno", text: "Uno" }, { id: "matriz-de-margenes", text: "Matriz de márgenes" }]);

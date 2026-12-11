@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StructuredData } from "@/features/site/StructuredData";
 import { BLOG_BASE, type BlogList } from "@/lib/landing-content";
+import { landingAlternates } from "@/lib/landing-seo";
 import { getBlogList, softwareOrigin } from "@/lib/server/landing-content";
 import { PageHero } from "../Section";
 import { FeaturedPost, PopularList, PostCard } from "./BlogCards";
@@ -19,7 +20,7 @@ export async function blogMetadata(searchParams: BlogSearchParams, category?: { 
   return {
     title: category ? `${category.label} · Blog` : "Blog para agencias de viaje",
     description: category ? `Artículos de ${category.label.toLowerCase()} para agencias de viaje y operadores turísticos del Perú.` : "Guías de ventas, SUNAT, operación, SEO e IA para agencias de viaje y operadores turísticos del Perú.",
-    alternates: { canonical: `${await softwareOrigin()}${clean}` },
+    alternates: landingAlternates(`${await softwareOrigin()}${clean}`),
     robots: filtered ? { index: false, follow: true } : undefined,
   };
 }

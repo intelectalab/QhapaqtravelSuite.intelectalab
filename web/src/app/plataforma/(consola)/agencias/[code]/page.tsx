@@ -13,7 +13,7 @@ import { TenantUsage } from "@/features/platform/TenantUsage";
 import { cn } from "@/lib/cn";
 import { capitalize, formatDate, formatDateTime, formatMoney, initials } from "@/lib/format";
 import { CYCLE_LABEL, planTone, type TenantDetail } from "@/lib/platform";
-import { getProvisionOptions, getTenant, listPlans } from "@/lib/server/platform";
+import { consoleCanManage, getProvisionOptions, getTenant, listPlans } from "@/lib/server/platform";
 import { TenantOseCard } from "@/features/platform/FinanceIntegrations";
 import { getTenantOse } from "@/lib/server/platformFinance";
 
@@ -39,7 +39,8 @@ export async function generateMetadata({ params }: PageProps<"/plataforma/agenci
 export default async function AgenciaPage({ params, searchParams }: PageProps<"/plataforma/agencias/[code]">) {
   const { code } = await params;
   const { editar } = await searchParams;
-  const [tenant, plans, options, ose] = await Promise.all([getTenant(code), listPlans(), getProvisionOptions(), getTenantOse(code)]);
+  const manage = await consoleCanManage();
+  const [tenant, plans, options, ose] = await Promise.all([getTenant(code), listPlans(), getProvisionOptions(), manage ? getTenantOse(code) : null]);
   const tone = tenant.status === "suspendido" ? "mute" : planTone(tenant.plan?.rank ?? 1);
 
   return (
@@ -56,11 +57,13 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
         }
         subtitle={[tenant.code, `${tenant.subdomain}.kipucontrol.com`, tenant.created_at ? `Alta el ${formatDate(tenant.created_at)}` : null].filter(Boolean).join(" · ")}
         actions={
-          <>
-            <TenantEditAction tenant={tenant} options={options} defaultOpen={editar === "1"} />
-            <TenantPlanAction tenant={tenant} plans={plans} />
-            <TenantStatusAction tenant={tenant} />
-          </>
+          manage ? (
+            <>
+              <TenantEditAction tenant={tenant} options={options} defaultOpen={editar === "1"} />
+              <TenantPlanAction tenant={tenant} plans={plans} />
+              <TenantStatusAction tenant={tenant} />
+            </>
+          ) : undefined
         }
       />
 
@@ -145,8 +148,8 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
         </Card>
       </div>
 
-      <TenantOseCard data={ose} />
-      <TenantBackupCard tenant={tenant} />
+      {ose && <TenantOseCard data={ose} />}
+      {manage && <TenantBackupCard tenant={tenant} />}
 
       <Card className="mt-5">
         <TintCardTitle icon={History} title="Historial de estado" />

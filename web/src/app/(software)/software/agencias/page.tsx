@@ -1,5 +1,7 @@
 import { Building2, CloudOff, MapPin, Map as MapIcon, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
+import { landingAlternates } from "@/lib/landing-seo";
+import { softwareOrigin } from "@/lib/server/landing-content";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TintTile } from "@/components/ui/Tinted";
 import { CallToAction } from "@/features/software/Blocks";
@@ -10,10 +12,13 @@ import { Segments } from "@/features/software/Segments";
 import { formatNumber } from "@/lib/format";
 import { trialDays } from "@/lib/software";
 
-export const metadata: Metadata = {
-  title: "Para qué agencias",
-  description: "KipuControl para agencias minoristas, operadores turísticos, DMC receptivos, agencias corporativas y mayoristas del Perú.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Para qué agencias",
+    description: "KipuControl para agencias minoristas, operadores turísticos, DMC receptivos, agencias corporativas y mayoristas del Perú.",
+    alternates: landingAlternates(`${await softwareOrigin()}/software/agencias`),
+  };
+}
 
 export default async function AgenciasPage() {
   const [overview, catalog] = await Promise.all([getOverview(), getPlansCatalog()]);

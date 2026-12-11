@@ -1,6 +1,7 @@
 import { ArrowLeft, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArticleFigure } from "@/components/ui/ArticleFigure";
 import { RichText } from "@/components/ui/RichText";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { StructuredData, breadcrumbNode, postNode } from "@/features/site/StructuredData";
@@ -8,6 +9,7 @@ import { formatDate } from "@/lib/format";
 import { getSitePost, getSiteProfile, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
 import { siteOrigin } from "@/lib/server/site-seo";
 import { siteHref } from "@/lib/site";
+import { siteImageHref } from "@/lib/site-design";
 import { DATE_LOCALE } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/blog/[slug]">): Promise<Metadata> {
@@ -41,7 +43,8 @@ export default async function BlogPostPage({ params }: PageProps<"/sitio/[agenci
           {meta}
           <span className="inline-flex items-center gap-1"><Clock size={13} /> {t.minutes(post.minutes)}</span>
         </p>
-        <RichText body={post.body.replace(/^##\s.*\n/, "")} />
+        {post.cover && <ArticleFigure src={siteImageHref(base, post.cover.id)} alt={post.cover.alt ?? post.title} ratio="cover" priority className="mb-8 rounded-2xl" />}
+        <RichText body={post.body.replace(/^##\s.*\n/, "")} imageSrc={(id) => siteImageHref(base, id)} />
         <Link href={siteHref(base, "/blog")} className="mt-10 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-ink hover:underline">
           <ArrowLeft size={15} /> {t.back}
         </Link>

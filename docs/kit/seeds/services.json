@@ -219,5 +219,18 @@
     "validTo": "2026-09-15",
     "capacity": 8,
     "status": "vencido"
+  },
+  {
+    "id": "SRV-018",
+    "providerId": "PRV-007",
+    "name": "Clase de cocina andina con visita al mercado San Pedro",
+    "type": "Actividad",
+    "unit": "pax",
+    "cost": 110,
+    "currency": "PEN",
+    "validFrom": "2026-01-01",
+    "validTo": "2026-12-31",
+    "capacity": 12,
+    "status": "activo"
   }
 ]

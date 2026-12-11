@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reports\Builders;
 
 use App\Domain\Crm\Support\Portfolio;
+use App\Domain\Finance\Support\DebtAging;
 use App\Domain\Iam\Models\User;
 use App\Domain\Reports\Support\ReportFilters;
 use App\Domain\Reports\Support\ReportShape as S;
@@ -133,16 +134,10 @@ final class FinanceReport extends ReportBuilder
             ->leftJoin('booking_reservations as r', 'r.id', '=', 'f.reservation_id')->whereNotIn('f.status', ['cancelada', 'pagada']);
         $rows = $filters->sedeId ? $rows->where('r.sede_id', $filters->sedeId) : $rows;
         $today = Carbon::now($filters->timezone)->startOfDay();
-        $buckets = ['Por vencer' => 0.0, '1 a 30 días' => 0.0, '31 a 60 días' => 0.0, 'Más de 60 días' => 0.0];
+        $buckets = array_fill_keys(DebtAging::LABELS, 0.0);
 
         foreach ($rows->get(['f.amount', 'f.paid_amount', 'f.fx_rate', 'f.due_date']) as $row) {
-            $late = (int) Carbon::parse($row->due_date)->diffInDays($today, false);
-            $key = match (true) {
-                $late <= 0 => 'Por vencer',
-                $late <= 30 => '1 a 30 días',
-                $late <= 60 => '31 a 60 días',
-                default => 'Más de 60 días',
-            };
+            $key = DebtAging::bucket((int) Carbon::parse($row->due_date)->diffInDays($today, false));
             $buckets[$key] += ((float) $row->amount - (float) $row->paid_amount) * (float) ($row->fx_rate ?: 1);
         }
 

@@ -217,7 +217,7 @@ final class DemoSeeder extends Seeder
             'sede_id' => ($sedes[$seed['sede']] ?? reset($sedes))->getKey(),
             'status' => $seed['status'],
             'mfa_enabled' => (bool) $seed['mfa'],
-            'mfa_required' => in_array($seed['role'], config('access.mfa_roles'), true),
+            'mfa_required' => false,
             'avatar_color' => $seed['color'] ?? null,
             'email_verified_at' => $seed['status'] === 'activo' ? now() : null,
         ]);

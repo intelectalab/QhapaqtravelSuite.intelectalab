@@ -6,6 +6,8 @@ namespace App\Domain\Reports\Support;
 
 use App\Domain\Admin\Support\Branding;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteLogo;
 
 final class ReportBranding
 {
@@ -22,6 +24,7 @@ final class ReportBranding
             'brand' => Branding::printable(self::color($branding['brand'] ?? null, Branding::DEFAULTS['brand']), $accent),
             'accent' => $accent,
             'ink' => self::color($branding['menu'] ?? null, '#141a33'),
+            'logo' => app(TenantContext::class)->id() === (string) $tenant->getKey() ? app(SiteLogo::class)->dataUri() : null,
         ];
     }
 

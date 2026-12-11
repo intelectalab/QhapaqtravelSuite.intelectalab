@@ -17,9 +17,9 @@ export async function resetBranding(_state: AdminActionState, form: FormData): P
   return sendAdmin("/admin/branding/reset", "POST", { reason: text(form, "reason") }, PATH, "No pudimos restablecer la apariencia.");
 }
 
-export type DraftSaveResult = { ok: true; lock_version: number; pending: string[]; draft_updated_at: string } | { ok: false; conflict: boolean; message: string; errors: Record<string, string> };
+export type DraftSaveResult = { ok: true; lock_version: number; pending: string[]; draft_updated_at: string; issues: Record<string, string> } | { ok: false; conflict: boolean; message: string; errors: Record<string, string> };
 
-export type StudioResult = { ok: true; overview: SiteDesignOverview; message: string } | { ok: false; message: string };
+export type StudioResult = { ok: true; overview: SiteDesignOverview; message: string } | { ok: false; message: string; issues?: Record<string, string> };
 
 export type ImageResult = { ok: true; image: SiteImage } | { ok: false; message: string };
 
@@ -33,15 +33,15 @@ async function overview(message: string, failure: string): Promise<StudioResult>
 }
 
 export async function saveSiteDraft(design: SiteDesign, lockVersion: number): Promise<DraftSaveResult> {
-  const result = await apiFetch<{ lock_version: number; pending: string[]; draft_updated_at: string }>(`${STUDIO}/draft`, { method: "PUT", body: { design, lock_version: lockVersion } });
-  if (result.ok && result.data) return { ok: true, ...result.data };
+  const result = await apiFetch<{ lock_version: number; pending: string[]; draft_updated_at: string; issues?: Record<string, string> }>(`${STUDIO}/draft`, { method: "PUT", body: { design, lock_version: lockVersion } });
+  if (result.ok && result.data) return { ok: true, ...result.data, issues: result.data.issues ?? {} };
   const errors = firstErrors(result.error?.errors);
   return { ok: false, conflict: result.status === 409, message: Object.values(errors)[0] ?? result.error?.message ?? "No pudimos guardar el borrador.", errors };
 }
 
 export async function publishSite(note: string): Promise<StudioResult> {
   const result = await apiFetch<{ version: number }>(`${STUDIO}/publish`, { method: "POST", body: { note: note.trim() || null } });
-  if (!result.ok || !result.data) return { ok: false, message: result.error?.message ?? "No pudimos publicar el sitio." };
+  if (!result.ok || !result.data) return { ok: false, message: result.error?.message ?? "No pudimos publicar el sitio.", issues: (result.error?.details as { issues?: Record<string, string> } | undefined)?.issues };
   return overview(`Publicaste la versión ${result.data.version}. Tus clientes ya ven los cambios.`, "Publicamos el sitio, pero no pudimos recargar el editor.");
 }
 
@@ -67,4 +67,9 @@ export async function uploadSiteImage(form: FormData): Promise<ImageResult> {
 export async function deleteSiteImage(id: string): Promise<{ ok: boolean; message: string | null }> {
   const result = await apiFetch(`${STUDIO}/images/${id}`, { method: "DELETE" });
   return { ok: result.ok, message: result.ok ? null : (result.error?.message ?? "No pudimos borrar la imagen.") };
+}
+
+export async function saveLogoUsage(useInDocuments: boolean): Promise<{ ok: boolean; message: string | null }> {
+  const result = await apiFetch<{ use_in_documents: boolean }>(`${STUDIO}/logo-usage`, { method: "PUT", body: { use_in_documents: useInDocuments } });
+  return { ok: result.ok, message: result.ok ? null : (result.error?.message ?? "No pudimos guardar el uso del logo.") };
 }

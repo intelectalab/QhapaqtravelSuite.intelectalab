@@ -176,7 +176,7 @@ final class OrderDirectory
             ->orderBy('r.travel_from')
             ->get(['r.id', 'r.code', 'r.title', 'r.status', 'r.travel_from', 'r.travel_to', 'c.name as client_name'])
             ->map(function (object $row): array {
-                $services = DB::table('booking_reservation_services')->where('reservation_id', $row->id)->where('status', '<>', 'cancelado')->get(['service_kind']);
+                $services = DB::table('booking_reservation_services')->where('reservation_id', $row->id)->where('status', '<>', 'cancelado')->get(['service_kind', 'requires_assignment']);
 
                 return [
                     'code' => $row->code,
@@ -186,7 +186,7 @@ final class OrderDirectory
                     'travel_to' => $row->travel_to,
                     'client' => $row->client_name,
                     'services' => $services->count(),
-                    'replicable' => $services->whereIn('service_kind', self::REPLICATED_KINDS)->count(),
+                    'replicable' => $services->whereIn('service_kind', self::REPLICATED_KINDS)->where('requires_assignment', true)->count(),
                     'passengers' => DB::table('booking_passengers')->where('reservation_id', $row->id)->count(),
                 ];
             })

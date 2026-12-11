@@ -1,9 +1,11 @@
 "use client";
 
-import { ChevronDown, Compass } from "lucide-react";
+import { ChevronDown, Compass, Navigation } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { capitalize, formatDate, monthName } from "@/lib/format";
 import type { DestinationDetail } from "@/lib/site";
+import { insidePeruMap, mapsHref } from "@/lib/site-design";
+import { SiteAnchor } from "./SiteAnchor";
 import { useSite } from "./SiteContext";
 
 const LEVEL_STYLE: Record<string, string> = {
@@ -83,8 +85,30 @@ export function SeasonStrip({ months, special }: { months: DestinationDetail["mo
   );
 }
 
+export function coordinatesLabel(lat: number, lng: number, west: string): string {
+  return `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? "S" : "N"} · ${Math.abs(lng).toFixed(2)}° ${lng < 0 ? west : "E"}`;
+}
+
 export function LocationMap({ name, lat, lng }: { name: string; lat: number; lng: number }) {
   const { t } = useSite();
+  if (!insidePeruMap(lat, lng)) {
+    const directions = { key: `mapa-${lat}-${lng}`, path: mapsHref({ address: name, lat, lng }), label: t.content.directions, external: true };
+    return (
+      <figure data-testid="site-location-card" className="lift group flex flex-col justify-center gap-4 rounded-card border border-line bg-surface p-6 shadow-card">
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--t1)_12%,transparent)] text-brand-ink transition-transform duration-300 group-hover:-rotate-6">
+          <Compass size={22} />
+        </span>
+        <figcaption className="grid gap-1">
+          <b className="text-[16px] font-semibold text-fg">{name}</b>
+          <span className="tabular-nums text-[12.5px] text-fg-3">{coordinatesLabel(lat, lng, t.content.west)}</span>
+        </figcaption>
+        <SiteAnchor link={directions} className="group/button inline-flex w-fit items-center gap-2 rounded-control border border-line px-4 py-2.5 text-[13.5px] font-semibold text-accent transition hover:-translate-y-0.5 hover:border-accent">
+          <Navigation size={15} className="transition-transform group-hover/button:rotate-12" />
+          {directions.label}
+        </SiteAnchor>
+      </figure>
+    );
+  }
   const x = ((lng + 81.5) / 13) * 100;
   const y = ((-lat - 0) / 18.5) * 100;
   return (
@@ -110,7 +134,7 @@ export function LocationMap({ name, lat, lng }: { name: string; lat: number; lng
           {name}
         </span>
         <span className="tabular-nums text-fg-3">
-          {Math.abs(lat).toFixed(2)}° S · {Math.abs(lng).toFixed(2)}° {t.content.west}
+          {coordinatesLabel(lat, lng, t.content.west)}
         </span>
       </figcaption>
     </figure>

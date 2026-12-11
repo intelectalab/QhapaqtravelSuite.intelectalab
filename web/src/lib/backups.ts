@@ -45,6 +45,17 @@ export interface TrashItem {
   can_restore: boolean;
 }
 
+export interface TrashRecordField {
+  key: string;
+  label: string;
+  kind: "text" | "date" | "datetime";
+  value: string;
+}
+
+export interface TrashRecord extends TrashItem {
+  fields: TrashRecordField[];
+}
+
 export interface TrashParent {
   table: string;
   id: string;

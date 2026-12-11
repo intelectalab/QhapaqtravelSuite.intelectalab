@@ -8,12 +8,19 @@ use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Errors\ApiException;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 final class ProviderDirectory
 {
+    public const RESERVATIONS_SHOWN = 60;
+
+    public const PAYABLES_SHOWN = 60;
+
+    private const SETTLED_PAYABLES = ['pagada', 'cancelada'];
+
     public const TYPES = ['Hotel', 'Transporte', 'Tren', 'Guía', 'Conductor', 'Restaurante', 'Operador', 'Actividad', 'Entrada', 'Otros'];
 
     public function overview(User $viewer): array
@@ -78,7 +85,9 @@ final class ProviderDirectory
             ])->values(),
             'products' => $products,
             'reservations' => $viewer->can('reservations.view') ? $this->reservations($viewer, $provider->id, $seesCost) : null,
+            'reservation_counts' => $viewer->can('reservations.view') ? $this->reservationCounts($viewer, $provider->id, $today) : null,
             'payables' => $viewer->can('finance.payables') ? $this->payables($provider->id, $today) : null,
+            'payable_counts' => $viewer->can('finance.payables') ? $this->payableCounts($provider->id, $today) : null,
             'history' => $viewer->can('catalog.providers.manage') ? CatalogHistory::of('Proveedor', $provider->ref) : null,
             'extranet_users' => $this->can($viewer)['invite'] ? $this->extranetUsers($provider->id) : null,
             'options' => $this->options(),
@@ -106,12 +115,26 @@ final class ProviderDirectory
         return $items instanceof Collection ? array_values($items->all()) : [];
     }
 
-    private function reservations(User $viewer, string $providerId, bool $seesCost): Collection
+    private function reservationServices(User $viewer, string $providerId): Builder
     {
         return Portfolio::scope(DB::table('booking_reservation_services as s')->join('booking_reservations as r', 'r.id', '=', 's.reservation_id')->whereNull('r.deleted_at'), $viewer, 'r.owner_id')
             ->join('crm_clients as c', 'c.id', '=', 'r.client_id')
-            ->where('s.provider_id', $providerId)
-            ->orderByDesc('s.service_date')->limit(60)
+            ->where('s.provider_id', $providerId);
+    }
+
+    private function reservationCounts(User $viewer, string $providerId, string $today): array
+    {
+        $row = $this->reservationServices($viewer, $providerId)
+            ->selectRaw("count(*) as total, count(*) filter (where s.service_date >= ? and s.status <> 'cancelado') as upcoming, count(*) filter (where s.status in ('solicitado', 'pendiente')) as pending, count(*) filter (where s.status in ('confirmado', 'completado')) as confirmed", [$today])
+            ->first();
+
+        return ['total' => (int) ($row->total ?? 0), 'upcoming' => (int) ($row->upcoming ?? 0), 'pending' => (int) ($row->pending ?? 0), 'confirmed' => (int) ($row->confirmed ?? 0)];
+    }
+
+    private function reservations(User $viewer, string $providerId, bool $seesCost): Collection
+    {
+        return $this->reservationServices($viewer, $providerId)
+            ->orderByDesc('s.service_date')->limit(self::RESERVATIONS_SHOWN)
             ->get(['r.code', 'r.status as reservation_status', 'c.name as client', 's.code as service_code', 's.name', 's.service_date', 's.pax', 's.status', 's.confirmation_code', 's.cost_amount', 's.currency'])
             ->map(fn (object $row): array => [
                 'code' => $row->code,
@@ -127,18 +150,31 @@ final class ProviderDirectory
             ]);
     }
 
+    private function payableRows(string $providerId): Builder
+    {
+        return DB::table('fin_payables as f')->where('f.provider_id', $providerId)->whereNull('f.deleted_at');
+    }
+
+    private function payableCounts(string $providerId, string $today): array
+    {
+        $row = $this->payableRows($providerId)
+            ->selectRaw("count(*) as total, count(*) filter (where f.amount > f.paid_amount and f.status not in (?, ?)) as open, count(*) filter (where f.due_date < ? and f.status not in (?, ?)) as overdue, count(*) filter (where f.status = 'pagada') as paid", [...self::SETTLED_PAYABLES, $today, ...self::SETTLED_PAYABLES])
+            ->first();
+
+        return ['total' => (int) ($row->total ?? 0), 'open' => (int) ($row->open ?? 0), 'overdue' => (int) ($row->overdue ?? 0), 'paid' => (int) ($row->paid ?? 0)];
+    }
+
     private function payables(string $providerId, string $today): Collection
     {
-        return DB::table('fin_payables as f')->leftJoin('booking_reservations as r', 'r.id', '=', 'f.reservation_id')
-            ->where('f.provider_id', $providerId)->whereNull('f.deleted_at')
-            ->orderByRaw("case when f.status in ('pagada', 'anulada') then 1 else 0 end")->orderBy('f.due_date')->limit(60)
+        return $this->payableRows($providerId)->leftJoin('booking_reservations as r', 'r.id', '=', 'f.reservation_id')
+            ->orderByRaw('case when f.status in (?, ?) then 1 else 0 end', self::SETTLED_PAYABLES)->orderBy('f.due_date')->limit(self::PAYABLES_SHOWN)
             ->get(['f.code', 'f.concept', 'f.amount', 'f.paid_amount', 'f.currency', 'f.due_date', 'f.status', 'r.code as reservation'])
             ->map(fn (object $row): array => [
                 'code' => $row->code,
                 'reservation' => $row->reservation,
                 'concept' => $row->concept,
                 'due_date' => $row->due_date,
-                'overdue' => $row->due_date !== null && $row->due_date < $today && ! in_array($row->status, ['pagada', 'anulada'], true),
+                'overdue' => $row->due_date !== null && $row->due_date < $today && ! in_array($row->status, self::SETTLED_PAYABLES, true),
                 'amount' => $row->amount,
                 'balance' => number_format(max(0, (float) $row->amount - (float) $row->paid_amount), 2, '.', ''),
                 'currency' => trim((string) $row->currency),

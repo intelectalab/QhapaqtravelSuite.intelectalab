@@ -86,7 +86,7 @@ final class SiteAccount
 
         if (! $allowed || ! Hash::check($password, (string) $user->password) || ! $user->isActive()) {
             $this->audit->logOutsideTransaction('Cuenta web', $email, 'login_fallido');
-            $this->lockout->fail($key, fn () => $this->audit->logOutsideTransaction('Cuenta web', $email, 'cuenta_bloqueada', after: $this->lockout->minutes().' min'));
+            $this->lockout->fail($key, fn () => $this->audit->logOutsideTransaction('Cuenta web', $email, 'cuenta_bloqueada', after: $this->lockout->minutes($key).' min'), $allowed ? $email : null, $allowed ? $user->name : null);
 
             throw new ApiException(401, 'UNAUTHENTICATED', null, 'El correo o la contraseña no son correctos.');
         }
