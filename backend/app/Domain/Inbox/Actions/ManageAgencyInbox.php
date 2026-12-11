@@ -44,14 +44,16 @@ final class ManageAgencyInbox
             'port' => [$preset ? 'exclude' : 'required', 'integer', Rule::in([143, 993])],
             'encryption' => [$preset ? 'exclude' : 'required', Rule::in(['ssl', 'tls', 'none'])],
             'folder' => ['nullable', 'string', 'max:80', 'regex:/^[\pL\pN ._\/-]+$/u'],
+            'first_days' => ['nullable', 'integer', Rule::in(AgencyInbox::FIRST_DAYS_OPTIONS)],
         ], [
+            'first_days.*' => 'Elige cuántos días atrás leer la primera vez: 1, 2, 3, 7, 14 o 30.',
             'host.*' => 'Escribe el servidor IMAP de tu correo.',
             'port.*' => 'Elige el puerto IMAP: 993 (cifrado) o 143.',
             'encryption.*' => 'Elige el cifrado de la conexión.',
             'folder.*' => 'Escribe el nombre de la carpeta tal como aparece en tu correo.',
         ])->validate();
 
-        $config = ['enabled' => true, 'folder' => trim((string) ($data['folder'] ?? '')) ?: 'INBOX', ...($preset ? [] : ['host' => $data['host'], 'port' => (int) $data['port'], 'encryption' => $data['encryption']])];
+        $config = ['enabled' => true, 'folder' => trim((string) ($data['folder'] ?? '')) ?: 'INBOX', 'first_days' => (int) ($data['first_days'] ?? $this->inbox->firstDays()), ...($preset ? [] : ['host' => $data['host'], 'port' => (int) $data['port'], 'encryption' => $data['encryption']])];
         $connection = $this->inbox->connection($config) ?? throw ApiException::unprocessable('INB-IMAP-01', 'Completa los datos del servidor IMAP.');
         $problem = $this->reader->problem($connection);
 
@@ -118,6 +120,6 @@ final class ManageAgencyInbox
 
     private function label(array $config, string $address): string
     {
-        return $address.' · '.($config['host'] ?? 'servidor del proveedor').' · carpeta '.($config['folder'] ?? 'INBOX');
+        return $address.' · '.($config['host'] ?? 'servidor del proveedor').' · carpeta '.($config['folder'] ?? 'INBOX').' · primera lectura '.$this->inbox->firstDays($config).' días';
     }
 }

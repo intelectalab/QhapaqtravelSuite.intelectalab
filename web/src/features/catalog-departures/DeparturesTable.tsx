@@ -112,11 +112,10 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
   const free = upcoming.reduce((sum, departure) => sum + departure.available, 0);
   const months = [...new Set(upcoming.map((departure) => departure.date.slice(0, 7)))].sort().slice(0, 6);
   const metrics: MetricFilter<DepartureRow>[] = [
-    { id: "upcoming", label: "Próximas salidas", tone: "t1", icon: <CalendarDays size={19} />, note: `${capacity} cupos programados`, info: <p>Salidas de hoy en adelante que no están canceladas; la nota suma su capacidad.</p>, matches: isUpcoming },
+    { id: "upcoming", label: "Próximas salidas", icon: <CalendarDays size={19} />, note: `${capacity} cupos programados`, info: <p>Salidas de hoy en adelante que no están canceladas; la nota suma su capacidad.</p>, matches: isUpcoming },
     {
       id: "sold",
       label: "Vendidos",
-      tone: "ok",
       icon: <Users size={19} />,
       display: sold,
       note: capacity ? `${Math.round((sold / capacity) * 100)} % de ocupación` : "Sin capacidad",
@@ -140,9 +139,9 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
       ),
       matches: (departure) => isUpcoming(departure) && departure.sold > 0,
     },
-    { id: "open", label: "Libres", tone: "violet", icon: <Ticket size={19} />, display: free, note: `En ${upcoming.filter((departure) => departure.available > 0).length} salidas con cupo`, info: <p>Capacidad menos vendidos y holds en las próximas salidas.</p>, matches: (departure) => isUpcoming(departure) && departure.available > 0 },
-    { id: "full", label: "Completas", tone: "sun", icon: <CircleDot size={19} />, info: <p>Salidas que se llenaron: una salida abierta pasa sola a completa cuando vendidos y holds alcanzan su capacidad.</p>, matches: (departure) => departure.status === "completa" },
-    { id: "cancelled", label: "Canceladas", tone: "bad", icon: <CalendarX size={19} />, info: <p>Salidas canceladas; no cuentan en las próximas salidas ni en los cupos.</p>, matches: (departure) => departure.status === "cancelada" },
+    { id: "open", label: "Libres", icon: <Ticket size={19} />, display: free, note: `En ${upcoming.filter((departure) => departure.available > 0).length} salidas con cupo`, info: <p>Capacidad menos vendidos y holds en las próximas salidas.</p>, matches: (departure) => isUpcoming(departure) && departure.available > 0 },
+    { id: "full", label: "Completas", icon: <CircleDot size={19} />, info: <p>Salidas que se llenaron: una salida abierta pasa sola a completa cuando vendidos y holds alcanzan su capacidad.</p>, matches: (departure) => departure.status === "completa" },
+    { id: "cancelled", label: "Canceladas", icon: <CalendarX size={19} />, info: <p>Salidas canceladas; no cuentan en las próximas salidas ni en los cupos.</p>, matches: (departure) => departure.status === "cancelada" },
   ];
   const filters: FilterConfig<DepartureRow>[] = [
     { id: "product", label: "Producto", options: unique(overview.departures.map((departure) => departure.product.name)), value: (departure) => departure.product.name },

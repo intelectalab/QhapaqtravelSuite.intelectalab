@@ -200,9 +200,9 @@ function MessagesTable({ rows }: { rows: PaxMessage[] }) {
     { id: "actions", header: "", cell: (row) => <RowActions><MessageDetail message={row} /></RowActions> },
   ];
   const metrics: MetricFilter<PaxMessage>[] = [
-    { id: "scheduled", label: "Programados", tone: "info", icon: <BellRing size={19} />, matches: (row) => row.status === "programado", info: <p>Mensajes con fecha de envío futura.</p> },
-    { id: "read", label: "Leídos", tone: "ok", icon: <CheckCheck size={19} />, matches: (row) => row.status === "leido", info: <p>Mensajes que el pasajero abrió.</p> },
-    { id: "failed", label: "Fallidos", tone: "bad", icon: <AlertCircle size={19} />, matches: (row) => row.status === "fallido", info: <p>Mensajes que no se pudieron entregar.</p> },
+    { id: "scheduled", label: "Programados", icon: <BellRing size={19} />, matches: (row) => row.status === "programado", info: <p>Mensajes con fecha de envío futura.</p> },
+    { id: "read", label: "Leídos", icon: <CheckCheck size={19} />, matches: (row) => row.status === "leido", info: <p>Mensajes que el pasajero abrió.</p> },
+    { id: "failed", label: "Fallidos", icon: <AlertCircle size={19} />, matches: (row) => row.status === "fallido", info: <p>Mensajes que no se pudieron entregar.</p> },
   ];
   const filters: FilterConfig<PaxMessage>[] = [
     { id: "channel", label: "Canal", options: Object.entries(MESSAGE_CHANNELS).map(([value, label]) => ({ value, label })), value: (row) => row.channel },

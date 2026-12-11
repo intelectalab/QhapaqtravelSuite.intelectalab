@@ -7,6 +7,7 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Documents\Support\QrImage;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Support\LoginLockout;
+use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Iam\Support\TotpVerifier;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -49,17 +50,25 @@ final class PlatformSession
         }
 
         $plain = Str::random(48);
+        $withCode = $user->roleName() === PlatformUser::SUPER_ADMIN || app(MfaPolicy::class)->platform()['console'];
         $token = $user->tokens()->create([
             'tenant_id' => null,
             'name' => 'plataforma',
             'token' => hash('sha256', $plain),
-            'abilities' => ['mfa:verify'],
+            'abilities' => $withCode ? ['mfa:verify'] : ['*'],
             'experience' => 'platform',
             'expires_at' => now()->addHours(8),
             'ip' => Request::ip(),
         ]);
 
-        return ['token' => $token->getKey().'|'.$plain, 'token_type' => 'Bearer', 'mfa_required' => true, 'mfa_enrolled' => $user->hasMfa(), 'home' => $user->home()];
+        if (! $withCode) {
+            $token->forceFill(['mfa_verified_at' => now()])->save();
+            $this->lockout->clear($lockKey);
+            $user->forceFill(['last_login_at' => now()])->save();
+            $this->log('Sesión de plataforma', $user->email, 'login', after: 'Sin código', actor: $user);
+        }
+
+        return ['token' => $token->getKey().'|'.$plain, 'token_type' => 'Bearer', 'mfa_required' => $withCode, 'mfa_enrolled' => $user->hasMfa(), 'home' => $user->home()];
     }
 
     public function startMfaSetup(PlatformUser $user): array

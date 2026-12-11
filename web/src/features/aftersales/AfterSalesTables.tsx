@@ -103,9 +103,9 @@ export function CasesTable({ overview }: { overview: AfterSalesOverview }) {
     },
   ];
   const metrics: MetricFilter<CaseItem>[] = [
-    { id: "open", label: "Casos abiertos", tone: "info", icon: <LifeBuoy size={19} />, note: "Reclamos y quejas en curso", info: <p>Casos de postventa abiertos o en atención, incluidos los que abre una encuesta de 6 o menos.</p>, matches: caseOpen },
-    { id: "high", label: "Prioridad alta o crítica", tone: "warn", icon: <CircleAlert size={19} />, info: <p>Casos abiertos o en atención con prioridad alta o crítica.</p>, matches: (row) => (row.priority === "alta" || row.priority === "critica") && caseOpen(row) },
-    { id: "nps", label: "Por NPS de detractor", tone: "bad", icon: <Bot size={19} />, info: <p>Casos que se abrieron solos porque el cliente puntuó la encuesta con 6 o menos, estén abiertos o cerrados.</p>, matches: (row) => row.origin === "nps_auto" },
+    { id: "open", label: "Casos abiertos", icon: <LifeBuoy size={19} />, note: "Reclamos y quejas en curso", info: <p>Casos de postventa abiertos o en atención, incluidos los que abre una encuesta de 6 o menos.</p>, matches: caseOpen },
+    { id: "high", label: "Prioridad alta o crítica", icon: <CircleAlert size={19} />, info: <p>Casos abiertos o en atención con prioridad alta o crítica.</p>, matches: (row) => (row.priority === "alta" || row.priority === "critica") && caseOpen(row) },
+    { id: "nps", label: "Por NPS de detractor", icon: <Bot size={19} />, info: <p>Casos que se abrieron solos porque el cliente puntuó la encuesta con 6 o menos, estén abiertos o cerrados.</p>, matches: (row) => row.origin === "nps_auto" },
   ];
   const filters: FilterConfig<CaseItem>[] = [
     { id: "type", label: "Tipo", options: unique(rows.map((row) => row.type)).map((value) => ({ value, label: value })), value: (row) => row.type },
@@ -148,15 +148,14 @@ export function SurveysTable({ overview }: { overview: AfterSalesOverview }) {
     {
       id: "nps",
       label: "NPS últimos 12 meses",
-      tone: kpis.nps !== null && kpis.nps >= 50 ? "ok" : kpis.nps !== null && kpis.nps < 0 ? "bad" : "sun",
       icon: <Gauge size={19} />,
       display: kpis.nps ?? "Sin datos",
       note: kpis.average !== null ? `Promedio ${kpis.average} · ${kpis.responses} respuestas` : `${kpis.responses} respuestas`,
       info: <p>Porcentaje de promotores (9 y 10) menos porcentaje de detractores (0 a 6), con las encuestas respondidas en los últimos 12 meses por los clientes de tu cartera. La nota es el puntaje promedio de 0 a 10 de esas mismas encuestas.</p>,
       matches: (row) => row.responded_at >= yearAgo,
     },
-    { id: "promoters", label: "Promotores", tone: "ok", icon: <Smile size={19} />, info: <p>Encuestas con puntaje de 9 o 10, de todas las registradas.</p>, matches: (row) => row.category === "promotor" },
-    { id: "detractors", label: "Detractores", tone: "bad", icon: <ThumbsDown size={19} />, info: <p>Encuestas con puntaje de 0 a 6, de todas las registradas; cada una abre un caso de postventa.</p>, matches: (row) => row.category === "detractor" },
+    { id: "promoters", label: "Promotores", icon: <Smile size={19} />, info: <p>Encuestas con puntaje de 9 o 10, de todas las registradas.</p>, matches: (row) => row.category === "promotor" },
+    { id: "detractors", label: "Detractores", icon: <ThumbsDown size={19} />, info: <p>Encuestas con puntaje de 0 a 6, de todas las registradas; cada una abre un caso de postventa.</p>, matches: (row) => row.category === "detractor" },
   ];
   const sorts: SortOption<SurveyItem>[] = [
     { id: "date", label: "Fecha", type: "date", value: (row) => row.responded_at },

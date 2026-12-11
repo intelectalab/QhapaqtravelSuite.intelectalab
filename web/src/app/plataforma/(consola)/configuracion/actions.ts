@@ -32,7 +32,9 @@ export async function savePlatformSettings(_state: AdminActionState, form: FormD
         ? { igv_pct: text(form, "igv_pct") }
         : section === "jobs"
           ? { catch_up: form.get("catch_up") === "on" }
-          : {
+          : section === "oauth"
+            ? { code_minutes: text(form, "code_minutes"), access_minutes: text(form, "access_minutes"), refresh_days: text(form, "refresh_days") }
+            : {
               trial_days: text(form, "trial_days").split(/[\s,;]+/).filter(Boolean).map(Number),
               usage_warn_pct: text(form, "usage_warn_pct"),
               api_key_days: text(form, "api_key_days"),
@@ -46,7 +48,7 @@ export async function saveFormProtection(_state: AdminActionState, form: FormDat
 
 export async function saveMfaPolicy(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   const roles = [...form.keys()].filter((key) => key.startsWith("role_") && form.get(key) === "on").map((key) => key.slice(5));
-  return send("/settings/mfa-policy", "PUT", { off: form.get("off") === "on", mode: text(form, "mode") || "obligatoria", roles }, "No pudimos guardar la verificación en dos pasos.");
+  return send("/settings/mfa-policy", "PUT", { off: form.get("off") === "on", mode: text(form, "mode") || "obligatoria", roles, console: form.get("console") === "on" }, "No pudimos guardar la verificación en dos pasos.");
 }
 
 export async function saveSubscriptionGateway(_state: AdminActionState, form: FormData): Promise<AdminActionState> {

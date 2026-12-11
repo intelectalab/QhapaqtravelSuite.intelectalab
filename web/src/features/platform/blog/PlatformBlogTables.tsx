@@ -56,9 +56,9 @@ export function KipuPostsTable({ overview }: { overview: PostsOverview }) {
     },
   ];
   const metrics: MetricFilter<ConsolePost>[] = [
-    { id: "published", label: "Publicados", tone: "ok", icon: <BookOpenText size={19} />, info: <p>Artículos visibles en /software/blog. También salen en el sitemap y en /llms.txt.</p>, matches: (row) => row.status === "publicado" },
-    { id: "drafts", label: "Borradores", tone: "warn", icon: <FilePen size={19} />, info: <p>Artículos en preparación. Para publicarlos necesitan categoría y al menos {min} palabras.</p>, matches: (row) => row.status === "borrador" },
-    { id: "reads", label: "Lecturas", tone: "t1", icon: <Eye size={19} />, display: formatNumber(overview.counts.reads), note: "Una por visitante al día", info: <p>Suma de lecturas de todos los artículos. Se cuenta una vez por visitante y día, sin cookies.</p>, matches: (row) => row.reads > 0 },
+    { id: "published", label: "Publicados", icon: <BookOpenText size={19} />, info: <p>Artículos visibles en /software/blog. También salen en el sitemap y en /llms.txt.</p>, matches: (row) => row.status === "publicado" },
+    { id: "drafts", label: "Borradores", icon: <FilePen size={19} />, info: <p>Artículos en preparación. Para publicarlos necesitan categoría y al menos {min} palabras.</p>, matches: (row) => row.status === "borrador" },
+    { id: "reads", label: "Lecturas", icon: <Eye size={19} />, display: formatNumber(overview.counts.reads), note: "Una por visitante al día", info: <p>Suma de lecturas de todos los artículos. Se cuenta una vez por visitante y día, sin cookies.</p>, matches: (row) => row.reads > 0 },
   ];
   return <DataTable screen="plataforma-blog-kipucontrol" rows={overview.items} columns={columns} getKey={(row) => row.id} entityLabel="artículos" searchText={(row) => `${row.title} ${row.focus_keyword} ${row.author_name ?? ""}`} searchPlaceholder="Buscar artículo o palabra clave" metrics={metrics} filters={[{ id: "categoria", label: "Categoría", options: overview.categories, value: (row) => row.category ?? "" }]} sorts={[{ id: "reads", label: "Lecturas", type: "number", value: (row) => row.reads }, { id: "published", label: "Publicación", type: "date", value: (row) => row.published_at ?? "" }]} toolbarEnd={<NewButton href={editorHref("kipucontrol")} />} emptyTitle="Aún no hay artículos" />;
 }
@@ -84,9 +84,9 @@ export function ShowcasePostsTable({ overview, publicBase }: { overview: Showcas
     },
   ];
   const metrics: MetricFilter<BlogPost>[] = [
-    { id: "published", label: "Publicados", tone: "ok", icon: <BookOpenText size={19} />, info: <p>Artículos visibles en el blog de Rutas Libres.</p>, matches: (row) => row.status === "publicado" },
-    { id: "drafts", label: "Borradores", tone: "warn", icon: <FilePen size={19} />, info: <p>Para publicar necesitan {min} palabras o más, palabra clave y {overview.rules.min_listings} tours enlazados de su ciudad.</p>, matches: (row) => row.status === "borrador" || row.status === "en_revision" },
-    { id: "cities", label: "Ciudades", tone: "t1", icon: <MapPin size={19} />, display: formatNumber(new Set(overview.items.map((row) => row.city).filter(Boolean)).size), info: <p>Ciudades que ya tienen al menos un artículo. Cada guía enlaza a los tours de su ciudad.</p>, matches: (row) => row.city !== null },
+    { id: "published", label: "Publicados", icon: <BookOpenText size={19} />, info: <p>Artículos visibles en el blog de Rutas Libres.</p>, matches: (row) => row.status === "publicado" },
+    { id: "drafts", label: "Borradores", icon: <FilePen size={19} />, info: <p>Para publicar necesitan {min} palabras o más, palabra clave y {overview.rules.min_listings} tours enlazados de su ciudad.</p>, matches: (row) => row.status === "borrador" || row.status === "en_revision" },
+    { id: "cities", label: "Ciudades", icon: <MapPin size={19} />, display: formatNumber(new Set(overview.items.map((row) => row.city).filter(Boolean)).size), info: <p>Ciudades que ya tienen al menos un artículo. Cada guía enlaza a los tours de su ciudad.</p>, matches: (row) => row.city !== null },
   ];
   return <DataTable screen="plataforma-blog-rutaslibres" rows={overview.items} columns={columns} getKey={(row) => row.id} entityLabel="artículos" searchText={(row) => `${row.title} ${row.focus_keyword} ${row.slug}`} searchPlaceholder="Buscar artículo o palabra clave" metrics={metrics} filters={[{ id: "ciudad", label: "Ciudad", options: Array.from(new Set(overview.items.map((row) => row.city).filter((value): value is string => Boolean(value)))).map((value) => ({ value, label: cityLabel(value) })), value: (row) => row.city ?? "" }]} toolbarEnd={<NewButton href={editorHref("rutas-libres")} />} emptyTitle="Aún no hay artículos" />;
 }

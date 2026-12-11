@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Compass, Navigation } from "lucide-react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { capitalize, formatDate, monthName } from "@/lib/format";
 import type { DestinationDetail } from "@/lib/site";
@@ -89,6 +90,21 @@ export function coordinatesLabel(lat: number, lng: number, west: string): string
   return `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? "S" : "N"} · ${Math.abs(lng).toFixed(2)}° ${lng < 0 ? west : "E"}`;
 }
 
+export function PeruMapBackdrop({ children }: { children?: ReactNode }) {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
+      {[20, 40, 60, 80].map((line) => (
+        <g key={line} stroke="var(--line)" strokeWidth="0.3">
+          <line x1={line} y1="0" x2={line} y2="100" />
+          <line x1="0" y1={line} x2="100" y2={line} />
+        </g>
+      ))}
+      <path d="M8 18 L30 4 L52 8 L70 22 L78 46 L96 60 L94 84 L82 100 L60 96 L40 78 L26 60 L16 40 Z" fill="color-mix(in srgb, var(--t1) 14%, transparent)" stroke="color-mix(in srgb, var(--t1) 45%, transparent)" strokeWidth="0.6" />
+      {children}
+    </svg>
+  );
+}
+
 export function LocationMap({ name, lat, lng }: { name: string; lat: number; lng: number }) {
   const { t } = useSite();
   if (!insidePeruMap(lat, lng)) {
@@ -114,15 +130,7 @@ export function LocationMap({ name, lat, lng }: { name: string; lat: number; lng
   return (
     <figure className="relative overflow-hidden rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[color-mix(in_srgb,var(--t1)_7%,var(--surface))]">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
-          {[20, 40, 60, 80].map((line) => (
-            <g key={line} stroke="var(--line)" strokeWidth="0.3">
-              <line x1={line} y1="0" x2={line} y2="100" />
-              <line x1="0" y1={line} x2="100" y2={line} />
-            </g>
-          ))}
-          <path d="M8 18 L30 4 L52 8 L70 22 L78 46 L96 60 L94 84 L82 100 L60 96 L40 78 L26 60 L16 40 Z" fill="color-mix(in srgb, var(--t1) 14%, transparent)" stroke="color-mix(in srgb, var(--t1) 45%, transparent)" strokeWidth="0.6" />
-        </svg>
+        <PeruMapBackdrop />
         <span className="absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center" style={{ left: `${Math.min(96, Math.max(4, x))}%`, top: `${Math.min(96, Math.max(4, y))}%` }}>
           <span className="absolute h-8 w-8 animate-ping rounded-full bg-[color-mix(in_srgb,var(--brand)_35%,transparent)]" />
           <span className="relative grid h-4 w-4 place-items-center rounded-full border-2 border-surface bg-brand shadow" />

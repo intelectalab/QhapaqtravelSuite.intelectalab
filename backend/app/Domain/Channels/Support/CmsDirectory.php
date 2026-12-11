@@ -34,14 +34,18 @@ final class CmsDirectory
         'unpublish' => 'despublicado',
     ];
 
+    public const EDITOR_ACTIONS = ['submit'];
+
     public function overview(User $viewer, ?string $type = null): array
     {
         $rows = DB::table('cms_contents as c')
             ->join('iam_users as u', 'u.id', '=', 'c.author_id')
+            ->leftJoin('cms_categories as cat', 'cat.id', '=', 'c.category_id')
             ->whereNull('c.deleted_at')
             ->when($type !== null, fn ($query) => $query->where('c.type', $type))
             ->orderByDesc('c.updated_at')
-            ->get(['c.id', 'c.code', 'c.title', 'c.type', 'c.channel', 'c.slug', 'c.body', 'c.seo_title', 'c.seo_description', 'c.status', 'c.placement', 'c.valid_from', 'c.valid_to', 'c.published_at', 'c.unpublished_at', 'c.updated_at', 'c.lock_version', 'c.cover_image_id', 'c.cover_alt', 'u.name as author']);
+            ->get(['c.id', 'c.code', 'c.title', 'c.type', 'c.channel', 'c.slug', 'c.body', 'c.seo_title', 'c.seo_description', 'c.status', 'c.placement', 'c.valid_from', 'c.valid_to', 'c.published_at', 'c.unpublished_at', 'c.updated_at', 'c.lock_version', 'c.cover_image_id', 'c.cover_alt', 'c.category_id', 'cat.name as category_name', 'cat.archived_at as category_archived_at', 'u.name as author']);
+        $translated = app(CmsTranslations::class)->available($rows->pluck('id')->map(fn (mixed $id): string => (string) $id)->all());
 
         $events = DB::table('cms_content_events as e')
             ->join('iam_users as u', 'u.id', '=', 'e.user_id')
@@ -71,12 +75,18 @@ final class CmsDirectory
                 'lock_version' => (int) $row->lock_version,
                 'cover_image_id' => $row->cover_image_id,
                 'cover_alt' => $row->cover_alt,
+                'category_id' => $row->category_id,
+                'category' => $row->category_name === null ? null : ['id' => (string) $row->category_id, 'name' => (string) $row->category_name, 'archived' => $row->category_archived_at !== null],
+                'translations' => $translated[(string) $row->id] ?? [],
                 'next' => self::TRANSITIONS[$row->status] ?? [],
                 'log' => $this->log($events->get($row->id, [])),
             ])->values(),
             'types' => $type === null ? self::TYPES : [$type],
             'channels' => self::CHANNELS,
+            'categories' => app(CmsCategories::class)->options(),
+            'locales' => CmsTranslations::locales(),
             'can_publish' => $viewer->can('channels.cms.publish'),
+            'can_edit' => $viewer->can('channels.cms.publish') || $viewer->can('channels.cms.edit'),
         ];
     }
 

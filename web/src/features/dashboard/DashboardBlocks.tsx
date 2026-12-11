@@ -89,7 +89,7 @@ export function SubHeading({ children }: { children: ReactNode }) {
 export function CriticalAlert({ incident, can }: { incident: IncidentRow | null; can: CanOpen }) {
   if (!incident) return null;
   return (
-    <div style={toneStyle("bad")} className="tint-soft mb-4 flex flex-wrap items-center gap-3 rounded-[14px] px-4 py-3 text-[13px]">
+    <div style={toneStyle("bad")} data-testid="critical-incident-alert" className="tint-soft mb-4 flex flex-wrap items-center gap-3 rounded-[14px] px-4 py-3 text-[13px]">
       <TriangleAlert size={17} />
       <span className="min-w-0 flex-1">
         <b>Incidencia crítica abierta:</b> {incident.title}

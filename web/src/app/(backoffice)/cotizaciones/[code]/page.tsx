@@ -164,7 +164,7 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
         </p>
       )}
       {quote.internal?.required && quote.internal.status === "pendiente" && (
-        <p className="mb-5 rounded-card border border-[color-mix(in_srgb,var(--warn)_35%,transparent)] bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-4 py-3 text-[13.5px]">
+        <p data-testid="quote-internal-approval-banner" data-state="pendiente" className="mb-5 rounded-card border border-[color-mix(in_srgb,var(--warn)_35%,transparent)] bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-4 py-3 text-[13.5px]">
           <b className="font-semibold">Esperando a Gerencia.</b> No se puede enviar al cliente hasta que se decida la aprobación interna.{" "}
           {active !== "seguimiento" && (
             <Link href={`${base}?seccion=seguimiento`} scroll={false} className="font-semibold text-[var(--tint)] hover:underline">

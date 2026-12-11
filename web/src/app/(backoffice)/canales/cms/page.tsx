@@ -21,7 +21,7 @@ export default async function CmsPage() {
         title="CMS"
         subtitle="Páginas, banners, landings y textos legales del sitio web y los portales. Los artículos se escriben en Blog."
         info={<InfoTip>Solo lo publicado llega a los canales. Para publicar hace falta el título SEO; devolver o despublicar pide un motivo que queda en la bitácora.</InfoTip>}
-        actions={overview.can_publish ? <ContentFormAction overview={overview} /> : undefined}
+        actions={overview.can_publish || overview.can_edit ? <ContentFormAction overview={overview} /> : undefined}
       />
       <CmsTable overview={overview} />
     </>

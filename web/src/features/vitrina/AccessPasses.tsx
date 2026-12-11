@@ -88,10 +88,10 @@ export function PassesTable({ overview }: { overview: PassesOverview }) {
     },
   ];
   const metrics: MetricFilter<AccessPass>[] = [
-    { id: "active", label: "Activos", tone: "t1", icon: <Ticket size={19} />, info: <p>Pases vigentes; una agencia tiene como máximo un pase activo.</p>, matches: (row) => row.status === "activo" },
-    { id: "soon", label: "Vencen en 7 días", tone: "sun", icon: <Clock size={19} />, info: <p>Pases cuya fecha de fin llega en los próximos 7 días; la agencia recibe avisos 7, 3 y 1 día antes.</p>, matches: (row) => row.days_left !== null && row.days_left <= 7 },
-    { id: "converted", label: "Convertidos a plan", tone: "ok", icon: <TrendingUp size={19} />, info: <p>Pases que terminaron en una suscripción pagada.</p>, matches: (row) => row.status === "convertido" },
-    { id: "revenue", label: "Ingresos por pases", tone: "info", icon: <Coins size={19} />, display: formatMoney(overview.kpis.revenue, "PEN"), info: <p>Suma del precio de los pases no revocados, sin IGV; los pagados se facturan al crearlos.</p>, matches: (row) => row.status !== "revocado" },
+    { id: "active", label: "Activos", icon: <Ticket size={19} />, info: <p>Pases vigentes; una agencia tiene como máximo un pase activo.</p>, matches: (row) => row.status === "activo" },
+    { id: "soon", label: "Vencen en 7 días", icon: <Clock size={19} />, info: <p>Pases cuya fecha de fin llega en los próximos 7 días; la agencia recibe avisos 7, 3 y 1 día antes.</p>, matches: (row) => row.days_left !== null && row.days_left <= 7 },
+    { id: "converted", label: "Convertidos a plan", icon: <TrendingUp size={19} />, info: <p>Pases que terminaron en una suscripción pagada.</p>, matches: (row) => row.status === "convertido" },
+    { id: "revenue", label: "Ingresos por pases", icon: <Coins size={19} />, display: formatMoney(overview.kpis.revenue, "PEN"), info: <p>Suma del precio de los pases no revocados, sin IGV; los pagados se facturan al crearlos.</p>, matches: (row) => row.status !== "revocado" },
   ];
   const sorts: SortOption<AccessPass>[] = [{ id: "ends", label: "Fin", type: "date", value: (row) => row.ends_on }];
   return <DataTable screen="plataforma-pases" rows={overview.items} columns={columns} getKey={(row) => row.code} entityLabel="pases" searchText={(row) => `${row.code} ${row.tenant.name} ${row.reason}`} searchPlaceholder="Buscar pase o agencia" metrics={metrics} sorts={sorts} emptyTitle="Aún no hay pases" />;

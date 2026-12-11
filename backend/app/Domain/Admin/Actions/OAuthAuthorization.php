@@ -8,6 +8,7 @@ use App\Domain\Admin\Support\ApiDirectory;
 use App\Domain\Admin\Support\PgArray;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Models\User;
+use App\Domain\Platform\Support\PlatformSettings;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -17,8 +18,6 @@ use Illuminate\Support\Str;
 
 final class OAuthAuthorization
 {
-    public const CODE_MINUTES = 10;
-
     private const ENTITY = 'App OAuth';
 
     public function __construct(private readonly AuditLogger $audit, private readonly TenantContext $context) {}
@@ -59,7 +58,7 @@ final class OAuthAuthorization
             'redirect_uri' => $data['redirect_uri'],
             'scopes' => PgArray::from($scopes),
             'code_challenge' => $data['code_challenge'],
-            'expires_at' => AccessToken::expiresAfter(self::CODE_MINUTES)->utc(),
+            'expires_at' => AccessToken::expiresAfter(app(PlatformSettings::class)->oauth()['code_minutes'])->utc(),
         ]);
         $this->audit->log(self::ENTITY, (string) $app->client_id, 'autorizar', null, $app->name.' · '.implode(', ', $scopes));
 

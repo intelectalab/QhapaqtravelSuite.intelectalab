@@ -6,6 +6,7 @@ namespace App\Domain\Finance\Actions;
 
 use App\Domain\Finance\Support\AmountInWords;
 use App\Domain\Finance\Support\Consolidation;
+use App\Domain\Finance\Support\CreditNoteDefaults;
 use App\Domain\Finance\Support\FinanceHistory;
 use App\Domain\Finance\Support\InvoiceDirectory;
 use App\Domain\Finance\Support\InvoiceRules;
@@ -53,8 +54,15 @@ final class IssueAdjustmentNote
     {
         $remaining = Decimal::money($refund);
         $issued = [];
+        $defaults = app(CreditNoteDefaults::class);
+        $unaccepted = DB::table('fin_invoices')->where('reservation_id', $reservation->id)->whereIn('doc_type', ['01', '03'])->whereIn('status', ['pendiente_envio', 'emitido', 'observado'])->pluck('number')->all();
         $invoices = DB::table('fin_invoices')->where('reservation_id', $reservation->id)->whereIn('doc_type', ['01', '03'])->where('status', 'aceptado')->where('currency', $reservation->currency)
             ->orderByDesc('issue_date')->orderByDesc('correlative')->get(['id', 'number', 'total_amount']);
+        $creditable = $invoices->reduce(fn (BigDecimal $sum, object $invoice): BigDecimal => $sum->plus(BigDecimal::max(BigDecimal::zero(), Decimal::money($invoice->total_amount)->minus($this->credited((string) $invoice->id)))), BigDecimal::zero());
+
+        if ($remaining->isGreaterThan($creditable) && $unaccepted !== [] && $defaults->blocksUnaccepted()) {
+            throw ApiException::conflict('FIN-BR-41', 'El comprobante '.implode(', ', $unaccepted).' aún no está aceptado por el OSE y tu agencia pide esperar su respuesta para emitir la nota de crédito. Vuelve a cancelar cuando esté aceptado.', ['invoices' => $unaccepted]);
+        }
 
         foreach ($invoices as $invoice) {
             if (! $remaining->isPositive()) {
@@ -68,7 +76,7 @@ final class IssueAdjustmentNote
 
             $amount = BigDecimal::min($remaining, $available);
             $data = [
-                'reason_code' => $amount->isEqualTo($available) && $available->isEqualTo(Decimal::money($invoice->total_amount)) ? '01' : '09',
+                'reason_code' => $defaults->reason($amount->isEqualTo($available) && $available->isEqualTo(Decimal::money($invoice->total_amount))),
                 'amount' => (string) $amount,
                 'detail' => mb_substr("Anulación por cancelación de {$reservation->code} (penalidad {$reservation->currency} {$penalty})", 0, 255),
             ];
@@ -82,9 +90,8 @@ final class IssueAdjustmentNote
             }
         }
 
-        $waiting = DB::table('fin_invoices')->where('reservation_id', $reservation->id)->whereIn('doc_type', ['01', '03'])->whereIn('status', ['pendiente_envio', 'emitido', 'observado'])->pluck('number')->all();
-        if ($remaining->isPositive() && $waiting !== []) {
-            $this->audit->log('Reserva', (string) $reservation->code, 'nota_credito_pendiente', implode(', ', $waiting), "{$reservation->currency} {$remaining} sin nota de crédito: el comprobante aún no está aceptado por el OSE", actor: $actor);
+        if ($remaining->isPositive() && $unaccepted !== []) {
+            $this->audit->log('Reserva', (string) $reservation->code, 'nota_credito_pendiente', implode(', ', $unaccepted), "{$reservation->currency} {$remaining} sin nota de crédito: el comprobante aún no está aceptado por el OSE", actor: $actor);
         }
 
         return $issued;

@@ -78,7 +78,6 @@ export function BackupsPanel({ data }: { data: BackupsOverview }) {
     {
       id: "last",
       label: "Última copia",
-      tone: "ok",
       icon: <History size={19} />,
       display: last?.finished_at ? formatDateTime(last.finished_at, false) : "Sin copias",
       note: last ? `Se puede descargar hasta el ${formatDateTime(last.expires_at, false)}` : "Pide la primera con «Hacer respaldo ahora»",
@@ -88,7 +87,6 @@ export function BackupsPanel({ data }: { data: BackupsOverview }) {
     {
       id: "next",
       label: "Próxima programada",
-      tone: "t1",
       icon: <CalendarClock size={19} />,
       display: data.summary.next_scheduled_at ? formatDateTime(data.summary.next_scheduled_at, false) : "Sin programar",
       note: describeSchedule(data.schedule),
@@ -98,7 +96,6 @@ export function BackupsPanel({ data }: { data: BackupsOverview }) {
     {
       id: "size",
       label: "Espacio de la última",
-      tone: "violet",
       icon: <HardDrive size={19} />,
       display: last?.size_bytes ? formatBytes(last.size_bytes) : "—",
       note: lastItem && lastItem.sheets > 0 ? `${formatNumber(lastItem.rows)} filas y los archivos subidos` : undefined,

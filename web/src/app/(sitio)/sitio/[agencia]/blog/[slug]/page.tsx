@@ -3,19 +3,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleFigure } from "@/components/ui/ArticleFigure";
 import { RichText } from "@/components/ui/RichText";
+import { ContentLocaleNotice } from "@/features/site/ContentLocaleNotice";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { StructuredData, breadcrumbNode, postNode } from "@/features/site/StructuredData";
 import { formatDate } from "@/lib/format";
 import { getSitePost, getSiteProfile, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
-import { siteOrigin } from "@/lib/server/site-seo";
+import { alternateLanguages, siteOrigin } from "@/lib/server/site-seo";
 import { siteHref } from "@/lib/site";
 import { siteImageHref } from "@/lib/site-design";
 import { DATE_LOCALE } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/blog/[slug]">): Promise<Metadata> {
   const { agencia, slug } = await params;
-  const post = await getSitePost(agencia, slug);
-  return { title: post.seo.title ?? post.title, description: post.seo.description ?? post.excerpt };
+  const [post, origin] = await Promise.all([getSitePost(agencia, slug), siteOrigin(agencia)]);
+  const url = `${origin}/blog/${post.slug}`;
+  return { title: post.seo.title ?? post.title, description: post.seo.description ?? post.excerpt, alternates: { canonical: url, languages: alternateLanguages(url, post.locales ?? ["es"]) } };
 }
 
 export default async function BlogPostPage({ params }: PageProps<"/sitio/[agencia]/blog/[slug]">) {
@@ -38,8 +40,14 @@ export default async function BlogPostPage({ params }: PageProps<"/sitio/[agenci
           <Breadcrumbs items={[{ label: site.common.home, href: siteHref(base) }, { label: t.eyebrow, href: siteHref(base, "/blog") }, { label: post.title }]} />
         </div>
       </PageHero>
-      <article className="mx-auto max-w-[760px] px-5 pt-12 sm:px-8">
+      <article lang={post.locale} className="mx-auto max-w-[760px] px-5 pt-12 sm:px-8">
+        <ContentLocaleNotice contentLocale={post.locale} className="mb-5" />
         <p className="mb-6 flex flex-wrap items-center gap-3 text-[13px] text-fg-3">
+          {post.category && (
+            <Link href={siteHref(base, `/blog?categoria=${encodeURIComponent(post.category.slug)}`)} className="rounded-full bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] px-2.5 py-0.5 text-[12px] font-semibold text-brand-ink transition hover:brightness-95">
+              {post.category.name}
+            </Link>
+          )}
           {meta}
           <span className="inline-flex items-center gap-1"><Clock size={13} /> {t.minutes(post.minutes)}</span>
         </p>

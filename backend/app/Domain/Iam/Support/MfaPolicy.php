@@ -29,7 +29,7 @@ final class MfaPolicy
         $mode = array_key_exists((string) ($raw['mode'] ?? ''), self::MODES) ? (string) $raw['mode'] : 'obligatoria';
         $roles = is_array($raw['roles'] ?? null) ? self::onlyKnown($raw['roles'], self::baseRoleCodes()) : (array) config('access.mfa_roles', []);
 
-        return ['off' => (bool) ($raw['off'] ?? false), 'mode' => $mode, 'roles' => $roles];
+        return ['off' => (bool) ($raw['off'] ?? false), 'mode' => $mode, 'roles' => $roles, 'console' => (bool) ($raw['console'] ?? true)];
     }
 
     public function agency(): ?array

@@ -1,16 +1,16 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, MapPin, Navigation, Newspaper, Quote } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Flag, MapPin, Navigation, Newspaper, Quote } from "lucide-react";
 import Link from "next/link";
-import { coordinatesLabel, LocationMap } from "@/features/site/Content";
+import { coordinatesLabel, LocationMap, PeruMapBackdrop } from "@/features/site/Content";
 import { PriceTag, SectionHeading } from "@/features/site/Bits";
 import { DepartureCard, ProductCard } from "@/features/site/Cards";
 import { Scenery } from "@/features/site/Scenery";
 import { SiteAnchor } from "@/features/site/SiteAnchor";
 import { useSite } from "@/features/site/SiteContext";
 import { cn } from "@/lib/cn";
-import type { Departure, HomeData, KindSummary } from "@/lib/site";
-import { freeSectionLink, insidePeruMap, localized, mapsHref, productGridClass, SITE_PAGE_PATHS, siteImageHref, type PromoTone, type ResolvedSiteLink, type SiteFreeSection, type SitePageId } from "@/lib/site-design";
+import { siteHref, type Departure, type HomeData, type KindSummary, type SiteRoute } from "@/lib/site";
+import { freeSectionLink, insidePeruMap, localized, mapsHref, peruMapPoint, productGridClass, routeOnPeruMap, SITE_PAGE_PATHS, siteImageHref, type PromoTone, type ResolvedSiteLink, type SiteFreeSection, type SitePageId } from "@/lib/site-design";
 import { freeText } from "@/lib/site-free-i18n";
 
 const TONES: Record<PromoTone, string> = {
@@ -303,7 +303,101 @@ export function CasesSection({ section }: { section: SiteFreeSection }) {
   );
 }
 
-export function FreeSection({ section, data }: { section: SiteFreeSection; data?: Pick<HomeData, "kinds" | "collections" | "today"> }) {
+function RouteStops({ route, linked }: { route: SiteRoute; linked: boolean }) {
+  const { locale, t } = useSite();
+  const text = freeText(locale);
+  const last = route.stops.length - 1;
+  return (
+    <ol className="relative grid gap-1">
+      {route.stops.map((stop, index) => {
+        const located = stop.lat !== null && stop.lng !== null;
+        const directions: ResolvedSiteLink = { key: `ruta-${index}`, path: mapsHref({ address: stop.name, lat: stop.lat, lng: stop.lng }), label: t.content.directions, external: true };
+        return (
+          <li key={`${stop.name}-${index}`} className="group/stop relative flex gap-4 pb-4 last:pb-0 animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 60}ms` }}>
+            {index < last && <span aria-hidden className="absolute left-[15px] top-8 h-[calc(100%-2rem)] w-0.5 bg-[color-mix(in_srgb,var(--brand)_30%,transparent)]" />}
+            <span className={cn("relative grid h-8 w-8 flex-none place-items-center rounded-full text-[12.5px] font-bold transition-transform duration-300 group-hover/stop:scale-110", index === 0 || index === last ? "bg-brand text-brand-fg" : "border-2 border-brand bg-surface text-brand-ink")}>
+              {index === last ? <Flag size={14} /> : index + 1}
+            </span>
+            <span className="min-w-0 pt-1">
+              {(index === 0 || index === last) && <span className="block text-[11.5px] font-semibold text-fg-3">{index === 0 ? text.start : text.end}</span>}
+              <b className="block text-[15px] font-semibold text-fg">{stop.name}</b>
+              {located && !linked && <span className="block text-[12px] tabular-nums text-fg-3">{coordinatesLabel(stop.lat as number, stop.lng as number, t.content.west)}</span>}
+              {!linked && (
+                <SiteAnchor link={directions} className="group/button mt-1.5 inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-accent">
+                  <Navigation size={13} className="transition-transform group-hover/button:rotate-12" />
+                  {directions.label}
+                </SiteAnchor>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function RouteSketch({ route }: { route: SiteRoute }) {
+  const { locale } = useSite();
+  const text = freeText(locale);
+  const points = route.stops.flatMap((stop, index) => (stop.lat !== null && stop.lng !== null ? [{ index, name: stop.name, ...peruMapPoint(stop.lat, stop.lng) }] : []));
+  const last = route.stops.length - 1;
+  return (
+    <figure data-testid="site-route-map" className="lift relative overflow-hidden rounded-card border border-line bg-surface p-5 shadow-card">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[color-mix(in_srgb,var(--t1)_7%,var(--surface))]">
+        <PeruMapBackdrop>
+          <polyline points={points.map((point) => `${point.x},${point.y}`).join(" ")} fill="none" stroke="var(--brand)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="6 5" vectorEffect="non-scaling-stroke" className="motion-safe:animate-[fade-in_900ms_ease-out_backwards]" />
+        </PeruMapBackdrop>
+        {points.map((point) => (
+          <span key={point.index} title={point.name} className="group/dot absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center" style={{ left: `${point.x}%`, top: `${point.y}%` }}>
+            {point.index === 0 && <span className="absolute h-8 w-8 animate-ping rounded-full bg-[color-mix(in_srgb,var(--brand)_35%,transparent)]" />}
+            <span className={cn("relative grid h-6 w-6 place-items-center rounded-full border-2 border-surface text-[10.5px] font-bold shadow transition-transform duration-300 group-hover/dot:scale-125", point.index === 0 || point.index === last ? "bg-brand text-brand-fg" : "bg-surface text-brand-ink")}>{point.index + 1}</span>
+            <span className="pointer-events-none absolute top-7 whitespace-nowrap rounded-md bg-[#141a33] px-2 py-1 text-[11.5px] font-semibold text-white opacity-0 transition-opacity group-hover/dot:opacity-100">{point.name}</span>
+          </span>
+        ))}
+      </div>
+      <figcaption className="mt-3 flex items-center justify-between gap-2 text-[12.5px] text-fg-3">
+        <span>{text.sketch}</span>
+        <span className="tabular-nums">{text.stops(route.stops.length)}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function RouteMapSection({ section, routes }: { section: SiteFreeSection; routes: SiteRoute[] }) {
+  const { locale, base } = useSite();
+  const text = freeText(locale);
+  const route = routes.find((item) => item.slug === section.product);
+  if (!route || route.stops.length < 2) return null;
+  const mapped = routeOnPeruMap(route.stops);
+  const first = route.stops[0];
+  const start: ResolvedSiteLink = { key: `${section.id}-inicio`, path: mapsHref({ address: first.name, lat: first.lat, lng: first.lng }), label: text.startDirections, external: true };
+  const body = localized(section.body, locale);
+  return (
+    <section data-testid="site-free:mapa_rutas" className={cn("grid items-start gap-5", mapped && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
+      <div className="lift flex flex-col rounded-card border border-line bg-surface p-6 shadow-card sm:p-9">
+        <SectionHeading eyebrow={text.route} title={localized(section.title, locale) || route.name} className="mb-4" />
+        {body && <Paragraphs text={body} className="mb-5 text-[15px] leading-relaxed text-fg-2" />}
+        <RouteStops route={route} linked={mapped} />
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+          {mapped && (
+            <SiteAnchor link={start} className="group/button inline-flex w-fit items-center gap-2 rounded-control border border-line px-4 py-2.5 text-[13.5px] font-semibold text-accent transition hover:-translate-y-0.5 hover:border-accent">
+              <Navigation size={15} className="transition-transform group-hover/button:rotate-12" />
+              {start.label}
+            </SiteAnchor>
+          )}
+          <Link href={siteHref(base, `/tours/${route.slug}`)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent transition hover:gap-2.5" aria-label={`${text.seeTrip}: ${route.name}`}>
+            {text.seeTrip}
+            <ArrowRight size={15} />
+          </Link>
+          {!mapped && <span className="ml-auto inline-flex items-center gap-1.5 text-[12.5px] text-fg-3"><MapPin size={13} />{text.stops(route.stops.length)}</span>}
+        </div>
+      </div>
+      {mapped && <RouteSketch route={route} />}
+    </section>
+  );
+}
+
+export function FreeSection({ section, data }: { section: SiteFreeSection; data?: Pick<HomeData, "kinds" | "collections" | "today" | "routes"> }) {
   if (section.type === "texto_imagen") return <TextImageSection section={section} />;
   if (section.type === "testimonios") return <TestimonialsSection section={section} />;
   if (section.type === "llamada") return <CallToActionBand section={section} />;
@@ -313,5 +407,6 @@ export function FreeSection({ section, data }: { section: SiteFreeSection; data?
   if (section.type === "prensa") return <PressSection section={section} />;
   if (section.type === "clientes") return <ClientsSection section={section} />;
   if (section.type === "casos") return <CasesSection section={section} />;
+  if (section.type === "mapa_rutas") return <RouteMapSection section={section} routes={data?.routes ?? []} />;
   return <LocationSection section={section} />;
 }

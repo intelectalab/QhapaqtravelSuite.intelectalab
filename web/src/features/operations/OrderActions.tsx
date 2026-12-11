@@ -52,9 +52,9 @@ export const CLOSE_REMEDY: Record<string, string> = {
   costs: "Carga el costo de proveedor de cada servicio en la reserva.",
 };
 
-export function CloseChecklist({ checks, detailed = false }: { checks: CloseCheck[]; detailed?: boolean }) {
+export function CloseChecklist({ checks, detailed = false, testId }: { checks: CloseCheck[]; detailed?: boolean; testId?: string }) {
   return (
-    <ul className="flex flex-col gap-1.5">
+    <ul className="flex flex-col gap-1.5" data-testid={testId} data-incidents-ok={testId ? String(checks.find((check) => check.id === "incidents")?.ok ?? true) : undefined}>
       {checks.map((check) => (
         <li key={check.id} className={cn("flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-[13px]", check.ok ? "bg-[color-mix(in_srgb,var(--ok)_9%,transparent)]" : "bg-[color-mix(in_srgb,var(--bad)_8%,transparent)]")}>
           <span className={cn("grid h-6 w-6 flex-none place-items-center rounded-full text-white", check.ok ? "bg-ok" : "bg-bad")}>{check.ok ? <Check size={13} strokeWidth={3} /> : "!"}</span>
@@ -87,6 +87,7 @@ export function OrderAdvanceActions({ order, checks }: { order: Pick<OrderDetail
             target={order.code}
             version={order.lock_version}
             formKey={`${order.code}-${transition.status}`}
+            testId={closing ? "order-close" : undefined}
             label={transition.label}
             icon={icon}
             variant="primary"
@@ -97,7 +98,7 @@ export function OrderAdvanceActions({ order, checks }: { order: Pick<OrderDetail
               blocked
                 ? (open) => (
                     <span className="inline-flex items-center gap-1.5">
-                      <Button variant="secondary" icon={icon} iconOnlyOnMobile onClick={open}>
+                      <Button variant="secondary" icon={icon} iconOnlyOnMobile onClick={open} data-testid={closing ? "order-close" : undefined}>
                         {transition.label}
                         <span className="ml-1 rounded-full bg-[color-mix(in_srgb,var(--bad)_12%,transparent)] px-2 py-0.5 text-[11.5px] font-semibold text-bad">{missing.length === 1 ? "Falta 1 condición" : `Faltan ${missing.length} condiciones`}</span>
                       </Button>

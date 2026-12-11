@@ -44,7 +44,7 @@ final class ReservationChanges
 
         return [
             'pax' => $this->paxCount($reservation->id),
-            'can_approve' => $actor->can('quotes.approve_internal'),
+            'can_approve' => $actor->can('reservations.approve_changes'),
             'products' => DB::table('catalog_products')->whereNull('deleted_at')->where('status', 'ACTIVE')->where('is_bookable', true)->orderBy('name')->get(['code', 'name']),
             'pending' => $this->pending($reservation->id),
         ];
@@ -64,7 +64,7 @@ final class ReservationChanges
             $minHours = (int) (app(TenantSettings::class)->section('operations')['modify_min_hours'] ?? 48);
             $start = CarbonImmutable::parse((string) $reservation->travel_from, $this->context->timezone())->startOfDay();
 
-            if ($minHours > 0 && CarbonImmutable::now($this->context->timezone())->diffInHours($start, false) < $minHours && ! $actor->can('quotes.approve_internal')) {
+            if ($minHours > 0 && CarbonImmutable::now($this->context->timezone())->diffInHours($start, false) < $minHours && ! $actor->can('reservations.approve_changes')) {
                 throw ApiException::conflict('RES-BR-30', "Los cambios se piden con al menos {$minHours} h de anticipación al viaje. Pide a Gerencia que lo gestione.");
             }
 
@@ -92,8 +92,8 @@ final class ReservationChanges
             $this->audit->log('Reserva', $reservation->code, 'solicitar_modificacion', null, "{$data['type']} · {$reservation->currency} {$delta} · {$data['description']}");
 
             if ($applyNow) {
-                if (! $actor->can('quotes.approve_internal')) {
-                    throw ApiException::forbidden('FORBIDDEN', 'Solo un supervisor aplica la modificación al momento.', ['quotes.approve_internal']);
+                if (! $actor->can('reservations.approve_changes')) {
+                    throw ApiException::forbidden('FORBIDDEN', 'Solo un supervisor aplica la modificación al momento.', ['reservations.approve_changes']);
                 }
                 $this->apply($reservation, $changeId, $actor);
             } else {
@@ -192,8 +192,8 @@ final class ReservationChanges
 
     private function apply(object $reservation, string $changeId, User $actor): void
     {
-        if (! $actor->can('quotes.approve_internal')) {
-            throw ApiException::forbidden('FORBIDDEN', 'Solo un supervisor aprueba modificaciones.', ['quotes.approve_internal']);
+        if (! $actor->can('reservations.approve_changes')) {
+            throw ApiException::forbidden('FORBIDDEN', 'Solo un supervisor aprueba modificaciones.', ['reservations.approve_changes']);
         }
 
         $change = DB::table('booking_changes')->where('id', $changeId)->where('reservation_id', $reservation->id)->lockForUpdate()->first();
@@ -225,7 +225,11 @@ final class ReservationChanges
         DB::table('booking_changes')->where('id', $changeId)->update(['status' => 'aplicada', 'credit_amount' => $credit === null ? null : (string) $credit, 'decided_by' => $actor->getKey(), 'decided_at' => now(), 'applied_at' => now(), 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
         $this->payables->handle((string) $reservation->id, $actor);
         $this->audit->log('Reserva', $reservation->code, 'modificar', null, "{$change->type} · {$reservation->currency} {$delta} · {$change->description}");
-        $this->mailer->send($reservation->id, 'Tu reserva fue modificada', "Registramos este cambio en tu viaje {$reservation->title}: {$change->description}.".($delta->isPositive() ? " El nuevo cargo es {$reservation->currency} {$delta}." : ($delta->isNegative() ? ' Tienes un saldo a favor de '.$reservation->currency.' '.$delta->abs().'.' : '')));
+        $this->mailer->send($reservation->id, 'reserva.modificada.asunto', [
+            ['reserva.modificada.texto', ['title' => $reservation->title, 'change' => $change->description]],
+            $delta->isPositive() ? ['reserva.modificada.cargo', ['amount' => "{$reservation->currency} {$delta}"]] : null,
+            $delta->isNegative() ? ['reserva.modificada.saldo', ['amount' => $reservation->currency.' '.$delta->abs()]] : null,
+        ]);
     }
 
     private function applyPax(object $reservation, int $extra, BigDecimal $delta, User $actor): void

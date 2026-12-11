@@ -143,9 +143,9 @@ export function PaymentMethodsTable({ catalog }: { catalog: PaymentMethodCatalog
   ];
 
   const metrics: MetricFilter<PaymentMethodRow>[] = [
-    { id: "active", label: "Activos", tone: "ok", icon: <CircleCheck size={19} />, matches: (row) => row.active, info: <p>Medios que se ofrecen al registrar un pago, en Cuentas por cobrar, el portal del cliente y el de agencias aliadas.</p> },
-    { id: "reference", label: "Piden número de operación", tone: "t1", icon: <Hash size={19} />, matches: (row) => row.active && row.requires_reference, info: <p>Medios activos en los que el número de operación o voucher es obligatorio al registrar el pago.</p> },
-    { id: "inactive", label: "Inactivos", tone: "warn", icon: <Ban size={19} />, matches: (row) => !row.active, info: <p>Medios desactivados: ya no se ofrecen, pero los pagos anteriores los conservan con su nombre.</p> },
+    { id: "active", label: "Activos", icon: <CircleCheck size={19} />, matches: (row) => row.active, info: <p>Medios que se ofrecen al registrar un pago, en Cuentas por cobrar, el portal del cliente y el de agencias aliadas.</p> },
+    { id: "reference", label: "Piden número de operación", icon: <Hash size={19} />, matches: (row) => row.active && row.requires_reference, info: <p>Medios activos en los que el número de operación o voucher es obligatorio al registrar el pago.</p> },
+    { id: "inactive", label: "Inactivos", icon: <Ban size={19} />, matches: (row) => !row.active, info: <p>Medios desactivados: ya no se ofrecen, pero los pagos anteriores los conservan con su nombre.</p> },
   ];
 
   const filters: FilterConfig<PaymentMethodRow>[] = [

@@ -38,7 +38,7 @@ final class ApprovalInbox
         'other' => 'Al aprobar, la excepción queda autorizada y registrada en la trazabilidad.',
     ];
 
-    private const ORIGIN_PERMISSION = ['quote' => 'quotes.approve_internal', 'change' => 'quotes.approve_internal', 'cancel' => 'reservations.cancel', 'commission' => 'finance.commissions', 'payable' => 'finance.payables'];
+    private const ORIGIN_PERMISSION = ['quote' => 'quotes.approve_internal', 'change' => 'reservations.approve_changes', 'cancel' => 'reservations.cancel', 'commission' => 'finance.commissions', 'payable' => 'finance.payables'];
 
     private const RATE_PERMISSIONS = ['catalog.products.manage_rates', 'catalog.providers.manage'];
 

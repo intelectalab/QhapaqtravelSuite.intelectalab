@@ -281,7 +281,7 @@ final class QuoteDirectory
             'lock_version' => (int) $row->lock_version,
             'internal' => $current ? app(QuoteLifecycle::class)->internalState($current) : null,
             'can' => [
-                'reassign' => $viewer->can('crm.records.reassign'),
+                'reassign' => $viewer->can('quotes.reassign'),
                 'duplicate' => $viewer->can('quotes.create'),
                 'edit' => $viewer->can('quotes.create'),
                 'send' => $viewer->can('quotes.send'),

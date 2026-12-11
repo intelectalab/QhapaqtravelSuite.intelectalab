@@ -37,6 +37,7 @@ final class NotificationCatalog
         'actividad.vencida' => 'Actividades vencidas',
         'documentos.recordatorio' => 'Recordatorio de documentos de viaje',
         'documentos.solicitud' => 'Solicitud de documentos de viaje',
+        'documentos.recibido' => 'Documento de viaje enviado desde el portal',
         'proveedor.contrato_vencido' => 'Contrato de proveedor vencido',
         'reclamacion.por_vencer' => 'Reclamo por vencer',
         'reclamacion.vencida' => 'Reclamo fuera de plazo',

@@ -8,8 +8,11 @@ use App\Domain\Admin\Actions\UpdateSettings;
 use App\Domain\Admin\Support\Branding;
 use App\Domain\Admin\Support\SettingsCatalog;
 use App\Domain\Admin\Support\SettingsDirectory;
+use App\Domain\B2bPortal\Support\B2bRuleDisclosure;
 use App\Domain\Booking\Support\ConversionStatus;
 use App\Domain\Catalog\Support\SitePhotoRule;
+use App\Domain\Crm\Support\ClientLocale;
+use App\Domain\Finance\Support\CreditNoteDefaults;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Errors\ApiException;
@@ -173,12 +176,14 @@ final class SettingsController
                 'legal_rep' => ['nullable', 'string', 'max:150'],
                 'mincetur_registry' => ['nullable', 'string', 'max:120'],
                 'lang' => ['required', 'in:'.implode(',', array_keys(SettingsCatalog::LANGS))],
+                'client_locale' => ['sometimes', 'required', 'in:'.implode(',', array_keys(ClientLocale::MODES))],
                 'date_format' => ['required', 'in:'.implode(',', array_keys(SettingsCatalog::DATE_FORMATS))],
                 'main_sede_id' => ['required', 'uuid', 'exists:iam_sedes,id'],
             ], [
                 'email.*' => 'Escribe un correo válido.',
                 'address.*' => 'El domicilio es obligatorio.',
                 'lang.*' => 'Elige un idioma.',
+                'client_locale.*' => 'Elige el idioma del portal y de los correos al cliente.',
                 'date_format.*' => 'Elige un formato de fecha.',
                 'main_sede_id.*' => 'Elige una sede activa como principal.',
             ]],
@@ -249,9 +254,11 @@ final class SettingsController
                 'quote_offers_in_documents' => ['sometimes', 'boolean'],
                 'portal_doc_notify' => ['sometimes', 'required', 'in:'.implode(',', OperationsSettings::PORTAL_DOC_NOTIFY)],
                 'portal_doc_replace' => ['sometimes', 'boolean'],
+                'qr_requires_in_progress' => ['sometimes', 'boolean'],
             ], [
                 'portal_doc_notify.*' => 'Elige a quién avisar cuando el cliente sube un documento.',
                 'portal_doc_replace.*' => 'Indica si el cliente puede reemplazar un documento aprobado.',
+                'qr_requires_in_progress.*' => 'Indica si el escáner QR exige el servicio en curso.',
                 'max_pax_per_guide.*' => 'Los pasajeros por guía van de 1 a 40 (CFG-BR-10).',
                 'supplier_response_hours.*' => 'El plazo de respuesta del proveedor va de 1 a '.OperationsSettings::MAX_RESPONSE_HOURS.' horas.',
                 'rest_gap_mode.*' => 'Elige si la regla de las 6 horas bloquea o solo avisa.',
@@ -262,7 +269,9 @@ final class SettingsController
             'channels' => [[], []],
             'catalog' => [[
                 'site_min_photos' => ['required', 'integer', 'between:0,'.SitePhotoRule::MAX_MINIMUM],
+                B2bRuleDisclosure::KEY => ['sometimes', 'boolean'],
             ], [
+                B2bRuleDisclosure::KEY.'.*' => 'Indica si las agencias aliadas ven el nombre de la regla de precio.',
                 'site_min_photos.*' => 'Las fotos mínimas para publicar en el sitio van de 0 a '.SitePhotoRule::MAX_MINIMUM.'.',
             ]],
             default => throw ApiException::notFound('La sección no existe.'),

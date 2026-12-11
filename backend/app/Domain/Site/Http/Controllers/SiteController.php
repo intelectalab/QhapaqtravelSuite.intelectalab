@@ -31,9 +31,11 @@ final class SiteController
         return response()->json(['data' => $pages->home()]);
     }
 
-    public function posts(SiteContent $content): JsonResponse
+    public function posts(Request $request, SiteContent $content): JsonResponse
     {
-        return response()->json(['data' => $content->posts()]);
+        $category = $request->query('category');
+
+        return response()->json(['data' => $content->posts(is_string($category) ? mb_substr($category, 0, 60) : null)]);
     }
 
     public function post(string $slug, SiteContent $content): JsonResponse

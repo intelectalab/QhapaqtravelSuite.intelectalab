@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Support;
 
+use App\Domain\Booking\Support\ReservationConfirmation;
 use App\Domain\Channels\Support\EcommerceOrderRelease;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Iam\Models\User;
@@ -47,6 +48,10 @@ final class WebOrderSettlement
         DB::table('booking_reservations')->where('id', $reservationId)->update(['status' => $status, 'updated_at' => now()]);
         $this->audit->log('Reserva', $reservation->code, 'confirmar', 'pendiente_pago', "{$status} (pago web aplicado)");
         $this->payables->handle($reservationId, $actor);
+
+        if ($status === 'confirmada') {
+            app(ReservationConfirmation::class)->announce($reservationId, (string) $reservation->code, actorId: $actor === null ? null : (string) $actor->getKey());
+        }
 
         if ($reservation->ecom_order_id) {
             $this->closeOrder((string) $reservation->ecom_order_id);

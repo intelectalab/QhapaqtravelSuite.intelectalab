@@ -46,6 +46,7 @@ final class SiteDesign
         'prensa' => 'Prensa',
         'clientes' => 'Clientes',
         'casos' => 'Casos de viaje',
+        'mapa_rutas' => 'Mapa de la ruta',
     ];
 
     public const TITLE_REQUIRED = ['texto_imagen', 'llamada', 'ubicacion'];
@@ -353,6 +354,7 @@ final class SiteDesign
             'design.sections.*.items.*.href' => ['nullable', 'string', 'max:200', 'regex:/^https:\/\/[^\s]+$/u'],
             'design.sections.*.items.*.image_id' => ['nullable', 'uuid'],
             'design.sections.*.category' => ['nullable', 'string', 'max:'.self::FREE_LIMITS['category']],
+            'design.sections.*.product' => ['nullable', 'string', 'max:160'],
             'design.sections.*.address' => ['nullable', 'string', 'max:'.self::FREE_LIMITS['address']],
             'design.sections.*.lat' => ['nullable', 'numeric', 'between:-90,90'],
             'design.sections.*.lng' => ['nullable', 'numeric', 'between:-180,180'],
@@ -477,6 +479,7 @@ final class SiteDesign
             'design.sections.*.items.*.href.*' => 'El enlace debe ser una dirección completa con https://.',
             'design.sections.*.items.*.image_id.uuid' => 'Elige una imagen de la galería.',
             'design.sections.*.category.max' => 'La categoría admite hasta '.self::FREE_LIMITS['category'].' caracteres.',
+            'design.sections.*.product.*' => 'Elige un producto de tu catálogo.',
             'design.sections.*.title.*.max' => 'El título admite hasta '.self::FREE_LIMITS['title'].' caracteres.',
             'design.sections.*.body.*.max' => 'El texto admite hasta '.self::FREE_LIMITS['body'].' caracteres.',
             'design.sections.*.cta_label.*.max' => 'El texto del botón admite hasta '.self::FREE_LIMITS['cta_label'].' caracteres.',
@@ -609,6 +612,10 @@ final class SiteDesign
 
             if ($type === 'colecciones' && ! $filled($section['category'] ?? '')) {
                 $errors["{$at}.category"] = ['Elige la categoría del catálogo que quieres mostrar.'];
+            }
+
+            if ($type === 'mapa_rutas' && ! $filled($section['product'] ?? '')) {
+                $errors["{$at}.product"] = ['Elige el producto cuyo recorrido quieres mostrar.'];
             }
 
             if (isset(self::ITEM_LIMITS[$type]) && $type !== 'testimonios') {
@@ -1026,6 +1033,7 @@ final class SiteDesign
             'lat' => $coordinate($item['lat'] ?? null),
             'lng' => $coordinate($item['lng'] ?? null),
             'category' => trim((string) ($item['category'] ?? '')),
+            'product' => trim((string) ($item['product'] ?? '')),
         ];
     }
 

@@ -119,7 +119,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'perm
             Route::post('reservations/{code}/confirm', [ReservationController::class, 'confirm'])->middleware('permission:reservations.modify')->name('reservations.confirm');
             Route::post('reservations/{code}/start-operation', [ReservationController::class, 'startOperation'])->middleware('permission:reservations.modify')->name('reservations.start-operation');
             Route::post('reservations/{code}/complete', [ReservationController::class, 'complete'])->middleware('permission:reservations.modify')->name('reservations.complete');
-            Route::post('reservations/{code}/reassign', [ReservationController::class, 'reassign'])->middleware('permission:crm.records.reassign')->name('reservations.reassign');
+            Route::post('reservations/{code}/reassign', [ReservationController::class, 'reassign'])->middleware('permission:reservations.reassign')->name('reservations.reassign');
             Route::post('reservations/{code}/receivables/generate', [ReservationController::class, 'generateReceivables'])->middleware('permission:finance.receivables')->name('reservations.receivables.generate');
             Route::post('reservations/{code}/operation-order', [ReservationController::class, 'operationOrder'])->middleware('permission:operations.view')->name('reservations.operation-order');
             Route::post('reservations/{code}/passengers', [ReservationController::class, 'savePassenger'])->middleware('permission:reservations.modify')->name('reservations.passengers.store');
@@ -133,8 +133,8 @@ Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'perm
             Route::get('reservations/{code}/changes/options', [ReservationController::class, 'changeOptions'])->middleware('permission:reservations.modify')->name('reservations.changes.options');
             Route::post('reservations/{code}/changes/preview', [ReservationController::class, 'changePreview'])->middleware('permission:reservations.modify')->name('reservations.changes.preview');
             Route::post('reservations/{code}/changes', [ReservationController::class, 'requestChange'])->middleware('permission:reservations.modify')->name('reservations.changes.store');
-            Route::post('reservations/{code}/changes/{change}/approve', [ReservationController::class, 'approveChange'])->middleware('permission:quotes.approve_internal')->name('reservations.changes.approve');
-            Route::post('reservations/{code}/changes/{change}/reject', [ReservationController::class, 'rejectChange'])->middleware('permission:quotes.approve_internal')->name('reservations.changes.reject');
+            Route::post('reservations/{code}/changes/{change}/approve', [ReservationController::class, 'approveChange'])->middleware('permission:reservations.approve_changes')->name('reservations.changes.approve');
+            Route::post('reservations/{code}/changes/{change}/reject', [ReservationController::class, 'rejectChange'])->middleware('permission:reservations.approve_changes')->name('reservations.changes.reject');
             Route::post('reservations/{code}/reschedule/preview', [ReservationController::class, 'reschedulePreview'])->middleware('permission:reservations.modify')->name('reservations.reschedule.preview');
             Route::post('reservations/{code}/reschedule', [ReservationController::class, 'reschedule'])->middleware('permission:reservations.modify')->name('reservations.reschedule');
             Route::post('reservations/{code}/cancellation/preview', [ReservationController::class, 'cancellationPreview'])->middleware('permission:reservations.cancel|reservations.create')->name('reservations.cancellation.preview');
@@ -199,7 +199,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'perm
             Route::put('quotes/{code}/versions/{version}', [QuoteController::class, 'update'])->whereNumber('version')->middleware('permission:quotes.create')->name('quotes.update');
             Route::get('quotes/{code}/activity', [QuoteController::class, 'activity'])->name('quotes.activity');
             Route::post('quotes/{code}/duplicate', [QuoteController::class, 'duplicate'])->middleware('permission:quotes.create')->name('quotes.duplicate');
-            Route::post('quotes/{code}/reassign', [QuoteController::class, 'reassign'])->middleware('permission:crm.records.reassign')->name('quotes.reassign');
+            Route::post('quotes/{code}/reassign', [QuoteController::class, 'reassign'])->middleware('permission:quotes.reassign')->name('quotes.reassign');
             Route::post('quotes/{code}/versions', [QuoteController::class, 'newVersion'])->middleware('permission:quotes.create')->name('quotes.versions.store');
             Route::post('quotes/{code}/internal-approval-requests', [QuoteController::class, 'requestInternal'])->middleware('permission:quotes.create|quotes.send')->name('quotes.internal.request');
             Route::post('quotes/{code}/versions/{version}/internal-approval', [QuoteController::class, 'decideVersion'])->whereNumber('version')->middleware('permission:quotes.approve_internal')->name('quotes.internal.decide');

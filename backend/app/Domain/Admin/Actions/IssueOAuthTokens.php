@@ -8,6 +8,7 @@ use App\Domain\Admin\Support\OAuthTokenError;
 use App\Domain\Admin\Support\PgArray;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Platform\Support\Entitlements;
+use App\Domain\Platform\Support\PlatformSettings;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -17,10 +18,6 @@ final class IssueOAuthTokens
     public const ACCESS_PREFIX = 'kco_';
 
     public const REFRESH_PREFIX = 'kcr_';
-
-    public const ACCESS_MINUTES = 60;
-
-    public const REFRESH_DAYS = 30;
 
     public const FEATURE = 'module.oauth_apps';
 
@@ -144,6 +141,7 @@ final class IssueOAuthTokens
         $scopes = array_values(array_intersect($scopes, PgArray::parse($client->allowed_scopes)));
         $access = self::ACCESS_PREFIX.Str::random(48);
         $refresh = self::REFRESH_PREFIX.Str::random(48);
+        $lifetimes = app(PlatformSettings::class)->oauth();
 
         $this->db()->table('integration_oauth_tokens')->insert([
             'id' => (string) Str::uuid7(),
@@ -154,14 +152,14 @@ final class IssueOAuthTokens
             'access_hash' => hash('sha256', $access),
             'refresh_hash' => hash('sha256', $refresh),
             'scopes' => PgArray::from($scopes),
-            'expires_at' => AccessToken::expiresAfter(self::ACCESS_MINUTES)->utc(),
-            'refresh_expires_at' => AccessToken::expiresAfter(self::REFRESH_DAYS * 1440)->utc(),
+            'expires_at' => AccessToken::expiresAfter($lifetimes['access_minutes'])->utc(),
+            'refresh_expires_at' => AccessToken::expiresAfter($lifetimes['refresh_days'] * 1440)->utc(),
         ]);
 
         return [
             'access_token' => $access,
             'token_type' => 'Bearer',
-            'expires_in' => self::ACCESS_MINUTES * 60,
+            'expires_in' => $lifetimes['access_minutes'] * 60,
             'refresh_token' => $refresh,
             'scope' => implode(' ', $scopes),
         ];

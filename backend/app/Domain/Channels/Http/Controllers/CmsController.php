@@ -111,7 +111,9 @@ final class CmsController
             'valid_to' => ['nullable', 'date', 'after_or_equal:valid_from'],
             'cover_image_id' => ['nullable', 'uuid'],
             'cover_alt' => ['nullable', 'string', 'max:200'],
+            'category_id' => ['sometimes', 'nullable', 'uuid'],
         ], [
+            'category_id.*' => 'Elige una categoría de la lista.',
             'title.*' => 'Indica un título de al menos 3 caracteres.',
             'type.*' => 'Elige el tipo de contenido.',
             'channel.*' => 'Elige el canal.',

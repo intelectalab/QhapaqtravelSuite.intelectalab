@@ -49,6 +49,7 @@ final class SitePages
             'kinds' => $this->kindSummary($products),
             'collections' => $this->collections($products),
             'today' => $this->todayDepartures(),
+            'routes' => $this->catalog->routes(),
             'stats' => [
                 'products' => $products->count(),
                 'destinations' => $this->catalog->destinations()->filter(fn (stdClass $d): bool => $d->products->isNotEmpty())->count(),

@@ -437,6 +437,7 @@ export interface TreasurySettingsData {
   sworn_statement_max: number;
   replenish_threshold_pct: number;
   gateway_fee_pct: number;
+  refund_fee_mode?: "se_pierde" | "se_recupera";
   cash_deposit_hours: number;
   margin_target_pct: number;
   margin_floor_pct: number;

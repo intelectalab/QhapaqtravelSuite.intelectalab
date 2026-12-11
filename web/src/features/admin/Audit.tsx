@@ -92,13 +92,12 @@ export function AuditTable({ data, initialSearch }: { data: AuditOverview; initi
     },
   ];
   const metrics: MetricFilter<AuditEntry>[] = [
-    { id: "critical", label: "Críticos", tone: "bad", icon: <ShieldAlert size={19} />, info: <p>Eventos marcados como críticos en el periodo: inicios de sesión, cambios de permisos, aprobaciones, descuentos, anulaciones y exportaciones.</p>, matches: (event) => event.critical },
-    { id: "denied", label: "Accesos denegados", tone: "warn", icon: <Ban size={19} />, info: <p>Intentos de entrar a una pantalla o hacer una acción sin el permiso necesario.</p>, matches: (event) => event.action.includes("denegad") },
-    { id: "today", label: "Hoy", tone: "t1", icon: <CalendarDays size={19} />, info: <p>Eventos registrados hoy, en la hora de Lima.</p>, matches: (event) => isToday(event.at) },
+    { id: "critical", label: "Críticos", icon: <ShieldAlert size={19} />, info: <p>Eventos marcados como críticos en el periodo: inicios de sesión, cambios de permisos, aprobaciones, descuentos, anulaciones y exportaciones.</p>, matches: (event) => event.critical },
+    { id: "denied", label: "Accesos denegados", icon: <Ban size={19} />, info: <p>Intentos de entrar a una pantalla o hacer una acción sin el permiso necesario.</p>, matches: (event) => event.action.includes("denegad") },
+    { id: "today", label: "Hoy", icon: <CalendarDays size={19} />, info: <p>Eventos registrados hoy, en la hora de Lima.</p>, matches: (event) => isToday(event.at) },
     {
       id: "peak",
       label: "Día de más actividad",
-      tone: "t4",
       icon: <Activity size={19} />,
       display: peak ? formatDate(peak.date) : "Sin eventos",
       note: peak ? `${formatNumber(peak.total)} eventos · promedio ${formatNumber(average)} por día` : `Promedio ${formatNumber(average)} por día`,
@@ -115,7 +114,6 @@ export function AuditTable({ data, initialSearch }: { data: AuditOverview; initi
     {
       id: "top",
       label: "Lo más registrado",
-      tone: "violet",
       icon: <Boxes size={19} />,
       display: top?.label ?? "Sin eventos",
       note: top && data.kpis.total > 0 ? `${Math.round((top.total / data.kpis.total) * 100)} % de los eventos` : undefined,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Finance\Events\PaymentApplied;
 use App\Domain\Finance\Support\GiftCardDirectory;
 use App\Domain\Finance\Support\GrowthFeatureGate;
@@ -469,11 +470,13 @@ final class GiftCards
         }
 
         $card = DB::table('fin_gift_cards')->where('code', $code)->first(['initial_amount', 'currency', 'recipient_name', 'message', 'expires_at']);
+        $locale = app(ClientLocale::class)->forEmail($email);
+        $replace = ['agency' => $this->context->tenant()->commercial_name, 'name' => (string) ($card->recipient_name ?? ''), 'amount' => Decimal::display((string) $card->initial_amount, (string) $card->currency), 'code' => $redeem, 'date' => Carbon::parse((string) $card->expires_at)->format('d/m/Y'), 'message' => (string) $card->message];
         $this->messaging->send(new OutboundMessage(
             'email',
             $email,
-            'Tienes un vale de regalo de '.$this->context->tenant()->commercial_name,
-            'Hola '.($card->recipient_name ?? '').', recibiste un vale por '.Decimal::display((string) $card->initial_amount, (string) $card->currency).'. Código de canje: '.$redeem.'. Vence el '.Carbon::parse((string) $card->expires_at)->format('d/m/Y').'.'.($card->message ? ' Mensaje: '.$card->message : ''),
+            __('correos.vale.asunto', $replace, $locale),
+            __('correos.vale.texto', $replace, $locale).($card->message ? __('correos.vale.mensaje', $replace, $locale) : ''),
         ));
         DB::table('fin_gift_cards')->where('code', $code)->update(['delivered_at' => now()]);
     }

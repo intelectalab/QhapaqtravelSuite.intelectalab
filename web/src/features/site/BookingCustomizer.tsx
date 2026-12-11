@@ -176,7 +176,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
                         <span className="text-[12px] text-fg-3">{t.booking.nights(plan[leg.id]?.nights ?? leg.nights)}</span>
                       )}
                     </div>
-                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    <div data-testid={`bk-lodging-hotel:${leg.id}`} className="mt-2 grid gap-2 sm:grid-cols-2">
                       {leg.hotels.map((item) => (
                         <Toggle key={item.id} active={item.id === hotel?.id} onClick={() => (item.id === hotel?.id && lodging.optional ? setChoice(leg.id, null) : pickHotel(leg.id, item))}>
                           <b className="block pr-6 text-[13.5px] font-semibold leading-snug text-fg">{item.name}</b>
@@ -195,7 +195,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
                               <b className="font-semibold text-fg">{room.type}</b>
                               <span className="block text-[11.5px] text-fg-3">{t.booking.upTo(room.capacity)} · {formatMoney(room.price, lodging.currency)} {t.booking.perNight}</span>
                             </span>
-                            <Stepper value={choice.rooms.find((item) => item.type === room.type)?.qty ?? 0} min={0} max={10} onChange={(qty) => setRooms(leg.id, choice, room.type, qty)} label={room.type.toLowerCase()} removeLabel={t.common.remove(room.type.toLowerCase())} addLabel={t.common.add(room.type.toLowerCase())} />
+                            <Stepper value={choice.rooms.find((item) => item.type === room.type)?.qty ?? 0} min={0} max={10} onChange={(qty) => setRooms(leg.id, choice, room.type, qty)} incTestId={`bk-room-inc:${leg.id}:${room.type}`} label={room.type.toLowerCase()} removeLabel={t.common.remove(room.type.toLowerCase())} addLabel={t.common.add(room.type.toLowerCase())} />
                           </div>
                         ))}
                       </div>

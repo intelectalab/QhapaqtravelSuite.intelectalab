@@ -56,6 +56,7 @@ const FREE_HINTS: Record<FreeSectionType, string> = {
   prensa: "Notas de medios que hablaron de tu agencia.",
   clientes: "Logos o nombres de empresas y colegios que te eligen.",
   casos: "Viajes que organizaste, contados en pocas líneas.",
+  mapa_rutas: "El recorrido de un producto, parada por parada, sobre el mapa.",
 };
 
 const OVERLAYS = [

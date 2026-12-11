@@ -58,6 +58,10 @@ const NOTICE_RULES: { key: string; label: string; hint: string }[] = [
   { key: "portal_doc_replace", label: "Reemplazar un documento aprobado desde el portal", hint: "El cliente puede volver a subir un documento de viaje ya aprobado. El nuevo vuelve a revisión y, si es identidad o permiso de un menor, frena las entradas nominativas hasta que lo apruebes." },
 ];
 
+const CHECKIN_RULES: { key: string; label: string; hint: string }[] = [
+  { key: "qr_requires_in_progress", label: "Escáner QR solo con el servicio en curso", hint: "El guía o conductor escanea pases solo después de iniciar el servicio en su asignación, como el check-in manual de la app (OPS-BR-50). Apagado, basta con estar asignado y que el servicio sea hoy." },
+];
+
 const CANCEL_TOTAL_REASONS = [
   { value: "01", label: "01 · Anulación de la operación" },
   { value: "06", label: "06 · Devolución total" },
@@ -273,6 +277,16 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                 <SelectField label="Formato de fecha" name="date_format" options={options.date_formats.map((item) => ({ value: item.value, label: `${item.value} · ${item.label}` }))} defaultValue={general.date_format} />
               </div>
               <SelectField label="Sede principal" name="main_sede_id" options={options.sedes} defaultValue={general.main_sede_id} />
+              {options.client_locales && (
+                <SelectField
+                  label="Idioma del portal del pasajero y de los correos al cliente"
+                  name="client_locale"
+                  options={options.client_locales}
+                  defaultValue={general.client_locale ?? "es"}
+                  testId="settings-client-locale"
+                  hint="Se usa cuando el cliente no eligió idioma. Si compró en el sitio en inglés o lo cambió en su portal, se respeta su elección."
+                />
+              )}
             </EditSection>
           )
         }
@@ -284,6 +298,19 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
             { label: "Web", value: general.web ?? "—" },
             { label: "Sede principal", value: data.main_sede ?? "Sin definir" },
             { label: "Idioma y fecha", value: `${label(options.langs, general.lang)} · ${general.date_format ?? "—"}` },
+            ...(options.client_locales
+              ? [
+                  {
+                    label: "Idioma con clientes",
+                    value: (
+                      <span className="inline-flex items-center gap-1.5">
+                        {label(options.client_locales, general.client_locale ?? "es")}
+                        <InfoTip>Idioma del portal del pasajero y de los correos al cliente (reservas, cotizaciones, comprobantes y enlaces de pago) cuando el cliente no eligió uno. Por defecto, español. Según el país usa inglés para clientes de países no hispanohablantes. Los correos internos del equipo siguen en español.</InfoTip>
+                      </span>
+                    ),
+                  },
+                ]
+              : []),
             { label: "MINCETUR", value: general.mincetur_registry ?? "—" },
           ]}
         />
@@ -481,6 +508,12 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                   <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={Boolean(ops[rule.key])} hint={rule.hint} />
                 ))}
               </div>
+              <div className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4">
+                <p className="text-[13px] font-semibold text-fg">Check-in con QR</p>
+                {CHECKIN_RULES.map((rule) => (
+                  <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={Boolean(ops[rule.key])} hint={rule.hint} />
+                ))}
+              </div>
             </EditSection>
           )
         }
@@ -512,6 +545,7 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
         {[
           { title: "Si un pasajero no se presenta", rules: NO_SHOW_RULES, info: null },
           { title: "Avisos y documentos", rules: NOTICE_RULES, info: "Apagados por defecto: el aviso del convenio sale solo por la campana del portal B2B, las ofertas de aéreo y hotel quedan solo en la cotización interna y un documento aprobado ya no se puede reemplazar desde el portal." },
+          { title: "Check-in con QR", rules: CHECKIN_RULES, info: "Apagado por defecto: la especificación del escáner (19 §6) no exige el servicio en curso; la regla OPS-BR-50 lo pide solo para el check-in manual de la app. Con la regla R-QR-CHECKIN apagada por la agencia, el escáner y el manifiesto responden 403; si el plan ya no la incluye, los pases emitidos siguen sirviendo." },
         ].map((group) => (
           <div key={group.title}>
             <p className="mt-4 flex items-center gap-1 text-[12.5px] font-semibold text-fg-3">
@@ -574,6 +608,7 @@ const SITE_PHOTOS_RECOMMENDED = 3;
 
 function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["sections"]["catalog"]; manage: boolean }) {
   const minimum = section?.values.site_min_photos ?? 0;
+  const ruleNames = section?.values.dynamic_rule_names_b2b ?? true;
   return (
     <SectionCard
       index={5}
@@ -595,6 +630,7 @@ function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["s
               defaultValue={minimum}
               hint={`De 0 a 10. Con 0 no se exige ninguna; aun así, el producto muestra un aviso si tiene menos de ${SITE_PHOTOS_RECOMMENDED} fotos visibles.`}
             />
+            <ToggleField label="Mostrar a las agencias aliadas el nombre de la regla de precio" name="dynamic_rule_names_b2b" defaultChecked={ruleNames} hint="Encendido, el portal B2B dice qué regla de precio dinámico cambió el neto, por ejemplo «Última hora (+15 %)». Apagado, solo dice «Ajuste de precio» con el porcentaje." />
           </EditSection>
         )
       }
@@ -608,6 +644,13 @@ function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["s
             </InfoTip>
           </span>
           <b className="flex-none font-semibold">{minimum === 0 ? "Sin mínimo" : `${minimum} ${minimum === 1 ? "foto" : "fotos"}`}</b>
+        </li>
+        <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+          <span className="flex min-w-0 items-center gap-1 text-fg-2">
+            <span className="truncate">Regla de precio en el portal B2B</span>
+            <InfoTip label="Regla de precio en el portal B2B">Cuando una regla de precio dinámico sube o baja el neto de una agencia aliada, su portal muestra el ajuste. Puedes mostrar el nombre de la regla, como hasta ahora, o solo «Ajuste de precio» con el porcentaje si prefieres no revelar tu estrategia. Cada cambio queda en el historial.</InfoTip>
+          </span>
+          <b className="flex-none font-semibold">{ruleNames ? "Con nombre" : "Solo el porcentaje"}</b>
         </li>
       </ul>
       <p className="mt-2 px-2.5 text-[12.5px] text-fg-3">Con menos de {SITE_PHOTOS_RECOMMENDED} fotos visibles, la ficha, el asistente de producto y Catálogo › Carruseles muestran un aviso para completarlas.</p>

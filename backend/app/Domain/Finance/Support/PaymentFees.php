@@ -61,11 +61,33 @@ final class PaymentFees
             return collect();
         }
 
-        return DB::table('fin_payment_fees as f')->join('fin_payments as p', 'p.id', '=', 'f.payment_id')
+        $rows = DB::table('fin_payment_fees as f')->join('fin_payments as p', 'p.id', '=', 'f.payment_id')
             ->whereIn('p.reservation_id', $reservationIds)->where('p.kind', 'cobro')->whereNotIn('p.status', ['revertido', 'rechazado'])
-            ->get(['p.reservation_id', 'f.currency', 'p.fx_rate', DB::raw('f.fee + f.fee_tax + f.fx_spread as cost')])
-            ->groupBy('reservation_id')
-            ->map(fn (Collection $rows): BigDecimal => $rows->reduce(fn (BigDecimal $sum, object $row) => $sum->plus(Decimal::of((string) $row->cost)->multipliedBy($row->currency === 'PEN' ? '1' : (string) ($row->fx_rate ?: 1))->toScale(2, RoundingMode::HALF_UP)), BigDecimal::zero()->toScale(2)));
+            ->get(['p.id', 'p.amount', 'p.reservation_id', 'f.currency', 'p.fx_rate', DB::raw('f.fee + f.fee_tax + f.fx_spread as cost')]);
+        $refunded = TreasurySettings::refundFeeMode() === 'se_recupera' ? $this->refunded($rows->pluck('id')->all()) : collect();
+
+        return $rows->groupBy('reservation_id')
+            ->map(fn (Collection $group): BigDecimal => $group->reduce(fn (BigDecimal $sum, object $row) => $sum->plus($this->kept($row, (string) ($refunded[$row->id] ?? '0'))->multipliedBy($row->currency === 'PEN' ? '1' : (string) ($row->fx_rate ?: 1))->toScale(2, RoundingMode::HALF_UP)), BigDecimal::zero()->toScale(2)));
+    }
+
+    private function kept(object $row, string $refunded): BigDecimal
+    {
+        $cost = Decimal::of((string) $row->cost);
+        $amount = Decimal::of((string) $row->amount);
+
+        if (! $amount->isPositive() || ! Decimal::of($refunded)->isPositive()) {
+            return $cost;
+        }
+
+        $share = BigDecimal::min(Decimal::of($refunded), $amount)->dividedBy($amount, 6, RoundingMode::HALF_UP);
+
+        return $cost->minus($cost->multipliedBy($share))->toScale(6, RoundingMode::HALF_UP);
+    }
+
+    private function refunded(array $paymentIds): Collection
+    {
+        return $paymentIds === [] ? collect() : DB::table('fin_payments')->whereIn('refund_source_id', $paymentIds)->where('kind', 'reembolso')->where('status', 'confirmado')
+            ->groupBy('refund_source_id')->selectRaw('refund_source_id, sum(amount) as total')->pluck('total', 'refund_source_id');
     }
 
     private function account(?string $accountId, string $currency): ?object

@@ -200,7 +200,6 @@ function OrdersTable({ rows, canManage, kpis, funnel }: { rows: EcomOrder[]; can
     {
       id: "paid",
       label: "Ingresos confirmados",
-      tone: "ok",
       icon: <Wallet size={19} />,
       display: <MoneyLines values={kpis.revenue} />,
       note: `${kpis.confirmed} pedidos pagados · ${formatPercent(kpis.conversion, 0)} de conversión`,
@@ -213,8 +212,8 @@ function OrdersTable({ rows, canManage, kpis, funnel }: { rows: EcomOrder[]; can
       ),
       matches: (row) => row.status === "confirmado",
     },
-    { id: "pending", label: "Pago pendiente", tone: "warn", icon: <Clock3 size={19} />, info: <p>Pedidos con el pago pendiente o por validar. Puedes reenviar el enlace de pago o anularlos.</p>, matches: (row) => row.status === "pago_pendiente" || row.status === "pago_por_validar" },
-    { id: "rejected", label: "Pago rechazado", tone: "bad", icon: <CircleX size={19} />, info: <p>Pedidos cuyo pago fue rechazado; se pueden reintentar con un nuevo enlace o anular.</p>, matches: (row) => row.status === "pago_rechazado" },
+    { id: "pending", label: "Pago pendiente", icon: <Clock3 size={19} />, info: <p>Pedidos con el pago pendiente o por validar. Puedes reenviar el enlace de pago o anularlos.</p>, matches: (row) => row.status === "pago_pendiente" || row.status === "pago_por_validar" },
+    { id: "rejected", label: "Pago rechazado", icon: <CircleX size={19} />, info: <p>Pedidos cuyo pago fue rechazado; se pueden reintentar con un nuevo enlace o anular.</p>, matches: (row) => row.status === "pago_rechazado" },
   ];
   const filters: FilterConfig<EcomOrder>[] = [
     { id: "status", label: "Estado", options: [...new Set(rows.map((row) => row.status))].map((value) => ({ value, label: channelStatus(value).label })), value: (row) => row.status },
@@ -303,11 +302,11 @@ function ProductsTable({ rows, canManage, siteUrl }: { rows: EcomProduct[]; canM
     { id: "actions", header: "", cell: (row) => <RowActions>{canManage && <PublicationAction product={row} />}</RowActions> },
   ];
   const metrics: MetricFilter<EcomProduct>[] = [
-    { id: "on", label: "Publicados", tone: "ok", icon: <Globe size={19} />, note: `De ${formatNumber(rows.length)} en la tienda`, info: <p>Productos visibles en el sitio y el widget. Los demás están en la tienda pero sin publicar.</p>, matches: (row) => row.published },
-    { id: "off", label: "Sin publicar", tone: "mute", icon: <EyeOff size={19} />, info: <p>Productos de la tienda que no se muestran en el sitio ni en el widget; solo se publican productos activos.</p>, matches: (row) => !row.published },
-    { id: "selling", label: "Con ventas", tone: "t4", icon: <ShoppingBag size={19} />, info: <p>Productos con al menos un pedido web.</p>, matches: (row) => row.orders > 0 },
-    { id: "promo", label: "Con promoción", tone: "violet", icon: <BadgePercent size={19} />, info: <p>Productos con una promoción vigente aplicada al precio web.</p>, matches: (row) => row.promotion !== null },
-    { id: "rated", label: "Con reseñas", tone: "sun", icon: <Star size={19} />, info: <p>Productos con al menos una reseña publicada, que se muestra con su calificación en la tienda.</p>, matches: (row) => row.rating_count > 0 },
+    { id: "on", label: "Publicados", icon: <Globe size={19} />, note: `De ${formatNumber(rows.length)} en la tienda`, info: <p>Productos visibles en el sitio y el widget. Los demás están en la tienda pero sin publicar.</p>, matches: (row) => row.published },
+    { id: "off", label: "Sin publicar", icon: <EyeOff size={19} />, info: <p>Productos de la tienda que no se muestran en el sitio ni en el widget; solo se publican productos activos.</p>, matches: (row) => !row.published },
+    { id: "selling", label: "Con ventas", icon: <ShoppingBag size={19} />, info: <p>Productos con al menos un pedido web.</p>, matches: (row) => row.orders > 0 },
+    { id: "promo", label: "Con promoción", icon: <BadgePercent size={19} />, info: <p>Productos con una promoción vigente aplicada al precio web.</p>, matches: (row) => row.promotion !== null },
+    { id: "rated", label: "Con reseñas", icon: <Star size={19} />, info: <p>Productos con al menos una reseña publicada, que se muestra con su calificación en la tienda.</p>, matches: (row) => row.rating_count > 0 },
   ];
   const sorts: SortOption<EcomProduct>[] = [
     { id: "name", label: "Producto", value: (row) => row.name },

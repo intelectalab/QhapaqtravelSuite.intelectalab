@@ -42,8 +42,8 @@ function ApprovePanel({ quote, clientName }: { quote: PortalQuote; clientName: s
             Guardamos la fecha, la hora y la versión que apruebas como constancia. Tu asesor confirmará los servicios y te enviará el detalle de pagos.
           </p>
           <input type="hidden" name="lock_version" value={quote.lock_version} />
-          <TextField label="Nombre de quien aprueba" name="name" defaultValue={clientName} required maxLength={150} />
-          <SwitchField label="Acepto las condiciones de la propuesta" name="accept" checked={accepted} onCheckedChange={setAccepted} hint={`Versión ${quote.version ?? 1}, válida hasta el ${quote.valid_until ? formatDate(quote.valid_until) : "—"}.`} />
+          <TextField label="Nombre de quien aprueba" name="name" defaultValue={clientName} required maxLength={150} wrapperTestId="portal-quote-approver-name" />
+          <SwitchField label="Acepto las condiciones de la propuesta" name="accept" checked={accepted} onCheckedChange={setAccepted} wrapperTestId="portal-quote-accept-terms" hint={`Versión ${quote.version ?? 1}, válida hasta el ${quote.valid_until ? formatDate(quote.valid_until) : "—"}.`} />
           <TextArea label="Comentario para tu asesor" name="comment" rows={3} maxLength={500} placeholder="Opcional" />
         </>
       )}

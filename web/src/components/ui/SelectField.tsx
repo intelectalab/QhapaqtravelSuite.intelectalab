@@ -20,15 +20,16 @@ interface SelectFieldProps {
   onChange?: (value: string) => void;
   disabled?: boolean;
   testId?: string;
+  wrapperTestId?: string;
 }
 
-export function SelectField({ label, name, options, defaultValue = "", value, placeholder, hint, error, clearable, searchable, className, onChange, disabled, testId }: SelectFieldProps) {
+export function SelectField({ label, name, options, defaultValue = "", value, placeholder, hint, error, clearable, searchable, className, onChange, disabled, testId, wrapperTestId }: SelectFieldProps) {
   const id = useId();
   const [inner, setInner] = useState(defaultValue);
   const current = value ?? inner;
 
   return (
-    <div className={className}>
+    <div className={className} data-testid={wrapperTestId}>
       <span id={id} className="mb-1.5 block text-[13px] font-semibold text-fg">
         {label}
       </span>

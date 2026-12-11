@@ -170,7 +170,7 @@ function Totals({ preview, currency, floor, compact = false }: { preview: QuoteP
       {totals?.margin_pct !== null && totals?.margin_pct !== undefined && (
         <div className="flex justify-between text-[12.5px]">
           <dt className="text-fg-3">Margen</dt>
-          <dd className={cn("font-semibold", marginTone(totals.margin_pct, floor))}>{formatMargin(totals.margin_pct)}</dd>
+          <dd data-testid="quote-margin" className={cn("font-semibold", marginTone(totals.margin_pct, floor))}>{formatMargin(totals.margin_pct)}</dd>
         </div>
       )}
     </dl>
@@ -343,7 +343,7 @@ export function SummaryStep({ draft, set, options, errors, preview }: QuoteStepP
       <div className="flex flex-col gap-6">
         <Section title="Condiciones de precio">
           <div className="grid gap-4 md:grid-cols-2">
-            <TextField label="Descuento (%)" type="number" min={0} max={options.defaults.max_discount} step="0.5" value={draft.discount} onChange={(event) => set({ discount: event.target.value })} hint={`Hasta ${options.defaults.max_discount} %. Más de 5 % pide aprobación de Gerencia.`} error={errors.discount_pct} data-testid="field:discount_pct" />
+            <TextField label="Descuento (%)" type="number" min={0} max={options.defaults.max_discount} step="0.5" value={draft.discount} onChange={(event) => set({ discount: event.target.value })} hint={`Hasta ${options.defaults.max_discount} %. Más de 5 % pide aprobación de Gerencia.`} error={errors.discount_pct} data-testid="field:discount_pct" wrapperTestId="quote-discount-pct" />
             <TextField label="IGV (%)" type="number" min={0} max={options.defaults.max_tax} step="0.5" value={draft.tax} onChange={(event) => set({ tax: event.target.value })} hint={taxHint} error={errors.tax_pct} data-testid="field:tax_pct" />
           </div>
           <TextArea label="Condiciones comerciales" rows={3} maxLength={4000} value={draft.conditions} onChange={(event) => set({ conditions: event.target.value })} placeholder="Por ejemplo: precios sujetos a disponibilidad; anticipo para confirmar y fecha del saldo." hint="Salen en la propuesta y en el PDF que recibe el cliente." error={errors.conditions} data-testid="field:conditions" />

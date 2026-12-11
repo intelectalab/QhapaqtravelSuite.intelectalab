@@ -12,12 +12,13 @@ interface SwitchFieldProps {
   disabled?: boolean;
   hint?: ReactNode;
   testId?: string;
+  wrapperTestId?: string;
 }
 
-export function SwitchField({ label, name, checked, onCheckedChange, disabled = false, hint, testId }: SwitchFieldProps) {
+export function SwitchField({ label, name, checked, onCheckedChange, disabled = false, hint, testId, wrapperTestId }: SwitchFieldProps) {
   const id = useId();
   return (
-    <div className={cn("flex items-start gap-3", disabled && "opacity-60")}>
+    <div className={cn("flex items-start gap-3", disabled && "opacity-60")} data-testid={wrapperTestId}>
       <Switch.Root
         id={id}
         data-testid={testId ?? `field:${name}`}

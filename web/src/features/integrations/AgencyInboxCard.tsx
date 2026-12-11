@@ -25,6 +25,8 @@ const STATUS: Record<AgencyInboxSummary["status"], { label: string; tone: Tone }
   sin_correo: { label: "Falta el correo", tone: "warn" },
 };
 
+const FIRST_DAYS = [1, 2, 3, 7, 14, 30].map((days) => ({ value: String(days), label: days === 1 ? "El último día" : `Los últimos ${days} días` }));
+
 const ENCRYPTIONS = [
   { value: "ssl", label: "SSL · puerto 993" },
   { value: "tls", label: "STARTTLS · puerto 143" },
@@ -45,6 +47,7 @@ function InboxFields({ inbox }: { inbox: AgencyInboxSummary }) {
         </div>
       )}
       <TextField label="Carpeta" name="folder" defaultValue={inbox.folder} maxLength={80} spellCheck={false} icon={<FolderInput size={17} />} hint="Casi siempre es INBOX, la bandeja de entrada. Cambia solo si tus clientes escriben a una carpeta con filtro." />
+      <SelectField label="Primera lectura" name="first_days" options={FIRST_DAYS} defaultValue={String(inbox.first_days ?? 2)} hint="Correos que se traen la primera vez que se lee el buzón. Después solo llegan los nuevos, así que cambiarlo luego no trae correos antiguos." />
     </>
   );
 }
@@ -100,6 +103,7 @@ export function AgencyInboxCard({ inbox }: { inbox: AgencyInboxSummary }) {
               { label: "Buzón", value: inbox.address },
               { label: "Servidor", value: inbox.host ? `${inbox.host}:${inbox.port ?? ""} · carpeta ${inbox.folder}` : "—" },
               { label: "Última revisión", value: inbox.checked_at ? formatDateTime(inbox.checked_at) : "—" },
+              { label: "Primera lectura", value: `Los últimos ${inbox.first_days ?? 2} ${(inbox.first_days ?? 2) === 1 ? "día" : "días"}` },
               { label: "Correos recibidos", value: inbox.last_received_at ? `${inbox.received_total} · el último el ${formatDateTime(inbox.last_received_at)}` : String(inbox.received_total) },
             ]}
           />

@@ -219,8 +219,53 @@ export interface CmsContent {
   lock_version: number;
   cover_image_id: string | null;
   cover_alt: string | null;
+  category_id?: string | null;
+  category?: { id: string; name: string; archived: boolean } | null;
+  translations?: string[];
   next: string[];
   log: CmsLogEntry[];
+}
+
+export interface CmsCategoryOption {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+export interface CmsCategory extends CmsCategoryOption {
+  name_en: string | null;
+  description: string | null;
+  sort_order: number;
+  archived: boolean;
+  archived_at: string | null;
+  articles: number;
+  published: number;
+  lock_version: number;
+  updated_at: string;
+}
+
+export interface CmsCategories {
+  items: CmsCategory[];
+  active: number;
+  archived: number;
+}
+
+export interface CmsTranslation {
+  locale: string;
+  label: string;
+  hreflang: string;
+  translated: boolean;
+  title: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  body: string | null;
+  words: number;
+  updated_at: string | null;
+}
+
+export interface CmsTranslations {
+  items: CmsTranslation[];
+  source: { code: string; title: string; words: number };
 }
 
 export interface CmsPreview {
@@ -235,11 +280,19 @@ export interface CmsOverview {
   types: string[];
   channels: string[];
   can_publish: boolean;
+  can_edit?: boolean;
+  categories?: CmsCategoryOption[];
+  locales?: string[];
 }
 
 export const CMS_FLOW = ["borrador", "en_revision", "aprobado", "publicado", "despublicado"];
 
 export const CMS_ARTICLE = "Artículo";
+
+export const BLOG_TABS = (articles: number, categories?: number) => [
+  { href: "/canales/blog", label: "Artículos", count: articles },
+  { href: "/canales/blog/categorias", label: "Categorías", count: categories },
+];
 
 export function withoutArticles(overview: CmsOverview): CmsOverview {
   const items = overview.items.filter((item) => item.type !== CMS_ARTICLE);

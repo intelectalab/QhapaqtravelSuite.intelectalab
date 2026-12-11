@@ -117,10 +117,10 @@ export function SupplierIncidentsView({ data }: { data: SupplierIncidents }) {
     },
   ];
   const metrics: MetricFilter<SupplierIncident>[] = [
-    { id: "open", label: "Abiertas", icon: <Siren size={16} />, tone: "bad", matches: (row) => row.status === "abierta" , info: <p>Incidencias de tus servicios o reportadas por tu empresa que aún no empiezan a atenderse.</p> },
-    { id: "process", label: "En proceso", icon: <Hourglass size={16} />, tone: "warn", matches: (row) => row.status === "en_proceso" , info: <p>Incidencias que ya se están atendiendo.</p> },
-    { id: "done", label: "Resueltas, por cerrar", icon: <CircleCheckBig size={16} />, tone: "ok", matches: (row) => row.status === "resuelta", note: "Falta el cierre de Operaciones", info: <p>Operaciones ya registró la solución, pero aún no cierra la incidencia: revisa la evidencia y, en las críticas, exige al menos una. Ya no admiten comentarios.</p> },
-    { id: "closed", label: "Cerradas", icon: <Lock size={16} />, tone: "mute", matches: (row) => row.status === "cerrada", note: "Caso terminado", info: <p>Operaciones cerró la incidencia de forma definitiva tras revisar la solución. Solo vuelve a abrirse si Operaciones la reabre con un motivo.</p> },
+    { id: "open", label: "Abiertas", icon: <Siren size={16} />, matches: (row) => row.status === "abierta" , info: <p>Incidencias de tus servicios o reportadas por tu empresa que aún no empiezan a atenderse.</p> },
+    { id: "process", label: "En proceso", icon: <Hourglass size={16} />, matches: (row) => row.status === "en_proceso" , info: <p>Incidencias que ya se están atendiendo.</p> },
+    { id: "done", label: "Resueltas, por cerrar", icon: <CircleCheckBig size={16} />, matches: (row) => row.status === "resuelta", note: "Falta el cierre de Operaciones", info: <p>Operaciones ya registró la solución, pero aún no cierra la incidencia: revisa la evidencia y, en las críticas, exige al menos una. Ya no admiten comentarios.</p> },
+    { id: "closed", label: "Cerradas", icon: <Lock size={16} />, matches: (row) => row.status === "cerrada", note: "Caso terminado", info: <p>Operaciones cerró la incidencia de forma definitiva tras revisar la solución. Solo vuelve a abrirse si Operaciones la reabre con un motivo.</p> },
   ];
   const filters: FilterConfig<SupplierIncident>[] = [
     { id: "status", label: "Estado", options: INCIDENT_FLOW.filter((value) => data.items.some((row) => row.status === value)).map((value) => ({ value, label: value === "resuelta" ? "Resuelta, por cerrar" : supplierStatus(value, "incident").label })), value: (row) => row.status },

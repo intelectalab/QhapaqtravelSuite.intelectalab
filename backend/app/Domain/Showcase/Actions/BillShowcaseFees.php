@@ -8,6 +8,7 @@ use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Support\PlatformInvoicer;
 use App\Domain\Platform\Support\TenantNotice;
 use App\Domain\Shared\Money\Decimal;
+use App\Domain\Showcase\Support\ShowcaseBillingPolicy;
 use App\Domain\Showcase\Support\ShowcaseRules;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -106,6 +107,7 @@ final class BillShowcaseFees
             ->where('b.fee_amount', '>', 0)
             ->whereIn('b.fee_basis', ['por_asistente', 'comision'])
             ->where('b.service_date', '<', $cutoff)
+            ->when(ShowcaseBillingPolicy::unmarked() === 'esperar', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('b.fee_basis', 'comision')->orWhere('b.status', 'asistio')))
             ->orderBy('b.service_date')
             ->select(['b.id', 'b.service_date', 'b.pax', 'b.fee_basis', 'b.fee_amount', 'b.amount', 'l.agency_id', 'a.code as agency_code', 'a.tenant_id']);
     }

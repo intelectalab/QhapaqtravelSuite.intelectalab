@@ -11,7 +11,7 @@ export type SiteSectionId = "destinations" | "featured" | "promos" | "offers" | 
 export type SiteNavLinkId = "destinations" | "tours" | "packages" | "experiences" | "transfers" | "offers" | "tailored" | "contact" | "blog" | "about" | "adventures";
 export type SitePageId = SiteNavLinkId | "search" | "account" | "manage" | "changes" | "claims";
 export type SiteFooterColumn = "explore" | "help";
-export type FreeSectionType = "texto_imagen" | "testimonios" | "llamada" | "ubicacion" | "servicios" | "colecciones" | "horarios_hoy" | "prensa" | "clientes" | "casos";
+export type FreeSectionType = "texto_imagen" | "testimonios" | "llamada" | "ubicacion" | "servicios" | "colecciones" | "horarios_hoy" | "prensa" | "clientes" | "casos" | "mapa_rutas";
 export type ImageSide = "izquierda" | "derecha";
 
 export interface SiteLocalized {
@@ -48,6 +48,7 @@ export interface SiteFreeSection {
   lat: number | null;
   lng: number | null;
   category?: string;
+  product?: string;
 }
 
 export type SiteHomeSection = SiteFixedSection | SiteFreeSection;
@@ -218,6 +219,7 @@ export interface SiteDesignOverview {
   can_manage: boolean;
   issues?: Record<string, string>;
   collections?: { value: string; label: string; count: number }[];
+  routes?: { value: string; label: string; count: number }[];
   logo_usage?: { use_in_documents: boolean };
 }
 
@@ -372,12 +374,13 @@ const FREE_STARTERS: Record<FreeSectionType, Partial<SiteFreeSection>> = {
   servicios: { title: { es: "Lo que hacemos", en: "What we do" } },
   colecciones: { category: "" },
   horarios_hoy: { title: { es: "Salidas de hoy", en: "Today's departures" } },
+  mapa_rutas: { product: "" },
   prensa: { title: { es: "Hablan de nosotros", en: "In the press" }, items: [newTestimonial()] },
   clientes: { title: { es: "Confían en nosotros", en: "They trust us" }, items: [newTestimonial()] },
   casos: { title: { es: "Viajes que organizamos", en: "Trips we organized" }, items: [newTestimonial()] },
 };
 
-export const DATA_SECTIONS: FreeSectionType[] = ["servicios", "colecciones", "horarios_hoy"];
+export const DATA_SECTIONS: FreeSectionType[] = ["servicios", "colecciones", "horarios_hoy", "mapa_rutas"];
 
 export const ITEM_SECTIONS: FreeSectionType[] = ["testimonios", "prensa", "clientes", "casos"];
 
@@ -407,7 +410,17 @@ export function freeSectionReady(section: SiteFreeSection, locale: SiteLocale): 
   if (section.type === "clientes") return section.items.some((item) => item.name.trim());
   if (section.type === "prensa" || section.type === "casos") return section.items.some((item) => localized(item.quote, locale) && item.name.trim());
   if (section.type === "colecciones") return Boolean(section.category?.trim());
+  if (section.type === "mapa_rutas") return Boolean(section.product?.trim());
   return true;
+}
+
+export function routeOnPeruMap(stops: { lat: number | null; lng: number | null }[]): boolean {
+  const located = stops.filter((stop) => stop.lat !== null && stop.lng !== null);
+  return located.length >= 2 && located.every((stop) => insidePeruMap(stop.lat as number, stop.lng as number));
+}
+
+export function peruMapPoint(lat: number, lng: number): { x: number; y: number } {
+  return { x: Math.min(96, Math.max(4, ((lng + 81.5) / 13) * 100)), y: Math.min(96, Math.max(4, (-lat / 18.5) * 100)) };
 }
 
 export function insidePeruMap(lat: number, lng: number): boolean {

@@ -20,6 +20,7 @@ type Editor = {
   version: number;
   description: string;
   mode?: MfaPolicyMode;
+  console?: boolean;
 };
 
 function RoleTile({ role }: { role: MfaRole }) {
@@ -41,11 +42,17 @@ function RoleTile({ role }: { role: MfaRole }) {
   );
 }
 
-function MfaEditorFields({ roles, off, mode }: { roles: MfaRole[]; off: boolean; mode?: MfaPolicyMode }) {
+function MfaEditorFields({ roles, off, mode, consoleCode }: { roles: MfaRole[]; off: boolean; mode?: MfaPolicyMode; consoleCode?: boolean }) {
   const [nobody, setNobody] = useState(off);
+  const [team, setTeam] = useState(consoleCode ?? true);
   const [chosen, setChosen] = useState<Record<string, boolean>>(Object.fromEntries(roles.map((role) => [role.code, role.required])));
   return (
     <div className="flex flex-col gap-4">
+      {consoleCode !== undefined && (
+        <div className="rounded-xl bg-surface-2 p-3">
+          <SwitchField label="Pedir código al equipo de la consola" name="console" checked={team} onCheckedChange={setTeam} testId="field:mfa-console" hint="Soporte, Facturación y Contenidos. Apagado, entran solo con correo y contraseña. El Super Admin siempre entra con código." />
+        </div>
+      )}
       <div className="rounded-xl bg-surface-2 p-3">
         <SwitchField label="No pedir código a nadie" name="off" checked={nobody} onCheckedChange={setNobody} testId="field:mfa-off" hint="Todos entran solo con correo y contraseña, incluso quien ya configuró su aplicación de autenticación. No se borra nada: al volver a encenderlo, cada uno usa el mismo código." />
       </div>
@@ -73,7 +80,7 @@ export function MfaRolesCard({ index, roles, off, updated, info, notice, editor 
           <InfoTip label="De dónde sale">{info}</InfoTip>
           {editor && (
             <EditSection section="mfa" version={editor.version} title="Verificación en dos pasos" description={editor.description} action={editor.action}>
-              <MfaEditorFields roles={roles} off={off} mode={editor.mode} />
+              <MfaEditorFields roles={roles} off={off} mode={editor.mode} consoleCode={editor.console} />
             </EditSection>
           )}
         </span>

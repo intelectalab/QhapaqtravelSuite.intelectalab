@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Finance\Actions;
 
 use App\Domain\Admin\Support\TenantSettings;
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Documents\Actions\DownloadDocument;
 use App\Domain\Finance\Support\AmountInWords;
 use App\Domain\Finance\Support\FinanceHistory;
@@ -55,8 +56,9 @@ final class InvoiceFollowUp
             }
 
             $agency = $this->context->tenant()->commercial_name;
-            $body = "Hola, {$invoice->customer_name}:\n\nTe enviamos tu comprobante electrónico {$invoice->number} por {$invoice->currency} {$invoice->total_amount}.\n{$invoice->amount_in_words}\n\n{$invoice->description}\n\nTambién lo encuentras en tu portal de cliente.\n{$agency}";
-            $this->mail->sendAsAgency((string) $to, (string) $invoice->customer_name, "Comprobante electrónico {$invoice->number} · {$agency}", $body);
+            $locale = app(ClientLocale::class)->forClient($invoice->client_id === null ? null : (string) $invoice->client_id);
+            $replace = ['name' => $invoice->customer_name, 'number' => $invoice->number, 'amount' => "{$invoice->currency} {$invoice->total_amount}", 'words' => $invoice->amount_in_words, 'description' => $invoice->description, 'agency' => $agency];
+            $this->mail->sendAsAgency((string) $to, (string) $invoice->customer_name, __('correos.comprobante.asunto', $replace, $locale), __('correos.comprobante.texto', $replace, $locale));
 
             DB::table('fin_invoices')->where('id', $invoice->id)->update(['delivered_at' => now(), 'lock_version' => DB::raw('lock_version + 1'), 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
             FinanceHistory::record('invoice', $invoice->id, 'aceptado', "Entregado a {$to}", $actor);

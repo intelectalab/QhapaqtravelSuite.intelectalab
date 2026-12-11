@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Landing\Actions\LandingNewsletter;
+use App\Domain\Landing\Support\LandingNoticeSettings;
 use App\Domain\Platform\Support\PlatformSettings;
 use App\Domain\Shared\Mail\QueuedMail;
 use Carbon\CarbonImmutable;
@@ -17,8 +18,6 @@ final class SendLandingNewsletter extends PlatformJob
 {
     public const QUEUE = 'notifications';
 
-    public const MAX_POSTS = 6;
-
     public const SETTING = 'landing-newsletter:last';
 
     protected function run(): string
@@ -30,9 +29,10 @@ final class SendLandingNewsletter extends PlatformJob
             return "El boletín de {$this->monthName($month)} ya se envió";
         }
 
-        $posts = $this->posts($month);
+        $settings = LandingNoticeSettings::newsletter();
+        $posts = $this->posts($month, $settings['max_posts']);
 
-        if ($posts->isEmpty()) {
+        if ($posts->isEmpty() && $settings['note'] === '') {
             return "Sin artículos nuevos de KipuControl en {$this->monthName($month)}: no se envió el boletín";
         }
 
@@ -51,32 +51,40 @@ final class SendLandingNewsletter extends PlatformJob
 
             $token = LandingNewsletter::stableToken((string) $subscriber->id);
             $db->table('platform_newsletter_subscribers')->where('id', $subscriber->id)->update(['token_hash' => hash('sha256', $token), 'updated_at' => now()]);
-            $mail->send($email, null, $subject, $this->body($posts, $month, LandingNewsletter::link('baja', $token)));
+            $mail->send($email, null, $subject, $this->body($posts, $month, LandingNewsletter::link('baja', $token), $settings['note']));
             $sent++;
         }
 
-        PlatformSettings::write(self::SETTING, ['period' => $period, 'sent' => $sent, 'posts' => $posts->count(), 'at' => now()->toIso8601String()], null);
+        PlatformSettings::write(self::SETTING, ['period' => $period, 'sent' => $sent, 'posts' => $posts->count(), 'note' => $settings['note'] !== '', 'at' => now()->toIso8601String()], null);
+
+        if ($sent > 0 && $settings['note'] !== '') {
+            PlatformSettings::write(LandingNoticeSettings::NEWSLETTER_KEY, [...$settings, 'note' => ''], null);
+        }
 
         return $sent === 0
             ? "Sin suscriptores confirmados: el boletín de {$this->monthName($month)} no tuvo destinatarios"
             : self::plural($sent, 'boletín enviado', 'boletines enviados')." con {$posts->count()} ".($posts->count() === 1 ? 'artículo' : 'artículos')." de {$this->monthName($month)}";
     }
 
-    private function posts(CarbonImmutable $month): Collection
+    private function posts(CarbonImmutable $month, int $limit): Collection
     {
         $from = $month->setTimezone('America/Lima')->startOfMonth();
 
         return DB::connection('pgsql_platform')->table('platform_blog_posts')
             ->where('site', 'kipucontrol')->where('status', 'publicado')
             ->where('published_at', '>=', $from->utc())->where('published_at', '<', $from->addMonth()->utc())
-            ->orderByDesc('published_at')->limit(self::MAX_POSTS)
+            ->orderByDesc('published_at')->limit($limit)
             ->get(['slug', 'title', 'excerpt', 'published_at']);
     }
 
-    private function body(Collection $posts, CarbonImmutable $month, string $unsubscribe): string
+    private function body(Collection $posts, CarbonImmutable $month, string $unsubscribe, string $note = ''): string
     {
         $base = rtrim((string) config('app.frontend_url'), '/');
-        $lines = ['Hola:', '', "Estos son los artículos que publicamos en {$this->monthName($month)} para agencias de viaje:"];
+        $lines = ['Hola:', ...($note === '' ? [] : ['', $note])];
+
+        if ($posts->isNotEmpty()) {
+            $lines = [...$lines, '', "Estos son los artículos que publicamos en {$this->monthName($month)} para agencias de viaje:"];
+        }
 
         foreach ($posts as $post) {
             $lines = [...$lines, '', (string) $post->title, trim((string) $post->excerpt), "{$base}/software/blog/{$post->slug}"];

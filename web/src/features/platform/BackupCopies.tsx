@@ -91,9 +91,9 @@ export function BackupCopies({ items, extractions, tenants, tenant }: { items: P
     },
   ];
   const metrics: MetricFilter<PlatformBackupItem>[] = [
-    { id: "ok", label: "Correctas", tone: "ok", icon: <History size={19} />, display: String(items.filter((item) => item.status === "ok").length), note: "Se pueden restaurar o extraer", info: <p>Copias diarias y previas a una actualización que terminaron sin errores (platform_backups).</p>, matches: (item) => item.status === "ok" },
-    { id: "remote", label: "Fuera del servidor", tone: "t1", icon: <CloudUpload size={19} />, display: String(items.filter((item) => item.location === "ambos" || item.location === "externo").length), note: "En el destino externo", info: <p>Copias que llegaron al destino externo. Si el servidor se pierde, son las que quedan.</p>, matches: (item) => item.location === "ambos" || item.location === "externo" },
-    { id: "problems", label: "Con problemas", tone: "bad", icon: <TriangleAlert size={19} />, display: String(items.filter((item) => item.status === "fallido" || item.remote_status === "fallido").length), note: "Fallaron o no salieron", info: <p>Copias que fallaron o que no pudieron subir al destino externo. El detalle está en el estado de cada fila.</p>, matches: (item) => item.status === "fallido" || item.remote_status === "fallido" },
+    { id: "ok", label: "Correctas", icon: <History size={19} />, display: String(items.filter((item) => item.status === "ok").length), note: "Se pueden restaurar o extraer", info: <p>Copias diarias y previas a una actualización que terminaron sin errores (platform_backups).</p>, matches: (item) => item.status === "ok" },
+    { id: "remote", label: "Fuera del servidor", icon: <CloudUpload size={19} />, display: String(items.filter((item) => item.location === "ambos" || item.location === "externo").length), note: "En el destino externo", info: <p>Copias que llegaron al destino externo. Si el servidor se pierde, son las que quedan.</p>, matches: (item) => item.location === "ambos" || item.location === "externo" },
+    { id: "problems", label: "Con problemas", icon: <TriangleAlert size={19} />, display: String(items.filter((item) => item.status === "fallido" || item.remote_status === "fallido").length), note: "Fallaron o no salieron", info: <p>Copias que fallaron o que no pudieron subir al destino externo. El detalle está en el estado de cada fila.</p>, matches: (item) => item.status === "fallido" || item.remote_status === "fallido" },
   ];
 
   return (

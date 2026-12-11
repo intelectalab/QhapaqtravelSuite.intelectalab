@@ -98,7 +98,7 @@ export function SendFields({ quote }: { quote: QuoteDetail }) {
         <CheckRow ok={valid} warn={!valid} title="Validez" detail={valid ? `Válida hasta el ${formatDate(quote.valid_until)}.` : "La validez ya pasó: se renueva al enviar el borrador."} />
         {quote.mail_sender === "plataforma" && <CheckRow ok={false} warn title="Correo de salida" detail={PLATFORM_MAIL_NOTICE} />}
       </ul>
-      <ChipToggleGroup label="Canales" name="channels" options={SEND_CHANNELS} defaultValue={["Email"]} hint="Elige uno o varios. Se registra un envío por canal." />
+      <ChipToggleGroup label="Canales" name="channels" options={SEND_CHANNELS} optionTestId={(value) => `quote-send-channel:${value.toLowerCase()}`} defaultValue={["Email"]} hint="Elige uno o varios. Se registra un envío por canal." />
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Correo del cliente" name="recipient" type="email" defaultValue={quote.contact?.email ?? ""} maxLength={200} hint="Para el envío por correo." />
         <TextField label="Celular del cliente" name="phone" defaultValue={quote.contact?.phone ?? ""} maxLength={40} hint="Para el envío por WhatsApp." />

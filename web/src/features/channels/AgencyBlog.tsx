@@ -18,7 +18,8 @@ import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
 import { ChannelBadge, Timeline } from "./ChannelUi";
 import { ArchiveAction, TransitionAction } from "./CmsContents";
 
-const AGENCY_IMAGES: ArticleImageKit = { src: (id) => `/canales/blog/imagen/${encodeURIComponent(id)}`, upload: uploadArticleImage };
+export const AGENCY_IMAGES: ArticleImageKit = { src: (id) => `/canales/blog/imagen/${encodeURIComponent(id)}`, upload: uploadArticleImage };
+
 
 const editorHref = (code?: string) => `/canales/blog/${code ? encodeURIComponent(code) : "nuevo"}`;
 
@@ -43,6 +44,8 @@ export function AgencyPostsTable({ overview }: { overview: CmsOverview }) {
         </span>
       ),
     },
+    { id: "category", header: "Categoría", wideOnly: true, cell: (row) => (row.category ? <span className={row.category.archived ? "text-[12.5px] text-fg-3" : "text-[12.5px] text-fg-2"}>{row.category.name}</span> : <span className="text-[12.5px] text-fg-3">Sin categoría</span>) },
+    { id: "languages", header: "Idiomas", wideOnly: true, cell: (row) => <span className="font-mono text-[12px] uppercase text-fg-2">{["es", ...(row.translations ?? [])].join(" · ")}</span> },
     { id: "words", header: "Palabras", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{formatNumber(countWords(row.body))}</span> },
     { id: "seo", header: "Título SEO", wideOnly: true, cell: (row) => (row.seo_title ? <span className="text-[12.5px] text-fg-2">{row.seo_title}</span> : <span className="text-[12.5px] font-medium text-warn">Falta para publicar</span>) },
     { id: "updated", header: "Actualizado", wideOnly: true, cell: (row) => <span className="whitespace-nowrap text-[12.5px] text-fg-2">{row.author} · {formatDate(row.updated_at)}</span> },
@@ -70,7 +73,11 @@ export function AgencyPostsTable({ overview }: { overview: CmsOverview }) {
       searchText={(row) => `${row.title} ${row.slug} ${row.author} ${row.code}`}
       searchPlaceholder="Buscar título, URL o autor"
       metrics={metrics}
-      filters={[{ id: "status", label: "Estado", options: CMS_FLOW.map((value) => ({ value, label: channelStatus(value).label })), value: (row) => row.status }]}
+      filters={[
+        { id: "status", label: "Estado", options: CMS_FLOW.map((value) => ({ value, label: channelStatus(value).label })), value: (row) => row.status },
+        { id: "category", label: "Categoría", options: [...(overview.categories ?? []).map((category) => ({ value: category.id, label: category.name })), { value: "ninguna", label: "Sin categoría" }], value: (row) => row.category_id ?? "ninguna" },
+        { id: "language", label: "Traducción", options: [{ value: "traducido", label: "Traducido al inglés" }, { value: "pendiente", label: "Solo en español" }], value: (row) => ((row.translations ?? []).length > 0 ? "traducido" : "pendiente") },
+      ]}
       sorts={[{ id: "updated", label: "Actualización", type: "date", value: (row) => row.updated_at }, { id: "title", label: "Título", value: (row) => row.title }]}
       toolbarEnd={overview.can_publish ? <Button href={editorHref()} variant="primary" icon={<Plus size={16} />} iconOnlyOnMobile>Nuevo artículo</Button> : undefined}
       emptyTitle="Aún no hay artículos"
@@ -81,6 +88,8 @@ export function AgencyPostsTable({ overview }: { overview: CmsOverview }) {
 export function AgencyPostEditor({ overview, post, publicHref }: { overview: CmsOverview; post?: CmsContent; publicHref: string | null }) {
   const webChannels = overview.channels.filter((channel) => channel.includes("Web"));
   const [channel, setChannel] = useState(post?.channel ?? webChannels[0] ?? overview.channels[0] ?? "Web");
+  const [category, setCategory] = useState(post?.category_id ?? "");
+  const categories = [...(overview.categories ?? []).map((item) => ({ value: item.id, label: item.name })), ...(post?.category?.archived ? [{ value: post.category.id, label: `${post.category.name} (archivada)` }] : [])];
 
   return (
     <ArticleForm
@@ -127,6 +136,20 @@ export function AgencyPostEditor({ overview, post, publicHref }: { overview: Cms
                 markDirty();
               }}
               hint="Los canales con «Web» lo muestran en el blog de tu sitio."
+            />
+            <SelectField
+              label="Categoría"
+              name="category_id"
+              options={categories}
+              value={category}
+              placeholder="Sin categoría"
+              clearable
+              testId="blog-category-select"
+              onChange={(value) => {
+                setCategory(value);
+                markDirty();
+              }}
+              hint={categories.length === 0 ? "Crea categorías en la pestaña Categorías del blog." : "El visitante filtra el blog por categoría."}
             />
           </AsideCard>
           {post && (

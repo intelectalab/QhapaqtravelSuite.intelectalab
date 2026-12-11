@@ -9,6 +9,8 @@ use App\Domain\Admin\Support\StaffNotices;
 use App\Domain\Crm\Support\PortalAccessDirectory;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Support\AttachmentGuard;
+use App\Domain\Operations\Support\OperationsSettings;
+use App\Domain\Operations\Support\PortalDocNotice;
 use App\Domain\Operations\Support\TravelDocDirectory;
 use App\Domain\Operations\Support\TravelDocRules;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -103,6 +105,11 @@ final class TravelDocWorkflow
     {
         $item = $this->item($reservation, $passenger, $type);
         $this->assertFileType($item);
+
+        if ($source === 'client' && $item->status === 'completo' && ! app(OperationsSettings::class)->enabled('portal_doc_replace')) {
+            throw ApiException::conflict('DOC-PORTAL-APPROVED', 'Este documento ya está aprobado. Si necesitas cambiarlo, escríbele a tu asesor.');
+        }
+
         $mime = (string) $file->getMimeType();
 
         if (! isset(self::MIME[$mime])) {
@@ -160,6 +167,10 @@ final class TravelDocWorkflow
             Storage::disk($disk)->delete($path);
 
             throw $exception;
+        }
+
+        if ($source === 'client') {
+            app(PortalDocNotice::class)->received($item, $name, $actor);
         }
 
         return ['id' => (string) $item->id, 'file' => $name];

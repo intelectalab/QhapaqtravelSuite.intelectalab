@@ -37,7 +37,7 @@ final class MailboxPolling
         }
 
         $state = $this->inbox->state();
-        $since = Carbon::now('America/Lima')->subDays(AgencyInbox::FIRST_DAYS)->toDateString();
+        $since = Carbon::now('America/Lima')->subDays($this->inbox->firstDays())->toDateString();
 
         try {
             $result = $this->reader->fetch($connection, (int) ($state['last_uid'] ?? 0), isset($state['uidvalidity']) ? (int) $state['uidvalidity'] : null, $since, self::BATCH);

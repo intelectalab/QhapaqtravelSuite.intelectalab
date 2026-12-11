@@ -2,7 +2,7 @@
 
 import { Ban, CheckCircle2, Clock, ExternalLink, Eye, FilePen, Mail, MailCheck, MailX, MegaphoneOff, MessageSquareReply, MessagesSquare, MousePointerClick, Pause, Play, Plus, Send, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { changePopupStatus, createPopup, deleteComment, deletePopup, moderateComment, replyComment, updatePopup } from "@/app/plataforma/(consola)/marketing-vitrina/landing-actions";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
@@ -81,7 +81,7 @@ const commentColumns: Column<ConsoleComment>[] = [
   { id: "actions", header: "", cell: (row) => <CommentActions comment={row} /> },
 ];
 
-export function CommentsTable({ overview }: { overview: CommentsOverview }) {
+export function CommentsTable({ overview, toolbarEnd }: { overview: CommentsOverview; toolbarEnd?: ReactNode }) {
   const metrics: MetricFilter<ConsoleComment>[] = [
     { id: "pending", label: "Por revisar", tone: overview.counts.pendiente > 0 ? "warn" : "ok", icon: <Clock size={19} />, info: <p>Comentarios en estado pendiente: el primero de cada correo entra así y espera moderación (LND-11).</p>, matches: (row) => row.status === "pendiente" },
     { id: "approved", label: "Publicados", tone: "ok", icon: <CheckCircle2 size={19} />, info: <p>Comentarios aprobados que se ven en el artículo. Un correo con un comentario aprobado publica los siguientes sin moderación.</p>, matches: (row) => row.status === "aprobado" },
@@ -90,7 +90,7 @@ export function CommentsTable({ overview }: { overview: CommentsOverview }) {
   ];
   const filters: FilterConfig<ConsoleComment>[] = [{ id: "estado", label: "Estado", options: overview.statuses, value: (row) => row.status }];
   const sorts: SortOption<ConsoleComment>[] = [{ id: "created", label: "Fecha", type: "date", value: (row) => row.created_at }, { id: "useful", label: "Votos útiles", type: "number", value: (row) => row.useful }];
-  return <DataTable screen="plataforma-landing-comentarios" rows={overview.items} columns={commentColumns} getKey={(row) => row.id} entityLabel="comentarios" searchText={(row) => `${row.code} ${row.name} ${row.email ?? ""} ${row.body} ${row.post.title}`} searchPlaceholder="Buscar persona, texto o artículo" metrics={metrics} filters={filters} sorts={sorts} emptyTitle="Aún no hay comentarios en el blog" />;
+  return <DataTable screen="plataforma-landing-comentarios" rows={overview.items} columns={commentColumns} getKey={(row) => row.id} entityLabel="comentarios" searchText={(row) => `${row.code} ${row.name} ${row.email ?? ""} ${row.body} ${row.post.title}`} searchPlaceholder="Buscar persona, texto o artículo" metrics={metrics} filters={filters} sorts={sorts} toolbarEnd={toolbarEnd} emptyTitle="Aún no hay comentarios en el blog" />;
 }
 
 function PopupFields({ options, popup }: { options: PopupsOverview["options"]; popup?: ConsolePopup }) {
@@ -162,7 +162,7 @@ export function PopupsTable({ overview }: { overview: PopupsOverview }) {
   );
 }
 
-export function SubscribersTable({ overview }: { overview: SubscribersOverview }) {
+export function SubscribersTable({ overview, toolbarEnd }: { overview: SubscribersOverview; toolbarEnd?: ReactNode }) {
   const columns: Column<Subscriber>[] = [
     { id: "email", header: "Correo", mobile: "title", cell: (row) => <span className="flex items-center gap-2 text-[13.5px]"><Mail size={15} className="text-fg-3" />{row.email}</span> },
     { id: "source", header: "Se suscribió desde", cell: (row) => <span className="text-[13px] text-fg-2">{row.source_label}</span> },
@@ -177,5 +177,5 @@ export function SubscribersTable({ overview }: { overview: SubscribersOverview }
     { id: "unsubscribed", label: "De baja", tone: "mute", icon: <MailX size={19} />, info: <p>Se dieron de baja con el enlace de un clic que va en cada correo. No se les vuelve a escribir.</p>, matches: (row) => row.status === "baja" },
     { id: "source", label: "Mejor origen", tone: "t1", icon: <MousePointerClick size={19} />, display: best?.label ?? "—", note: best ? `${best.confirmed} ${best.confirmed === 1 ? "confirmado" : "confirmados"}` : undefined, info: <p>Lugar de la página que trajo más suscriptores confirmados: pie, blog, 60 % del artículo o popup al salir.</p>, matches: (row) => row.source === best?.value },
   ];
-  return <DataTable screen="plataforma-landing-boletin" rows={overview.items} columns={columns} getKey={(row) => row.id} entityLabel="suscriptores" searchText={(row) => row.email} searchPlaceholder="Buscar correo" metrics={metrics} filters={[{ id: "origen", label: "Origen", options: overview.sources, value: (row) => row.source }]} sorts={[{ id: "created", label: "Fecha", type: "date", value: (row) => row.created_at }]} emptyTitle="Aún no hay suscriptores" />;
+  return <DataTable screen="plataforma-landing-boletin" rows={overview.items} columns={columns} getKey={(row) => row.id} entityLabel="suscriptores" searchText={(row) => row.email} searchPlaceholder="Buscar correo" metrics={metrics} filters={[{ id: "origen", label: "Origen", options: overview.sources, value: (row) => row.source }]} sorts={[{ id: "created", label: "Fecha", type: "date", value: (row) => row.created_at }]} toolbarEnd={toolbarEnd} emptyTitle="Aún no hay suscriptores" />;
 }

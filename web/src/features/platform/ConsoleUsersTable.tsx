@@ -168,9 +168,9 @@ export function ConsoleUsersTable({ overview }: { overview: ConsoleUsersOverview
     },
   ];
   const metrics: MetricFilter<ConsoleUser>[] = [
-    { id: "active", label: "Activos", tone: "ok", icon: <UserCheck size={19} />, display: String(overview.kpis.active), note: `${overview.kpis.super_admins} con rol Super Admin`, matches: (user) => user.status === "activo", info: <p>Personas que ya activaron su cuenta. La consola siempre conserva al menos un Super Admin activo.</p> },
-    { id: "invited", label: "Invitados", tone: "warn", icon: <MailCheck size={19} />, display: String(overview.kpis.invited), note: "Todavía no crean su contraseña", matches: (user) => user.status === "invitado", info: <p>Recibieron el correo pero aún no activaron su cuenta. El enlace dura 72 horas; puedes reenviarlo.</p> },
-    { id: "inactive", label: "Desactivados", tone: "mute", icon: <UserX size={19} />, display: String(overview.kpis.inactive), note: "No pueden entrar", matches: (user) => user.status === "inactivo", info: <p>Usuarios sin acceso. Se pueden reactivar y su historial sigue en la auditoría.</p> },
+    { id: "active", label: "Activos", icon: <UserCheck size={19} />, display: String(overview.kpis.active), note: `${overview.kpis.super_admins} con rol Super Admin`, matches: (user) => user.status === "activo", info: <p>Personas que ya activaron su cuenta. La consola siempre conserva al menos un Super Admin activo.</p> },
+    { id: "invited", label: "Invitados", icon: <MailCheck size={19} />, display: String(overview.kpis.invited), note: "Todavía no crean su contraseña", matches: (user) => user.status === "invitado", info: <p>Recibieron el correo pero aún no activaron su cuenta. El enlace dura 72 horas; puedes reenviarlo.</p> },
+    { id: "inactive", label: "Desactivados", icon: <UserX size={19} />, display: String(overview.kpis.inactive), note: "No pueden entrar", matches: (user) => user.status === "inactivo", info: <p>Usuarios sin acceso. Se pueden reactivar y su historial sigue en la auditoría.</p> },
   ];
   const filters: FilterConfig<ConsoleUser>[] = [{ id: "role", label: "Rol", options: overview.roles.map((role) => ({ value: role.code, label: role.label })), value: (user) => user.role }];
   const sorts: SortOption<ConsoleUser>[] = [

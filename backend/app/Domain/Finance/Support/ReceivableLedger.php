@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Finance\Support;
 
+use App\Domain\Booking\Support\ReservationConfirmation;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -98,5 +99,6 @@ final class ReceivableLedger
         DB::table('booking_reservations')->where('id', $reservationId)->update(['status' => 'confirmada', 'updated_at' => now()]);
         $this->audit->log('Reserva', $reservation->code, 'confirmar', 'pendiente_pago', 'confirmada (obligaciones pagadas)');
         $this->payables->handle($reservationId, $actor);
+        app(ReservationConfirmation::class)->announce($reservationId, (string) $reservation->code, actorId: $actor === null ? null : (string) $actor->getKey());
     }
 }

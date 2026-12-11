@@ -10,9 +10,10 @@ interface ChipToggleGroupProps {
   options: { value: string; label: string }[];
   defaultValue?: string[];
   hint?: string;
+  optionTestId?: (value: string) => string;
 }
 
-export function ChipToggleGroup({ label, name, options, defaultValue = [], hint }: ChipToggleGroupProps) {
+export function ChipToggleGroup({ label, name, options, defaultValue = [], hint, optionTestId }: ChipToggleGroupProps) {
   const [selected, setSelected] = useState<string[]>(defaultValue);
   const toggle = (value: string) => setSelected((current) => (current.includes(value) ? current.filter((item) => item !== value) : [...current, value]));
 
@@ -24,7 +25,7 @@ export function ChipToggleGroup({ label, name, options, defaultValue = [], hint 
         {options.map((option) => {
           const on = selected.includes(option.value);
           return (
-            <button key={option.value} type="button" aria-pressed={on} onClick={() => toggle(option.value)} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition", on ? "border-accent bg-accent/10 text-accent" : "border-line text-fg-2 hover:border-accent/40 hover:text-fg")}>
+            <button key={option.value} type="button" aria-pressed={on} data-testid={optionTestId?.(option.value)} onClick={() => toggle(option.value)} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition", on ? "border-accent bg-accent/10 text-accent" : "border-line text-fg-2 hover:border-accent/40 hover:text-fg")}>
               {on && <Check size={13} />}
               {option.label}
             </button>

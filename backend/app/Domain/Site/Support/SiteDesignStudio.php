@@ -63,6 +63,7 @@ final class SiteDesignStudio
             'catalog' => SiteDesign::catalog(),
             'issues' => SiteDesign::withoutPrefix(SiteDesign::sectionIssues($draft)),
             'collections' => $this->collections(),
+            'routes' => $this->routes(),
             'logo_usage' => ['use_in_documents' => $this->logo->useInDocuments()],
             'history' => $this->history->recent([self::AUDIT], 8),
             'can_manage' => $viewer->can('admin.settings.manage'),
@@ -73,6 +74,11 @@ final class SiteDesignStudio
     {
         return app(SiteCatalog::class)->products()->countBy('category_name')->sortKeys()
             ->map(fn (int $count, string $name): array => ['value' => $name, 'label' => $name, 'count' => $count])->values()->all();
+    }
+
+    public function routes(): array
+    {
+        return array_map(fn (array $route): array => ['value' => $route['slug'], 'label' => $route['name'], 'count' => count($route['stops'])], app(SiteCatalog::class)->routes());
     }
 
     public function saveDraft(array $design, int $expected, User $user): array

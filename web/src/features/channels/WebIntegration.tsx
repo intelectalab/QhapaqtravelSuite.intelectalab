@@ -351,10 +351,11 @@ function DomainAction({ domain, kind }: { domain: WebDomain; kind: "verify" | "r
                 fields={[
                   { label: "Tipo", value: "TXT" },
                   { label: "Nombre", value: <span className="font-mono text-[12.5px]">{domain.domain}</span> },
+                  { label: "O también", value: <span className="font-mono text-[12.5px]">_kipucontrol.{domain.domain}</span> },
                   { label: "Valor", value: <span className="font-mono text-[12.5px]">{domain.token}</span> },
                 ]}
               />
-              <p className="mt-3 text-[12.5px] text-fg-3">Si todavía no lo encontramos, lo seguimos revisando solos cada 10 minutos durante 72 horas.</p>
+              <p className="mt-3 text-[12.5px] text-fg-3">Si tu dominio es un CNAME (por ejemplo, un www que apunta a otro servicio), crea el TXT en _kipucontrol. Si todavía no lo encontramos, lo seguimos revisando solos cada 10 minutos durante 72 horas desde tu último «Verificar».</p>
             </>
           )}
         </>
@@ -385,7 +386,7 @@ export function DomainsTable({ rows, canManage }: { rows: WebDomain[]; canManage
       cell: (row) => (
         <span className="flex flex-col items-start gap-1">
           <ChannelBadge status={row.status} />
-          {row.status !== "verificado" && row.checking_until && <span className="text-[11.5px] text-fg-3">Revisión automática hasta {formatDateTime(row.checking_until)}</span>}
+          {row.status !== "verificado" && (row.checking_until ? <span className="text-[11.5px] text-fg-3">Revisión automática hasta {formatDateTime(row.checking_until)}</span> : <span className="text-[11.5px] text-warn">Pasaron las 72 h sin encontrar el TXT: pulsa «Verificar» para revisar otras 72 h</span>)}
         </span>
       ),
     },
@@ -401,8 +402,8 @@ export function DomainsTable({ rows, canManage }: { rows: WebDomain[]; canManage
     },
   ];
   const metrics: MetricFilter<WebDomain>[] = [
-    { id: "ok", label: "Verificados", tone: "ok", icon: <ShieldCheck size={19} />, info: <p>Dominios con el registro TXT comprobado en su DNS: son los únicos donde responde el widget.</p>, matches: (row) => row.status === "verificado" },
-    { id: "pending", label: "Pendientes", tone: "warn", icon: <Globe size={19} />, info: <p>Dominios agregados que todavía no se verifican: crea el registro TXT en tu DNS y pulsa Verificar.</p>, matches: (row) => row.status !== "verificado" },
+    { id: "ok", label: "Verificados", icon: <ShieldCheck size={19} />, info: <p>Dominios con el registro TXT comprobado en su DNS: son los únicos donde responde el widget.</p>, matches: (row) => row.status === "verificado" },
+    { id: "pending", label: "Pendientes", icon: <Globe size={19} />, info: <p>Dominios agregados que todavía no se verifican: crea el registro TXT en tu DNS y pulsa Verificar.</p>, matches: (row) => row.status !== "verificado" },
   ];
   return <DataTable screen="canales-web-dominios" rows={rows} columns={columns} getKey={(row) => row.id} entityLabel="dominios" searchText={(row) => `${row.domain} ${row.cms ?? ""}`} searchPlaceholder="Buscar dominio" metrics={metrics} toolbarEnd={canManage ? <AddDomainAction /> : undefined} emptyTitle="Sin dominios" />;
 }
@@ -495,10 +496,10 @@ export function EventsSection({ events, kpis }: { events: WebEvent[]; kpis: WebO
   const filters: FilterConfig<WebEvent>[] = [{ id: "event", label: "Evento", options: [...new Set(events.map((row) => row.event))].map((value) => ({ value, label: EVENT_LABELS[value] ?? value })), value: (row) => row.event }];
   const sorts: SortOption<WebEvent>[] = [{ id: "at", label: "Fecha", type: "date", value: (row) => row.at }];
   const metrics: MetricFilter<WebEvent>[] = [
-    { id: "views", label: "Vistas de página", tone: "t4", icon: <Users size={19} />, note: `${formatNumber(kpis.events)} eventos de ${formatNumber(kpis.sessions)} sesiones en total`, info: <p>La nota cuenta todos los eventos del sitio y del widget y las sesiones distintas que enviaron al menos uno, con el consentimiento del visitante; la tabla muestra los 50 más recientes.</p>, matches: (row) => row.event === "page_view" },
-    { id: "items", label: "Productos vistos", tone: "violet", icon: <Activity size={19} />, info: <p>Eventos de un visitante que abrió la ficha de un producto.</p>, matches: (row) => row.event === "view_item" },
-    { id: "handoffs", label: "Traspasos al checkout", tone: "sun", icon: <MousePointerClick size={19} />, display: formatNumber(kpis.handoffs), note: kpis.sessions > 0 ? `${formatPercent((kpis.handoffs / kpis.sessions) * 100, 1)} de las sesiones` : "Reservas iniciadas desde el widget", info: <p>Veces que el widget pasó una selección al checkout, sobre todas las sesiones.</p>, matches: (row) => row.event === "begin_checkout" },
-    { id: "purchases", label: "Compras", tone: "ok", icon: <PackageCheck size={19} />, info: <p>Eventos de compra registrados desde el sitio o el widget.</p>, matches: (row) => row.event === "purchase" },
+    { id: "views", label: "Vistas de página", icon: <Users size={19} />, note: `${formatNumber(kpis.events)} eventos de ${formatNumber(kpis.sessions)} sesiones en total`, info: <p>La nota cuenta todos los eventos del sitio y del widget y las sesiones distintas que enviaron al menos uno, con el consentimiento del visitante; la tabla muestra los 50 más recientes.</p>, matches: (row) => row.event === "page_view" },
+    { id: "items", label: "Productos vistos", icon: <Activity size={19} />, info: <p>Eventos de un visitante que abrió la ficha de un producto.</p>, matches: (row) => row.event === "view_item" },
+    { id: "handoffs", label: "Traspasos al checkout", icon: <MousePointerClick size={19} />, display: formatNumber(kpis.handoffs), note: kpis.sessions > 0 ? `${formatPercent((kpis.handoffs / kpis.sessions) * 100, 1)} de las sesiones` : "Reservas iniciadas desde el widget", info: <p>Veces que el widget pasó una selección al checkout, sobre todas las sesiones.</p>, matches: (row) => row.event === "begin_checkout" },
+    { id: "purchases", label: "Compras", icon: <PackageCheck size={19} />, info: <p>Eventos de compra registrados desde el sitio o el widget.</p>, matches: (row) => row.event === "purchase" },
   ];
   return (
     <div className="flex flex-col gap-6">

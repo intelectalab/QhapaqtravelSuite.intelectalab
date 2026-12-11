@@ -150,7 +150,7 @@ export function AvailabilityCalendar() {
           <button type="button" onClick={() => go(-1)} disabled={index === 0 || loading} aria-label={t.booking.prevMonth} className="grid h-9 w-9 place-items-center rounded-xl border border-line text-fg-2 transition hover:border-accent hover:text-accent disabled:opacity-40">
             <ChevronLeft size={17} />
           </button>
-          <button type="button" onClick={() => go(1)} disabled={loading || index >= 10} aria-label={t.booking.nextMonth} className="grid h-9 w-9 place-items-center rounded-xl border border-line text-fg-2 transition hover:border-accent hover:text-accent disabled:opacity-40">
+          <button type="button" onClick={() => go(1)} disabled={loading || index >= 10} aria-label={t.booking.nextMonth} data-testid="bk-month-next" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-fg-2 transition hover:border-accent hover:text-accent disabled:opacity-40">
             <ChevronRight size={17} />
           </button>
         </div>

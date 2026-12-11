@@ -118,7 +118,7 @@ final class ManageWebIntegration
         return [
             'id' => $id,
             'status' => 'pendiente',
-            'message' => "Todavía no encontramos el registro TXT {$row->verify_token} en {$row->domain}. Si acabas de crearlo, el DNS puede tardar en propagarse: lo seguiremos revisando cada {$minutes} minutos durante {$hours} horas.",
+            'message' => "Todavía no encontramos el registro TXT {$row->verify_token} en {$row->domain} ni en ".WidgetDomainVerifier::SUBDOMAIN.".{$row->domain}. Si acabas de crearlo, el DNS puede tardar en propagarse: lo seguiremos revisando cada {$minutes} minutos durante {$hours} horas.",
             'checking_until' => WidgetDomainVerifier::checkingUntil($touched !== null ? (string) $touched : null)?->toIso8601String(),
         ];
     }

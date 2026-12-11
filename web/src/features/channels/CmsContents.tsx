@@ -230,19 +230,15 @@ export function CmsTable({ overview }: { overview: CmsOverview }) {
       header: "",
       cell: (row) => (
         <RowActions>
-          {overview.can_publish && row.next.map((to) => <TransitionAction key={to} content={row} to={to} />)}
+          {row.next.filter((to) => overview.can_publish || (overview.can_edit && to === "en_revision")).map((to) => <TransitionAction key={to} content={row} to={to} />)}
           <ContentDetail content={row} />
-          {overview.can_publish && (
-            <>
-              <ContentFormAction content={row} overview={overview} iconOnly />
-              <ArchiveAction content={row} />
-            </>
-          )}
+          {(overview.can_publish || (overview.can_edit && row.status !== "publicado")) && <ContentFormAction content={row} overview={overview} iconOnly />}
+          {overview.can_publish && <ArchiveAction content={row} />}
         </RowActions>
       ),
     },
   ];
-  const metrics: MetricFilter<CmsContent>[] = CMS_FLOW.map((status) => ({ id: status, label: channelStatus(status).label, tone: channelStatus(status).tone, icon: FLOW_CARD[status].icon, info: <p>{FLOW_CARD[status].info}</p>, matches: (row: CmsContent) => row.status === status }));
+  const metrics: MetricFilter<CmsContent>[] = CMS_FLOW.map((status) => ({ id: status, label: channelStatus(status).label, icon: FLOW_CARD[status].icon, info: <p>{FLOW_CARD[status].info}</p>, matches: (row: CmsContent) => row.status === status }));
   const filters: FilterConfig<CmsContent>[] = [
     { id: "type", label: "Tipo", options: [...new Set(rows.map((row) => row.type))].sort((a, b) => a.localeCompare(b, "es")).map((value) => ({ value, label: value })), value: (row) => row.type },
     { id: "status", label: "Estado", options: CMS_FLOW.map((value) => ({ value, label: channelStatus(value).label })), value: (row) => row.status },

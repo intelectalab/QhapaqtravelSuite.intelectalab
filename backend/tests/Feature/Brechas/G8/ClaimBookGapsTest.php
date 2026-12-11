@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Crm\Support\ClaimBookDirectory;
+use App\Domain\Crm\Support\ClaimText;
 use App\Jobs\AlertClaimDeadlines;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -14,7 +15,7 @@ function g8ClaimEvents(string $code): array
 {
     $id = rowOf('crm_cases', $code)->id;
 
-    return withinTenant(tenantA(), fn () => DB::table('crm_case_events')->where('case_id', $id)->orderBy('created_at')->pluck('message')->all());
+    return withinTenant(tenantA(), fn () => DB::table('crm_case_events')->where('case_id', $id)->orderBy('created_at')->pluck('message')->map(fn (string $message): string => ClaimText::text($message))->all());
 }
 
 it('cerrar con un motivo del catálogo guarda el motivo y la observación', function () {

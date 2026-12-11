@@ -1,4 +1,4 @@
-import { Baby, BadgePercent, BedDouble, Boxes, Box, CalendarRange, ChartPie, Clock, Coins, FileText, GitBranch, History, Images, Link2, ListChecks, LayoutDashboard, MapPin, MapPinned, PackagePlus, Radio, Route, ScrollText, ShieldCheck, ShoppingBag, Signpost, SlidersHorizontal, Truck, Users, Wallet, Warehouse, type LucideIcon } from "lucide-react";
+import { Baby, BadgePercent, BedDouble, Boxes, Box, CalendarRange, ChartPie, Clock, Coins, FileText, GitBranch, History, Images, Link2, ListChecks, LayoutDashboard, MapPin, MapPinned, PackagePlus, Radio, Route, ScrollText, ShieldCheck, ShoppingBag, Signpost, SlidersHorizontal, Truck, Users, Wallet, Warehouse, Waypoints, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -20,6 +20,7 @@ import { PRODUCT_SECTION_GROUPS, productTabs } from "@/features/catalog/product3
 import { DownloadButton } from "@/components/ui/DownloadButton";
 import { DuplicateProductAction } from "@/features/catalog/product360/ProductVersionTools";
 import { ProductWizardAction } from "@/features/catalog/wizard/ProductWizard";
+import type { RouteStopList } from "@/features/catalog/RouteStops";
 
 const SECTION_ICONS: Record<string, LucideIcon> = {
   general: LayoutDashboard,
@@ -35,6 +36,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   salidas: CalendarRange,
   tarifas: Coins,
   temporadas: Clock,
+  recorrido: Waypoints,
   rentabilidad: ChartPie,
   promociones: BadgePercent,
   b2b: Users,
@@ -66,12 +68,13 @@ export default async function ProductoPage({ params, searchParams }: PageProps<"
   const trip = booking?.accommodation.enabled ? await getResource<TripCatalogView>(`/catalog/products/${encodeURIComponent(product.code)}/trip`, "No pudimos cargar el viaje por tramos.") : null;
   const departures = seccion === "salidas" ? (await getDepartures()).departures : null;
   const carousel = seccion === "carrusel" ? await getCarousel(code) : null;
+  const routeStops = await getResource<RouteStopList>(`/catalog/products/${encodeURIComponent(product.code)}/route-stops`, "No pudimos cargar el recorrido.");
   const b2bRates = seccion === "b2b" && options.can_update && overview.b2b !== null ? await getResource<B2bProductRates>("/channels/b2b/product-rates", "No pudimos cargar las tarifas B2B.") : null;
 
   const status = PRODUCT_STATUS[product.status];
   const editable = options.can_update && product.status !== "ARCHIVED";
   const sale = product.price_from;
-  const tabs = productTabs({ product, editor, overview, options, translations, promotions, booking, trip, departures, carousel, b2bRates });
+  const tabs = productTabs({ product, editor, overview, options, translations, promotions, booking, trip, departures, carousel, b2bRates, routeStops });
   const requested = Array.isArray(seccion) ? seccion[0] : seccion;
   const hiddenSection = requested !== undefined && requested in SECTION_ICONS && !tabs.some((tab) => tab.id === requested);
   const base = `/catalogo/productos/${encodeURIComponent(product.code)}`;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Finance\Actions;
 
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Events\PaymentApplied;
 use App\Domain\Finance\Support\DerivedTokens;
@@ -150,11 +151,13 @@ final class PaymentLinks
                 }
 
                 $amount = Decimal::display((string) $link->amount, (string) $link->currency);
+                $locale = app(ClientLocale::class)->forClient(isset($client->id) ? (string) $client->id : null);
+                $replace = ['code' => $link->code, 'agency' => $this->context->tenant()->commercial_name, 'name' => (string) ($client->name ?? ''), 'amount' => $amount, 'url' => (string) $link->url, 'date' => Carbon::parse((string) $link->expires_at)->timezone($this->context->timezone())->format('d/m/Y H:i')];
                 $result = $this->messaging->send(new OutboundMessage(
                     $via,
                     $to,
-                    $via === 'email' ? 'Link de pago '.$link->code.' · '.$this->context->tenant()->commercial_name : null,
-                    $via === 'email' ? 'Hola '.($client->name ?? '').', puedes pagar '.$amount.' en este enlace seguro: '.$link->url.' . Vence el '.Carbon::parse((string) $link->expires_at)->timezone($this->context->timezone())->format('d/m/Y H:i').'.' : null,
+                    $via === 'email' ? __('correos.link_pago.asunto', $replace, $locale) : null,
+                    $via === 'email' ? __('correos.link_pago.texto', $replace, $locale) : null,
                     $via === 'whatsapp' ? 'link_pago' : null,
                     $via === 'whatsapp' ? ['cliente' => (string) ($client->name ?? ''), 'monto' => $amount, 'enlace' => (string) $link->url] : [],
                 ));
@@ -494,7 +497,7 @@ final class PaymentLinks
     {
         $reservation = $this->reservation($link);
 
-        return DB::table('crm_clients')->where('id', $reservation->client_id)->first(['name', 'email', 'phone']) ?? (object) [];
+        return DB::table('crm_clients')->where('id', $reservation->client_id)->first(['id', 'name', 'email', 'phone']) ?? (object) [];
     }
 
     private function offered(object $link): array

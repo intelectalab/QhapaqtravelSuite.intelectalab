@@ -235,9 +235,9 @@ function BookingsTable({ bookings, overview }: { bookings: OtaBooking[]; overvie
       searchText={(booking) => `${booking.ota_booking_ref} ${booking.product?.name ?? ""} ${booking.reservation ?? ""}`}
       searchPlaceholder="Buscar por referencia o producto"
       metrics={[
-        { id: "recibida", label: "Por convertir", tone: "info", icon: <ArrowRightLeft size={18} />, matches: (booking) => booking.status === "recibida", info: <p>Reservas que envió la OTA y todavía no son reserva de la agencia, por ejemplo porque falta el cliente.</p> },
-        { id: "confirmada", label: "Confirmadas", tone: "ok", icon: <CircleCheck size={18} />, matches: (booking) => booking.status === "confirmada", info: <p>Reservas de OTA ya convertidas en reserva de la agencia.</p> },
-        { id: "rechazada", label: "Rechazadas o con error", tone: "bad", icon: <XCircle size={18} />, matches: (booking) => booking.status === "rechazada" || booking.status === "error", info: <p>Reservas de OTA rechazadas por falta de cupo o que fallaron al convertirse.</p> },
+        { id: "recibida", label: "Por convertir", icon: <ArrowRightLeft size={18} />, matches: (booking) => booking.status === "recibida", info: <p>Reservas que envió la OTA y todavía no son reserva de la agencia, por ejemplo porque falta el cliente.</p> },
+        { id: "confirmada", label: "Confirmadas", icon: <CircleCheck size={18} />, matches: (booking) => booking.status === "confirmada", info: <p>Reservas de OTA ya convertidas en reserva de la agencia.</p> },
+        { id: "rechazada", label: "Rechazadas o con error", icon: <XCircle size={18} />, matches: (booking) => booking.status === "rechazada" || booking.status === "error", info: <p>Reservas de OTA rechazadas por falta de cupo o que fallaron al convertirse.</p> },
       ]}
       filters={[
         { id: "status", label: "Estado", options: labelOptions(overview.catalogs.booking_statuses), value: (booking) => booking.status },

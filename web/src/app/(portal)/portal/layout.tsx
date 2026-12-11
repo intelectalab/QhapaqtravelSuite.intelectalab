@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PortalShell } from "@/features/portal/PortalShell";
 import { AGENCY_PREVIEW_RETURN } from "@/lib/agency-preview";
 import { currentUser } from "@/lib/server/me";
-import { PORTAL_HOME, portalSession } from "@/lib/server/portal";
+import { PORTAL_HOME, portalLocale, portalSession } from "@/lib/server/portal";
 
 export const metadata: Metadata = { title: { default: "Mi portal", template: "%s · Mi portal" } };
 
@@ -17,9 +17,10 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   if (me.home !== PORTAL_HOME) redirect(me.home);
   const session = await portalSession();
   const preview = (await cookies()).has(AGENCY_PREVIEW_RETURN);
+  const locale = await portalLocale();
 
   return (
-    <PortalShell session={session} preview={preview}>
+    <PortalShell session={session} preview={preview} locale={locale}>
       {session ? (
         children
       ) : (

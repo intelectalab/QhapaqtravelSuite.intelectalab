@@ -374,7 +374,7 @@ export function CloseSection({ order, closed }: { order: OrderDetail; closed: bo
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <Card>
         <TintCardTitle icon={ClipboardCheck} title="Cierre operativo" aside={`${order.checks.filter((check) => check.ok).length} de ${order.checks.length}`} />
-        <CloseChecklist checks={order.checks} detailed={!closed} />
+        <CloseChecklist checks={order.checks} detailed={!closed} testId="order-close-checks" />
         {pendingTasks.length > 0 && !closed && <p className="mt-3 text-[12.5px] text-fg-3">{pendingTasks.length === 1 ? "Queda 1 tarea abierta" : `Quedan ${pendingTasks.length} tareas abiertas`}; no bloquean el cierre.</p>}
         {order.closed_at && <p className="mt-3 text-[12.5px] text-fg-3">Cerrada el {formatDateTime(order.closed_at)}</p>}
       </Card>

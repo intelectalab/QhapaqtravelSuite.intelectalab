@@ -32,6 +32,7 @@ import type { TripCatalogView } from "@/lib/trip";
 import { publicProductHref, type CarouselDetail } from "@/lib/carousel";
 import { CarouselEditor } from "../carousel/CarouselEditor";
 import { ConfigGroupAction, ConfigGroupRemoveAction, RelatedAddAction, RelatedEditAction, RelatedRemoveAction } from "./ProductExtrasActions";
+import { RouteStopsSection, type RouteStopList } from "../RouteStops";
 
 export interface ProductTabContext {
   product: ProductDetail;
@@ -45,6 +46,7 @@ export interface ProductTabContext {
   departures?: DeparturesOverview | null;
   carousel?: CarouselDetail | null;
   b2bRates?: B2bProductRates | null;
+  routeStops?: RouteStopList | null;
 }
 
 export interface ProductTab {
@@ -293,6 +295,12 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
           )}
         </Panel>
       ),
+    },
+    Boolean(ctx.routeStops) && {
+      id: "recorrido",
+      label: "Recorrido",
+      count: ctx.routeStops?.items.length ?? 0,
+      render: () => <RouteStopsSection product={product.code} lockVersion={product.lock_version} stops={ctx.routeStops as RouteStopList} editable={canEditExtras} />,
     },
     {
       id: "tarifas",
@@ -802,7 +810,7 @@ function bookingTabs(config: ProductBookingConfig | null): ProductTab[] {
 
 export const PRODUCT_SECTION_GROUPS: { title: string; ids: string[] }[] = [
   { title: "Ficha", ids: ["general", "contenido", "carrusel", "politicas", "inclusiones", "personalizacion"] },
-  { title: "Operación", ids: ["componentes", "itinerario", "proveedores", "disponibilidad", "salidas"] },
+  { title: "Operación", ids: ["componentes", "itinerario", "recorrido", "proveedores", "disponibilidad", "salidas"] },
   { title: "Precios", ids: ["tarifas", "temporadas", "rentabilidad", "promociones", "b2b"] },
   { title: "Reservas online", ids: ["pasajeros", "adicionales", "alojamiento", "tramos", "pago", "recojo", "reglas"] },
   { title: "Venta", ids: ["canales", "relacionados", "uso"] },

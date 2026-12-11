@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Operations\Support;
 
 use App\Domain\Admin\Support\StaffNotices;
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\SupplierPortal\Support\SupplierNotices;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,10 @@ final class OpsMail
         $link = ['client_id' => $voucher->client_id, 'reservation_id' => $voucher->reservation_id];
 
         if ($kind !== 'voided') {
-            $body = "Hola, {$voucher->client}:\n\n".($kind === 'issued' ? 'Ya está listo tu voucher' : 'Actualizamos tu voucher')." {$voucher->code}.\n{$line}".($reason ? "\nMotivo: {$reason}" : '')."\n\nLo encuentras en tu portal y en la app con el código QR.\n\n{$agency}";
+            $locale = app(ClientLocale::class)->forClient($voucher->client_id === null ? null : (string) $voucher->client_id);
+            $replace = ['name' => $voucher->client, 'code' => $voucher->code, 'agency' => $agency, 'service' => $voucher->service_label, 'date' => $date, 'pax' => $voucher->pax, 'reservation' => $voucher->reservation, 'reason' => (string) $reason];
+            $clientSubject = __($kind === 'issued' ? 'correos.voucher.emitido_asunto' : 'correos.voucher.actualizado_asunto', $replace, $locale);
+            $body = __('correos.saludo', $replace, $locale)."\n\n".__($kind === 'issued' ? 'correos.voucher.emitido' : 'correos.voucher.actualizado', [], $locale)." {$voucher->code}.\n".__('correos.voucher.linea', $replace, $locale).($reason ? "\n".__('correos.voucher.motivo', $replace, $locale) : '')."\n\n".__('correos.voucher.cierre', [], $locale)."\n\n{$agency}";
             $sent += $this->notices->email($voucher->client_email, $event, $clientSubject, $body, 'ops_voucher', $voucher->id, 'client', $link) ? 1 : 0;
         }
 

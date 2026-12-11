@@ -24,7 +24,10 @@ final class TreasurySettings
         'margin_floor_pct' => 15.0,
     ];
 
+    public const REFUND_FEE_MODES = ['se_pierde', 'se_recupera'];
+
     private const LABELS = [
+        'refund_fee_mode' => 'comisión al devolver un cobro',
         'petty_tolerance' => 'tolerancia del arqueo',
         'max_petty_expense' => 'máximo por gasto',
         'sworn_statement_max' => 'tope de declaración jurada',
@@ -50,6 +53,7 @@ final class TreasurySettings
 
         return [
             ...$values,
+            'refund_fee_mode' => self::refundFeeMode($row),
             'recurring_outflows' => collect(json_decode((string) ($row->recurring_outflows ?? '[]'), true) ?: [])
                 ->map(fn (array $item): array => ['concept' => (string) $item['concept'], 'amount' => (float) $item['amount'], 'day' => (int) $item['day']])
                 ->sortBy('day')->values()->all(),
@@ -59,6 +63,13 @@ final class TreasurySettings
             'updated_at' => $row->updated_at ?? null,
             'updated_by' => $row->updated_name ?? null,
         ];
+    }
+
+    public static function refundFeeMode(?object $row = null): string
+    {
+        $mode = (string) (($row ?? DB::table('fin_treasury_settings')->first(['refund_fee_mode']))->refund_fee_mode ?? 'se_pierde');
+
+        return in_array($mode, self::REFUND_FEE_MODES, true) ? $mode : 'se_pierde';
     }
 
     public static function margins(): array
@@ -78,7 +89,7 @@ final class TreasurySettings
                 IfMatch::assertMatches($lockVersion, (int) $row->lock_version, 'La configuración de tesorería');
             }
 
-            $values = collect($data)->only([...array_keys(self::DEFAULTS), 'recurring_outflows', 'payment_routing'])->all();
+            $values = collect($data)->only([...array_keys(self::DEFAULTS), 'recurring_outflows', 'payment_routing', 'refund_fee_mode'])->all();
             if (array_key_exists('payment_routing', $values)) {
                 $values['payment_routing'] = json_encode($this->routing->normalize($values['payment_routing']), JSON_UNESCAPED_UNICODE);
             }
@@ -119,6 +130,10 @@ final class TreasurySettings
                 'petty_cash' => 'caja chica',
                 default => 'sin movimiento',
             })->implode(', ');
+        }
+
+        if ($key === 'refund_fee_mode') {
+            return $value === 'se_recupera' ? 'se recupera' : 'se pierde';
         }
 
         return is_array($value) ? count($value).' egresos' : (string) $value;

@@ -35,8 +35,8 @@ export function AgencyVisitsTable({ rows }: { rows: AgencyVisits[] }) {
   ];
   const filters: FilterConfig<AgencyVisits>[] = [{ id: "plan", label: "Plan", options: [...new Set(rows.map((row) => row.plan))].map((plan) => ({ value: plan, label: plan })), value: (row) => row.plan }];
   const metrics: MetricFilter<AgencyVisits>[] = [
-    { id: "with", label: "Con reservas", tone: "ok", icon: <Ticket size={19} />, info: <p>Agencias con al menos una reserva desde la vitrina en los últimos 30 días.</p>, matches: (row) => row.conversions > 0 },
-    { id: "without", label: "Sin visitas", tone: "mute", icon: <EyeOff size={19} />, info: <p>Agencias cuyas fichas no recibieron visitas en los últimos 30 días.</p>, matches: (row) => row.visits === 0 },
+    { id: "with", label: "Con reservas", icon: <Ticket size={19} />, info: <p>Agencias con al menos una reserva desde la vitrina en los últimos 30 días.</p>, matches: (row) => row.conversions > 0 },
+    { id: "without", label: "Sin visitas", icon: <EyeOff size={19} />, info: <p>Agencias cuyas fichas no recibieron visitas en los últimos 30 días.</p>, matches: (row) => row.visits === 0 },
   ];
 
   return <DataTable screen="vitrina-agencias" rows={rows} columns={columns} getKey={(row) => row.code} entityLabel="agencias" searchText={(row) => `${row.name} ${row.city}`} searchPlaceholder="Buscar agencia o ciudad" metrics={metrics} filters={filters} sorts={sorts} emptyTitle="Aún no hay agencias en la vitrina" />;
@@ -67,11 +67,11 @@ export function SignupsPanel({ data }: { data: LandingSignups }) {
     { id: "at", header: "Alta", cell: (row) => <span className="text-[12.5px] text-fg-2">{formatDateTime(row.created_at)}</span> },
   ];
   const metrics: MetricFilter<LandingSignup>[] = [
-    { id: "recent", label: "Altas (30 días)", tone: "t4", icon: <Rocket size={19} />, display: formatNumber(data.kpis.last_30_days), note: `${data.kpis.total} en total`, info: <p>Agencias creadas desde la landing en los últimos 30 días, según la marca de alta guardada en cada agencia.</p>, matches: (row) => new Date(row.created_at).getTime() >= monthAgo },
-    { id: "paid", label: "Pagadas", tone: "ok", icon: <Coins size={19} />, note: `${formatPercent(data.kpis.conversion_rate, 1)} de conversión · ${formatMoney(data.kpis.new_mrr)} recurrente nuevo`, info: <p>Altas que ya pagaron su plan. La nota es la conversión a pago (pagadas sobre el total de altas) y la suma del precio mensual del plan de las altas pagadas, sin IGV.</p>, matches: (row) => row.state === "pagada" },
-    { id: "trial", label: "En prueba", tone: "info", icon: <Timer size={19} />, note: "14 días sin tarjeta", info: <p>Altas en prueba gratuita; siguen los avisos y la suspensión de la suscripción.</p>, matches: (row) => row.state === "prueba" },
-    { id: "pending", label: "Pago pendiente", tone: "warn", icon: <CircleAlert size={19} />, info: <p>Altas cuyo pago no se completó o fue rechazado; si pasan 24 horas sin pagar se cuentan como abandonadas.</p>, matches: (row) => row.state === "pago_pendiente" || row.state === "fallida" },
-    { id: "abandoned", label: "Abandonadas", tone: "mute", icon: <XCircle size={19} />, info: <p>Altas que dejaron el pago pendiente por más de 24 horas.</p>, matches: (row) => row.state === "abandonada" },
+    { id: "recent", label: "Altas (30 días)", icon: <Rocket size={19} />, display: formatNumber(data.kpis.last_30_days), note: `${data.kpis.total} en total`, info: <p>Agencias creadas desde la landing en los últimos 30 días, según la marca de alta guardada en cada agencia.</p>, matches: (row) => new Date(row.created_at).getTime() >= monthAgo },
+    { id: "paid", label: "Pagadas", icon: <Coins size={19} />, note: `${formatPercent(data.kpis.conversion_rate, 1)} de conversión · ${formatMoney(data.kpis.new_mrr)} recurrente nuevo`, info: <p>Altas que ya pagaron su plan. La nota es la conversión a pago (pagadas sobre el total de altas) y la suma del precio mensual del plan de las altas pagadas, sin IGV.</p>, matches: (row) => row.state === "pagada" },
+    { id: "trial", label: "En prueba", icon: <Timer size={19} />, note: "14 días sin tarjeta", info: <p>Altas en prueba gratuita; siguen los avisos y la suspensión de la suscripción.</p>, matches: (row) => row.state === "prueba" },
+    { id: "pending", label: "Pago pendiente", icon: <CircleAlert size={19} />, info: <p>Altas cuyo pago no se completó o fue rechazado; si pasan 24 horas sin pagar se cuentan como abandonadas.</p>, matches: (row) => row.state === "pago_pendiente" || row.state === "fallida" },
+    { id: "abandoned", label: "Abandonadas", icon: <XCircle size={19} />, info: <p>Altas que dejaron el pago pendiente por más de 24 horas.</p>, matches: (row) => row.state === "abandonada" },
   ];
 
   return (

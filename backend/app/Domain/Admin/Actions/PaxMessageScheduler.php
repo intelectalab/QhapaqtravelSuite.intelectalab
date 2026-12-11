@@ -123,7 +123,7 @@ final class PaxMessageScheduler
             ->join('crm_clients as c', 'c.id', '=', 'r.client_id')
             ->whereNull('r.deleted_at')
             ->select(['r.id', 'r.code', 'r.status', 'r.channel', 'r.travel_from', 'r.travel_to', 'r.created_at', 'c.email', 'c.phone', 'c.country', 'c.birth_date'])
-            ->selectRaw("case when coalesce(upper(c.country), 'PE') in ('PE', 'PERU', 'PERÚ') then 'ES' else 'EN' end as lang");
+            ->selectRaw("case when c.preferred_locale is not null then upper(c.preferred_locale) when coalesce(upper(c.country), 'PE') in ('PE', 'PERU', 'PERÚ') then 'ES' else 'EN' end as lang");
     }
 
     private function templatesFor(Collection $templates, string $lang): Collection

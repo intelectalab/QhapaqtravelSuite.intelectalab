@@ -106,13 +106,15 @@ final class PlatformSettingsController
             'mode' => ['required', Rule::in(array_keys(MfaPolicy::MODES))],
             'roles' => ['present', 'array'],
             'roles.*' => ['string', Rule::in(MfaPolicy::baseRoleCodes())],
+            'console' => ['sometimes', 'boolean'],
         ], [
             'off.*' => 'Indica si se pide el código de verificación.',
             'mode.*' => 'Elige quién decide los roles que piden código.',
             'roles.*' => 'Elige roles de la lista.',
+            'console.*' => 'Indica si se pide el código al equipo de la consola.',
         ]);
 
-        return response()->json(['data' => $policy->update((bool) $data['off'], (string) $data['mode'], $data['roles'], $this->user($request))]);
+        return response()->json(['data' => $policy->update((bool) $data['off'], (string) $data['mode'], $data['roles'], $this->user($request), array_key_exists('console', $data) ? (bool) $data['console'] : null)]);
     }
 
     public function updateOutgoingMail(Request $request, UpdateOutgoingMail $mail): JsonResponse
@@ -198,8 +200,16 @@ final class PlatformSettingsController
                 'api_key_days' => ['required', 'integer', 'min:1', 'max:30'],
             ],
             'jobs' => ['catch_up' => ['required', 'boolean']],
+            'oauth' => [
+                'code_minutes' => ['required', 'integer', 'between:'.implode(',', PlatformSettings::OAUTH_LIMITS['code_minutes'])],
+                'access_minutes' => ['required', 'integer', 'between:'.implode(',', PlatformSettings::OAUTH_LIMITS['access_minutes'])],
+                'refresh_days' => ['required', 'integer', 'between:'.implode(',', PlatformSettings::OAUTH_LIMITS['refresh_days'])],
+            ],
             default => throw ApiException::notFound('La sección no existe.'),
         }, [
+            'code_minutes.*' => 'El código de autorización vence entre 1 y 10 minutos (RFC 6749 recomienda 10 como máximo).',
+            'access_minutes.*' => 'El token de acceso vence entre 5 y 1440 minutos.',
+            'refresh_days.*' => 'El token de renovación vence entre 1 y 90 días.',
             'catch_up.*' => 'Indica si los procesos perdidos se recuperan.',
             'ruc.*' => 'El RUC del emisor tiene 11 dígitos y empieza con 20.',
             'email.*' => 'Escribe un correo válido.',

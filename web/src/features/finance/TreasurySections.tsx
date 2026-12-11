@@ -465,6 +465,7 @@ export function TreasurySettingsSection({ settings, editable }: { settings: Trea
             title="Pasarela y depósitos"
             rows={[
               { label: "Comisión de la pasarela", value: `${settings.gateway_fee_pct} %` },
+              { label: "Al devolver un cobro", value: settings.refund_fee_mode === "se_recupera" ? "Se recupera" : "Se pierde", hint: "Qué pasa con la comisión de la pasarela cuando devuelves un cobro con tarjeta: si se pierde, sigue restando en la rentabilidad de la reserva; si se recupera, solo resta la parte de lo no devuelto." },
               { label: "Depositar el efectivo en", value: `${settings.cash_deposit_hours} h` },
             ]}
           />

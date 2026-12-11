@@ -766,8 +766,8 @@ Agregado el 11 de diciembre de 2026. Extiende el blog editable: cada artículo p
 |---|---|---|
 | `POST /platform/blog/images` | Acción propia | Sube una imagen JPG, PNG o WebP de hasta 5 MB para un blog de la plataforma (`site`: `kipucontrol` o `rutaslibres`). Pasa por el antivirus de adjuntos; responde 201 con `id`, `width` y `height`. Error 422 `BLOG-IMG-01`. Audita en la consola. `platform.blog.manage`. |
 | `GET /public/blog/images/{id}` | Lectura pública | Devuelve el archivo de una imagen de los blogs de la plataforma, con caché inmutable. |
-| `POST /cms/images` | Acción propia | Sube una imagen a la galería del sitio de la agencia (la misma de Administración › Personalización) para usarla como portada o dentro de un artículo. `channels.cms.publish`. |
-| `GET /cms/images/{id}` | Lectura de pantalla | Devuelve una imagen de la galería de la agencia para el editor del blog. `channels.cms.publish`. |
+| `POST /cms/images` | Acción propia | Sube una imagen a la galería del sitio de la agencia (la misma de Administración › Personalización) para usarla como portada o dentro de un artículo. `channels.cms.publish` o `channels.cms.edit`. |
+| `GET /cms/images/{id}` | Lectura de pantalla | Devuelve una imagen de la galería de la agencia para el editor del blog. `channels.cms.publish` o `channels.cms.edit`. |
 
 Cambios en rutas existentes: `POST|PATCH /platform/landing/posts` y `POST|PATCH /platform/showcase/posts` aceptan `cover_image_id` y `cover_alt`; la portada tiene que ser una imagen del mismo blog (422 `BLOG-IMG-02`). `POST|PATCH /cms/contents` aceptan los mismos campos; la portada tiene que ser una imagen de la galería de la agencia (422 `CMS-BR-07`). Las lecturas públicas del blog devuelven `cover` (`id` y `alt`) o `cover_image_id` y `cover_alt`. `DELETE /admin/site-design/images/{id}` responde 422 `SITE-BR-05` si la imagen es portada o está dentro de un artículo. Columnas nuevas: `cover_image_id` y `cover_alt` en `platform_blog_posts` y `cms_contents`; tabla nueva `platform_blog_images`.
 
@@ -902,3 +902,55 @@ Cambios sin ruta nueva:
 - `POST /ai/requests` y `POST /catalog/imports` con el cupo agotado: 429 `AI_QUOTA_EXCEEDED` ofrece el paquete en `details.offer` solo si está a la venta. `GET /ai/usage` suma `extra` y `pack_offer`.
 - Tarea `JOB-IA-3` (`ExpireAiPacks`, diaria 00:15, cola `low`): vence lo que queda de un paquete de créditos de contenido de pago único a los 12 meses (spec 23 IA-06).
 - `php artisan cifrado:revisar` también revisa los adjuntos cifrados de mensajes (`--sin-archivos` para omitirlos; `--recifrar` los vuelve a cifrar con la clave actual).
+
+### Tanda del 12 de diciembre, grupo G1: dudas resueltas con ajustes (6 rutas nuevas)
+
+Agregado el 12 de diciembre de 2026.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /platform/landing/comment-notice` | Lectura de pantalla | Consola › Blog › Comentarios › «Aviso por correo»: a quién llega el correo de comentarios pendientes (`moderadores` por defecto, `super_admin` o `nadie`) y cada cuánto como mucho (30 min por defecto). `platform.blog.manage`. |
+| `PUT /platform/landing/comment-notice` | Editar, borrar o cambiar estado | Guarda `recipients` y `minutes` (15, 30, 60, 180 o 720). Sin cambios → 422 `CFG-BR-01`. Audita «Aviso de comentarios del blog». `platform.blog.manage`. |
+| `GET /platform/landing/newsletter-settings` | Lectura de pantalla | Consola › Boletín › «Próximo boletín»: nota del mes, artículos por boletín (6 por defecto, hasta 10) y el último envío. `admin.tenant.manage`. |
+| `PUT /platform/landing/newsletter-settings` | Editar, borrar o cambiar estado | Guarda `note` (hasta 1000 caracteres, se borra al enviarse) y `max_posts`. Sin cambios → 422 `CFG-BR-01`. Audita «Boletín de KipuControl». `admin.tenant.manage`. |
+| `GET /platform/showcase/billing-policy` | Lectura de pantalla | Consola › Vitrina › «Cobro»: qué pasa con las reservas por asistente sin marcar al cierre del mes (`cobrar` por defecto o `esperar`). `admin.tenant.manage`. |
+| `PUT /platform/showcase/billing-policy` | Editar, borrar o cambiar estado | Guarda `unmarked`. Sin cambios → 422 `CFG-BR-01`. Audita «Cobro de la vitrina». `admin.tenant.manage`. |
+
+Cambios en rutas existentes: `PUT /settings/incoming-mail` acepta `first_days` (1, 2, 3, 7, 14 o 30; 2 por defecto) y `GET` lo devuelve. `PATCH /settings/operations` acepta `portal_doc_notify` y `portal_doc_replace`; `PATCH /settings/currency`, `cancel_note_total_reason`, `cancel_note_partial_reason` y `cancel_note_unaccepted`; `PATCH /settings/catalog`, `dynamic_rule_names_b2b`. `PATCH /treasury/settings` acepta `refund_fee_mode`. La subida de un documento de viaje desde el portal responde 409 `DOC-PORTAL-APPROVED` si ya estaba aprobado y la agencia no permite reemplazarlo; cancelar una reserva responde 409 `FIN-BR-41` si la agencia pide esperar al OSE. Las ofertas de aéreo y hotel de una cotización vencida responden 422 `QUOTE_NOT_EDITABLE` al agregar o retener.
+
+### Tanda del 12 de diciembre, grupo G3: recorrido del producto (5 rutas nuevas)
+
+Agregado el 12 de diciembre de 2026. Alimentan la sección libre `mapa_rutas` del sitio (spec 23 §13.4).
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /catalog/products/{code}/route-stops` | Lectura de pantalla | Ficha del producto › Operación › Recorrido: paradas en orden (nombre, latitud y longitud opcionales) y el máximo (30). `catalog.products.view`. |
+| `POST /catalog/products/{code}/route-stops` | Crear | Agrega una parada al final. Más de 30 → 422 `CAT-RT-01`; producto archivado → 409. Sube `lock_version` del producto y audita «Producto» `modificar`. `catalog.products.update`. |
+| `PATCH /catalog/products/{code}/route-stops/{stop}` | Editar, borrar o cambiar estado | Cambia nombre y coordenadas (las dos o ninguna). `catalog.products.update`. |
+| `DELETE /catalog/products/{code}/route-stops/{stop}` | Editar, borrar o cambiar estado | Quita la parada y renumera. `catalog.products.update`. |
+| `POST /catalog/products/{code}/route-stops/reorder` | Editar, borrar o cambiar estado | Recibe `ids` con todas las paradas en el nuevo orden; lista incompleta → 422 `CAT-RT-02`. `catalog.products.update`. |
+
+Cambios en rutas existentes: `GET /public/home` (sitio público) devuelve `routes` (productos publicados con dos paradas o más) y el estudio de diseño, `routes` para elegir el producto de la sección. `PATCH /platform/settings/oauth` (nueva sección de `PATCH /platform/settings/{section}`) guarda `code_minutes`, `access_minutes` y `refresh_days`. `PATCH /settings/operations` acepta `qr_requires_in_progress`; con él encendido, `POST /ops/checkin/scan` responde 409 `OPS-BR-50` si el servicio no está en curso. `scan` y `manifest` responden 403 `RULE_NOT_IN_PLAN` si la agencia apagó R-QR-CHECKIN y el plan la incluye. La verificación de dominios del widget acepta el TXT también en `_kipucontrol.<dominio>`.
+
+### Tanda del 12 de diciembre, grupo G2: blog de la agencia con categorías e idiomas, idioma del cliente (11 rutas nuevas)
+
+Agregado el 12 de diciembre de 2026. Reusan el modelo del blog de la consola: tabla de traducciones aparte (`cms_content_translations`) y categorías propias de cada agencia (`cms_categories`, con RLS).
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /cms/categories` | Lectura de pantalla | Canales › Blog › Categorías: categorías activas y archivadas con sus artículos y publicados. `channels.cms.publish`. |
+| `POST /cms/categories` | Crear | `name`, `name_en`, `slug` (se arma del nombre si viene vacío), `description`, `sort_order`. Dirección repetida → 409 `CMS-CAT-01`; sin letras ni números → 422 `CMS-CAT-04`. Audita «Categoría del blog» `crear`. `channels.cms.publish`. |
+| `PATCH /cms/categories/{id}` | Editar, borrar o cambiar estado | Mismos campos y `lock_version` (otra versión → 409 `VERSION_CONFLICT`). Sin cambios → 422 `CFG-BR-01`. Audita `editar`. |
+| `DELETE /cms/categories/{id}` | Editar, borrar o cambiar estado | Archiva: deja de verse como filtro y no se elige en artículos nuevos; los artículos la conservan. Ya archivada → 409 `CMS-CAT-02`. Audita `archivar`. |
+| `POST /cms/categories/{id}/restore` | Editar, borrar o cambiar estado | Restaura una categoría archivada (no archivada → 409 `CMS-CAT-03`). Audita `restaurar`. |
+| `GET /cms/contents/{code}/translations` | Lectura de pantalla | Tarjeta «Idiomas del artículo»: el español como idioma principal y cada idioma del sitio (hoy inglés) con su traducción. `channels.cms.publish`. |
+| `PUT /cms/contents/{code}/translations/{locale}` | Editar, borrar o cambiar estado | Guarda `title`, `seo_title`, `seo_description` y `body` de la traducción. Idioma que no es del sitio → 422 `CMS-LANG-01`. Audita «Contenido CMS» `traducir` o `editar_traduccion`. |
+| `DELETE /cms/contents/{code}/translations/{locale}` | Editar, borrar o cambiar estado | Quita la traducción; la dirección con `?lang` vuelve a mostrar el español. Audita `quitar_traduccion`. |
+| `GET /portal/client/locale` | Lectura de pantalla | Portal del pasajero: idioma con el que se muestra (`locale`), el elegido por el cliente (`preferred`) y los disponibles. Solo experiencia de portal (`portal.*`). |
+| `PUT /portal/client/locale` | Editar, borrar o cambiar estado | Selector ES/EN del portal: guarda `crm_clients.preferred_locale`, que también decide el idioma de sus correos. Sin cambios → 422 `CFG-BR-01`. 20 por minuto. Audita «Cliente» `cambiar_idioma`. |
+| `GET /public/post-categories` | Lectura de pantalla | Sitio público: categorías activas con artículos publicados (nombre en el idioma del visitante), para los filtros del blog. |
+
+Cambios sin ruta nueva:
+- `GET /public/posts` acepta `?category=<slug>`; cada artículo trae `category` (`slug`, `name`), `locale` (idioma del texto servido) y `locales` (idiomas publicados). `GET /public/posts/{slug}` aplica la traducción del idioma del visitante y prioriza los relacionados de la misma categoría. El mapa del sitio anuncia en hreflang solo los idiomas traducidos de cada artículo.
+- `POST /cms/contents` y `PATCH /cms/contents/{code}` aceptan `category_id` (categoría archivada → 422 `CMS-CAT-05`); `GET /cms/contents` devuelve `category_id`, `category`, `translations`, y en el resumen `categories` y `locales`.
+- `PATCH /settings/general` acepta `client_locale` (`es` por defecto, `en` o `pais`); `GET /settings` lo ofrece en `options.client_locales`. Decide el idioma del portal del pasajero y de los correos al cliente cuando el cliente no eligió uno (`crm_clients.preferred_locale`, que se llena al comprar en el sitio o con el selector del portal). Los correos internos siguen en español.

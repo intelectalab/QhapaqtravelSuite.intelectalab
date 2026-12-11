@@ -31,6 +31,8 @@ final class ExternalOffers
 
     private const HOLDABLE = [...self::EDITABLE, 'aprobada'];
 
+    private const LIVE = ['enviada', 'vista', 'negociacion'];
+
     public function __construct(
         private readonly TenantContext $context,
         private readonly TravelInventory $inventory,
@@ -158,7 +160,7 @@ final class ExternalOffers
     public function remove(string $quoteKey, string $offerKey, User $actor): void
     {
         DB::transaction(function () use ($quoteKey, $offerKey, $actor): void {
-            $quote = $this->quote($quoteKey, $actor, self::HOLDABLE);
+            $quote = $this->quote($quoteKey, $actor, self::HOLDABLE, true);
             $offer = $this->offer($quote, $offerKey);
 
             if ($offer->status === 'emitida') {
@@ -186,7 +188,7 @@ final class ExternalOffers
         return $offer;
     }
 
-    private function quote(string $key, User $actor, ?array $statuses = null): object
+    private function quote(string $key, User $actor, ?array $statuses = null, bool $evenExpired = false): object
     {
         $query = DB::table('quote_quotes')->whereNull('deleted_at')->where(Str::isUuid($key) ? 'id' : 'code', $key);
         $quote = ($statuses !== null ? $query->lock('for no key update') : $query)->first(['id', 'code', 'status', 'owner_id', 'currency', 'travel_from', 'travel_to', 'pax_adt', 'pax_chd', 'pax_inf', 'current_version_id', 'current_version_no', 'title', 'client_id', 'lock_version', 'valid_until', 'fx_rate']);
@@ -199,11 +201,20 @@ final class ExternalOffers
             throw ApiException::forbidden('SEC-BR-09', 'Esta cotización pertenece a la cartera de otro asesor. Pide a tu gerente que te la reasigne.', ['crm.records.reassign']);
         }
 
+        if ($statuses !== null && ! $evenExpired && $this->expired($quote)) {
+            throw ApiException::unprocessable('QUOTE_NOT_EDITABLE', 'La cotización venció el '.Carbon::parse((string) $quote->valid_until)->format('d/m/Y').'. Crea una nueva versión para volver a cambiar sus ofertas de aéreo y hotel.');
+        }
+
         if ($statuses !== null && ! in_array($quote->status, $statuses, true)) {
             throw ApiException::unprocessable('QUOTE_NOT_EDITABLE', 'La cotización está '.$quote->status.'; las ofertas de aéreo y hotel solo se cambian antes de aprobarla.');
         }
 
         return $quote;
+    }
+
+    private function expired(object $quote): bool
+    {
+        return in_array($quote->status, self::LIVE, true) && $quote->valid_until !== null && substr((string) $quote->valid_until, 0, 10) < Carbon::now($this->context->timezone())->toDateString();
     }
 
     private function state(object $quote): array
@@ -212,8 +223,9 @@ final class ExternalOffers
         $offers = DB::table('quote_external_offers')->where('quote_id', $quote->id)->where('status', '<>', 'cancelada')->orderBy('created_at')
             ->get(['id', 'provider', 'kind', 'offer_ref', 'summary', 'net_amount', 'sell_amount', 'currency', 'offer_expires_at', 'pnr', 'status']);
         $active = $offers->whereIn('status', ['cotizada', 'retenida', 'emitida']);
-        $editable = in_array($quote->status, self::EDITABLE, true);
-        $holdable = in_array($quote->status, self::HOLDABLE, true);
+        $expired = $this->expired($quote);
+        $editable = ! $expired && in_array($quote->status, self::EDITABLE, true);
+        $holdable = ! $expired && in_array($quote->status, self::HOLDABLE, true);
 
         return [
             'id' => $quote->id,
@@ -252,7 +264,7 @@ final class ExternalOffers
                 'status' => $row->status,
                 'status_label' => self::STATUSES[$row->status] ?? $row->status,
                 'can_hold' => $holdable && $row->status === 'cotizada',
-                'can_remove' => $holdable && $row->status !== 'emitida',
+                'can_remove' => in_array($quote->status, self::HOLDABLE, true) && $row->status !== 'emitida',
             ])->values()->all(),
             'external_total' => (string) $active->reduce(fn ($carry, object $row) => $carry->plus((string) $row->sell_amount), Decimal::round2('0')),
         ];

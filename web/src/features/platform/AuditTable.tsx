@@ -119,11 +119,10 @@ export function AuditTable({ events }: { events: AuditEvent[] }) {
   const critical = events.filter((event) => event.critical).length;
   const actors = new Set(events.map((event) => event.actor ?? "Sistema")).size;
   const metrics: MetricFilter<AuditEvent>[] = [
-    { id: "critical", label: "Críticos", tone: "bad", icon: <ShieldAlert size={19} />, note: `${events.length > 0 ? `${Math.round((critical / events.length) * 100)} % de ` : ""}${formatNumber(events.length)} eventos · ${formatNumber(actors)} ${actors === 1 ? "persona o proceso" : "personas y procesos"}`, info: <p>Suspensiones, cambios de plan, anulaciones, accesos denegados y demás acciones marcadas como críticas al registrarse; la nota compara con los eventos de la tabla (los 500 más recientes) y cuenta quiénes los dejaron.</p>, matches: (event) => event.critical },
+    { id: "critical", label: "Críticos", icon: <ShieldAlert size={19} />, note: `${events.length > 0 ? `${Math.round((critical / events.length) * 100)} % de ` : ""}${formatNumber(events.length)} eventos · ${formatNumber(actors)} ${actors === 1 ? "persona o proceso" : "personas y procesos"}`, info: <p>Suspensiones, cambios de plan, anulaciones, accesos denegados y demás acciones marcadas como críticas al registrarse; la nota compara con los eventos de la tabla (los 500 más recientes) y cuenta quiénes los dejaron.</p>, matches: (event) => event.critical },
     {
       id: "peak",
       label: "Día de más actividad",
-      tone: "violet",
       icon: <CalendarDays size={19} />,
       display: peak ? formatDate(peak.date) : "Sin eventos",
       note: peak ? `${formatNumber(peak.total)} eventos · últimas 2 semanas` : undefined,
@@ -140,7 +139,6 @@ export function AuditTable({ events }: { events: AuditEvent[] }) {
     {
       id: "top",
       label: "Lo más registrado",
-      tone: "sun",
       icon: <Boxes size={19} />,
       display: top[0]?.label ?? "Sin eventos",
       note: top[0] && events.length > 0 ? `${Math.round((top[0].total / events.length) * 100)} % de los eventos` : undefined,

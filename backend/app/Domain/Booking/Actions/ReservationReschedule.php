@@ -106,7 +106,10 @@ final class ReservationReschedule
             $this->payables->handle((string) $reservation->id, $actor);
             ReservationRescheduled::dispatch((string) $reservation->id);
             $this->audit->log('Reserva', $reservation->code, 'reprogramar', "{$reservation->travel_from} → {$reservation->travel_to}", "{$plan['new_from']} → {$plan['new_to']} · {$reason}");
-            $this->mailer->send($reservation->id, 'Tu viaje cambió de fecha', "Tu viaje {$reservation->title} ahora es del {$plan['new_from']} al {$plan['new_to']}.".($diff->isPositive() ? " La diferencia de tarifa es {$reservation->currency} {$diff}." : ''));
+            $this->mailer->send($reservation->id, 'reserva.fecha.asunto', [
+                ['reserva.fecha.texto', ['title' => $reservation->title, 'from' => $plan['new_from'], 'to' => $plan['new_to']]],
+                $diff->isPositive() ? ['reserva.fecha.diferencia', ['amount' => "{$reservation->currency} {$diff}"]] : null,
+            ]);
             app(AssignmentWorkflow::class)->notifySchedule((string) $reservation->id, "{$reservation->code} se reprogramó: ahora va del ".CarbonImmutable::parse($plan['new_from'])->format('d/m/Y').' al '.CarbonImmutable::parse($plan['new_to'])->format('d/m/Y').'. Revisa la nueva fecha en tu agenda.');
         });
     }

@@ -153,14 +153,13 @@ export function ContractsTable({ overview }: { overview: AllotmentsOverview }) {
   const exposure = open.reduce((sum, row) => sum + row.exposure_pen, 0);
   const penalties = overview.contracts.reduce((sum, row) => sum + row.penalties_pen, 0);
   const metrics: MetricFilter<AllotmentRow>[] = [
-    { id: "vigentes", label: "Contratos vigentes", tone: "ok", icon: <CircleCheck size={19} />, note: `de ${overview.contracts.length} contratos`, info: <p>Contratos activos o en release. Los liberados y vencidos se ven con el filtro de estado.</p>, matches: isOpen },
-    { id: "en_release", label: "En release", tone: "sun", icon: <Hourglass size={19} />, info: <p>Contratos con una fecha futura que venció su plazo de release sin venderse ni retenerse. El release automático la devuelve al proveedor.</p>, matches: (row) => row.status === "en_release" },
-    { id: "uso", label: "Uso en 30 días", tone: utilization < 40 ? "warn" : "ok", icon: <Gauge size={19} />, display: `${utilization} %`, note: `${formatNumber(used)} de ${formatNumber(capacity)} unidades`, info: <p>Unidades consumidas por reservas confirmadas sobre el cupo vigente (bloqueado menos liberado) de los próximos 30 días, en los contratos vigentes.</p>, matches: (row) => isOpen(row) && row.utilization !== null },
-    { id: "exposicion", label: "Exposición a penalidad", tone: "bad", icon: <ShieldAlert size={19} />, display: formatMoney(exposure, "PEN"), note: "Retenido después del release", info: <p>Lo que se pagaría si las unidades retenidas después del release no se venden: unidades × tarifa neta × penalidad del contrato. Los montos en dólares se pasan a soles al tipo de cambio {overview.usd_rate.toFixed(3)}.</p>, matches: (row) => isOpen(row) && row.exposure_pen > 0 },
+    { id: "vigentes", label: "Contratos vigentes", icon: <CircleCheck size={19} />, note: `de ${overview.contracts.length} contratos`, info: <p>Contratos activos o en release. Los liberados y vencidos se ven con el filtro de estado.</p>, matches: isOpen },
+    { id: "en_release", label: "En release", icon: <Hourglass size={19} />, info: <p>Contratos con una fecha futura que venció su plazo de release sin venderse ni retenerse. El release automático la devuelve al proveedor.</p>, matches: (row) => row.status === "en_release" },
+    { id: "uso", label: "Uso en 30 días", icon: <Gauge size={19} />, display: `${utilization} %`, note: `${formatNumber(used)} de ${formatNumber(capacity)} unidades`, info: <p>Unidades consumidas por reservas confirmadas sobre el cupo vigente (bloqueado menos liberado) de los próximos 30 días, en los contratos vigentes.</p>, matches: (row) => isOpen(row) && row.utilization !== null },
+    { id: "exposicion", label: "Exposición a penalidad", icon: <ShieldAlert size={19} />, display: formatMoney(exposure, "PEN"), note: "Retenido después del release", info: <p>Lo que se pagaría si las unidades retenidas después del release no se venden: unidades × tarifa neta × penalidad del contrato. Los montos en dólares se pasan a soles al tipo de cambio {overview.usd_rate.toFixed(3)}.</p>, matches: (row) => isOpen(row) && row.exposure_pen > 0 },
     {
       id: "penalidades",
       label: "Penalidades devengadas",
-      tone: "violet",
       icon: <Coins size={19} />,
       display: formatMoney(penalties, "PEN"),
       note: "Cargos por no uso",
@@ -237,10 +236,10 @@ export function ReleaseAlertsTable({ overview }: { overview: AllotmentsOverview 
   ];
   const units = (type: AllotmentAlert["type"]) => formatNumber(overview.alerts.filter((alert) => alert.type === type).reduce((sum, alert) => sum + alert.units, 0));
   const metrics: MetricFilter<AllotmentAlert>[] = [
-    { id: "vencido", label: "Release vencido", tone: "bad", icon: <TimerOff size={19} />, note: `${units("vencido")} unidades sin liberar`, info: <p>Fechas cuyo plazo de release ya venció con unidades sin vender ni liberar. El release automático las devuelve al proveedor en su próxima ejecución.</p>, matches: (alert) => alert.type === "vencido" },
-    { id: "proximo", label: "Release en 3 días", tone: "warn", icon: <CalendarClock size={19} />, note: `${units("proximo")} unidades por vencer`, info: <p>Fechas con unidades sin vender cuyo plazo de release vence en los próximos tres días. Si no se venden ni se retienen, el release automático las devuelve al proveedor.</p>, matches: (alert) => alert.type === "proximo" },
-    { id: "retenido", label: "Retenidas", tone: "violet", icon: <Lock size={19} />, note: `${units("retenido")} unidades`, info: <p>Fechas con unidades retenidas después del release: si no se venden, generan penalidad.</p>, matches: (alert) => alert.type === "retenido" },
-    { id: "sobreventa", label: "Sobreventa", tone: "bad", icon: <AlertTriangle size={19} />, note: `${units("sobreventa")} unidades de más`, info: <p>Fechas con más unidades vendidas que el cupo vigente. Pide una ampliación al proveedor o reubica las reservas.</p>, matches: (alert) => alert.type === "sobreventa" },
+    { id: "vencido", label: "Release vencido", icon: <TimerOff size={19} />, note: `${units("vencido")} unidades sin liberar`, info: <p>Fechas cuyo plazo de release ya venció con unidades sin vender ni liberar. El release automático las devuelve al proveedor en su próxima ejecución.</p>, matches: (alert) => alert.type === "vencido" },
+    { id: "proximo", label: "Release en 3 días", icon: <CalendarClock size={19} />, note: `${units("proximo")} unidades por vencer`, info: <p>Fechas con unidades sin vender cuyo plazo de release vence en los próximos tres días. Si no se venden ni se retienen, el release automático las devuelve al proveedor.</p>, matches: (alert) => alert.type === "proximo" },
+    { id: "retenido", label: "Retenidas", icon: <Lock size={19} />, note: `${units("retenido")} unidades`, info: <p>Fechas con unidades retenidas después del release: si no se venden, generan penalidad.</p>, matches: (alert) => alert.type === "retenido" },
+    { id: "sobreventa", label: "Sobreventa", icon: <AlertTriangle size={19} />, note: `${units("sobreventa")} unidades de más`, info: <p>Fechas con más unidades vendidas que el cupo vigente. Pide una ampliación al proveedor o reubica las reservas.</p>, matches: (alert) => alert.type === "sobreventa" },
   ];
   const job = overview.job;
   return (
@@ -337,9 +336,9 @@ export function PickupReport({ pickup }: { pickup: AllotmentPickup }) {
   ];
   const sold = (recommendation: PickupRow["recommendation"]) => pickup.rows.filter((row) => row.recommendation === recommendation).reduce((sum, row) => sum + row.window.used, 0);
   const metrics: MetricFilter<PickupRow>[] = [
-    { id: "ampliar", label: RECOMMENDATION.ampliar.label, tone: "ok", icon: <TrendingUp size={19} />, note: `${sold("ampliar")} unidades vendidas`, info: <p>Contratos con un uso del 85 % o más del cupo vigente para estadías de los próximos {pickup.horizon} días: conviene pedir más cupo al proveedor. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "ampliar" },
-    { id: "reducir", label: RECOMMENDATION.reducir.label, tone: "warn", icon: <TrendingDown size={19} />, note: `${sold("reducir")} unidades vendidas`, info: <p>Contratos con cupo que usan menos del 25 %: conviene liberar unidades antes del release para no pagar penalidad. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "reducir" },
-    { id: "mantener", label: RECOMMENDATION.mantener.label, tone: "info", icon: <Eye size={19} />, note: `${sold("mantener")} unidades vendidas`, info: <p>Los demás contratos sin liberar, con un uso entre el 25 % y el 85 % del cupo o sin cupo en el periodo: se mantienen y se vigilan. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "mantener" },
+    { id: "ampliar", label: RECOMMENDATION.ampliar.label, icon: <TrendingUp size={19} />, note: `${sold("ampliar")} unidades vendidas`, info: <p>Contratos con un uso del 85 % o más del cupo vigente para estadías de los próximos {pickup.horizon} días: conviene pedir más cupo al proveedor. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "ampliar" },
+    { id: "reducir", label: RECOMMENDATION.reducir.label, icon: <TrendingDown size={19} />, note: `${sold("reducir")} unidades vendidas`, info: <p>Contratos con cupo que usan menos del 25 %: conviene liberar unidades antes del release para no pagar penalidad. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "reducir" },
+    { id: "mantener", label: RECOMMENDATION.mantener.label, icon: <Eye size={19} />, note: `${sold("mantener")} unidades vendidas`, info: <p>Los demás contratos sin liberar, con un uso entre el 25 % y el 85 % del cupo o sin cupo en el periodo: se mantienen y se vigilan. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "mantener" },
   ];
   return (
     <>

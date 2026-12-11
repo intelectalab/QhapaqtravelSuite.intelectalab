@@ -28,7 +28,8 @@ export async function connectAgencyMail(_state: AdminActionState, form: FormData
 
 export async function connectAgencyInbox(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   const port = text(form, "port");
-  return sendAdmin("/settings/incoming-mail", "PUT", { folder: text(form, "folder") ?? null, ...(form.has("host") ? { host: text(form, "host"), port: port ? Number(port) : null, encryption: text(form, "encryption") } : {}) }, PATH, "No pudimos conectar tu buzón.");
+  const days = text(form, "first_days");
+  return sendAdmin("/settings/incoming-mail", "PUT", { folder: text(form, "folder") ?? null, first_days: days ? Number(days) : null, ...(form.has("host") ? { host: text(form, "host"), port: port ? Number(port) : null, encryption: text(form, "encryption") } : {}) }, PATH, "No pudimos conectar tu buzón.");
 }
 
 export async function disconnectAgencyInbox(): Promise<AdminActionState> {

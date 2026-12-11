@@ -139,7 +139,7 @@ return [
         '/finanzas/exportacion-contable' => ['finance.accounting_export'],
         '/canales/b2b' => ['channels.b2b.manage'],
         '/canales/ecommerce' => ['channels.ecommerce.manage'],
-        '/canales/cms' => ['channels.cms.publish'],
+        '/canales/cms' => ['channels.cms.publish', 'channels.cms.edit'],
         '/canales/blog' => ['channels.cms.publish'],
         '/canales/plantillas' => ['cms.templates.manage'],
         '/canales/contenido-ia' => ['ai.content.use'],

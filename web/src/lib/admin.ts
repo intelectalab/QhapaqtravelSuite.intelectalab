@@ -66,6 +66,7 @@ export interface GeneralSettings {
   lang?: string;
   date_format?: string;
   main_sede_id?: string;
+  client_locale?: string;
 }
 
 export interface CurrencySettings {
@@ -237,7 +238,7 @@ export interface SettingsOverview {
     policies: SectionState<PolicySettings>;
     operations: SectionState<OperationSettings>;
     channels: SectionState<Record<string, boolean>>;
-    catalog?: SectionState<{ site_min_photos: number }>;
+    catalog?: SectionState<{ site_min_photos: number; dynamic_rule_names_b2b?: boolean }>;
   };
   business_hours: BusinessHoursOverview;
   main_sede: string | null;
@@ -251,6 +252,7 @@ export interface SettingsOverview {
     timezones: string[];
     langs: Option[];
     date_formats: Option[];
+    client_locales?: Option[];
     fx_sources: string[];
     rounding: Option[];
     round_modes: Option[];

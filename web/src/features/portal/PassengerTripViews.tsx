@@ -14,6 +14,7 @@ import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { OTHER_PICKUP, type PaxAlerts, type PaxCompanions } from "@/lib/portal";
+import { usePortalText } from "./PortalLocale";
 
 const SEVERITY: Record<string, "mute" | "warn" | "bad"> = { baja: "mute", media: "warn", alta: "bad", critica: "bad" };
 
@@ -22,6 +23,7 @@ const PAX: Record<string, string> = { ADT: "Adulto", CHD: "Niño", INF: "Infante
 const DOCS = [{ value: "DNI", label: "DNI" }, { value: "CE", label: "Carné ext." }, { value: "Pasaporte", label: "Pasaporte" }];
 
 function AckButton({ code, onAcked }: { code: string; onAcked: () => void }) {
+  const { t } = usePortalText();
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const confirm = () =>
@@ -34,7 +36,7 @@ function AckButton({ code, onAcked }: { code: string; onAcked: () => void }) {
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" disabled={pending} data-testid={`pax-alert-read:${code}`} onClick={confirm} className="inline-flex h-10 items-center gap-2 rounded-control bg-brand px-4 text-[13.5px] font-semibold text-brand-fg transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">
         {pending ? <Loader2 size={16} className="animate-spin" /> : <CheckCheck size={16} />}
-        Entendido
+        {t.alerts.ack}
       </button>
       {message && <span className="text-[12.5px] text-bad">{message}</span>}
     </div>
@@ -42,6 +44,7 @@ function AckButton({ code, onAcked }: { code: string; onAcked: () => void }) {
 }
 
 function AlertItem({ alert, index }: { alert: PaxAlerts["alerts"][number]; index: number }) {
+  const { t, dateTime } = usePortalText();
   const [acked, setAcked] = useState(alert.acked);
   return (
     <li data-testid={`pax-alert:${alert.code}`} data-read={acked ? "true" : "false"} className={cn("rounded-card border bg-surface p-5 shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]", acked ? "border-line" : "border-[color-mix(in_srgb,var(--warn)_40%,transparent)]")} style={{ animationDelay: `${index * 50}ms` }}>
@@ -49,12 +52,12 @@ function AlertItem({ alert, index }: { alert: PaxAlerts["alerts"][number]; index
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={SEVERITY[alert.severity] ?? "mute"}>{alert.type}</Badge>
-            <span className="text-[12px] text-fg-3">{formatDateTime(alert.at)}</span>
+            <span className="text-[12px] text-fg-3">{dateTime(alert.at)}</span>
           </div>
           <h3 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg">{alert.title}</h3>
           {alert.message && <p className="mt-1 text-[13.5px] leading-relaxed text-fg-2">{alert.message}</p>}
         </div>
-        {acked ? <Badge tone="ok">Leído</Badge> : <AckButton code={alert.code} onAcked={() => setAcked(true)} />}
+        {acked ? <Badge tone="ok">{t.alerts.read}</Badge> : <AckButton code={alert.code} onAcked={() => setAcked(true)} />}
       </div>
     </li>
   );
@@ -71,17 +74,18 @@ function AlertList({ alerts }: { alerts: PaxAlerts["alerts"] }) {
 }
 
 export function TripAlerts({ alerts, href }: { alerts: PaxAlerts["alerts"]; href: string }) {
+  const { t } = usePortalText();
   const [pending] = useState(() => alerts.filter((alert) => !alert.acked));
   if (pending.length === 0) return null;
   return (
-    <section aria-label="Avisos pendientes" className="mb-5 grid gap-3">
+    <section aria-label={t.alerts.aria} className="mb-5 grid gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold text-fg">
           <BellRing size={16} className="text-warn" />
-          {pending.length === 1 ? "Tienes 1 aviso por confirmar" : `Tienes ${pending.length} avisos por confirmar`}
+          {t.alerts.pending(pending.length)}
         </h2>
         <Link href={href} className="text-[12.5px] font-semibold text-brand-ink hover:underline">
-          Ver todos los avisos
+          {t.alerts.seeAll}
         </Link>
       </div>
       <AlertList alerts={pending} />
@@ -90,21 +94,22 @@ export function TripAlerts({ alerts, href }: { alerts: PaxAlerts["alerts"]; href
 }
 
 export function PassengerAlertsView({ data }: { data: PaxAlerts }) {
+  const { t } = usePortalText();
   const open = data.alerts.filter((alert) => !alert.acked);
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="text-[22px] font-bold tracking-tight text-fg">Avisos de tu viaje</h1>
-        <p className="text-[13px] text-fg-3">Cambios de horario o de transporte que debes conocer. Confirma que los leíste para que tu coordinador lo sepa.</p>
+        <h1 className="text-[22px] font-bold tracking-tight text-fg">{t.alerts.title}</h1>
+        <p className="text-[13px] text-fg-3">{t.alerts.subtitle}</p>
       </div>
       {data.alerts.length === 0 ? (
         <Card>
-          <EmptyState icon={<BellRing size={22} />} title="Sin avisos por ahora" description="Si algo cambia en tu viaje te lo contaremos aquí y por correo." />
+          <EmptyState icon={<BellRing size={22} />} title={t.alerts.emptyTitle} description={t.alerts.emptyBody} />
         </Card>
       ) : (
         <AlertList alerts={data.alerts} />
       )}
-      {open.length === 0 && data.alerts.length > 0 && <p className="text-[13px] text-fg-3">Confirmaste todos los avisos.</p>}
+      {open.length === 0 && data.alerts.length > 0 && <p className="text-[13px] text-fg-3">{t.alerts.allRead}</p>}
       {data.notices.length > 0 && <ReceivedMessages notices={data.notices} />}
     </div>
   );

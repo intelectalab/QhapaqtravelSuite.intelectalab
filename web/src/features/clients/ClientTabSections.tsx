@@ -510,7 +510,7 @@ export function HistorySection({ timeline, audit }: { timeline: ClientTabData["t
     <div className="flex flex-col gap-5">
       <Card>
         <TintCardTitle icon={History} title="Línea de tiempo" />
-        <ol className="flex flex-col gap-3 border-l-2 border-line-2 pl-4">
+        <ol data-testid="timeline-360" className="flex flex-col gap-3 border-l-2 border-line-2 pl-4">
           {timeline.map((event, index) => (
             <li key={`${event.code}-${event.kind}-${index}`} className="relative text-[13px]">
               <span className={cn("absolute -left-[22px] top-1 h-3 w-3 rounded-full ring-4 ring-surface", TIMELINE_TONE[event.kind] ?? "bg-fg-3")} />

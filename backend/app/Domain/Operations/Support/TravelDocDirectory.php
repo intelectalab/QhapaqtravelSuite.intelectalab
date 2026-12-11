@@ -168,7 +168,7 @@ final class TravelDocDirectory
             'sent_by_you' => $item->uploaded_by_type === 'client',
             'observation' => $item->state === 'observado' ? $item->observation : null,
             'min_expiry' => $item->min_expiry,
-            'can_upload' => $item->state !== 'completo',
+            'can_upload' => $item->state !== 'completo' || app(OperationsSettings::class)->enabled('portal_doc_replace'),
         ];
     }
 

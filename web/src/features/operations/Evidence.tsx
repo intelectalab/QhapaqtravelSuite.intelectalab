@@ -74,6 +74,7 @@ export function ServiceCompleteAction({ service, order }: { service: Service; or
 
 interface EvidenceSectionProps {
   scope: "order" | "incident";
+  inputTestId?: string;
   target: string;
   files: EvidenceFile[];
   canUpload: boolean;
@@ -89,7 +90,7 @@ interface UploadLine {
   message?: string;
 }
 
-export function EvidenceSection({ scope, target, files, canUpload, canRemove, services = [], rules = EVIDENCE_RULES, emptyText }: EvidenceSectionProps) {
+export function EvidenceSection({ scope, inputTestId, target, files, canUpload, canRemove, services = [], rules = EVIDENCE_RULES, emptyText }: EvidenceSectionProps) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [service, setService] = useState("");
@@ -158,6 +159,7 @@ export function EvidenceSection({ scope, target, files, canUpload, canRemove, se
             <input
               ref={input}
               type="file"
+              data-testid={inputTestId}
               multiple
               accept={rules.mimes.join(",")}
               className="sr-only"

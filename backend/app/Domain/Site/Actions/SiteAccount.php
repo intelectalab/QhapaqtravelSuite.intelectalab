@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Actions;
 
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Crm\Support\PortalAccessDirectory;
 use App\Domain\Iam\Actions\IssueAccessToken;
 use App\Domain\Iam\Actions\RecordLogin;
@@ -198,10 +199,11 @@ final class SiteAccount
     private function sendVerification(User $user): void
     {
         $tenant = $this->context->tenant();
-        $link = rtrim((string) config('app.frontend_url'), '/').'/sitio/'.$tenant->subdomain.'/cuenta/verificar?email='.rawurlencode((string) $user->email).'&token='.self::verificationToken($user);
-        $body = "Hola {$user->name}:\n\nGracias por crear tu cuenta en {$tenant->commercial_name}. Confirma tu correo aquí:\n{$link}\n\nCon tu cuenta ves tus reservas, tus vouchers y tus pagos en un solo lugar.";
+        $locale = app(ClientLocale::class)->forSiteVisitor($user->client_id === null ? null : (string) $user->client_id);
+        $link = ClientLocale::link(rtrim((string) config('app.frontend_url'), '/').'/sitio/'.$tenant->subdomain.'/cuenta/verificar?email='.rawurlencode((string) $user->email).'&token='.self::verificationToken($user), $locale);
+        $replace = ['name' => $user->name, 'agency' => $tenant->commercial_name, 'link' => $link];
 
-        app(QueuedMail::class)->sendAsAgency((string) $user->email, (string) $user->name, "Confirma tu correo · {$tenant->commercial_name}", $body);
+        app(QueuedMail::class)->sendAsAgency((string) $user->email, (string) $user->name, __('correos.cuenta.asunto', $replace, $locale), __('correos.cuenta.texto', $replace, $locale));
     }
 
     private function assertEmailFree(string $email): void

@@ -80,16 +80,18 @@ it('duda 4 (c): sin precio propio el sitio cobra en la moneda de cobro elegida y
 });
 
 it('duda 4 (c): Yape y Plin cobran siempre en soles', function () {
-    $usd = collect(CheckoutTerms::methods('USD'))->keyBy('value');
-    $pen = collect(CheckoutTerms::methods('PEN'))->keyBy('value');
+    withinTenant(tenantA(), function () {
+        $usd = collect(CheckoutTerms::methods('USD'))->keyBy('value');
+        $pen = collect(CheckoutTerms::methods('PEN'))->keyBy('value');
 
-    expect($usd['yape']['available'])->toBeFalse()
-        ->and($usd['plin']['available'])->toBeFalse()
-        ->and($usd['tarjeta']['available'])->toBeTrue()
-        ->and($pen['yape']['available'])->toBeTrue()
-        ->and(fn () => CheckoutTerms::assertMethod('plin', 'USD'))->toThrow(ApiException::class);
+        expect($usd['yape']['available'])->toBeFalse()
+            ->and($usd['plin']['available'])->toBeFalse()
+            ->and($usd['tarjeta']['available'])->toBeTrue()
+            ->and($pen['yape']['available'])->toBeTrue()
+            ->and(fn () => CheckoutTerms::assertMethod('plin', 'USD'))->toThrow(ApiException::class);
 
-    CheckoutTerms::assertMethod('yape', 'PEN');
+        CheckoutTerms::assertMethod('yape', 'PEN');
+    });
 });
 
 it('O6: Vinicunca (edad mínima 8) con la niña de 8 años cobra 2 × 48 + 1 × 30 = USD 126 sin aviso', function () {

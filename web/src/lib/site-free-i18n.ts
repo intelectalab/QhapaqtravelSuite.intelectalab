@@ -16,6 +16,13 @@ const FREE_TEXT = {
     clientsTitle: "Confían en nosotros",
     cases: "Casos",
     casesTitle: "Viajes que organizamos",
+    route: "Recorrido",
+    stops: (count: number) => (count === 1 ? "1 parada" : `${count} paradas`),
+    start: "Inicio",
+    end: "Llegada",
+    startDirections: "Cómo llegar al inicio",
+    sketch: "Mapa esquemático, no a escala.",
+    seeTrip: "Ver el viaje",
   },
   en: {
     services: "Services",
@@ -32,6 +39,13 @@ const FREE_TEXT = {
     clientsTitle: "They trust us",
     cases: "Case studies",
     casesTitle: "Trips we organized",
+    route: "Route",
+    stops: (count: number) => (count === 1 ? "1 stop" : `${count} stops`),
+    start: "Start",
+    end: "Finish",
+    startDirections: "Directions to the start",
+    sketch: "Schematic map, not to scale.",
+    seeTrip: "See the trip",
   },
 } satisfies Record<SiteLocale, Record<string, unknown>>;
 

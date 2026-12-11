@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Iam\Support;
 
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Mail\QueuedMail;
 use Illuminate\Support\Facades\DB;
@@ -40,9 +41,10 @@ final class Invitations
 
     public function sendPortal(string $email, string $name, string $agency, string $token): void
     {
-        $body = "Hola {$name}:\n\n{$agency} te dio acceso a tu portal de cliente. Ahí verás tus propuestas, tus viajes, tus pagos y tus documentos.\n\nCrea tu contraseña aquí (el enlace vence en ".self::HOURS." horas):\n{$this->link($token)}\n\nNunca te enviaremos tu contraseña por correo.";
+        $locale = app(ClientLocale::class)->forEmail($email);
+        $replace = ['name' => $name, 'agency' => $agency, 'hours' => self::HOURS, 'link' => $this->link($token)];
 
-        app(QueuedMail::class)->sendAsAgency($email, $name, "Tu portal de cliente · {$agency}", $body);
+        app(QueuedMail::class)->sendAsAgency($email, $name, __('correos.portal_cliente.asunto', $replace, $locale), __('correos.portal_cliente.texto', $replace, $locale));
     }
 
     private function link(string $token): string

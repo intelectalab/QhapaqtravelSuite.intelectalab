@@ -18,7 +18,6 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Actions\OrderWorkflow;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
-use App\Domain\Shared\Outbox\OutboxWriter;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -40,7 +39,6 @@ final class ReservationLifecycle
         private readonly Advisors $advisors,
         private readonly ReservationReceivables $receivables,
         private readonly SyncServicePayables $payables,
-        private readonly OutboxWriter $outbox,
     ) {}
 
     public function load(string $code, User $actor): Reservation

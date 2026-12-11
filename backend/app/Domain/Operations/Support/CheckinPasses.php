@@ -6,6 +6,7 @@ namespace App\Domain\Operations\Support;
 
 use App\Domain\Booking\Rules\RuleResolver;
 use App\Domain\Finance\Support\DerivedTokens;
+use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -23,6 +24,15 @@ final class CheckinPasses
     private const CLOSED_SERVICES = ['cancelado', 'rechazado', 'anulado', 'reemplazado'];
 
     public function __construct(private readonly TenantContext $context, private readonly RuleResolver $rules) {}
+
+    public function assertScannable(): void
+    {
+        $rules = $this->rules->forTenant();
+
+        if ($rules->planAllows(self::RULE) && ! $rules->on(self::RULE)) {
+            throw ApiException::forbidden('RULE_NOT_IN_PLAN', 'El check-in con QR está apagado en tu agencia. La administración puede encenderlo en Administración › Reglas de reserva.', ['admin.settings.manage']);
+        }
+    }
 
     public function ensure(string $reservationId): void
     {

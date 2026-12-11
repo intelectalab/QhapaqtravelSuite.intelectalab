@@ -13,13 +13,14 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id
   icon?: ReactNode;
   revealable?: boolean;
   error?: string | null;
+  wrapperTestId?: string;
 }
 
 function sameNumber(typed: string, value: unknown): boolean {
   return Number(typed === "" ? 0 : typed) === Number(value === "" || value === null ? 0 : value);
 }
 
-export function TextField({ label, hint, tip, icon, revealable = false, error, type = "text", className, ...input }: TextFieldProps) {
+export function TextField({ label, hint, tip, icon, revealable = false, error, type = "text", className, wrapperTestId, ...input }: TextFieldProps) {
   const id = useId();
   const [revealed, setRevealed] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
@@ -52,7 +53,7 @@ export function TextField({ label, hint, tip, icon, revealable = false, error, t
     : {};
 
   return (
-    <div className={className}>
+    <div className={className} data-testid={wrapperTestId}>
       <div className="mb-1.5 flex items-center gap-1">
         <label htmlFor={id} className="block truncate text-[13px] font-semibold text-fg">
           {label}

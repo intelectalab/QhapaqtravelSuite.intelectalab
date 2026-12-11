@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Portal\Actions;
 
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Iam\Actions\IssueAccessToken;
 use App\Domain\Iam\Actions\RecordLogin;
 use App\Domain\Iam\Models\Role;
@@ -53,9 +54,10 @@ final class PassengerAccess
         Cache::put(self::key($token), ['user' => $user->getKey(), 'tenant' => $this->context->idOrFail()], now()->addMinutes(self::MINUTES));
         $this->audit->log('Portal pasajero', (string) $reservation->code, 'enlace_enviado', after: $email);
         $tenant = $this->context->tenant();
-        $link = rtrim((string) config('app.frontend_url'), '/').'/sitio/'.$tenant->subdomain.'/mi-viaje/entrar?token='.$token;
-        $body = "Hola {$user->name}:\n\nEste es tu enlace para ver el viaje {$reservation->code} con {$tenant->commercial_name}: itinerario, vouchers, avisos y contactos.\n\n{$link}\n\nVence en ".self::MINUTES.' minutos y sirve una sola vez. Si no lo pediste, ignora este correo.';
-        app(QueuedMail::class)->sendAsAgency($email, (string) $user->name, "Tu viaje {$reservation->code} · {$tenant->commercial_name}", $body);
+        $locale = app(ClientLocale::class)->forSiteVisitor((string) $reservation->client_id);
+        $link = ClientLocale::link(rtrim((string) config('app.frontend_url'), '/').'/sitio/'.$tenant->subdomain.'/mi-viaje/entrar?token='.$token, $locale);
+        $replace = ['name' => $user->name, 'code' => $reservation->code, 'agency' => $tenant->commercial_name, 'link' => $link, 'minutes' => self::MINUTES];
+        app(QueuedMail::class)->sendAsAgency($email, (string) $user->name, __('correos.pasajero.asunto', $replace, $locale), __('correos.pasajero.texto', $replace, $locale));
     }
 
     public function verify(string $token): array

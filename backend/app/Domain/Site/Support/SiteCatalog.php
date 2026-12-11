@@ -28,6 +28,8 @@ final class SiteCatalog
 
     public const SORTS = ['recomendados' => 'Recomendados', 'precio_asc' => 'Precio: menor a mayor', 'precio_desc' => 'Precio: mayor a menor', 'duracion' => 'Duración', 'valorados' => 'Mejor valorados'];
 
+    public const ROUTE_MIN_STOPS = 2;
+
     private const HORIZON = 150;
 
     private ?Collection $products = null;
@@ -155,6 +157,25 @@ final class SiteCatalog
             })
             ->sortBy([fn (stdClass $a, stdClass $b): int => $b->products->count() <=> $a->products->count(), fn (stdClass $a, stdClass $b): int => strcmp($a->name, $b->name)])
             ->values();
+    }
+
+    public function routes(): array
+    {
+        $products = $this->products()->keyBy('id');
+
+        if ($products->isEmpty()) {
+            return [];
+        }
+
+        return DB::table('catalog_product_route_stops')->whereIn('product_id', $products->keys()->all())->orderBy('position')->get(['product_id', 'name', 'lat', 'lng'])
+            ->groupBy('product_id')
+            ->filter(fn (Collection $stops): bool => $stops->count() >= self::ROUTE_MIN_STOPS)
+            ->map(fn (Collection $stops, string $id): array => [
+                'slug' => (string) $products[$id]->slug,
+                'name' => (string) $products[$id]->name,
+                'stops' => $stops->map(fn (stdClass $stop): array => ['name' => (string) $stop->name, 'lat' => $stop->lat === null ? null : (float) $stop->lat, 'lng' => $stop->lng === null ? null : (float) $stop->lng])->values()->all(),
+            ])
+            ->sortBy('name')->values()->all();
     }
 
     public function card(stdClass $product): array

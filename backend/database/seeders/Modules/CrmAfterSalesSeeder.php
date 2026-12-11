@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Modules;
 
+use App\Domain\Crm\Support\ClaimText;
 use App\Domain\Platform\Models\Tenant;
 use Database\Support\KitSeeds;
 use Database\Support\SeedsTenant;
@@ -84,7 +85,7 @@ final class CrmAfterSalesSeeder
         $submitted = $seed['submittedBy'] ?? null;
         $closedAt = $this->moment($seed['closedAt'] ?? null);
 
-        $id = $this->upsert('crm_cases', ['code' => $seed['id']], [
+        $values = [
             'client_id' => $this->idByCode('crm_clients', $seed['clientId'] ?? null),
             'reservation_id' => $this->idByCode('booking_reservations', $seed['resId'] ?? null),
             'survey_id' => $seed['surveyId'] ? ($surveys[$seed['surveyId']] ?? null) : null,
@@ -110,7 +111,7 @@ final class CrmAfterSalesSeeder
             'received_at' => $book ? $this->moment($seed['createdAt']) : null,
             'due_date' => $book ? $this->day($seed['dueDate']) : null,
             'response_days' => $book ? ($seed['responseDays'] ?? 15) : null,
-            'response' => $response ? json_encode([
+            'response' => $response ? json_encode(ClaimText::sealResponse([
                 'decision' => $response['decision'] ?? null,
                 'text' => $response['text'] ?? null,
                 'actions' => $response['actions'] ?? null,
@@ -118,14 +119,15 @@ final class CrmAfterSalesSeeder
                 'answered_by' => $this->userId($response['by'] ?? null),
                 'sent_at' => $this->moment($response['sentAt'] ?? null),
                 'sent_to' => $response['sentTo'] ?? null,
-            ], JSON_UNESCAPED_UNICODE) : null,
+            ]), JSON_UNESCAPED_UNICODE) : null,
             'close_note' => $seed['closeNote'] ?? null,
             'ack_sent_at' => $this->moment($seed['ackSentAt'] ?? null),
             'submitted_by' => $submitted && str_starts_with($submitted, 'U') ? $this->userId($submitted) : null,
             'created_by' => $owner,
             'created_at' => $this->moment($seed['createdAt']),
             'updated_at' => $this->moment($seed['createdAt']),
-        ]);
+        ];
+        $id = $this->upsert('crm_cases', ['code' => $seed['id']], $book ? ClaimText::seal($values) : $values);
 
         if (DB::table('crm_case_events')->where('case_id', $id)->exists()) {
             return;
@@ -138,7 +140,7 @@ final class CrmAfterSalesSeeder
                 'tenant_id' => $this->tenant->getKey(),
                 'case_id' => $id,
                 'event' => $index === 0 ? 'registro' : 'seguimiento',
-                'message' => $entry['m'],
+                'message' => $book ? ClaimText::event($entry['m']) : $entry['m'],
                 'user_id' => $user && str_starts_with($user, 'U') ? $this->userId($user) : null,
                 'created_at' => $this->moment($entry['ts']),
             ]);

@@ -415,6 +415,9 @@ const es = {
     by: (name: string) => `Por ${name}`,
     related: "Sigue leyendo",
     back: "Volver al blog",
+    categories: "Categorías del blog",
+    all: "Todos",
+    emptyCategory: "Aún no hay artículos en esta categoría.",
   },
   about: {
     eyebrow: "Nosotros",
@@ -877,6 +880,9 @@ const en: SiteText = {
     by: (name: string) => `By ${name}`,
     related: "Keep reading",
     back: "Back to the blog",
+    categories: "Blog categories",
+    all: "All",
+    emptyCategory: "There are no articles in this category yet.",
   },
   about: {
     eyebrow: "About us",

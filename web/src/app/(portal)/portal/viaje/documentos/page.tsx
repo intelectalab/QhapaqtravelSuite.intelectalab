@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PassengerDocumentsView } from "@/features/portal/PassengerServices";
 import type { PaxDocuments } from "@/lib/portal";
-import { passengerData, PORTAL_HOME } from "@/lib/server/portal";
+import { passengerData, PORTAL_HOME, portalLocale } from "@/lib/server/portal";
+import { siteText } from "@/lib/site-i18n";
 
-export const metadata: Metadata = { title: "Documentos del viaje" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: siteText(await portalLocale()).paxPortal.documents.title };
+}
 
 export default async function PassengerDocumentsPage() {
   const data = await passengerData<PaxDocuments>("/documents", "No pudimos cargar tus documentos.");

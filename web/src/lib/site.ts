@@ -193,6 +193,13 @@ export interface HomeData {
   kinds?: KindSummary[];
   collections?: { category: string; count: number; items: ProductCard[] }[];
   today?: Departure[];
+  routes?: SiteRoute[];
+}
+
+export interface SiteRoute {
+  slug: string;
+  name: string;
+  stops: { name: string; lat: number | null; lng: number | null }[];
 }
 
 export interface KindSummary {
@@ -210,6 +217,16 @@ export interface PostSummary {
   author: string | null;
   minutes: number;
   cover: { id: string; alt: string | null } | null;
+  category?: { slug: string; name: string } | null;
+  locale?: string;
+  locales?: string[];
+}
+
+export interface PostCategory {
+  slug: string;
+  name: string;
+  description: string | null;
+  count: number;
 }
 
 export interface PostDetail extends PostSummary {

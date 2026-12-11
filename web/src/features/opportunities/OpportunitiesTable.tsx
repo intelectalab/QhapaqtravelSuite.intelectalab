@@ -126,7 +126,6 @@ export function OpportunitiesTable({ board, today }: { board: OpportunityBoard; 
     {
       id: "open",
       label: "En el embudo",
-      tone: "t1",
       icon: <Target size={19} />,
       display: formatMoney(kpis.open_pen, "PEN", { compact: true }),
       note: `${formatMoney(kpis.weighted_pen, "PEN", { compact: true })} ponderado`,
@@ -136,7 +135,6 @@ export function OpportunitiesTable({ board, today }: { board: OpportunityBoard; 
     {
       id: "won-month",
       label: "Ganado este mes",
-      tone: "ok",
       icon: <Trophy size={19} />,
       display: formatMoney(kpis.won_month_pen, "PEN", { compact: true }),
       info: <p>Monto en soles de las oportunidades ganadas con fecha de cierre en el mes en curso.</p>,
@@ -145,7 +143,6 @@ export function OpportunitiesTable({ board, today }: { board: OpportunityBoard; 
     {
       id: "close-rate",
       label: "Tasa de cierre",
-      tone: "sun",
       icon: <Percent size={19} />,
       display: kpis.close_rate === null ? "Sin cierres" : `${kpis.close_rate} %`,
       note: "Ganadas sobre cerradas",
@@ -155,7 +152,6 @@ export function OpportunitiesTable({ board, today }: { board: OpportunityBoard; 
     {
       id: "overdue",
       label: "Cierre vencido",
-      tone: "bad",
       icon: <CalendarX size={19} />,
       info: <p>Oportunidades abiertas cuya fecha de cierre esperada ya pasó.</p>,
       matches: (item) => OPEN_STAGES.includes(item.stage) && item.expected_close_date < today,

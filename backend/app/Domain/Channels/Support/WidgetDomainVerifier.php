@@ -16,15 +16,19 @@ final class WidgetDomainVerifier
 
     public const EVERY_MINUTES = 10;
 
+    public const SUBDOMAIN = '_kipucontrol';
+
     public function __construct(private readonly DnsResolver $dns, private readonly AuditLogger $audit) {}
 
     public function found(string $domain, string $token): bool
     {
         $expected = self::normalize($token);
 
-        foreach ($this->dns->txt($domain) as $value) {
-            if (self::normalize((string) $value) === $expected) {
-                return true;
+        foreach ([$domain, self::SUBDOMAIN.'.'.$domain] as $host) {
+            foreach ($this->dns->txt($host) as $value) {
+                if (self::normalize((string) $value) === $expected) {
+                    return true;
+                }
             }
         }
 

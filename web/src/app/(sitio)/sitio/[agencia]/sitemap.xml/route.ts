@@ -30,7 +30,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ age
     ...STATIC_PAGES.map((page) => ({ url: `${origin}${page.path}`, priority: page.priority })),
     ...(listing?.items ?? []).map((product) => ({ url: `${origin}/tours/${product.slug}`, priority: 0.9 })),
     ...(destinations?.items ?? []).map((destination) => ({ url: `${origin}/destinos/${destination.slug}`, priority: 0.7 })),
-    ...(posts ?? []).map((post) => ({ url: `${origin}/blog/${post.slug}`, lastmod: post.published_at, priority: 0.5 })),
+    ...(posts ?? []).map((post) => ({ url: `${origin}/blog/${post.slug}`, lastmod: post.published_at, priority: 0.5, locales: post.locales })),
   ];
 
   return new Response(sitemapXml(entries), { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

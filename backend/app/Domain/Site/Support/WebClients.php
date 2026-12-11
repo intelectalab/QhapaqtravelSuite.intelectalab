@@ -49,6 +49,7 @@ final class WebClients
             'segment_code' => 'Retail',
             'owner_id' => $owner,
             'tags' => '{Web}',
+            'preferred_locale' => app(SiteLocale::class)->current(),
             'consents' => json_encode(['privacy' => true, 'marketing' => $marketing, 'policy_version' => CaptureWebLead::POLICY_VERSION], JSON_UNESCAPED_UNICODE),
         ]);
         $this->audit->log('Cliente', $code, 'crear_desde_sitio_web', after: 'Retail · Web');

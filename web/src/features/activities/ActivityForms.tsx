@@ -242,6 +242,7 @@ export function ActivityRowActions({ activity, options }: { activity: ActivityIt
         icon={<Check size={15} strokeWidth={2.6} />}
         size="sm"
         formId={`completar-${activity.code}`}
+        testId={activity.related?.type === "lead" ? `lead-activity-done:${activity.code}` : undefined}
         title="Completar actividad"
         description={activity.subject}
         submitLabel="Completar"

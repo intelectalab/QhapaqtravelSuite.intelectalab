@@ -24,10 +24,10 @@ import { FormSection } from "./LeadFields";
 const initial: LeadActionState = { message: null, done: false };
 
 const BANT = [
-  { name: "budget", label: "Presupuesto", hint: "¿Tiene el dinero para el viaje?" },
-  { name: "authority", label: "Decisión", hint: "¿Es quien decide o paga?" },
-  { name: "need", label: "Necesidad", hint: "¿Sabe qué quiere?" },
-  { name: "timeline", label: "Plazo", hint: "¿Tiene fecha para viajar?" },
+  { name: "budget", testKey: "budget", label: "Presupuesto", hint: "¿Tiene el dinero para el viaje?" },
+  { name: "authority", testKey: "authority", label: "Decisión", hint: "¿Es quien decide o paga?" },
+  { name: "need", testKey: "need", label: "Necesidad", hint: "¿Sabe qué quiere?" },
+  { name: "timeline", testKey: "timing", label: "Plazo", hint: "¿Tiene fecha para viajar?" },
 ] as const;
 
 const STATUS_OPTIONS = [
@@ -80,6 +80,7 @@ function BantForm({ lead }: { lead: LeadDetail }) {
           options={BANT_LEVELS}
           defaultValue={String(values[criterion.name])}
           onChange={(value) => setValues((current) => ({ ...current, [criterion.name]: Number(value) }))}
+          testId={`lead-bant:${criterion.testKey}`}
         />
       ))}
       <div className="grid grid-cols-[1fr_110px] gap-3">
@@ -129,6 +130,7 @@ function ConvertForm({ lead, catalogs, options, canReassign }: { lead: LeadDetai
             name="client_mode"
             defaultValue={mode}
             onChange={setMode}
+            optionTestId={(value) => `lead-convert-client-mode:${value}`}
             options={[
               { value: "new", label: "Crear cliente nuevo" },
               { value: "existing", label: "Vincular a uno existente" },
@@ -136,7 +138,7 @@ function ConvertForm({ lead, catalogs, options, canReassign }: { lead: LeadDetai
           />
         )}
         {mode === "existing" ? (
-          <SelectField label="Cliente" name="client_code" options={clients.map((client) => ({ value: client.code, label: client.name, hint: client.code }))} placeholder="Buscar cliente" searchable />
+          <SelectField label="Cliente" name="client_code" options={clients.map((client) => ({ value: client.code, label: client.name, hint: client.code }))} placeholder="Buscar cliente" searchable wrapperTestId="lead-convert-client" />
         ) : (
           <>
             <ChoiceGroup

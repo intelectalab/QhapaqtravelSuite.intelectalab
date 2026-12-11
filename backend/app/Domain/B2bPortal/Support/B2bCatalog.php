@@ -310,11 +310,13 @@ final class B2bCatalog
         $agreement = (object) ['segment' => 'Adulto', 'channel' => 'B2B', 'currency' => $currency, 'price' => (string) $row->net, 'cost' => '0', 'rate_type' => 'B2B', 'season_id' => null];
         $priced = $this->lineRates->salePrice((string) $row->id, $agreement, 'Adulto', $date, $currency, [], self::DYNAMIC_CHANNEL, false);
 
+        $dynamic = $priced === null ? null : app(B2bRuleDisclosure::class)->present($priced['dynamic']);
+
         return $priced === null ? null : [
             'net' => Decimal::round2($priced['price']),
-            'pricing' => LineRates::applied($priced['season'], $priced['dynamic']),
+            'pricing' => LineRates::applied($priced['season'], $dynamic),
             'season' => $priced['season'],
-            'dynamic' => $priced['dynamic'],
+            'dynamic' => $dynamic,
         ];
     }
 

@@ -4,6 +4,7 @@ import { Coins, RefreshCw, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { RepeatableFields } from "@/components/ui/RepeatableFields";
 import { Select } from "@/components/ui/Select";
+import { SelectField } from "@/components/ui/SelectField";
 import { TextField } from "@/components/ui/TextField";
 import { ROUTING_DESTINATIONS, type FxRevaluationPreview, type PaymentRoutingRule, type RoutingDestination, type TreasurySettingsData } from "@/lib/finance";
 import { formatMoney } from "@/lib/format";
@@ -25,6 +26,11 @@ export function RegisterRevaluationAction({ preview }: { preview: FxRevaluationP
     </FinanceStep>
   );
 }
+
+const REFUND_FEE_OPTIONS = [
+  { value: "se_pierde", label: "La comisión se pierde" },
+  { value: "se_recupera", label: "La comisión se recupera" },
+];
 
 const outflowFields = [
   { key: "concept", label: "Concepto", maxLength: 120, placeholder: "Planilla de remuneraciones" },
@@ -48,6 +54,7 @@ export function TreasurySettingsAction({ settings }: { settings: TreasurySetting
         <TextField label="Comisión de la pasarela (%)" name="gateway_fee_pct" type="number" step="0.01" min="0" max="19.99" required defaultValue={String(settings.gateway_fee_pct)} />
         <TextField label="Depositar efectivo en (horas)" name="cash_deposit_hours" type="number" step="1" min="1" max="168" required defaultValue={String(settings.cash_deposit_hours)} />
       </div>
+      <SelectField label="Al devolver un cobro por la pasarela" name="refund_fee_mode" options={REFUND_FEE_OPTIONS} defaultValue={settings.refund_fee_mode ?? "se_pierde"} hint="Las pasarelas peruanas no suelen devolver su comisión. Si la tuya sí lo hace, elige «Se recupera» y la rentabilidad descuenta solo la parte de la comisión que corresponde a lo no devuelto." />
       <p className="text-[13px] font-semibold text-fg">Rentabilidad</p>
       <div className="grid grid-cols-2 gap-3">
         <TextField label="Meta de margen (%)" name="margin_target_pct" type="number" step="0.1" min="1" max="100" required defaultValue={String(settings.margin_target_pct)} />

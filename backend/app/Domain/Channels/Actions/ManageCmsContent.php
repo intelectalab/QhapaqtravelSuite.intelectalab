@@ -49,6 +49,11 @@ final class ManageCmsContent
     public function update(string $code, array $data, User $actor): void
     {
         $row = $this->kit->row('cms_contents', $code);
+
+        if ($row->status === 'publicado' && ! $actor->can('channels.cms.publish')) {
+            throw ApiException::forbidden('FORBIDDEN', 'Este contenido ya está publicado: para cambiarlo necesitas el permiso de publicar.', ['channels.cms.publish']);
+        }
+
         $slug = $this->slug($data['slug'] ?? null, $data['title'], $row->id);
 
         if ($row->status === 'publicado' && blank($data['seo_title'] ?? null)) {
@@ -120,7 +125,21 @@ final class ManageCmsContent
             'valid_to' => $data['valid_to'] ?? null,
             'cover_image_id' => $this->cover($data['cover_image_id'] ?? null),
             'cover_alt' => blank($data['cover_alt'] ?? null) ? null : trim((string) $data['cover_alt']),
+            ...(array_key_exists('category_id', $data) ? ['category_id' => $this->category($data['category_id'])] : []),
         ];
+    }
+
+    private function category(?string $id): ?string
+    {
+        if (blank($id)) {
+            return null;
+        }
+
+        if (! DB::table('cms_categories')->where('id', $id)->whereNull('archived_at')->exists()) {
+            throw ApiException::unprocessable('CMS-CAT-05', 'La categoría ya no está disponible. Elige otra.', ['field' => 'category_id']);
+        }
+
+        return $id;
     }
 
     private function cover(?string $id): ?string

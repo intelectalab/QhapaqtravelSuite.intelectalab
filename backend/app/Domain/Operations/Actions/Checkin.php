@@ -7,6 +7,7 @@ namespace App\Domain\Operations\Actions;
 use App\Domain\Finance\Support\DerivedTokens;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\CheckinPasses;
+use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -27,6 +28,8 @@ final class Checkin
 
     public function scan(string $token, ?string $device, User $actor, ?string $expectedService = null): array
     {
+        $this->passes->assertScannable();
+
         return DB::transaction(function () use ($token, $device, $actor, $expectedService): array {
             $pass = DB::table('ops_checkin_passes')->where('token_hash', DerivedTokens::hash(trim($token)))->lockForUpdate()->first();
 
@@ -42,6 +45,7 @@ final class Checkin
             }
 
             $this->assertAssigned((string) $service->id, $actor);
+            $this->assertInProgress((string) $service->id, $actor);
 
             if ($pass->status === 'usado') {
                 throw ApiException::conflict('PASS_ALREADY_USED', $passenger->full_name.' ya ingresó a las '.Carbon::parse((string) $pass->scanned_at)->timezone($this->context->timezone())->format('H:i').'. Un pase se usa una sola vez.');
@@ -87,6 +91,8 @@ final class Checkin
 
     public function manifest(string $serviceKey, User $actor): array
     {
+        $this->passes->assertScannable();
+
         if ($serviceKey === 'hoy' || preg_match('/^\d{4}-\d{2}-\d{2}$/', $serviceKey) === 1) {
             return $this->day($serviceKey === 'hoy' ? Carbon::now($this->context->timezone())->toDateString() : $serviceKey, $actor);
         }
@@ -248,6 +254,19 @@ final class Checkin
         }
 
         return null;
+    }
+
+    private function assertInProgress(string $serviceId, User $actor): void
+    {
+        $staff = $this->staff($actor);
+
+        if ($staff === null || ! app(OperationsSettings::class)->enabled('qr_requires_in_progress')) {
+            return;
+        }
+
+        if (DB::table('ops_assignments as a')->where('a.reservation_service_id', $serviceId)->where($staff['column'], $staff['id'])->where('a.status', 'en_curso')->doesntExist()) {
+            throw ApiException::conflict('OPS-BR-50', 'El escáner se habilita cuando el servicio está en curso. Inicia el servicio desde tu asignación y vuelve a escanear.');
+        }
     }
 
     private function assertAssigned(string $serviceId, User $actor): void

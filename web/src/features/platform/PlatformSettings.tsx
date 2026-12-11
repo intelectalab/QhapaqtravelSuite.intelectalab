@@ -1,9 +1,10 @@
 "use client";
 
-import { BellRing, Building2, Mail, MapPin, Percent, RotateCcw } from "lucide-react";
+import { BellRing, Building2, KeyRound, Mail, MapPin, Percent, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { saveMfaPolicy, savePlatformSettings } from "@/app/plataforma/(consola)/configuracion/actions";
 import { FieldList } from "@/components/ui/Details";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import { MfaRolesCard } from "@/features/admin/MfaRoles";
@@ -14,6 +15,7 @@ const days = (list: number[]) => (list.length === 0 ? "—" : list.map((day) => 
 
 export function PlatformSettingsSections({ data }: { data: PlatformSettingsOverview }) {
   const { issuer, taxes, notices, jobs, mfa_policy: mfa } = data.sections;
+  const oauth = data.sections.oauth ?? { code_minutes: 10, access_minutes: 60, refresh_days: 30 };
   const version = data.lock_version;
 
   return (
@@ -100,15 +102,40 @@ export function PlatformSettingsSections({ data }: { data: PlatformSettingsOverv
         <FieldList fields={[{ label: "Proceso perdido", value: jobs.catch_up ? "Corre una vez al volver a encender" : "Espera a su próxima hora" }]} />
       </SectionCard>
 
+      <SectionCard
+        index={4}
+        icon={KeyRound}
+        title="Aplicaciones OAuth"
+        action={
+          <EditSection section="oauth" version={version} action={savePlatformSettings} title="Aplicaciones OAuth" description="Vigencia de los permisos que las agencias dan a aplicaciones externas. Aplica a los tokens nuevos.">
+            <TextField label="Código de autorización" name="code_minutes" type="number" inputMode="numeric" min={1} max={10} required defaultValue={oauth.code_minutes} hint="Minutos para canjearlo, de 1 a 10" />
+            <TextField label="Token de acceso" name="access_minutes" type="number" inputMode="numeric" min={5} max={1440} required defaultValue={oauth.access_minutes} hint="Minutos, de 5 a 1440" />
+            <TextField label="Token de renovación" name="refresh_days" type="number" inputMode="numeric" min={1} max={90} required defaultValue={oauth.refresh_days} hint="Días, de 1 a 90" />
+          </EditSection>
+        }
+      >
+        <FieldList
+          fields={[
+            { label: "Código de autorización", value: `${oauth.code_minutes} min` },
+            { label: "Token de acceso", value: oauth.access_minutes % 60 === 0 ? `${oauth.access_minutes / 60} h` : `${oauth.access_minutes} min` },
+            { label: "Token de renovación", value: `${oauth.refresh_days} ${oauth.refresh_days === 1 ? "día" : "días"}` },
+          ]}
+        />
+        <p className="mt-3 flex items-center gap-1 text-[12.5px] text-fg-3">
+          Vigencia de los permisos que las agencias dan a aplicaciones externas
+          <InfoTip label="Vigencia de los permisos OAuth">La especificación no fija valores: de fábrica, 10 minutos para canjear el código (el máximo que recomienda RFC 6749), 1 hora el token de acceso y 30 días el de renovación. Los tokens ya entregados conservan su vencimiento.</InfoTip>
+        </p>
+      </SectionCard>
+
       <div className="lg:col-span-2">
         <MfaRolesCard
-          index={4}
+          index={5}
           roles={mfa.roles}
           off={mfa.off}
           updated={mfa.updated_at}
-          info={<p>Política de la plataforma para los usuarios de todas las agencias. El Super Admin siempre entra con código. Un usuario marcado «Exigir código» al invitarlo lo sigue usando aunque su rol no lo pida, y quien lo activó por su cuenta también, salvo con «No pedir código a nadie».</p>}
-          notice={mfa.off ? undefined : mfa.mode === "agencia" ? "Cada agencia decide sus roles en Configuración. Esta lista es la que usan mientras no la cambien." : "Esta lista aplica a todas las agencias."}
-          editor={{ action: saveMfaPolicy, version: 0, mode: mfa.mode, description: "Elige a qué roles de las agencias se les pide el código de su aplicación de autenticación al entrar." }}
+          info={<p>Política de la plataforma para los usuarios de todas las agencias. El Super Admin siempre entra con código; el resto del equipo de la consola, según «Pedir código al equipo de la consola». Un usuario marcado «Exigir código» al invitarlo lo sigue usando aunque su rol no lo pida, y quien lo activó por su cuenta también, salvo con «No pedir código a nadie».</p>}
+          notice={[mfa.off ? null : mfa.mode === "agencia" ? "Cada agencia decide sus roles en Configuración. Esta lista es la que usan mientras no la cambien." : "Esta lista aplica a todas las agencias.", mfa.console ? null : "En la consola solo el Super Admin entra con código."].filter(Boolean).join(" ") || undefined}
+          editor={{ action: saveMfaPolicy, version: 0, mode: mfa.mode, console: mfa.console, description: "Elige a qué roles de las agencias se les pide el código de su aplicación de autenticación al entrar." }}
         />
       </div>
     </div>

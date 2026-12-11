@@ -64,7 +64,6 @@ function Change({ pct }: { pct: number | null }) {
 export function SupplierRatesView({ data }: { data: SupplierRates }) {
   const byRef = new Map(data.services.map((service) => [service.ref, service]));
   const pending = data.requests.filter((row) => row.status === "pendiente");
-  const expiring = data.services.filter((service) => service.status === "activo").filter((service) => service.valid_to < data.earliest);
 
   const serviceColumns: Column<SupplierRateService>[] = [
     {
@@ -196,14 +195,14 @@ export function SupplierRatesView({ data }: { data: SupplierRates }) {
   ];
 
   const metrics: MetricFilter<SupplierRateRequest>[] = [
-    { id: "pending", label: "En revisión", icon: <Hourglass size={19} />, tone: "violet", note: pending.length ? "La agencia te responderá" : "Ninguno pendiente", info: <p>Solicitudes de cambio de tarifa que la agencia todavía revisa.</p>, matches: (row) => row.status === "pendiente" },
-    { id: "approved", label: "Aprobadas", icon: <PackageCheck size={19} />, tone: "ok", info: <p>Solicitudes que la agencia aprobó; crean una nueva vigencia desde la fecha pedida.</p>, matches: (row) => row.status === "aprobada" },
-    { id: "closed", label: "Rechazadas o retiradas", icon: <Undo2 size={19} />, tone: "mute", info: <p>Solicitudes que la agencia rechazó o que tú retiraste; la tarifa vigente no cambió.</p>, matches: (row) => row.status === "rechazada" || row.status === "retirada" },
+    { id: "pending", label: "En revisión", icon: <Hourglass size={19} />, note: pending.length ? "La agencia te responderá" : "Ninguno pendiente", info: <p>Solicitudes de cambio de tarifa que la agencia todavía revisa.</p>, matches: (row) => row.status === "pendiente" },
+    { id: "approved", label: "Aprobadas", icon: <PackageCheck size={19} />, info: <p>Solicitudes que la agencia aprobó; crean una nueva vigencia desde la fecha pedida.</p>, matches: (row) => row.status === "aprobada" },
+    { id: "closed", label: "Rechazadas o retiradas", icon: <Undo2 size={19} />, info: <p>Solicitudes que la agencia rechazó o que tú retiraste; la tarifa vigente no cambió.</p>, matches: (row) => row.status === "rechazada" || row.status === "retirada" },
   ];
   const serviceMetrics: MetricFilter<SupplierRateService>[] = [
-    { id: "active", label: "Servicios activos", icon: <Tags size={19} />, tone: "t1", note: `${data.services.length} en tu contrato`, info: <p>Servicios tuyos que la agencia tiene activos con una tarifa vigente.</p>, matches: (row) => row.status === "activo" },
-    { id: "bookings", label: "Reservas con tus servicios", icon: <PackageCheck size={19} />, tone: "ok", display: data.services.reduce((sum, service) => sum + service.bookings, 0), note: "Conservan la tarifa pactada", info: <p>Reservas de la agencia que incluyen tus servicios; un cambio de tarifa no las afecta.</p>, matches: (row) => row.bookings > 0 },
-    { id: "expiring", label: "Vigencias por vencer", icon: <CalendarRange size={19} />, tone: expiring.length ? "warn" : "t3", note: `Antes del ${formatDate(data.earliest)}`, info: <p>Servicios activos cuya tarifa vence antes de la fecha más temprana en que podrías pedir un cambio, según el aviso de tu contrato.</p>, matches: (row) => row.status === "activo" && row.valid_to < data.earliest },
+    { id: "active", label: "Servicios activos", icon: <Tags size={19} />, note: `${data.services.length} en tu contrato`, info: <p>Servicios tuyos que la agencia tiene activos con una tarifa vigente.</p>, matches: (row) => row.status === "activo" },
+    { id: "bookings", label: "Reservas con tus servicios", icon: <PackageCheck size={19} />, display: data.services.reduce((sum, service) => sum + service.bookings, 0), note: "Conservan la tarifa pactada", info: <p>Reservas de la agencia que incluyen tus servicios; un cambio de tarifa no las afecta.</p>, matches: (row) => row.bookings > 0 },
+    { id: "expiring", label: "Vigencias por vencer", icon: <CalendarRange size={19} />, note: `Antes del ${formatDate(data.earliest)}`, info: <p>Servicios activos cuya tarifa vence antes de la fecha más temprana en que podrías pedir un cambio, según el aviso de tu contrato.</p>, matches: (row) => row.status === "activo" && row.valid_to < data.earliest },
   ];
   const filters: FilterConfig<SupplierRateRequest>[] = [{ id: "status", label: "Estado", options: [...new Set(data.requests.map((row) => row.status))].map((value) => ({ value, label: supplierStatus(value, "rate").label })), value: (row) => row.status }];
   const sorts: SortOption<SupplierRateRequest>[] = [

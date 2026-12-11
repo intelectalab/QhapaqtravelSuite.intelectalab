@@ -238,8 +238,8 @@ export function MarketplaceBoard({ network, mine, partnerships, orders }: { netw
                   entityLabel="alianzas"
                   searchText={(partnership) => partnership.partner}
                   metrics={[
-                    { id: "pendientes", label: "Por responder", tone: "sun", icon: <Handshake size={18} />, matches: (partnership) => partnership.actions.includes("aceptar"), info: <p>Solicitudes de alianza que otra agencia te envió y esperan tu respuesta.</p> },
-                    { id: "activas", label: "Activas", tone: "ok", icon: <Check size={18} />, matches: (partnership) => partnership.status === "activa", info: <p>Alianzas aceptadas por las dos agencias: pueden vender sus productos entre sí.</p> },
+                    { id: "pendientes", label: "Por responder", icon: <Handshake size={18} />, matches: (partnership) => partnership.actions.includes("aceptar"), info: <p>Solicitudes de alianza que otra agencia te envió y esperan tu respuesta.</p> },
+                    { id: "activas", label: "Activas", icon: <Check size={18} />, matches: (partnership) => partnership.status === "activa", info: <p>Alianzas aceptadas por las dos agencias: pueden vender sus productos entre sí.</p> },
                   ]}
                   emptyTitle="Aún no hay alianzas"
                   columns={[
@@ -264,8 +264,8 @@ export function MarketplaceBoard({ network, mine, partnerships, orders }: { netw
                   entityLabel="ventas"
                   searchText={(order) => `${order.code} ${order.partner} ${order.listing.title}`}
                   metrics={[
-                    { id: "venta", label: "Vendidas por aliados", tone: "ok", icon: <ArrowUpRight size={18} />, matches: (order) => order.role === "venta", info: <p>Ventas de tus productos que hicieron agencias aliadas.</p> },
-                    { id: "compra", label: "Compradas a aliados", tone: "info", icon: <ArrowDownLeft size={18} />, matches: (order) => order.role === "compra", info: <p>Ventas que tu agencia hizo de productos de agencias aliadas.</p> },
+                    { id: "venta", label: "Vendidas por aliados", icon: <ArrowUpRight size={18} />, matches: (order) => order.role === "venta", info: <p>Ventas de tus productos que hicieron agencias aliadas.</p> },
+                    { id: "compra", label: "Compradas a aliados", icon: <ArrowDownLeft size={18} />, matches: (order) => order.role === "compra", info: <p>Ventas que tu agencia hizo de productos de agencias aliadas.</p> },
                   ]}
                   sorts={[{ id: "created", label: "Fecha", type: "date", value: (order) => order.created_at }]}
                   emptyTitle="Aún no hay ventas en el marketplace"

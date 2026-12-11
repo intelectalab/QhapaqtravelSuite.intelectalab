@@ -23,6 +23,7 @@ const PANEL_HINTS: Record<FreeSectionType, string> = {
   prensa: "Notas de diarios, revistas o blogs que hablaron de tu agencia, con el enlace a la nota.",
   clientes: "Empresas, colegios o agencias que viajan contigo, con su logo o su nombre.",
   casos: "Viajes que organizaste para un grupo o una empresa, contados en pocas líneas.",
+  mapa_rutas: "El recorrido de un producto, parada por parada. Si todas sus paradas con coordenadas están en el Perú, se dibuja la línea sobre el mapa; si no, se muestra la lista con «Cómo llegar» en cada parada.",
 };
 
 type ItemType = "testimonios" | "prensa" | "clientes" | "casos";
@@ -36,7 +37,7 @@ const ITEM_FORMS: Record<ItemType, { title: string; item: string; add: string; e
 
 const TITLED: FreeSectionType[] = ["texto_imagen", "llamada", "ubicacion"];
 
-const WITH_BODY: FreeSectionType[] = ["texto_imagen", "llamada", "ubicacion", "servicios", "colecciones", "horarios_hoy", "casos"];
+const WITH_BODY: FreeSectionType[] = ["texto_imagen", "llamada", "ubicacion", "servicios", "colecciones", "horarios_hoy", "casos", "mapa_rutas"];
 
 const DATA_NOTES: Partial<Record<FreeSectionType, string>> = {
   servicios: "Muestra tours, paquetes, experiencias y traslados con lo que tengas publicado. Un tipo sin productos no aparece.",
@@ -113,6 +114,14 @@ export function FreeSectionPanel({ studio, sectionId, open, onClose, onRemove }:
               <p className="text-[13px] font-semibold text-fg">Categoría del catálogo</p>
               <Select value={section.category ?? ""} options={(data.collections ?? []).map((item) => ({ value: item.value, label: item.label, hint: item.count === 1 ? "1 producto" : `${item.count} productos` }))} placeholder={(data.collections ?? []).length === 0 ? "Tu catálogo no tiene categorías publicadas" : "Elegir una categoría"} disabled={(data.collections ?? []).length === 0} ariaLabel="Categoría del catálogo" testId={`site-free-category:${section.id}`} onChange={(value) => set((target) => void (target.category = value))} />
               {err("category") ? <p className="text-[12.5px] font-semibold text-bad">{err("category")}</p> : <p className="text-[12px] text-fg-3">Muestra hasta 8 tours de la categoría. Sin título, usa el nombre de la categoría.</p>}
+            </div>
+          )}
+
+          {section.type === "mapa_rutas" && (
+            <div className="grid gap-1.5">
+              <p className="text-[13px] font-semibold text-fg">Producto</p>
+              <Select value={section.product ?? ""} options={(data.routes ?? []).map((item) => ({ value: item.value, label: item.label, hint: `${item.count} paradas` }))} placeholder={(data.routes ?? []).length === 0 ? "Ningún producto publicado tiene recorrido" : "Elegir un producto"} disabled={(data.routes ?? []).length === 0} ariaLabel="Producto del recorrido" testId={`site-free-product:${section.id}`} onChange={(value) => set((target) => void (target.product = value))} />
+              {err("product") ? <p className="text-[12.5px] font-semibold text-bad">{err("product")}</p> : <p className="text-[12px] text-fg-3">Salen los productos publicados en el sitio con 2 paradas o más. Las paradas se cargan en Catálogo › Productos › la ficha del producto › Recorrido. Sin título, usa el nombre del producto.</p>}
             </div>
           )}
 

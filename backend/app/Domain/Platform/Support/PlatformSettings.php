@@ -14,6 +14,10 @@ final class PlatformSettings
 
     public const NOTICE_DEFAULTS = ['trial_days' => [7, 3, 1], 'usage_warn_pct' => 80, 'api_key_days' => 7];
 
+    public const OAUTH_DEFAULTS = ['code_minutes' => 10, 'access_minutes' => 60, 'refresh_days' => 30];
+
+    public const OAUTH_LIMITS = ['code_minutes' => [1, 10], 'access_minutes' => [5, 1440], 'refresh_days' => [1, 90]];
+
     private const CONNECTION = 'pgsql_platform';
 
     private const DEFAULTS = [
@@ -59,6 +63,19 @@ final class PlatformSettings
         $notices = [...self::NOTICE_DEFAULTS, ...(array) $this->all()['notices']];
 
         return ['trial_days' => array_values(array_map('intval', (array) $notices['trial_days'])), 'usage_warn_pct' => (int) $notices['usage_warn_pct'], 'api_key_days' => (int) $notices['api_key_days']];
+    }
+
+    public function oauth(): array
+    {
+        $stored = (array) ($this->all()['oauth'] ?? []);
+        $values = [];
+
+        foreach (self::OAUTH_DEFAULTS as $field => $default) {
+            [$min, $max] = self::OAUTH_LIMITS[$field];
+            $values[$field] = is_numeric($stored[$field] ?? null) ? max($min, min($max, (int) $stored[$field])) : $default;
+        }
+
+        return $values;
     }
 
     public function trialPurchases(): string

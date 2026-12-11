@@ -3,7 +3,7 @@ import { parseGatewayInfo, type GatewayInfo } from "@/lib/payment-gateway";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import type { AboutData, CheckoutTerms, DestinationCard, DestinationDetail, FormOptions, HomeData, ListingData, ListingKey, OffersData, PostDetail, PostSummary, ProductDetail, SitePage, SiteProfile } from "@/lib/site";
+import type { AboutData, CheckoutTerms, DestinationCard, DestinationDetail, FormOptions, HomeData, ListingData, ListingKey, OffersData, PostCategory, PostDetail, PostSummary, ProductDetail, SitePage, SiteProfile } from "@/lib/site";
 import { accountCookie, cartCookie, listingQuery, orderCookie, resolvePhotoKeys, SITE_CURRENCY_COOKIE, siteHref, type SiteCart, type SiteOrder } from "@/lib/site";
 import { REALMS } from "@/lib/realms";
 import { PREVIEW_COOKIE, withTextOverrides, type SitePreview } from "@/lib/site-design";
@@ -84,7 +84,9 @@ export const getSiteHome = cache((agencia: string) => read<HomeData>(agencia, "/
 
 export const getSiteOffers = cache((agencia: string) => read<OffersData>(agencia, "/offers"));
 
-export const getSitePosts = cache((agencia: string) => read<PostSummary[]>(agencia, "/posts"));
+export const getSitePosts = cache((agencia: string, category?: string) => read<PostSummary[]>(agencia, category ? `/posts?category=${encodeURIComponent(category)}` : "/posts"));
+
+export const getSitePostCategories = cache((agencia: string) => read<PostCategory[]>(agencia, "/post-categories"));
 
 export const getSitePost = cache((agencia: string, slug: string) => read<PostDetail>(agencia, `/posts/${encodeURIComponent(slug)}`));
 

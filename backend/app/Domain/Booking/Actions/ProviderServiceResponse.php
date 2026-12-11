@@ -6,6 +6,7 @@ namespace App\Domain\Booking\Actions;
 
 use App\Domain\Booking\Events\BookingServiceCancelled;
 use App\Domain\Booking\Events\BookingServiceConfirmed;
+use App\Domain\Booking\Support\ReservationConfirmation;
 use App\Domain\Booking\Support\ReservationNotices;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Finance\Actions\SyncServicePayables;
@@ -206,7 +207,7 @@ final class ProviderServiceResponse
 
     private function settleReservation(string $reservationId): void
     {
-        $reservation = DB::table('booking_reservations')->where('id', $reservationId)->first(['id', 'code', 'status']);
+        $reservation = DB::table('booking_reservations')->where('id', $reservationId)->first(['id', 'code', 'status', 'quote_id']);
 
         if ($reservation === null || $reservation->status !== 'pendiente_proveedor') {
             return;
@@ -220,6 +221,7 @@ final class ProviderServiceResponse
         if (! $waiting) {
             DB::table('booking_reservations')->where('id', $reservationId)->update(['status' => 'confirmada', 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             $this->audit->log('Reserva', $reservation->code, 'cambio_estado', 'pendiente_proveedor', 'confirmada');
+            app(ReservationConfirmation::class)->announce((string) $reservation->id, (string) $reservation->code, $reservation->quote_id);
         }
     }
 }

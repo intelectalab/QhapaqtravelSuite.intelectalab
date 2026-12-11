@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
+import { TabbedCard } from "@/components/ui/RouteTabs";
 import { AgencyPostsTable } from "@/features/channels/AgencyBlog";
-import { CMS_ARTICLE, type CmsOverview } from "@/lib/channels";
+import { BLOG_TABS, CMS_ARTICLE, type CmsOverview } from "@/lib/channels";
 import { getResource } from "@/lib/server/resource";
 
 export const metadata: Metadata = { title: "Blog" };
@@ -19,9 +20,11 @@ export default async function AgencyBlogPage() {
       <PageHeader
         title="Blog"
         subtitle="Artículos del blog de tu sitio web: guías, consejos y novedades que atraen visitas y enlazan a tus tours."
-        info={<InfoTip>Cada artículo pasa por revisión antes de publicarse. Para publicar hace falta el título SEO. Solo lo publicado se ve en tu sitio.</InfoTip>}
+        info={<InfoTip>Cada artículo pasa por revisión antes de publicarse. Para publicar hace falta el título SEO. Solo lo publicado se ve en tu sitio. Las categorías agrupan los artículos y el visitante las usa como filtros.</InfoTip>}
       />
-      <AgencyPostsTable overview={overview} />
+      <TabbedCard tabs={BLOG_TABS(overview.items.length, overview.categories?.length)} padded={false}>
+        <AgencyPostsTable overview={overview} />
+      </TabbedCard>
     </>
   );
 }

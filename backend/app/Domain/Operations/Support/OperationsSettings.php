@@ -17,13 +17,14 @@ final class OperationsSettings
         'rest_gap_mode' => 'avisar',
         'portal_doc_notify' => 'nadie',
         'portal_doc_replace' => false,
+        'qr_requires_in_progress' => false,
     ];
 
     public const REST_GAP_MODES = ['avisar', 'bloquear'];
 
     public const PORTAL_DOC_NOTIFY = ['nadie', 'asesor', 'asesor_operaciones'];
 
-    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace'];
+    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace', 'qr_requires_in_progress'];
 
     public const MAX_RESPONSE_HOURS = 240;
 

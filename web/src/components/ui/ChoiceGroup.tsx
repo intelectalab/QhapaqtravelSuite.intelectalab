@@ -10,13 +10,15 @@ interface ChoiceGroupProps {
   defaultValue?: string;
   hint?: string;
   onChange?: (value: string) => void;
+  testId?: string;
+  optionTestId?: (value: string) => string;
 }
 
-export function ChoiceGroup({ label, name, options, defaultValue, hint, onChange }: ChoiceGroupProps) {
+export function ChoiceGroup({ label, name, options, defaultValue, hint, onChange, testId, optionTestId }: ChoiceGroupProps) {
   const [value, setValue] = useState(defaultValue ?? options[0]?.value ?? "");
 
   return (
-    <fieldset>
+    <fieldset data-testid={testId}>
       <legend className="mb-1.5 text-[13px] font-semibold text-fg">{label}</legend>
       {hint && <p className="-mt-1 mb-2 text-[12.5px] text-fg-3">{hint}</p>}
       <div role="radiogroup" aria-label={label} data-testid={`field:${name}`} data-value={value} className="grid gap-1.5 rounded-control bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
@@ -36,7 +38,7 @@ export function ChoiceGroup({ label, name, options, defaultValue, hint, onChange
               value === option.value ? "bg-[var(--tint,var(--accent))] text-white shadow-[0_6px_14px_-8px_var(--tint,var(--accent))]" : "text-fg-2 hover:bg-surface hover:text-fg",
             )}
           >
-            {option.label}
+            {optionTestId ? <span data-testid={optionTestId(option.value)}>{option.label}</span> : option.label}
           </button>
         ))}
       </div>

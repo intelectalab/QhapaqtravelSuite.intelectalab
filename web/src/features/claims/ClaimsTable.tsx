@@ -100,7 +100,6 @@ export function ClaimsTable({ overview, publicUrl }: { overview: ClaimsOverview;
     {
       id: "month",
       label: "Hojas del mes",
-      tone: "t1",
       icon: <CalendarRange size={19} />,
       display: formatNumber(kpis.month),
       note: `${plural(ofMonth.filter((row) => row.type_code === "reclamo").length, "reclamo", "reclamos")} · ${plural(ofMonth.filter((row) => row.type_code === "queja").length, "queja", "quejas")}`,
@@ -110,18 +109,16 @@ export function ClaimsTable({ overview, publicUrl }: { overview: ClaimsOverview;
     {
       id: "open",
       label: "Sin respuesta",
-      tone: "info",
       icon: <Inbox size={19} />,
       note: amounts.length ? `${amounts.map(([currency, amount]) => formatMoney(amount, currency, { compact: true })).join(" · ")} en reclamo` : undefined,
       info: <p>Hojas recibidas o en revisión que aún no tienen respuesta. La nota suma el monto del bien contratado que declaró el consumidor en esas hojas.</p>,
       matches: isOpen,
     },
-    { id: "soon", label: "Por vencer", tone: "warn", icon: <Hourglass size={19} />, info: <p>Hojas sin responder cuyo plazo legal entra en la ventana de alerta de {settings.alert_days} días hábiles.</p>, matches: (row) => row.deadline === "por_vencer" },
-    { id: "late", label: "Vencidas", tone: "bad", icon: <AlarmClock size={19} />, info: <p>Hojas sin responder cuyo plazo de {settings.response_days} días hábiles ya pasó.</p>, matches: (row) => row.deadline === "vencido" },
+    { id: "soon", label: "Por vencer", icon: <Hourglass size={19} />, info: <p>Hojas sin responder cuyo plazo legal entra en la ventana de alerta de {settings.alert_days} días hábiles.</p>, matches: (row) => row.deadline === "por_vencer" },
+    { id: "late", label: "Vencidas", icon: <AlarmClock size={19} />, info: <p>Hojas sin responder cuyo plazo de {settings.response_days} días hábiles ya pasó.</p>, matches: (row) => row.deadline === "vencido" },
     {
       id: "on-time",
       label: "Respondidas a tiempo",
-      tone: "ok",
       icon: <TimerReset size={19} />,
       display: kpis.on_time_pct !== null ? `${kpis.on_time_pct} %` : "Sin datos",
       note: kpis.avg_days !== null ? `${kpis.avg_days} días hábiles en promedio` : `Plazo de ${settings.response_days} días hábiles`,

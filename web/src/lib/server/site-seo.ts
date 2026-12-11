@@ -15,16 +15,20 @@ export function localizedUrl(url: string, locale: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}lang=${locale}`;
 }
 
-export function alternates(url: string): { locale: string; href: string }[] {
-  return [...SITE_LOCALES.map((locale) => ({ locale, href: localizedUrl(url, locale) })), { locale: "x-default", href: url }];
+export function alternates(url: string, locales: readonly string[] = SITE_LOCALES): { locale: string; href: string }[] {
+  return [...locales.map((locale) => ({ locale, href: localizedUrl(url, locale) })), { locale: "x-default", href: url }];
+}
+
+export function alternateLanguages(url: string, locales: readonly string[]): Record<string, string> {
+  return Object.fromEntries(alternates(url, locales).map((alt) => [alt.locale, alt.href]));
 }
 
 const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function sitemapXml(entries: { url: string; lastmod?: string | null; priority?: number }[]): string {
+export function sitemapXml(entries: { url: string; lastmod?: string | null; priority?: number; locales?: readonly string[] }[]): string {
   const body = entries
     .map((entry) => {
-      const links = alternates(entry.url).map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt.locale}" href="${escapeXml(alt.href)}"/>`).join("\n");
+      const links = alternates(entry.url, entry.locales).map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt.locale}" href="${escapeXml(alt.href)}"/>`).join("\n");
       const lastmod = entry.lastmod ? `\n    <lastmod>${entry.lastmod.slice(0, 10)}</lastmod>` : "";
       const priority = entry.priority !== undefined ? `\n    <priority>${entry.priority.toFixed(1)}</priority>` : "";
       return `  <url>\n    <loc>${escapeXml(entry.url)}</loc>${lastmod}${priority}\n${links}\n  </url>`;

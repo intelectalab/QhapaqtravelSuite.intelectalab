@@ -54,7 +54,7 @@ function RuleSwitch({ rule, manage, dependents }: { rule: BookingRule; manage: b
   const disabledHint = rule.locked ? `Disponible desde el plan ${rule.min_plan}` : !manage ? "Solo lectura" : undefined;
   if (disabledHint) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[12.5px] text-fg-3" title={disabledHint}>
+      <span className="inline-flex items-center gap-1.5 text-[12.5px] text-fg-3" title={disabledHint} data-testid={rule.locked ? `rule-locked:${rule.code}` : undefined}>
         {rule.locked ? <Lock size={13} /> : null}
         {rule.enabled ? "Activa" : "Inactiva"}
       </span>
@@ -65,6 +65,7 @@ function RuleSwitch({ rule, manage, dependents }: { rule: BookingRule; manage: b
       <SwitchField
         label={enabled ? "Activa" : "Inactiva"}
         name={`rule-${rule.code}`}
+        testId={`rule-toggle:${rule.code}`}
         checked={enabled}
         onCheckedChange={(next) =>
           start(async () => {
@@ -287,11 +288,11 @@ export function RulesTable({ rules, manage, plan }: { rules: BookingRule[]; mana
     { id: "actions", header: "", align: "right", mobile: "detail", cell: (rule) => (manage ? <RuleRowActions rule={rule} /> : null) },
   ];
   const metrics: MetricFilter<BookingRule>[] = [
-    { id: "on", label: "Activas", tone: "ok", icon: <Power size={19} />, note: locked ? undefined : `Plan ${plan}`, info: <p>Reglas encendidas que el sitio web, el widget, las cotizaciones y los portales aplican hoy{locked ? "" : `; la nota es tu plan contratado, que define qué reglas puedes encender`}.</p>, matches: (rule) => rule.enabled },
-    { id: "off", label: "Inactivas", tone: "mute", icon: <PowerOff size={19} />, info: <p>Reglas apagadas: desaparecen del sitio web, el widget y las cotizaciones.</p>, matches: (rule) => !rule.enabled },
-    { id: "modified", label: "Ajustadas", tone: "t1", icon: <SlidersHorizontal size={19} />, info: <p>Reglas cuyos parámetros cambiaste respecto del valor estándar.</p>, matches: (rule) => rule.modified },
-    { id: "custom", label: "Personalizadas", tone: "violet", icon: <Sparkles size={19} />, info: <p>Reglas que creó tu agencia, además de las estándar.</p>, matches: (rule) => rule.custom },
-    ...(locked ? [{ id: "locked", label: "Fuera de tu plan", tone: "warn" as const, icon: <Lock size={19} />, note: `Tu plan: ${plan}`, info: <p>Reglas disponibles desde un plan superior al tuyo; se ven con candado y no se pueden encender.</p>, matches: (rule: BookingRule) => rule.locked }] : []),
+    { id: "on", label: "Activas", icon: <Power size={19} />, note: locked ? undefined : `Plan ${plan}`, info: <p>Reglas encendidas que el sitio web, el widget, las cotizaciones y los portales aplican hoy{locked ? "" : `; la nota es tu plan contratado, que define qué reglas puedes encender`}.</p>, matches: (rule) => rule.enabled },
+    { id: "off", label: "Inactivas", icon: <PowerOff size={19} />, info: <p>Reglas apagadas: desaparecen del sitio web, el widget y las cotizaciones.</p>, matches: (rule) => !rule.enabled },
+    { id: "modified", label: "Ajustadas", icon: <SlidersHorizontal size={19} />, info: <p>Reglas cuyos parámetros cambiaste respecto del valor estándar.</p>, matches: (rule) => rule.modified },
+    { id: "custom", label: "Personalizadas", icon: <Sparkles size={19} />, info: <p>Reglas que creó tu agencia, además de las estándar.</p>, matches: (rule) => rule.custom },
+    ...(locked ? [{ id: "locked", label: "Fuera de tu plan", icon: <Lock size={19} />, note: `Tu plan: ${plan}`, info: <p>Reglas disponibles desde un plan superior al tuyo; se ven con candado y no se pueden encender.</p>, matches: (rule: BookingRule) => rule.locked }] : []),
   ];
   const filters: FilterConfig<BookingRule>[] = [
     { id: "group", label: "Grupo", options: [...RULE_GROUPS, PLAN_GROUP].filter((group) => rules.some((rule) => rule.group === group)).map((group) => ({ value: group, label: group })), value: (rule) => rule.group },
@@ -475,10 +476,10 @@ export function RuleChangesTable({ entries }: { entries: AuditEntry[] }) {
     },
   ];
   const metrics: MetricFilter<AuditEntry>[] = [
-    { id: "last", label: "Último cambio", tone: "t4", icon: <UserPen size={19} />, display: last ? formatDateTime(last.at, false) : "Sin cambios", note: last ? `${last.entity_id} · ${last.actor}` : undefined, info: <p>El cambio de reglas más reciente, con la regla y quién lo hizo.</p>, matches: (entry) => entry.code === last?.code },
-    { id: "toggle", label: "Encendidas y apagadas", tone: "ok", icon: <Power size={19} />, info: <p>Cambios que encendieron o apagaron una regla.</p>, matches: (entry) => entry.action === "activar" || entry.action === "desactivar" },
-    { id: "params", label: "Parámetros", tone: "t1", icon: <SlidersHorizontal size={19} />, info: <p>Cambios en los valores de una regla, como edades, plazos o montos.</p>, matches: (entry) => entry.action === "editar_parametros" },
-    { id: "templates", label: "Plantillas y restablecer", tone: "violet", icon: <Layers size={19} />, info: <p>Plantillas por tipo de negocio aplicadas y reglas devueltas a su valor estándar.</p>, matches: (entry) => entry.action === "aplicar_plantilla" || entry.action === "restablecer" },
+    { id: "last", label: "Último cambio", icon: <UserPen size={19} />, display: last ? formatDateTime(last.at, false) : "Sin cambios", note: last ? `${last.entity_id} · ${last.actor}` : undefined, info: <p>El cambio de reglas más reciente, con la regla y quién lo hizo.</p>, matches: (entry) => entry.code === last?.code },
+    { id: "toggle", label: "Encendidas y apagadas", icon: <Power size={19} />, info: <p>Cambios que encendieron o apagaron una regla.</p>, matches: (entry) => entry.action === "activar" || entry.action === "desactivar" },
+    { id: "params", label: "Parámetros", icon: <SlidersHorizontal size={19} />, info: <p>Cambios en los valores de una regla, como edades, plazos o montos.</p>, matches: (entry) => entry.action === "editar_parametros" },
+    { id: "templates", label: "Plantillas y restablecer", icon: <Layers size={19} />, info: <p>Plantillas por tipo de negocio aplicadas y reglas devueltas a su valor estándar.</p>, matches: (entry) => entry.action === "aplicar_plantilla" || entry.action === "restablecer" },
   ];
   const filters: FilterConfig<AuditEntry>[] = [
     { id: "action", label: "Cambio", options: [...new Set(entries.map((entry) => entry.action))].map((action) => ({ value: action, label: CHANGE_ACTIONS[action]?.label ?? action.replace(/_/g, " ") })), value: (entry) => entry.action },

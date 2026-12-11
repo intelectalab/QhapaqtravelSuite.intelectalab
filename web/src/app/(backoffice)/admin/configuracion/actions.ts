@@ -5,7 +5,7 @@ import { flag, sendAdmin, text } from "@/lib/server/admin";
 
 const PATH = "/admin/configuracion";
 
-const SWITCHES: Record<string, string[]> = { currency: ["price_with_tax", "foreign_zero_tax"], operations: ["noshow_notify_advisor", "noshow_incident", "b2b_agreement_email", "quote_offers_in_documents", "portal_doc_replace"], catalog: ["dynamic_round_after", "dynamic_rule_names_b2b"] };
+const SWITCHES: Record<string, string[]> = { currency: ["price_with_tax", "foreign_zero_tax"], operations: ["noshow_notify_advisor", "noshow_incident", "b2b_agreement_email", "quote_offers_in_documents", "portal_doc_replace", "qr_requires_in_progress"], catalog: ["dynamic_rule_names_b2b"] };
 
 export async function updateSettings(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   const section = text(form, "section") ?? "";

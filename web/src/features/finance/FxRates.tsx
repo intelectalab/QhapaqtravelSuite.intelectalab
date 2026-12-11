@@ -207,9 +207,9 @@ export function CurrenciesTable({ data }: { data: CurrenciesOverview }) {
     },
   ];
   const metrics: MetricFilter<CurrencyRow>[] = [
-    { id: "charge", label: "De cobro", tone: "t1", icon: <Coins size={19} />, info: <p>Monedas en las que el sitio y el checkout pueden cobrar.</p>, matches: (row) => row.is_charge },
-    { id: "active", label: "Activas", tone: "ok", icon: <CircleCheck size={19} />, info: <p>Monedas que se muestran en el sitio, el widget y las cotizaciones.</p>, matches: (row) => row.active },
-    { id: "inactive", label: "Inactivas", tone: "mute", icon: <CircleOff size={19} />, info: <p>Monedas apagadas que no se muestran en ningún lugar.</p>, matches: (row) => !row.active },
+    { id: "charge", label: "De cobro", icon: <Coins size={19} />, info: <p>Monedas en las que el sitio y el checkout pueden cobrar.</p>, matches: (row) => row.is_charge },
+    { id: "active", label: "Activas", icon: <CircleCheck size={19} />, info: <p>Monedas que se muestran en el sitio, el widget y las cotizaciones.</p>, matches: (row) => row.active },
+    { id: "inactive", label: "Inactivas", icon: <CircleOff size={19} />, info: <p>Monedas apagadas que no se muestran en ningún lugar.</p>, matches: (row) => !row.active },
   ];
   return <DataTable screen="admin-monedas" rows={data.currencies} columns={columns} getKey={(row) => row.code} entityLabel="monedas" searchText={(row) => `${row.code} ${row.name}`} searchPlaceholder="Buscar moneda" metrics={metrics} />;
 }

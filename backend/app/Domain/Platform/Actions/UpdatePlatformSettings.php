@@ -31,6 +31,9 @@ final class UpdatePlatformSettings
         'notices.usage_warn_pct' => 'Aviso de uso del plan',
         'notices.api_key_days' => 'Aviso de llaves de API',
         'jobs.catch_up' => 'Recuperar procesos perdidos',
+        'oauth.code_minutes' => 'Vigencia del código de autorización OAuth',
+        'oauth.access_minutes' => 'Vigencia del token de acceso OAuth',
+        'oauth.refresh_days' => 'Vigencia del token de renovación OAuth',
     ];
 
     public function __construct(private readonly PlatformSettings $settings, private readonly PlatformSession $session, private readonly PlatformAudit $audit, private readonly FormProtection $forms, private readonly OutgoingMail $mail) {}
@@ -43,6 +46,7 @@ final class UpdatePlatformSettings
                 'taxes' => ['igv_pct' => $this->settings->igv(), 'currency' => (string) $this->settings->all()['currency']],
                 'notices' => $this->settings->notices(),
                 'jobs' => $this->settings->jobs(),
+                'oauth' => $this->settings->oauth(),
                 'dunning' => $this->settings->dunning(),
                 'form_protection' => $this->forms->summary(),
                 'mfa_policy' => app(MfaPolicy::class)->platformSummary(),
@@ -69,6 +73,7 @@ final class UpdatePlatformSettings
                     'api_key_days' => (int) $data['api_key_days'],
                 ]],
                 'jobs' => ['jobs', $this->settings->jobs(), ['catch_up' => (bool) $data['catch_up']]],
+                'oauth' => ['oauth', $this->settings->oauth(), array_map(fn ($value): int => (int) $value, array_intersect_key($data, PlatformSettings::OAUTH_DEFAULTS))],
                 default => throw ApiException::notFound('La sección no existe.'),
             };
             $changed = array_filter(array_keys($after), fn (string $field): bool => json_encode($before[$field] ?? null) !== json_encode($after[$field]));

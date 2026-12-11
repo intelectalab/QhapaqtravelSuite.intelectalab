@@ -23,7 +23,16 @@ final class AgencyInbox
 
     public const FIRST_DAYS = 2;
 
+    public const FIRST_DAYS_OPTIONS = [1, 2, 3, 7, 14, 30];
+
     public function __construct(private readonly TenantSettings $settings, private readonly AgencyMailbox $mailbox) {}
+
+    public function firstDays(?array $config = null): int
+    {
+        $days = (int) (($config ?? $this->config())['first_days'] ?? self::FIRST_DAYS);
+
+        return in_array($days, self::FIRST_DAYS_OPTIONS, true) ? $days : self::FIRST_DAYS;
+    }
 
     public function config(): array
     {
@@ -83,6 +92,7 @@ final class AgencyInbox
             'port' => isset($config['port']) ? (int) $config['port'] : (self::SERVERS[$provider]['port'] ?? null),
             'encryption' => $config['encryption'] ?? (self::SERVERS[$provider]['encryption'] ?? 'ssl'),
             'folder' => $config['folder'] ?? 'INBOX',
+            'first_days' => $this->firstDays($config),
             'checked_at' => $state['checked_at'] ?? null,
             'last_status' => $state['last_status'] ?? null,
             'last_error' => $state['last_error'] ?? null,

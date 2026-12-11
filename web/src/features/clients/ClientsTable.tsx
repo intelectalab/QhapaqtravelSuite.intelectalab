@@ -112,11 +112,11 @@ const buildColumns = (canManage: boolean): Column<ClientRow>[] => [
 ];
 
 const metrics: MetricFilter<ClientRow>[] = [
-  { id: "onTrip", label: "De viaje ahora", tone: "t4", icon: <Plane size={19} />, info: <p>Clientes con una reserva cuyo viaje está en curso hoy.</p>, matches: (client) => client.onTrip },
-  { id: "balance", label: "Con saldo por cobrar", tone: "warn", icon: <Wallet size={19} />, info: <p>Clientes con cuentas por cobrar abiertas, según la columna Saldo en soles.</p>, matches: (client) => client.balancePen > 0 },
-  { id: "vip", label: "VIP y grupos", tone: "sun", icon: <Star size={19} />, info: <p>Clientes del segmento VIP o Grupos en su ficha.</p>, matches: (client) => client.segment === "VIP" || client.segment === "Grupos" },
-  { id: "companies", label: "Empresas", tone: "t1", icon: <Building2 size={19} />, info: <p>Clientes registrados como empresa en lugar de persona.</p>, matches: (client) => client.kind === "Empresa" },
-  { id: "noTrips", label: "Aún sin viajar", tone: "t3", icon: <Sprout size={19} />, info: <p>Clientes que todavía no tienen ningún viaje realizado o reservado.</p>, matches: (client) => client.trips === 0 },
+  { id: "onTrip", label: "De viaje ahora", icon: <Plane size={19} />, info: <p>Clientes con una reserva cuyo viaje está en curso hoy.</p>, matches: (client) => client.onTrip },
+  { id: "balance", label: "Con saldo por cobrar", icon: <Wallet size={19} />, info: <p>Clientes con cuentas por cobrar abiertas, según la columna Saldo en soles.</p>, matches: (client) => client.balancePen > 0 },
+  { id: "vip", label: "VIP y grupos", icon: <Star size={19} />, info: <p>Clientes del segmento VIP o Grupos en su ficha.</p>, matches: (client) => client.segment === "VIP" || client.segment === "Grupos" },
+  { id: "companies", label: "Empresas", icon: <Building2 size={19} />, info: <p>Clientes registrados como empresa en lugar de persona.</p>, matches: (client) => client.kind === "Empresa" },
+  { id: "noTrips", label: "Aún sin viajar", icon: <Sprout size={19} />, info: <p>Clientes que todavía no tienen ningún viaje realizado o reservado.</p>, matches: (client) => client.trips === 0 },
 ];
 
 const sorts: SortOption<ClientRow>[] = [

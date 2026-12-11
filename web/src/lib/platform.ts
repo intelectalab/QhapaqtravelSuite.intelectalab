@@ -78,9 +78,10 @@ export interface PlatformSettingsOverview {
     taxes: { igv_pct: number; currency: string };
     notices: { trial_days: number[]; usage_warn_pct: number; api_key_days: number };
     jobs: { catch_up: boolean };
+    oauth?: { code_minutes: number; access_minutes: number; refresh_days: number };
     dunning: { retry_days: number[]; suspend_after_last: boolean };
     form_protection: { provider: string; enabled: boolean; site_key: string; secret_set: boolean; secret_hint: string | null; verified_at: string | null; status: "activa" | "incompleta" | "apagada" };
-    mfa_policy: { off: boolean; mode: MfaPolicyMode; roles: MfaRole[]; updated_at: string | null };
+    mfa_policy: { off: boolean; mode: MfaPolicyMode; roles: MfaRole[]; console: boolean; updated_at: string | null };
     outgoing_mail: OutgoingMailSummary;
     whatsapp_webhook: { verify_token_set: boolean; callback_url: string; changed_at: string | null };
     antivirus: { driver: string; simulated: boolean; ok: boolean; message: string | null };

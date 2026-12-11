@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Actions;
 
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Mail\QueuedMail;
@@ -91,9 +92,11 @@ final class SubscribeNewsletter
     {
         $tenant = $this->context->tenant();
         $token = NewsletterLifecycle::token($code, $email);
+        $locale = app(ClientLocale::class)->forSiteVisitor();
         $base = rtrim((string) config('app.frontend_url'), '/').'/sitio/'.$tenant->subdomain.'/boletin';
-        $body = 'Hola'.($name ? " {$name}" : '').":\n\nConfirma que quieres recibir ofertas y novedades de {$tenant->commercial_name}:\n{$base}/confirmar?token={$token}\n\nSi no fuiste tú, ignora este correo. Puedes darte de baja cuando quieras:\n{$base}/baja?token={$token}";
+        $replace = ['agency' => $tenant->commercial_name, 'confirm' => ClientLocale::link("{$base}/confirmar?token={$token}", $locale), 'leave' => ClientLocale::link("{$base}/baja?token={$token}", $locale)];
+        $body = __('correos.boletin.hola', [], $locale).($name ? " {$name}" : '').__('correos.boletin.texto', $replace, $locale);
 
-        app(QueuedMail::class)->sendAsAgency($email, $name, "Confirma tu suscripción · {$tenant->commercial_name}", $body);
+        app(QueuedMail::class)->sendAsAgency($email, $name, __('correos.boletin.asunto', $replace, $locale), $body);
     }
 }

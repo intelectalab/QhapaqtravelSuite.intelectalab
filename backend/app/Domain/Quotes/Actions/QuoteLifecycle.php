@@ -6,6 +6,7 @@ namespace App\Domain\Quotes\Actions;
 
 use App\Domain\Admin\Support\ApiKeyActor;
 use App\Domain\Crm\Support\Advisors;
+use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Data\OutboundMessage;
@@ -155,8 +156,8 @@ final class QuoteLifecycle
 
     public function reassign(string $code, string $ownerId, ?string $note, User $actor): void
     {
-        if (! $actor->can('crm.records.reassign')) {
-            throw ApiException::forbidden('FORBIDDEN', 'Solo Gerencia y la administración reasignan cotizaciones.', ['crm.records.reassign']);
+        if (! $actor->can('quotes.reassign')) {
+            throw ApiException::forbidden('FORBIDDEN', 'Tu rol no tiene permiso para reasignar cotizaciones.', ['quotes.reassign']);
         }
 
         if (! app(Advisors::class)->has($ownerId)) {
@@ -501,20 +502,26 @@ final class QuoteLifecycle
         $agency = $this->context->tenant()->commercial_name;
         $total = Decimal::display((string) $version->grand_total, (string) $quote->currency);
         $valid = $quote->valid_until?->format('d/m/Y') ?? '';
+        $locale = $this->clientLocale($quote);
 
-        return trim(($message ? $message."\n\n" : '')."{$quote->title}\nTotal: {$total}\nVálida hasta: {$valid}\nVer la propuesta: {$url}\n\n{$agency}");
+        return trim(($message ? $message."\n\n" : '')."{$quote->title}\n".__('correos.cotizacion.total', ['total' => $total], $locale)."\n".__('correos.cotizacion.vigencia', ['date' => $valid], $locale)."\n".__('correos.cotizacion.enlace', ['url' => $url], $locale)."\n\n{$agency}");
+    }
+
+    private function clientLocale(Quote $quote): string
+    {
+        return app(ClientLocale::class)->forClient($quote->client_id === null ? null : (string) $quote->client_id);
     }
 
     private function mail(Quote $quote, object $version, string $recipient, ?string $message, string $url): void
     {
         $agency = $this->context->tenant()->commercial_name;
-        app(QueuedMail::class)->sendAsAgency($recipient, null, "Cotización {$quote->code} · {$agency}", $this->body($quote, $version, $message, $url));
+        app(QueuedMail::class)->sendAsAgency($recipient, null, __('correos.cotizacion.asunto', ['code' => $quote->code, 'agency' => $agency], $this->clientLocale($quote)), $this->body($quote, $version, $message, $url));
     }
 
     private function whatsapp(Quote $quote, object $version, string $phone, ?string $message, string $url): void
     {
         $agency = (string) $this->context->tenant()->commercial_name;
-        $result = app(MessagingChannel::class)->send(new OutboundMessage('whatsapp', $phone, "Cotización {$quote->code}", $this->body($quote, $version, $message, $url), 'cotizacion_enviada', ['codigo' => (string) $quote->code, 'enlace' => $url, 'agencia' => $agency]));
+        $result = app(MessagingChannel::class)->send(new OutboundMessage('whatsapp', $phone, __('correos.cotizacion.asunto_corto', ['code' => $quote->code], $this->clientLocale($quote)), $this->body($quote, $version, $message, $url), 'cotizacion_enviada', ['codigo' => (string) $quote->code, 'enlace' => $url, 'agencia' => $agency]));
 
         if (! $result->ok) {
             $this->audit->log('Cotización', (string) $quote->code, 'envio_fallido', null, 'WhatsApp · '.Str::limit((string) ($result->message ?? 'sin detalle'), 150, ''));

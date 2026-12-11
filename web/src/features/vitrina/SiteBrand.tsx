@@ -138,8 +138,8 @@ export function AuditPanel({ seo }: { seo: SeoOverview }) {
     { id: "actions", header: "", cell: (row) => <RowActions><PageSeoAction page={row} /></RowActions> },
   ];
   const metrics: MetricFilter<SeoPage>[] = [
-    { id: "good", label: "Puntaje 80 o más", tone: "ok", icon: <ShieldCheck size={19} />, matches: (row) => (row.score ?? 0) >= 80, info: <p>Páginas cuya última auditoría SEO dio 80 puntos o más.</p> },
-    { id: "issues", label: "Con pendientes", tone: "warn", icon: <CircleAlert size={19} />, matches: (row) => row.issues.length > 0, info: <p>Páginas con al menos un punto por corregir en su auditoría: título, descripción u otros.</p> },
+    { id: "good", label: "Puntaje 80 o más", icon: <ShieldCheck size={19} />, matches: (row) => (row.score ?? 0) >= 80, info: <p>Páginas cuya última auditoría SEO dio 80 puntos o más.</p> },
+    { id: "issues", label: "Con pendientes", icon: <CircleAlert size={19} />, matches: (row) => row.issues.length > 0, info: <p>Páginas con al menos un punto por corregir en su auditoría: título, descripción u otros.</p> },
   ];
   const sorts: SortOption<SeoPage>[] = [
     { id: "score", label: "Puntaje", type: "number", value: (row) => row.score },

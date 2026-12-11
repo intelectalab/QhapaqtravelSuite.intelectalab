@@ -201,7 +201,10 @@ final class ReservationWorkflow
             $this->payables->handle((string) $reservation->id, $actor);
             ReservationCancelled::dispatch((string) $reservation->id);
 
-            $this->mailer->send($reservation->id, 'Tu reserva fue cancelada', "Cancelamos tu viaje {$reservation->title}.".(BigDecimal::of($calc['refund'])->isPositive() ? " Te reembolsaremos {$reservation->currency} {$calc['refund']} en 7 a 15 días hábiles." : ''));
+            $this->mailer->send($reservation->id, 'reserva.cancelada.asunto', [
+                ['reserva.cancelada.texto', ['title' => $reservation->title]],
+                BigDecimal::of($calc['refund'])->isPositive() ? ['reserva.cancelada.reembolso', ['amount' => "{$reservation->currency} {$calc['refund']}"]] : null,
+            ]);
             $this->audit->log('Reserva', $reservation->code, 'cancelar', $reservation->status, "cancelada · penalidad {$reservation->currency} {$calc['penalty']} · reembolso {$calc['refund']}");
         });
     }

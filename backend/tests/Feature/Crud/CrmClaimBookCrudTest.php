@@ -197,7 +197,7 @@ it('responder una hoja en evaluación la deja respondida con la decisión y el e
     $this->postJson('/api/v1/crm/claim-book/REC-0019/response', ['decision' => 'Procedente en parte', 'text' => 'Se reconoce la demora y se devolverá el 30 % del servicio.', 'actions' => 'Nota de crédito'], critical())->assertOk();
 
     $claim = rowOf('crm_cases', 'REC-0019');
-    $response = json_decode((string) $claim->response, true);
+    $response = ClaimText::openResponse(json_decode((string) $claim->response, true));
     expect($claim->book_status)->toBe('answered')
         ->and($claim->status)->toBe('resuelta')
         ->and($claim->resolution)->toContain('30 %')
