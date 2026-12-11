@@ -23,6 +23,11 @@ El orden de trabajo y las dependencias están en `docs/ENTREGA-DESARROLLO.md`.
 | 34 | Cerrar la atribución: del anuncio al ingreso | prioridad-alta | [34-cerrar-la-atribucion-del-anuncio-al-ingreso.md](./34-cerrar-la-atribucion-del-anuncio-al-ingreso.md) |
 | 35 | Cadencia de seguimiento para la cotización enviada | prioridad-alta | [35-cadencia-de-seguimiento-para-la-cotizacion-envia.md](./35-cadencia-de-seguimiento-para-la-cotizacion-envia.md) |
 | 39 | Enlazar los mensajes de error de regla con su artículo de ayuda | prioridad-alta | [39-enlazar-los-mensajes-de-error-de-regla-con-su-ar.md](./39-enlazar-los-mensajes-de-error-de-regla-con-su-ar.md) |
+| 45 | [Épica] Sitio de la agencia en subdominio propio y en dominio propio | prioridad-alta | [45-sitio-de-la-agencia-en-subdominio-propio-y-en-do.md](./45-sitio-de-la-agencia-en-subdominio-propio-y-en-do.md) |
+| 46 | Middleware de Next que resuelva la agencia por host | prioridad-alta | [46-middleware-de-next-que-resuelva-la-agencia-por-h.md](./46-middleware-de-next-que-resuelva-la-agencia-por-h.md) |
+| 47 | Proveedor real de certificados para dominios propios | prioridad-alta | [47-proveedor-real-de-certificados-para-dominios-pro.md](./47-proveedor-real-de-certificados-para-dominios-pro.md) |
+| 48 | Pantalla para que la agencia registre su dominio propio | prioridad-alta | [48-pantalla-para-que-la-agencia-registre-su-dominio.md](./48-pantalla-para-que-la-agencia-registre-su-dominio.md) |
+| 49 | Infraestructura: DNS y certificado comodín para los subdominios | prioridad-alta | [49-infraestructura-dns-y-certificado-comodin-para-l.md](./49-infraestructura-dns-y-certificado-comodin-para-l.md) |
 | 6 | Teléfono: guardar en formato E.164 en lugar de los últimos 9 dígitos | prioridad-media | [06-telefono-guardar-en-formato-e-164-en-lugar-de-lo.md](./06-telefono-guardar-en-formato-e-164-en-lugar-de-lo.md) |
 | 7 | Validar el dígito verificador del RUC | prioridad-media | [07-validar-el-digito-verificador-del-ruc.md](./07-validar-el-digito-verificador-del-ruc.md) |
 | 8 | Sitio público bilingüe: falta hreflang y el idioma del documento | prioridad-media | [08-sitio-publico-bilingue-falta-hreflang-y-el-idiom.md](./08-sitio-publico-bilingue-falta-hreflang-y-el-idiom.md) |

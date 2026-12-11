@@ -56,6 +56,7 @@ La capa donde el producto compite con Bókun, Rezdy y similares. Es la apuesta c
 | #30 | Plugin de WordPress | #34 |
 | #32 | Conector de Zapier y Make | #31 |
 | #15 | Inventario dinámico de terceros | — |
+| #45 | **Épica:** sitio de la agencia en subdominio y dominio propio | — |
 
 ### Fase 4 · El resto
 
@@ -65,6 +66,9 @@ Todo lo demás, por etiqueta de prioridad. Son mejoras acotadas que no bloquean 
 
 ```
 #4  (nombres)        → #24 (exportar rooming)
+#45 (épica dominios) → #46 #47 #48 #49
+#46 + #49            → el subdominio por agencia, entregable solo
+#47 + #48            → el dominio propio del cliente
 #13 (conector OTA)   → #14 (conciliación)
 #18 (salidas SIC)    → #19 (hoja de ruta, para servicios compartidos)
 #31 (webhooks lead)  → #32 (Zapier y Make)
