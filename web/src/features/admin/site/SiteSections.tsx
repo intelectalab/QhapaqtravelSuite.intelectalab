@@ -350,8 +350,8 @@ function BrandForm({ studio }: { studio: StudioContext }) {
 function CardSample({ ratio, placeholder }: { ratio: CardRatio; placeholder?: CardPlaceholder }) {
   const fill: Record<CardPlaceholder, string> = {
     ilustracion: "bg-[linear-gradient(160deg,#28456b,#4f7fa8_55%,#f2c38b)]",
-    color: "bg-[linear-gradient(140deg,var(--brand),color-mix(in_srgb,var(--accent)_80%,var(--brand)))]",
-    logo: "bg-[linear-gradient(140deg,var(--brand),color-mix(in_srgb,var(--accent)_80%,var(--brand)))]",
+    color: "bg-brand",
+    logo: "bg-accent",
   };
   return (
     <span className="grid h-[104px] place-items-center">

@@ -5,8 +5,8 @@
 <title>Paleta de KipuControl</title>
 <style>
   :root{
-    --navy:#023577; --orange:#fe7502; --sky:#2e8ae6;
-    --plum:#8a2d6b; --teal:#0e7f76;
+    --navy:#023577; --orange:#fe7502; --steel:#4a5f7a;
+    --wine:#8c2a42; --teal:#0e7f76;
     --ok:#12875c; --warn:#96640f; --bad:#d1324f; --info:#1b6fc4;
     --ink:#16182a; --ink2:#4a4e63; --ink3:#7b8095; --line:#eceef2;
   }
@@ -16,12 +16,9 @@
   header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
   .mark{width:44px;height:44px;border-radius:11px;background:#fff;border:1px solid var(--line);
         display:grid;place-items:center;overflow:hidden}
-  h1{font-size:26px;font-weight:800;letter-spacing:-.03em;
-     background:linear-gradient(100deg,var(--navy),var(--sky));
-     -webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
   .sub{color:var(--ink3);font-size:13.5px;margin:0 0 26px 58px}
-  .band{height:8px;border-radius:99px;margin-bottom:30px;
-        background:linear-gradient(90deg,var(--navy),var(--sky) 55%,var(--orange))}
+  .band{height:8px;border-radius:99px;margin-bottom:30px;background:var(--navy)}
   h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
      color:var(--ink3);margin:26px 0 12px}
   .row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -49,7 +46,7 @@
 </svg></span>
   <h1>Paleta de KipuControl</h1>
 </header>
-<p class="sub">Construida sobre los dos colores del logotipo. Cada valor cumple el contraste mínimo accesible en el uso que se indica.</p>
+<p class="sub">Colores planos, sin degradados. Construida sobre los dos colores del logotipo; cada valor cumple el contraste mínimo accesible en el uso que se indica.</p>
 <div class="band"></div>
 
 <h2>Del logotipo</h2>
@@ -60,12 +57,12 @@
   <div class="sw"><div class="chip dark" style="background:#fe7502"><b>6,33:1 con tinta oscura</b></div>
     <div class="meta"><span class="n">Naranja de marca</span><span class="h">#FE7502</span>
     <span class="u">Solo la acción principal y los realces. Si está en todas partes, deja de llamar la atención.</span></div></div>
-  <div class="sw"><div class="chip" style="background:#2e8ae6"><b>3,56:1 con blanco</b></div>
-    <div class="meta"><span class="n">Azul cielo</span><span class="h">#2E8BE6</span>
-    <span class="u">Apoyo, no está en el logotipo. Degradados y texto grande. Nunca texto chico sobre blanco.</span></div></div>
-  <div class="sw"><div class="chip" style="background:linear-gradient(135deg,#023577,#2e8ae6 55%,#fe7502)"><b>Los tres juntos</b></div>
-    <div class="meta"><span class="n">Degradado de marca</span><span class="h">azul → cielo → naranja</span>
-    <span class="u">La franja del menú y el título de pantalla. Es lo que amarra los dos extremos.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#1b6fc4"><b>5,10:1 con blanco</b></div>
+    <div class="meta"><span class="n">Azul claro</span><span class="h">#1B6FC4</span>
+    <span class="u">Enlaces y mensajes informativos. El azul de marca es demasiado oscuro para eso.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#4a5f7a"><b>6,54:1 con blanco</b></div>
+    <div class="meta"><span class="n">Gris azulado</span><span class="h">#4A5F7A</span>
+    <span class="u">Acento secundario: comisiones, pasarelas, campañas. Apagado a propósito para no competir.</span></div></div>
 </div>
 
 <h2>Tintes de sección</h2>
@@ -76,9 +73,9 @@
   <div class="sw"><div class="chip dark" style="background:#fe7502"><b>Tinte 2</b></div>
     <div class="meta"><span class="n">Naranja</span><span class="h">#FE7502</span>
     <span class="u">Lo que pide acción del usuario.</span></div></div>
-  <div class="sw"><div class="chip" style="background:#8a2d6b"><b>Tinte 3 · 7,87:1</b></div>
-    <div class="meta"><span class="n">Ciruela</span><span class="h">#8A2D6B</span>
-    <span class="u">Antes era un rojo casi igual al de error. Ahora no se confunden.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#8c2a42"><b>Tinte 3 · 8,32:1</b></div>
+    <div class="meta"><span class="n">Vino</span><span class="h">#8C2A42</span>
+    <span class="u">Mucho más oscuro que el rojo de error, que es lo que los separa.</span></div></div>
   <div class="sw"><div class="chip" style="background:#0e7f76"><b>Tinte 4 · 4,87:1</b></div>
     <div class="meta"><span class="n">Turquesa</span><span class="h">#0E7F76</span>
     <span class="u">Operaciones. Es el que mejor convive con el azul y el naranja a la vez.</span></div></div>
@@ -97,9 +94,9 @@
     <span class="u">Corrido hacia el rosa, para separarlo del naranja.</span></div></div>
   <div class="sw"><div class="chip" style="background:#1b6fc4"><b>5,10:1</b></div>
     <div class="meta"><span class="n">Azul · informativo</span><span class="h">#1B6FC4</span>
-    <span class="u">El azul cielo en versión legible. Mismo tono, más oscuro.</span></div></div>
+    <span class="u">El mismo azul claro de arriba, en su papel de estado.</span></div></div>
 </div>
 
-<p class="note"><b>Dos decisiones que conviene conocer.</b> El ámbar de aviso y el naranja de marca son vecinos de tono: se distinguen porque el ámbar es bastante más oscuro, no por el color. Y el azul cielo no sale del logotipo: se agregó porque el azul de marca solo, en superficies grandes, queda plano.</p>
+<p class="note"><b>Tres pares que se parecen, y por qué.</b> La paleta no tiene violetas ni degradados, y eso deja menos tonos libres de lo que parece. El ámbar de aviso comparte tono con el naranja de marca y el vino con el rojo de error: en los dos casos lo que los separa es que uno es bastante más oscuro. El gris azulado comparte tono con el azul informativo y lo que los separa es la saturación: 24 % contra 76 %. Si alguien «corrige» uno de estos valores acercándolo al otro, los dos dejan de distinguirse.</p>
 </body>
 </html>

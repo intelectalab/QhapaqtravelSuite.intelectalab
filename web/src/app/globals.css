@@ -15,7 +15,7 @@
   --warn: #96640f;
   --bad: #d1324f;
   --info: #1b6fc4;
-  --violet: #5a62cf;
+  --violet: #4a5f7a;
   --mute: #7b8095;
 
   --brand: #fe7502;
@@ -23,23 +23,18 @@
   --brand-ink: var(--accent);
   --accent: #023577;
   --menu: #023577;
-  --sky: #2e8ae6;
 
   --t1: #023577;
   --t2: #fe7502;
   --t2-fg: #1b1a14;
-  --t3: #8a2d6b;
+  --t3: #8c2a42;
   --t4: #0e7f76;
 
-  --title-from: var(--t1);
-  --title-to: var(--sky);
 
   --kit-navy: #023577;
   --kit-sun: #fe7502;
 
   --shadow-card: 0 1px 2px rgb(22 24 42 / 0.04), 0 6px 20px rgb(22 24 42 / 0.04);
-  --glow-a: color-mix(in srgb, var(--t1) 11%, transparent);
-  --glow-b: color-mix(in srgb, var(--t4) 11%, transparent);
   color-scheme: light;
 }
 
@@ -57,15 +52,10 @@
   --warn: #e0a44a;
   --bad: #f0697f;
   --info: #62a8f5;
-  --violet: #9aa2ee;
+  --violet: #8fa6c2;
   --accent: color-mix(in srgb, var(--t1) 45%, #b9c2ff);
   --menu: #011d42;
-  --sky: #58a6f0;
-  --title-from: color-mix(in srgb, var(--t1) 25%, #ffffff);
-  --title-to: var(--sky);
   --shadow-card: none;
-  --glow-a: color-mix(in srgb, var(--t1) 30%, transparent);
-  --glow-b: color-mix(in srgb, var(--t4) 18%, transparent);
   color-scheme: dark;
 }
 
@@ -89,7 +79,6 @@
   --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);
   --color-menu: var(--menu);
-  --color-sky: var(--sky);
   --color-t1: var(--t1);
   --color-t2: var(--t2);
   --color-t2-fg: var(--t2-fg);
@@ -299,14 +288,11 @@
 
   .brand-band,
   .brand-line {
-    background: linear-gradient(90deg, var(--t1), var(--sky) 55%, var(--brand));
+    background: var(--t1);
   }
 
   .title-gradient {
-    background-image: linear-gradient(100deg, var(--title-from), var(--title-to));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--t1);
   }
 
   .animate-in {
@@ -314,9 +300,7 @@
   }
 
   .ambient-glow {
-    background:
-      radial-gradient(520px 260px at 78% -60px, var(--glow-a), transparent 70%),
-      radial-gradient(520px 300px at 102% 18%, var(--glow-b), transparent 70%);
+    background: none;
   }
 }
 

@@ -10,17 +10,18 @@ Los archivos de esta carpeta son el logotipo oficial, recortados del original qu
 
 ## Colores
 
-Medidos sobre el archivo original. Son los dos únicos colores de la marca.
+Los dos primeros salen de muestrear el archivo original del logotipo. Los otros dos son de apoyo: el azul de marca es demasiado oscuro para un enlace, y hacía falta un acento secundario que no compitiera con el naranja.
 
 | Color | Hex | Uso |
 | --- | --- | --- |
 | Azul KipuControl | `#023577` | Color principal: el trazo de la «K», la palabra «Kipu» |
 | Naranja KipuControl | `#FE7502` | Acento: la cuña inferior de la «K», la palabra «Control» |
-| Azul cielo | `#2E8BE6` | Color de apoyo. No está en el logotipo |
+| Azul claro | `#1B6FC4` | Enlaces y mensajes informativos |
+| Gris azulado | `#4A5F7A` | Acento secundario: comisiones, pasarelas, campañas |
 
-El azul cielo no viene del logotipo: se agregó porque el azul de marca solo, en superficies grandes, queda plano. Se usa en degradados —la franja superior del menú y el título de pantalla— y como paso intermedio hacia el naranja. **No lo use como color de texto sobre fondo claro:** da 3,56:1 y solo cumple para texto grande.
+**Colores planos, sin degradados.** No hay ni uno en la interfaz del back-office: ni en la franja del menú, ni en los títulos, ni de fondo. Tampoco hay violetas ni índigos. Las dos cosas son decisión del cliente y conviene no reintroducirlas.
 
-En modo oscuro el azul cielo se aclara a `#58A6F0` para que siga leyéndose.
+Los degradados que sí quedan en el código son funcionales y no se tocan: el velo oscuro sobre una fotografía para que el texto encima se lea, las tramas rayadas que marcan un cupo retenido o una temporada inactiva, y los paisajes de relleno del sitio público de la agencia.
 
 ### El resto de la paleta
 
@@ -28,22 +29,24 @@ Derivada de los dos colores del logotipo. El número es el contraste sobre blanc
 
 | Rol | Hex | Contraste | Para qué |
 | --- | --- | --- | --- |
-| Tinte 3 · ciruela | `#8A2D6B` | 7,87:1 | Tinte de sección |
+| Tinte 3 · vino | `#8C2A42` | 8,32:1 | Tinte de sección |
 | Tinte 4 · turquesa | `#0E7F76` | 4,87:1 | Tinte de sección. Es el que mejor convive con el azul y el naranja a la vez |
 | Verde · correcto | `#12875C` | 4,52:1 | Pagado, confirmado, cupo libre |
 | Ámbar · atención | `#96640F` | 5,09:1 | Avisos |
 | Rojo · error | `#D1324F` | 4,91:1 | Errores y bloqueos |
 | Azul · informativo | `#1B6FC4` | 5,10:1 | Mensajes informativos |
 
-Tres cosas que conviene no deshacer al tocar estos valores:
+### Tres pares que se parecen, y por qué
 
-**El ámbar es oscuro a propósito.** Comparte tono con el naranja de marca, así que lo único que los separa es la luminosidad. Si lo aclara, un aviso pasa a parecer un botón de acción.
+Sin violetas y sin degradados quedan menos tonos libres de lo que parece, así que tres pares comparten tono. Lo que los separa no es el color:
 
-**El rojo está corrido hacia el rosa.** Un rojo más cálido se confundiría con el naranja de marca en una tabla llena de estados.
+**El ámbar y el naranja de marca.** Los separa la luminosidad: el ámbar es bastante más oscuro. Si lo aclara, un aviso pasa a parecer un botón de acción.
 
-**El tinte 3 era rojo y ahora es ciruela.** El valor anterior, `#B3263E`, estaba a siete grados de tono del rojo de error: una tarjeta de sección parecía un error. La ciruela está a veintinueve grados y ya no se confunden.
+**El vino y el rojo de error.** Igual: el vino está a 8,32:1 y el rojo a 4,91:1. El valor anterior del tinte 3 era `#B3263E`, casi idéntico al rojo de error, y una tarjeta de sección parecía un error.
 
-Si existe un manual de marca con valores oficiales, esos mandan sobre estos: lo de arriba sale de muestrear el PNG, no de una especificación.
+**El gris azulado y el azul informativo.** Aquí los separa la saturación: 24 % contra 76 %. El gris está apagado a propósito.
+
+Si alguien «corrige» uno de estos seis valores acercándolo a su pareja, los dos dejan de distinguirse.
 
 ## En la aplicación
 

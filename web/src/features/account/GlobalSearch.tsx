@@ -102,7 +102,7 @@ export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCR
         data-testid="global-search"
         className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-bg px-3 text-left text-fg-3 transition hover:border-fg-3/40 md:max-w-[520px]"
       >
-        <span className="grid h-6 w-6 flex-none place-items-center rounded-md bg-gradient-to-br from-t1 to-t4 text-white">
+        <span className="grid h-6 w-6 flex-none place-items-center rounded-md bg-t1 text-white">
           <Sparkles size={13} strokeWidth={2.2} />
         </span>
         <span className="min-w-0 flex-1 truncate text-[13.5px]">
