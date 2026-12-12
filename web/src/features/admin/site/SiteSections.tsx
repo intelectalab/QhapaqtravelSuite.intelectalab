@@ -27,12 +27,12 @@ import type { SiteSectionKey } from "./sections";
 import type { StudioContext } from "./SiteStudio";
 
 const SITE_COLORS: ColorRoleSpec[] = [
-  { key: "brand", label: "Color principal", hint: "Botones de reservar y cotizar, el logo y los enlaces activos del menú.", presets: ["#e8a33d", "#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
-  { key: "accent", label: "Color de acento", hint: "Enlaces, iconos, etiquetas y el brillo del encabezado.", presets: ["#26357a", "#1e40af", "#0e7490", "#2c7a66", "#7a5af8", "#b45309", "#be185d"] },
+  { key: "brand", label: "Color principal", hint: "Botones de reservar y cotizar, el logo y los enlaces activos del menú.", presets: ["#fe7502", "#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
+  { key: "accent", label: "Color de acento", hint: "Enlaces, iconos, etiquetas y el brillo del encabezado.", presets: ["#023577", "#1e40af", "#0e7490", "#2c7a66", "#7a5af8", "#b45309", "#be185d"] },
   { key: "menu", label: "Color oscuro", hint: "Fondo del encabezado de la portada, del aviso superior y del pie.", presets: ["#141a33", "#0f172a", "#1c1917", "#14281f", "#2a1430", "#1e293b", "#3b0d18"] },
 ];
 
-const SITE_ACTUAL_PALETTE = { brand: "#e8a33d", accent: "#26357a", menu: "#141a33" };
+const SITE_ACTUAL_PALETTE = { brand: "#fe7502", accent: "#023577", menu: "#141a33" };
 
 const SECTION_HINTS: Record<SiteSectionId, string> = {
   destinations: "Hasta 6 destinos con sus tours.",

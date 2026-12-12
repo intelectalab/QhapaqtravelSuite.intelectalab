@@ -5,7 +5,8 @@ Los archivos de esta carpeta son el logotipo oficial, recortados del original qu
 | Archivo | Qué es | Dónde usarlo |
 | --- | --- | --- |
 | `kipucontrol-horizontal.png` | Logotipo completo: isotipo más texto | Cabecera del back-office, correos, documentos generados, landing |
-| `kipucontrol-isotipo.png` | Solo la «K», cuadrado | Favicon, icono de la aplicación móvil, avatar, espacios angostos |
+| `kipucontrol-isotipo.png` | Solo la «K», cuadrado | Icono de la aplicación móvil, avatar, espacios angostos |
+| `kipucontrol-isotipo.svg` | La «K» en vector, sin placa | Impresos, piezas grandes, punto de partida para el diseñador |
 
 ## Colores
 
@@ -18,8 +19,10 @@ Medidos sobre el archivo original. Son los dos únicos colores de la marca.
 
 Si existe un manual de marca con valores oficiales, esos mandan sobre estos: lo de arriba sale de muestrear el PNG, no de una especificación.
 
-## Lo que falta
+## En la aplicación
 
-`web/public/marca/` todavía tiene dos marcas provisionales (`kit.svg` y `prototipo.svg`) que son figuras genéricas sin relación con KipuControl, y son las que la aplicación sirve hoy a través de `web/src/lib/brand.ts`. Hay que reemplazarlas por la marca real en SVG. Está levantado como incidencia en el repositorio.
+`web/public/marca/kipucontrol.svg` es la marca que sirve la aplicación: la misma «K» sobre una placa blanca redondeada. La placa no es un capricho. El menú lateral es azul oscuro en los dos temas, y sobre ese fondo el azul del logotipo casi desaparece; la placa lo resuelve sin inventar una versión invertida. Sobre fondo blanco la placa no se nota.
 
-Para el SVG conviene pedir el vector original al diseñador en lugar de vectorizar el PNG: el isotipo son formas geométricas simples y un trazado automático deja los bordes sucios.
+Ese SVG salió de vectorizar el PNG del cliente, no del archivo original del diseñador. Funciona y se ve limpio hasta 16 px, pero **conviene pedir el vector original** y reemplazarlo: el isotipo son formas geométricas simples y un vector hecho a mano siempre queda mejor que un trazado automático.
+
+`kit.svg` y `prototipo.svg` siguen ahí como alternativas en el selector de logo de la consola. Ya no son el valor por omisión.

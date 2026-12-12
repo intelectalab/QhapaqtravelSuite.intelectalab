@@ -18,14 +18,14 @@
   --violet: #7a5af8;
   --mute: #7b8095;
 
-  --brand: #e8a33d;
+  --brand: #fe7502;
   --brand-fg: #141a33;
   --brand-ink: var(--accent);
-  --accent: #26357a;
+  --accent: #023577;
   --menu: #141a33;
 
-  --t1: #26357a;
-  --t2: #e8a33d;
+  --t1: #023577;
+  --t2: #fe7502;
   --t2-fg: #1b1a14;
   --t3: #b3263e;
   --t4: #2c7a66;
@@ -33,8 +33,8 @@
   --title-from: var(--t1);
   --title-to: color-mix(in srgb, var(--t1) 45%, #8b5cf6);
 
-  --kit-navy: #0a3a73;
-  --kit-sun: #f4b400;
+  --kit-navy: #023577;
+  --kit-sun: #fe7502;
 
   --shadow-card: 0 1px 2px rgb(22 24 42 / 0.04), 0 6px 20px rgb(22 24 42 / 0.04);
   --glow-a: color-mix(in srgb, var(--t1) 11%, transparent);
