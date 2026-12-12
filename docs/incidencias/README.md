@@ -10,6 +10,7 @@ El orden de trabajo y las dependencias están en `docs/ENTREGA-DESARROLLO.md`.
 | --- | --- | --- | --- |
 | 2 | Facturación electrónica: no existe adaptador real de OSE | bloqueante | [02-facturacion-electronica-no-existe-adaptador-real.md](./02-facturacion-electronica-no-existe-adaptador-real.md) |
 | 3 | Factura de plataforma: falta la emisión ante SUNAT | bloqueante | [03-factura-de-plataforma-falta-la-emision-ante-suna.md](./03-factura-de-plataforma-falta-la-emision-ante-suna.md) |
+| 51 | composer audit bloquea el CI: actualizar laravel/framework a 12.76 | bloqueante | [51-composer-audit-bloquea-el-ci-actualizar-laravel.md](./51-composer-audit-bloquea-el-ci-actualizar-laravel.md) |
 | 4 | Separar nombres y apellidos en las tablas de persona | prioridad-alta | [04-separar-nombres-y-apellidos-en-las-tablas-de-per.md](./04-separar-nombres-y-apellidos-en-las-tablas-de-per.md) |
 | 5 | Cifrar el número de documento del pasajero | prioridad-alta | [05-cifrar-el-numero-de-documento-del-pasajero.md](./05-cifrar-el-numero-de-documento-del-pasajero.md) |
 | 13 | [Épica] Conector real de OTA: Viator, GetYourGuide y Civitatis | prioridad-alta | [13-conector-real-de-ota-viator-getyourguide-y-civit.md](./13-conector-real-de-ota-viator-getyourguide-y-civit.md) |

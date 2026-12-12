@@ -6,7 +6,13 @@ Mapa del trabajo pendiente tras la auditoría del 10 y 11 de diciembre de 2026 s
 
 El detalle de cada punto —evidencia, propuesta de diseño y criterio de aceptación— está en la incidencia correspondiente del repositorio. Este documento da el orden, las dependencias y lo que hay que decidir antes de programar.
 
-## Lo primero: dos decisiones de negocio
+## Lo primero de todo: el CI está bloqueado
+
+La incidencia **#51** tiene que resolverse antes que cualquier otra cosa. `composer audit` falla por avisos de seguridad de Laravel publicados el 9 de diciembre, y eso bloquea **todos** los pull requests, incluidos los que no tocan el backend.
+
+Es un cambio de una línea: `cd backend && composer update laravel/framework`. Hasta que esté hecho, nada se puede fusionar con el CI en verde.
+
+## Después: dos decisiones de negocio
 
 Ninguna de las dos es técnica, y las dos bloquean trabajo. Conviene tomarlas antes de abrir cualquier rama.
 
@@ -22,6 +28,7 @@ Lo que sale caro si se deja para después, porque implica migrar datos ya cargad
 
 | # | Qué | Por qué ahora |
 | --- | --- | --- |
+| #51 | Actualizar Laravel | Bloquea el CI de todos los PR |
 | #2 | Adaptador real de OSE | Sin esto no se puede operar legalmente en Perú |
 | #3 | Emisión SUNAT de la factura de plataforma | Sin esto no se puede cobrar la suscripción |
 | #4 | Separar nombres y apellidos | Migrar con datos cargados cuesta mucho más |
