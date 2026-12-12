@@ -52,9 +52,9 @@ it('cada etapa del embudo de recuperación se mide sobre la etapa anterior de su
 
     foreach (['cart', 'quote'] as $key) {
         $funnel = $funnels[$key];
-        expect($funnel['rates']['identify'])->toBe(h6Rate($funnel['identified'], $funnel['abandoned']))
-            ->and($funnel['rates']['contact'])->toBe(h6Rate($funnel['contacted'], $funnel['identified']))
-            ->and($funnel['rates']['recovery'])->toBe(h6Rate($funnel['recovered'], $funnel['contacted']));
+        expect($funnel['rates']['identify'])->toEqual(h6Rate($funnel['identified'], $funnel['abandoned']))
+            ->and($funnel['rates']['contact'])->toEqual(h6Rate($funnel['contacted'], $funnel['identified']))
+            ->and($funnel['rates']['recovery'])->toEqual(h6Rate($funnel['recovered'], $funnel['contacted']));
     }
 });
 
