@@ -6,6 +6,16 @@ Monorepo: `backend/` (Laravel 12, PHP 8.4, PostgreSQL 17, Redis 8) · `web/` (Ne
 
 La interfaz, los mensajes de error, los nombres de rama y los mensajes de commit van en español.
 
+## Dos marcas, no una
+
+El repositorio sirve **dos productos** y los dos nombres son correctos:
+
+- **KipuControl** (`kipucontrol.com`) es el SaaS que se le vende a la agencia de viajes.
+- **Rutas Libres** (`rutaslibres.pe`) es la vitrina gratuita donde varias agencias publican free tours, con su propio blog en Payload CMS y su propia base de datos. Está definida en las especificaciones 22 y 24.
+
+`rutaslibres` en el código **no es un error ni un nombre viejo**: aparece en 93 archivos, en la columna `site` de `platform_blog_posts`, en `ShowcaseRules`, en el CMS y en los respaldos. No lo renombre ni lo quite por su cuenta. El nombre figura como provisional en la especificación 22; si alguna vez cambia, es una decisión de negocio, no una limpieza.
+
+
 ## Comandos
 
 ```bash

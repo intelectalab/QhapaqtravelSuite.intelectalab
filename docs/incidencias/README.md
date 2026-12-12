@@ -49,6 +49,7 @@ El orden de trabajo y las dependencias están en `docs/ENTREGA-DESARROLLO.md`.
 | 41 | Primeros pasos por rol, descartables y en un solo lugar | prioridad-media | [41-primeros-pasos-por-rol-descartables-y-en-un-solo.md](./41-primeros-pasos-por-rol-descartables-y-en-un-solo.md) |
 | 43 | [Épica] Asistente de ayuda con IA, habilitado por el administrador | prioridad-media | [43-asistente-de-ayuda-con-ia-habilitado-por-el-admi.md](./43-asistente-de-ayuda-con-ia-habilitado-por-el-admi.md) |
 | 52 | Reemplazar los logotipos provisionales por la marca real | prioridad-media | [52-reemplazar-los-logotipos-provisionales-por-la-ma.md](./52-reemplazar-los-logotipos-provisionales-por-la-ma.md) |
+| 54 | La marca está definida en tres sitios con colores distintos | prioridad-media | [54-la-marca-esta-definida-en-tres-sitios-con-colore.md](./54-la-marca-esta-definida-en-tres-sitios-con-colore.md) |
 | 9 | Texto alternativo en las imágenes del sitio público | prioridad-baja | [09-texto-alternativo-en-las-imagenes-del-sitio-publ.md](./09-texto-alternativo-en-las-imagenes-del-sitio-publ.md) |
 | 11 | Migrar a modelos Eloquent las tablas con dato personal o con dinero | prioridad-baja | [11-migrar-a-modelos-eloquent-las-tablas-con-dato-pe.md](./11-migrar-a-modelos-eloquent-las-tablas-con-dato-pe.md) |
 | 12 | Endurecer el SQL interpolado en actualizaciones de cupo | prioridad-baja | [12-endurecer-el-sql-interpolado-en-actualizaciones.md](./12-endurecer-el-sql-interpolado-en-actualizaciones.md) |
