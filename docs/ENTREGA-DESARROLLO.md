@@ -22,6 +22,20 @@ La incidencia **#51** tiene que resolverse antes que cualquier otra cosa. `compo
 
 Es un cambio de una línea: `cd backend && composer update laravel/framework`. Hasta que esté hecho, nada se puede fusionar con el CI en verde.
 
+## La marca ya está aplicada
+
+El **PR #53** trae el logotipo real y la paleta, y además contiene todo lo del PR #44: la documentación de entrega, las incidencias y el prototipo. **Fusionando el #53 no hace falta fusionar el #44.**
+
+Qué trae, en concreto:
+
+- El logotipo oficial en `web/public/marca/kipucontrol.svg`, ya como valor por omisión del selector de logo. Antes se servía un cuadro azul con un paisaje que no tenía nada que ver con KipuControl, y que además se publicaba como logotipo del sitio en los datos estructurados.
+- La paleta derivada del logotipo: azul `#023577`, naranja `#FE7502` y el resto, todos con su contraste medido. Está en `docs/marca/LEEME.md` y se puede ver de un vistazo abriendo `docs/marca/paleta.html`.
+- Colores planos. No hay degradados en el back-office, ni violetas. Es decisión del cliente.
+
+Antes de tocar un color, lea la sección «Tres pares que se parecen» de `docs/marca/LEEME.md`. Hay tres parejas que comparten tono y se distinguen por luminosidad o por saturación: si alguien «corrige» uno de esos valores acercándolo al otro, los dos dejan de distinguirse.
+
+**Lo que queda abierto de marca:** la incidencia **#52** (pedir el vector original al diseñador, icono de la aplicación móvil, logotipo en correos y documentos generados) y la **#54** (el sistema de diseño de `docs/kit/design/` todavía tiene un tercer juego de colores, distinto del logotipo y del que renderiza la aplicación).
+
 ## Después: dos decisiones de negocio
 
 Ninguna de las dos es técnica, y las dos bloquean trabajo. Conviene tomarlas antes de abrir cualquier rama.
@@ -80,7 +94,7 @@ La capa donde el producto compite con Bókun, Rezdy y similares. Es la apuesta c
 
 ### Fase 4 · El resto
 
-Todo lo demás, por etiqueta de prioridad. Son mejoras acotadas que no bloquean nada: #7, #8, #9, #10, #11, #12, #16, #17, #21, #22, #23, #24, #25, #28, #29, #36, #37, #40, #41, #42, #43, #52.
+Todo lo demás, por etiqueta de prioridad. Son mejoras acotadas que no bloquean nada: #7, #8, #9, #10, #11, #12, #16, #17, #21, #22, #23, #24, #25, #28, #29, #36, #37, #40, #41, #42, #43, #52, #54.
 
 ## Dependencias que conviene no romper
 
