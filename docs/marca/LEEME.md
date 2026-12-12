@@ -38,16 +38,22 @@ Derivada de los dos colores del logotipo. El número es el contraste sobre blanc
 
 ### Quién manda en cada sitio
 
-**El azul rellena, el naranja marca.** Es el reparto del propio logotipo, donde el azul es la masa y el naranja la cuña chica.
+Tres colores y tres trabajos distintos. Ninguno hace el trabajo de otro.
 
 | Elemento | Color |
 | --- | --- |
-| Botón de acción principal | Azul de marca con texto blanco (`--action`) |
-| Menú lateral | Azul de marca |
-| Avatar de la agencia, contadores, barra de sección abierta | Naranja |
+| Menú lateral, títulos | Azul de marca `#023577` |
+| Botón de acción principal | Turquesa `#0C6F68` con texto blanco (`--action`) |
+| Avatar de la agencia, contadores, barra de sección abierta | Naranja `#FE7502` |
 | Botón secundario | Blanco con borde gris |
 
-El botón principal iba en naranja relleno. Cumplía contraste, pero un bloque naranja saturado de ese tamaño domina la tarjeta y le quita peso a todo lo demás. En azul da 11,81:1 y la pantalla queda tranquila.
+El botón principal pasó por tres colores antes de quedar en turquesa, y conviene saber por qué, para no volver atrás:
+
+**Naranja relleno.** Cumplía contraste con su tinta oscura, 6,33:1, pero un bloque naranja saturado de ese tamaño domina la tarjeta y le quita peso a todo lo demás.
+
+**Azul de marca.** Resolvía el peso, 11,81:1, pero dejaba el producto azul de punta a punta: menú azul, título azul y botón azul.
+
+**Turquesa.** Rompe la monotonía sin agregar un color nuevo —ya era el tinte de Operaciones—, conjuga con el azul del menú y con el naranja, y queda en 6,02:1. En modo oscuro se aclara a `#118178` para que el botón se despegue del fondo.
 
 **No apague el naranja.** Con el botón en azul le quedan tres trabajos y los tres son chicos. Además, sobre el menú azul el naranja está en 4,36:1, justo encima del mínimo de 3:1 que le corresponde por no ser texto: bajarle la saturación al 80 % lo deja en 3,73:1 y la barra de sección se empieza a perder. El naranja del logotipo, tal cual, es el que mejor funciona ahí.
 
