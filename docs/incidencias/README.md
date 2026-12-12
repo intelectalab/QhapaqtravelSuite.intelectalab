@@ -29,7 +29,7 @@ El orden de trabajo y las dependencias están en `docs/ENTREGA-DESARROLLO.md`.
 | 47 | Proveedor real de certificados para dominios propios | prioridad-alta | [47-proveedor-real-de-certificados-para-dominios-pro.md](./47-proveedor-real-de-certificados-para-dominios-pro.md) |
 | 48 | Pantalla para que la agencia registre su dominio propio | prioridad-alta | [48-pantalla-para-que-la-agencia-registre-su-dominio.md](./48-pantalla-para-que-la-agencia-registre-su-dominio.md) |
 | 49 | Infraestructura: DNS y certificado comodín para los subdominios | prioridad-alta | [49-infraestructura-dns-y-certificado-comodin-para-l.md](./49-infraestructura-dns-y-certificado-comodin-para-l.md) |
-| 50 | [Épica] Renombrar el producto a RutaMatriz | prioridad-alta | [50-renombrar-el-producto-a-rutamatriz.md](./50-renombrar-el-producto-a-rutamatriz.md) |
+| 50 | Apuntar el despliegue a kipucontrol.com | prioridad-alta | [50-apuntar-el-despliegue-a-kipucontrol-com.md](./50-apuntar-el-despliegue-a-kipucontrol-com.md) |
 | 6 | Teléfono: guardar en formato E.164 en lugar de los últimos 9 dígitos | prioridad-media | [06-telefono-guardar-en-formato-e-164-en-lugar-de-lo.md](./06-telefono-guardar-en-formato-e-164-en-lugar-de-lo.md) |
 | 7 | Validar el dígito verificador del RUC | prioridad-media | [07-validar-el-digito-verificador-del-ruc.md](./07-validar-el-digito-verificador-del-ruc.md) |
 | 8 | Sitio público bilingüe: falta hreflang y el idioma del documento | prioridad-media | [08-sitio-publico-bilingue-falta-hreflang-y-el-idiom.md](./08-sitio-publico-bilingue-falta-hreflang-y-el-idiom.md) |
@@ -48,6 +48,7 @@ El orden de trabajo y las dependencias están en `docs/ENTREGA-DESARROLLO.md`.
 | 40 | Incluir la ayuda en el buscador global | prioridad-media | [40-incluir-la-ayuda-en-el-buscador-global.md](./40-incluir-la-ayuda-en-el-buscador-global.md) |
 | 41 | Primeros pasos por rol, descartables y en un solo lugar | prioridad-media | [41-primeros-pasos-por-rol-descartables-y-en-un-solo.md](./41-primeros-pasos-por-rol-descartables-y-en-un-solo.md) |
 | 43 | [Épica] Asistente de ayuda con IA, habilitado por el administrador | prioridad-media | [43-asistente-de-ayuda-con-ia-habilitado-por-el-admi.md](./43-asistente-de-ayuda-con-ia-habilitado-por-el-admi.md) |
+| 52 | Reemplazar los logotipos provisionales por la marca real | prioridad-media | [52-reemplazar-los-logotipos-provisionales-por-la-ma.md](./52-reemplazar-los-logotipos-provisionales-por-la-ma.md) |
 | 9 | Texto alternativo en las imágenes del sitio público | prioridad-baja | [09-texto-alternativo-en-las-imagenes-del-sitio-publ.md](./09-texto-alternativo-en-las-imagenes-del-sitio-publ.md) |
 | 11 | Migrar a modelos Eloquent las tablas con dato personal o con dinero | prioridad-baja | [11-migrar-a-modelos-eloquent-las-tablas-con-dato-pe.md](./11-migrar-a-modelos-eloquent-las-tablas-con-dato-pe.md) |
 | 12 | Endurecer el SQL interpolado en actualizaciones de cupo | prioridad-baja | [12-endurecer-el-sql-interpolado-en-actualizaciones.md](./12-endurecer-el-sql-interpolado-en-actualizaciones.md) |

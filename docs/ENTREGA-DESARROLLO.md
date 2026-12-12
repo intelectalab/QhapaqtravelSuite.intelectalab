@@ -1,10 +1,20 @@
 # Entrega a desarrollo · diciembre de 2026
 
-El producto se llama **RutaMatriz** y se servirá desde `rutamatriz.com`. El código todavía lleva el nombre anterior, KipuControl; el cambio está planificado en la incidencia #50.
+El producto se llama **KipuControl** y se servirá desde `kipucontrol.com`. El logotipo y los colores de marca están en `docs/marca/`. Hoy el despliegue apunta a `kipucontrol.intelectalab.com`; el cambio está en la incidencia #50.
 
 Mapa del trabajo pendiente tras la auditoría del 10 y 11 de diciembre de 2026 sobre el commit `79fc083`.
 
 El detalle de cada punto —evidencia, propuesta de diseño y criterio de aceptación— está en la incidencia correspondiente del repositorio. Este documento da el orden, las dependencias y lo que hay que decidir antes de programar.
+
+## Paso cero: activar la guía de Claude
+
+El repositorio trae `docs/GUIA-PARA-CLAUDE.md`, que resume la arquitectura, los comandos y las cinco reglas que no se rompen. Claude Code lo lee solo si se llama `CLAUDE.md` y está en la raíz:
+
+```bash
+cp docs/GUIA-PARA-CLAUDE.md CLAUDE.md
+```
+
+Hay que hacerlo una vez por copia del repositorio. `.gitignore` ignora `CLAUDE.md` y `AGENTS.md` en cualquier carpeta, así que el archivo de la raíz no se sube y cada quien lo arma de su lado. Si prefieren que vaya versionado y que nadie tenga que copiarlo, hay que quitar esas líneas de `.gitignore`; es una decisión del equipo.
 
 ## Lo primero de todo: el CI está bloqueado
 
@@ -59,27 +69,27 @@ La capa donde el producto compite con Bókun, Rezdy y similares. Es la apuesta c
 
 | # | Qué | Depende de |
 | --- | --- | --- |
+| #50 | Apuntar el despliegue a `kipucontrol.com` | Antes que #45, define el dominio |
 | #13 | Conector real de OTA | — |
 | #14 | Conciliación de liquidaciones de OTA | #13 |
 | #31 | Webhooks de lead y de oportunidad | — |
 | #30 | Plugin de WordPress | #34 |
 | #32 | Conector de Zapier y Make | #31 |
 | #15 | Inventario dinámico de terceros | — |
-| #45 | **Épica:** sitio de la agencia en subdominio y dominio propio | — |
-| #50 | **Épica:** renombrar el producto a RutaMatriz | — |
+| #45 | **Épica:** sitio de la agencia en subdominio y dominio propio | #50 |
 
 ### Fase 4 · El resto
 
-Todo lo demás, por etiqueta de prioridad. Son mejoras acotadas que no bloquean nada: #7, #8, #9, #10, #11, #12, #16, #17, #21, #22, #23, #24, #25, #28, #29, #36, #37, #40, #41, #42, #43.
+Todo lo demás, por etiqueta de prioridad. Son mejoras acotadas que no bloquean nada: #7, #8, #9, #10, #11, #12, #16, #17, #21, #22, #23, #24, #25, #28, #29, #36, #37, #40, #41, #42, #43, #52.
 
 ## Dependencias que conviene no romper
 
 ```
 #4  (nombres)        → #24 (exportar rooming)
+#50 (dominio)        → #45 (épica dominios)
 #45 (épica dominios) → #46 #47 #48 #49
 #46 + #49            → el subdominio por agencia, entregable solo
 #47 + #48            → el dominio propio del cliente
-#50 (marca)          → fase 1 ya; la fase 3 solo si el despliegue migra
 #13 (conector OTA)   → #14 (conciliación)
 #18 (salidas SIC)    → #19 (hoja de ruta, para servicios compartidos)
 #31 (webhooks lead)  → #32 (Zapier y Make)
