@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Mail, MessageCircle, Pause, Play, Plus, Repeat2, Send, ShoppingCart, FileText, Undo2 } from "lucide-react";
+import { CalendarClock, Coins, Mail, MessageCircle, Pause, Play, Plus, Repeat2, Send, ShoppingCart, FileText, Undo2 } from "lucide-react";
 import { useActionState, useState } from "react";
 import { saveRecoveryFlow, toggleRecoveryFlow } from "@/app/(backoffice)/marketing/recuperacion/actions";
 import { DataTable } from "@/components/table/DataTable";
@@ -8,17 +8,20 @@ import { RowIcon } from "@/components/table/RowActions";
 import { Button } from "@/components/ui/Button";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
+import { TintCardTitle, TintTile } from "@/components/ui/Tinted";
+import { FunnelBars, percentOrDash } from "@/features/marketing/FunnelBars";
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 import { delayLabel, labelOptions, type RecoveryAttempt, type RecoveryFlow, type RecoveryOverview } from "@/lib/growth";
 import type { StepResult } from "@/lib/server/resource";
 import { toneStyle } from "@/lib/tone";
-import { PlanNotice, StatusPill } from "./GrowthUi";
+import { KpiRow, PlanNotice, StatusPill } from "./GrowthUi";
 
 const initial: StepResult = { message: null, done: false };
 
@@ -116,6 +119,19 @@ function FlowCard({ flow, overview, index }: { flow: RecoveryFlow; overview: Rec
           <span style={{ width: `${Math.min(100, rate)}%` }} className="block h-full origin-left bg-ok motion-safe:animate-[fill-x_620ms_cubic-bezier(0.4,0,0.2,1)_backwards]" />
         </div>
       </div>
+      {flow.steps.length > 0 && (
+        <ul className="grid gap-1.5" data-testid={`recovery-steps-${flow.code}`}>
+          {flow.steps.map((step) => (
+            <li key={step.attempt_no} className="rounded-lg border border-line-2 px-2.5 py-2 transition-colors hover:bg-surface-2" title={`Intento ${step.attempt_no}: ${step.sent} enviados, ${step.opened} abiertos, ${step.clicked} con clic, ${step.recovered} recuperados`}>
+              <p className="mb-1 flex justify-between text-[11.5px] text-fg-3">
+                <span>Intento {step.attempt_no}</span>
+                <span>{step.revenue && Number(step.revenue) > 0 ? formatMoney(step.revenue, "PEN", { compact: true }) : percentOrDash(step.rate, 0)}</span>
+              </p>
+              <FunnelBars compact stages={[{ label: "Enviados", value: step.sent }, { label: "Abiertos", value: step.opened }, { label: "Clics", value: step.clicked }, { label: "Recuperados", value: step.recovered }]} />
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
         <span className="text-[12.5px] text-fg-3">{flow.stats.recovered_amount && Number(flow.stats.recovered_amount) > 0 ? `${formatMoney(flow.stats.recovered_amount)} recuperados` : `${flow.stats.scheduled} programados`}</span>
         <div className="flex items-center gap-2">
@@ -160,6 +176,47 @@ function AttemptsTable({ attempts, overview }: { attempts: RecoveryAttempt[]; ov
   );
 }
 
+function RecoveryFunnels({ overview }: { overview: RecoveryOverview }) {
+  const { cart, quote, abandoned_minutes } = overview.funnels;
+  const total = overview.kpis.recovered_amount ?? "0";
+  const cards = [
+    { key: "cart", title: "Carritos", icon: ShoppingCart, funnel: cart, first: "Abandonados", info: `Carritos con productos que se marcaron como abandonados o vencidos, o que siguen activos sin cambios por más de ${abandoned_minutes} minutos (se cambia en Medición de Campañas). Identificados son los que tienen un cliente con correo o teléfono.` },
+    { key: "quote", title: "Cotizaciones", icon: FileText, funnel: quote, first: "Sin avanzar", info: "Cotizaciones enviadas que el flujo de recuperación tomó porque el cliente no respondió." },
+  ];
+
+  return (
+    <div data-testid="recovery-funnels">
+      <KpiRow>
+        <TintTile icon={ShoppingCart} label="Carritos abandonados" value={formatNumber(cart.abandoned)} note={`${formatNumber(cart.identified)} con datos de contacto`} info={<p>{cards[0].info}</p>} />
+        <TintTile icon={Send} label="Contactados" value={formatNumber(cart.contacted + quote.contacted)} note={`Carritos ${percentOrDash(cart.rates.contact, 0)} · cotizaciones ${percentOrDash(quote.rates.contact, 0)} de los identificados`} info={<p>Carritos y cotizaciones a los que se les envió al menos un intento de recuperación. Cada porcentaje se calcula sobre los identificados de su propio embudo: carritos sobre carritos y cotizaciones sobre cotizaciones.</p>} />
+        <TintTile icon={Undo2} label="Recuperados" value={formatNumber(cart.recovered + quote.recovered)} note={`Carritos ${percentOrDash(cart.rates.recovery, 0)} · cotizaciones ${percentOrDash(quote.rates.recovery, 0)} de los contactados`} info={<p>Intentos que terminaron en una reserva creada desde el carrito o la cotización. Cada porcentaje se calcula sobre los contactados de su propio embudo.</p>} />
+        <TintTile icon={Coins} label="Ingreso recuperado" value={formatMoney(total)} note="En soles" info={<p>Total de las reservas recuperadas, convertido a soles con el tipo de cambio de cada reserva.</p>} />
+      </KpiRow>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {cards.map((card) => (
+          <article key={card.key} className="lift rounded-xl border border-line p-4">
+            <TintCardTitle icon={card.icon} title={card.title} aside={<InfoTip label={`De dónde sale: ${card.title}`}>{card.info}</InfoTip>} />
+            <FunnelBars
+              stages={[
+                { label: card.first, value: card.funnel.abandoned },
+                { label: "Identificados", value: card.funnel.identified },
+                { label: "Contactados", value: card.funnel.contacted },
+                { label: "Abiertos", value: card.funnel.opened },
+                { label: "Clics", value: card.funnel.clicked },
+                { label: "Recuperados", value: card.funnel.recovered },
+              ]}
+            />
+            <p className="mt-3 text-[12px] text-fg-3">
+              {card.funnel.revenue && Number(card.funnel.revenue) > 0 ? `${formatMoney(card.funnel.revenue)} recuperados · ` : ""}
+              {percentOrDash(card.funnel.rates.recovery, 0)} de los contactados
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function RecoveryBoard({ overview, attempts }: { overview: RecoveryOverview; attempts: RecoveryAttempt[] }) {
   return (
     <>
@@ -188,6 +245,7 @@ export function RecoveryBoard({ overview, attempts }: { overview: RecoveryOvervi
                 </>
               ),
             },
+            { id: "embudo", label: "Embudo", content: <RecoveryFunnels overview={overview} /> },
             { id: "intentos", label: "Intentos", count: attempts.length, content: <AttemptsTable attempts={attempts} overview={overview} /> },
           ]}
         />

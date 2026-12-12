@@ -409,7 +409,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
         {date && error && paxErrors.length === 0 && <p className="rounded-xl bg-[color-mix(in_srgb,var(--bad)_8%,transparent)] px-3.5 py-3 text-[13px] text-bad">{error}</p>}
         {current && !error && (
           <dl className={cn("grid gap-1.5 text-[13px] transition-opacity", quoting && "opacity-60")}>
-            <QuoteLines lines={current.lines} currency={current.currency} onToggle={current.can_remove ? toggleLine : undefined} />
+            <QuoteLines lines={current.lines} currency={current.currency} onToggle={current.can_remove ? toggleLine : undefined} subtotal={current.subtotal} />
             {current.rooms > 0 && (
               <p className="flex items-center gap-1.5 text-[12px] text-fg-3">
                 <BedDouble size={13} />
@@ -435,7 +435,9 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
               </div>
             ))}
             <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-line pt-2.5">
-              <dt className="font-semibold text-fg">{t.common.total}</dt>
+              <dt className="font-semibold text-fg">
+                {t.common.total} <span data-testid="bk-currency" data-currency={current.currency} className="text-[11.5px] font-normal text-fg-3">{current.currency}</span>
+              </dt>
               <dd className="text-right">
                 {current.list_total !== null && <s className="mr-2 text-[12px] text-fg-3">{formatMoney(current.list_total, current.currency)}</s>}
                 <b data-testid="bk-total" data-amount={Number(current.total).toFixed(2)} className="text-[20px] font-bold tabular-nums text-fg">{formatMoney(current.total, current.currency)}</b>
@@ -455,7 +457,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
                 {current.payment_mode !== "total" && (
                   <p className="text-[12px] text-fg-2">
                     <span data-testid="bk-deposit" data-amount={Number(current.deposit).toFixed(2)}>{t.booking.depositNow(formatMoney(current.deposit, current.currency))}</span>
-                    {Number(current.balance) > 0 && <span data-testid="bk-balance" data-amount={Number(current.balance).toFixed(2)} className="block text-fg-3">{current.balance_due ? t.booking.balanceDue(formatMoney(current.balance, current.currency), formatDate(current.balance_due, "long", dateLocale)) : t.booking.balancePending(formatMoney(current.balance, current.currency))}</span>}
+                    {Number(current.balance) > 0 && <span data-testid="bk-balance" data-amount={Number(current.balance).toFixed(2)} className="block text-fg-3">{current.balance_due ? <span data-testid="bk-balance-due" data-amount={Number(current.balance).toFixed(2)} data-due={current.balance_due}>{t.booking.balanceDue(formatMoney(current.balance, current.currency), formatDate(current.balance_due, "long", dateLocale))}</span> : t.booking.balancePending(formatMoney(current.balance, current.currency))}</span>}
                   </p>
                 )}
               </div>

@@ -9,7 +9,7 @@ import { SOFT_TINT, TintCardTitle, ToneScope } from "@/components/ui/Tinted";
 import { ServiceRowActions } from "@/features/reservations/ReservationLifecycleActions";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, shortName } from "@/lib/format";
-import { SEVERITY_LABEL, guideOnly, type EvidenceFile, type IncidentList, type OrderDetail, type VoucherOverview } from "@/lib/operations";
+import { SEVERITY_LABEL, guideOnly, type Assignment, type EvidenceFile, type IncidentList, type OrderDetail, type VoucherOverview } from "@/lib/operations";
 import { PAX_TYPE, SERVICE_KIND } from "@/lib/reservations";
 import { EvidenceSection, ServiceCompleteAction } from "./Evidence";
 import { OrderIncidentCreateAction } from "./Incidents";
@@ -67,6 +67,28 @@ function ServiceVoucher({ order, service }: { order: OrderDetail; service: Order
   return <ServiceIssueAction service={{ code: service.code, name: service.name, status: service.status, confirmation: service.confirmation, provider: { name: service.provider.name }, reservation: { code: order.reservation.code } }} />;
 }
 
+const FIELD_STEP_LABEL: Record<NonNullable<Assignment["steps"]>[number]["key"], string> = { confirmado: "Confirmado", inicio: "Inicio", checkin: "Check-in", evidencia: "Evidencia", fin: "Fin" };
+
+function FieldSteps({ assignmentId, steps }: { assignmentId: string; steps: NonNullable<Assignment["steps"]> }) {
+  return (
+    <ol aria-label="Pasos de campo" className="mt-1.5 flex flex-wrap items-center gap-1">
+      {steps.map((step) => (
+        <li
+          key={step.key}
+          data-testid={`order-step:${assignmentId}:${step.key}`}
+          data-state={step.state}
+          data-at={step.at ? step.at.slice(0, 16) : undefined}
+          title={step.at ? `${FIELD_STEP_LABEL[step.key]} · ${formatDateTime(step.at, false)}` : FIELD_STEP_LABEL[step.key]}
+          className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", step.state === "done" ? "bg-surface text-ok" : step.state === "current" ? "bg-surface text-fg" : "text-fg-3")}
+        >
+          <span className={cn("h-1.5 w-1.5 rounded-full", step.state === "done" ? "bg-ok" : step.state === "current" ? "bg-[var(--tint)]" : "bg-fg-3/40")} />
+          {FIELD_STEP_LABEL[step.key]}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ServicesSection({ order, editable }: { order: OrderDetail; editable: boolean }) {
   const showPrice = order.economics !== null;
   return (
@@ -99,6 +121,7 @@ export function ServicesSection({ order, editable }: { order: OrderDetail; edita
                         {assignment.checkin_at ? ` · desde ${formatDateTime(assignment.checkin_at, false)}` : ""}
                       </span>
                     )}
+                    {assignment.steps && <FieldSteps assignmentId={assignment.id} steps={assignment.steps} />}
                   </span>
                   <StatusBadge status={assignment.status} />
                   {editable && order.options && !["completada", "en_curso"].includes(assignment.status) && <AssignmentControls assignment={assignment} options={order.options} passengers={order.passengers} today={order.today} />}

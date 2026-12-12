@@ -1,7 +1,7 @@
 import { getRandomValues } from "expo-crypto";
 import { getDb, type Db } from "./db";
 
-export type ActionType = "confirm" | "start" | "checkin" | "checkin_undo" | "checkin_all" | "evidence" | "incident" | "finish";
+export type ActionType = "confirm" | "start" | "checkin" | "checkin_undo" | "checkin_all" | "evidence" | "incident" | "finish" | "checkin_scan";
 export type OutboxState = "pending" | "syncing" | "synced" | "failed" | "conflict";
 
 export interface OutboxAction {

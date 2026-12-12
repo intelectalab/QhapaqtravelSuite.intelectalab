@@ -17,7 +17,7 @@ final class DeliveryReceipts
 
     public const ACKS = ['entregado' => 'delivered', 'leido' => 'opened', 'fallido' => 'failed', 'delivered' => 'delivered', 'read' => 'opened', 'failed' => 'failed'];
 
-    public const LOOKUP = ['mkt_campaign_recipients', 'notif_pax_messages', 'notif_messages'];
+    public const LOOKUP = ['mkt_campaign_recipients', 'notif_pax_messages', 'notif_messages', 'mkt_automation_enrollments', 'mkt_recovery_attempts'];
 
     private const LABELS = ['delivered' => 'entregado', 'opened' => 'abierto', 'clicked' => 'clic', 'bounced' => 'rebotado', 'failed' => 'fallido', 'replied' => 'respondido'];
 
@@ -68,7 +68,52 @@ final class DeliveryReceipts
             return $this->record($recipient, $event, $at, $detail);
         }
 
-        return $this->passenger($event, $messageId, $at, $detail) ?? $this->notification($event, $messageId, $at, $detail) ?? $this->inbox($event, $messageId, $detail);
+        return $this->passenger($event, $messageId, $at, $detail) ?? $this->notification($event, $messageId, $at, $detail) ?? $this->marketing($event, $messageId, $at, $detail) ?? $this->inbox($event, $messageId, $detail);
+    }
+
+    private function marketing(string $event, string $messageId, CarbonInterface $at, ?string $detail): ?array
+    {
+        $enrollment = DB::table('mkt_automation_enrollments as e')->join('mkt_automations as a', 'a.id', '=', 'e.automation_id')->where('e.provider_message_id', $messageId)
+            ->first(['e.id', 'e.delivery_status', 'e.delivered_at', 'e.opened_at', 'e.clicked_at', 'a.code']);
+
+        if ($enrollment instanceof stdClass) {
+            $failed = in_array($event, ['bounced', 'failed'], true);
+            $values = array_filter([
+                'delivery_status' => $failed ? ($event === 'bounced' ? 'rebotado' : 'fallido') : ($enrollment->delivery_status === 'enviado' ? 'entregado' : null),
+                'delivered_at' => ! $failed && $enrollment->delivered_at === null ? $at : null,
+                'opened_at' => in_array($event, ['opened', 'clicked'], true) && $enrollment->opened_at === null ? $at : null,
+                'clicked_at' => $event === 'clicked' && $enrollment->clicked_at === null ? $at : null,
+                'error' => $failed ? mb_substr(trim((string) $detail) ?: 'El proveedor no pudo entregar el mensaje.', 0, 500) : null,
+            ], fn (mixed $value): bool => $value !== null && $value !== $enrollment->delivery_status);
+
+            if ($values !== []) {
+                DB::table('mkt_automation_enrollments')->where('id', $enrollment->id)->update($values);
+            }
+
+            return ['result' => $values === [] ? 'duplicado' : 'actualizado', 'kind' => 'automatización', 'reference' => (string) $enrollment->code, 'status' => (string) ($values['delivery_status'] ?? $enrollment->delivery_status)];
+        }
+
+        $attempt = DB::table('mkt_recovery_attempts as a')->join('mkt_recovery_flows as f', 'f.id', '=', 'a.flow_id')->where('a.provider_message_id', $messageId)
+            ->first(['a.id', 'a.status', 'a.delivered_at', 'a.opened_at', 'a.clicked_at', 'a.bounced_at', 'f.code']);
+
+        if (! $attempt instanceof stdClass) {
+            return null;
+        }
+
+        $failed = in_array($event, ['bounced', 'failed'], true);
+        $values = array_filter([
+            'status' => $failed && $attempt->status === 'enviado' ? 'fallido' : null,
+            'bounced_at' => $event === 'bounced' && $attempt->bounced_at === null ? $at : null,
+            'delivered_at' => ! $failed && $attempt->delivered_at === null ? $at : null,
+            'opened_at' => in_array($event, ['opened', 'clicked'], true) && $attempt->opened_at === null ? $at : null,
+            'clicked_at' => $event === 'clicked' && $attempt->clicked_at === null ? $at : null,
+        ], fn (mixed $value): bool => $value !== null);
+
+        if ($values !== []) {
+            DB::table('mkt_recovery_attempts')->where('id', $attempt->id)->update([...$values, 'updated_at' => now()]);
+        }
+
+        return ['result' => $values === [] ? 'duplicado' : 'actualizado', 'kind' => 'recuperación', 'reference' => (string) $attempt->code, 'status' => (string) ($values['status'] ?? $attempt->status)];
     }
 
     private function inbox(string $event, string $messageId, ?string $detail): ?array

@@ -9,6 +9,7 @@ use App\Domain\Integrations\Data\OutboundMessage;
 use App\Domain\Integrations\Mail\AgencyMailbox;
 use App\Domain\Marketing\Support\CampaignTracking;
 use App\Domain\Marketing\Support\ContactBook;
+use App\Domain\Marketing\Support\MarketingMeasurement;
 use App\Domain\Platform\Support\EffectiveLimits;
 use App\Domain\Platform\Support\UsageMeter;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -79,7 +80,7 @@ final class SendCampaign implements ShouldBeUnique, ShouldQueue
         $remaining = self::remaining($tenantId, (string) $context->tenant()->getAttribute('plan_id'), $metric);
         $sent = 0;
         $deferred = false;
-        $tracked = $campaign->channel === 'email' && $mailbox->connection() !== null;
+        $tracked = $campaign->channel === 'email' && app(MarketingMeasurement::class)->tracks($mailbox->connection() !== null);
 
         DB::table('mkt_campaign_recipients')->where('campaign_id', $campaign->id)->where('status', 'pendiente')->orderBy('id')
             ->chunkById(self::BATCH, function ($rows) use ($campaign, $book, $channel, $agency, $subdomain, $trips, $tracked, $tenantId, &$pending, &$remaining, &$sent, &$deferred): bool {

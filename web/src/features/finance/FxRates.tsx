@@ -104,7 +104,6 @@ export function FxHistoryTable({ rows, currencies }: { rows: FxEntry[]; currenci
   const metrics: MetricFilter<FxEntry>[] = currencies.slice(0, 5).map((currency, index) => ({
     id: currency.code,
     label: `${currency.code} · ${currency.name}`,
-    tone: TONES[index % TONES.length],
     icon: <Banknote size={19} />,
     display: currency.rate === null ? "Sin registro" : `S/ ${fx(currency.rate)}`,
     note: (

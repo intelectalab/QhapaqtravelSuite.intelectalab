@@ -79,7 +79,7 @@ final class AutomationWorkflow
                 throw ApiException::conflict('MKT-AUT-STATE', 'Activa la automatización para ejecutarla.');
             }
 
-            $queue = $this->directory->queue($automation);
+            $queue = $this->directory->queue($automation)->map(fn (array $item): array => [...$item, 'enrollment_id' => (string) Str::uuid7()]);
 
             if ($queue->isEmpty()) {
                 throw ApiException::unprocessable('MKT-AUT-EMPTY', 'No hay contactos en cola para esta automatización.');
@@ -101,7 +101,7 @@ final class AutomationWorkflow
                 'triggered_by' => $actor->getKey(),
             ]);
             DB::table('mkt_automation_enrollments')->insert($queue->map(fn (array $item): array => [
-                'id' => (string) Str::uuid7(),
+                'id' => $item['enrollment_id'],
                 'automation_id' => $automation->id,
                 'subject_type' => $item['contact']['type'],
                 'subject_id' => $item['contact']['id'],
@@ -120,7 +120,7 @@ final class AutomationWorkflow
 
             if ($sent->isNotEmpty()) {
                 $address = $automation->channel === 'email' ? 'email' : 'mobile';
-                $recipients = $sent->map(fn (array $item): array => ['subject_type' => $item['contact']['type'], 'subject_id' => $item['contact']['id'], 'address' => $item['contact'][$address], 'ref_type' => $item['ref_type'], 'ref_id' => $item['ref_id']])->values()->all();
+                $recipients = $sent->map(fn (array $item): array => ['subject_type' => $item['contact']['type'], 'subject_id' => $item['contact']['id'], 'address' => $item['contact'][$address], 'ref_type' => $item['ref_type'], 'ref_id' => $item['ref_id'], 'enrollment_id' => $item['enrollment_id']])->values()->all();
                 $this->outbox->add('mkt_automation_run', $runId, 'marketing.automation.messages', [
                     'automation' => $automation->code,
                     'channel' => $automation->channel,

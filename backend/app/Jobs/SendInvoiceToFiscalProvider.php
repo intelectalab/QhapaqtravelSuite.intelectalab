@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Admin\Support\AdapterRetryPolicy;
+use App\Domain\Finance\Actions\IssueAdjustmentNote;
 use App\Domain\Finance\Support\FinanceHistory;
 use App\Domain\Finance\Support\FiscalFiles;
 use App\Domain\Integrations\Contracts\FiscalGateway;
@@ -122,6 +123,10 @@ final class SendInvoiceToFiscalProvider implements ShouldBeUnique, ShouldQueue
         if ($status === 'aceptado' && $invoice->doc_type === '07' && $invoice->ref_invoice_id !== null) {
             $this->annulIfFullyCredited((string) $invoice->ref_invoice_id, (string) $invoice->number, $audit);
         }
+
+        if ($status === 'aceptado' && in_array($invoice->doc_type, ['01', '03'], true)) {
+            app(IssueAdjustmentNote::class)->releaseFor((string) $invoice->id);
+        }
     }
 
     private function annulIfFullyCredited(string $originalId, string $creditNumber, AuditLogger $audit): void
@@ -150,6 +155,8 @@ final class SendInvoiceToFiscalProvider implements ShouldBeUnique, ShouldQueue
                 'total' => (string) BigDecimal::of((string) $line->line_amount)->plus((string) $line->igv_amount),
             ])->all();
 
+        $reference = $invoice->ref_invoice_id === null ? null : DB::table('fin_invoices')->where('id', $invoice->ref_invoice_id)->first(['number', 'doc_type']);
+
         return new FiscalDocument(
             invoiceId: (string) $invoice->id,
             docType: (string) $invoice->doc_type,
@@ -165,7 +172,10 @@ final class SendInvoiceToFiscalProvider implements ShouldBeUnique, ShouldQueue
             taxAmount: (string) $invoice->igv_amount,
             totalAmount: (string) $invoice->total_amount,
             lines: $lines,
-            referenceDocument: $invoice->ref_invoice_id === null ? null : DB::table('fin_invoices')->where('id', $invoice->ref_invoice_id)->value('number'),
+            referenceDocument: $reference?->number,
+            referenceDocType: $reference?->doc_type,
+            reasonCode: $invoice->credit_note_reason_code ?? null,
+            reasonText: $invoice->credit_note_reason ?? null,
         );
     }
 }

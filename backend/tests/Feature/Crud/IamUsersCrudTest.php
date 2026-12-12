@@ -124,6 +124,7 @@ it('USR-BR-02: con el cupo de usuarios del plan lleno no se invita ni se reactiv
 });
 
 it('el complemento «Usuarios adicionales» sube el cupo del plan', function () {
+    lockPlatformBilling();
     Queue::fake();
     actingAsSeed('U01');
     iamSetUserLimit(withinTenant(tenantA(), fn () => StaffSeats::count(DB::table('iam_users'))));

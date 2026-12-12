@@ -6,15 +6,16 @@ import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { TabbedCard } from "@/components/ui/RouteTabs";
 import { CampaignDetailAction, CampaignFormAction } from "@/features/marketing/CampaignForms";
 import { CampaignAudienceView, CampaignHistory, CampaignRecipientsTable } from "@/features/marketing/CampaignDetail";
-import { formatDateTime, formatMoney, formatNumber, formatPercent } from "@/lib/format";
-import { campaignHref, rate, type CampaignAudienceDetail, type CampaignDetail, type CampaignRecipient, type MarketingOverview } from "@/lib/marketing";
+import { CampaignKpis, CampaignResults } from "@/features/marketing/CampaignMetrics";
+import { formatDateTime, formatNumber } from "@/lib/format";
+import { campaignHref, type CampaignAudienceDetail, type CampaignDetail, type CampaignRecipient, type MarketingOverview } from "@/lib/marketing";
 import { apiFetch } from "@/lib/server/api";
 import { getCachedResource } from "@/lib/server/resource";
 import { toneStyle } from "@/lib/tone";
 
 const load = (code: string) => getCachedResource<CampaignDetail>(`/marketing/campaigns/${encodeURIComponent(code)}`, "No pudimos cargar la campaña.");
 
-const SECTIONS = ["resumen", "audiencia", "destinatarios", "historial"] as const;
+const SECTIONS = ["resumen", "resultados", "audiencia", "destinatarios", "historial"] as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code } = await params;
@@ -36,14 +37,6 @@ export default async function CampaignPage({ params, searchParams }: { params: P
     campaign.can.manage ? getCachedResource<MarketingOverview>("/marketing/campaigns", "No pudimos cargar marketing.") : null,
   ]);
   const { metrics } = campaign;
-  const facts = [
-    { label: "Destinatarios", value: formatNumber(metrics.recipients || campaign.audience?.eligible || 0) },
-    { label: "Entregados", value: formatNumber(metrics.delivered) },
-    { label: "Apertura", value: campaign.status === "enviada" ? formatPercent(rate(metrics.opened, metrics.delivered), 0) : "—" },
-    { label: "Clics", value: campaign.status === "enviada" ? formatPercent(rate(metrics.clicked, metrics.delivered), 0) : "—" },
-    { label: "Bajas", value: formatNumber(metrics.unsubscribed) },
-    { label: "Ingresos atribuidos", value: formatMoney(campaign.attribution.revenue) },
-  ];
 
   return (
     <div className="flex flex-col gap-4">
@@ -74,6 +67,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
         active={section === "resumen" ? base : `${base}?seccion=${section}`}
         tabs={[
           { href: base, label: "Resumen" },
+          { href: `${base}?seccion=resultados`, label: "Resultados" },
           { href: `${base}?seccion=audiencia`, label: "Audiencia" },
           { href: `${base}?seccion=destinatarios`, label: "Destinatarios", count: metrics.recipients },
           { href: `${base}?seccion=historial`, label: "Historial", count: campaign.history.length },
@@ -81,14 +75,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
       >
         {section === "resumen" && (
           <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
-              {facts.map((fact, index) => (
-                <div key={fact.label} style={{ animationDelay: `${index * 40}ms` }} className="lift animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] rounded-xl border border-line px-3 py-2.5">
-                  <p className="text-[11.5px] text-fg-3">{fact.label}</p>
-                  <p className="font-mono text-[15px] font-semibold">{fact.value}</p>
-                </div>
-              ))}
-            </div>
+            <CampaignKpis campaign={campaign} />
             <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <div>
                 {campaign.subject && <p className="mb-2 text-[13px]"><b>Asunto:</b> {campaign.subject}</p>}
@@ -103,16 +90,13 @@ export default async function CampaignPage({ params, searchParams }: { params: P
                 <dd>{campaign.sent_at ? formatDateTime(campaign.sent_at) : campaign.scheduled_at ? `Programada ${formatDateTime(campaign.scheduled_at)}` : "Sin programar"}</dd>
                 <dt className="text-fg-3">Seguimiento</dt>
                 <dd className="truncate font-mono text-[11.5px]">{campaign.utm}</dd>
-                {campaign.attribution.items.length > 0 && (
-                  <>
-                    <dt className="text-fg-3">Reservas</dt>
-                    <dd>{campaign.attribution.items.map((item) => item.code).join(", ")}</dd>
-                  </>
-                )}
+                <dt className="text-fg-3">Destinatarios</dt>
+                <dd>{formatNumber(metrics.recipients || campaign.audience?.eligible || 0)}</dd>
               </dl>
             </div>
           </div>
         )}
+        {section === "resultados" && <CampaignResults campaign={campaign} />}
         {section === "audiencia" && audience && <CampaignAudienceView audience={audience} />}
         {section === "destinatarios" && recipients?.ok && recipients.data && <CampaignRecipientsTable campaign={campaign} recipients={recipients.data.data} truncated={recipients.data.meta.next_cursor !== null} />}
         {section === "historial" && <CampaignHistory history={campaign.history} />}

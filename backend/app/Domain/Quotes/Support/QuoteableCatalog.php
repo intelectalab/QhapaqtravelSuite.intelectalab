@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quotes\Support;
 
 use App\Domain\Booking\Support\LineRates;
+use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
 use App\Domain\Quotes\Actions\QuoteBuilder;
@@ -84,7 +85,7 @@ final class QuoteableCatalog
         $seeCost = QuoteBuilder::seesCost($viewer);
         $segment = $rate !== null && $rate->segment === 'Niño' ? 'Niño' : 'Adulto';
         $companions = $rate === null ? [] : $rates->filter(fn (object $other): bool => $other->id !== $rate->id && $other->segment === 'Niño' && LineRates::valid($other, $date) && in_array($other->channel, [$rate->channel, 'Directo'], true));
-        $priced = $rate === null ? null : $this->lineRates->salePrice((string) $product->id, $rate, $segment, $date, $currency, $companions, QuoteBuilder::DYNAMIC_CHANNEL);
+        $priced = $rate === null ? null : $this->lineRates->salePrice((string) $product->id, $rate, $segment, $date, $currency, $companions, app(PricingPolicy::class)->quoteChannel($channel));
 
         return [
             'product' => ['id' => $product->id, 'code' => $product->code, 'name' => $product->name],

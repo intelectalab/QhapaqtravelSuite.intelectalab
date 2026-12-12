@@ -9,6 +9,7 @@ use App\Domain\Booking\Support\ReservationSections;
 use App\Domain\Finance\Support\NetSales;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Actions\RoomingPrefill;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -208,7 +209,13 @@ final class OrderDirectory
 
         $names = $this->common->userNames();
         $checkins = DB::table('ops_assignment_checkins as k')->join('ops_assignments as a', 'a.id', '=', 'k.assignment_id')->where('a.order_id', $order->id)->whereNull('k.undone_at')->get(['k.assignment_id', 'k.passenger_id', 'k.checked_at', 'k.source']);
-        $assignments = $this->resources->assignments(['a.order_id' => $order->id])->map(fn (array $item): array => [...$item, 'checked_in' => $checkins->where('assignment_id', $item['id'])->pluck('passenger_id')->values()])->values();
+        $fieldTimes = DB::table('ops_assignments')->where('order_id', $order->id)->get(['id', 'reservation_service_id', 'confirmed_at', 'started_at', 'finished_at'])->keyBy('id');
+        $evidenceTimes = DB::table('ops_evidences')->where('order_id', $order->id)->whereNull('removed_at')->whereNotNull('reservation_service_id')->groupBy('reservation_service_id')->selectRaw('reservation_service_id, min(captured_at) as at')->pluck('at', 'reservation_service_id');
+        $assignments = $this->resources->assignments(['a.order_id' => $order->id])->map(fn (array $item): array => [
+            ...$item,
+            'checked_in' => $checkins->where('assignment_id', $item['id'])->pluck('passenger_id')->values(),
+            'steps' => $this->fieldSteps($item['status'], $fieldTimes->get($item['id']), $checkins->where('assignment_id', $item['id'])->min('checked_at'), $evidenceTimes),
+        ])->values();
         $assigned = $assignments->pluck('service_code')->all();
         $services = DB::table('booking_reservation_services as s')->leftJoin('catalog_providers as p', 'p.id', '=', 's.provider_id')->leftJoin('catalog_products as pr', 'pr.id', '=', 's.product_id')
             ->where('s.reservation_id', $order->reservation_id)->orderBy('s.service_date')->orderBy('s.service_time')
@@ -281,6 +288,29 @@ final class OrderDirectory
             'coordinators' => $canAssign ? $this->common->coordinators() : [],
             'options' => $canAssign ? $this->resources->options() : null,
         ];
+    }
+
+    private function fieldSteps(string $status, ?object $times, mixed $checkinAt, Collection $evidenceTimes): array
+    {
+        $moments = [
+            'confirmado' => $times?->confirmed_at,
+            'inicio' => $times?->started_at,
+            'checkin' => $checkinAt,
+            'evidencia' => $times?->reservation_service_id !== null ? $evidenceTimes->get($times->reservation_service_id) : null,
+            'fin' => $times?->finished_at,
+        ];
+        $active = ! in_array($status, ['pendiente', 'completada'], true);
+        $steps = [];
+        $currentTaken = false;
+
+        foreach ($moments as $key => $at) {
+            $done = $at !== null && $at !== '';
+            $state = $done ? 'done' : ($active && ! $currentTaken ? 'current' : 'todo');
+            $currentTaken = $currentTaken || $state === 'current';
+            $steps[] = ['key' => $key, 'state' => $state, 'at' => $done ? CarbonImmutable::parse((string) $at)->utc()->format('Y-m-d\TH:i:s\Z') : null];
+        }
+
+        return $steps;
     }
 
     public function checks(string $orderId, string $reservationId): array

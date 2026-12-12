@@ -124,7 +124,7 @@ export default async function MetaPage({ params, searchParams }: PageProps<"/crm
             info={<p>Comisión «Bono por meta» que se generó al cerrar el período con el tramo del cumplimiento final ({tiers}). Finanzas la aprueba y la paga.</p>}
           />
         ) : target.bonus ? (
-          <TintTile icon={Award} label="Bono estimado" value={formatMoney(target.bonus.estimated)} note={`${target.bonus.pct} % de ${formatMoney(target.bonus.amount)}`} info={<p>Bono base por el tramo que alcanza {target.status === "cerrada" ? "el cumplimiento final" : "la proyección"}: {tiers}.</p>} />
+          <TintTile icon={Award} label="Bono estimado" value={formatMoney(target.bonus.estimated)} note={`${target.bonus.pct} % de ${formatMoney(target.bonus.amount)}`} info={<p>Bono base por el tramo que alcanza {target.status === "cerrada" ? "el cumplimiento final" : "lo vendido hasta hoy (no la proyección)"}: {tiers}.</p>} />
         ) : byAdvisor ? (
           <TintTile icon={Users} label="Cobertura" value={formatPercent(target.goals.sales > 0 ? (covered / target.goals.sales) * 100 : 0, 0)} note={`${formatMoney(covered)} en metas de asesor`} info={<p>Suma de las metas de asesor del período de quienes integran {target.scope_type === "equipo" ? "el equipo" : "la sede"}, frente a la meta de {target.scope_label.toLowerCase()}.</p>} />
         ) : (

@@ -9,6 +9,7 @@ import { RowActions, RowIcon } from "@/components/table/RowActions";
 import type { Column } from "@/components/table/types";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { ChipToggleGroup } from "@/components/ui/ChipToggleGroup";
 import { FieldList } from "@/components/ui/Details";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { PanelAction } from "@/components/ui/PanelAction";
@@ -60,6 +61,7 @@ const NOTICE_RULES: { key: string; label: string; hint: string }[] = [
 
 const CHECKIN_RULES: { key: string; label: string; hint: string }[] = [
   { key: "qr_requires_in_progress", label: "Escáner QR solo con el servicio en curso", hint: "El guía o conductor escanea pases solo después de iniciar el servicio en su asignación, como el check-in manual de la app (OPS-BR-50). Apagado, basta con estar asignado y que el servicio sea hoy." },
+  { key: "qr_offline", label: "Escáner QR sin conexión", hint: "La app guarda los pases de los servicios del día del guía o conductor y valida el QR aunque no haya señal. Los ingresos se envían al volver la conexión; si dos teléfonos registran el mismo pase, se conserva la hora más temprana. Apagado, sin señal se marca al pasajero en la lista del servicio." },
 ];
 
 const CANCEL_TOTAL_REASONS = [
@@ -74,7 +76,33 @@ const CANCEL_PARTIAL_REASONS = [
 
 const CANCEL_UNACCEPTED_OPTIONS = [
   { value: "pendiente", label: "Cancelar y dejar la nota pendiente" },
+  { value: "al_aceptar", label: "Cancelar y emitir la nota cuando el OSE acepte" },
   { value: "bloquear", label: "Esperar a que el OSE lo acepte" },
+];
+
+const CANCEL_UNACCEPTED_TEXT: Record<string, string> = {
+  pendiente: "Si la factura o boleta aún no está aceptada por el OSE, la reserva se cancela y la nota queda anotada como pendiente en el historial de la reserva: la emites tú desde Facturación.",
+  al_aceptar: "Si la factura o boleta aún no está aceptada por el OSE, la reserva se cancela y la nota de crédito sale sola cuando el OSE acepte el comprobante.",
+  bloquear: "Si la factura o boleta aún no está aceptada por el OSE, la cancelación espera a que lo esté.",
+};
+
+const DEBIT_REASONS = [
+  { value: "01", label: "01 · Intereses por mora" },
+  { value: "02", label: "02 · Aumento en el valor" },
+  { value: "03", label: "03 · Penalidades u otros conceptos" },
+  { value: "10", label: "10 · Ajustes de exportación" },
+  { value: "11", label: "11 · Ajustes afectos al IVAP" },
+];
+
+const PRICE_LIMIT_OPTIONS = [
+  { value: "simulador", label: "Solo en el simulador de reglas" },
+  { value: "aplicar", label: "Limitar también el precio de venta" },
+];
+
+const PRICING_RULES: { key: "b2b_net_follows_season" | "b2b_pvp_web_rules" | "quote_b2b_agency_rules"; label: string; hint: string; on: string; off: string }[] = [
+  { key: "b2b_net_follows_season", label: "El neto de las agencias aliadas sigue la temporada", hint: "Encendido, el neto pactado se multiplica por el factor de la temporada de la fecha, como pide la especificación 16. Apagado, el neto queda fijo todo el año, como en el prototipo.", on: "Sigue la temporada", off: "Fijo todo el año" },
+  { key: "b2b_pvp_web_rules", label: "El precio sugerido de venta lleva las reglas del sitio web", hint: "Encendido, el precio sugerido que ve la agencia aliada suma las reglas de precio dinámico del canal Sitio web. Apagado, es la tarifa pública con su temporada.", on: "Con reglas del sitio", off: "Tarifa pública" },
+  { key: "quote_b2b_agency_rules", label: "La cotización para una agencia aliada usa las reglas del canal agencias", hint: "Encendido, si el cliente de la cotización es una agencia aliada se aplican las reglas de precio dinámico del canal Agencias, como en la reserva directa. Apagado, usa las reglas internas como cualquier cotización.", on: "Reglas de agencias", off: "Reglas internas" },
 ];
 
 const PORTAL_DOC_NOTIFY_OPTIONS = [
@@ -346,7 +374,16 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                   <SelectField label="Motivo si anula todo el comprobante" name="cancel_note_total_reason" options={CANCEL_TOTAL_REASONS} defaultValue={currency.cancel_note_total_reason ?? "01"} />
                   <SelectField label="Motivo si anula una parte" name="cancel_note_partial_reason" options={CANCEL_PARTIAL_REASONS} defaultValue={currency.cancel_note_partial_reason ?? "09"} />
                 </div>
-                <SelectField label="Si el comprobante aún no está aceptado" name="cancel_note_unaccepted" options={CANCEL_UNACCEPTED_OPTIONS} defaultValue={currency.cancel_note_unaccepted ?? "pendiente"} hint="Con «Esperar», no se puede cancelar la reserva hasta que el OSE acepte la factura o boleta. Confirma los motivos con tu contador." />
+                <SelectField label="Si el comprobante aún no está aceptado" name="cancel_note_unaccepted" options={CANCEL_UNACCEPTED_OPTIONS} defaultValue={currency.cancel_note_unaccepted ?? "pendiente"} hint="«Emitir cuando el OSE acepte» la saca sola al llegar la respuesta. Con «Esperar», no se puede cancelar la reserva hasta entonces. Confirma los motivos con tu contador." />
+              </div>
+              <div className="flex flex-col gap-3 border-t border-line-2 pt-4">
+                <p className="text-[13px] font-semibold text-fg">Nota de débito</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <TextField label="Serie para facturas" name="debit_note_series_invoice" maxLength={4} defaultValue={currency.debit_note_series_invoice ?? ""} placeholder={currency.debit_note_series_automatic?.F ?? "FD01"} hint="Empieza con F. Vacía, usa la serie automática." />
+                  <TextField label="Serie para boletas" name="debit_note_series_receipt" maxLength={4} defaultValue={currency.debit_note_series_receipt ?? ""} placeholder={currency.debit_note_series_automatic?.B ?? "BD01"} hint="Empieza con B. Vacía, usa la serie automática." />
+                </div>
+                <ChipToggleGroup label="Motivos que se pueden elegir" name="debit_note_reasons" options={DEBIT_REASONS} defaultValue={currency.debit_note_reasons ?? ["01", "02", "03"]} hint="Catálogo 10 de SUNAT. Deja al menos uno." />
+                <ToggleField label="Crear una cuenta por cobrar" name="debit_note_receivable" defaultChecked={Boolean(currency.debit_note_receivable)} hint="Encendido, cada nota de débito abre un cargo por su total en la reserva y aparece en Cobranza. Apagado, solo se emite el comprobante." />
               </div>
             </EditSection>
           )
@@ -374,7 +411,18 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                 <span className="flex items-center gap-1.5">
                   <span className="truncate">{`Motivo ${currency.cancel_note_total_reason ?? "01"} total · ${currency.cancel_note_partial_reason ?? "09"} parcial`}</span>
                   <InfoTip label="Nota de crédito al cancelar">
-                    Al cancelar una reserva con devolución, la nota de crédito sale con el motivo del catálogo 09 de SUNAT que elijas: uno si anula todo el comprobante y otro si anula una parte. {(currency.cancel_note_unaccepted ?? "pendiente") === "bloquear" ? "Si la factura o boleta aún no está aceptada por el OSE, la cancelación espera a que lo esté." : "Si la factura o boleta aún no está aceptada por el OSE, la reserva se cancela y la nota queda pendiente en el historial de la reserva."} Confírmalo con tu contador.
+                    Al cancelar una reserva con devolución, la nota de crédito sale con el motivo del catálogo 09 de SUNAT que elijas: uno si anula todo el comprobante y otro si anula una parte. {CANCEL_UNACCEPTED_TEXT[currency.cancel_note_unaccepted ?? "pendiente"] ?? CANCEL_UNACCEPTED_TEXT.pendiente} Confírmalo con tu contador.
+                  </InfoTip>
+                </span>
+              ),
+            },
+            {
+              label: "Nota de débito",
+              value: (
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate">{`${currency.debit_note_series_invoice ?? currency.debit_note_series_automatic?.F ?? "FD01"} y ${currency.debit_note_series_receipt ?? currency.debit_note_series_automatic?.B ?? "BD01"} · motivos ${(currency.debit_note_reasons ?? ["01", "02", "03"]).join(", ")}`}</span>
+                  <InfoTip label="Nota de débito">
+                    Sale con la serie que empieza como el comprobante que modifica: F para facturas y B para boletas. Si no eliges una, se usa la primera serie de notas de débito activa (FD01 y BD01 de fábrica). Al emitirla, Facturación solo ofrece los motivos del catálogo 10 de SUNAT que habilites aquí. {currency.debit_note_receivable ? "Cada nota abre una cuenta por cobrar por su total en la reserva." : "No crea una cuenta por cobrar: el cobro se registra aparte."} Confírmalo con tu contador.
                   </InfoTip>
                 </span>
               ),
@@ -545,7 +593,7 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
         {[
           { title: "Si un pasajero no se presenta", rules: NO_SHOW_RULES, info: null },
           { title: "Avisos y documentos", rules: NOTICE_RULES, info: "Apagados por defecto: el aviso del convenio sale solo por la campana del portal B2B, las ofertas de aéreo y hotel quedan solo en la cotización interna y un documento aprobado ya no se puede reemplazar desde el portal." },
-          { title: "Check-in con QR", rules: CHECKIN_RULES, info: "Apagado por defecto: la especificación del escáner (19 §6) no exige el servicio en curso; la regla OPS-BR-50 lo pide solo para el check-in manual de la app. Con la regla R-QR-CHECKIN apagada por la agencia, el escáner y el manifiesto responden 403; si el plan ya no la incluye, los pases emitidos siguen sirviendo." },
+          { title: "Check-in con QR", rules: CHECKIN_RULES, info: "El servicio en curso viene apagado por defecto: la especificación del escáner (19 §6) no lo exige; la regla OPS-BR-50 lo pide solo para el check-in manual de la app. El escaneo sin conexión viene encendido: usa el modo sin conexión de la app (05 PROC-058) y el servidor resuelve los duplicados al sincronizar. Con la regla R-QR-CHECKIN apagada por la agencia, el escáner y el manifiesto responden 403; si el plan ya no la incluye, los pases emitidos siguen sirviendo." },
         ].map((group) => (
           <div key={group.title}>
             <p className="mt-4 flex items-center gap-1 text-[12.5px] font-semibold text-fg-3">
@@ -609,6 +657,9 @@ const SITE_PHOTOS_RECOMMENDED = 3;
 function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["sections"]["catalog"]; manage: boolean }) {
   const minimum = section?.values.site_min_photos ?? 0;
   const ruleNames = section?.values.dynamic_rule_names_b2b ?? true;
+  const limits = section?.values.price_limits_mode ?? "simulador";
+  const pricing = { b2b_net_follows_season: section?.values.b2b_net_follows_season ?? true, b2b_pvp_web_rules: section?.values.b2b_pvp_web_rules ?? false, quote_b2b_agency_rules: section?.values.quote_b2b_agency_rules ?? false };
+  const marketplace = { commission: section?.values.marketplace_commission_pct ?? 15, creditDays: section?.values.marketplace_credit_days ?? 15 };
   return (
     <SectionCard
       index={5}
@@ -631,6 +682,18 @@ function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["s
               hint={`De 0 a 10. Con 0 no se exige ninguna; aun así, el producto muestra un aviso si tiene menos de ${SITE_PHOTOS_RECOMMENDED} fotos visibles.`}
             />
             <ToggleField label="Mostrar a las agencias aliadas el nombre de la regla de precio" name="dynamic_rule_names_b2b" defaultChecked={ruleNames} hint="Encendido, el portal B2B dice qué regla de precio dinámico cambió el neto, por ejemplo «Última hora (+15 %)». Apagado, solo dice «Ajuste de precio» con el porcentaje." />
+            <div className="flex flex-col gap-3 border-t border-line-2 pt-4">
+              <p className="text-[13px] font-semibold text-fg">Precios</p>
+              <SelectField label="Precio mínimo y máximo de las reglas de precio" name="price_limits_mode" options={PRICE_LIMIT_OPTIONS} defaultValue={limits} hint="Con «Limitar», una cotización, una reserva directa o el portal B2B nunca venden por debajo del mínimo ni por encima del máximo de la regla. El precio escrito a mano no se toca." />
+              {PRICING_RULES.map((rule) => (
+                <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={pricing[rule.key]} hint={rule.hint} />
+              ))}
+            </div>
+            <div className="flex flex-col gap-3 border-t border-line-2 pt-4">
+              <p className="text-[13px] font-semibold text-fg">Marketplace</p>
+              <TextField label="Comisión sugerida al publicar (%)" name="marketplace_commission_pct" type="number" inputMode="numeric" min={0} max={40} required defaultValue={marketplace.commission} hint="De 0 a 40 %. Es la que aparece al publicar un producto; cada publicación puede tener otra." />
+              <TextField label="Días de crédito para tus aliados" name="marketplace_credit_days" type="number" inputMode="numeric" min={0} max={90} required defaultValue={marketplace.creditDays} hint="De 0 a 90. Lo que te debe un aliado que vende a crédito vence el día del viaje más estos días." />
+            </div>
           </EditSection>
         )
       }
@@ -651,6 +714,36 @@ function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["s
             <InfoTip label="Regla de precio en el portal B2B">Cuando una regla de precio dinámico sube o baja el neto de una agencia aliada, su portal muestra el ajuste. Puedes mostrar el nombre de la regla, como hasta ahora, o solo «Ajuste de precio» con el porcentaje si prefieres no revelar tu estrategia. Cada cambio queda en el historial.</InfoTip>
           </span>
           <b className="flex-none font-semibold">{ruleNames ? "Con nombre" : "Solo el porcentaje"}</b>
+        </li>
+        <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+          <span className="flex min-w-0 items-center gap-1 text-fg-2">
+            <span className="truncate">Precio mínimo y máximo de las reglas</span>
+            <InfoTip label="Precio mínimo y máximo de las reglas">Las reglas «Precio mínimo» (como PR-08) y «Precio máximo» de Catálogo › Reglas de precio siempre se ven en el simulador. Si las aplicas a la venta, la cotización, la reserva directa y el portal B2B ajustan el precio por persona al mínimo o al máximo de la regla del producto, canal y moneda. Las reglas con residencia o mínimo de pasajeros solo cuentan en el simulador, y el sitio web cobra su tarifa. La especificación 02 (CAT-BR-42) pide aplicar el mínimo; por defecto queda en el simulador, como hasta ahora.</InfoTip>
+          </span>
+          <b className="flex-none font-semibold">{limits === "aplicar" ? "Limitan la venta" : "Solo simulador"}</b>
+        </li>
+        {PRICING_RULES.map((rule) => (
+          <li key={rule.key} className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+            <span className="flex min-w-0 items-center gap-1 text-fg-2">
+              <span className="truncate">{rule.label}</span>
+              <InfoTip label={rule.label}>{rule.hint} Cada cambio queda en el historial.</InfoTip>
+            </span>
+            <b className="flex-none font-semibold">{pricing[rule.key] ? rule.on : rule.off}</b>
+          </li>
+        ))}
+        <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+          <span className="flex min-w-0 items-center gap-1 text-fg-2">
+            <span className="truncate">Comisión sugerida en el marketplace</span>
+            <InfoTip label="Comisión sugerida en el marketplace">La comisión que propones a las agencias que revenden tus productos al publicar en el marketplace. Cada publicación puede cambiarla y cada alianza guarda la suya. Para entrar al marketplace activa «Marketplace entre agencias» en Canales. Cada cambio queda en el historial.</InfoTip>
+          </span>
+          <b className="flex-none font-semibold">{marketplace.commission} %</b>
+        </li>
+        <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
+          <span className="flex min-w-0 items-center gap-1 text-fg-2">
+            <span className="truncate">Crédito para tus aliados del marketplace</span>
+            <InfoTip label="Crédito para tus aliados del marketplace">Cuando un aliado vende tus productos a crédito, su deuda vence el día del viaje más estos días; con prepago vence 7 días antes del viaje. Queda como cuenta por cobrar en tu agencia y como cuenta por pagar en la suya, con la misma fecha. Se aplica a las ventas nuevas. Cada cambio queda en el historial.</InfoTip>
+          </span>
+          <b className="flex-none font-semibold">{marketplace.creditDays === 0 ? "Día del viaje" : `${marketplace.creditDays} días`}</b>
         </li>
       </ul>
       <p className="mt-2 px-2.5 text-[12.5px] text-fg-3">Con menos de {SITE_PHOTOS_RECOMMENDED} fotos visibles, la ficha, el asistente de producto y Catálogo › Carruseles muestran un aviso para completarlas.</p>

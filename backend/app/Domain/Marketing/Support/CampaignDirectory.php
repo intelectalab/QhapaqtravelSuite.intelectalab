@@ -9,6 +9,8 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Marketing\Actions\CampaignWorkflow;
 use App\Domain\Marketing\Actions\TemplateWorkflow;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Money\Decimal;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -21,9 +23,12 @@ final class CampaignDirectory
 
     public const RECIPIENT_STATUSES = ['pendiente' => 'En cola', 'enviado' => 'Enviado', 'entregado' => 'Entregado', 'rebotado' => 'Rebotado', 'fallido' => 'Fallido'];
 
-    private const WINDOW_DAYS = 30;
-
-    public function __construct(private readonly ContactBook $contacts, private readonly PromotionDirectory $promotions) {}
+    public function __construct(
+        private readonly ContactBook $contacts,
+        private readonly PromotionDirectory $promotions,
+        private readonly CampaignAttribution $attribution,
+        private readonly CampaignTotals $totals,
+    ) {}
 
     public function overview(User $viewer): array
     {
@@ -46,8 +51,10 @@ final class CampaignDirectory
                 'delivered_90' => $delivered,
                 'open_rate' => $delivered > 0 ? round($sent->sum('metrics.opened') / $delivered * 100, 1) : null,
                 'click_rate' => $delivered > 0 ? round($sent->sum('metrics.clicked') / $delivered * 100, 1) : null,
-                'revenue' => round($sent->sum('attribution.revenue'), 2),
+                'revenue' => (string) Decimal::round2($sent->reduce(fn (BigDecimal $carry, array $campaign): BigDecimal => $carry->plus($campaign['attribution']['revenue']), BigDecimal::zero())),
                 'reservations' => $sent->sum('attribution.reservations'),
+                'leads' => $sent->sum('attribution.leads'),
+                'window_days' => $this->attribution->windowDays(),
                 'contactable_email' => $all->filter(fn (array $contact): bool => $contact['consent']['email'] && $contact['email'])->count(),
                 'contactable_whatsapp' => $all->filter(fn (array $contact): bool => $contact['consent']['whatsapp'] && $contact['mobile'])->count(),
                 'contacts' => $all->count(),
@@ -90,6 +97,7 @@ final class CampaignDirectory
 
         return [
             ...$campaign,
+            'totals' => $this->totals->of($row, $recipients, $campaign['attribution']),
             'recipient_statuses' => collect(self::RECIPIENT_STATUSES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label, 'count' => $recipients->where('status', $value)->count()])->values()->all(),
             'history' => DB::table('audit_events as e')->leftJoin('iam_users as u', 'u.id', '=', 'e.actor_id')->where('e.entity', 'Campaña')->where('e.entity_id', $row->code)
                 ->orderByDesc('e.occurred_at')->limit(30)->get(['e.action', 'e.before_value', 'e.after_value', 'e.occurred_at', 'u.name as by'])
@@ -282,29 +290,7 @@ final class CampaignDirectory
                 'unsubscribed' => $recipients->whereNotNull('unsubscribed_at')->count(),
                 'failed' => $recipients->whereIn('status', ['rebotado', 'fallido'])->count(),
             ],
-            'attribution' => $row->status === 'enviada' ? $this->attribution($row, $recipients) : ['reservations' => 0, 'revenue' => 0.0, 'items' => []],
-        ];
-    }
-
-    private function attribution(object $campaign, Collection $recipients): array
-    {
-        $clients = $recipients->where('subject_type', 'client')->pluck('subject_id')->all();
-
-        if ($clients === [] || $campaign->sent_at === null) {
-            return ['reservations' => 0, 'revenue' => 0.0, 'items' => []];
-        }
-
-        $sent = Carbon::parse($campaign->sent_at);
-        $rows = DB::table('booking_reservations as r')->leftJoin('quote_quotes as q', 'q.id', '=', 'r.quote_id')
-            ->whereNull('r.deleted_at')->whereNotIn('r.status', ['borrador', 'cancelada'])->whereIn('r.client_id', $clients)
-            ->where('r.created_at', '>', $sent)->where('r.created_at', '<=', $sent->copy()->addDays(self::WINDOW_DAYS))
-            ->where(fn ($query) => $query->whereNull('q.created_at')->orWhere('q.created_at', '>', $sent))
-            ->get(['r.code', 'r.title', 'r.total_amount', 'r.fx_rate', 'r.created_at']);
-
-        return [
-            'reservations' => $rows->count(),
-            'revenue' => round($rows->sum(fn (object $row): float => (float) $row->total_amount * (float) $row->fx_rate), 2),
-            'items' => $rows->map(fn (object $row): array => ['code' => $row->code, 'title' => $row->title, 'total_pen' => round((float) $row->total_amount * (float) $row->fx_rate, 2)])->values()->all(),
+            'attribution' => $row->status === 'enviada' ? $this->attribution->for((string) $row->id) : CampaignAttribution::empty(),
         ];
     }
 

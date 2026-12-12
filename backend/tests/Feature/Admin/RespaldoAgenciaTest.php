@@ -182,6 +182,7 @@ it('la copia programada semanal se dispara a su hora y avisa por campana y corre
 });
 
 it('al cancelar la suscripción se crea una copia con trigger cancelacion', function () {
+    lockPlatformBilling();
     backupDisks();
     Queue::fake();
     DB::connection('pgsql_platform')->table('subscriptions')->where('tenant_id', tenantA()->getKey())->where('status', '<>', 'canceled')->update(['plan_id' => DB::connection('pgsql_platform')->table('plans')->where('code', 'professional')->value('id')]);

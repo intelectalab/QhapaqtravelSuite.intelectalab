@@ -5,6 +5,7 @@ import { getToken } from "../api/client";
 import { deviceId, logout, sessionKind, wipeDevice, type SessionKind } from "../api/session";
 import { onUpgradeRequired, type UpgradeInfo } from "../api/upgrade";
 import { uploadPending } from "../data/evidence";
+import { downloadScanManifest } from "../data/offlineScan";
 import { refreshFromServer, reloadAssignment } from "../data/repository";
 import { DEFAULT_SYNC_MINUTES, registerBackgroundSync, syncMinutes, unregisterBackgroundSync } from "../offline/background";
 import { SyncEngine } from "../offline/sync";
@@ -59,7 +60,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       onConflict: (_action, message) => setNotice(message),
       onSessionExpired: () => setSession("signed_out"),
-      refreshFromServer,
+      refreshFromServer: async () => {
+        await refreshFromServer();
+        await downloadScanManifest().catch(() => undefined);
+      },
       onChange: touch,
       onDeviceRevoked: async (message) => {
         engine.current?.stop();

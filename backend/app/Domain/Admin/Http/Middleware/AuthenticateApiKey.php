@@ -94,8 +94,7 @@ final class AuthenticateApiKey
         }
 
         RateLimiter::hit($bucket, 60);
-        $this->quota->hit($tenantId);
-        $this->usage->call((string) $key->id);
+        $this->quota->hit($tenantId, (string) $key->id);
         $this->touch($key, (string) $request->ip());
         $attributes = ['id' => (string) $key->id, 'code' => (string) $key->code, 'name' => (string) $key->name, 'tenant_id' => $tenantId, 'scopes' => PgArray::parse($key->scopes), 'environment' => (string) $key->environment, 'oauth_owner_id' => $key->owner_id ?? null];
         $request->attributes->set(self::ATTRIBUTE, $attributes);

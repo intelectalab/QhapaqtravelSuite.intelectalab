@@ -15,11 +15,11 @@ final class ProductCarousels
 
     public function overview(): array
     {
-        $counts = DB::table('catalog_product_media')
+        $counts = ProductPhotos::saved()
             ->groupBy('product_id')
             ->selectRaw('product_id, count(*) as total, count(*) filter (where is_visible) as visible')
             ->get()->keyBy('product_id');
-        $covers = DB::table('catalog_product_media')->where('is_visible', true)
+        $covers = ProductPhotos::saved()->where('is_visible', true)
             ->orderByDesc('is_main')->orderBy('sort_order')
             ->get(['product_id', 'storage_path', 'alt_text'])->unique('product_id')->keyBy('product_id');
 
@@ -43,7 +43,7 @@ final class ProductCarousels
         $product = $this->views->product($code);
         $row = $this->products()->where('p.id', $product->id)->first();
 
-        return ['subdomain' => $this->subdomain(), 'photo_rule' => $this->rule->summary(), 'product' => $this->summary($row), 'photos' => $this->views->media($product)];
+        return ['subdomain' => $this->subdomain(), 'photo_rule' => $this->rule->summary(), 'product' => $this->summary($row), 'photos' => $this->views->media($product, savedOnly: true)];
     }
 
     private function products(): Builder

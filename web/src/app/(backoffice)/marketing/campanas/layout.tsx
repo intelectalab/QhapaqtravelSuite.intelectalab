@@ -5,15 +5,17 @@ import { InfoTip } from "@/components/ui/InfoTip";
 import { PathSectionNav } from "@/components/ui/PathSectionNav";
 import { SectionLayout } from "@/components/ui/SectionNav";
 import { CampaignFormAction } from "@/features/marketing/CampaignForms";
-import type { AutomationsOverview, MarketingOverview } from "@/lib/marketing";
+import { MeasurementSettingsAction } from "@/features/marketing/MeasurementSettings";
+import type { AutomationsOverview, MarketingOverview, MeasurementSettings } from "@/lib/marketing";
 import { getCachedResource } from "@/lib/server/resource";
 
 const BASE = "/marketing/campanas";
 
 export default async function CampanasLayout({ children }: { children: ReactNode }) {
-  const [overview, automations] = await Promise.all([
+  const [overview, automations, measurement] = await Promise.all([
     getCachedResource<MarketingOverview>("/marketing/campaigns", "No pudimos cargar marketing."),
     getCachedResource<AutomationsOverview>("/marketing/automations", "No pudimos cargar las automatizaciones."),
+    getCachedResource<MeasurementSettings>("/marketing/measurement", "No pudimos cargar la medición."),
   ]);
 
   if (!overview) {
@@ -27,8 +29,15 @@ export default async function CampanasLayout({ children }: { children: ReactNode
       <PageHeader
         title="Campañas y segmentos"
         subtitle="Campañas por email y WhatsApp solo a contactos que dieron su consentimiento."
-        info={<InfoTip>Ley 29733: cada envío excluye a quien se dio de baja o no autorizó el canal. Los ingresos se atribuyen a la última campaña recibida en los 30 días previos a la reserva.</InfoTip>}
-        actions={overview.can.manage ? <CampaignFormAction overview={overview} /> : undefined}
+        info={<InfoTip>Ley 29733: cada envío excluye a quien se dio de baja o no autorizó el canal. Los ingresos se atribuyen a la última campaña recibida en los {overview.kpis.window_days} días previos a la reserva.</InfoTip>}
+        actions={
+          overview.can.manage ? (
+            <>
+              {measurement && <MeasurementSettingsAction settings={measurement} />}
+              <CampaignFormAction overview={overview} />
+            </>
+          ) : undefined
+        }
       />
       <SectionLayout
         nav={

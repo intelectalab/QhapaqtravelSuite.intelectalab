@@ -156,6 +156,7 @@ final class ShowcaseDirectory
             ->selectRaw("coalesce(sum(b.fee_amount) filter (where b.fee_basis = 'comision' and b.status <> 'cancelada'), 0) as commissions")
             ->selectRaw("coalesce(sum(b.amount) filter (where b.fee_basis = 'comision' and b.status <> 'cancelada'), 0) as paid_sales")
             ->selectRaw("coalesce(sum(b.fee_amount) filter (where b.invoice_id is not null and b.status <> 'cancelada'), 0) as billed")
+            ->selectRaw("coalesce(sum(b.fee_amount) filter (where b.invoice_id is null and b.fee_waived_at is not null and b.status <> 'cancelada'), 0) as waived")
             ->groupByRaw("to_char(b.service_date, 'YYYY-MM')")->orderByDesc('month')->get();
         $invoices = $this->db()->table('platform_showcase_bookings as b')->join('platform_showcase_listings as l', 'l.id', '=', 'b.listing_id')->join('platform_invoices as i', 'i.id', '=', 'b.invoice_id')
             ->where('l.agency_id', $agency->id)->where('i.tenant_id', $tenantId)
@@ -181,7 +182,7 @@ final class ShowcaseDirectory
                 'paid_sales' => Decimal::toApi(Decimal::money($row->paid_sales)),
                 'total' => Decimal::toApi(Decimal::money($row->attendee_fees)->plus(Decimal::money($row->commissions))),
                 'billed' => Decimal::toApi(Decimal::money($row->billed)),
-                'pending' => Decimal::toApi(Decimal::money($row->attendee_fees)->plus(Decimal::money($row->commissions))->minus(Decimal::money($row->billed))),
+                'pending' => Decimal::toApi(Decimal::money($row->attendee_fees)->plus(Decimal::money($row->commissions))->minus(Decimal::money($row->billed))->minus(Decimal::money($row->waived))),
                 'open_month' => $row->month >= $current,
                 'invoices' => $invoices[(string) $row->month] ?? [],
                 'currency' => ShowcaseRules::FEE_CURRENCY,

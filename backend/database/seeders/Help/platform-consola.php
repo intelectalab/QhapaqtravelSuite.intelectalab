@@ -100,6 +100,7 @@ return [
             ['title' => 'Leer el resumen', 'text' => 'En Resumen revisa los indicadores del mes, la evolución del ingreso recurrente, el flujo de altas y bajas, el ingreso por plan, el detalle de las bajas y los últimos eventos de suscripción.'],
             ['title' => 'Moverte entre pestañas', 'text' => 'Usa Resumen, Facturas, Cobranza, Pruebas, Cupones, Funcionalidades y Uso para pasar de una vista a otra sin salir de Facturación.'],
             ['title' => 'Controlar el uso por agencia', 'text' => 'En Uso ves el consumo del mes de cada agencia frente a los límites de su plan y complementos. Las tarjetas Con aviso de consumo, Al límite o encima y Holgadas filtran la tabla; ordena por Mayor consumo.'],
+            ['title' => 'Cobro de la vitrina', 'text' => 'El día 1 se facturan a cada agencia los cargos por asistente y las comisiones de la vitrina del mes cerrado, con la serie FQ01 y el tipo Manual. En Vitrina, el botón «Cobro» define cuatro cosas: si se cobran las reservas por asistente sin marcar (por defecto sí), si el IGV se suma encima de los cargos (por defecto) o ya está incluido, si la factura se cobra con la tarjeta de la suscripción al emitirla (por defecto no: queda por pagar; con «Sí», si el cobro falla entra en Cobranza con sus reintentos) y qué pasa con las agencias sin cuenta o sin suscripción (por defecto sus cargos esperan hasta que la tengan; con «No se cobran» quedan marcados y no vuelven). Cada cambio queda en la auditoría.'],
         ],
         'faqs' => [
             ['question' => '¿Qué suma el ingreso recurrente?', 'answer' => 'El plan y los complementos de cada agencia al día o en cobranza, sin IGV. Los cobros fallidos se muestran con IGV, como en la factura.'],
@@ -546,6 +547,26 @@ return [
             ['question' => '¿Se guardan las conversaciones?', 'answer' => 'Sí, en la plataforma, durante los días que indiques (90 por defecto, de 30 a 365). Cada noche el proceso «Borrar conversaciones vencidas de Kipu» elimina las más antiguas. El visitante se identifica solo con un código de su navegador y un hash diario, sin su IP en claro.'],
         ],
         'keywords' => ['chatbot', 'kipu', 'asistente', 'chat', 'landing', 'whatsapp', 'ventas', 'ia'],
+        'roles' => [],
+    ],
+    [
+        'slug' => 'plataforma-marketplace',
+        'audience' => 'platform',
+        'module' => 'Negocio',
+        'screen' => '/plataforma/marketplace',
+        'title' => 'Marketplace entre agencias',
+        'summary' => 'Liquidaciones del marketplace B2B y la tarifa de plataforma que paga la agencia que vende. Aquí defines la tarifa, el periodo, el mínimo para facturar y quién emite el comprobante.',
+        'steps' => [
+            ['title' => 'Leer las liquidaciones', 'text' => 'Cada fila es el cierre de una alianza en un periodo: agencia que vende, agencia que revende, ventas, monto, lo que el revendedor debe al vendedor y la tarifa de plataforma con su estado. Las tarjetas filtran por estado de la tarifa: Por facturar, Facturadas y Sin tarifa o solo registro.'],
+            ['title' => 'Cómo se liquida', 'text' => 'La tarea PLT-MKP-1 corre a diario a las 04:30. Cuando un periodo termina, agrupa las ventas confirmadas de cada alianza, las pasa a «Liquidada» y avisa por correo a las dos agencias. Puedes ejecutarla a mano desde Integraciones y tareas.'],
+            ['title' => 'Ajustes del marketplace', 'text' => 'El botón «Ajustes» define la tarifa de plataforma (1 % por defecto, de 0 a 10 %), el periodo de liquidación (mensual por defecto, quincenal o semanal), el mínimo para facturar en soles (S/ 0 por defecto: si la tarifa del vendedor no llega, se acumula para el siguiente periodo) y el comprobante de la tarifa: por defecto KipuControl la factura en la suscripción del vendedor, con la serie FQ01 y el tipo Manual; con «Solo se registra» queda anotada y se factura aparte. Cada cambio queda en la auditoría.'],
+        ],
+        'faqs' => [
+            ['question' => '¿Cambiar la tarifa afecta a las alianzas que ya existen?', 'answer' => 'No. Cada alianza guarda la tarifa vigente al pedirla; la nueva se aplica a las alianzas que se soliciten desde el cambio.'],
+            ['question' => '¿La plataforma cobra lo que una agencia le debe a otra?', 'answer' => 'No. Ese dinero va directo entre las agencias: el vendedor tiene una cuenta por cobrar por cada venta y el revendedor la cuenta por pagar con el mismo vencimiento. KipuControl solo cobra su tarifa al vendedor.'],
+            ['question' => '¿Y si la venta es en dólares?', 'answer' => 'La tarifa se convierte a soles con el último tipo de cambio de la agencia que vende. Si no tiene tipo de cambio, la tarea lo avisa y la tarifa espera.'],
+        ],
+        'keywords' => ['marketplace', 'liquidacion', 'tarifa', 'comision', 'b2b', 'alianza'],
         'roles' => [],
     ],
 ];

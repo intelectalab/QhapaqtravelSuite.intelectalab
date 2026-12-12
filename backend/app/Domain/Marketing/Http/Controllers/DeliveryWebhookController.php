@@ -6,6 +6,7 @@ namespace App\Domain\Marketing\Http\Controllers;
 
 use App\Domain\Integrations\Support\ChannelWebhooks;
 use App\Domain\Integrations\Support\ProviderSignature;
+use App\Domain\Marketing\Delivery\SnsEnvelope;
 use App\Domain\Marketing\Support\DeliveryReceipts;
 use App\Domain\Marketing\Support\WhatsappDeliveries;
 use App\Domain\Shared\Errors\ApiException;
@@ -86,6 +87,10 @@ final class DeliveryWebhookController
         }
 
         $raw = $request->getContent();
+
+        if ($provider === 'ses' && SnsEnvelope::is((array) json_decode($raw, true))) {
+            return app(SesEventsController::class)->handle($request);
+        }
 
         if ($provider !== 'whatsapp') {
             $signature->verify($provider, $raw, (string) $request->header(ProviderSignature::HEADER, ''));

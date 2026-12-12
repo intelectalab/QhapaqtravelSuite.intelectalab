@@ -10,15 +10,31 @@ final class CampaignTracking
 {
     public const PIXEL = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
+    public const KINDS = ['a' => 'automation', 'r' => 'recovery'];
+
     private const LINK = '~(https?://[^\s<>"\']*[^\s<>"\'.,;:!?)\]])~i';
 
     private const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
+    private const AUTOMATED = '~(bot|crawler|spider|preview|scanner|barracuda|proofpoint|mimecast|symantec|forcepoint|trendmicro|safelinks|urldefense)~i';
 
     public static function links(string $template): array
     {
         preg_match_all(self::LINK, $template, $matches);
 
         return array_values(array_unique($matches[1]));
+    }
+
+    public static function trackable(string $rendered, array $except = []): array
+    {
+        return array_values(array_filter(self::links($rendered), fn (string $link): bool => ! in_array($link, $except, true)));
+    }
+
+    public static function automated(?string $userAgent): bool
+    {
+        $agent = trim((string) $userAgent);
+
+        return $agent === '' || $agent === 'Mozilla/5.0' || preg_match(self::AUTOMATED, $agent) === 1;
     }
 
     public static function openToken(string $tenantId, string $recipientId): string
@@ -41,6 +57,26 @@ final class CampaignTracking
         return self::base().'/click/'.self::clickToken($tenantId, $recipientId, $index);
     }
 
+    public static function messageOpenToken(string $kind, string $tenantId, string $messageId): string
+    {
+        return "{$kind}.{$tenantId}.{$messageId}.".self::sign("message-open|{$kind}|{$tenantId}|{$messageId}");
+    }
+
+    public static function messageClickToken(string $kind, string $tenantId, string $messageId, int $index): string
+    {
+        return "{$kind}.{$tenantId}.{$messageId}.{$index}.".self::sign("message-click|{$kind}|{$tenantId}|{$messageId}|{$index}");
+    }
+
+    public static function messageOpenUrl(string $kind, string $tenantId, string $messageId): string
+    {
+        return self::messageBase().'/open/'.self::messageOpenToken($kind, $tenantId, $messageId);
+    }
+
+    public static function messageClickUrl(string $kind, string $tenantId, string $messageId, int $index): string
+    {
+        return self::messageBase().'/click/'.self::messageClickToken($kind, $tenantId, $messageId, $index);
+    }
+
     public static function opened(string $token): ?array
     {
         if (preg_match('/^('.self::UUID.')\.('.self::UUID.')\.[0-9a-f]{64}$/', $token, $match) !== 1 || ! Str::isUuid($match[1]) || ! Str::isUuid($match[2])) {
@@ -59,9 +95,36 @@ final class CampaignTracking
         return hash_equals(self::clickToken($match[1], $match[2], (int) $match[3]), $token) ? [$match[1], $match[2], (int) $match[3]] : null;
     }
 
+    public static function messageOpened(string $token): ?array
+    {
+        if (preg_match('/^([ar])\.('.self::UUID.')\.('.self::UUID.')\.[0-9a-f]{64}$/', $token, $match) !== 1 || ! Str::isUuid($match[2]) || ! Str::isUuid($match[3])) {
+            return null;
+        }
+
+        return hash_equals(self::messageOpenToken($match[1], $match[2], $match[3]), $token) ? [self::KINDS[$match[1]], $match[2], $match[3]] : null;
+    }
+
+    public static function messageClicked(string $token): ?array
+    {
+        if (preg_match('/^([ar])\.('.self::UUID.')\.('.self::UUID.')\.(\d{1,4})\.[0-9a-f]{64}$/', $token, $match) !== 1 || ! Str::isUuid($match[2]) || ! Str::isUuid($match[3])) {
+            return null;
+        }
+
+        return hash_equals(self::messageClickToken($match[1], $match[2], $match[3], (int) $match[4]), $token) ? [self::KINDS[$match[1]], $match[2], $match[3], (int) $match[4]] : null;
+    }
+
     public static function prepare(string $tenantId, string $recipientId, string $template, string $rendered): array
     {
-        $links = self::links($template);
+        return self::wrap(self::links($template), $rendered, fn (int $index): string => self::clickUrl($tenantId, $recipientId, $index), self::openUrl($tenantId, $recipientId));
+    }
+
+    public static function prepareMessage(string $kind, string $tenantId, string $messageId, array $links, string $rendered): array
+    {
+        return self::wrap($links, $rendered, fn (int $index): string => self::messageClickUrl($kind, $tenantId, $messageId, $index), self::messageOpenUrl($kind, $tenantId, $messageId));
+    }
+
+    private static function wrap(array $links, string $rendered, callable $clickUrl, string $openUrl): array
+    {
         $parts = preg_split(self::LINK, $rendered, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$rendered];
         $text = '';
         $html = '';
@@ -75,14 +138,14 @@ final class CampaignTracking
             }
 
             $index = array_search($part, $links, true);
-            $target = $index === false ? $part : self::clickUrl($tenantId, $recipientId, (int) $index);
+            $target = $index === false ? $part : $clickUrl((int) $index);
             $text .= $target;
             $html .= '<a href="'.e($target).'">'.e($part).'</a>';
         }
 
         $html = '<!doctype html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#1f2937">'
             .$html
-            .'<img src="'.e(self::openUrl($tenantId, $recipientId)).'" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px"></body></html>';
+            .'<img src="'.e($openUrl).'" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px"></body></html>';
 
         return ['text' => $text, 'html' => $html];
     }
@@ -90,6 +153,11 @@ final class CampaignTracking
     private static function base(): string
     {
         return rtrim((string) config('app.url'), '/').'/api/v1/public/campaigns';
+    }
+
+    private static function messageBase(): string
+    {
+        return rtrim((string) config('app.url'), '/').'/api/v1/public/messages';
     }
 
     private static function sign(string $payload): string

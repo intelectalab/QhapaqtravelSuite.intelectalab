@@ -8,7 +8,7 @@ import type { Column, FilterConfig, MetricFilter, SortOption } from "@/component
 import { Badge } from "@/components/ui/Badge";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDateTime, formatNumber, plural } from "@/lib/format";
 import type { CampaignAudienceDetail, CampaignDetail, CampaignRecipient } from "@/lib/marketing";
 import type { StepResult } from "@/lib/server/resource";
 import type { Tone } from "@/lib/tone";
@@ -80,11 +80,11 @@ export function CampaignRecipientsTable({ campaign, recipients, truncated }: { c
     },
   ];
   const metrics: MetricFilter<CampaignRecipient>[] = [
-    { id: "delivered", label: "Entregados", tone: "ok", icon: <CheckCheck size={19} />, display: campaign.metrics.delivered, matches: (row) => row.status === "entregado", info: <p>Destinatarios de esta campaña cuyo mensaje llegó, según el aviso de entrega del servicio de envío.</p> },
-    { id: "opened", label: "Abrieron", tone: "info", icon: <MailOpen size={19} />, display: campaign.metrics.opened, matches: (row) => row.opened_at !== null, info: <p>Destinatarios que abrieron o leyeron el mensaje. Un clic también cuenta como apertura. Algunos programas, como Apple Mail, descargan las imágenes por su cuenta y marcan la apertura aunque la persona no lo lea: el clic es la señal más confiable.</p> },
-    { id: "clicked", label: "Hicieron clic", tone: "violet", icon: <MousePointerClick size={19} />, display: campaign.metrics.clicked, matches: (row) => row.clicked_at !== null, info: <p>Destinatarios que abrieron al menos un enlace del mensaje.</p> },
-    { id: "failed", label: "Rebotes y fallos", tone: "bad", icon: <TriangleAlert size={19} />, display: campaign.metrics.failed, matches: (row) => row.status === "rebotado" || row.status === "fallido", info: <p>Destinatarios cuyo mensaje rechazó el servidor de destino o no se pudo entregar.</p> },
-    { id: "unsubscribed", label: "Bajas", tone: "warn", icon: <UserX size={19} />, display: campaign.metrics.unsubscribed, matches: (row) => row.unsubscribed_at !== null, info: <p>Destinatarios de esta campaña que se dieron de baja de los envíos.</p> },
+    { id: "delivered", label: "Entregados", icon: <CheckCheck size={19} />, display: campaign.metrics.delivered, matches: (row) => row.status === "entregado", info: <p>Destinatarios de esta campaña cuyo mensaje llegó, según el aviso de entrega del servicio de envío.</p> },
+    { id: "opened", label: "Abrieron", icon: <MailOpen size={19} />, display: campaign.metrics.opened, matches: (row) => row.opened_at !== null, info: <p>Destinatarios que abrieron o leyeron el mensaje. Un clic también cuenta como apertura. Algunos programas, como Apple Mail, descargan las imágenes por su cuenta y marcan la apertura aunque la persona no lo lea: el clic es la señal más confiable.</p> },
+    { id: "clicked", label: "Hicieron clic", icon: <MousePointerClick size={19} />, display: campaign.metrics.clicked, matches: (row) => row.clicked_at !== null, info: <p>Destinatarios que abrieron al menos un enlace del mensaje.</p> },
+    { id: "failed", label: "Rebotes y fallos", icon: <TriangleAlert size={19} />, display: campaign.metrics.failed, matches: (row) => row.status === "rebotado" || row.status === "fallido", info: <p>Destinatarios cuyo mensaje rechazó el servidor de destino o no se pudo entregar.</p> },
+    { id: "unsubscribed", label: "Bajas", icon: <UserX size={19} />, display: campaign.metrics.unsubscribed, matches: (row) => row.unsubscribed_at !== null, info: <p>Destinatarios de esta campaña que se dieron de baja de los envíos.</p> },
   ];
   const filters: FilterConfig<CampaignRecipient>[] = [{ id: "status", label: "Estado", options: campaign.recipient_statuses.filter((status) => status.count > 0).map((status) => ({ value: status.value, label: status.label })), value: (row) => row.status }];
   const sorts: SortOption<CampaignRecipient>[] = [
@@ -109,7 +109,7 @@ export function CampaignAudienceView({ audience }: { audience: CampaignAudienceD
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div>
         <p className="mb-3 text-[13px] text-fg-2">
-          {audience.snapshot ? "Audiencia congelada al momento del envío" : "Audiencia si se envía ahora"} · {formatNumber(summary.matched)} contactos coinciden con el segmento.
+          {audience.snapshot ? "Audiencia congelada al momento del envío" : "Audiencia si se envía ahora"} · {plural(summary.matched, "contacto coincide", "contactos coinciden")} con el segmento.
         </p>
         <ul className="flex flex-col gap-2.5">
           {rows.map((row, index) => (

@@ -33,6 +33,7 @@ function catHoldAction(string $ref, string $action, array $body = [])
 }
 
 beforeEach(function () {
+    lockSeededBookings();
     lockCatalogProducts();
     Queue::fake();
 });

@@ -62,7 +62,7 @@ export function AgencyPostsTable({ overview }: { overview: CmsOverview }) {
       ),
     },
   ];
-  const metrics: MetricFilter<CmsContent>[] = CMS_FLOW.map((status) => ({ id: status, label: channelStatus(status).label, tone: channelStatus(status).tone, icon: FLOW_CARD[status].icon, info: <p>{FLOW_CARD[status].info}</p>, matches: (row: CmsContent) => row.status === status }));
+  const metrics: MetricFilter<CmsContent>[] = CMS_FLOW.map((status) => ({ id: status, label: channelStatus(status).label, icon: FLOW_CARD[status].icon, info: <p>{FLOW_CARD[status].info}</p>, matches: (row: CmsContent) => row.status === status }));
   return (
     <DataTable
       screen="canales-blog"

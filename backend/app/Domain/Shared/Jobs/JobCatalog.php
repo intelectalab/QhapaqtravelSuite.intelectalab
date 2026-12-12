@@ -32,6 +32,7 @@ use App\Jobs\GrantMonthlyAiCredits;
 use App\Jobs\InboxFirstResponseSla;
 use App\Jobs\MaintainMonthlyPartitions;
 use App\Jobs\MarkB2bAgreementsExpired;
+use App\Jobs\MarketplaceSettlements;
 use App\Jobs\MarkExpiredProviderContracts;
 use App\Jobs\MarkOverdueReceivables;
 use App\Jobs\MonitorIncidentSla;
@@ -157,6 +158,7 @@ final class JobCatalog
         'PLT-LND-1' => ['class' => SendLandingNewsletter::class, 'name' => 'Enviar el boletín mensual de la landing', 'cron' => '0 10 1 * *', 'label' => 'mensual, día 1 10:00', 'queue' => 'notifications'],
         'PLT-LND-2' => ['class' => PurgeChatSessions::class, 'name' => 'Borrar conversaciones vencidas de Kipu', 'cron' => '50 0 * * *', 'label' => 'diario 00:50', 'queue' => 'low'],
         'PLT-VIT-2' => ['class' => ShowcaseReminder::class, 'name' => 'Recordar salidas de mañana de la vitrina', 'cron' => '0 18 * * *', 'label' => 'diario 18:00', 'queue' => 'notifications'],
+        'PLT-MKP-1' => ['class' => MarketplaceSettlements::class, 'name' => 'Liquidar el marketplace y facturar su tarifa', 'cron' => '30 4 * * *', 'label' => 'diario 04:30; liquida los periodos ya cerrados', 'queue' => 'critical'],
     ];
 
     public static function forClass(string $class): ?array

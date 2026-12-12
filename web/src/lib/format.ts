@@ -62,6 +62,15 @@ export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+export function lowerFirst(text: string): string {
+  const firstWord = text.split(/\s/, 1)[0] ?? "";
+  return /\p{Lu}/u.test(firstWord.slice(1)) ? text : text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+export function plural(count: number, one: string, many: string): string {
+  return `${formatNumber(count)} ${count === 1 ? one : many}`;
+}
+
 export function monthName(isoOrIndex: string | number, locale = LOCALE): string {
   const month = typeof isoOrIndex === "number" ? isoOrIndex : Number(isoOrIndex.slice(5, 7)) - 1;
   return new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(2026, month, 1)).toLowerCase();

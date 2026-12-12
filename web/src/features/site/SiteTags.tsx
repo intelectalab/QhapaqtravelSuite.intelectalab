@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { loadSiteTags } from "@/app/(sitio)/sitio/[agencia]/actions";
 import { ANALYTICS_CONSENT_KEY, COOKIE_POLICY_VERSION, SITE_TRACK_EVENT, type SiteEvent } from "@/lib/site-analytics";
-import { GOOGLE_PROVIDERS, consentSignals, googleBoot, googleConfig, parseConsent, tagAllowed, tagAssets, type SiteConsent, type SiteTag, type SiteTagsPayload, type TagAsset } from "@/lib/site-tags";
+import { GOOGLE_PROVIDERS, consentSignals, consentWithdrawn, googleBoot, googleConfig, parseConsent, tagAllowed, tagAssets, type SiteConsent, type SiteTag, type SiteTagsPayload, type TagAsset } from "@/lib/site-tags";
 import { useStoredValue } from "@/lib/useStoredValue";
 import { useSite } from "./SiteContext";
 
@@ -107,7 +107,7 @@ function inject(asset: TagAsset, code: string, nonce: string | undefined): void 
   (asset.target === "body" ? document.body : document.head).appendChild(script);
 }
 
-function applyConsent(consent: SiteConsent | null, loaded: Set<string>): void {
+function applyConsent(consent: SiteConsent | null, loaded: Map<string, SiteTag>): void {
   const w = tagWindow();
   w.gtag?.("consent", "update", consentSignals(consent));
   if (w.fbq) w.fbq("consent", consent?.marketing ? "grant" : "revoke");
@@ -122,7 +122,7 @@ export function SiteTags({ nonce }: { nonce?: string }) {
   const [payload, setPayload] = useState<SiteTagsPayload | null>(null);
   const cache = useRef(new Map<string, SiteTagsPayload | null>());
   const booted = useRef(false);
-  const loaded = useRef(new Set<string>());
+  const loaded = useRef(new Map<string, SiteTag>());
   const page = base && pathname.startsWith(base) ? pathname.slice(base.length) || "/" : pathname;
 
   useEffect(() => {
@@ -148,9 +148,13 @@ export function SiteTags({ nonce }: { nonce?: string }) {
       booted.current = true;
     }
     applyConsent(consent, loaded.current);
+    if (consentWithdrawn(loaded.current.values(), consent)) {
+      window.location.reload();
+      return;
+    }
     for (const tag of payload.tags) {
       if (loaded.current.has(tag.code) || !tagAllowed(tag, consent)) continue;
-      loaded.current.add(tag.code);
+      loaded.current.set(tag.code, tag);
       prepare(tag);
       for (const asset of tagAssets(tag)) inject(asset, tag.code, nonce);
     }

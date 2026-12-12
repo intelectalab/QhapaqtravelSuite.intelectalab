@@ -31,7 +31,93 @@ export interface Campaign {
   audience: CampaignAudience | null;
   tests: { to: string; at: string }[];
   metrics: { recipients: number; delivered: number; opened: number; clicked: number; replied: number; unsubscribed: number; failed: number };
-  attribution: { reservations: number; revenue: number; items: { code: string; title: string; total_pen: number }[] };
+  attribution: CampaignAttribution;
+}
+
+export interface CampaignAttribution {
+  reservations: number;
+  leads: number;
+  promo_uses: number;
+  revenue: string;
+  items: { code: string; title: string; total_pen: string; created_at: string }[];
+  lead_items: { code: string; name: string; created_at: string }[];
+}
+
+export interface CampaignTotals {
+  recipients: number;
+  pending: number;
+  sent: number;
+  delivered: number;
+  failed: number;
+  bounced: number;
+  complaints: number;
+  unsubscribed: number;
+  replied: number;
+  opens: { unique: number; total: number; automated: number };
+  clicks: { unique: number; total: number; automated: number; without_link: number };
+  links: { url: string; total: number; people: number }[];
+  rates: { delivery: number | null; open: number | null; click: number | null; click_to_open: number | null; unsubscribe: number | null; conversion: number | null };
+  tracked: boolean;
+  window_days: number;
+  automated_opens: "separar" | "contar";
+}
+
+export interface AutomationMetrics {
+  enrolled: number;
+  sent: number;
+  suppressed: number;
+  measured: number;
+  delivered: number;
+  opened: number;
+  clicked: number;
+  bounced: number;
+  failed: number;
+  conversions: number | null;
+  revenue: string | null;
+  responses: number | null;
+  rates: { open: number | null; click: number | null; conversion: number | null; response: number | null };
+  since: string | null;
+}
+
+export interface AutomationSummary {
+  sent: number;
+  suppressed: number;
+  delivered: number;
+  opened: number;
+  clicked: number;
+  bounced: number;
+  conversions: number;
+  revenue: string;
+  rates: { open: number | null; click: number | null; conversion: number | null };
+}
+
+export interface MeasurementValues {
+  attribution_days: number;
+  own_tracking: "correo_agencia" | "siempre" | "nunca";
+  automated_opens: "separar" | "contar";
+  soft_bounce_limit: number;
+  cart_abandoned_minutes: number;
+}
+
+export interface EmailBlock {
+  id: string;
+  address: string;
+  reason: "rebote" | "rebotes_temporales" | "queja";
+  reason_label: string;
+  soft_bounces: number;
+  detail: string | null;
+  blocked_at: string;
+}
+
+export interface MeasurementSettings {
+  values: MeasurementValues;
+  defaults: MeasurementValues;
+  options: { own_tracking: { value: string; label: string }[]; automated_opens: { value: string; label: string }[] };
+  lock_version: number;
+  updated_at: string | null;
+  updated_by: string | null;
+  blocks: EmailBlock[];
+  can: { manage: boolean };
 }
 
 export interface SegmentRule {
@@ -131,7 +217,7 @@ export interface PromoCode {
 }
 
 export interface MarketingOverview {
-  kpis: { sent_90: number; recipients_90: number; delivered_90: number; open_rate: number | null; click_rate: number | null; revenue: number; reservations: number; contactable_email: number; contactable_whatsapp: number; contacts: number };
+  kpis: { sent_90: number; recipients_90: number; delivered_90: number; open_rate: number | null; click_rate: number | null; revenue: string; reservations: number; leads: number; window_days: number; contactable_email: number; contactable_whatsapp: number; contacts: number };
   campaigns: Campaign[];
   segments: Segment[];
   templates: MarketingTemplate[];
@@ -171,10 +257,12 @@ export interface Automation {
   last_run: { at: string; queued: number; sent: number; suppressed: number; by: string | null } | null;
   history: { action: string; label: string; detail: string | null; at: string; by: string | null }[];
   updated_at: string;
+  metrics: AutomationMetrics;
 }
 
 export interface AutomationsOverview {
   automations: Automation[];
+  summary: AutomationSummary;
   templates: { code: string; name: string; channel: "email" | "whatsapp"; usable: boolean }[];
   can: { manage: boolean };
 }
@@ -233,6 +321,7 @@ export const consentOf = (contact: MarketingContact, channel: ConsentChannel) =>
 export const addressOf = (contact: MarketingContact, channel: ConsentChannel) => (channel === "email" ? contact.email : contact.mobile);
 
 export interface CampaignDetail extends Campaign {
+  totals: CampaignTotals;
   recipient_statuses: { value: string; label: string; count: number }[];
   history: { action: string; before: string | null; detail: string | null; at: string; by: string }[];
   can: { manage: boolean; edit: boolean };

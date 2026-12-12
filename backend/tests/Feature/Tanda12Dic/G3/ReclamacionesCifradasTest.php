@@ -91,4 +91,4 @@ it('reclamaciones:cifrar cifra el historial antiguo, enmascara la auditoría y e
     } finally {
         $db->rollBack();
     }
-});
+})->group('base-sola');

@@ -369,9 +369,9 @@ export function CheckoutWizard({ terms, walletPhone, cart, account = null, login
           <input type="hidden" name="payload" value={JSON.stringify(payload())} />
           {state.status === "error" && <FormAlert message={state.message} />}
           <Captcha />
-          <button type="submit" disabled={pending || (!later && !payment.ready)} data-site-cta data-testid="checkout-amount-today" data-amount={Number(later ? 0 : due).toFixed(2)} className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">
+          <button type="submit" disabled={pending || (!later && !payment.ready)} data-site-cta data-testid="checkout-pay" className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">
             {pending ? <Loader2 size={17} className="animate-spin" /> : <Lock size={17} />}
-            {later ? text.reserveLater : payment.method === "tarjeta" ? text.payNow(formatMoney(due, terms.currency)) : text.registerPayment(formatMoney(due, terms.currency))}
+            <span data-testid="checkout-amount-today" data-amount={Number(later ? 0 : due).toFixed(2)}>{later ? text.reserveLater : payment.method === "tarjeta" ? text.payNow(formatMoney(due, terms.currency)) : text.registerPayment(formatMoney(due, terms.currency))}</span>
           </button>
         </form>
       )}

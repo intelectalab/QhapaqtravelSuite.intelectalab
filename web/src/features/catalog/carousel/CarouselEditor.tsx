@@ -34,6 +34,11 @@ interface CarouselEditorProps {
 
 export function CarouselEditor({ code, productName, photos: initial, canEdit, publicHref, photoRule, forSite = false }: CarouselEditorProps) {
   const [photos, setPhotos] = useState(() => carouselOrder(initial));
+  const [source, setSource] = useState(initial);
+  if (source !== initial) {
+    setSource(initial);
+    setPhotos(carouselOrder(initial));
+  }
   const [staged, setStaged] = useState<Staged[]>([]);
   const [editing, setEditing] = useState<CarouselPhoto | null>(null);
   const [removing, setRemoving] = useState<CarouselPhoto | null>(null);

@@ -1,17 +1,21 @@
 "use client";
 
-import { Cake, Clock3, Mail, MessageCircle, Pause, Play, PlaneTakeoff, RefreshCw, RotateCcw, Settings2, ShoppingCart, Star, UserPlus, type LucideIcon } from "lucide-react";
+import { Cake, Clock3, Coins, Mail, MailOpen, MessageCircle, MousePointerClick, Pause, Play, PlaneTakeoff, RefreshCw, RotateCcw, Send, Settings2, ShoppingCart, Star, UserPlus, type LucideIcon } from "lucide-react";
 import { useActionState } from "react";
 import { automationStep } from "@/app/(backoffice)/marketing/campanas/actions";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextField } from "@/components/ui/TextField";
+import { TintTile } from "@/components/ui/Tinted";
 import { Timeline } from "@/features/channels/ChannelUi";
+import { KpiRow } from "@/features/growth/GrowthUi";
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+import { FunnelBars, percentOrDash } from "./FunnelBars";
 import type { Automation, AutomationsOverview } from "@/lib/marketing";
 import type { StepResult } from "@/lib/server/resource";
 import { toneStyle, type Tone } from "@/lib/tone";
@@ -137,6 +141,56 @@ function ConfigureAction({ automation, templates }: { automation: Automation; te
   );
 }
 
+function AutomationFunnel({ automation }: { automation: Automation }) {
+  const { metrics } = automation;
+  const outcome =
+    metrics.responses !== null
+      ? { label: "Respuestas", value: metrics.responses, note: percentOrDash(metrics.rates.response, 0) }
+      : metrics.conversions !== null
+        ? { label: "Reservas", value: metrics.conversions, note: metrics.revenue !== null && Number(metrics.revenue) > 0 ? formatMoney(metrics.revenue, "PEN", { compact: true }) : percentOrDash(metrics.rates.conversion, 0) }
+        : null;
+
+  return (
+    <div className="mt-3 rounded-lg border border-line-2 px-3 py-2.5" data-testid={`automation-funnel-${automation.code}`}>
+      <div className="mb-2 flex items-center justify-between text-[12px]">
+        <span className="flex items-center gap-1 text-fg-3">
+          Resultados
+          <InfoTip label={`De dónde sale: resultados de ${automation.name}`} className="h-4 w-4">
+            <p>
+              Mensajes enviados por esta automatización{metrics.since ? ` desde ${formatDate(metrics.since)}` : ""}. Las aperturas y clics se miden desde que se guarda el estado de cada mensaje ({formatNumber(metrics.measured)} mensajes).{" "}
+              {metrics.responses !== null ? "Las respuestas son encuestas contestadas por los viajeros contactados." : metrics.conversions !== null ? "Las reservas son las creadas por el contacto dentro de la ventana de atribución después del mensaje, en soles." : "Es de servicio: no se le atribuyen reservas."}
+            </p>
+          </InfoTip>
+        </span>
+        <span className="text-fg-3">
+          {formatNumber(metrics.suppressed)} suprimidos{metrics.bounced > 0 ? ` · ${formatNumber(metrics.bounced)} rebotes` : ""}
+        </span>
+      </div>
+      <FunnelBars
+        compact
+        stages={[
+          { label: "Enviados", value: metrics.sent },
+          { label: "Entregados", value: metrics.delivered },
+          { label: automation.channel === "email" ? "Abiertos" : "Leídos", value: metrics.opened },
+          { label: "Clics", value: metrics.clicked },
+          ...(outcome ? [{ label: outcome.label, value: outcome.value, hint: <span className="ml-1.5 font-sans text-[11px] font-normal text-fg-3">{outcome.note}</span> }] : []),
+        ]}
+      />
+    </div>
+  );
+}
+
+export function AutomationSummaryRow({ summary }: { summary: AutomationsOverview["summary"] }) {
+  return (
+    <KpiRow>
+      <TintTile icon={Send} label="Enviados" value={formatNumber(summary.sent)} note={`${formatNumber(summary.suppressed)} suprimidos`} info={<p>Mensajes que las automatizaciones enviaron desde que se activaron; los suprimidos no salieron por falta de consentimiento, baja, dato o dirección bloqueada.</p>} />
+      <TintTile icon={MailOpen} label="Apertura" value={percentOrDash(summary.rates.open, 0)} note={`${formatNumber(summary.opened)} de ${formatNumber(summary.delivered)} entregados`} info={<p>Mensajes abiertos entre los entregados con estado guardado. Las aperturas de programas de correo se separan según Medición.</p>} />
+      <TintTile icon={MousePointerClick} label="Clics" value={percentOrDash(summary.rates.click, 0)} note={`${formatNumber(summary.clicked)} mensajes con clic`} info={<p>Mensajes en los que el contacto abrió al menos un enlace firmado por tu agencia.</p>} />
+      <TintTile icon={Coins} label="Reservas atribuidas" value={formatMoney(summary.revenue)} note={`${formatNumber(summary.conversions)} reservas · ${percentOrDash(summary.rates.conversion, 0)}`} info={<p>Reservas creadas por el contacto dentro de la ventana de atribución después de un mensaje comercial, sin repetir la misma reserva. En soles con el tipo de cambio de cada reserva.</p>} />
+    </KpiRow>
+  );
+}
+
 function AutomationCard({ automation, templates, canManage, index }: { automation: Automation; templates: AutomationsOverview["templates"]; canManage: boolean; index: number }) {
   const Icon = KEY_ICONS[automation.key];
   const active = automation.status === "activa";
@@ -185,14 +239,12 @@ function AutomationCard({ automation, templates, canManage, index }: { automatio
           ))}
         </ul>
       )}
-      <p className="mt-3 text-[12px] text-fg-3">
-        Acumulado: <b className="text-fg-2">{formatNumber(automation.totals.sent)}</b> enviados · {automation.totals.conversions} conversiones
-        {automation.last_run && (
-          <span className="block">
-            Última ejecución {formatDateTime(automation.last_run.at, false)} · {automation.last_run.sent} env. / {automation.last_run.suppressed} sup.
-          </span>
-        )}
-      </p>
+      <AutomationFunnel automation={automation} />
+      {automation.last_run && (
+        <p className="mt-2 text-[12px] text-fg-3">
+          Última ejecución {formatDateTime(automation.last_run.at, false)} · {automation.last_run.sent} env. / {automation.last_run.suppressed} sup.
+        </p>
+      )}
       {canManage && (
         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line-2 pt-3">
           <ToggleStep automation={automation} />
@@ -207,10 +259,13 @@ function AutomationCard({ automation, templates, canManage, index }: { automatio
 export function AutomationBoard({ overview }: { overview: AutomationsOverview }) {
   if (overview.automations.length === 0) return <EmptyState icon={<RefreshCw size={20} />} title="Sin automatizaciones" description="Las automatizaciones de bienvenida, carrito, pre-viaje, encuesta, cumpleaños y reactivación aparecen aquí cuando se habilitan para tu agencia." />;
   return (
-    <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-      {overview.automations.map((automation, index) => (
-        <AutomationCard key={automation.code} automation={automation} templates={overview.templates} canManage={overview.can.manage} index={index} />
-      ))}
-    </ul>
+    <>
+      <AutomationSummaryRow summary={overview.summary} />
+      <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        {overview.automations.map((automation, index) => (
+          <AutomationCard key={automation.code} automation={automation} templates={overview.templates} canManage={overview.can.manage} index={index} />
+        ))}
+      </ul>
+    </>
   );
 }

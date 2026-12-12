@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
+beforeEach(fn () => lockSeededBookings());
+
 it('G6-02: lo que crea la llave corre los procesos de cola sin romper por el autor', function () {
     $key = t16llKey(['crm:write', 'quotes:write', 'reservations:write']);
 

@@ -1,4 +1,4 @@
-import { Building2, DatabaseBackup, Globe, Inbox, Layers, LayoutDashboard, LayoutTemplate, LifeBuoy, Newspaper, Palette, Plug, ReceiptText, Settings2, ShieldCheck, Ticket, TrendingUp, UsersRound } from "lucide-react";
+import { Building2, DatabaseBackup, Globe, Inbox, Layers, LayoutDashboard, LayoutTemplate, LifeBuoy, Network, Newspaper, Palette, Plug, ReceiptText, Settings2, ShieldCheck, Ticket, TrendingUp, UsersRound } from "lucide-react";
 import type { NavGroup } from "./navigation";
 
 export const PLATFORM_NAV_GROUPS: NavGroup[] = [
@@ -16,6 +16,7 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
       { href: "/plataforma/marketing-vitrina", label: "Marketing de la vitrina", icon: TrendingUp },
       { href: "/plataforma/pases", label: "Pases 30 días y add-ons", icon: Ticket },
       { href: "/plataforma/vitrina", label: "Vitrina", icon: Globe },
+      { href: "/plataforma/marketplace", label: "Marketplace", icon: Network },
       { href: "/plataforma/blog", label: "Blog", icon: Newspaper },
     ],
   },

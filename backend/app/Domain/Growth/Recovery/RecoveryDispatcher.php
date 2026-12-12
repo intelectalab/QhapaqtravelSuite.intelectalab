@@ -7,7 +7,10 @@ namespace App\Domain\Growth\Recovery;
 use App\Domain\Growth\Shared\GrowthRules;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Data\OutboundMessage;
+use App\Domain\Integrations\Mail\AgencyMailbox;
+use App\Domain\Marketing\Support\CampaignTracking;
 use App\Domain\Marketing\Support\ContactBook;
+use App\Domain\Marketing\Support\MarketingMeasurement;
 use App\Domain\Platform\Support\UsageMeter;
 use App\Domain\Quotes\Actions\QuoteAccessTokens;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -26,12 +29,16 @@ final class RecoveryDispatcher
 
     private ?Collection $book = null;
 
+    private ?bool $tracks = null;
+
     public function __construct(
         private readonly GrowthRules $rules,
         private readonly ContactBook $contacts,
         private readonly MessagingChannel $channel,
         private readonly TenantContext $context,
         private readonly QuoteAccessTokens $tokens,
+        private readonly MarketingMeasurement $measurement,
+        private readonly AgencyMailbox $mailbox,
     ) {}
 
     public function run(): ?array
@@ -147,7 +154,8 @@ final class RecoveryDispatcher
                 continue;
             }
 
-            $sent = $this->channel->send($this->message($attempt, $contact, (string) $address));
+            [$message, $links] = $this->tracked($attempt, $this->message($attempt, $contact, (string) $address));
+            $sent = $this->channel->send($message);
 
             if (! $sent->ok && $sent->errorClass === 'transitorio') {
                 continue;
@@ -157,6 +165,8 @@ final class RecoveryDispatcher
                 'status' => $sent->ok ? 'enviado' : 'fallido',
                 'to_address' => mb_substr((string) $address, 0, 160),
                 'sent_at' => $sent->ok ? now() : null,
+                'provider_message_id' => $sent->externalId,
+                'links' => $links === [] ? null : json_encode($links, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
                 'updated_at' => now(),
             ]);
             $result[$sent->ok ? 'sent' : 'failed']++;
@@ -168,6 +178,20 @@ final class RecoveryDispatcher
         UsageMeter::record($tenant, 'whatsapp_month', $usage['whatsapp']);
 
         return $result;
+    }
+
+    private function tracked(object $attempt, OutboundMessage $message): array
+    {
+        $this->tracks ??= $this->measurement->tracks($this->mailbox->connection() !== null);
+
+        if ($message->channel !== 'email' || ! $this->tracks || $message->body === null) {
+            return [$message, []];
+        }
+
+        $links = CampaignTracking::trackable($message->body, [(string) ($message->variables['enlace_baja'] ?? '')]);
+        ['text' => $text, 'html' => $html] = CampaignTracking::prepareMessage('r', (string) $this->context->idOrFail(), (string) $attempt->id, $links, $message->body);
+
+        return [new OutboundMessage(channel: 'email', to: $message->to, subject: $message->subject, body: $text, variables: $message->variables, html: $html), $links];
     }
 
     private function message(object $attempt, array $contact, string $address): OutboundMessage

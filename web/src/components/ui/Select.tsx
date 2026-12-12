@@ -27,6 +27,8 @@ interface SelectProps {
   ariaLabel?: string;
   className?: string;
   testId?: string;
+  listTestId?: string;
+  optionTestId?: (value: string) => string;
   disabled?: boolean;
 }
 
@@ -43,6 +45,8 @@ export function Select({
   ariaLabel,
   className,
   testId,
+  listTestId,
+  optionTestId,
   disabled = false,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
@@ -89,6 +93,7 @@ export function Select({
           sideOffset={6}
           collisionPadding={12}
           onEscapeKeyDown={(event) => event.stopPropagation()}
+          data-testid={listTestId}
           className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[220px] overflow-hidden rounded-[14px] border border-line bg-surface p-1.5 shadow-[0_18px_40px_-16px_rgb(14_17_32/0.35)]"
         >
           {searchable && (
@@ -102,7 +107,7 @@ export function Select({
               <OptionRow value="" label={placeholder} selected={!value} muted onSelect={() => choose("")} />
             )}
             {visible.map((option) => (
-              <OptionRow key={option.value} value={option.value} code={option.code} label={option.label} hint={option.hint} disabled={option.disabled} selected={option.value === value} onSelect={() => choose(option.value)} />
+              <OptionRow key={option.value} value={option.value} code={option.code} label={option.label} hint={option.hint} disabled={option.disabled} selected={option.value === value} testId={optionTestId?.(option.code ?? option.value)} onSelect={() => choose(option.value)} />
             ))}
             {visible.length === 0 && <p className="px-3 py-2.5 text-[13px] text-fg-3">Sin coincidencias</p>}
           </div>
@@ -125,7 +130,7 @@ export function Select({
   );
 }
 
-function OptionRow({ value, code, label, hint, selected, muted, disabled = false, onSelect }: { value: string; code?: string; label: string; hint?: string; selected: boolean; muted?: boolean; disabled?: boolean; onSelect: () => void }) {
+function OptionRow({ value, code, label, hint, selected, muted, disabled = false, testId, onSelect }: { value: string; code?: string; label: string; hint?: string; selected: boolean; muted?: boolean; disabled?: boolean; testId?: string; onSelect: () => void }) {
   const key = code ?? value;
   return (
     <button
@@ -135,7 +140,7 @@ function OptionRow({ value, code, label, hint, selected, muted, disabled = false
       data-testid={key ? `option:${key}` : undefined}
       className={cn("flex w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13.5px] hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent", selected && "font-semibold text-accent", muted && !selected && "text-fg-3")}
     >
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1" data-testid={testId}>
         <span className="block truncate">{label}</span>
         {hint && <span className="block truncate text-[12px] font-normal text-fg-3">{hint}</span>}
       </span>

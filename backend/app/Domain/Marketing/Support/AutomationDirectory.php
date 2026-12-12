@@ -24,7 +24,7 @@ final class AutomationDirectory
 
     private const HISTORY = ['activar' => 'Activada', 'pausar' => 'Pausada', 'configurar' => 'Configuración', 'ejecutar' => 'Ejecución manual'];
 
-    public function __construct(private readonly ContactBook $contacts) {}
+    public function __construct(private readonly ContactBook $contacts, private readonly AutomationMetrics $metrics) {}
 
     public function overview(User $viewer): array
     {
@@ -37,8 +37,11 @@ final class AutomationDirectory
             ->where('e.entity', 'Automatización')->whereIn('e.entity_id', $rows->pluck('code'))->whereIn('e.action', array_keys(self::HISTORY))
             ->orderByDesc('e.occurred_at')->get(['e.entity_id', 'e.action', 'e.after_value', 'e.occurred_at', 'u.name as by'])->groupBy('entity_id');
 
+        $metrics = $this->metrics->all($rows);
+
         return [
-            'automations' => $rows->map(fn (object $row): array => $this->automation($row, $runs->get($row->id, collect()), $history->get($row->code, collect())))->values(),
+            'automations' => $rows->map(fn (object $row): array => [...$this->automation($row, $runs->get($row->id, collect()), $history->get($row->code, collect())), 'metrics' => $metrics[$row->id]])->values(),
+            'summary' => AutomationMetrics::summary($metrics),
             'templates' => DB::table('mkt_templates')->orderBy('code')->get(['code', 'name', 'channel', 'status'])->map(fn (object $row): array => [
                 'code' => $row->code,
                 'name' => $row->name,

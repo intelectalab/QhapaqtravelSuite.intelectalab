@@ -37,6 +37,7 @@ final class Marketplace
         private readonly AuditLogger $audit,
         private readonly TenantContext $context,
         private readonly MarketplaceBooking $bookings,
+        private readonly MarketplaceAgencySettings $agency,
     ) {}
 
     public function listings(array $filters, User $viewer): array
@@ -57,6 +58,9 @@ final class Marketplace
 
         return [
             'enabled' => $this->rules->enabled('R-MARKETPLACE'),
+            'joined' => $this->agency->joined(),
+            'default_commission_pct' => $this->agency->defaultCommission(),
+            'platform_fee_pct' => MarketplacePolicy::feePct(),
             'scope' => $mine ? 'mine' : 'network',
             'kpis' => $this->kpis(),
             'listings' => $rows->all(),
@@ -71,6 +75,7 @@ final class Marketplace
     public function publish(array $data, User $actor): array
     {
         $this->rules->ensure('R-MARKETPLACE', self::PERMISSION);
+        $this->agency->ensureJoined();
         $product = DB::table('catalog_products as p')->leftJoin('catalog_destinations as d', 'd.id', '=', 'p.primary_destination_id')
             ->whereNull('p.deleted_at')->where('p.code', $data['product'])->first(['p.id', 'p.code', 'p.name', 'p.short_description', 'p.status', 'd.name as destination'])
             ?? throw ApiException::notFound('El producto no existe.');
@@ -118,6 +123,10 @@ final class Marketplace
 
         $values = array_intersect_key($data, array_flip(['title', 'summary', 'reseller_commission_pct']));
 
+        if (($data['status'] ?? null) === 'publicado') {
+            $this->agency->ensureJoined();
+        }
+
         if (isset($data['status'])) {
             $values['status'] = $data['status'];
             $values['published_at'] = $data['status'] === 'publicado' ? ($listing->published_at ?? now()) : $listing->published_at;
@@ -155,6 +164,7 @@ final class Marketplace
     public function requestPartnership(array $data, User $actor): array
     {
         $this->rules->ensure('R-MARKETPLACE', self::PERMISSION);
+        $this->agency->ensureJoined();
         $me = $this->me();
         $listing = (Str::isUuid((string) $data['listing']) ? $this->db()->table('platform_marketplace_listings')->where('id', $data['listing'])->where('status', 'publicado')->first() : null)
             ?? throw ApiException::notFound('La publicación no existe o ya no está disponible.');
@@ -172,6 +182,7 @@ final class Marketplace
         $values = [
             'status' => 'solicitada',
             'commission_pct' => (string) $listing->reseller_commission_pct,
+            'platform_fee_pct' => MarketplacePolicy::feePct(),
             'payment_terms' => $data['payment_terms'] ?? 'prepago',
             'credit_limit' => ($data['payment_terms'] ?? 'prepago') === 'credito' ? (string) Decimal::money((string) ($data['credit_limit'] ?? '0')) : '0',
             'requested_by' => $actor->getKey(),
@@ -209,6 +220,10 @@ final class Marketplace
             default => throw ApiException::conflict('MKT-PARTNERSHIP', $seller || $decision === 'terminar' ? 'La alianza no admite esa acción en su estado actual.' : 'Solo la agencia que vende decide sobre la alianza.'),
         };
 
+        if ($next === 'activa') {
+            $this->agency->ensureJoined();
+        }
+
         $this->db()->table('platform_marketplace_partnerships')->where('id', $row->id)->update(['status' => $next, 'decided_by' => $actor->getKey(), 'decided_at' => now(), 'updated_at' => now()]);
         $this->audit->log('Alianza marketplace', (string) $row->id, $decision, (string) $row->status, $next.' · '.$this->tenantName((string) ($seller ? $row->reseller_tenant_id : $row->seller_tenant_id)));
 
@@ -219,13 +234,13 @@ final class Marketplace
     {
         $me = $this->me();
         $rows = $this->db()->table('platform_marketplace_orders as o')->join('platform_marketplace_listings as l', 'l.id', '=', 'o.listing_id')
-            ->join('tenants as s', 's.id', '=', 'o.seller_tenant_id')->join('tenants as r', 'r.id', '=', 'o.reseller_tenant_id')
+            ->join('tenants as s', 's.id', '=', 'o.seller_tenant_id')->join('tenants as r', 'r.id', '=', 'o.reseller_tenant_id')->leftJoin('platform_marketplace_settlements as st', 'st.id', '=', 'o.settlement_id')
             ->where(fn ($query) => $query->where('o.seller_tenant_id', $me)->orWhere('o.reseller_tenant_id', $me))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('o.status', $status))
             ->when(($filters['role'] ?? null) === 'venta', fn ($query) => $query->where('o.seller_tenant_id', $me))
             ->when(($filters['role'] ?? null) === 'compra', fn ($query) => $query->where('o.reseller_tenant_id', $me))
             ->orderByDesc('o.created_at')->limit(300)
-            ->get(['o.*', 'l.title', 'l.destination', 's.commercial_name as seller_name', 'r.commercial_name as reseller_name']);
+            ->get(['o.*', 'l.title', 'l.destination', 's.commercial_name as seller_name', 'r.commercial_name as reseller_name', 'st.code as settlement_code']);
         $codes = $this->reservationCodes($rows->all());
         $rows = $rows->map(fn (object $row): array => $this->order($row, $codes))->values();
 
@@ -240,6 +255,7 @@ final class Marketplace
     public function sell(array $data, string $idempotencyKey, User $actor): array
     {
         $this->rules->ensure('R-MARKETPLACE', self::PERMISSION);
+        $this->agency->ensureJoined();
         $me = $this->me();
         $existing = $this->db()->table('platform_marketplace_orders')->where('reseller_tenant_id', $me)->where('idempotency_key', $idempotencyKey)->value('id');
 
@@ -302,6 +318,8 @@ final class Marketplace
                 'currency' => $listing->currency,
                 'status' => $outcome['status'],
                 'idempotency_key' => $idempotencyKey,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
 
             return [$id, $outcome];
@@ -316,6 +334,23 @@ final class Marketplace
         $this->audit->log('Venta marketplace', $order['code'], 'vender', null, $listing->title.' · '.$data['pax'].' pax · '.$listing->currency.' '.$gross.' · reserva '.$outcome['reseller']->code);
 
         return [...$order, 'travel_date' => $travelDate, 'pax' => (int) $data['pax']];
+    }
+
+    public function leave(User $actor): int
+    {
+        $ids = $this->db()->table('platform_marketplace_listings')->where('seller_tenant_id', $this->me())->where('status', 'publicado')->pluck('product_code', 'id');
+
+        if ($ids->isEmpty()) {
+            return 0;
+        }
+
+        $this->db()->table('platform_marketplace_listings')->whereIn('id', $ids->keys()->all())->update(['status' => 'pausado', 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+
+        foreach ($ids as $code) {
+            $this->audit->log('Marketplace', (string) $code, 'pausar', 'publicado', 'pausado · la agencia salió del marketplace', actor: $actor);
+        }
+
+        return $ids->count();
     }
 
     private function kpis(): array
@@ -369,8 +404,8 @@ final class Marketplace
     private function findOrder(string $id): array
     {
         $row = $this->db()->table('platform_marketplace_orders as o')->join('platform_marketplace_listings as l', 'l.id', '=', 'o.listing_id')
-            ->join('tenants as s', 's.id', '=', 'o.seller_tenant_id')->join('tenants as r', 'r.id', '=', 'o.reseller_tenant_id')
-            ->where('o.id', $id)->first(['o.*', 'l.title', 'l.destination', 's.commercial_name as seller_name', 'r.commercial_name as reseller_name']);
+            ->join('tenants as s', 's.id', '=', 'o.seller_tenant_id')->join('tenants as r', 'r.id', '=', 'o.reseller_tenant_id')->leftJoin('platform_marketplace_settlements as st', 'st.id', '=', 'o.settlement_id')
+            ->where('o.id', $id)->first(['o.*', 'l.title', 'l.destination', 's.commercial_name as seller_name', 'r.commercial_name as reseller_name', 'st.code as settlement_code']);
 
         return $this->order($row);
     }
@@ -450,6 +485,7 @@ final class Marketplace
             'status' => $row->status,
             'status_label' => self::ORDER_STATUSES[$row->status] ?? $row->status,
             'created_at' => $row->created_at,
+            'settlement' => $row->settlement_code ?? null,
         ];
     }
 

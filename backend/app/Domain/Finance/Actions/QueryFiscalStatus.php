@@ -85,6 +85,10 @@ final class QueryFiscalStatus
         FinanceHistory::record('invoice', $invoice->id, $status, 'Respuesta del OSE', $actor);
         $this->audit->log('Comprobante', $invoice->number, 'respuesta_ose', 'emitido', $status, evidence: $evidence, actor: $actor);
 
+        if ($status === 'aceptado') {
+            app(IssueAdjustmentNote::class)->releaseFor((string) $invoice->id);
+        }
+
         return $status;
     }
 

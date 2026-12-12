@@ -8,6 +8,10 @@ use App\Domain\Admin\Support\SettingsCatalog;
 use App\Domain\Admin\Support\SettingsDirectory;
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\B2bPortal\Support\B2bRuleDisclosure;
+use App\Domain\Catalog\Support\PricingPolicy;
+use App\Domain\Finance\Support\DebitNoteSettings;
+use App\Domain\Growth\Marketplace\Marketplace;
+use App\Domain\Growth\Marketplace\MarketplaceAgencySettings;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -20,7 +24,9 @@ final class UpdateSettings
 {
     private const AGENCY_FIELDS = ['commercial_name', 'logo_initials', 'timezone', 'fiscal_address', 'legal_rep'];
 
-    private const INTEGERS = ['tax_pct', 'quote_validity_days', 'hold_minutes', 'markup_pct', 'max_discount_pct', 'approval_margin_pct', 'discount_cap_pct', 'advance_pct', 'balance_days_before', 'site_min_photos'];
+    private const INTEGERS = ['tax_pct', 'quote_validity_days', 'hold_minutes', 'markup_pct', 'max_discount_pct', 'approval_margin_pct', 'discount_cap_pct', 'advance_pct', 'balance_days_before', 'site_min_photos', MarketplaceAgencySettings::COMMISSION_KEY];
+
+    private const DEFAULTS = ['currency' => DebitNoteSettings::DEFAULTS, 'catalog' => PricingPolicy::DEFAULTS];
 
     public function __construct(
         private readonly TenantSettings $settings,
@@ -36,7 +42,7 @@ final class UpdateSettings
                 return $this->agency($data, $expected);
             }
 
-            $before = $this->settings->section($section);
+            $before = [...(self::DEFAULTS[$section] ?? []), ...$this->settings->section($section)];
             $after = [...$before, ...$this->normalize($section, $data, $before)];
             $changed = TenantSettings::changes($before, $after);
 
@@ -54,6 +60,10 @@ final class UpdateSettings
 
             if ($section === 'channels' && isset($changed['ecommerce']) && $after['ecommerce'] && DB::table('integration_adapters')->where('kind', 'payments')->whereIn('status', ['por_validar', 'futuro'])->exists()) {
                 $warnings[] = 'La pasarela de pagos aún está por validar: los pagos en línea quedarán como pendientes.';
+            }
+
+            if ($section === 'channels' && isset($changed[MarketplaceAgencySettings::CHANNEL]) && ! $after[MarketplaceAgencySettings::CHANNEL] && ($paused = app(Marketplace::class)->leave($actor)) > 0) {
+                $warnings[] = "Saliste del marketplace: pausamos tus {$paused} publicaciones. Las ventas ya hechas y sus liquidaciones siguen su curso.";
             }
 
             if ($section === 'channels' && isset($changed['whatsapp']) && $after['whatsapp'] && ($warning = $this->directory->channelIntegrations()['whatsapp']['warning'] ?? null) !== null) {
@@ -182,7 +192,9 @@ final class UpdateSettings
         return collect($data)->map(function (mixed $value, string $key): mixed {
             return match (true) {
                 in_array($key, self::INTEGERS, true), str_ends_with($key, '_min'), str_ends_with($key, '_hours'), str_ends_with($key, '_days'), str_ends_with($key, '_before'), $key === 'max_pax_per_guide' => (int) $value,
-                $key === 'price_with_tax', $key === 'charge_multi_currency', $key === 'foreign_zero_tax', $key === B2bRuleDisclosure::KEY, in_array($key, OperationsSettings::SWITCHES, true) => (bool) $value,
+                $key === 'price_with_tax', $key === 'charge_multi_currency', $key === 'foreign_zero_tax', $key === B2bRuleDisclosure::KEY, in_array($key, OperationsSettings::SWITCHES, true), in_array($key, [...DebitNoteSettings::SWITCHES, ...PricingPolicy::SWITCHES], true) => (bool) $value,
+                in_array($key, DebitNoteSettings::SERIES_KEYS, true) => is_string($value) && trim($value) !== '' ? mb_strtoupper(trim($value)) : null,
+                $key === 'debit_note_reasons' => DebitNoteSettings::codes((array) $value),
                 default => $value,
             };
         })->all();

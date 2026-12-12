@@ -14,7 +14,7 @@ final class CreditNoteDefaults
 
     public const PARTIAL_REASONS = ['09', '07'];
 
-    public const UNACCEPTED = ['pendiente', 'bloquear'];
+    public const UNACCEPTED = ['pendiente', 'bloquear', 'al_aceptar'];
 
     public const DEFAULTS = [
         'cancel_note_total_reason' => '01',
@@ -46,6 +46,11 @@ final class CreditNoteDefaults
     public function blocksUnaccepted(): bool
     {
         return $this->values()['cancel_note_unaccepted'] === 'bloquear';
+    }
+
+    public function issuesOnAcceptance(): bool
+    {
+        return $this->values()['cancel_note_unaccepted'] === 'al_aceptar';
     }
 
     private static function pick(mixed $value, array $allowed, string $default): string

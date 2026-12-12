@@ -48,7 +48,7 @@ final class InvoiceDirectory
         return CursorPage::respond($request, $this->filtered($this->rows(), $filters), self::SORTS, '-issue_date,-number', fn (object $row): array => $this->row($row, $credited), [
             'kpis' => $this->kpis(),
             'reasons' => $this->reasons(),
-            'debit_reasons' => $this->reasons(self::DEBIT_REASONS),
+            'debit_reasons' => $this->reasons(app(DebitNoteSettings::class)->reasons()),
             'statuses' => self::STATUSES,
             'can' => ['issue' => $viewer->can('finance.invoicing')],
         ]);
@@ -79,7 +79,7 @@ final class InvoiceDirectory
             'hash' => $row->hash_code,
             'lock_version' => (int) $row->lock_version,
             'reasons' => $this->reasons(),
-            'debit_reasons' => $this->reasons(self::DEBIT_REASONS),
+            'debit_reasons' => $this->reasons(app(DebitNoteSettings::class)->reasons()),
             'can' => ['issue' => $viewer->can('finance.invoicing')],
         ];
     }

@@ -182,7 +182,7 @@ final class IntegrationDirectory
         if ($row->kind === 'email') {
             return app(AgencyMailbox::class)->active()
                 ? ['status' => 'activo', 'environment' => 'production', 'reason' => null]
-                : ['status' => 'por_validar', 'environment' => 'sandbox', 'reason' => 'La agencia aún no conecta su cuenta de correo (Notificaciones › Correo de salida).'];
+                : ['status' => 'por_validar', 'environment' => 'sandbox', 'reason' => 'La agencia aún no conecta su cuenta de correo (Administración › Integraciones).'];
         }
 
         if (! isset(self::REAL_DRIVER[$row->kind])) {

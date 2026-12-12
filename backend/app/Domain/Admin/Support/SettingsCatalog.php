@@ -17,6 +17,7 @@ final class SettingsCatalog
         'ecommerce' => ['label' => 'Venta en línea', 'plan' => 3, 'description' => 'Reserva y pago con tarjeta desde la web.'],
         'app_operador' => ['label' => 'App de guías y conductores', 'plan' => 3, 'description' => 'Servicios del día, check-in e incidencias.'],
         'app_pasajero' => ['label' => 'App del pasajero', 'plan' => 3, 'description' => 'Viaje en el teléfono, con avisos push.'],
+        'marketplace' => ['label' => 'Marketplace entre agencias', 'plan' => 3, 'description' => 'Publica tus productos para otras agencias y vende los de operadores aliados.'],
     ];
 
     public const CHANNEL_INTEGRATIONS = ['whatsapp' => 'messaging', 'ecommerce' => 'payments'];

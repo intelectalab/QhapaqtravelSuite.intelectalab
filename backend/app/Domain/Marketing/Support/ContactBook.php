@@ -49,6 +49,8 @@ final class ContactBook
 
     private ?Collection $contacts = null;
 
+    private array $blocked = [];
+
     public function all(): Collection
     {
         return $this->contacts ??= $this->load();
@@ -259,6 +261,7 @@ final class ContactBook
 
     private function load(): Collection
     {
+        $this->blocked = app(EmailBlocks::class)->blocked();
         $consents = DB::table('mkt_consents')->get(['subject_type', 'subject_id', 'channel', 'status'])->groupBy(fn (object $row): string => "{$row->subject_type}:{$row->subject_id}");
         $purchases = DB::table('booking_reservations')->whereNull('deleted_at')->whereNotIn('status', ['borrador', 'cancelada'])
             ->selectRaw('client_id, sum(total_amount * fx_rate) as spent, max(created_at) as last, string_agg(title, \' \') as titles')->groupBy('client_id')->get()->keyBy('client_id');
@@ -300,7 +303,8 @@ final class ContactBook
             'id' => $id,
             'code' => $code,
             'name' => $name,
-            'email' => $email,
+            'email' => $email !== null && isset($this->blocked[Str::lower($email)]) ? null : $email,
+            'email_blocked' => $email !== null && isset($this->blocked[Str::lower($email)]) ? $email : null,
             'mobile' => $mobile ? $phone : null,
             'country' => $country,
             'segment' => $extra['segment'] ?? null,

@@ -31,14 +31,16 @@ final class RecoveryFlows
         private readonly GrowthRules $rules,
         private readonly SequenceService $sequences,
         private readonly AuditLogger $audit,
+        private readonly RecoveryMetrics $metrics,
     ) {}
 
     public function overview(): array
     {
-        $stats = DB::table('mkt_recovery_attempts')->groupBy('flow_id')
-            ->selectRaw("flow_id, count(*) as attempts, count(*) filter (where status in ('enviado','recuperado')) as sent, count(*) filter (where status = 'recuperado') as recovered, coalesce(sum(recovered_amount), 0) as amount, count(*) filter (where status = 'programado') as scheduled")
+        $stats = DB::table('mkt_recovery_attempts as a')->leftJoin('booking_reservations as r', 'r.id', '=', 'a.recovered_reservation_id')->groupBy('a.flow_id')
+            ->selectRaw("a.flow_id, count(*) as attempts, count(*) filter (where a.status in ('enviado','recuperado')) as sent, count(*) filter (where a.status = 'recuperado') as recovered, coalesce(sum(round(r.total_amount * r.fx_rate, 2)) filter (where a.status = 'recuperado'), 0) as amount, count(*) filter (where a.status = 'programado') as scheduled")
             ->get()->keyBy('flow_id');
-        $flows = DB::table('mkt_recovery_flows')->orderBy('code')->get()->map(function (object $flow) use ($stats): array {
+        $steps = $this->metrics->steps();
+        $flows = DB::table('mkt_recovery_flows')->orderBy('code')->get()->map(function (object $flow) use ($stats, $steps): array {
             $row = $stats->get($flow->id);
             $sent = (int) ($row->sent ?? 0);
 
@@ -52,6 +54,7 @@ final class RecoveryFlows
                     'recovered_amount' => Decimal::toApi((string) ($row->amount ?? '0')),
                     'rate' => $sent > 0 ? round(((int) ($row->recovered ?? 0)) * 100 / $sent, 1) : null,
                 ],
+                'steps' => $steps[$flow->id] ?? [],
             ];
         })->values();
 
@@ -62,8 +65,9 @@ final class RecoveryFlows
                 'scheduled' => (int) $flows->sum('stats.scheduled'),
                 'sent' => (int) $flows->sum('stats.sent'),
                 'recovered' => (int) $flows->sum('stats.recovered'),
-                'recovered_amount' => Decimal::toApi((string) DB::table('mkt_recovery_attempts')->where('status', 'recuperado')->sum('recovered_amount')),
+                'recovered_amount' => $this->metrics->revenue(),
             ],
+            'funnels' => $this->metrics->funnels(),
             'flows' => $flows->all(),
             'options' => $this->options(),
             'catalogs' => ['triggers' => self::TRIGGERS, 'channels' => self::CHANNELS, 'statuses' => self::STATUSES],

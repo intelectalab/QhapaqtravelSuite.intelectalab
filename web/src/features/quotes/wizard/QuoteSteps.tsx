@@ -245,7 +245,7 @@ export function ItemsStep({ draft, set, options, errors, preview }: QuoteStepPro
                 <div className="mb-2.5 flex items-start gap-2">
                   <span className="mt-3 w-6 flex-none text-center text-[12.5px] font-semibold text-fg-3">{position + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <Select value={line.product_code} onChange={(value) => chooseProduct(line.key, value)} options={productOptions} placeholder="Elegir producto del catálogo" searchable ariaLabel="Producto del catálogo" className="h-11 w-full" testId={`field:items.${position}.product_code`} />
+                    <Select value={line.product_code} onChange={(value) => chooseProduct(line.key, value)} options={productOptions} placeholder="Elegir producto del catálogo" searchable ariaLabel="Producto del catálogo" className="h-11 w-full" testId={`field:items.${position}.product_code`} listTestId="quote-product-picker" optionTestId={(code) => `quote-product-option:${code}`} />
                   </div>
                   <button type="button" onClick={() => setLines((all) => all.filter((item) => item.key !== line.key))} aria-label={`Quitar ítem ${position + 1}`} className="grid h-11 w-11 flex-none place-items-center rounded-control text-fg-3 transition-colors hover:bg-bad/10 hover:text-bad">
                     <Trash2 size={17} />
@@ -313,9 +313,11 @@ export function ItemsStep({ draft, set, options, errors, preview }: QuoteStepPro
             );
           })}
         </ul>
-        <Button type="button" variant="secondary" icon={<Plus size={16} />} onClick={addLine} className="w-fit" data-testid="quote-add-line">
-          Agregar del catálogo
-        </Button>
+        <span data-testid="quote-add-product" className="w-fit">
+          <Button type="button" variant="secondary" icon={<Plus size={16} />} onClick={addLine} className="w-fit" data-testid="quote-add-line">
+            Agregar del catálogo
+          </Button>
+        </span>
         {ready.length === 0 && draft.lines.length > 0 && (
           <p className="flex items-center gap-1.5 text-[12px] text-fg-3">
             <CircleAlert size={13} />

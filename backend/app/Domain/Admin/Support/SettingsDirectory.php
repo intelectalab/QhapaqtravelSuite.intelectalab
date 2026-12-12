@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Admin\Support;
 
 use App\Domain\B2bPortal\Support\B2bRuleDisclosure;
+use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Catalog\Support\SitePhotoRule;
 use App\Domain\Crm\Support\ClientLocale;
+use App\Domain\Finance\Support\DebitNoteSettings;
+use App\Domain\Growth\Marketplace\MarketplaceAgencySettings;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Errors\ApiException;
@@ -32,7 +35,8 @@ final class SettingsDirectory
         $rank = $this->planRank();
         $sections = $this->settings->sections(SettingsCatalog::SECTIONS);
         $sections['operations']['values'] = OperationsSettings::withDefaults($sections['operations']['values']);
-        $sections['catalog']['values'] = [...SitePhotoRule::withDefaults($sections['catalog']['values']), ...B2bRuleDisclosure::withDefaults($sections['catalog']['values'])];
+        $sections['catalog']['values'] = [...SitePhotoRule::withDefaults($sections['catalog']['values']), ...B2bRuleDisclosure::withDefaults($sections['catalog']['values']), ...PricingPolicy::withDefaults($sections['catalog']['values']), ...MarketplaceAgencySettings::withDefaults($sections['catalog']['values'])];
+        $sections['currency']['values'] = [...$sections['currency']['values'], ...DebitNoteSettings::withDefaults($sections['currency']['values']), 'debit_note_series_automatic' => DebitNoteSettings::automatic()];
         $channels = $sections['channels']['values'];
         $general = $sections['general']['values'];
         $fx = DB::table('fin_fx_rates')->where('currency_code', $sections['currency']['values']['alt_currency'] ?? 'USD')->orderByDesc('rate_date')->orderByDesc('effective_at')->first(['rate_pen', 'rate_date', 'source']);

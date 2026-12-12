@@ -16,9 +16,7 @@ export function closedMonths(months: MonthPoint[]): MonthPoint[] {
   return months.slice(0, -1);
 }
 
-export function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
+export { plural } from "@/lib/format";
 
 export function byCurrency(rows: { currency: string; amount: number }[]): string {
   return rows.map((row) => formatMoney(row.amount, row.currency)).join(" + ");

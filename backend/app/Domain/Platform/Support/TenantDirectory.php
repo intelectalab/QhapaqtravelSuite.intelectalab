@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Support;
 
+use App\Domain\Admin\Support\ApiQuota;
 use App\Domain\Platform\Models\Plan;
 use App\Domain\Platform\Models\Tenant;
 use Illuminate\Support\Collection;
@@ -91,7 +92,7 @@ final class TenantDirectory
             'reservations_month' => (float) UsageMeter::used($tenantId, 'reservations_month'),
             'whatsapp_month' => (float) UsageMeter::used($tenantId, 'whatsapp_month'),
             'email_month' => (float) UsageMeter::used($tenantId, 'email_month'),
-            'api_calls_month' => (float) UsageMeter::used($tenantId, 'api_calls_month'),
+            'api_calls_month' => (float) app(ApiQuota::class)->used($tenantId),
         ];
 
         return collect($used)->map(fn (float $value, string $metric): array => [

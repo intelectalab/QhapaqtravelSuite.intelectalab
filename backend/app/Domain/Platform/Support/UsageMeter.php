@@ -26,14 +26,15 @@ final class UsageMeter
         }
     }
 
-    public static function used(string $tenantId, string $metric): int
+    public static function used(string $tenantId, string $metric, bool $withMonthly = false): int
     {
         $db = DB::connection('pgsql_platform');
         $month = Carbon::today('America/Lima')->startOfMonth();
         $counted = (int) $db->table('usage_counters')->where('tenant_id', $tenantId)->where('metric', $metric)->where('day', '>=', $month->toDateString())->sum('value');
         $pending = (int) $db->table('usage_events')->where('tenant_id', $tenantId)->where('metric', $metric)->whereNull('processed_at')->where('day', '>=', $month->toDateString())->sum('value');
+        $consolidated = $withMonthly ? (int) $db->table('usage_monthly')->where('tenant_id', $tenantId)->where('metric', $metric)->where('month', $month->toDateString())->value('value') : 0;
 
-        return $counted + $pending;
+        return max($counted, $consolidated) + $pending;
     }
 
     public static function exhausted(string $tenantId, string $planId, string $metric, int $more = 1): bool

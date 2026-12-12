@@ -7,6 +7,8 @@ namespace App\Domain\Booking\Support;
 use App\Domain\Admin\Support\PriceRounding;
 use App\Domain\Booking\Data\ProductData;
 use App\Domain\Booking\Rules\RuleResolver;
+use App\Domain\Catalog\Support\PriceLimits;
+use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Catalog\Support\RateResolver;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
@@ -22,6 +24,8 @@ final class LineRates
     private array $seasons = [];
 
     private array $products = [];
+
+    private PriceLimits|false|null $limits = null;
 
     public function __construct(private readonly TenantBookingEngine $engines, private readonly RuleResolver $rules, private readonly DynamicPricing $dynamic) {}
 
@@ -123,7 +127,11 @@ final class LineRates
             $dynamic['price'] = (string) app(PriceRounding::class)->apply(BigDecimal::of($dynamic['price']));
         }
 
-        return [...$priced, 'price' => $dynamic['price'] ?? $priced['price'], 'season' => $this->season($date), 'dynamic' => $dynamic];
+        $price = $dynamic['price'] ?? $priced['price'];
+        $this->limits ??= app(PricingPolicy::class)->appliesLimits() ? app(PriceLimits::class) : false;
+        $limit = $this->limits === false ? null : $this->limits->clamp($productId, (string) $rate->channel, $currency, $price);
+
+        return [...$priced, 'price' => $limit['price'] ?? $price, 'season' => $this->season($date), 'dynamic' => $dynamic, 'limit' => $limit];
     }
 
     public static function applied(?array $season, ?array $dynamic): ?array

@@ -3,6 +3,7 @@ import * as TaskManager from "expo-task-manager";
 import { getToken } from "../api/client";
 import { deviceId, wipeDevice } from "../api/session";
 import { uploadPending } from "../data/evidence";
+import { downloadScanManifest } from "../data/offlineScan";
 import { getMe, refreshFromServer } from "../data/repository";
 import { SyncEngine } from "./sync";
 
@@ -28,7 +29,10 @@ export async function runBackgroundSync(): Promise<boolean> {
     onRejected: async () => undefined,
     onConflict: () => undefined,
     onSessionExpired: () => undefined,
-    refreshFromServer,
+    refreshFromServer: async () => {
+      await refreshFromServer();
+      await downloadScanManifest().catch(() => undefined);
+    },
     onChange: () => undefined,
     onDeviceRevoked: async () => {
       await wipeDevice();

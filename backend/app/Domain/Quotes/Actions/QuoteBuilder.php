@@ -10,6 +10,7 @@ use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Booking\Support\ConversionPlan;
 use App\Domain\Booking\Support\LineRates;
 use App\Domain\Booking\Support\TenantBookingEngine;
+use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Catalog\Support\RateDirectory;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
@@ -311,9 +312,10 @@ final class QuoteBuilder
         $products = DB::table('catalog_products')->whereIn('code', $codes)->whereNull('deleted_at')->get(['id', 'code', 'name', 'status', 'is_quoteable'])->keyBy('code');
         $catalog = $this->lineRates->catalog($products->pluck('id'));
         $channel = LineRates::channelFor($client?->segment_code);
+        $dynamicChannel = app(PricingPolicy::class)->quoteChannel($channel);
         $editCost = self::seesCost($actor);
 
-        $line = function (array $row, int $index) use ($products, $currency, $catalog, $channel, $editCost): array {
+        $line = function (array $row, int $index) use ($products, $currency, $catalog, $channel, $dynamicChannel, $editCost): array {
             $field = ['field' => "items.{$index}.product_code"];
             $product = $products[$row['product_code']] ?? throw ApiException::unprocessable('QTE-BR-05', 'Uno de los productos no existe en el catálogo.', $field);
 
@@ -338,7 +340,7 @@ final class QuoteBuilder
             }
 
             $companions = $rate === null ? [] : $rates->filter(fn (object $other): bool => $other->id !== $rate->id && $other->segment === 'Niño' && LineRates::valid($other, $date) && in_array($other->channel, [$rate->channel, 'Directo'], true));
-            $priced = $rate === null ? null : $this->lineRates->salePrice((string) $product->id, $rate, $segment, $date, $currency, $companions, self::DYNAMIC_CHANNEL);
+            $priced = $rate === null ? null : $this->lineRates->salePrice((string) $product->id, $rate, $segment, $date, $currency, $companions, $dynamicChannel);
 
             if ($rate !== null && $priced === null) {
                 throw ApiException::unprocessable('QTE-BR-06', "La tarifa {$rate->ref} es para {$rate->segment}: elige otra tarifa o el tipo {$rate->segment}.", ['field' => "items.{$index}.rate_id"]);

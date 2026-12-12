@@ -210,7 +210,7 @@ return [
             ['question' => '¿Para qué sirve la descripción?', 'answer' => 'Se muestra sobre la foto en el carrusel y es el texto alternativo que leen Google y los lectores de pantalla.'],
             ['question' => '¿Puedo quitar la portada?', 'answer' => 'Primero marca otra foto como portada; después puedes quitar la anterior. Al quitar una foto subida, el archivo se borra.'],
             ['question' => '¿Cuántas fotos necesita un tour?', 'answer' => 'Te recomendamos al menos 3 fotos visibles para que el tour se vea completo en tu sitio. Si tiene menos y está publicado o por publicarse en el sitio, la ficha, el asistente y esta pantalla muestran un aviso con cuántas tiene. Es solo un aviso: bloquea la publicación únicamente si tu agencia fija un mínimo mayor en Configuración › Catálogo, y nunca afecta a cotizaciones ni reservas.'],
-            ['question' => '¿Qué pasa con las fotos que subí en el asistente y no guardé?', 'answer' => 'Si cierras el asistente sin guardar el paso Contenido, esas fotos se borran solas a las 24 horas para no dejar archivos sueltos.'],
+            ['question' => '¿Qué pasa con las fotos que subí en el asistente y no guardé?', 'answer' => 'Si cierras el asistente sin guardar el paso Contenido, esas fotos se borran solas a las 24 horas para no dejar archivos sueltos. Mientras tanto no cuentan en esta pantalla, en el carrusel del sitio ni en el mínimo de fotos para publicar.'],
         ],
         'keywords' => ['carrusel', 'galería', 'fotos', 'imágenes', 'portada', 'sitio web', 'arrastrar', 'orden', 'mínimo de fotos'],
         'roles' => [],

@@ -58,6 +58,21 @@ const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE evidences ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
   `,
+  `
+  CREATE TABLE IF NOT EXISTS scan_passes (
+    hash TEXT PRIMARY KEY NOT NULL,
+    assignment_id TEXT NOT NULL,
+    service_code TEXT NOT NULL,
+    service_name TEXT NOT NULL,
+    passenger_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL,
+    scanned_at TEXT,
+    waiver TEXT NOT NULL,
+    local INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS ix_scan_passes_service ON scan_passes (service_code);
+  `,
 ];
 
 let dbPromise: Promise<Db> | null = null;
@@ -92,5 +107,5 @@ export async function setState(key: string, value: string): Promise<void> {
 
 export async function clearLocalData(): Promise<void> {
   const db = await getDb();
-  await db.execAsync("DELETE FROM outbox; DELETE FROM sync_history; DELETE FROM sync_state; DELETE FROM assignments; DELETE FROM evidences;");
+  await db.execAsync("DELETE FROM outbox; DELETE FROM sync_history; DELETE FROM sync_state; DELETE FROM assignments; DELETE FROM evidences; DELETE FROM scan_passes;");
 }

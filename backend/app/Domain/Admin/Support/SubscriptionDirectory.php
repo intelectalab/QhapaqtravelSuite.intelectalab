@@ -82,7 +82,7 @@ final class SubscriptionDirectory
             'storage_gb' => round(((int) $tenant->storage_used_bytes) / 1024 ** 3, 4),
             'whatsapp_month' => (int) ($current['whatsapp_month'] ?? 0),
             'email_month' => (int) ($current['email_month'] ?? 0),
-            'api_calls_month' => (int) ($current['api_calls_month'] ?? 0),
+            'api_calls_month' => app(ApiQuota::class)->used((string) $tenant->getKey()),
             'api_keys' => DB::table('integration_api_keys')->where('status', 'active')->count(),
             'webhooks' => DB::table('integration_webhooks')->whereIn('status', ['active', 'paused'])->count(),
         ];

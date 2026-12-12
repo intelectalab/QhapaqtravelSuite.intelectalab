@@ -16,6 +16,7 @@ use App\Domain\Catalog\Support\RateResolver;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Actions\SyncServicePayables;
+use App\Domain\Finance\Support\SupplierPaymentTerms;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Concurrency\InventoryLock;
@@ -27,6 +28,7 @@ use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Tenancy\TenantDatabase;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -47,6 +49,7 @@ final class MarketplaceBooking
         private readonly CodeSequence $codes,
         private readonly AuditLogger $audit,
         private readonly OutboxWriter $outbox,
+        private readonly MarketplaceAgencySettings $agency,
     ) {}
 
     public function client(string $reference, User $actor): object
@@ -89,6 +92,10 @@ final class MarketplaceBooking
 
     private function setup(array $sale): array
     {
+        if (! $this->agency->joined()) {
+            return ['reason' => 'La agencia que vende ya no participa en el marketplace.'];
+        }
+
         $product = $this->plans->product((string) $sale['listing']->product_ref);
         $pax = (int) $sale['pax'];
 
@@ -111,7 +118,9 @@ final class MarketplaceBooking
             }
         }
 
-        return ['reason' => null, 'product' => $product, 'departure' => $departure, 'owner' => $this->owner($sale)];
+        $terms = MarketplaceAgencySettings::paymentTerms((string) $sale['partnership']->payment_terms, $this->agency->creditDays());
+
+        return ['reason' => null, 'product' => $product, 'departure' => $departure, 'owner' => $this->owner($sale), 'terms' => $terms];
     }
 
     private function sellerReservation(array $sale, array $setup): array
@@ -176,12 +185,12 @@ final class MarketplaceBooking
         ];
         $this->assembler->addServices($reservation, $item, $departure?->id, '0', $currency, $fx, $product->main_provider_id, 0, $owner, $departure !== null);
         $this->assembler->placeholders($reservation, $pax, 0, 0);
-        $this->receivables->create($reservation, $owner, $net);
+        $this->agencyReceivable($reservation, $owner, $net, $sale, $setup['terms']);
         $this->payables->handle((string) $reservation->id, $owner);
         $this->audit->log('Reserva', $reservation->code, 'crear_marketplace', null, "confirmada · {$sale['code']} · {$resellerName} · {$currency} {$net} · {$pax} pax", actor: $owner);
         $this->publish($reservation, $owner);
 
-        return ['reason' => null, 'reservation' => $reservation, 'travel_to' => $until];
+        return ['reason' => null, 'reservation' => $reservation, 'travel_to' => $until, 'terms' => $setup['terms']];
     }
 
     private function mirrorReservation(array $sale, array $sold, User $actor): Reservation
@@ -197,6 +206,7 @@ final class MarketplaceBooking
         $ownerId = ApiKeyActor::owner($actor);
         $sellerName = (string) $sale['seller']->commercial_name;
         $title = (string) $listing->title;
+        $provider = $this->sellerProvider($sale['seller'], $currency, (string) $sold['terms'], $actor);
 
         $reservation = new Reservation;
         $reservation->forceFill([
@@ -235,6 +245,7 @@ final class MarketplaceBooking
             'price_amount' => (string) $sale['gross'],
             'is_required' => true,
             'service_kind' => 'libre',
+            'provider_id' => $provider,
             'requires_assignment' => false,
             'confirmation_code' => $sellerReservation->code,
             'confirmed_by_name' => mb_substr($sellerName, 0, 150),
@@ -245,6 +256,7 @@ final class MarketplaceBooking
         ]);
         $this->assembler->placeholders($reservation, $pax, 0, 0);
         $this->receivables->create($reservation, $actor, $sale['gross']);
+        $this->payables->handle((string) $reservation->id, $actor);
         $this->audit->log('Reserva', $reservation->code, 'crear_marketplace', null, "confirmada · {$sale['code']} · {$sellerName} · {$currency} {$sale['gross']} · {$pax} pax", actor: $actor);
         $this->publish($reservation, $actor);
 
@@ -300,6 +312,71 @@ final class MarketplaceBooking
         $this->audit->log('Cliente', $code, 'crear_desde_marketplace', after: "{$reseller->commercial_name} · B2B", actor: $owner);
 
         return (object) ['id' => $id, 'code' => $code, 'name' => $reseller->commercial_name];
+    }
+
+    private function agencyReceivable(Reservation $reservation, User $owner, BigDecimal $net, array $sale, string $terms): void
+    {
+        $today = CarbonImmutable::now($this->context->timezone())->startOfDay();
+        $due = SupplierPaymentTerms::dueDate($terms, CarbonImmutable::parse((string) $sale['travel_date'])->startOfDay(), $today);
+        $code = $this->sequences->next('receivable');
+        DB::table('fin_receivables')->insert([
+            'tenant_id' => $this->context->idOrFail(),
+            'code' => $code,
+            'reservation_id' => $reservation->id,
+            'client_id' => $reservation->client_id,
+            'kind' => 'b2b',
+            'concept' => mb_substr("Venta del marketplace {$sale['code']} ({$terms}) — {$sale['reseller']->commercial_name}", 0, 255),
+            'amount' => (string) $net,
+            'currency' => $reservation->currency,
+            'fx_rate' => $reservation->fx_rate,
+            'due_date' => $due->toDateString(),
+            'status' => $due->lessThan($today) ? 'vencida' : 'abierta',
+            'created_by' => $owner->getKey(),
+            'updated_by' => $owner->getKey(),
+        ]);
+        $this->audit->log('Cuenta por cobrar', $code, 'crear', null, "{$reservation->currency} {$net} · {$sale['code']} · vence {$due->toDateString()}", actor: $owner);
+    }
+
+    private function sellerProvider(object $seller, string $currency, string $terms, User $actor): ?string
+    {
+        $ruc = (string) $seller->ruc;
+
+        if (preg_match('/^(10|15|17|20)[0-9]{9}$/', $ruc) !== 1 || ! in_array($currency, ['PEN', 'USD'], true)) {
+            return null;
+        }
+
+        $existing = DB::table('catalog_providers')->whereNull('deleted_at')->where('ruc', $ruc)->orderBy('created_at')->first(['id', 'ref', 'payment_terms', 'status']);
+
+        if ($existing !== null) {
+            if ($existing->payment_terms !== $terms || $existing->status !== 'activo') {
+                DB::table('catalog_providers')->where('id', $existing->id)->update(['payment_terms' => $terms, 'status' => 'activo', 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+                $this->audit->log('Proveedor', (string) $existing->ref, 'actualizar_desde_marketplace', $existing->payment_terms, $terms, actor: $actor);
+            }
+
+            return (string) $existing->id;
+        }
+
+        $today = CarbonImmutable::now($this->context->timezone())->startOfDay();
+        $name = (string) ($seller->commercial_name ?: $seller->legal_name);
+        $ref = $this->codes->next('catalog_providers', 'PRV-', 3, 'ref');
+        $id = (string) DB::table('catalog_providers')->insertGetId([
+            'ref' => $ref,
+            'name' => mb_substr($name, 0, 160),
+            'type' => 'Operador',
+            'ruc' => $ruc,
+            'contact_name' => mb_substr($name, 0, 120),
+            'email' => $seller->admin_email ? mb_substr(Str::lower((string) $seller->admin_email), 0, 160) : null,
+            'contract_start' => $today->toDateString(),
+            'contract_end' => $today->addYears(5)->toDateString(),
+            'currency' => $currency,
+            'payment_terms' => $terms,
+            'status' => 'activo',
+            'created_by' => $actor->getKey(),
+            'updated_by' => $actor->getKey(),
+        ]);
+        $this->audit->log('Proveedor', $ref, 'crear_desde_marketplace', after: "{$name} · {$terms}", actor: $actor);
+
+        return $id;
     }
 
     private function unitCost(string $productId, string $date, string $currency, string $fx): string

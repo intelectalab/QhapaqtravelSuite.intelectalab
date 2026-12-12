@@ -322,7 +322,7 @@ export function ApiKeysTable({ data }: { data: ApiOverview }) {
   const metrics: MetricFilter<ApiKey>[] = [
     { id: "active", label: "Activas", icon: <KeyRound size={19} />, display: `${formatNumber(activeKeys)} / ${data.limits.api_keys === null ? "sin límite" : formatNumber(data.limits.api_keys)}`, note: data.limits.api_keys === null ? "Tu plan no limita las claves" : "Máximo de claves activas de tu plan", info: <p>Claves en estado activo frente al máximo que permite tu plan; las revocadas y las vencidas no cuentan.</p>, matches: (apiKey) => apiKey.status === "active" },
     { id: "live", label: "En producción", icon: <ShieldCheck size={19} />, info: <p>Claves activas del entorno de producción, las que usan tus sistemas reales.</p>, matches: (apiKey) => apiKey.environment === "live" && apiKey.status === "active" },
-    { id: "calls", label: "Llamadas del mes", icon: <Gauge size={19} />, display: formatNumber(data.calls_month), note: data.limits.calls_month ? `${formatNumber(Math.round(quota ?? 0))} % de ${formatNumber(data.limits.calls_month)}${data.limits.rate_per_min ? ` · ${formatNumber(data.limits.rate_per_min)} por minuto` : ""}` : "Sin cuota mensual", info: <p>Llamadas a la API del mes en curso, según el consumo consolidado de tu agencia, frente a la cuota mensual del plan.</p>, matches: (apiKey) => (apiKey.usage?.calls_30d ?? 0) > 0 },
+    { id: "calls", label: "Llamadas del mes", icon: <Gauge size={19} />, display: formatNumber(data.calls_month), note: data.limits.calls_month ? `${formatNumber(Math.round(quota ?? 0))} % de ${formatNumber(data.limits.calls_month)}${data.limits.rate_per_min ? ` · ${formatNumber(data.limits.rate_per_min)} por minuto` : ""}` : "Sin cuota mensual", info: <p>Llamadas a la API del mes en curso, contadas al momento en cada llamada (el conteo del día se guarda cada noche), frente a la cuota mensual del plan. Si la cuota es estricta, al llegar al 100 % la API responde 429 hasta el día 1.</p>, matches: (apiKey) => (apiKey.usage?.calls_30d ?? 0) > 0 },
     { id: "inactive", label: "Revocadas o vencidas", icon: <Ban size={19} />, info: <p>Claves que ya no autentican porque se revocaron o pasaron su fecha de vencimiento.</p>, matches: (apiKey) => apiKey.status !== "active" },
   ];
   const filters: FilterConfig<ApiKey>[] = [
@@ -631,7 +631,7 @@ export function ApiLimits({ data }: { data: ApiOverview }) {
   const remaining = (limit: number | null, used: number) => (limit === null ? "Sin límite en tu plan" : limit - used > 0 ? `Te quedan ${formatNumber(limit - used)}` : "Llegaste al máximo");
   const share = data.limits.calls_month ? Math.min(100, (data.calls_month / data.limits.calls_month) * 100) : null;
   const limits = [
-    { icon: Activity, label: "Llamadas al mes", value: data.limits.calls_month, note: share === null ? "Sin límite en tu plan" : `Usaste el ${share.toFixed(0)} % este mes`, share },
+    { icon: Activity, label: "Llamadas al mes", value: data.limits.calls_month, note: `${share === null ? "Sin límite en tu plan" : `Usaste el ${share.toFixed(0)} % este mes`} · ${formatNumber(data.calls_today)} hoy`, share },
     { icon: Gauge, label: "Llamadas por minuto", value: data.limits.rate_per_min, note: "Por agencia, sumando todas las claves", share: null },
     { icon: KeyRound, label: "Claves activas", value: data.limits.api_keys, note: remaining(data.limits.api_keys, active), share: null },
     { icon: WebhookIcon, label: "Webhooks", value: data.limits.webhooks, note: remaining(data.limits.webhooks, hooks), share: null },
@@ -661,7 +661,7 @@ export function ApiLimits({ data }: { data: ApiOverview }) {
         </ul>
       </Card>
       <Card>
-        <TintCardTitle icon={BarChart3} title="Llamadas por mes" />
+        <TintCardTitle icon={BarChart3} title="Llamadas por mes" aside={<InfoTip label="De dónde sale: Llamadas por mes">Los meses cerrados muestran el consumo consolidado cada noche. El mes en curso suma lo consolidado y las llamadas que se cuentan al momento, también las de hoy.</InfoTip>} />
         {data.calls_history.length === 0 ? (
           <p className="text-[13px] text-fg-3">Tu agencia aún no registra llamadas a la API.</p>
         ) : (

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Admin\Support\ApiQuota;
 use App\Domain\Platform\Support\EffectiveLimits;
 use App\Domain\Platform\Support\PlatformSettings;
 use App\Domain\Platform\Support\TenantNotice;
@@ -26,6 +27,7 @@ final class ConsolidateUsage extends PlatformJob
     {
         $db = DB::connection('pgsql_platform');
         $month = $this->today()->startOfMonth()->toDateString();
+        app(ApiQuota::class)->flush();
         $events = $db->transaction(function () use ($db): int {
             $pending = $db->table('usage_events')->whereNull('processed_at')->orderBy('created_at')->lockForUpdate()->get(['id', 'tenant_id', 'metric', 'day', 'value']);
 

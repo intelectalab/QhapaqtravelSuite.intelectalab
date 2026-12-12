@@ -16,6 +16,10 @@ final class FakeFiscalGateway implements FiscalGateway
 
     public const SIGNATURE_HEADER = 'X-Fiscal-Signature';
 
+    private const ROOTS = ['01' => 'Invoice', '03' => 'Invoice', '07' => 'CreditNote', '08' => 'DebitNote'];
+
+    private const QUANTITIES = ['Invoice' => 'InvoicedQuantity', 'CreditNote' => 'CreditedQuantity', 'DebitNote' => 'DebitedQuantity'];
+
     public array $issued = [];
 
     public function issue(FiscalDocument $document): AdapterResult
@@ -44,7 +48,8 @@ final class FakeFiscalGateway implements FiscalGateway
 
     private function xml(FiscalDocument $document, string $hash): string
     {
-        $root = $document->docType === '07' ? 'CreditNote' : 'Invoice';
+        $root = self::ROOTS[$document->docType] ?? 'Invoice';
+        $quantity = self::QUANTITIES[$root];
         $id = $this->id($document);
         $currency = $this->escape($document->currency);
         $lines = '';
@@ -52,11 +57,11 @@ final class FakeFiscalGateway implements FiscalGateway
         foreach (array_values($document->lines) as $index => $line) {
             $lines .= sprintf(
                 "  <cac:%sLine>\n    <cbc:ID>%d</cbc:ID>\n    <cbc:%s unitCode=\"ZZ\">%s</cbc:%s>\n    <cbc:LineExtensionAmount currencyID=\"%s\">%s</cbc:LineExtensionAmount>\n    <cac:TaxTotal><cbc:TaxAmount currencyID=\"%s\">%s</cbc:TaxAmount></cac:TaxTotal>\n    <cac:Item><cbc:Description>%s</cbc:Description></cac:Item>\n    <cac:Price><cbc:PriceAmount currencyID=\"%s\">%s</cbc:PriceAmount></cac:Price>\n  </cac:%sLine>\n",
-                $root === 'CreditNote' ? 'CreditNote' : 'Invoice',
+                $root,
                 $index + 1,
-                $root === 'CreditNote' ? 'CreditedQuantity' : 'InvoicedQuantity',
+                $quantity,
                 $this->escape((string) ($line['qty'] ?? '1')),
-                $root === 'CreditNote' ? 'CreditedQuantity' : 'InvoicedQuantity',
+                $quantity,
                 $currency,
                 $this->escape((string) BigDecimal::of((string) ($line['total'] ?? '0'))->minus((string) ($line['tax'] ?? '0'))),
                 $currency,
@@ -64,12 +69,17 @@ final class FakeFiscalGateway implements FiscalGateway
                 $this->escape((string) ($line['description'] ?? '')),
                 $currency,
                 $this->escape((string) ($line['unit_price'] ?? '0')),
-                $root === 'CreditNote' ? 'CreditNote' : 'Invoice',
+                $root,
             );
         }
 
-        $reference = $document->referenceDocument === null ? '' : "  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>{$this->escape($document->referenceDocument)}</cbc:ID></cac:InvoiceDocumentReference></cac:BillingReference>\n";
+        $referenceType = $document->referenceDocType === null ? '' : "<cbc:DocumentTypeCode>{$this->escape($document->referenceDocType)}</cbc:DocumentTypeCode>";
+        $discrepancy = $root !== 'Invoice' && $document->referenceDocument !== null && $document->reasonCode !== null
+            ? "  <cac:DiscrepancyResponse><cbc:ReferenceID>{$this->escape($document->referenceDocument)}</cbc:ReferenceID><cbc:ResponseCode>{$this->escape($document->reasonCode)}</cbc:ResponseCode><cbc:Description>{$this->escape((string) $document->reasonText)}</cbc:Description></cac:DiscrepancyResponse>\n"
+            : '';
+        $reference = $document->referenceDocument === null ? '' : $discrepancy."  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>{$this->escape($document->referenceDocument)}</cbc:ID>{$referenceType}</cac:InvoiceDocumentReference></cac:BillingReference>\n";
         $typeCode = $root === 'Invoice' ? "  <cbc:InvoiceTypeCode listID=\"{$this->escape($document->operationType)}\">{$this->escape($document->docType)}</cbc:InvoiceTypeCode>\n" : '';
+        $totals = $root === 'DebitNote' ? 'RequestedMonetaryTotal' : 'LegalMonetaryTotal';
 
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             ."<{$root} xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:{$root}-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\n"
@@ -83,7 +93,7 @@ final class FakeFiscalGateway implements FiscalGateway
             .$reference
             ."  <cac:AccountingCustomerParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID=\"{$this->escape($document->customerDocType)}\">{$this->escape($document->customerDocNumber)}</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:RegistrationName>{$this->escape($document->customerName)}</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty>\n"
             ."  <cac:TaxTotal><cbc:TaxAmount currencyID=\"{$currency}\">{$this->escape($document->taxAmount)}</cbc:TaxAmount></cac:TaxTotal>\n"
-            ."  <cac:LegalMonetaryTotal><cbc:LineExtensionAmount currencyID=\"{$currency}\">{$this->escape($document->taxableAmount)}</cbc:LineExtensionAmount><cbc:PayableAmount currencyID=\"{$currency}\">{$this->escape($document->totalAmount)}</cbc:PayableAmount></cac:LegalMonetaryTotal>\n"
+            ."  <cac:{$totals}><cbc:LineExtensionAmount currencyID=\"{$currency}\">{$this->escape($document->taxableAmount)}</cbc:LineExtensionAmount><cbc:PayableAmount currencyID=\"{$currency}\">{$this->escape($document->totalAmount)}</cbc:PayableAmount></cac:{$totals}>\n"
             .$lines
             ."</{$root}>\n";
     }

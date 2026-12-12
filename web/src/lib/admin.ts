@@ -83,6 +83,11 @@ export interface CurrencySettings {
   cancel_note_total_reason?: string;
   cancel_note_partial_reason?: string;
   cancel_note_unaccepted?: string;
+  debit_note_series_invoice?: string | null;
+  debit_note_series_receipt?: string | null;
+  debit_note_series_automatic?: { F?: string | null; B?: string | null };
+  debit_note_reasons?: string[];
+  debit_note_receivable?: boolean;
 }
 
 export interface PolicySettings {
@@ -238,7 +243,7 @@ export interface SettingsOverview {
     policies: SectionState<PolicySettings>;
     operations: SectionState<OperationSettings>;
     channels: SectionState<Record<string, boolean>>;
-    catalog?: SectionState<{ site_min_photos: number; dynamic_rule_names_b2b?: boolean }>;
+    catalog?: SectionState<{ site_min_photos: number; dynamic_rule_names_b2b?: boolean; price_limits_mode?: string; b2b_net_follows_season?: boolean; b2b_pvp_web_rules?: boolean; quote_b2b_agency_rules?: boolean; marketplace_commission_pct?: number; marketplace_credit_days?: number }>;
   };
   business_hours: BusinessHoursOverview;
   main_sede: string | null;
@@ -678,6 +683,7 @@ export interface ApiOverview {
   apps: { name: string; vendor: string; scopes: string[]; redirects: string[]; status: string; created_at: string; last_token_at: string }[];
   limits: { api_keys: number | null; webhooks: number | null; calls_month: number | null; rate_per_min: number | null };
   calls_month: number;
+  calls_today: number;
   calls_history: { month: string; value: number }[];
   api_version: string;
   public_endpoints?: { method: string; path: string; scopes: string[]; label: string }[];

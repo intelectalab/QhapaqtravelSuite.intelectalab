@@ -113,11 +113,34 @@ export interface RecoveryFlow {
   include_payment_link: boolean;
   active: boolean;
   stats: { attempts: number; scheduled: number; sent: number; recovered: number; recovered_amount: string | null; rate: number | null };
+  steps: RecoveryStep[];
+}
+
+export interface RecoveryStep {
+  attempt_no: number;
+  sent: number;
+  opened: number;
+  clicked: number;
+  recovered: number;
+  revenue: string | null;
+  rate: number | null;
+}
+
+export interface RecoveryFunnel {
+  abandoned: number;
+  identified: number;
+  contacted: number;
+  opened: number;
+  clicked: number;
+  recovered: number;
+  revenue: string | null;
+  rates: { identify: number | null; contact: number | null; recovery: number | null; overall: number | null };
 }
 
 export interface RecoveryOverview {
   enabled: boolean;
   kpis: { active: number; scheduled: number; sent: number; recovered: number; recovered_amount: string | null };
+  funnels: { cart: RecoveryFunnel; quote: RecoveryFunnel; abandoned_minutes: number };
   flows: RecoveryFlow[];
   options: { email: Option[]; whatsapp: (Option & { approved: boolean })[] };
   catalogs: { triggers: Labels; channels: Labels; statuses: Labels };
@@ -333,6 +356,9 @@ export interface MarketListing {
 
 export interface MarketListings {
   enabled: boolean;
+  joined: boolean;
+  default_commission_pct: number;
+  platform_fee_pct: string;
   kpis: MarketKpis;
   listings: MarketListing[];
   products: Option[];
@@ -367,6 +393,43 @@ export interface MarketOrder {
   status: string;
   status_label: string;
   created_at: string;
+  settlement: string | null;
+}
+
+export interface MarketSettlementOrder {
+  code: string;
+  title: string;
+  reservation: string | null;
+  gross_amount: string;
+  net_amount: string;
+  created_at: string;
+}
+
+export interface MarketSettlement {
+  id: string;
+  code: string;
+  period_kind: string;
+  period_label: string;
+  period_from: string;
+  period_to: string;
+  currency: string;
+  orders_count: number;
+  gross_amount: string;
+  commission_amount: string;
+  net_amount: string;
+  created_at: string;
+  role: "vendedor" | "revendedor";
+  partner: string;
+  platform_fee_amount: string | null;
+  fee_status: string | null;
+  fee_status_label: string | null;
+  balance: { amount: string; paid: string; pending: string; kind: "cobrar" | "pagar" } | null;
+  orders: MarketSettlementOrder[];
+}
+
+export interface MarketSettlements {
+  settlements: MarketSettlement[];
+  policy: { period: string; period_label: string; fee_pct: string; next_run: string };
 }
 
 export const STATUS_TONES: Record<string, Tone> = {
@@ -401,6 +464,10 @@ export const STATUS_TONES: Record<string, Tone> = {
   terminada: "mute",
   recibida: "info",
   liquidada: "violet",
+  facturada: "ok",
+  por_facturar: "sun",
+  sin_cargo: "mute",
+  solo_registro: "info",
   rechazada: "bad",
   error: "bad",
   fallido: "bad",

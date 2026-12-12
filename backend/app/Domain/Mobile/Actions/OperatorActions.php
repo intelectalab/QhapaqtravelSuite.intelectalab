@@ -10,6 +10,7 @@ use App\Domain\Mobile\Support\OperatorDirectory;
 use App\Domain\Mobile\Support\OperatorResource;
 use App\Domain\Operations\Actions\EvidenceWorkflow;
 use App\Domain\Operations\Actions\NoShowRegistry;
+use App\Domain\Operations\Actions\OfflineCheckinScans;
 use App\Domain\Operations\Support\IncidentDirectory;
 use App\Domain\Operations\Support\OpsNotices;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -20,7 +21,7 @@ use Illuminate\Support\Str;
 
 final class OperatorActions
 {
-    public const TYPES = ['confirm', 'start', 'checkin', 'checkin_all', 'evidence', 'incident', 'finish'];
+    public const TYPES = ['confirm', 'start', 'checkin', 'checkin_all', 'evidence', 'incident', 'finish', OfflineCheckinScans::TYPE];
 
     public const MAX_BATCH = 50;
 
@@ -36,6 +37,7 @@ final class OperatorActions
         private readonly OpsNotices $notices,
         private readonly ReservationIncidents $reservations,
         private readonly NoShowRegistry $noShows,
+        private readonly OfflineCheckinScans $scans,
     ) {}
 
     public function sync(OperatorResource $resource, array $actions): array
@@ -86,7 +88,7 @@ final class OperatorActions
             'action_type' => $action['type'] === 'checkin' && ! empty($action['payload']['undo']) ? 'checkin_undo' : $action['type'],
             'assignment_id' => $action['assignment_id'],
             'coalesce_key' => mb_substr($this->coalesceKey($action), 0, 120),
-            'payload' => json_encode($action['payload'] ?? (object) []),
+            'payload' => json_encode($action['type'] === OfflineCheckinScans::TYPE ? OfflineCheckinScans::storable((array) ($action['payload'] ?? [])) : ($action['payload'] ?? (object) [])),
             'occurred_at' => $action['occurred_at'],
             'captured_offline' => (bool) ($action['offline'] ?? false),
             'result' => $response['result'],
@@ -114,6 +116,7 @@ final class OperatorActions
             'evidence' => $this->evidence($resource, $assignment, $action, $at, $payload),
             'incident' => $this->incident($resource, $assignment, $action, $at, $payload),
             'finish' => $this->finish($resource, $assignment, $at, $offline),
+            OfflineCheckinScans::TYPE => $this->scans->apply($resource, $assignment, $action, $at),
             default => throw ApiException::unprocessable('MOB-BR-10', 'Acción no reconocida.'),
         };
     }

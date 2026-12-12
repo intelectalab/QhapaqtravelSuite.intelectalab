@@ -18,6 +18,7 @@ function directBody(array $overrides = []): array
 }
 
 beforeEach(function () {
+    lockSeededBookings();
     Queue::fake();
     freezeBusinessToday();
     withKitSold('SAL-0402', 'SAL-0403');

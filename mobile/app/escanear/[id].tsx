@@ -4,7 +4,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { notAPass, offlineOutcome, readPassToken, scanPass, type ScanOutcome } from "../../src/data/checkin";
+import { notAPass, readPassToken, scanPass, type ScanOutcome } from "../../src/data/checkin";
+import { manifestInfo, manifestStatus, scanOffline, type ManifestInfo } from "../../src/data/offlineScan";
 import { getAssignment } from "../../src/data/repository";
 import { useApp, useLocal } from "../../src/state/AppProvider";
 import { colors, font, radius, space, tones } from "../../src/theme";
@@ -22,6 +23,7 @@ export default function ScanScreen() {
   const [checking, setChecking] = useState(false);
   const locked = useRef(false);
   const assignment = useLocal(useCallback(() => getAssignment(String(id)), [id]), null as Assignment | null);
+  const saved = useLocal(manifestInfo, null as ManifestInfo | null);
 
   const handleScan = useCallback(
     async ({ data }: BarcodeScanningResult) => {
@@ -32,17 +34,13 @@ export default function ScanScreen() {
         setOutcome(notAPass());
         return;
       }
-      if (!online) {
-        setOutcome(offlineOutcome());
-        return;
-      }
       setChecking(true);
-      const result = await scanPass(assignment, token);
+      const result = online ? await scanPass(assignment, token) : await scanOffline(assignment, token);
       setChecking(false);
       setOutcome(result);
       if (result.tone === "ok") {
         touch();
-        void sync();
+        if (online) void sync();
       }
     },
     [assignment, online, touch, sync],
@@ -121,11 +119,18 @@ export default function ScanScreen() {
             <Button label="Volver al servicio" variant="ghost" onPress={() => router.back()} />
           </View>
         ) : (
-          <Text style={styles.hint}>{online ? "Encuadra el QR de «Mi pase» del pasajero." : "Sin conexión: el pase no se puede validar ahora."}</Text>
+          <Text style={styles.hint}>{online ? "Encuadra el QR de «Mi pase» del pasajero." : offlineHint(saved)}</Text>
         )}
       </SafeAreaView>
     </View>
   );
+}
+
+function offlineHint(saved: ManifestInfo | null): string {
+  const state = manifestStatus(saved);
+  if (state === "ready" && saved) return `Sin conexión: se valida con los ${saved.passes} pases guardados y se envía al volver la señal.`;
+  if (state === "disabled") return "Sin conexión: tu agencia valida los pases solo con conexión.";
+  return "Sin conexión y sin pases de hoy guardados: marca al pasajero en la lista del servicio.";
 }
 
 const styles = StyleSheet.create({

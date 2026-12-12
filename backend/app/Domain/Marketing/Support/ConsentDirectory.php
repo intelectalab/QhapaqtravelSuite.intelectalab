@@ -53,7 +53,7 @@ final class ConsentDirectory
                     'id' => $contact['id'],
                     'code' => $contact['code'],
                     'name' => $contact['name'],
-                    'email' => $contact['email'],
+                    'email' => $contact['email'] ?? $contact['email_blocked'],
                     'mobile' => $contact['mobile'],
                     'href' => isset(self::HREFS[$contact['type']]) ? self::HREFS[$contact['type']].$contact['code'] : null,
                     'email_consent' => $own->get('email'),

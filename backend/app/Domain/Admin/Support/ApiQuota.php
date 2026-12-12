@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 final class ApiQuota
 {
@@ -18,9 +19,15 @@ final class ApiQuota
 
     public const CODE = 'QUOTA_EXCEEDED';
 
-    private const ZONE = 'America/Lima';
+    public const ZONE = 'America/Lima';
+
+    public const TENANT_GRACE_DAYS = 2;
+
+    public const KEY_KEEP_DAYS = ApiKeyUsage::DAYS + 1;
 
     private const UNLIMITED = -1;
+
+    public function __construct(private readonly ApiCallCounter $counter) {}
 
     public function limit(string $tenantId): ?int
     {
@@ -43,15 +50,12 @@ final class ApiQuota
 
     public function used(string $tenantId): int
     {
-        $key = $this->key($tenantId);
-        $value = Cache::get($key);
+        return $this->stored($tenantId) + $this->live($tenantId, self::monthDays());
+    }
 
-        if ($value === null) {
-            Cache::add($key, $this->measured($tenantId), $this->resetsAt()->addDays(2));
-            $value = Cache::get($key, 0);
-        }
-
-        return (int) $value;
+    public function today(string $tenantId): int
+    {
+        return $this->live($tenantId, [self::day()]);
     }
 
     public function exceeded(string $tenantId): ?JsonResponse
@@ -80,11 +84,18 @@ final class ApiQuota
         ], 429, $this->headers($limit, $used) + ['Retry-After' => (string) $retry]);
     }
 
-    public function hit(string $tenantId): void
+    public function hit(string $tenantId, string $keyId): void
     {
-        $this->used($tenantId);
-        Cache::increment($this->key($tenantId));
-        UsageMeter::record($tenantId, self::METRIC);
+        $now = Carbon::now(self::ZONE);
+        $left = max(1, (int) $now->diffInSeconds($now->copy()->endOfDay(), true));
+
+        try {
+            $this->counter->hit($tenantId, $keyId, self::day(), $left + self::TENANT_GRACE_DAYS * 86400, $left + self::KEY_KEEP_DAYS * 86400);
+        } catch (Throwable $e) {
+            report($e);
+            UsageMeter::record($tenantId, self::METRIC);
+            Cache::forget($this->storedKey($tenantId));
+        }
     }
 
     public function headers(?int $limit, int $used): array
@@ -92,26 +103,73 @@ final class ApiQuota
         return $limit === null ? [] : [
             'X-Quota-Limit' => (string) $limit,
             'X-Quota-Remaining' => (string) max(0, $limit - $used),
+            'X-Quota-Reset' => (string) $this->resetsAt()->getTimestamp(),
         ];
     }
 
     public function forget(string $tenantId): void
     {
         Cache::forget("api-quota:limit:{$tenantId}");
-        Cache::forget($this->key($tenantId));
+        Cache::forget($this->storedKey($tenantId));
     }
 
-    private function measured(string $tenantId): int
+    public function flush(): int
     {
-        $consolidated = (int) DB::connection('pgsql_platform')->table('usage_monthly')->where('tenant_id', $tenantId)->where('metric', self::METRIC)
-            ->where('month', Carbon::now(self::ZONE)->startOfMonth()->toDateString())->value('value');
+        $db = DB::connection('pgsql_platform');
+        $moved = 0;
 
-        return max($consolidated, UsageMeter::used($tenantId, self::METRIC));
+        for ($offset = self::TENANT_GRACE_DAYS; $offset >= 0; $offset--) {
+            $date = Carbon::now(self::ZONE)->subDays($offset);
+
+            foreach ($this->counter->pending($date->format('Ymd')) as $tenantId => $value) {
+                $db->table('usage_events')->insert(['tenant_id' => $tenantId, 'metric' => self::METRIC, 'day' => $date->toDateString(), 'value' => $value]);
+                $this->counter->consume((string) $tenantId, $date->format('Ymd'), $value);
+                Cache::forget($this->storedKey((string) $tenantId));
+                $moved += $value;
+            }
+        }
+
+        return $moved;
     }
 
-    private function key(string $tenantId): string
+    public static function day(?Carbon $at = null): string
     {
-        return "usage:{$tenantId}:api_calls:".Carbon::now(self::ZONE)->format('Ym');
+        return ($at ?? Carbon::now())->copy()->timezone(self::ZONE)->format('Ymd');
+    }
+
+    public static function monthDays(): array
+    {
+        $today = Carbon::now(self::ZONE);
+        $day = $today->copy()->startOfMonth();
+        $days = [];
+
+        while ($day->lessThanOrEqualTo($today)) {
+            $days[] = $day->format('Ymd');
+            $day->addDay();
+        }
+
+        return $days;
+    }
+
+    private function stored(string $tenantId): int
+    {
+        return (int) Cache::remember($this->storedKey($tenantId), now()->addMinute(), fn (): int => UsageMeter::used($tenantId, self::METRIC, withMonthly: true));
+    }
+
+    private function live(string $tenantId, array $days): int
+    {
+        try {
+            return $this->counter->tenant($tenantId, $days);
+        } catch (Throwable $e) {
+            report($e);
+
+            return 0;
+        }
+    }
+
+    private function storedKey(string $tenantId): string
+    {
+        return "api-quota:stored:{$tenantId}:".Carbon::now(self::ZONE)->format('Ym');
     }
 
     private function resetsAt(): Carbon

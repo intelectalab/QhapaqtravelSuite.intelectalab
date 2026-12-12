@@ -6,7 +6,6 @@ namespace App\Domain\Catalog\Support;
 
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Shared\Errors\ApiException;
-use Illuminate\Support\Facades\DB;
 
 final class SitePhotoRule
 {
@@ -32,7 +31,7 @@ final class SitePhotoRule
 
     public function visible(string $productId): int
     {
-        return DB::table('catalog_product_media')->where('product_id', $productId)->where('is_visible', true)->count();
+        return ProductPhotos::saved()->where('product_id', $productId)->where('is_visible', true)->count();
     }
 
     public function summary(): array

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Support;
 
+use App\Domain\Catalog\Support\ProductPhotos;
 use App\Domain\Channels\Support\OwnReviewSettings;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Carbon;
@@ -266,7 +267,7 @@ final class SiteCatalog
 
     private function images(): Collection
     {
-        return $this->images ??= DB::table('catalog_product_media')->where('kind', 'image')->where('is_visible', true)
+        return $this->images ??= ProductPhotos::saved()->where('is_visible', true)
             ->orderByDesc('is_main')->orderBy('sort_order')
             ->get(['id', 'product_id', 'storage_path', 'alt_text']);
     }

@@ -109,6 +109,7 @@ it('decisión 11: por defecto la reserva convertida nace confirmada', function (
 });
 
 it('duda 10: la reserva directa de un cliente no domiciliado va sin IGV y la agencia puede cobrarlo', function () {
+    lockSeededBookings();
     Queue::fake();
     freezeBusinessToday();
     withKitSold('SAL-0403');

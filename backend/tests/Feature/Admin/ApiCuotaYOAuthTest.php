@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Admin\Actions\IssueOAuthTokens;
+use App\Domain\Admin\Support\ApiKeyUsage;
 use App\Domain\Admin\Support\ApiQuota;
 use App\Domain\Platform\Models\Tenant;
 use Illuminate\Support\Facades\DB;
@@ -125,7 +126,8 @@ it('SUB-BR-04: al llegar al 100 % de la cuota mensual la API responde 429 QUOTA_
         ->and($blocked->json('details.limit'))->toBe($limit)
         ->and($blocked->headers->get('X-Quota-Remaining'))->toBe('0');
 
-    expect((int) DB::connection('pgsql_platform')->table('usage_events')->where('tenant_id', $tenant)->where('metric', ApiQuota::METRIC)->sum('value'))->toBe($before + 2);
+    expect((int) DB::connection('pgsql_platform')->table('usage_events')->where('tenant_id', $tenant)->where('metric', ApiQuota::METRIC)->sum('value'))->toBe($before)
+        ->and(app(ApiKeyUsage::class)->today($key['id']))->toBe(2);
 });
 
 it('SUB-BR-04: sin límite en el plan la API no se frena y la pantalla de API muestra el consumo real del mes', function () {

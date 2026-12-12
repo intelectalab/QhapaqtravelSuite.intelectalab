@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { SelectOption } from "@/components/ui/Select";
-import type { Tone } from "@/lib/tone";
 
 export interface Column<T> {
   id: string;
@@ -33,7 +32,6 @@ export interface MetricFilter<T> {
   id: string;
   label: string;
   icon?: ReactNode;
-  tone?: Tone;
   note?: ReactNode;
   info?: ReactNode;
   display?: ReactNode;

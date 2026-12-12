@@ -7,6 +7,7 @@ namespace App\Domain\Catalog\Support;
 use App\Domain\Integrations\Support\AttachmentGuard;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -26,6 +27,11 @@ final class ProductPhotos
     public static function isUpload(?string $path): bool
     {
         return $path !== null && str_starts_with($path, self::PREFIX);
+    }
+
+    public static function saved(): Builder
+    {
+        return DB::table('catalog_product_media')->where('kind', 'image')->whereNull('wizard_pending_at');
     }
 
     public function store(UploadedFile $file, string $productCode): array

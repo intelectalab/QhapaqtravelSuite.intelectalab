@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
+    lockSeededBookings();
     lockCatalogProducts();
     Queue::fake();
 });

@@ -954,3 +954,51 @@ Cambios sin ruta nueva:
 - `GET /public/posts` acepta `?category=<slug>`; cada artículo trae `category` (`slug`, `name`), `locale` (idioma del texto servido) y `locales` (idiomas publicados). `GET /public/posts/{slug}` aplica la traducción del idioma del visitante y prioriza los relacionados de la misma categoría. El mapa del sitio anuncia en hreflang solo los idiomas traducidos de cada artículo.
 - `POST /cms/contents` y `PATCH /cms/contents/{code}` aceptan `category_id` (categoría archivada → 422 `CMS-CAT-05`); `GET /cms/contents` devuelve `category_id`, `category`, `translations`, y en el resumen `categories` y `locales`.
 - `PATCH /settings/general` acepta `client_locale` (`es` por defecto, `en` o `pais`); `GET /settings` lo ofrece en `options.client_locales`. Decide el idioma del portal del pasajero y de los correos al cliente cuando el cliente no eligió uno (`crm_clients.preferred_locale`, que se llena al comprar en el sitio o con el selector del portal). Los correos internos siguen en español.
+
+### Tanda del 13 de diciembre, grupo H4: liquidaciones del marketplace (4 rutas nuevas)
+
+Agregado el 13 de diciembre de 2026. Cierran el marketplace B2B de la spec 19 (SC-11 y la máquina de estados «Venta marketplace»: `confirmada → liquidada`, cierre mensual). Nueva tabla de plataforma `platform_marketplace_settlements` (sin `tenant_id`, sin privilegios para `app_role`) y columna `platform_marketplace_orders.settlement_id`.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /marketplace/settlements` | Lectura de pantalla | Canales › Marketplace B2B › Ventas y liquidaciones: liquidaciones donde la agencia vende o revende, con sus ventas, su reserva en la agencia, el saldo de las cuentas por cobrar (vendedor) o por pagar (revendedor) y, solo al vendedor, la tarifa de plataforma y su estado. Trae el periodo vigente y la fecha del próximo cierre. `channels.marketplace.manage`. |
+| `GET /platform/marketplace/settlements` | Lectura de pantalla | Consola › Marketplace: todas las liquidaciones con vendedor, revendedor, tarifa, estado de la tarifa y factura; ventas confirmadas por liquidar y agencias con publicaciones. `admin.tenant.manage`. |
+| `GET /platform/marketplace/settings` | Lectura de pantalla | Ajustes de la plataforma: `fee_pct` (1 %), `period` (`mensual`), `min_fee` (S/ 0) y `fee_invoice` (`suscripcion`), con valores de fábrica y opciones. `admin.tenant.manage`. |
+| `PUT /platform/marketplace/settings` | Editar, borrar o cambiar estado | Guarda los cuatro ajustes. Sin cambios → 422 `CFG-BR-01`. Audita «Marketplace» `actualizar` por cada ajuste. La tarifa nueva se aplica a las alianzas que se soliciten desde entonces; las vigentes conservan la suya. `admin.tenant.manage`. |
+
+Cambios en rutas existentes:
+- `POST /marketplace/listings`, `POST /marketplace/partnerships`, `POST /marketplace/orders`, `PATCH /marketplace/listings/{id}` con `status=publicado` y `POST /marketplace/partnerships/{id}/decide` cuando activa la alianza responden 409 `MKT-OPT-IN` si la agencia no activó el canal «Marketplace entre agencias» en Configuración › Canales (apagado por defecto). Apagarlo pausa sus publicaciones (`PATCH /settings/channels` devuelve el aviso en `meta.warnings`). La venta queda rechazada si la agencia que vende salió del marketplace.
+- `POST /marketplace/partnerships` guarda `platform_fee_pct` con la tarifa vigente de la consola.
+- `GET /marketplace/listings` devuelve `joined`, `default_commission_pct` y `platform_fee_pct`; `GET /marketplace/orders` y la venta devuelven `settlement` (código de la liquidación).
+- `PATCH /settings/catalog` acepta `marketplace_commission_pct` (0 a 40, 15 por defecto: comisión sugerida al publicar) y `marketplace_credit_days` (0 a 90, 15 por defecto: plazo de las ventas a crédito).
+- La venta ya no reparte la cuenta por cobrar del vendedor en anticipo y saldo: crea una sola de tipo `b2b` por el neto, con el vencimiento de la alianza (prepago: 7 días antes del viaje; crédito: el viaje más los días de crédito del vendedor). La reserva espejo del revendedor lleva como proveedor a la agencia que vende (se crea en su catálogo por RUC, tipo `Operador`) y genera su cuenta por pagar con el mismo monto y vencimiento.
+
+### Tanda del 13 de diciembre, grupo H2: escáner QR sin conexión (1 ruta nueva)
+
+Agregado el 13 de diciembre de 2026. Spec 05 PROC-058 (modo sin conexión de la app del operador) y spec 19 SC-14 (escáner).
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /mobile/operator/scan-manifest` | Lectura de pantalla | App del operador: pases de los servicios del día del guía o conductor (huella SHA-256 del token, pasajero, estado, hora de ingreso y deslinde), `valid_until` al cierre del día y `enabled` según el ajuste `qr_offline` de la agencia (apagado: lista vacía). Nunca devuelve el token. R-QR-CHECKIN apagada → 403 `RULE_NOT_IN_PLAN`. `operations.view` y `operations.checkin`, solo experiencia móvil. 30 por minuto. |
+
+Cambios en rutas existentes: `POST /mobile/operator/sync` y `POST /mobile/operator/actions` aceptan el tipo `checkin_scan` (`payload.token`): marca el pase como usado con la hora del teléfono, registra el check-in de la asignación y audita «Check-in» con la marca `offline`. Pase ya usado → `conflict_resolved` `MOB-BR-06` conservando la hora más temprana (audita `checkin_duplicado`); pase desconocido, de otro servicio, anulado, de otro día, sin deslinde, sin servicio en curso (si la agencia lo exige) o con R-QR-CHECKIN apagada → `rejected` con su código. En `ops_sync_actions` se guarda la huella del token, no el token. `PATCH /settings/operations` acepta `qr_offline` (encendido por defecto). Rutas con llave de API: la cuota mensual se cuenta en Redis por día (agencia y llave) y responde también `X-Quota-Reset`; `GET /admin/api` devuelve `calls_today`.
+
+### Tanda del 13 de diciembre, grupo H3: métricas de campañas, automatizaciones y carritos (5 rutas nuevas)
+
+Agregado el 13 de diciembre de 2026. Spec 14 (MKT-BR-10 atribución last-touch, detalle de campaña con embudo y conversiones) y spec 19 (recuperación: «recuperados»). Tablas nuevas `mkt_tracking_events` (aperturas, clics, entregas, rebotes y quejas por mensaje) y `mkt_email_blocks` (direcciones bloqueadas); columnas de entrega y seguimiento en `mkt_automation_enrollments` y `mkt_recovery_attempts`; sección `marketing` en `sys_settings`.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /marketing/measurement` | Lectura de pantalla | Marketing › Campañas › Medición: `attribution_days` (30), `own_tracking` (`correo_agencia`), `automated_opens` (`separar`), `soft_bounce_limit` (3) y `cart_abandoned_minutes` (60), con valores de fábrica, opciones, `lock_version` y direcciones bloqueadas. `marketing.campaigns.manage`. |
+| `PUT /marketing/measurement` | Editar, borrar o cambiar estado | Guarda los ajustes (rangos 1–90, 1–10, 15–1440). Sin cambios → 422 `CFG-BR-01`; versión vieja → 409 `VERSION_CONFLICT`. Audita «Configuración» `marketing.<ajuste>` `actualizar`. `marketing.campaigns.manage`. |
+| `DELETE /marketing/email-blocks/{id}` | Editar, borrar o cambiar estado | Desbloquea una dirección (204). Audita «Correo bloqueado» `desbloquear`. 404 si no está bloqueada. `marketing.campaigns.manage`. |
+| `GET /public/messages/open/{token}` | Pública | Píxel de apertura de automatizaciones (`a.`) y recuperación (`r.`), token HMAC con la agencia y el mensaje. Siempre responde el GIF; las aperturas automáticas (Apple Mail, filtros) se anotan aparte. |
+| `GET /public/messages/click/{token}` | Pública | Clic firmado: anota el clic y redirige solo a un enlace guardado del mensaje (http/https). Token o índice inválido → 404. |
+
+Cambios en rutas existentes:
+- `POST /webhooks/providers/ses` acepta además el formato de Amazon SNS (`SubscriptionConfirmation` y `Notification` con el evento de SES dentro). La firma se valida con la interfaz `SnsMessageVerifier` (hoy la implementación `fake`, HMAC con el secreto `ses` de la consola; `SES_EVENTS_VERIFIER=aws` cuando se conecte la cuenta real). Procesa entrega, rebote definitivo (bloquea la dirección), rebote temporal (bloquea al llegar al límite), queja (bloquea y revoca el consentimiento de email, audita «Consentimiento» `baja_email`), rechazo, y apertura/clic del proveedor solo con `own_tracking=nunca`. Idempotente por `MessageId` de SNS. El formato simplificado anterior sigue igual.
+- `GET /marketing/campaigns/{code}` devuelve `totals` (enviados, entregados, fallidos, rebotes, quejas, bajas, respuestas, aperturas y clics únicos/totales/automáticos, clics por enlace y tasas) y `attribution` completa: `reservations`, `leads`, `promo_uses`, `revenue` (texto decimal en soles), `items[].total_pen` (texto) y `lead_items`. Atribución last-touch con ventana configurable.
+- `GET /marketing/campaigns` devuelve `kpis.revenue` como texto decimal, `kpis.leads` y `kpis.window_days`.
+- `GET /marketing/automations` devuelve `metrics` por automatización (enviados, suprimidos, entregados, abiertos, clics, rebotes, reservas e ingreso atribuidos o respuestas de encuesta, tasas) y `summary`.
+- `GET /marketing/recovery-flows` devuelve `funnels` (carritos y cotizaciones: abandonados, identificados, contactados, abiertos, clics, recuperados e ingreso en soles), `steps` por flujo e intento, y `recovered_amount` en soles con el tipo de cambio de cada reserva.
+- Los envíos de automatizaciones y recuperación guardan dirección, id del proveedor y estado de entrega por mensaje; una dirección bloqueada no recibe envíos comerciales (`ContactBook` la deja sin email).

@@ -98,7 +98,6 @@ function CampaignsTable({ overview }: { overview: MarketingOverview }) {
     {
       id: "open",
       label: "Apertura en 90 días",
-      tone: "info",
       icon: <MailOpen size={19} />,
       display: kpis.open_rate !== null ? formatPercent(kpis.open_rate, 0) : "Sin datos",
       note: `${kpis.click_rate !== null ? `${formatPercent(kpis.click_rate, 0)} con clic · ` : ""}${formatNumber(kpis.delivered_90)} entregados`,
@@ -108,16 +107,15 @@ function CampaignsTable({ overview }: { overview: MarketingOverview }) {
     {
       id: "revenue",
       label: "Ingresos atribuidos",
-      tone: "ok",
       icon: <Coins size={19} />,
       display: formatMoney(kpis.revenue),
-      note: `${kpis.reservations} reservas en 90 días`,
-      info: <p>Reservas confirmadas de destinatarios creadas hasta 30 días después del envío y que no vienen de una cotización anterior, en soles con su tipo de cambio.</p>,
-      matches: (row) => sentRecently(row) && row.attribution.revenue > 0,
+      note: `${kpis.reservations} reservas y ${kpis.leads} leads en 90 días`,
+      info: <p>Reservas confirmadas de destinatarios creadas hasta {kpis.window_days} días después del envío, atribuidas solo a la última campaña que recibió cada contacto y sin contar las que vienen de una cotización anterior. En soles con el tipo de cambio de cada reserva. La ventana se cambia en Medición.</p>,
+      matches: (row) => sentRecently(row) && Number(row.attribution.revenue) > 0,
     },
-    { id: "sent", label: "Enviadas", tone: "ok", icon: <Send size={19} />, matches: (row) => row.status === "enviada", info: <p>Campañas ya enviadas, de cualquier fecha.</p> },
-    { id: "scheduled", label: "Programadas", tone: "info", icon: <CalendarClock size={19} />, matches: (row) => row.status === "programada", info: <p>Campañas con fecha de envío programada que todavía no salen.</p> },
-    { id: "draft", label: "Borradores", tone: "mute", icon: <FilePen size={19} />, matches: (row) => row.status === "borrador", info: <p>Campañas guardadas como borrador, aún sin programar ni enviar.</p> },
+    { id: "sent", label: "Enviadas", icon: <Send size={19} />, matches: (row) => row.status === "enviada", info: <p>Campañas ya enviadas, de cualquier fecha.</p> },
+    { id: "scheduled", label: "Programadas", icon: <CalendarClock size={19} />, matches: (row) => row.status === "programada", info: <p>Campañas con fecha de envío programada que todavía no salen.</p> },
+    { id: "draft", label: "Borradores", icon: <FilePen size={19} />, matches: (row) => row.status === "borrador", info: <p>Campañas guardadas como borrador, aún sin programar ni enviar.</p> },
   ];
   const filters: FilterConfig<Campaign>[] = [
     { id: "channel", label: "Canal", options: [{ value: "email", label: "Email" }, { value: "whatsapp", label: "WhatsApp" }], value: (row) => row.channel },
@@ -125,7 +123,7 @@ function CampaignsTable({ overview }: { overview: MarketingOverview }) {
   ];
   const sorts: SortOption<Campaign>[] = [
     { id: "created", label: "Fecha de creación", type: "date", value: (row) => row.created_at },
-    { id: "revenue", label: "Ingresos", type: "number", value: (row) => row.attribution.revenue },
+    { id: "revenue", label: "Ingresos", type: "number", value: (row) => Number(row.attribution.revenue) },
   ];
   return <DataTable screen="marketing-campanas" rows={rows} columns={columns} getKey={(row) => row.code} entityLabel="campañas" searchText={(row) => `${row.code} ${row.name} ${row.segment?.name ?? ""}`} searchPlaceholder="Buscar campaña o segmento" metrics={metrics} filters={filters} sorts={sorts} />;
 }
@@ -294,9 +292,9 @@ function TemplatesTable({ overview }: { overview: MarketingOverview }) {
     { id: "status", label: "Estado", options: Object.entries(TEMPLATE_STATUS).map(([value, item]) => ({ value, label: item.label })), value: (row) => row.status },
   ];
   const metrics: MetricFilter<MarketingTemplate>[] = [
-    { id: "usable", label: "Listas para usar", tone: "ok", icon: <CircleCheck size={19} />, note: `${overview.templates.filter((row) => row.usable && row.uses > 0).length} en uso por campañas`, info: <p>Plantillas de email activas y de WhatsApp aprobadas por Meta: son las que se pueden elegir al crear una campaña. La nota cuenta las que ya usa al menos una campaña.</p>, matches: (row) => row.usable },
-    { id: "review", label: "En revisión de Meta", tone: "sun", icon: <Hourglass size={19} />, info: <p>Plantillas de WhatsApp enviadas a Meta que aún no tienen respuesta; no se pueden usar hasta que se aprueben.</p>, matches: (row) => row.status === "en_revision" },
-    { id: "rejected", label: "Rechazadas por Meta", tone: "bad", icon: <CircleX size={19} />, info: <p>Plantillas de WhatsApp que Meta no aprobó; hay que corregirlas y volver a enviarlas.</p>, matches: (row) => row.status === "rechazada" },
+    { id: "usable", label: "Listas para usar", icon: <CircleCheck size={19} />, note: `${overview.templates.filter((row) => row.usable && row.uses > 0).length} en uso por campañas`, info: <p>Plantillas de email activas y de WhatsApp aprobadas por Meta: son las que se pueden elegir al crear una campaña. La nota cuenta las que ya usa al menos una campaña.</p>, matches: (row) => row.usable },
+    { id: "review", label: "En revisión de Meta", icon: <Hourglass size={19} />, info: <p>Plantillas de WhatsApp enviadas a Meta que aún no tienen respuesta; no se pueden usar hasta que se aprueben.</p>, matches: (row) => row.status === "en_revision" },
+    { id: "rejected", label: "Rechazadas por Meta", icon: <CircleX size={19} />, info: <p>Plantillas de WhatsApp que Meta no aprobó; hay que corregirlas y volver a enviarlas.</p>, matches: (row) => row.status === "rechazada" },
   ];
   return (
     <DataTable

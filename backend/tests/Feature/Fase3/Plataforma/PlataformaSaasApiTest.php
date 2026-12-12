@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/PlataformaHelpers.php';
 
+beforeEach(fn () => lockPlatformBilling());
+
 function p3OAuthPayload(array $extra = []): array
 {
     return ['name' => 'Conector contable', 'vendor' => 'Contasis Cloud', 'scopes' => ['reservations:read', 'invoices:read'], 'redirect_uris' => ['https://contasis.example.com/oauth/callback'], ...$extra];
@@ -87,7 +89,6 @@ it('publica el contrato OpenAPI 3.1 sin iniciar sesión', function () {
 });
 
 it('la consola lista y quita excepciones por agencia, y muestra la política de cobranza y el entitlement por plan', function () {
-    lockPlatformBilling();
     Queue::fake();
     actingAsPlatform();
     $this->postJson('/api/v1/platform/feature-overrides', ['tenant' => 'TNT-0002', 'feature' => 'module.oauth_apps', 'value' => true, 'reason' => 'Piloto de integración contable', 'valid_until' => Carbon::today()->addDays(30)->toDateString()])->assertCreated();
@@ -109,7 +110,6 @@ it('la consola lista y quita excepciones por agencia, y muestra la política de 
 });
 
 it('la consola edita un cupón por código y un plan de forma parcial', function () {
-    lockPlatformBilling();
     actingAsPlatform();
     $coupon = DB::connection('pgsql_platform')->table('coupons')->where('status', 'active')->orderBy('code')->first();
 

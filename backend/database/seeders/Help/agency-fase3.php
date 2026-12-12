@@ -56,7 +56,9 @@ return [
         ['Crear un flujo', 'Elige qué se recupera, cuánto esperar y qué mensaje enviar.'],
         ['Cómo sale', 'Cada 15 minutos el sistema busca carritos sin actividad y cotizaciones enviadas sin respuesta que ya cumplieron la espera, y escribe al cliente. Entre un intento y el siguiente deja la misma espera, hasta el máximo de intentos del flujo.'],
         ['Ver los intentos', 'En «Intentos» revisa a quién se escribió, cuándo y si volvió a comprar. Si el cliente compra después del mensaje, el intento queda «Recuperado» con la reserva y su importe.'],
+        ['Leer el embudo', 'En «Embudo» ves carritos y cotizaciones abandonados, cuántos tenían datos de contacto, a cuántos se escribió, cuántos abrieron o hicieron clic y cuántos se recuperaron, con el ingreso en soles. Cada porcentaje se mide sobre la etapa anterior de su propio embudo: los carritos contactados sobre los carritos identificados y las cotizaciones contactadas sobre las cotizaciones identificadas. Cada flujo muestra además el resultado de cada intento.'],
     ], [
+        ['¿Cuándo un carrito cuenta como abandonado?', 'Cuando tiene productos y se marcó como abandonado o vencido, o sigue activo sin cambios más de 60 minutos. Ese tiempo se cambia en Campañas › Medición.'],
         ['¿Se escribe a quien no dio permiso?', 'No. Solo a quien aceptó recibir comunicaciones por ese canal; si no, el intento queda «Descartado».'],
         ['¿Qué enlace recibe el cliente?', 'En una cotización, el enlace de su propuesta para revisarla y aprobarla; en un carrito, el carrito del sitio de la agencia.'],
     ], ['recuperacion', 'carrito', 'abandono', 'marketing']),
@@ -74,12 +76,18 @@ return [
         ['Publicar', 'En «Mis publicaciones» elige qué productos ofreces y con qué comisión.'],
         ['Alianzas', 'Acepta o rechaza las solicitudes de otros operadores.'],
         ['Vender', 'En «Red de operadores», con la alianza activa, pulsa «Vender», elige a tu cliente, la fecha y los pasajeros.'],
-        ['Ventas', 'En «Ventas y compras» ves cada venta entre aliados con su estado y el código de tu reserva.'],
+        ['Entrar al marketplace', 'Activa «Marketplace entre agencias» en Configuración › Canales. Mientras esté apagado no puedes publicar, pedir alianzas ni vender, y al apagarlo se pausan tus publicaciones. En Configuración › Catálogo eliges la comisión sugerida al publicar y los días de crédito que das a tus aliados.'],
+        ['Publicar', 'En «Mis publicaciones» elige qué productos ofreces y con qué comisión.'],
+        ['Alianzas', 'Acepta o rechaza las solicitudes de otros operadores. Cada alianza guarda su comisión, la forma de pago (prepago o crédito) y la tarifa de plataforma vigente al pedirla.'],
+        ['Vender', 'En «Red de operadores», con la alianza activa, pulsa «Vender», elige a tu cliente, la fecha y los pasajeros.'],
+        ['Ventas y liquidaciones', 'En «Ventas y liquidaciones» ves cada venta entre aliados con su estado y el código de tu reserva. Con «Liquidaciones» ves el cierre de cada periodo con lo que te deben o debes y cuánto ya se pagó.'],
     ], [
         ['¿Cuándo queda confirmada una venta del marketplace?', 'Al momento, si el operador tiene cupo para esa fecha. Se crea su reserva con tu agencia como cliente y, en tu agencia, la reserva de tu cliente al precio que le vendiste.'],
         ['¿Qué pasa si no hay cupo?', 'La venta queda rechazada y no se crea ninguna reserva. Prueba con otra fecha o menos pasajeros.'],
         ['¿Cuánto cobra el operador?', 'El monto de la venta menos tu comisión. Ese neto queda como costo en tu reserva y como cobro en la del operador.'],
-    ], ['marketplace', 'b2b', 'aliados', 'comision']),
+        ['¿Dónde veo lo que nos debemos entre agencias?', 'En Finanzas. El operador tiene una cuenta por cobrar por cada venta, con tu agencia como cliente. Tu agencia tiene la cuenta por pagar al operador, que se registra como proveedor con su RUC. Las dos vencen el mismo día: con prepago, 7 días antes del viaje; con crédito, el día del viaje más los días de crédito del operador. Cada agencia registra su pago o su cobro como cualquier otro.'],
+        ['¿Qué es la liquidación?', 'Al cerrar cada periodo (mensual, salvo que la plataforma indique otro) se agrupan las ventas confirmadas de cada alianza, pasan a «Liquidada» y ambas agencias reciben un correo con el total. La tarifa de plataforma (1 % por defecto) la paga el operador y se factura en su suscripción.'],
+    ], ['marketplace', 'b2b', 'aliados', 'comision', 'liquidacion', 'cuenta por pagar']),
     $article('admin-whatsapp', 'Administración', '/admin/whatsapp', 'WhatsApp de la agencia', 'Configura el número de WhatsApp y las plantillas de mensaje que se usan para escribir a los clientes.', [
         ['Número', 'Registra el número de la agencia. Mientras no se conecte el proveedor, funciona en modo de prueba.'],
         ['Plantillas', 'Crea las plantillas y envíalas a revisión. Solo las aprobadas se pueden usar.'],
@@ -92,7 +100,7 @@ return [
     $article('operaciones-checkin', 'Operaciones', '/operaciones/checkin', 'Check-in con QR', 'Registra la llegada de cada pasajero leyendo el código QR de su pase, y gestiona los deslindes que deben firmar.', [
         ['Servicios del día', 'Elige el servicio y abre su manifiesto.'],
         ['Escanear', 'Lee el QR del pase. Cada pase sirve una sola vez y solo el día del servicio.'],
-        ['Desde la app del operador', 'Con el servicio en curso, toca «Escanear pase QR» y apunta la cámara al pase del pasajero. Su ingreso queda marcado en la lista de pasajeros. Necesitas conexión para validar el pase.'],
+        ['Desde la app del operador', 'Con el servicio en curso, toca «Escanear pase QR» y apunta la cámara al pase del pasajero. Su ingreso queda marcado en la lista de pasajeros. Cada vez que la app sincroniza guarda los pases de tus servicios del día; sin señal valida el QR con esos pases, avisa si ya se usó, es de otro servicio o falta el deslinde, y envía el ingreso a la agencia al volver la conexión. Si dos teléfonos registran el mismo pase, se conserva la hora más temprana. La agencia puede apagarlo en Configuración › Operaciones › «Escáner QR sin conexión».'],
         ['Deslindes', 'En «Deslindes» mantén las plantillas que el pasajero firma desde su portal.'],
     ], [
         ['¿Quién puede escanear?', 'El guía o el conductor asignado al servicio.'],

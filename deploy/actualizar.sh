@@ -92,9 +92,16 @@ if cambio '^web/'; then
   paso "Web"
   INSTALAR="true"
   cambio '^web/package(-lock)?\.json$' && INSTALAR="npm ci --include=dev --no-audit --no-fund"
-  dc run --rm --no-deps -e NODE_ENV=development -e HOME=/tmp -e NEXT_DIST_DIR=.next-nueva web sh -c "$INSTALAR && NODE_ENV=production npm run build" </dev/null \
-    || falla "La web no compiló. La versión anterior sigue funcionando; la base ya está migrada (copia en $COPIA)."
-  rm -rf "$APP_DIR/web/.next-anterior"
+  rm -rf "$APP_DIR/web/.next-nueva" "$APP_DIR/web/.next-tipos-anteriores"
+  [ -d "$APP_DIR/web/.next/types" ] && mv "$APP_DIR/web/.next/types" "$APP_DIR/web/.next-tipos-anteriores"
+  dc stop clamav queue </dev/null
+  if ! dc run --rm --no-deps -e NODE_ENV=development -e HOME=/tmp -e NEXT_DIST_DIR=.next-nueva -e NODE_OPTIONS=--max-old-space-size=3072 web sh -c "$INSTALAR && NODE_ENV=production npm run build" </dev/null; then
+    [ -d "$APP_DIR/web/.next-tipos-anteriores" ] && mv "$APP_DIR/web/.next-tipos-anteriores" "$APP_DIR/web/.next/types"
+    dc up -d clamav queue </dev/null
+    falla "La web no compiló. La versión anterior sigue funcionando; la base ya está migrada (copia en $COPIA)."
+  fi
+  dc up -d clamav queue </dev/null
+  rm -rf "$APP_DIR/web/.next-tipos-anteriores" "$APP_DIR/web/.next-anterior"
   [ -d "$APP_DIR/web/.next" ] && mv "$APP_DIR/web/.next" "$APP_DIR/web/.next-anterior"
   mv "$APP_DIR/web/.next-nueva" "$APP_DIR/web/.next"
   dc up -d web

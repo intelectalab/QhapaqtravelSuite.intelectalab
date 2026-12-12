@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\B2bPortal\Support;
 
+use App\Domain\Booking\Support\DynamicPricing;
 use App\Domain\Booking\Support\LineRates;
+use App\Domain\Catalog\Support\PriceLimits;
+use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Catalog\Support\RateResolver;
 use App\Domain\Finance\Support\Consolidation;
 use App\Domain\Shared\Errors\ApiException;
@@ -24,6 +27,8 @@ final class B2bCatalog
     private const LOOKAHEAD = 90;
 
     private const DYNAMIC_CHANNEL = 'b2b';
+
+    private const WEB_CHANNEL = 'web';
 
     private const PUBLIC_CHANNELS = ['Directo', 'Todos', 'E-commerce'];
 
@@ -308,7 +313,9 @@ final class B2bCatalog
     {
         $currency = (string) $row->currency;
         $agreement = (object) ['segment' => 'Adulto', 'channel' => 'B2B', 'currency' => $currency, 'price' => (string) $row->net, 'cost' => '0', 'rate_type' => 'B2B', 'season_id' => null];
-        $priced = $this->lineRates->salePrice((string) $row->id, $agreement, 'Adulto', $date, $currency, [], self::DYNAMIC_CHANNEL, false);
+        $priced = app(PricingPolicy::class)->netFollowsSeason()
+            ? $this->lineRates->salePrice((string) $row->id, $agreement, 'Adulto', $date, $currency, [], self::DYNAMIC_CHANNEL, false)
+            : $this->fixedNet((string) $row->id, $agreement, $date, $currency);
 
         $dynamic = $priced === null ? null : app(B2bRuleDisclosure::class)->present($priced['dynamic']);
 
@@ -318,6 +325,16 @@ final class B2bCatalog
             'season' => $priced['season'],
             'dynamic' => $dynamic,
         ];
+    }
+
+    private function fixedNet(string $productId, object $agreement, string $date, string $currency): array
+    {
+        $net = (string) Decimal::round2((string) $agreement->price);
+        $dynamic = app(DynamicPricing::class)->adjust($productId, $date, self::DYNAMIC_CHANNEL, $net);
+        $price = $dynamic['price'] ?? $net;
+        $limit = app(PricingPolicy::class)->appliesLimits() ? app(PriceLimits::class)->clamp($productId, (string) $agreement->channel, $currency, $price) : null;
+
+        return ['price' => $limit['price'] ?? $price, 'cost' => '0.00', 'season' => null, 'dynamic' => $dynamic, 'limit' => $limit];
     }
 
     private function pvp(stdClass $row, string $date, string $currency, bool $child): ?array
@@ -331,13 +348,14 @@ final class B2bCatalog
         }
 
         $companions = $rates->filter(fn (stdClass $other): bool => $other->segment === 'Niño' && LineRates::valid($other, $date) && in_array($other->channel, [$rate->channel, RateResolver::FALLBACK_CHANNEL], true));
-        $adult = $this->lineRates->price((string) $row->id, $rate, 'Adulto', $date, $currency, $companions);
+        $web = app(PricingPolicy::class)->pvpWithWebRules();
+        $adult = $web ? $this->lineRates->salePrice((string) $row->id, $rate, 'Adulto', $date, $currency, $companions, self::WEB_CHANNEL) : $this->lineRates->price((string) $row->id, $rate, 'Adulto', $date, $currency, $companions);
 
         if ($adult === null) {
             return null;
         }
 
-        $kid = $child ? $this->lineRates->price((string) $row->id, $rate, 'Niño', $date, $currency, $companions) : null;
+        $kid = ! $child ? null : ($web ? $this->lineRates->salePrice((string) $row->id, $rate, 'Niño', $date, $currency, $companions, self::WEB_CHANNEL) : $this->lineRates->price((string) $row->id, $rate, 'Niño', $date, $currency, $companions));
 
         return ['adult' => Decimal::round2($adult['price']), 'child' => Decimal::round2(($kid ?? $adult)['price'])];
     }

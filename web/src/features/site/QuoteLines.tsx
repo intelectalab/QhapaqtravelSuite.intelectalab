@@ -62,10 +62,10 @@ export function sortLines(lines: QuoteLine[]): QuoteLine[] {
   return [...lines].sort((a, b) => ORDER.indexOf(a.kind ?? "base") - ORDER.indexOf(b.kind ?? "base"));
 }
 
-export function QuoteLines({ lines, currency, onToggle, busyKey, compact = false }: { lines: QuoteLine[]; currency: string; onToggle?: (line: QuoteLine) => void; busyKey?: string | null; compact?: boolean }) {
+export function QuoteLines({ lines, currency, onToggle, busyKey, compact = false, subtotal }: { lines: QuoteLine[]; currency: string; onToggle?: (line: QuoteLine) => void; busyKey?: string | null; compact?: boolean; subtotal?: string }) {
   const { t } = useSite();
   return (
-    <ul className={cn("grid", compact ? "gap-1" : "gap-1.5")}>
+    <ul data-testid={subtotal !== undefined ? "bk-subtotal" : undefined} data-amount={subtotal !== undefined ? Number(subtotal).toFixed(2) : undefined} className={cn("grid", compact ? "gap-1" : "gap-1.5")}>
       {sortLines(lines).map((line) => {
         const Icon = KIND_ICON[line.kind];
         const free = Number(line.amount) <= 0;

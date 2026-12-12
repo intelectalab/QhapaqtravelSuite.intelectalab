@@ -5,6 +5,7 @@ import { uuidv7 } from "../offline/outbox";
 import type { Tone } from "../theme";
 import type { Assignment } from "../types";
 import { applyCheckin } from "./actions";
+import { scanOffline } from "./offlineScan";
 import { updateAssignment } from "./repository";
 
 export const PASS_PREFIX = "KPQ";
@@ -79,6 +80,7 @@ export async function scanPass(assignment: Assignment, token: string): Promise<S
     await updateAssignment(db, assignment.id, (current) => applyCheckin(current, response.passenger_id, response.scanned_at, false));
     return outcomeFromScan(response);
   } catch (error) {
+    if (error instanceof ApiRequestError && error.detail.status === 0) return scanOffline(assignment, token);
     return outcomeFromError(error);
   }
 }

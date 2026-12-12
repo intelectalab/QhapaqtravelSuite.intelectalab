@@ -24,6 +24,7 @@ return [
         'domains' => env('DOMAIN_PROVISIONER', 'fake'),
         'tracking' => env('TRACKING_PROVIDER', 'fake'),
         'dns' => env('DNS_RESOLVER', 'dns'),
+        'ses_events' => env('SES_EVENTS_VERIFIER', 'fake'),
     ],
 
     'require_real' => env('INTEGRATIONS_REQUIRE_REAL'),

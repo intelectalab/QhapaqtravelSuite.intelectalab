@@ -22,5 +22,8 @@ final readonly class FiscalDocument
         public string $totalAmount,
         public array $lines,
         public ?string $referenceDocument = null,
+        public ?string $referenceDocType = null,
+        public ?string $reasonCode = null,
+        public ?string $reasonText = null,
     ) {}
 }

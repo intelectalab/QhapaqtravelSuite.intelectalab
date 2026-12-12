@@ -56,6 +56,11 @@ export function tagAllowed(tag: Pick<SiteTag, "consent_category">, consent: Pick
   return tag.consent_category === "analiticas" ? consent.analytics : consent.marketing;
 }
 
+export function consentWithdrawn(loaded: Iterable<Pick<SiteTag, "consent_category">>, consent: Pick<SiteConsent, "analytics" | "marketing"> | null): boolean {
+  for (const tag of loaded) if (!tagAllowed(tag, consent)) return true;
+  return false;
+}
+
 export function consentSignals(consent: Pick<SiteConsent, "analytics" | "marketing"> | null): Record<"ad_storage" | "analytics_storage" | "ad_user_data" | "ad_personalization", ConsentSignal> {
   const analytics: ConsentSignal = consent?.analytics ? "granted" : "denied";
   const marketing: ConsentSignal = consent?.marketing ? "granted" : "denied";

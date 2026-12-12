@@ -98,6 +98,7 @@ final class ApiDirectory
                 'rate_per_min' => isset($limits['api_rate_per_min']) ? (int) $limits['api_rate_per_min'] : null,
             ],
             'calls_month' => $calls,
+            'calls_today' => app(ApiQuota::class)->today($this->context->idOrFail()),
             'calls_history' => $history->reverse()->map(fn (object $row): array => ['month' => substr((string) $row->month, 0, 7), 'value' => (int) $row->value])->values(),
             'api_version' => self::API_VERSION,
             'public_endpoints' => ApiKeyEndpoints::all(),

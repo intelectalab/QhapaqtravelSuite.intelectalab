@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contentSecurityPolicy } from "./security-headers";
-import { consentSignals, cspSources, googleBoot, googleConfig, parseConsent, tagAllowed, tagAssets, type SiteTag } from "./site-tags";
+import { consentSignals, consentWithdrawn, cspSources, googleBoot, googleConfig, parseConsent, tagAllowed, tagAssets, type SiteTag } from "./site-tags";
 import { tagDirectives, tagTarget } from "./tag-csp";
 
 const tag = (overrides: Partial<SiteTag>): SiteTag => ({ code: "TAG-0001", provider: "ga4", name: "GA4", measurement_id: "G-AB12CD34", consent_category: "analiticas", placement: "head", config: {}, script_src: null, integrity: null, script_body: null, csp_domains: [], ...overrides });
@@ -18,6 +18,19 @@ describe("etiquetas del sitio de la agencia", () => {
     expect(consentSignals({ analytics: true, marketing: false })).toEqual({ ad_storage: "denied", analytics_storage: "granted", ad_user_data: "denied", ad_personalization: "denied" });
     expect(consentSignals({ analytics: false, marketing: true }).ad_storage).toBe("granted");
     expect(tagAllowed(tag({ consent_category: "analiticas" }), { analytics: true, marketing: false })).toBe(true);
+  });
+
+  it("al retirar el consentimiento pide recargar solo si ya corre una etiqueta de esa categoría", () => {
+    const analytics = tag({ consent_category: "analiticas" });
+    const marketing = tag({ code: "TAG-0002", provider: "meta_pixel", consent_category: "marketing" });
+    const necessary = tag({ code: "TAG-0003", provider: "script", consent_category: "necesarias" });
+
+    expect(consentWithdrawn([], null)).toBe(false);
+    expect(consentWithdrawn([necessary], null)).toBe(false);
+    expect(consentWithdrawn([analytics, marketing], { analytics: true, marketing: true })).toBe(false);
+    expect(consentWithdrawn([analytics, marketing], { analytics: true, marketing: false })).toBe(true);
+    expect(consentWithdrawn([analytics], { analytics: true, marketing: false })).toBe(false);
+    expect(consentWithdrawn([analytics, necessary], null)).toBe(true);
   });
 
   it("lee el consentimiento guardado solo si es de la política vigente", () => {

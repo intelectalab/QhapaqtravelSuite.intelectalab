@@ -54,23 +54,26 @@ final class PlatformInvoicer
         return $this->store($subscription, 'subscription', $from, $to, $lines);
     }
 
-    public function charge(object $subscription, string $kind, Carbon $from, Carbon $to, array $items): array
+    public function charge(object $subscription, string $kind, Carbon $from, Carbon $to, array $items, bool $taxIncluded = false): array
     {
         $lines = [];
+        $gross = BigDecimal::zero()->toScale(2);
+        $divisor = Decimal::of($this->settings->igv())->plus(100)->dividedBy(100, 6, RoundingMode::HALF_UP);
 
         foreach ($items as [$description, $quantity, $unit, $type]) {
-            $lines[] = $this->line($description, $quantity, $unit, $type);
+            $gross = $gross->plus(Decimal::money($unit)->multipliedBy($quantity));
+            $lines[] = $this->line($description, $quantity, $taxIncluded ? Decimal::money($unit)->dividedBy($divisor, 2, RoundingMode::HALF_UP) : $unit, $type);
         }
 
-        return $this->store($subscription, $kind, $from, $to, $lines);
+        return $this->store($subscription, $kind, $from, $to, $lines, $taxIncluded ? $gross : null);
     }
 
-    private function store(object $subscription, string $kind, Carbon $from, Carbon $to, array $lines): array
+    private function store(object $subscription, string $kind, Carbon $from, Carbon $to, array $lines, ?BigDecimal $gross = null): array
     {
         $issued = Carbon::today('America/Lima');
         $subtotal = array_reduce($lines, fn (BigDecimal $sum, array $line): BigDecimal => $sum->plus($line['amount']), BigDecimal::zero()->toScale(2));
         $igvPct = Decimal::of($this->settings->igv());
-        $igv = $subtotal->multipliedBy($igvPct)->dividedBy(100, 2, RoundingMode::HALF_UP);
+        $igv = $gross !== null ? $gross->minus($subtotal)->toScale(2) : $subtotal->multipliedBy($igvPct)->dividedBy(100, 2, RoundingMode::HALF_UP);
         $number = $this->sequence->next(PlatformSequence::INVOICE);
         $id = (string) Str::uuid7();
 

@@ -7,6 +7,7 @@ namespace App\Domain\Finance\Actions;
 use App\Domain\Finance\Support\AmountInWords;
 use App\Domain\Finance\Support\Consolidation;
 use App\Domain\Finance\Support\CreditNoteDefaults;
+use App\Domain\Finance\Support\DebitNoteSettings;
 use App\Domain\Finance\Support\FinanceHistory;
 use App\Domain\Finance\Support\InvoiceDirectory;
 use App\Domain\Finance\Support\InvoiceRules;
@@ -17,9 +18,11 @@ use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Outbox\OutboxWriter;
+use App\Domain\Shared\Sequences\SequenceService;
 use App\Jobs\SendInvoiceToFiscalProvider;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class IssueAdjustmentNote
 {
@@ -53,7 +56,6 @@ final class IssueAdjustmentNote
     public function forRefund(object $reservation, string $refund, string $penalty, User $actor): array
     {
         $remaining = Decimal::money($refund);
-        $issued = [];
         $defaults = app(CreditNoteDefaults::class);
         $unaccepted = DB::table('fin_invoices')->where('reservation_id', $reservation->id)->whereIn('doc_type', ['01', '03'])->whereIn('status', ['pendiente_envio', 'emitido', 'observado'])->pluck('number')->all();
         $invoices = DB::table('fin_invoices')->where('reservation_id', $reservation->id)->whereIn('doc_type', ['01', '03'])->where('status', 'aceptado')->where('currency', $reservation->currency)
@@ -63,6 +65,69 @@ final class IssueAdjustmentNote
         if ($remaining->isGreaterThan($creditable) && $unaccepted !== [] && $defaults->blocksUnaccepted()) {
             throw ApiException::conflict('FIN-BR-41', 'El comprobante '.implode(', ', $unaccepted).' aún no está aceptado por el OSE y tu agencia pide esperar su respuesta para emitir la nota de crédito. Vuelve a cancelar cuando esté aceptado.', ['invoices' => $unaccepted]);
         }
+
+        [$issued, $remaining] = $this->creditAccepted($invoices, $reservation, $remaining, $penalty, $actor);
+
+        if ($remaining->isPositive() && $unaccepted !== [] && $defaults->issuesOnAcceptance()) {
+            DB::table('fin_credit_note_requests')->insert([
+                'reservation_id' => $reservation->id,
+                'currency' => $reservation->currency,
+                'amount' => (string) $remaining,
+                'pending_amount' => (string) $remaining,
+                'penalty' => (string) Decimal::money($penalty),
+                'requested_by' => $actor->getKey(),
+            ]);
+            $this->audit->log('Reserva', (string) $reservation->code, 'nota_credito_pendiente', implode(', ', $unaccepted), "{$reservation->currency} {$remaining} sin nota de crédito: se emitirá sola cuando el OSE acepte el comprobante", actor: $actor);
+        } elseif ($remaining->isPositive() && $unaccepted !== []) {
+            $this->audit->log('Reserva', (string) $reservation->code, 'nota_credito_pendiente', implode(', ', $unaccepted), "{$reservation->currency} {$remaining} sin nota de crédito: el comprobante aún no está aceptado por el OSE", actor: $actor);
+        }
+
+        return $issued;
+    }
+
+    public function releaseFor(string $invoiceId): array
+    {
+        $invoice = DB::table('fin_invoices')->where('id', $invoiceId)->first(['reservation_id', 'doc_type', 'status']);
+
+        if ($invoice === null || $invoice->reservation_id === null || $invoice->status !== 'aceptado' || ! in_array($invoice->doc_type, ['01', '03'], true)) {
+            return [];
+        }
+
+        $reservation = DB::table('booking_reservations')->where('id', $invoice->reservation_id)->first(['id', 'code', 'currency']);
+        $requests = DB::table('fin_credit_note_requests')->where('reservation_id', $invoice->reservation_id)->where('status', 'pendiente')->orderBy('created_at')->lockForUpdate()->get();
+        $issued = [];
+
+        foreach ($requests as $request) {
+            $actor = $request->requested_by === null ? null : User::query()->find($request->requested_by);
+
+            if ($reservation === null || ! $actor instanceof User) {
+                continue;
+            }
+
+            $invoices = DB::table('fin_invoices')->where('reservation_id', $reservation->id)->whereIn('doc_type', ['01', '03'])->where('status', 'aceptado')->where('currency', $request->currency)
+                ->orderByDesc('issue_date')->orderByDesc('correlative')->get(['id', 'number', 'total_amount']);
+            [$numbers, $remaining] = $this->creditAccepted($invoices, $reservation, Decimal::money($request->pending_amount), (string) $request->penalty, $actor);
+            $issued = [...$issued, ...$numbers];
+            $done = ! $remaining->isPositive();
+            DB::table('fin_credit_note_requests')->where('id', $request->id)->update([
+                'pending_amount' => (string) BigDecimal::max(BigDecimal::zero(), $remaining)->toScale(2),
+                'status' => $done ? 'emitida' : 'pendiente',
+                'issued_numbers' => mb_substr(implode(', ', array_filter([$request->issued_numbers, ...$numbers])), 0, 500) ?: null,
+                'updated_at' => now(),
+            ]);
+
+            if ($numbers !== []) {
+                $this->audit->log('Reserva', (string) $reservation->code, 'nota_credito_al_aceptar', null, implode(', ', $numbers).($done ? '' : " · quedan {$request->currency} {$remaining} por acreditar"), actor: $actor);
+            }
+        }
+
+        return $issued;
+    }
+
+    private function creditAccepted(iterable $invoices, object $reservation, BigDecimal $remaining, string $penalty, User $actor): array
+    {
+        $defaults = app(CreditNoteDefaults::class);
+        $issued = [];
 
         foreach ($invoices as $invoice) {
             if (! $remaining->isPositive()) {
@@ -90,11 +155,7 @@ final class IssueAdjustmentNote
             }
         }
 
-        if ($remaining->isPositive() && $unaccepted !== []) {
-            $this->audit->log('Reserva', (string) $reservation->code, 'nota_credito_pendiente', implode(', ', $unaccepted), "{$reservation->currency} {$remaining} sin nota de crédito: el comprobante aún no está aceptado por el OSE", actor: $actor);
-        }
-
-        return $issued;
+        return [$issued, $remaining];
     }
 
     private function issue(string $type, string $reference, array $data, User $actor): string
@@ -118,7 +179,7 @@ final class IssueAdjustmentNote
 
             $total = $this->amount($type, $invoice, $data);
             $prefix = substr((string) $invoice->series, 0, 1);
-            $row = DB::table('fin_document_series')->where('doc_type', $type)->where('active', true)->where('series', 'like', $prefix.'%')->orderBy('series')->lockForUpdate()->first(['id', 'series', 'next_number']);
+            $row = $this->series($type, $prefix);
             if ($row === null) {
                 throw ApiException::unprocessable('FIN-BR-46', "Configura una serie activa de {$label} que empiece con {$prefix} antes de emitirla.");
             }
@@ -129,7 +190,8 @@ final class IssueAdjustmentNote
             $igv = (string) $total->minus($taxable);
             $number = $row->series.'-'.str_pad((string) $row->next_number, 8, '0', STR_PAD_LEFT);
             $date = $this->money->today();
-            $reason = ($type === self::CREDIT ? InvoiceDirectory::CREDIT_REASONS : InvoiceDirectory::DEBIT_REASONS)[$data['reason_code']];
+            $reason = ($type === self::CREDIT ? InvoiceDirectory::CREDIT_REASONS : DebitNoteSettings::CATALOG)[$data['reason_code']];
+            $receivableId = $type === self::DEBIT && app(DebitNoteSettings::class)->createsReceivable() ? $this->receivable($invoice, $number, $reason, $total, $date, $actor) : null;
             $description = trim($reason.'. '.($data['detail'] ?? ''), '. ').". Modifica {$invoice->number}";
 
             $id = (string) DB::table('fin_invoices')->insertGetId([
@@ -146,7 +208,7 @@ final class IssueAdjustmentNote
                 'customer_address' => $invoice->customer_address,
                 'customer_domiciled' => $domiciled,
                 'reservation_id' => $invoice->reservation_id,
-                'receivable_id' => $type === self::CREDIT ? $invoice->receivable_id : null,
+                'receivable_id' => $type === self::CREDIT ? $invoice->receivable_id : $receivableId,
                 'operation_type' => $invoice->operation_type,
                 'sunat_operation_code' => $invoice->sunat_operation_code,
                 'currency' => $invoice->currency,
@@ -186,6 +248,45 @@ final class IssueAdjustmentNote
 
             return $number;
         });
+    }
+
+    private function series(string $type, string $prefix): ?object
+    {
+        $wanted = $type === self::DEBIT ? app(DebitNoteSettings::class)->seriesFor($prefix) : null;
+
+        if ($wanted === null) {
+            return DB::table('fin_document_series')->where('doc_type', $type)->where('active', true)->where('series', 'like', $prefix.'%')->orderBy('series')->lockForUpdate()->first(['id', 'series', 'next_number']);
+        }
+
+        $row = DB::table('fin_document_series')->where('series', $wanted)->lockForUpdate()->first(['id', 'series', 'next_number', 'doc_type', 'active']);
+
+        if ($row === null) {
+            DB::table('fin_document_series')->insert(['doc_type' => $type, 'series' => $wanted, 'next_number' => 1, 'active' => true, 'sede_id' => null]);
+            $row = DB::table('fin_document_series')->where('series', $wanted)->lockForUpdate()->first(['id', 'series', 'next_number', 'doc_type', 'active']);
+        }
+
+        return $row !== null && $row->doc_type === $type && $row->active ? $row : null;
+    }
+
+    private function receivable(object $invoice, string $number, string $reason, BigDecimal $total, string $date, User $actor): string
+    {
+        $id = (string) Str::uuid7();
+        DB::table('fin_receivables')->insert([
+            'id' => $id,
+            'code' => app(SequenceService::class)->next('receivable'),
+            'reservation_id' => $invoice->reservation_id,
+            'client_id' => $invoice->client_id ?? DB::table('booking_reservations')->where('id', $invoice->reservation_id)->value('client_id'),
+            'kind' => 'cargo',
+            'concept' => mb_substr("Nota de débito {$number} · {$reason}", 0, 255),
+            'amount' => (string) $total,
+            'currency' => $invoice->currency,
+            'fx_rate' => $invoice->fx_rate ?? 1,
+            'due_date' => $date,
+            'status' => 'abierta',
+            'created_by' => $actor->getKey(),
+        ]);
+
+        return $id;
     }
 
     private function amount(string $type, object $invoice, array $data): BigDecimal

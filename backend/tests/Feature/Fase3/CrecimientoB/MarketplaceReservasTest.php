@@ -6,6 +6,12 @@ use Illuminate\Support\Facades\DB;
 beforeEach(function () {
     withinTenant(tenantB(), fn () => DB::table('sys_booking_rules')->updateOrInsert(['tenant_id' => tenantB()->getKey(), 'code' => 'R-MARKETPLACE'], ['rule_group' => 'Funciones del plan', 'name' => 'Marketplace entre agencias', 'description' => 'Red B2B entre agencias para la prueba.', 'enabled' => true, 'params' => '{}', 'params_schema' => '{}', 'scope' => '{}', 'product_override' => false, 'is_custom' => false, 'min_plan' => 'Professional', 'sort_order' => 999]));
     RuleResolver::invalidate(tenantB()->getKey());
+    foreach ([tenantA(), tenantB()] as $tenant) {
+        withinTenant($tenant, function () {
+            $values = (array) json_decode((string) (DB::table('sys_settings')->where('section', 'channels')->value('values') ?? '{}'), true);
+            DB::table('sys_settings')->updateOrInsert(['section' => 'channels'], ['values' => json_encode([...$values, 'marketplace' => true]), 'updated_at' => now()]);
+        });
+    }
 });
 
 function mkpAlliance(object $test, string $productCode): array

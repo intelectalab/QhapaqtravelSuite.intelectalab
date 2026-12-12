@@ -32,8 +32,12 @@ export interface NewsletterSettings {
 
 export interface ShowcaseBillingSettings {
   unmarked: string;
+  tax?: string;
+  card?: string;
+  without_account?: string;
   default: string;
   options: Option[];
+  choices?: Partial<Record<"unmarked" | "tax" | "card" | "without_account", Option[]>>;
 }
 
 function Explain({ children }: { children: ReactNode }) {
@@ -68,7 +72,10 @@ export function ShowcaseBillingAction({ settings }: { settings: ShowcaseBillingS
   return (
     <ConsoleAction id="cobro-vitrina" label="Cobro" icon={<Receipt size={15} />} size="sm" title="Cobro de la vitrina" description="Al cierre de cada mes se facturan los cargos por asistente después del cupo gratis y las comisiones de tours de pago." submitLabel="Guardar" action={saveShowcaseBilling}>
       <SelectField label="Reservas por asistente sin marcar al cierre" name="unmarked" options={settings.options} defaultValue={settings.unmarked} hint="Las que la agencia no marcó como «Asistió» ni «No se presentó» antes de facturar. Las comisiones de tours de pago se cobran siempre." />
-      <Explain>Por defecto se cobran igual, como hasta ahora. Con «Esperan», quedan fuera de la factura hasta que la agencia marque la asistencia y entran en la del mes siguiente. Cada cambio queda en la auditoría de la consola.</Explain>
+      <SelectField label="IGV de los cargos" name="tax" options={settings.choices?.tax ?? []} defaultValue={settings.tax ?? "encima"} hint="Los S/ 2 por asistente y las comisiones son el valor de venta y el IGV se suma encima, o ya lo incluyen y la factura lo desglosa desde adentro." />
+      <SelectField label="Cobro con tarjeta al emitir" name="card" options={settings.choices?.card ?? []} defaultValue={settings.card ?? "no"} hint="Con «Sí», se intenta el cobro con la tarjeta de la suscripción el mismo día. Si falla, la factura entra en cobranza con sus reintentos, como una renovación." />
+      <SelectField label="Agencias sin cuenta o suscripción" name="without_account" options={settings.choices?.without_account ?? []} defaultValue={settings.without_account ?? "esperar"} hint="La factura de la plataforma necesita una suscripción. Sin ella, los cargos esperan o se dejan de cobrar; los que no se cobran quedan marcados y no vuelven." />
+      <Explain>Por defecto todo sigue como hasta ahora: las reservas sin marcar se cobran, el IGV va encima, la factura queda por pagar y los cargos de agencias sin cuenta o suscripción esperan. Cada cambio queda en la auditoría de la consola.</Explain>
     </ConsoleAction>
   );
 }

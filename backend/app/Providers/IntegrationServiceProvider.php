@@ -29,6 +29,7 @@ use App\Domain\Integrations\Contracts\PushSender;
 use App\Domain\Integrations\Contracts\ReviewsProvider;
 use App\Domain\Integrations\Contracts\SalesAssistant;
 use App\Domain\Integrations\Contracts\SiteContentAi;
+use App\Domain\Integrations\Contracts\SnsMessageVerifier;
 use App\Domain\Integrations\Contracts\TravelInventory;
 use App\Domain\Integrations\Contracts\WhatsappCloud;
 use App\Domain\Integrations\Contracts\WhatsappMedia;
@@ -45,6 +46,7 @@ use App\Domain\Integrations\Fake\FakePushSender;
 use App\Domain\Integrations\Fake\FakeReviewsProvider;
 use App\Domain\Integrations\Fake\FakeSalesAssistant;
 use App\Domain\Integrations\Fake\FakeSiteContentAi;
+use App\Domain\Integrations\Fake\FakeSnsMessageVerifier;
 use App\Domain\Integrations\Fake\FakeTravelInventory;
 use App\Domain\Integrations\Fake\FakeWhatsappCloud;
 use App\Domain\Integrations\Fake\FakeWhatsappMedia;
@@ -84,6 +86,7 @@ final class IntegrationServiceProvider extends ServiceProvider
         AccountingGateway::class => ['config' => 'integrations.drivers.accounting', 'drivers' => ['fake' => FakeAccountingGateway::class, 'archivo' => FileAccountingGateway::class]],
         TravelInventory::class => ['config' => 'integrations.drivers.travel_inventory', 'drivers' => ['fake' => FakeTravelInventory::class]],
         DnsResolver::class => ['config' => 'integrations.drivers.dns', 'drivers' => ['dns' => SystemDnsResolver::class, 'fake' => FakeDnsResolver::class]],
+        SnsMessageVerifier::class => ['config' => 'integrations.drivers.ses_events', 'drivers' => ['fake' => FakeSnsMessageVerifier::class]],
     ];
 
     public function register(): void

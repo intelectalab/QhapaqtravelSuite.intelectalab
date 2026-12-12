@@ -10,9 +10,12 @@ use App\Domain\Admin\Support\SettingsCatalog;
 use App\Domain\Admin\Support\SettingsDirectory;
 use App\Domain\B2bPortal\Support\B2bRuleDisclosure;
 use App\Domain\Booking\Support\ConversionStatus;
+use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Catalog\Support\SitePhotoRule;
 use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Finance\Support\CreditNoteDefaults;
+use App\Domain\Finance\Support\DebitNoteSettings;
+use App\Domain\Growth\Marketplace\MarketplaceAgencySettings;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Shared\Errors\ApiException;
@@ -198,7 +201,16 @@ final class SettingsController
                 'cancel_note_total_reason' => ['sometimes', 'required', 'in:'.implode(',', CreditNoteDefaults::TOTAL_REASONS)],
                 'cancel_note_partial_reason' => ['sometimes', 'required', 'in:'.implode(',', CreditNoteDefaults::PARTIAL_REASONS)],
                 'cancel_note_unaccepted' => ['sometimes', 'required', 'in:'.implode(',', CreditNoteDefaults::UNACCEPTED)],
+                'debit_note_series_invoice' => DebitNoteSettings::seriesRules('F'),
+                'debit_note_series_receipt' => DebitNoteSettings::seriesRules('B'),
+                'debit_note_reasons' => ['sometimes', 'required', 'array', 'min:1'],
+                'debit_note_reasons.*' => ['required', 'in:'.implode(',', array_keys(DebitNoteSettings::CATALOG))],
+                'debit_note_receivable' => ['sometimes', 'boolean'],
             ], [
+                'debit_note_series_invoice.regex' => 'La serie de notas de débito de facturas empieza con F y tiene 4 caracteres, por ejemplo FD01.',
+                'debit_note_series_receipt.regex' => 'La serie de notas de débito de boletas empieza con B y tiene 4 caracteres, por ejemplo BD01.',
+                'debit_note_reasons.*' => 'Elige al menos un motivo de nota de débito del catálogo 10 de SUNAT.',
+                'debit_note_receivable.*' => 'Indica si la nota de débito crea una cuenta por cobrar.',
                 'cancel_note_total_reason.*' => 'Elige el motivo de la nota de crédito por cancelación total: 01 o 06.',
                 'cancel_note_partial_reason.*' => 'Elige el motivo de la nota de crédito por cancelación parcial: 09 o 07.',
                 'cancel_note_unaccepted.*' => 'Elige qué pasa si el comprobante aún no está aceptado por el OSE.',
@@ -255,10 +267,12 @@ final class SettingsController
                 'portal_doc_notify' => ['sometimes', 'required', 'in:'.implode(',', OperationsSettings::PORTAL_DOC_NOTIFY)],
                 'portal_doc_replace' => ['sometimes', 'boolean'],
                 'qr_requires_in_progress' => ['sometimes', 'boolean'],
+                'qr_offline' => ['sometimes', 'boolean'],
             ], [
                 'portal_doc_notify.*' => 'Elige a quién avisar cuando el cliente sube un documento.',
                 'portal_doc_replace.*' => 'Indica si el cliente puede reemplazar un documento aprobado.',
                 'qr_requires_in_progress.*' => 'Indica si el escáner QR exige el servicio en curso.',
+                'qr_offline.*' => 'Indica si el escáner QR valida pases sin conexión.',
                 'max_pax_per_guide.*' => 'Los pasajeros por guía van de 1 a 40 (CFG-BR-10).',
                 'supplier_response_hours.*' => 'El plazo de respuesta del proveedor va de 1 a '.OperationsSettings::MAX_RESPONSE_HOURS.' horas.',
                 'rest_gap_mode.*' => 'Elige si la regla de las 6 horas bloquea o solo avisa.',
@@ -270,7 +284,19 @@ final class SettingsController
             'catalog' => [[
                 'site_min_photos' => ['required', 'integer', 'between:0,'.SitePhotoRule::MAX_MINIMUM],
                 B2bRuleDisclosure::KEY => ['sometimes', 'boolean'],
+                'price_limits_mode' => ['sometimes', 'required', 'in:'.implode(',', PricingPolicy::LIMIT_MODES)],
+                'b2b_net_follows_season' => ['sometimes', 'boolean'],
+                'b2b_pvp_web_rules' => ['sometimes', 'boolean'],
+                'quote_b2b_agency_rules' => ['sometimes', 'boolean'],
+                MarketplaceAgencySettings::COMMISSION_KEY => ['sometimes', 'required', 'integer', 'between:0,40'],
+                MarketplaceAgencySettings::CREDIT_DAYS_KEY => ['sometimes', 'required', 'integer', 'between:0,'.MarketplaceAgencySettings::MAX_CREDIT_DAYS],
             ], [
+                MarketplaceAgencySettings::COMMISSION_KEY.'.*' => 'La comisión sugerida para el marketplace va de 0 % a 40 %.',
+                MarketplaceAgencySettings::CREDIT_DAYS_KEY.'.*' => 'Los días de crédito del marketplace van de 0 a '.MarketplaceAgencySettings::MAX_CREDIT_DAYS.'.',
+                'price_limits_mode.*' => 'Elige si el precio mínimo y máximo de las reglas de precio limitan la venta o solo el simulador.',
+                'b2b_net_follows_season.*' => 'Indica si el neto de las agencias aliadas sigue la temporada.',
+                'b2b_pvp_web_rules.*' => 'Indica si el precio sugerido de venta lleva las reglas del sitio web.',
+                'quote_b2b_agency_rules.*' => 'Indica si la cotización para una agencia aliada usa las reglas del canal agencias.',
                 B2bRuleDisclosure::KEY.'.*' => 'Indica si las agencias aliadas ven el nombre de la regla de precio.',
                 'site_min_photos.*' => 'Las fotos mínimas para publicar en el sitio van de 0 a '.SitePhotoRule::MAX_MINIMUM.'.',
             ]],

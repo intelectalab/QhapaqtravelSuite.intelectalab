@@ -57,6 +57,10 @@ final class RoutedMessagingChannel implements MessagingChannel
             Mail::raw((string) ($message->body ?? ''), function (Message $mail) use ($message, $replyTo, $agency): void {
                 $mail->to($message->to)->subject((string) ($message->subject ?? ''));
 
+                if ($message->html !== null) {
+                    $mail->getSymfonyMessage()->html($message->html);
+                }
+
                 if ($replyTo !== null) {
                     $mail->replyTo($replyTo);
                 }

@@ -109,8 +109,8 @@ export function BlogCategoriesTable({ data, canEdit }: { data: CmsCategories; ca
     },
   ];
   const metrics: MetricFilter<CmsCategory>[] = [
-    { id: "activas", label: "Activas", tone: "ok", icon: <Tags size={19} />, info: <p>Categorías que se ven como filtros en el blog y se pueden elegir en el editor.</p>, matches: (row) => !row.archived },
-    { id: "archivadas", label: "Archivadas", tone: "mute", icon: <Archive size={19} />, info: <p>Categorías retiradas. Los artículos que las usaban las conservan hasta que elijas otra.</p>, matches: (row) => row.archived },
+    { id: "activas", label: "Activas", icon: <Tags size={19} />, info: <p>Categorías que se ven como filtros en el blog y se pueden elegir en el editor.</p>, matches: (row) => !row.archived },
+    { id: "archivadas", label: "Archivadas", icon: <Archive size={19} />, info: <p>Categorías retiradas. Los artículos que las usaban las conservan hasta que elijas otra.</p>, matches: (row) => row.archived },
   ];
   return (
     <DataTable

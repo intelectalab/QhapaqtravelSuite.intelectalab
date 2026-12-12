@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Admin\Listeners\QueueWebhookDeliveries;
+use App\Domain\Admin\Support\ApiCallCounter;
+use App\Domain\Admin\Support\CacheApiCallCounter;
+use App\Domain\Admin\Support\RedisApiCallCounter;
 use App\Domain\Booking\Events\ReservationConfirmed;
 use App\Domain\Booking\Listeners\NotifyReservationConfirmed;
 use App\Domain\Booking\Listeners\SettleInTripOffer;
@@ -37,6 +40,7 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->singleton(ApiCallCounter::class, fn (): ApiCallCounter => config('cache.default') === 'redis' ? new RedisApiCallCounter : new CacheApiCallCounter);
     }
 
     public function boot(): void
