@@ -28,6 +28,7 @@ El orden de trabajo y las dependencias están en `docs/ENTREGA-DESARROLLO.md`.
 | 47 | Proveedor real de certificados para dominios propios | prioridad-alta | [47-proveedor-real-de-certificados-para-dominios-pro.md](./47-proveedor-real-de-certificados-para-dominios-pro.md) |
 | 48 | Pantalla para que la agencia registre su dominio propio | prioridad-alta | [48-pantalla-para-que-la-agencia-registre-su-dominio.md](./48-pantalla-para-que-la-agencia-registre-su-dominio.md) |
 | 49 | Infraestructura: DNS y certificado comodín para los subdominios | prioridad-alta | [49-infraestructura-dns-y-certificado-comodin-para-l.md](./49-infraestructura-dns-y-certificado-comodin-para-l.md) |
+| 50 | [Épica] Renombrar el producto a RutaMatriz | prioridad-alta | [50-renombrar-el-producto-a-rutamatriz.md](./50-renombrar-el-producto-a-rutamatriz.md) |
 | 6 | Teléfono: guardar en formato E.164 en lugar de los últimos 9 dígitos | prioridad-media | [06-telefono-guardar-en-formato-e-164-en-lugar-de-lo.md](./06-telefono-guardar-en-formato-e-164-en-lugar-de-lo.md) |
 | 7 | Validar el dígito verificador del RUC | prioridad-media | [07-validar-el-digito-verificador-del-ruc.md](./07-validar-el-digito-verificador-del-ruc.md) |
 | 8 | Sitio público bilingüe: falta hreflang y el idioma del documento | prioridad-media | [08-sitio-publico-bilingue-falta-hreflang-y-el-idiom.md](./08-sitio-publico-bilingue-falta-hreflang-y-el-idiom.md) |
