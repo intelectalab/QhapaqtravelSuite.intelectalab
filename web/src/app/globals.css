@@ -10,15 +10,16 @@
   --line-2: #f2f3f6;
   --fg: #16182a;
   --fg-2: #4a4e63;
-  --fg-3: #7b8095;
+  --fg-3: #6b7084;
   --ok: #12875c;
   --warn: #96640f;
   --bad: #d1324f;
   --info: #1b6fc4;
   --violet: #4a5f7a;
-  --mute: #7b8095;
+  --mute: #6b7084;
 
   --brand: #fe7502;
+  --action: #023577;
   --brand-fg: #141a33;
   --brand-ink: var(--accent);
   --accent: #023577;
@@ -54,6 +55,7 @@
   --info: #62a8f5;
   --violet: #8fa6c2;
   --accent: color-mix(in srgb, var(--t1) 45%, #b9c2ff);
+  --action: #1b6fc4;
   --menu: #011d42;
   --shadow-card: none;
   color-scheme: dark;
@@ -75,6 +77,7 @@
   --color-violet: var(--violet);
   --color-mute: var(--mute);
   --color-brand: var(--brand);
+  --color-action: var(--action);
   --color-brand-fg: var(--brand-fg);
   --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);

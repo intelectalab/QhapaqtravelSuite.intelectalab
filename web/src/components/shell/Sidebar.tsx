@@ -202,7 +202,7 @@ function GroupBlock({ group, open, active, onToggle, activeHref, onNavigate, tag
         {current && <span className="absolute -left-2.5 bottom-1.5 top-1.5 w-[3px] rounded-r bg-t2" />}
         <span className="min-w-0 flex-1 truncate">
           {group.label}
-          {screen && <span className="block truncate text-[11.5px] font-medium text-t2">{screen.label}</span>}
+          {screen && <span className="block truncate text-[11.5px] font-medium text-white/80">{screen.label}</span>}
         </span>
         {!open && count > 0 && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1.5 text-[10.5px] font-semibold text-brand-fg">{count}</span>}
         <ChevronDown size={14} className={cn("flex-none transition-transform", !open && "-rotate-90")} />

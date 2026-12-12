@@ -36,6 +36,25 @@ Derivada de los dos colores del logotipo. El número es el contraste sobre blanc
 | Rojo · error | `#D1324F` | 4,91:1 | Errores y bloqueos |
 | Azul · informativo | `#1B6FC4` | 5,10:1 | Mensajes informativos |
 
+### Quién manda en cada sitio
+
+**El azul rellena, el naranja marca.** Es el reparto del propio logotipo, donde el azul es la masa y el naranja la cuña chica.
+
+| Elemento | Color |
+| --- | --- |
+| Botón de acción principal | Azul de marca con texto blanco (`--action`) |
+| Menú lateral | Azul de marca |
+| Avatar de la agencia, contadores, barra de sección abierta | Naranja |
+| Botón secundario | Blanco con borde gris |
+
+El botón principal iba en naranja relleno. Cumplía contraste, pero un bloque naranja saturado de ese tamaño domina la tarjeta y le quita peso a todo lo demás. En azul da 11,81:1 y la pantalla queda tranquila.
+
+**No apague el naranja.** Con el botón en azul le quedan tres trabajos y los tres son chicos. Además, sobre el menú azul el naranja está en 4,36:1, justo encima del mínimo de 3:1 que le corresponde por no ser texto: bajarle la saturación al 80 % lo deja en 3,73:1 y la barra de sección se empieza a perder. El naranja del logotipo, tal cual, es el que mejor funciona ahí.
+
+**El naranja nunca como texto chico.** Sobre el menú azul da 4,36:1 y sobre blanco 2,71:1: en los dos casos queda por debajo del mínimo para texto. El rótulo de la pantalla actual en el menú iba en naranja y pasó a blanco al 80 %.
+
+`analisis-contraste.html` tiene las 17 combinaciones del back-office medidas una por una. Ábralo con doble clic.
+
 ### Tres pares que se parecen, y por qué
 
 Sin violetas y sin degradados quedan menos tonos libres de lo que parece, así que tres pares comparten tono. Lo que los separa no es el color:
