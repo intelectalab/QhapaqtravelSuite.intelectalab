@@ -9,6 +9,7 @@ use App\Domain\Landing\Support\BlogTranslations;
 use App\Domain\Landing\Support\LandingBlog;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -19,7 +20,7 @@ final class ManageBlogExtras
 {
     public const SITE_PATHS = ['kipucontrol' => 'kipucontrol', 'rutas-libres' => 'rutaslibres'];
 
-    private const ENTITY = ['kipucontrol' => 'Blog KipuControl', 'rutaslibres' => 'Blog Rutas Libres'];
+    private const ENTITY = ['kipucontrol' => 'Blog comercial', 'rutaslibres' => 'Blog Rutas Libres'];
 
     public function __construct(private readonly PlatformSession $session, private readonly BlogPreviewToken $tokens, private readonly BlogTranslations $translations) {}
 
@@ -41,7 +42,7 @@ final class ManageBlogExtras
 
         return [
             'site' => (string) $post->site,
-            'site_label' => LandingBlog::SITES[$post->site] ?? $post->site,
+            'site_label' => ProductName::text(LandingBlog::SITES[$post->site] ?? $post->site),
             'status' => (string) $post->status,
             'slug' => (string) $post->slug,
             'title' => (string) $row->title,

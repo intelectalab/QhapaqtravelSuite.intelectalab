@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Backups;
 
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Str;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
@@ -66,7 +67,7 @@ abstract class FlysystemBackupStore implements BackupStore
         $name = 'kipu-prueba-'.Str::uuid()->toString();
 
         try {
-            $this->filesystem()->write($name, 'KipuControl comprobó que puede escribir aquí.');
+            $this->filesystem()->write($name, ProductName::text('{producto} comprobó que puede escribir aquí.'));
             $this->filesystem()->delete($name);
         } catch (Throwable $error) {
             throw BackupStoreException::from($error, 'escribir un archivo de prueba');

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductText } from "@/components/shell/BrandMark";
 import { Activity, Ban, Building2, CirclePause, CirclePlay, Crown, Inbox, KeyRound, MailCheck, MessagesSquare, Newspaper, Pencil, ReceiptText, Send, ShieldCheck, ShieldOff, Ticket, UserCheck, UserPlus, UserX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { inviteConsoleUser, resendConsoleInvitation, resetConsoleMfa, setConsoleUserStatus, updateConsoleUser } from "@/app/plataforma/(consola)/usuarios/actions";
@@ -18,7 +19,7 @@ type RoleOption = ConsoleUsersOverview["roles"][number];
 const ROLE_SCOPE: Record<ConsoleRole, { icon: ReactNode; label: string }[]> = {
   super_admin: [{ icon: <Crown size={15} />, label: "Toda la consola: agencias, planes, facturación, integraciones, configuración y usuarios" }],
   contenidos: [
-    { icon: <Newspaper size={15} />, label: "Módulo Blog: artículos de KipuControl y de Rutas Libres" },
+    { icon: <Newspaper size={15} />, label: "Módulo Blog: artículos de {producto} y de Rutas Libres" },
     { icon: <MessagesSquare size={15} />, label: "Comentarios del blog de la landing" },
   ],
   soporte: [
@@ -48,7 +49,7 @@ function RoleScope({ role }: { role: ConsoleRole }) {
       {ROLE_SCOPE[role].map((item) => (
         <li key={item.label} className="flex items-start gap-2.5">
           <span className="mt-0.5 text-accent">{item.icon}</span>
-          {item.label}
+          <ProductText text={item.label} />
         </li>
       ))}
     </ul>

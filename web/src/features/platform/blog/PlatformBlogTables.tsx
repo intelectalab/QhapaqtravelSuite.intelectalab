@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { BookOpenText, ExternalLink, Eye, FilePen, MapPin, Plus } from "lucide-react";
 import Link from "next/link";
 import { DataTable } from "@/components/table/DataTable";
@@ -34,9 +35,10 @@ const Title = ({ href, title, detail }: { href: string; title: string; detail: s
 const Words = ({ value, min }: { value: number; min: number }) => <span className={value < min ? "font-mono text-[13px] text-warn" : "font-mono text-[13px]"}>{formatNumber(value)}</span>;
 
 export function KipuPostsTable({ overview }: { overview: PostsOverview }) {
+  const product = useProduct();
   const min = overview.rules.min_words;
   const columns: Column<ConsolePost>[] = [
-    { id: "post", header: "Artículo", mobile: "title", cell: (row) => <Title href={editorHref("kipucontrol", row.id)} title={row.title} detail={`${row.category_label ?? "Sin categoría"} · ${row.author_name ?? "Equipo KipuControl"}${row.featured ? " · destacado" : ""}`} /> },
+    { id: "post", header: "Artículo", mobile: "title", cell: (row) => <Title href={editorHref("kipucontrol", row.id)} title={row.title} detail={`${row.category_label ?? "Sin categoría"} · ${row.author_name ?? `Equipo ${product.name}`}${row.featured ? " · destacado" : ""}`} /> },
     { id: "words", header: "Palabras", align: "right", wideOnly: true, cell: (row) => <Words value={row.word_count} min={min} /> },
     { id: "reads", header: "Lecturas", align: "right", cell: (row) => <span className="font-mono text-[13px]">{formatNumber(row.reads)}</span> },
     { id: "comments", header: "Comentarios", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.comments.approved}{row.comments.pending > 0 && <small className="block text-[11.5px] text-warn">{row.comments.pending} por revisar</small>}</span> },

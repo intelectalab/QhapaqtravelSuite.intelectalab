@@ -15,7 +15,7 @@ return [
             ['title' => 'Aplicar una plantilla', 'text' => 'Pulse «Aplicar» en la tarjeta o en la barra de la vista previa y confirme. Su sitio cambia de presentación al momento; tours, precios, blog, SEO y dominio quedan igual.'],
             ['title' => 'Personalizar colores y redondeo', 'text' => 'En «Su plantilla activa» pulse «Personalizar». El color de botones y enlaces necesita contraste 4,5:1 sobre blanco. Para el resto del diseño use «Más opciones», que abre Personalización.'],
             ['title' => 'Volver a una plantilla anterior', 'text' => 'En «Historial» pulse «Restaurar». Su sitio vuelve a esa plantilla con la personalización que tenía y la actual queda en el historial.'],
-            ['title' => 'Comprar una premium', 'text' => 'Las plantillas premium cuestan S/ 290 + IGV de pago único, en cualquier plan. Pulse «Comprar»: KipuControl emite la factura FQ01 de esa compra, la cobra con su medio de pago y luego puede aplicarla cuando quiera.'],
+            ['title' => 'Comprar una premium', 'text' => 'Las plantillas premium cuestan S/ 290 + IGV de pago único, en cualquier plan. Pulse «Comprar»: {producto} emite la factura FQ01 de esa compra, la cobra con su medio de pago y luego puede aplicarla cuando quiera.'],
         ],
         'faqs' => [
             ['question' => '¿Qué plantillas incluye mi plan?', 'answer' => 'Las plantillas están en los tres planes. Actual, Andes Clásico, Inti Raymi, Amazonía y Chakana se aplican sin costo en cualquier plan; Pacífico pide Professional o Enterprise.'],
@@ -37,7 +37,7 @@ return [
             ['title' => 'Pedir un texto', 'text' => 'En «Mejorar contenido» elija qué necesita, sobre qué tour, página o historia, el tono y el idioma. Antes de pulsar «Generar» verá el costo en créditos y su saldo.'],
             ['title' => 'Revisar y aplicar', 'text' => 'El pedido se prepara en segundo plano: puedes seguir trabajando y la propuesta aparece sola, en menos de un minuto. Cada resultado muestra el antes y la propuesta. La IA debe usar solo los datos de la ficha; aun así, el recuadro «Revisa los datos antes de aplicar» lista las cifras que no encontró en la ficha. Revisa lugares, horarios, cifras, precios y servicios y pulsa «Aplicar»: el cambio queda en la auditoría con el texto anterior. «Otra versión» cobra de nuevo.'],
             ['title' => 'Crear imágenes', 'text' => 'En «Imágenes» describa la escena, elija estilo, cantidad y calidad. Cada imagen nace con texto alternativo y la etiqueta «Imagen generada con IA»; úsela, edite su texto o descártela.'],
-            ['title' => 'Comprar créditos', 'text' => 'En «Planes y créditos» contrate IA Básico (S/ 59 al mes) o IA Pro (S/ 149 al mes), o compre un paquete de pago único. Todo se suma a su factura de KipuControl con IGV. Los movimientos muestran cada asignación, compra y consumo con su saldo.'],
+            ['title' => 'Comprar créditos', 'text' => 'En «Planes y créditos» contrate IA Básico (S/ 59 al mes) o IA Pro (S/ 149 al mes), o compre un paquete de pago único. Todo se suma a su factura de {producto} con IGV. Los movimientos muestran cada asignación, compra y consumo con su saldo.'],
         ],
         'faqs' => [
             ['question' => '¿Cuántos créditos incluye mi plan?', 'answer' => 'Cada mes: Starter 0, Professional 50 y Enterprise 100 créditos de contenido. Los créditos mensuales del plan y de IA Básico o IA Pro no se acumulan; los de paquetes de pago único duran 12 meses.'],

@@ -1,5 +1,6 @@
 "use server";
 
+import { productText } from "@/lib/server/brand";
 import { revalidatePath } from "next/cache";
 import type { AdminActionState } from "@/lib/admin";
 import { apiFetch } from "@/lib/server/api";
@@ -19,7 +20,7 @@ export async function saveLandingChat(_state: AdminActionState, form: FormData):
   const result = await apiFetch("/platform/landing/chat", { method: "PUT", body, realm: "platform" });
   if (!result.ok) {
     const first = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
-    return { done: false, message: first ?? result.error?.message ?? "No pudimos guardar la configuración de Kipu." };
+    return { done: false, message: first ?? result.error?.message ?? await productText("No pudimos guardar la configuración de {asistente}.") };
   }
   revalidatePath("/plataforma/marketing-vitrina/chatbot");
   return { done: true, message: null };

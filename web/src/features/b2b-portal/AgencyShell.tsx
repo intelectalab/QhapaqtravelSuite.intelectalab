@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Building2, CalendarRange, Home, Package, Plus, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -18,11 +19,12 @@ function navFor(session: AgencySession): ExternalNavItem[] {
 }
 
 export function AgencyShell({ session, preview = false, children }: { session: AgencySession | null; preview?: boolean; children: ReactNode }) {
+  const product = useProduct();
   return (
     <ExternalShell
       home={AGENCY_HOME}
       items={session ? navFor(session) : []}
-      account={{ initials: session?.agency.initials ?? "AG", name: session?.agency.name ?? "Agencia aliada", detail: `Agencias aliadas · ${session?.tenant.name ?? "KipuControl"}`, logo: session?.tenant.logo?.dark ?? null }}
+      account={{ initials: session?.agency.initials ?? "AG", name: session?.agency.name ?? "Agencia aliada", detail: `Agencias aliadas · ${session?.tenant.name ?? product.name}`, logo: session?.tenant.logo?.dark ?? null }}
       person={session ? { name: session.user.name, email: session.user.email, detail: "Agencia aliada" } : null}
       preview={preview ? { label: `Vista previa de solo lectura${session ? ` como ${session.user.name}` : ""}. No se guarda ningún cambio.`, exitHref: AGENCY_PREVIEW_EXIT } : null}
       footer={`${session?.tenant.name ?? "Tu operador"} · Tarifas netas confidenciales para agencias con convenio.`}

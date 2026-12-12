@@ -12,7 +12,7 @@ final class FxProviderCatalog
     public const KEY = 'fx_providers';
 
     public const DRIVERS = [
-        'simulado' => ['label' => 'Simulado de KipuControl', 'kind' => 'Simulado', 'fields' => []],
+        'simulado' => ['label' => 'Simulado de {producto}', 'kind' => 'Simulado', 'fields' => []],
         'bcrp' => ['label' => 'BCRP · API de series estadísticas', 'kind' => 'Oficial', 'fields' => []],
         'sunat' => ['label' => 'SUNAT · tipo de cambio publicado', 'kind' => 'Oficial', 'fields' => []],
         'api' => ['label' => 'API comercial de divisas', 'kind' => 'API', 'fields' => ['api_key' => 'Clave de API']],
@@ -75,7 +75,7 @@ final class FxProviderCatalog
             'code' => $provider['code'],
             'name' => $provider['name'],
             'driver' => $provider['driver'],
-            'driver_label' => self::DRIVERS[$provider['driver']]['label'] ?? $provider['driver'],
+            'driver_label' => ProductName::text(self::DRIVERS[$provider['driver']]['label'] ?? $provider['driver']),
             'kind' => $this->kind($provider),
             'status' => $provider['status'],
             'status_label' => self::STATUS[$provider['status']] ?? $provider['status'],
@@ -93,7 +93,7 @@ final class FxProviderCatalog
     {
         return collect(self::DRIVERS)->map(fn (array $driver, string $code): array => [
             'value' => $code,
-            'label' => $driver['label'],
+            'label' => ProductName::text($driver['label']),
             'kind' => $driver['kind'],
             'fields' => collect($driver['fields'])->map(fn (string $label, string $field): array => ['field' => $field, 'label' => $label])->values()->all(),
         ])->values()->all();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Bell, CalendarCheck, Check, CircleDollarSign, LayoutDashboard, Palette, RotateCcw, Sparkles, Users, Wand2 } from "lucide-react";
 import { startTransition, useActionState, useMemo, useState, type CSSProperties } from "react";
 import { resetBranding, saveBranding } from "@/app/(backoffice)/admin/personalizacion/actions";
@@ -202,6 +203,7 @@ function Preview({ values, agency }: { values: BrandingValues; agency: BrandingO
 }
 
 export function BrandingStudio({ data, save = saveBranding, reset = resetBranding, audience = "tu equipo" }: { data: BrandingOverview; save?: (state: AdminActionState, form: FormData) => Promise<AdminActionState>; reset?: (state: AdminActionState, form: FormData) => Promise<AdminActionState>; audience?: string }) {
+  const product = useProduct();
   const [values, setValues] = useState<BrandingValues>(data.branding);
   const [state, run, pending] = useActionState<AdminActionState, FormData>(save, ADMIN_INITIAL);
   const manage = data.can_manage;
@@ -285,7 +287,7 @@ export function BrandingStudio({ data, save = saveBranding, reset = resetBrandin
                   variant="secondary"
                   formId="branding-reset"
                   title="Restablecer la apariencia"
-                  description="Vuelven los colores y el diseño de tarjeta predeterminados de KipuControl."
+                  description={`Vuelven los colores y el diseño de tarjeta predeterminados de ${product.name}.`}
                   submitLabel="Restablecer"
                   action={reset}
                   initial={ADMIN_INITIAL}

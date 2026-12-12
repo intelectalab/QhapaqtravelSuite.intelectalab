@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Http\Requests;
 
+use App\Domain\Crm\Support\PersonName;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class LeadConvertRequest extends FormRequest
@@ -15,6 +16,7 @@ final class LeadConvertRequest extends FormRequest
             'client_code' => ['required_if:client_mode,existing', 'nullable', 'string'],
             'kind' => ['nullable', 'in:persona,empresa'],
             'name' => ['nullable', 'string', 'max:200'],
+            ...PersonName::rules(required: false),
             'segment' => ['nullable', 'string', 'max:40'],
             'doc_type' => ['required_without:client_code', 'nullable', 'in:DNI,RUC,PASAPORTE,CE'],
             'doc_number' => ['required_without:client_code', 'nullable', 'string', 'max:20'],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Growth\Marketplace;
 
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Money\Decimal;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -25,7 +26,7 @@ final class MarketplacePolicy
     ];
 
     public const FEE_INVOICES = [
-        'suscripcion' => 'KipuControl la factura en la suscripción del vendedor',
+        'suscripcion' => '{producto} la factura en la suscripción del vendedor',
         'solo_registro' => 'Solo se registra; se factura aparte',
     ];
 
@@ -56,7 +57,7 @@ final class MarketplacePolicy
             'max_fee_pct' => self::MAX_FEE_PCT,
             'options' => [
                 'periods' => self::options(self::PERIODS),
-                'fee_invoices' => self::options(self::FEE_INVOICES),
+                'fee_invoices' => self::options(array_map(ProductName::text(...), self::FEE_INVOICES)),
             ],
         ];
     }

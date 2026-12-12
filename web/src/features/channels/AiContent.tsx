@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Ban, Check, CircleCheck, Coins, ImageIcon, ImagePlus, LoaderCircle, RefreshCw, Sparkles, TextCursorInput, Trash2, TriangleAlert, Wand2 } from "lucide-react";
 import { startTransition, useActionState, useCallback, useMemo, useState, useTransition } from "react";
 import { aiJobAction, aiJobStatus, createAiImages, createAiJob, purchaseAiPack, updateAiImage, type ImageRequestState } from "@/app/(backoffice)/canales/contenido-ia/actions";
@@ -386,6 +387,7 @@ export function AiHistory({ jobs, options }: { jobs: AiJob[]; options: AiOptions
 }
 
 function PackAction({ pack, contracted }: { pack: AiPack; contracted: boolean }) {
+  const product = useProduct();
   if (contracted) return <Badge tone="ok">Contratado</Badge>;
 
   return (
@@ -396,7 +398,7 @@ function PackAction({ pack, contracted }: { pack: AiPack; contracted: boolean })
       size="sm"
       formId={`pack-${pack.code}`}
       title={`${pack.is_plan ? "Contratar" : "Comprar"} ${pack.name}`}
-      description="Se cobra en tu próxima factura de KipuControl. Los créditos se suman al momento."
+      description={`Se cobra en tu próxima factura de ${product.name}. Los créditos se suman al momento.`}
       submitLabel={`${pack.is_plan ? "Contratar" : "Comprar"} por ${money(pack)}`}
       action={purchaseAiPack}
       initial={initial}
@@ -425,6 +427,7 @@ function PackAction({ pack, contracted }: { pack: AiPack; contracted: boolean })
 }
 
 export function AiPlans({ packs, ledger, summary }: { packs: AiPacksOverview; ledger: AiLedgerRow[]; summary: AiCreditsSummary }) {
+  const product = useProduct();
   const columns: Column<AiLedgerRow>[] = [
     { id: "date", header: "Fecha", mobile: "title", cell: (row) => <span className="text-[13px]">{formatDateTime(row.occurred_at)}</span> },
     { id: "kind", header: "Tipo", cell: (row) => <span className="text-[13px]">{row.kind_label}</span> },
@@ -466,9 +469,9 @@ export function AiPlans({ packs, ledger, summary }: { packs: AiPacksOverview; le
         ))}
       </div>
       <Card>
-        <CardHeader title="Paquetes de créditos" subtitle="Precios referenciales sin IGV. Se cobran en tu factura de KipuControl." />
+        <CardHeader title="Paquetes de créditos" subtitle={`Precios referenciales sin IGV. Se cobran en tu factura de ${product.name}.`} />
         {packs.packs.length === 0 ? (
-          <EmptyState icon={<Coins size={20} />} title="Sin paquetes a la venta" description="KipuControl todavía no publicó paquetes de créditos." />
+          <EmptyState icon={<Coins size={20} />} title="Sin paquetes a la venta" description={`${product.name} todavía no publicó paquetes de créditos.`} />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {packs.packs.map((pack) => (

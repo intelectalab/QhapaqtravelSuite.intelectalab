@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Crm\Support;
 
 use App\Domain\Admin\Support\NotificationLog;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Jobs\SendNotificationEmail;
@@ -130,6 +131,6 @@ final class ClaimNotices
     {
         $tenant = $this->context->tenant();
 
-        return (string) ($tenant->commercial_name ?? $tenant->legal_name ?? 'KipuControl');
+        return (string) ($tenant->commercial_name ?? $tenant->legal_name ?? ProductName::text('{producto}'));
     }
 }

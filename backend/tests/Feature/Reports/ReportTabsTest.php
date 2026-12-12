@@ -5,15 +5,15 @@ use Illuminate\Support\Facades\DB;
 
 beforeEach(fn () => $this->withoutMiddleware(ThrottleRequests::class));
 
-dataset('reportes', ['comercial', 'cotizaciones', 'reservas', 'operaciones', 'finanzas', 'proveedores', 'clientes']);
+dataset('reportes', ['comercial', 'campanas', 'cotizaciones', 'reservas', 'operaciones', 'finanzas', 'proveedores', 'clientes']);
 
-it('el administrador ve las 7 pestañas y cada reporte trae KPIs, gráficos y tabla', function (string $report) {
+it('el administrador ve las 8 pestañas y cada reporte trae KPIs, gráficos y tabla', function (string $report) {
     actingAsSeed('U01');
 
     $data = $this->getJson("/api/v1/reports/{$report}?period=all")->assertOk()->json('data');
 
     expect($data['key'])->toBe($report)
-        ->and($data['tabs'])->toHaveCount(7)
+        ->and($data['tabs'])->toHaveCount(8)
         ->and($data['kpis'])->toHaveCount(5)
         ->and(count($data['charts']))->toBeGreaterThanOrEqual(2)
         ->and($data['table']['columns'])->not->toBeEmpty()
@@ -31,7 +31,7 @@ it('ventas solo ve comercial y cotizaciones, con su cartera, y finanzas le respo
     actingAsSeed('U03');
 
     $data = $this->getJson('/api/v1/reports/cotizaciones?period=all')->assertOk()->json('data');
-    expect(array_column($data['tabs'], 'key'))->toBe(['comercial', 'cotizaciones'])
+    expect(array_column($data['tabs'], 'key'))->toBe(['comercial', 'campanas', 'cotizaciones'])
         ->and($data['scope'])->toBe('own')
         ->and($data['can_export'])->toBeFalse();
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CloudUpload, DatabaseBackup, FlaskConical, History, LoaderCircle, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
@@ -19,6 +20,7 @@ const REFRESH_MS = 8000;
 const when = (iso: string | null | undefined) => (iso ? formatDateTime(iso, false) : "—");
 
 export function BackupStatus({ data }: { data: PlatformBackupsOverview }) {
+  const product = useProduct();
   const { summary } = data;
   const daily = summary.last_ok;
   const pitr = summary.pitr;
@@ -61,7 +63,7 @@ export function BackupStatus({ data }: { data: PlatformBackupsOverview }) {
           { label: "Última prueba", value: destination.last_test ? `${destination.last_test.ok ? "Correcta" : "Falló"} · ${when(destination.last_test.at)}` : "Sin probar" },
           { label: "Cifrado", value: destination.keys.configured ? "Con claves age" : "Sin claves" },
         ]}
-        info="Configuración guardada en la consola (pestaña Destino). Las copias diarias salen cifradas con la clave pública; la privada solo la tiene quien la guardó fuera de KipuControl."
+        info={`Configuración guardada en la consola (pestaña Destino). Las copias diarias salen cifradas con la clave pública; la privada solo la tiene quien la guardó fuera de ${product.name}.`}
       />
       <StateCard
         id="prueba"

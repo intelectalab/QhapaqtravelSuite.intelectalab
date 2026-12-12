@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Reports\Actions\ExportReport;
 use App\Domain\Reports\Support\ReportExports;
 use App\Domain\Reports\Support\ReportFile;
@@ -41,7 +42,7 @@ final class SendReportExport extends TenantJob
         $meta = ReportFile::FORMATS[$format];
         $title = ReportTabs::TITLES[$job->report_key] ?? $job->report_key;
         $attachment = [['disk' => 'local', 'path' => $export['path'], 'name' => "{$export['code']}-{$job->report_key}.{$meta['extension']}", 'mime' => $meta['mime']]];
-        $body = "Hola:\n\nTe enviamos el reporte {$title} ({$export['name']}), con {$export['rows']} filas en {$format}.\n\nEl archivo también queda en Reportes por ".ReportExports::DAYS_AVAILABLE." días.\n\nKipuControl";
+        $body = "Hola:\n\nTe enviamos el reporte {$title} ({$export['name']}), con {$export['rows']} filas en {$format}.\n\nEl archivo también queda en Reportes por ".ReportExports::DAYS_AVAILABLE.ProductName::text(" días.\n\n{producto}");
 
         foreach ($emails as $email) {
             dispatch(new SendReportMail($email, null, "Reporte {$title} · {$export['name']}", $body, $attachment))->afterCommit();

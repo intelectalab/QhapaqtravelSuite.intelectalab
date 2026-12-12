@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Http\Requests;
 
+use App\Domain\Crm\Support\PersonName;
+use App\Domain\Marketing\Support\Attribution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -12,7 +14,8 @@ final class LeadStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:160'],
+            'name' => ['required_without:given_names', 'nullable', 'string', 'max:200'],
+            ...PersonName::rules(),
             'company' => ['nullable', 'string', 'max:160'],
             'email' => ['nullable', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', 'max:190'],
             'phone' => ['nullable', 'string', 'max:40'],
@@ -28,6 +31,7 @@ final class LeadStoreRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:2000'],
             'duplicate_resolution' => ['nullable', 'in:create_new,mark_duplicate,merge'],
             'merge_into' => ['nullable', 'string', 'max:30'],
+            ...Attribution::rules(),
         ];
     }
 
@@ -46,7 +50,8 @@ final class LeadStoreRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Escribe el nombre.',
+            'name.required_without' => 'Escribe los nombres.',
+            ...PersonName::messages(),
             'channel.required' => 'Elige el canal.',
             'source.required' => 'Elige la fuente.',
             'interest.required' => 'Elige el interés.',

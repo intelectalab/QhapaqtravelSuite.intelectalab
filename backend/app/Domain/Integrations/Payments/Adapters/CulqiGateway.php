@@ -10,6 +10,7 @@ use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\PaymentEvent;
 use App\Domain\Integrations\Data\PaymentRequest;
 use App\Domain\Integrations\Data\PaymentWebhook;
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 
@@ -131,7 +132,7 @@ final class CulqiGateway extends GatewayAdapter implements SavesCards, WalletPay
                 [$first, $last] = array_pad(explode(' ', trim((string) ($holder['name'] ?? '')), 2), 2, '');
                 $created = $this->client()->post(self::API.'/customers', [
                     'first_name' => mb_substr($first !== '' ? $first : 'Agencia', 0, 50),
-                    'last_name' => mb_substr($last !== '' ? $last : (string) ($holder['company'] ?? 'KipuControl'), 0, 50),
+                    'last_name' => mb_substr($last !== '' ? $last : (string) ($holder['company'] ?? ProductName::text('{producto}')), 0, 50),
                     'email' => $email,
                     'address' => mb_substr((string) ($holder['address'] ?? ''), 0, 100),
                     'address_city' => mb_substr((string) ($holder['city'] ?? 'Lima'), 0, 30),

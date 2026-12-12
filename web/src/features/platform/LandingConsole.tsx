@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Ban, CheckCircle2, Clock, ExternalLink, Eye, FilePen, Mail, MailCheck, MailX, MegaphoneOff, MessageSquareReply, MessagesSquare, MousePointerClick, Pause, Play, Plus, Send, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -32,6 +33,7 @@ function StatusChoice({ name, options, label }: { name: string; options: { value
 }
 
 function CommentActions({ comment }: { comment: ConsoleComment }) {
+  const product = useProduct();
   return (
     <RowActions>
       <RowIcon tone="view" label="Ver en el artículo" icon={<ExternalLink size={15} />} href={comment.post.href} />
@@ -42,7 +44,7 @@ function CommentActions({ comment }: { comment: ConsoleComment }) {
         </ConsoleAction>
       ) : null}
       {comment.can_reply && (
-        <ConsoleAction id={`responder-${comment.code}`} label="Responder" icon={<MessageSquareReply size={15} />} rowTone="neutral" title={`Responder a ${comment.name}`} description={comment.status === "pendiente" ? "Al responder, el comentario también se aprueba." : "La respuesta se publica con la marca «Equipo KipuControl»."} submitLabel="Publicar respuesta" action={replyComment} fields={{ id: comment.id }}>
+        <ConsoleAction id={`responder-${comment.code}`} label="Responder" icon={<MessageSquareReply size={15} />} rowTone="neutral" title={`Responder a ${comment.name}`} description={comment.status === "pendiente" ? "Al responder, el comentario también se aprueba." : `La respuesta se publica con la marca «Equipo ${product.name}».`} submitLabel="Publicar respuesta" action={replyComment} fields={{ id: comment.id }}>
           <p className="whitespace-pre-line rounded-xl bg-surface-2 p-3.5 text-[13.5px] leading-relaxed text-fg-2">{comment.body}</p>
           <TextArea label="Respuesta" name="body" rows={5} required minLength={10} maxLength={1500} />
         </ConsoleAction>
@@ -82,11 +84,12 @@ const commentColumns: Column<ConsoleComment>[] = [
 ];
 
 export function CommentsTable({ overview, toolbarEnd }: { overview: CommentsOverview; toolbarEnd?: ReactNode }) {
+  const product = useProduct();
   const metrics: MetricFilter<ConsoleComment>[] = [
     { id: "pending", label: "Por revisar", icon: <Clock size={19} />, info: <p>Comentarios en estado pendiente: el primero de cada correo entra así y espera moderación (LND-11).</p>, matches: (row) => row.status === "pendiente" },
     { id: "approved", label: "Publicados", icon: <CheckCircle2 size={19} />, info: <p>Comentarios aprobados que se ven en el artículo. Un correo con un comentario aprobado publica los siguientes sin moderación.</p>, matches: (row) => row.status === "aprobado" },
     { id: "spam", label: "Spam", icon: <Ban size={19} />, info: <p>Comentarios con 2 enlaces o más o marcados a mano como spam. El campo trampa descarta a los bots sin guardarlos.</p>, matches: (row) => row.status === "spam" },
-    { id: "staff", label: "Respuestas del equipo", icon: <MessagesSquare size={19} />, info: <p>Respuestas publicadas desde aquí con la marca «Equipo KipuControl». Tienen un solo nivel (LND-12).</p>, matches: (row) => row.staff },
+    { id: "staff", label: "Respuestas del equipo", icon: <MessagesSquare size={19} />, info: <p>Respuestas publicadas desde aquí con la marca «Equipo {product.name}». Tienen un solo nivel (LND-12).</p>, matches: (row) => row.staff },
   ];
   const filters: FilterConfig<ConsoleComment>[] = [{ id: "estado", label: "Estado", options: overview.statuses, value: (row) => row.status }];
   const sorts: SortOption<ConsoleComment>[] = [{ id: "created", label: "Fecha", type: "date", value: (row) => row.created_at }, { id: "useful", label: "Votos útiles", type: "number", value: (row) => row.useful }];

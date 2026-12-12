@@ -118,7 +118,7 @@ describe("destino", () => {
 });
 
 describe("clave privada", () => {
-  it("el panel no se cierra hasta marcar que ya se guardó fuera de KipuControl", () => {
+  it("el panel no se cierra hasta marcar que ya se guardó fuera de la plataforma", () => {
     const onClose = vi.fn();
     render(<PrivateKeyPanel privateKey="AGE-SECRET-KEY-1PRUEBA" onClose={onClose} />);
     const close = screen.getByRole("button", { name: "Listo, cerrar" });
@@ -126,7 +126,7 @@ describe("clave privada", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Ya la guardé fuera de KipuControl" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ya la guardé fuera de RutaMatriz" }));
     fireEvent.click(close);
     expect(onClose).toHaveBeenCalledOnce();
   });

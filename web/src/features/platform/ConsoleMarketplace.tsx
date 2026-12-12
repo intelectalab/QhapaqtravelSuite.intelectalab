@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { BadgePercent, CircleSlash, Clock, ReceiptText, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { saveMarketplaceSettings } from "@/app/plataforma/(consola)/marketplace/actions";
@@ -53,12 +54,13 @@ export interface ConsoleMarketplaceOverview {
 }
 
 export function MarketplaceSettingsAction({ policy }: { policy: MarketplacePolicy }) {
+  const product = useProduct();
   return (
     <ConsoleAction id="ajustes-marketplace" label="Ajustes" icon={<Settings2 size={15} />} size="sm" title="Ajustes del marketplace" description="Cómo se liquidan las ventas entre agencias y cómo se cobra la tarifa de plataforma al vendedor." submitLabel="Guardar" action={saveMarketplaceSettings}>
       <TextField label="Tarifa de plataforma (%)" name="fee_pct" type="number" step="0.01" min={0} max={policy.max_fee_pct} required defaultValue={policy.fee_pct} hint={`De 0 a ${policy.max_fee_pct} %. La spec 19 propone ${Number(policy.defaults.fee_pct)} %. Se aplica a las alianzas que se pidan desde ahora; las vigentes conservan la suya.`} />
       <SelectField label="Periodo de liquidación" name="period" options={policy.options.periods} defaultValue={policy.period} hint="Las ventas confirmadas de cada alianza se liquidan al terminar el periodo. Mensual por defecto, como pide la spec." />
       <TextField label={`Mínimo para facturar (${policy.fee_currency})`} name="min_fee" type="number" step="0.01" min={0} required defaultValue={policy.min_fee} hint="Si la tarifa del vendedor no llega a este monto, se acumula para el siguiente periodo. Con 0 se factura siempre." />
-      <SelectField label="Comprobante de la tarifa" name="fee_invoice" options={policy.options.fee_invoices} defaultValue={policy.fee_invoice} hint="Por defecto KipuControl la factura en la suscripción del vendedor (serie FQ01, tipo Manual). Con «Solo se registra» queda anotada en la liquidación." />
+      <SelectField label="Comprobante de la tarifa" name="fee_invoice" options={policy.options.fee_invoices} defaultValue={policy.fee_invoice} hint={`Por defecto ${product.name} la factura en la suscripción del vendedor (serie FQ01, tipo Manual). Con «Solo se registra» queda anotada en la liquidación.`} />
     </ConsoleAction>
   );
 }
@@ -94,12 +96,13 @@ export function ConsoleSettlementsTable({ overview }: { overview: ConsoleMarketp
 }
 
 export function MarketplacePolicyNote({ policy }: { policy: MarketplacePolicy }) {
+  const product = useProduct();
   const period = policy.options.periods.find((option) => option.value === policy.period)?.label ?? policy.period;
   const invoice = policy.options.fee_invoices.find((option) => option.value === policy.fee_invoice)?.label ?? policy.fee_invoice;
   return (
     <p className="mt-3 flex flex-wrap items-center gap-1.5 px-1 text-[12.5px] text-fg-3">
       Tarifa {Number(policy.fee_pct)} % · liquidación {period.toLowerCase()} · mínimo {formatMoney(policy.min_fee, policy.fee_currency)} · {lowerFirst(invoice)}.
-      <InfoTip label="Cómo se liquida el marketplace">La tarea PLT-MKP-1 corre a diario a las 04:30 y liquida los periodos ya cerrados: agrupa las ventas confirmadas de cada alianza, las marca como liquidadas y avisa a las dos agencias. Lo que una agencia debe a la otra va directo entre ellas, con su cuenta por cobrar y por pagar en Finanzas; KipuControl solo cobra su tarifa al vendedor. Las ventas en dólares se facturan en soles con el último tipo de cambio de la agencia que vende.</InfoTip>
+      <InfoTip label="Cómo se liquida el marketplace">La tarea PLT-MKP-1 corre a diario a las 04:30 y liquida los periodos ya cerrados: agrupa las ventas confirmadas de cada alianza, las marca como liquidadas y avisa a las dos agencias. Lo que una agencia debe a la otra va directo entre ellas, con su cuenta por cobrar y por pagar en Finanzas; {product.name} solo cobra su tarifa al vendedor. Las ventas en dólares se facturan en soles con el último tipo de cambio de la agencia que vende.</InfoTip>
     </p>
   );
 }

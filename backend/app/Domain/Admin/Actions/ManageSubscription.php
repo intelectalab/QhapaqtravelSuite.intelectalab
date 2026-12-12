@@ -12,6 +12,7 @@ use App\Domain\Platform\Support\DowngradeValidator;
 use App\Domain\Platform\Support\Entitlements;
 use App\Domain\Platform\Support\PlanRuleCarryOver;
 use App\Domain\Platform\Support\PlatformInvoicer;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\ReadOnlyWindow;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Concurrency\IfMatch;
@@ -421,7 +422,7 @@ final class ManageSubscription
 
         $status = ['open' => 'pendiente de pago', 'failed' => 'con cobro rechazado', 'paid' => 'pagada', 'void' => 'anulada', 'uncollectible' => 'incobrable', 'draft' => 'en borrador'][$invoice->status] ?? $invoice->status;
         $total = Decimal::display($invoice->total, 'PEN');
-        $this->mail->send($email, (string) ($subscription->billing_name ?: $email), "Factura {$number} de KipuControl", "Hola:\n\nTe reenviamos la factura {$number} de tu suscripción, emitida el {$invoice->issue_date} por {$total} (incluye IGV). Estado: {$status}.\n\nPuedes verla y pagarla desde Administración, Suscripción y uso.\n\nKipuControl");
+        $this->mail->send($email, (string) ($subscription->billing_name ?: $email), ProductName::text("Factura {$number} de {producto}"), ProductName::text("Hola:\n\nTe reenviamos la factura {$number} de tu suscripción, emitida el {$invoice->issue_date} por {$total} (incluye IGV). Estado: {$status}.\n\nPuedes verla y pagarla desde Administración, Suscripción y uso.\n\n{producto}"));
         $this->audit->log(self::ENTITY, "factura.{$number}", 'reenviar', null, $email);
 
         return $email;

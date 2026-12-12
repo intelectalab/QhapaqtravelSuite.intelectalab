@@ -6,6 +6,7 @@ namespace App\Domain\Landing\Actions;
 
 use App\Domain\Landing\Support\Visitor;
 use App\Domain\Platform\Actions\PlatformSession;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Mail\QueuedMail;
 use Illuminate\Database\ConnectionInterface;
@@ -21,7 +22,7 @@ final class LandingNewsletter
 
     public const STATUSES = ['pendiente' => 'Por confirmar', 'confirmado' => 'Confirmado', 'baja' => 'De baja'];
 
-    public const CONSENT = 'Acepto recibir el boletín de KipuControl y el tratamiento de mi correo según la política de privacidad (Ley 29733). Puedo darme de baja en cualquier momento.';
+    public const CONSENT = 'Acepto recibir el boletín de {producto} y el tratamiento de mi correo según la política de privacidad (Ley 29733). Puedo darme de baja en cualquier momento.';
 
     public const RESEND_MINUTES = 10;
 
@@ -44,7 +45,7 @@ final class LandingNewsletter
                 return 'reciente';
             }
 
-            $values = ['email' => Crypt::encryptString($email), 'source' => $source, 'status' => 'pendiente', 'token_hash' => hash('sha256', $token), 'consent_text' => self::CONSENT, 'ip_hash' => Visitor::ipHash($request), 'confirmation_sent_at' => now(), 'confirmed_at' => null, 'unsubscribed_at' => null, 'updated_at' => now()];
+            $values = ['email' => Crypt::encryptString($email), 'source' => $source, 'status' => 'pendiente', 'token_hash' => hash('sha256', $token), 'consent_text' => ProductName::text(self::CONSENT), 'ip_hash' => Visitor::ipHash($request), 'confirmation_sent_at' => now(), 'confirmed_at' => null, 'unsubscribed_at' => null, 'updated_at' => now()];
 
             if ($row === null) {
                 $this->db()->table('platform_newsletter_subscribers')->insert(['id' => (string) Str::uuid7(), 'site' => 'kipucontrol', 'email_hash' => $hash, ...$values, 'created_at' => now()]);
@@ -58,7 +59,7 @@ final class LandingNewsletter
         if ($outcome === 'enviado') {
             $confirm = self::link('confirmar', $token);
             $leave = self::link('baja', $token);
-            $this->mail->send($email, $email, 'Confirma tu suscripción al boletín de KipuControl', "Hola:\n\nRecibimos tu pedido para recibir el boletín de KipuControl: ventas, SUNAT, operación e IA para agencias de viaje, una vez al mes.\n\nConfirma tu correo en este enlace:\n{$confirm}\n\nSi no fuiste tú, ignora este mensaje y no te escribiremos.\n\nPara darte de baja en cualquier momento:\n{$leave}\n\nKipuControl");
+            $this->mail->send($email, $email, ProductName::text('Confirma tu suscripción al boletín de {producto}'), ProductName::text("Hola:\n\nRecibimos tu pedido para recibir el boletín de {producto}: ventas, SUNAT, operación e IA para agencias de viaje, una vez al mes.\n\nConfirma tu correo en este enlace:\n{$confirm}\n\nSi no fuiste tú, ignora este mensaje y no te escribiremos.\n\nPara darte de baja en cualquier momento:\n{$leave}\n\n{producto}"));
         }
 
         return ['status' => $outcome === 'confirmado' ? 'confirmado' : 'pendiente', 'message' => $outcome === 'confirmado' ? 'Ese correo ya recibe el boletín.' : 'Listo, revisa tu correo para confirmar la suscripción.'];

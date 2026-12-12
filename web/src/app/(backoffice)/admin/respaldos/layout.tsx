@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ProductText } from "@/components/shell/BrandMark";
 import { NoAccess } from "@/components/shell/NoAccess";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
@@ -15,7 +16,7 @@ export default async function BackupsLayout({ children }: { children: ReactNode 
       <PageHeader
         title="Respaldos"
         subtitle="Descarga una copia completa de tu agencia y recupera lo que se borró por error."
-        info={<InfoTip label="Qué incluye">Cada copia es un ZIP con un Excel (una hoja por tabla) y todos los archivos subidos. Además, KipuControl guarda copias diarias de toda la plataforma por su cuenta.</InfoTip>}
+        info={<InfoTip label="Qué incluye">Cada copia es un ZIP con un Excel (una hoja por tabla) y todos los archivos subidos. Además, <ProductText text="{producto}" /> guarda copias diarias de toda la plataforma por su cuenta.</InfoTip>}
       />
       <TabbedCard
         tabs={[

@@ -6,6 +6,7 @@ namespace App\Domain\Booking\Support;
 
 use App\Domain\Booking\Actions\Support\ServicesFromQuoteItem;
 use App\Domain\Booking\Models\Reservation;
+use App\Domain\Crm\Support\PersonName;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Sequences\SequenceService;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -98,7 +99,7 @@ final class ReservationAssembler
     private function holder(Reservation $reservation): array
     {
         $client = DB::table('crm_clients')->where('id', $reservation->client_id)->where('kind', 'persona')->whereNull('deleted_at')
-            ->first(['name', 'doc_type', 'doc_number', 'country', 'birth_date', 'email', 'phone']);
+            ->first(['name', 'given_names', 'paternal_surname', 'maternal_surname', 'doc_type', 'doc_number', 'country', 'birth_date', 'email', 'phone']);
 
         if ($client === null) {
             return [];
@@ -108,9 +109,9 @@ final class ReservationAssembler
         $age = $client->birth_date && $reservation->travel_from ? (int) CarbonImmutable::parse((string) $client->birth_date)->diffInYears(CarbonImmutable::parse((string) $reservation->travel_from)) : null;
 
         return [
-            'full_name' => Str::limit((string) $client->name, 145, ''),
+            ...($client->given_names ? PersonName::values((array) $client) : ['full_name' => Str::limit((string) $client->name, 200, '')]),
             'doc_type' => $docType,
-            'doc_number' => $docType === null ? null : $client->doc_number,
+            'doc_number' => $docType === null ? null : PassengerDocument::seal($client->doc_number),
             'nationality' => $client->country,
             'birth_date' => $client->birth_date,
             'age' => $age,

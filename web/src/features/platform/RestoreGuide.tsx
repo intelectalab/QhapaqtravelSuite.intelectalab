@@ -1,4 +1,5 @@
 import { DatabaseBackup, KeyRound, LifeBuoy, PlayCircle, ShieldAlert, Terminal } from "lucide-react";
+import { ProductText } from "@/components/shell/BrandMark";
 import { Card } from "@/components/ui/Card";
 import { SOFT_TINT, TintCardTitle } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
@@ -6,7 +7,7 @@ import { formatDateTime } from "@/lib/format";
 import type { PitrState } from "@/lib/platformBackups";
 
 const STEPS = [
-  { icon: Terminal, title: "Entra al servidor", detail: "Con tu acceso SSH, ve a la carpeta de KipuControl. La restauración real no se hace desde la consola." },
+  { icon: Terminal, title: "Entra al servidor", detail: "Con tu acceso SSH, ve a la carpeta de {producto}. La restauración real no se hace desde la consola." },
   { icon: DatabaseBackup, title: "Elige el punto", detail: "Una copia diaria por su archivo, o un minuto exacto con la copia continua." },
   { icon: ShieldAlert, title: "Confirma", detail: "El script pide escribir RESTAURAR. Antes de tocar nada guarda una copia del estado actual." },
   { icon: PlayCircle, title: "Espera y revisa", detail: "Detiene la app, restaura, la levanta y deja la restauración registrada en esta pantalla." },
@@ -26,7 +27,9 @@ export function RestoreGuide({ pitr }: { pitr: PitrState }) {
                 <Icon size={15} className="transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-125" />
                 {step.title}
               </span>
-              <p className="text-[12.5px] text-fg-2">{step.detail}</p>
+              <p className="text-[12.5px] text-fg-2">
+                <ProductText text={step.detail} />
+              </p>
             </li>
           );
         })}

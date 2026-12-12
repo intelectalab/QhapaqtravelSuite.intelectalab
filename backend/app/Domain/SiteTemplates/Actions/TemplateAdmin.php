@@ -7,6 +7,7 @@ namespace App\Domain\SiteTemplates\Actions;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Tenancy\TenantDatabase;
@@ -293,7 +294,7 @@ final class TemplateAdmin
         $note = isset($data['note']) ? trim((string) $data['note']) ?: null : null;
 
         try {
-            $result = $this->tenants->run((string) $tenant->getKey(), fn (): array => app(SiteThemes::class)->apply($template->code, $data['version'] ?? null, null, 'admin_plataforma', null, 'KipuControl · '.$actor->name, $note));
+            $result = $this->tenants->run((string) $tenant->getKey(), fn (): array => app(SiteThemes::class)->apply($template->code, $data['version'] ?? null, null, 'admin_plataforma', null, ProductName::text('{producto} · ').$actor->name, $note));
         } finally {
             $this->context->clear();
         }
@@ -349,7 +350,7 @@ final class TemplateAdmin
                 'template' => $template !== null ? ['code' => $template->code, 'name' => $template->name, 'tier' => $template->tier] : null,
                 'version' => $version?->version,
                 'chosen_by' => $theme->chosen_by ?? 'alta',
-                'chosen_by_label' => SiteThemes::CHOSEN_BY[$theme->chosen_by ?? 'alta'],
+                'chosen_by_label' => ProductName::text(SiteThemes::CHOSEN_BY[$theme->chosen_by ?? 'alta']),
                 'applied_at' => ($theme->applied_at ?? $tenant->created_at) !== null ? Carbon::parse($theme->applied_at ?? $tenant->created_at)->toIso8601String() : null,
                 'update_available' => $current !== null && $version !== null && $current->id !== $version->id ? $current->version : null,
             ];

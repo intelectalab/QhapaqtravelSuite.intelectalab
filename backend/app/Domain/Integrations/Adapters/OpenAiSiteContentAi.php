@@ -7,6 +7,7 @@ namespace App\Domain\Integrations\Adapters;
 use App\Domain\Integrations\Contracts\SiteContentAi;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use RuntimeException;
 
@@ -82,7 +83,7 @@ final class OpenAiSiteContentAi implements SiteContentAi
     public function draw(string $prompt, string $style, int $width, int $height, int $variant): string
     {
         if (! $this->client->ready()) {
-            throw IntegrationReadiness::exception('site_content_ai', 'Las imágenes con IA todavía no están listas: KipuControl debe guardar la clave de OpenAI en la consola.');
+            throw IntegrationReadiness::exception('site_content_ai', ProductName::text('Las imágenes con IA todavía no están listas: {producto} debe guardar la clave de OpenAI en la consola.'));
         }
 
         $full = 'Imagen horizontal para el sitio web de una agencia de viajes. Estilo: '.(self::STYLES[$style] ?? self::STYLES['fotografico']).'. '

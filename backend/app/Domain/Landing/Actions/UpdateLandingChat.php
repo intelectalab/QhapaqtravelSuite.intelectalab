@@ -8,6 +8,7 @@ use App\Domain\Landing\Support\LandingChatKnowledge;
 use App\Domain\Landing\Support\LandingChatSettings;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ final class UpdateLandingChat
     public const ENTITY = 'Chatbot de la landing';
 
     private const LABELS = [
-        'enabled' => 'Chatbot Kipu',
+        'enabled' => 'Chatbot encendido',
         'welcome' => 'Mensaje de bienvenida',
         'max_messages' => 'Preguntas por conversación',
         'per_ip_hour' => 'Preguntas por hora por IP',
@@ -42,7 +43,7 @@ final class UpdateLandingChat
         ];
 
         if ($after['enabled'] && ! $this->settings->aiReady()) {
-            throw ApiException::unprocessable('CFG-CHAT-01', 'Para encender a Kipu primero guarda y prueba la clave de OpenAI en Integraciones › Inteligencia artificial.');
+            throw ApiException::unprocessable('CFG-CHAT-01', ProductName::text('Para encender a {asistente} primero guarda y prueba la clave de OpenAI en Integraciones › Inteligencia artificial.'));
         }
 
         $changes = array_filter(array_map(fn (string $field): ?array => $before[$field] === $after[$field] ? null : [$this->text($field, $before[$field]), $this->text($field, $after[$field])], array_combine(array_keys(self::LABELS), array_keys(self::LABELS))), fn (?array $change): bool => $change !== null);

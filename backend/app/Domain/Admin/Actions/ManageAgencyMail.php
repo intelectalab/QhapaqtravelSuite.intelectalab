@@ -8,6 +8,7 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Mail\AgencyMailbox;
 use App\Domain\Integrations\Mail\AgencyMailer;
 use App\Domain\Integrations\Mail\SmtpConnector;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -60,7 +61,7 @@ final class ManageAgencyMail
         if ($problem === null) {
             try {
                 $agency = (string) $this->context->tenant()->commercial_name;
-                $this->mailer->deliver($connection, $connection['from_address'], $connection['from_name'] ?: $agency, 'Tu correo quedó conectado a KipuControl', "Hola:\n\nEste es un correo de prueba. Desde ahora, las cotizaciones, vouchers y avisos que {$agency} envía a sus clientes salen desde esta cuenta.\n\nKipuControl");
+                $this->mailer->deliver($connection, $connection['from_address'], $connection['from_name'] ?: $agency, ProductName::text('Tu correo quedó conectado a {producto}'), ProductName::text("Hola:\n\nEste es un correo de prueba. Desde ahora, las cotizaciones, vouchers y avisos que {$agency} envía a sus clientes salen desde esta cuenta.\n\n{producto}"));
             } catch (Throwable $exception) {
                 report($exception);
                 $problem = $this->smtp->explain($exception, $connection);

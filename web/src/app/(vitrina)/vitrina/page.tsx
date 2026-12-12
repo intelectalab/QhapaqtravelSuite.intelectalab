@@ -1,4 +1,5 @@
 import { ArrowRight, BadgeCheck, CalendarX2, MapPin, Plus, Search, Star, Wallet } from "lucide-react";
+import { ProductText } from "@/components/shell/BrandMark";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StructuredData } from "@/features/site/StructuredData";
@@ -103,7 +104,7 @@ export default async function RutasLibresHome({ searchParams }: PageProps<"/vitr
           <div>
             <span className="rl-kicker text-emerald-300">Para agencias y guías</span>
             <h2 className="rl-h2 mt-2 text-white">¿Tiene una agencia o es guía?</h2>
-            <p className="mt-4 max-w-[52ch] text-[16px] text-slate-300">Publica tus free tours sin costo y recibe reservas hoy. Cuando quieras vender más, KipuControl te da tu propio sitio web con SEO, cobros en línea y paquetes.</p>
+            <p className="mt-4 max-w-[52ch] text-[16px] text-slate-300">Publica tus free tours sin costo y recibe reservas hoy. Cuando quieras vender más, <ProductText text="{producto}" /> te da tu propio sitio web con SEO, cobros en línea y paquetes.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href={rlPath(base, "/agencias#registro")} className="rl-cta"><Plus size={16} />Publicar gratis</Link>
               <Link href={rlPath(base, "/agencias#planes")} className="inline-flex min-h-[46px] items-center rounded-full border border-white/20 px-5 text-[14px] font-semibold text-white transition hover:bg-white/10">Ver beneficios</Link>

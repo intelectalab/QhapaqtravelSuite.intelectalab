@@ -10,6 +10,7 @@ use App\Domain\Iam\Models\MfaFactor;
 use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\SessionPayload;
 use App\Domain\Iam\Support\TotpVerifier;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\Hash;
@@ -38,7 +39,7 @@ final class EnrollMfa
         $secret = $this->google2fa->generateSecretKey(32);
         MfaFactor::query()->create(['user_id' => $user->getKey(), 'type' => 'totp', 'secret' => $secret]);
 
-        $uri = $this->google2fa->getQRCodeUrl('KipuControl', $user->email, $secret);
+        $uri = $this->google2fa->getQRCodeUrl(ProductName::text('{producto}'), $user->email, $secret);
 
         return [
             'secret' => $secret,

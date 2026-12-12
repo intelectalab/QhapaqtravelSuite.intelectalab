@@ -17,6 +17,7 @@ use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Corporate\Actions\CorporateApprovals;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Iam\Models\User;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Quotes\Enums\QuoteStatus;
 use App\Domain\Quotes\Events\QuoteConverted;
 use App\Domain\Quotes\Models\Quote;
@@ -192,6 +193,7 @@ final class ConvertQuoteToReservation
             'catalog_snapshot' => json_decode((string) $version->catalog_snapshot, true),
             'policies_snapshot' => json_decode((string) $version->policies_snapshot, true) ?: [],
             'notes' => trim("Generada desde {$quote->code} v{$version->version_no}. ".(string) $notes),
+            'attribution' => $quote->opportunity_id === null ? null : Attribution::encode(Attribution::decode(DB::table('crm_opportunities')->where('id', $quote->opportunity_id)->value('attribution'))),
             'created_by' => $actor->getKey(),
             'updated_by' => $actor->getKey(),
         ]);

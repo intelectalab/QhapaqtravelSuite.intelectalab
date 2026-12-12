@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import { ProductText } from "@/components/shell/BrandMark";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
@@ -10,7 +11,7 @@ import { getReadiness } from "@/lib/server/integrations";
 export function ComingSoon({ title, message }: { title: string; message: string | null }) {
   return (
     <div data-testid="coming-soon">
-      <PageHeader title={title} subtitle="Esta función depende de un proveedor que KipuControl todavía no activa." />
+      <PageHeader title={title} subtitle={<ProductText text="Esta función depende de un proveedor que {producto} todavía no activa." />} />
       <Card>
         <EmptyState icon={<Sparkles size={20} />} title="Próximamente" description={message ?? "Esta función estará disponible próximamente."} action={<Badge tone="t4">Te avisaremos cuando esté lista</Badge>} />
       </Card>

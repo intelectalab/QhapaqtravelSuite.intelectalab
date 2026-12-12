@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Check, Copy, KeyRound, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -15,6 +16,7 @@ import { formatDateTime } from "@/lib/format";
 import type { DestinationOverview } from "@/lib/platformBackups";
 
 export function BackupKeys({ keys }: { keys: DestinationOverview["keys"] }) {
+  const product = useProduct();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export function BackupKeys({ keys }: { keys: DestinationOverview["keys"] }) {
   return (
     <Card>
       <TintCardTitle icon={KeyRound} title="Claves de cifrado" aside={keys.configured ? "Configuradas" : "Sin claves"} />
-      <p className="mb-3 text-[13px] text-fg-2">Las copias diarias salen del servidor cifradas con la clave pública. Para abrirlas hace falta la clave privada, que KipuControl no guarda: se muestra una sola vez al generarla.</p>
+      <p className="mb-3 text-[13px] text-fg-2">Las copias diarias salen del servidor cifradas con la clave pública. Para abrirlas hace falta la clave privada, que {product.name} no guarda: se muestra una sola vez al generarla.</p>
       {keys.configured && keys.public_key ? (
         <div className={cn("mb-3 rounded-[11px] px-3 py-2.5", SOFT_TINT)}>
           <p className="text-[11.5px] text-fg-3">Clave pública · generada el {keys.generated_at ? formatDateTime(keys.generated_at) : "—"}</p>
@@ -85,6 +87,7 @@ export function BackupKeys({ keys }: { keys: DestinationOverview["keys"] }) {
 }
 
 export function PrivateKeyPanel({ privateKey, onClose }: { privateKey: string; onClose: () => void }) {
+  const product = useProduct();
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -104,7 +107,7 @@ export function PrivateKeyPanel({ privateKey, onClose }: { privateKey: string; o
         <div className="flex flex-col gap-3">
           <button type="button" role="checkbox" aria-checked={saved} onClick={() => setSaved((value) => !value)} data-testid="backup-key-saved" className="flex items-center gap-3 rounded-xl px-1 py-1 text-left text-[13.5px] font-medium">
             <span className={cn("grid h-6 w-6 flex-none place-items-center rounded-lg border-2 transition duration-200", saved ? "border-ok bg-ok text-white" : "border-line bg-surface hover:scale-110 hover:border-ok")}>{saved && <Check size={14} strokeWidth={3} />}</span>
-            Ya la guardé fuera de KipuControl
+            Ya la guardé fuera de {product.name}
           </button>
           <div className="flex justify-end">
             <Button variant="primary" onClick={onClose} disabled={!saved} data-testid="backup-key-close">Listo, cerrar</Button>

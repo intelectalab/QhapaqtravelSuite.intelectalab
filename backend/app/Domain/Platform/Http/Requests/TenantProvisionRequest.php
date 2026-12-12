@@ -19,7 +19,7 @@ final class TenantProvisionRequest extends FormRequest
 
     public const ALT_CURRENCIES = ['USD' => 'Dólar estadounidense', 'PEN' => 'Sol peruano', 'EUR' => 'Euro'];
 
-    public const TEMPLATES = ['standard' => 'Estándar KipuControl (recomendada)', 'minimal' => 'Mínimo privilegio'];
+    public const TEMPLATES = ['standard' => 'Estándar (recomendada)', 'minimal' => 'Mínimo privilegio'];
 
     public const STEP_FIELDS = [
         1 => ['commercial_name', 'subdomain', 'plan', 'status'],

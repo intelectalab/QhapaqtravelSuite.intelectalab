@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Bot, BrainCircuit, MessagesSquare, Search, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { saveCrawlerPolicy } from "@/app/plataforma/(consola)/marketing-vitrina/rastreadores/actions";
@@ -14,6 +15,7 @@ import type { CrawlerSettings } from "@/lib/crawlers";
 import { toneStyle, type Tone } from "@/lib/tone";
 
 function CrawlerFields({ policy }: { policy: CrawlerSettings }) {
+  const product = useProduct();
   const [allow, setAllow] = useState(policy.allow_ai_training);
   return (
     <SwitchField
@@ -21,7 +23,7 @@ function CrawlerFields({ policy }: { policy: CrawlerSettings }) {
       name="allow_ai_training"
       checked={allow}
       onCheckedChange={setAllow}
-      hint={allow ? "Podrán leer las páginas públicas de KipuControl para entrenar modelos. Las páginas privadas siguen cerradas." : "Solo pueden leer /llms.txt. Los buscadores y los asistentes que responden preguntas siguen entrando."}
+      hint={allow ? `Podrán leer las páginas públicas de ${product.name} para entrenar modelos. Las páginas privadas siguen cerradas.` : "Solo pueden leer /llms.txt. Los buscadores y los asistentes que responden preguntas siguen entrando."}
     />
   );
 }
@@ -45,6 +47,7 @@ function CrawlerGroup({ icon: Icon, title, text, names, tone, state }: { icon: L
 }
 
 export function LandingCrawlersCard({ policy }: { policy: CrawlerSettings }) {
+  const product = useProduct();
   const allowed = policy.allow_ai_training;
 
   return (
@@ -52,10 +55,10 @@ export function LandingCrawlersCard({ policy }: { policy: CrawlerSettings }) {
       <SectionCard
         index={0}
         icon={Bot}
-        title="robots.txt de KipuControl"
+        title={`robots.txt de ${product.name}`}
         updated={policy.updated_at}
         action={
-          <EditSection section="landing_crawlers" version={0} action={saveCrawlerPolicy} title="Rastreadores de IA" description="Decide si los rastreadores que recopilan textos para entrenar modelos de IA pueden leer las páginas públicas de KipuControl. El cambio se ve en /robots.txt al instante y queda en la auditoría.">
+          <EditSection section="landing_crawlers" version={0} action={saveCrawlerPolicy} title="Rastreadores de IA" description={`Decide si los rastreadores que recopilan textos para entrenar modelos de IA pueden leer las páginas públicas de ${product.name}. El cambio se ve en /robots.txt al instante y queda en la auditoría.`}>
             <CrawlerFields policy={policy} />
           </EditSection>
         }
@@ -68,7 +71,7 @@ export function LandingCrawlersCard({ policy }: { policy: CrawlerSettings }) {
             { label: "Siempre cerrado", value: "Consola, portales, API, alta y pagos" },
           ]}
         />
-        <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-fg-2">Bloquear el entrenamiento no saca a KipuControl de Google ni de las respuestas de ChatGPT o Perplexity: esos usan otros rastreadores.</p>
+        <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-fg-2">Bloquear el entrenamiento no saca a {product.name} de Google ni de las respuestas de ChatGPT o Perplexity: esos usan otros rastreadores.</p>
       </SectionCard>
       <Card className="lift">
         <TintCardTitle icon={Search} title="Quién puede leer el sitio" />

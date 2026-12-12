@@ -14,6 +14,7 @@ import { GuardianFields } from "@/features/claims/GuardianFields";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { IDLE, type Option, type SiteFormState } from "@/lib/site";
 import { trackSiteEvent } from "@/lib/site-analytics";
+import { AttributionField } from "./AttributionCapture";
 import { CheckBox, ChipGroup, Consent, FieldError, FormAlert } from "./FormBits";
 import { Stepper } from "./SearchBar";
 import { useSite } from "./SiteContext";
@@ -89,6 +90,7 @@ export function TailorMadeForm({ destinations, initial }: { destinations: Option
 
   return (
     <form action={action} className="grid gap-6">
+      <AttributionField />
       {initial.producto && <input type="hidden" name="product" value={initial.producto} />}
       <Section title={text.trip} hint={text.tripHint}>
         <ChipGroup name="destinations" label={text.destinations} options={destinations} defaultValue={initial.destino ? [initial.destino] : []} error={errors.destinations} />
@@ -174,6 +176,7 @@ export function ContactForm({ reasons }: { reasons: Option[] }) {
 
   return (
     <form action={action} className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
+      <AttributionField />
       <ChoiceGroup label={form.reason} name="reason" options={reasons} defaultValue="cotizar" onChange={setReason} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field error={errors.name}>

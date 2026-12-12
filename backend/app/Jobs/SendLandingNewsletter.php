@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Landing\Actions\LandingNewsletter;
 use App\Domain\Landing\Support\LandingNoticeSettings;
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Mail\QueuedMail;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
@@ -33,13 +34,13 @@ final class SendLandingNewsletter extends PlatformJob
         $posts = $this->posts($month, $settings['max_posts']);
 
         if ($posts->isEmpty() && $settings['note'] === '') {
-            return "Sin artículos nuevos de KipuControl en {$this->monthName($month)}: no se envió el boletín";
+            return ProductName::text("Sin artículos nuevos de {producto} en {$this->monthName($month)}: no se envió el boletín");
         }
 
         $db = DB::connection('pgsql_platform');
         $subscribers = $db->table('platform_newsletter_subscribers')->where('site', 'kipucontrol')->where('status', 'confirmado')->orderBy('created_at')->get(['id', 'email']);
         $mail = app(QueuedMail::class);
-        $subject = "Boletín de KipuControl · {$this->monthName($month)}";
+        $subject = ProductName::text("Boletín de {producto} · {$this->monthName($month)}");
         $sent = 0;
 
         foreach ($subscribers as $subscriber) {
@@ -87,10 +88,10 @@ final class SendLandingNewsletter extends PlatformJob
         }
 
         foreach ($posts as $post) {
-            $lines = [...$lines, '', (string) $post->title, trim((string) $post->excerpt), "{$base}/software/blog/{$post->slug}"];
+            $lines = [...$lines, '', ProductName::text((string) $post->title), ProductName::text(trim((string) $post->excerpt)), "{$base}/software/blog/{$post->slug}"];
         }
 
-        return implode("\n", [...$lines, '', "Más artículos en {$base}/software/blog", '', 'Recibes este correo porque te suscribiste al boletín de KipuControl.', "Para darte de baja en un clic: {$unsubscribe}", '', 'KipuControl']);
+        return implode("\n", [...$lines, '', "Más artículos en {$base}/software/blog", '', ProductName::text('Recibes este correo porque te suscribiste al boletín de {producto}.'), "Para darte de baja en un clic: {$unsubscribe}", '', ProductName::text('{producto}')]);
     }
 
     private function monthName(CarbonImmutable $month): string

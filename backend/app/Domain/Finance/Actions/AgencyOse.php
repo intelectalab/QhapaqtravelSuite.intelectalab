@@ -6,6 +6,7 @@ namespace App\Domain\Finance\Actions;
 
 use App\Domain\Iam\Models\User;
 use App\Domain\Platform\Support\OseCatalog;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -39,7 +40,7 @@ final class AgencyOse
             $provider = $code === null ? null : ($this->catalog->find($code) ?? throw ApiException::notFound('El OSE no existe en el catálogo.'));
 
             if ($provider !== null && $provider['status'] !== 'homologado') {
-                throw ApiException::unprocessable('OSE-NOT-HOMOLOGATED', 'Ese OSE todavía no está homologado por KipuControl. Elige uno homologado.');
+                throw ApiException::unprocessable('OSE-NOT-HOMOLOGATED', ProductName::text('Ese OSE todavía no está homologado por {producto}. Elige uno homologado.'));
             }
 
             if (($provider['code'] ?? null) === $record['code']) {

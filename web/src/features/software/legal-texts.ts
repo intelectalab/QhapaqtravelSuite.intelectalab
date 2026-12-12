@@ -2,13 +2,13 @@ import type { LegalText } from "./LegalDocument";
 
 export const TERMS: LegalText = {
   title: "Términos del servicio",
-  summary: "Las condiciones para usar KipuControl, el software de gestión para agencias de viaje y operadores turísticos.",
+  summary: "Las condiciones para usar {producto}, el software de gestión para agencias de viaje y operadores turísticos.",
   version: "0.9 provisional",
   updated: "25 de noviembre de 2026",
   sections: [
     {
       title: "Quiénes somos",
-      paragraphs: ["KipuControl es un servicio de software en la nube que ofrece KipuControl Cloud S.A.C. a agencias de viaje, operadores turísticos y empresas del sector. Al crear una cuenta o usar el servicio aceptas estos términos en nombre de tu empresa."],
+      paragraphs: ["{producto} es un servicio de software en la nube que ofrece {razon_social} a agencias de viaje, operadores turísticos y empresas del sector. Al crear una cuenta o usar el servicio aceptas estos términos en nombre de tu empresa."],
     },
     {
       title: "La cuenta de tu agencia",
@@ -30,14 +30,14 @@ export const TERMS: LegalText = {
     {
       title: "Tus datos son tuyos",
       paragraphs: [
-        "La información que tu agencia registra en KipuControl, como clientes, cotizaciones, reservas y comprobantes, pertenece a tu agencia. La usamos solo para prestarte el servicio, darte soporte y mejorar el producto con datos agregados que no identifican a nadie.",
+        "La información que tu agencia registra en {producto}, como clientes, cotizaciones, reservas y comprobantes, pertenece a tu agencia. La usamos solo para prestarte el servicio, darte soporte y mejorar el producto con datos agregados que no identifican a nadie.",
         "Puedes exportar tus datos mientras la cuenta esté activa y durante los 30 días siguientes a su cancelación. Después de ese plazo los eliminamos, salvo lo que la ley nos obligue a conservar.",
       ],
     },
     {
       title: "Uso aceptable",
       items: [
-        "No uses KipuControl para enviar mensajes no solicitados ni para tratar datos sin el consentimiento que exige la ley.",
+        "No uses {producto} para enviar mensajes no solicitados ni para tratar datos sin el consentimiento que exige la ley.",
         "No intentes acceder a la información de otras agencias ni vulnerar la seguridad del servicio.",
         "Las integraciones con terceros, como pasarelas de pago, facturación electrónica o WhatsApp, se rigen también por las condiciones de cada proveedor.",
       ],
@@ -48,7 +48,7 @@ export const TERMS: LegalText = {
     },
     {
       title: "Responsabilidad",
-      paragraphs: ["KipuControl es una herramienta de gestión. Las decisiones comerciales, tributarias y operativas de tu agencia, como precios, comprobantes emitidos o servicios contratados, son responsabilidad de tu agencia."],
+      paragraphs: ["{producto} es una herramienta de gestión. Las decisiones comerciales, tributarias y operativas de tu agencia, como precios, comprobantes emitidos o servicios contratados, son responsabilidad de tu agencia."],
     },
     {
       title: "Cambios en estos términos",
@@ -69,7 +69,7 @@ export const PRIVACY: LegalText = {
   sections: [
     {
       title: "Responsable del tratamiento",
-      paragraphs: ["El responsable de los datos que se recogen en este sitio es KipuControl Cloud S.A.C. Tratamos los datos según la Ley 29733, Ley de Protección de Datos Personales, y su reglamento."],
+      paragraphs: ["El responsable de los datos que se recogen en este sitio es {razon_social}. Tratamos los datos según la Ley 29733, Ley de Protección de Datos Personales, y su reglamento."],
     },
     {
       title: "Qué datos recogemos",

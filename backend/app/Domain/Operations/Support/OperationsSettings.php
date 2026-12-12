@@ -19,13 +19,18 @@ final class OperationsSettings
         'portal_doc_replace' => false,
         'qr_requires_in_progress' => false,
         'qr_offline' => true,
+        'shared_auto_join' => true,
+        'shared_split_language' => true,
+        'shared_cutoff_hours' => 48,
     ];
 
     public const REST_GAP_MODES = ['avisar', 'bloquear'];
 
     public const PORTAL_DOC_NOTIFY = ['nadie', 'asesor', 'asesor_operaciones'];
 
-    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace', 'qr_requires_in_progress', 'qr_offline'];
+    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace', 'qr_requires_in_progress', 'qr_offline', 'shared_auto_join', 'shared_split_language'];
+
+    public const MAX_SHARED_CUTOFF_HOURS = 240;
 
     public const MAX_RESPONSE_HOURS = 240;
 
@@ -58,6 +63,13 @@ final class OperationsSettings
     public function enabled(string $switch): bool
     {
         return in_array($switch, self::SWITCHES, true) && (bool) $this->values()[$switch];
+    }
+
+    public function sharedCutoffHours(): int
+    {
+        $hours = $this->values()['shared_cutoff_hours'];
+
+        return is_numeric($hours) ? max(0, min(self::MAX_SHARED_CUTOFF_HOURS, (int) $hours)) : self::DEFAULTS['shared_cutoff_hours'];
     }
 
     public function restGapBlocks(): bool

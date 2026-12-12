@@ -7,6 +7,7 @@ namespace App\Domain\B2bPortal\Actions;
 use App\Domain\B2bPortal\Support\B2bAccount;
 use App\Domain\B2bPortal\Support\B2bCatalog;
 use App\Domain\Booking\Actions\Support\ServicesFromQuoteItem;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Catalog\Support\RateResolver;
 use App\Domain\Channels\Support\B2bCredit;
 use App\Domain\Crm\Support\CodeSequence;
@@ -212,7 +213,7 @@ final class B2bBooking
                 'seq' => $index + 1,
                 'full_name' => $name !== '' ? Str::limit($name, 145) : 'Pasajero '.($index + 1).' (por nominar)',
                 'doc_type' => $doc !== '' ? ($given['doc_type'] ?? 'DNI') : null,
-                'doc_number' => $doc !== '' ? Str::upper($doc) : null,
+                'doc_number' => PassengerDocument::seal($doc),
                 'pax_type' => $type,
                 'nationality' => $given['nationality'] ?? null,
                 'is_lead' => $index === 0,

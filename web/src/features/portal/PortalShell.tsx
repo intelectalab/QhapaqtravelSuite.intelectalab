@@ -1,5 +1,6 @@
 "use client";
 
+import { productInitials } from "@/lib/brand";
 import { Bell, BellRing, Building2, CalendarHeart, FileCheck2, Home, LifeBuoy, MessageCircle, MessageSquareHeart, QrCode, ScrollText, Star, TriangleAlert, UserRound, UsersRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -53,7 +54,7 @@ export function PortalShell({ session, preview = false, locale = "es", children 
       <ExternalShell
         home="/portal"
         items={session ? navFor(session, locale) : []}
-        account={{ initials: session?.agency.initials ?? "KC", name: agency, detail: passenger ? t.role : "Portal del cliente", logo: session?.agency.logo?.dark ?? null }}
+        account={{ initials: session?.agency.initials ?? productInitials(agency), name: agency, detail: passenger ? t.role : "Portal del cliente", logo: session?.agency.logo?.dark ?? null }}
         person={session ? { name: session.client.name, email: session.user.email, detail: passenger ? t.person : "Cliente" } : null}
         preview={preview ? { label: `Vista previa de solo lectura${session ? ` como ${session.user.name}` : ""}. No se guarda ningún cambio.`, exitHref: PORTAL_PREVIEW_EXIT } : null}
         actions={passenger && !preview ? <PortalLocaleSwitch /> : undefined}

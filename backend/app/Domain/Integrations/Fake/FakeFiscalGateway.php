@@ -8,6 +8,7 @@ use App\Domain\Integrations\Contracts\FiscalGateway;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\FiscalDocument;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\ProductName;
 use Brick\Math\BigDecimal;
 
 final class FakeFiscalGateway implements FiscalGateway
@@ -88,7 +89,7 @@ final class FakeFiscalGateway implements FiscalGateway
             ."  <cbc:ID>{$id}</cbc:ID>\n"
             ."  <cbc:IssueDate>{$this->escape($document->issueDate)}</cbc:IssueDate>\n"
             .$typeCode
-            ."  <cbc:Note>Documento de ejemplo generado por el OSE simulado de KipuControl. Huella {$hash}</cbc:Note>\n"
+            .ProductName::text("  <cbc:Note>Documento de ejemplo generado por el OSE simulado de {producto}. Huella {$hash}</cbc:Note>\n")
             ."  <cbc:DocumentCurrencyCode>{$currency}</cbc:DocumentCurrencyCode>\n"
             .$reference
             ."  <cac:AccountingCustomerParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID=\"{$this->escape($document->customerDocType)}\">{$this->escape($document->customerDocNumber)}</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:RegistrationName>{$this->escape($document->customerName)}</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty>\n"
@@ -114,7 +115,7 @@ final class FakeFiscalGateway implements FiscalGateway
             ."  <cbc:UBLVersionID>2.0</cbc:UBLVersionID>\n"
             ."  <cbc:ID>FAKE-CDR-{$id}</cbc:ID>\n"
             ."  <cbc:IssueDate>{$this->escape($document->issueDate)}</cbc:IssueDate>\n"
-            ."  <cbc:Note>Constancia de ejemplo del OSE simulado de KipuControl: no tiene validez ante SUNAT.</cbc:Note>\n"
+            .ProductName::text("  <cbc:Note>Constancia de ejemplo del OSE simulado de {producto}: no tiene validez ante SUNAT.</cbc:Note>\n")
             ."  <cac:DocumentResponse>\n"
             ."    <cac:Response><cbc:ReferenceID>{$id}</cbc:ReferenceID><cbc:ResponseCode>0</cbc:ResponseCode><cbc:Description>La {$label} numero {$id}, ha sido aceptada (simulado)</cbc:Description></cac:Response>\n"
             ."    <cac:DocumentReference><cbc:ID>{$id}</cbc:ID></cac:DocumentReference>\n"

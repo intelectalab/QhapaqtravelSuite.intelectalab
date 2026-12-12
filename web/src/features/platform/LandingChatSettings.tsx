@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { BookOpenCheck, Clock3, Coins, Headset, MessageCircle, ShieldCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -30,19 +31,20 @@ const RULES: { icon: LucideIcon; title: string; text: string }[] = [
 ];
 
 function LandingChatFields({ chat }: { chat: LandingChatSummary }) {
+  const product = useProduct();
   const [enabled, setEnabled] = useState(chat.enabled);
   const [maxFrom, maxTo] = chat.limits.max_messages;
   const [ipFrom, ipTo] = chat.limits.per_ip_hour;
   const [keepFrom, keepTo] = chat.limits.retention_days;
   return (
     <>
-      <SwitchField label="Mostrar a Kipu en la landing" name="enabled" checked={enabled} onCheckedChange={setEnabled} hint={chat.ai_ready ? "El botón aparece en el inicio y en las páginas del software." : "Primero conecta OpenAI en Integraciones › Inteligencia artificial."} />
+      <SwitchField label={`Mostrar a ${product.assistant} en la landing`} name="enabled" checked={enabled} onCheckedChange={setEnabled} hint={chat.ai_ready ? "El botón aparece en el inicio y en las páginas del software." : "Primero conecta OpenAI en Integraciones › Inteligencia artificial."} />
       <TextArea label="Mensaje de bienvenida" name="welcome" defaultValue={chat.welcome} rows={3} maxLength={280} hint="Lo primero que lee el visitante al abrir el chat. De 10 a 280 caracteres." />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Preguntas por conversación" name="max_messages" type="number" min={maxFrom} max={maxTo} defaultValue={chat.max_messages} hint={`De ${maxFrom} a ${maxTo}. Luego ofrece dejar los datos.`} />
         <TextField label="Preguntas por hora por IP" name="per_ip_hour" type="number" min={ipFrom} max={ipTo} defaultValue={chat.per_ip_hour} hint={`De ${ipFrom} a ${ipTo}. Frena el abuso y el gasto de IA.`} />
       </div>
-      <TextField label="WhatsApp del equipo comercial" name="whatsapp" defaultValue={chat.whatsapp ?? ""} placeholder="+51 987 654 321" autoComplete="off" hint={`Se ofrece solo en horario: ${chat.hours.toLowerCase()}. Vacío, Kipu ofrece el formulario.`} />
+      <TextField label="WhatsApp del equipo comercial" name="whatsapp" defaultValue={chat.whatsapp ?? ""} placeholder="+51 987 654 321" autoComplete="off" hint={`Se ofrece solo en horario: ${chat.hours.toLowerCase()}. Vacío, ${product.assistant} ofrece el formulario.`} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Correo del equipo comercial" name="sales_email" type="email" defaultValue={chat.sales_email ?? ""} placeholder="ventas@kipucontrol.com" autoComplete="off" hint="Recibe el resumen cuando alguien pide una persona o deja sus datos. Vacío, lo reciben los Super Admin." />
         <TextField label="Días que se guardan las conversaciones" name="retention_days" type="number" min={keepFrom} max={keepTo} defaultValue={chat.retention_days} hint={`De ${keepFrom} a ${keepTo}. Luego se borran solas cada noche.`} />
@@ -52,6 +54,7 @@ function LandingChatFields({ chat }: { chat: LandingChatSummary }) {
 }
 
 export function LandingChatSettings({ chat }: { chat: LandingChatSummary }) {
+  const product = useProduct();
   const status = STATUS[chat.status];
 
   return (
@@ -59,10 +62,10 @@ export function LandingChatSettings({ chat }: { chat: LandingChatSummary }) {
       <SectionCard
         index={0}
         icon={MessageCircle}
-        title="Kipu en la landing"
+        title={`${product.assistant} en la landing`}
         updated={chat.updated_at}
         action={
-          <EditSection section="landing_chat" version={0} action={saveLandingChat} title="Chatbot Kipu" description="Asistente con IA de la página comercial de KipuControl. Responde dudas de agencias con la información publicada y pasa a ventas cuando hace falta.">
+          <EditSection section="landing_chat" version={0} action={saveLandingChat} title={`Chatbot ${product.assistant}`} description={`Asistente con IA de la página comercial de ${product.name}. Responde dudas de agencias con la información publicada y pasa a ventas cuando hace falta.`}>
             <LandingChatFields chat={chat} />
           </EditSection>
         }
@@ -82,7 +85,7 @@ export function LandingChatSettings({ chat }: { chat: LandingChatSummary }) {
         {chat.status === "sin_ia" && <p className="mt-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-fg-2">Está encendido, pero los visitantes no lo ven hasta que la clave de OpenAI esté guardada y probada.</p>}
       </SectionCard>
       <Card className="lift">
-        <TintCardTitle icon={ShieldCheck} title="Cómo responde Kipu" aside={<Badge tone={status.tone}>{status.label}</Badge>} />
+        <TintCardTitle icon={ShieldCheck} title={`Cómo responde ${product.assistant}`} aside={<Badge tone={status.tone}>{status.label}</Badge>} />
         <ul className="mt-1 grid gap-2">
           {RULES.map((rule) => (
             <li key={rule.title} className="group flex items-start gap-3 rounded-xl border border-line-2 p-3 transition hover:border-line hover:bg-surface-2">
@@ -106,6 +109,7 @@ export function LandingChatSettings({ chat }: { chat: LandingChatSummary }) {
 }
 
 export function KipuUsageCard({ usage }: { usage: LandingChatUsage }) {
+  const product = useProduct();
   const tiles = [
     { label: "Conversaciones", value: formatNumber(usage.conversations) },
     { label: "Preguntas", value: formatNumber(usage.questions) },
@@ -116,7 +120,7 @@ export function KipuUsageCard({ usage }: { usage: LandingChatUsage }) {
   ];
   return (
     <Card className="lift">
-      <TintCardTitle icon={Coins} title={`Uso de Kipu en ${usage.month}`} />
+      <TintCardTitle icon={Coins} title={`Uso de ${product.assistant} en ${usage.month}`} />
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         {tiles.map((tile) => (
           <li key={tile.label} className="rounded-xl border border-line-2 px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-line hover:bg-surface-2">

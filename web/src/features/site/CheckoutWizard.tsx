@@ -20,6 +20,7 @@ import { trackSiteEvent } from "@/lib/site-analytics";
 import { CartItemLines } from "./Cart";
 import { CheckBox, FieldError, FormAlert } from "./FormBits";
 import { PaymentFields, type PaymentValue } from "./PaymentFields";
+import { AttributionField } from "./AttributionCapture";
 import { useSite } from "./SiteContext";
 
 type Buyer = Record<"name" | "email" | "phone" | "country" | "doc_type" | "doc_number" | "birth_date" | "diet" | "billing_type" | "ruc" | "business_name" | "fiscal_address", string>;
@@ -367,6 +368,7 @@ export function CheckoutWizard({ terms, walletPhone, cart, account = null, login
             </Panel>
           )}
           <input type="hidden" name="payload" value={JSON.stringify(payload())} />
+          <AttributionField />
           {state.status === "error" && <FormAlert message={state.message} />}
           <Captcha />
           <button type="submit" disabled={pending || (!later && !payment.ready)} data-site-cta data-testid="checkout-pay" className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60">

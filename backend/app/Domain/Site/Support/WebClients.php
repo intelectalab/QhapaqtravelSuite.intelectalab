@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Site\Support;
 
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -44,7 +45,7 @@ final class WebClients
             'doc_number' => $document === '' ? null : $document,
             'email' => $email,
             'phone' => $data['phone'] ?? null,
-            'phone_norm' => substr((string) preg_replace('/\D/', '', (string) ($data['phone'] ?? '')), -9) ?: null,
+            'phone_norm' => PhoneNumber::e164($data['phone'] ?? null),
             'country' => $data['country'] ?? 'Perú',
             'segment_code' => 'Retail',
             'owner_id' => $owner,

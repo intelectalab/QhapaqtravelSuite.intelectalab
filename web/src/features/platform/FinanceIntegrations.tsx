@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CircleCheck, CircleDashed, FileCheck2, KeyRound, Pencil, PlugZap, Plus, ReceiptText, Trash2, Unplug, Webhook } from "lucide-react";
 import { useState } from "react";
 import { clearTenantOseCredentials, createFxProvider, createOseProvider, deleteFxProvider, deleteOseProvider, generateOseWebhookSecret, saveTenantOseCredentials, testPlatformFxProvider, testTenantOse, updateFxProvider, updateOseProvider } from "@/app/plataforma/(consola)/integraciones/finanzas-actions";
@@ -240,6 +241,7 @@ function OseProviderCard({ provider, index, onSecret }: { provider: OseProvider;
 }
 
 export function OseCatalogBoard({ data }: { data: OseCatalogOverview }) {
+  const product = useProduct();
   const [secret, setSecret] = useState<{ value: string; title: string } | null>(null);
 
   return (
@@ -263,7 +265,7 @@ export function OseCatalogBoard({ data }: { data: OseCatalogOverview }) {
         </ConsoleAction>
       </div>
       {data.providers.length === 0 ? (
-        <EmptyState icon={<ReceiptText size={20} />} title="Aún no hay OSE en el catálogo" description="Agrega el OSE con el que KipuControl se homologa. Mientras no haya uno homologado, las agencias emiten en modo simulado." />
+        <EmptyState icon={<ReceiptText size={20} />} title="Aún no hay OSE en el catálogo" description={`Agrega el OSE con el que ${product.name} se homologa. Mientras no haya uno homologado, las agencias emiten en modo simulado.`} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {data.providers.map((provider, index) => (

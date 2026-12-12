@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { BadgeCheck, KeyRound, ListOrdered, LogIn, MailCheck, MousePointerClick, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { saveGoogleSignup } from "@/app/plataforma/(consola)/integraciones/alta-con-google/actions";
@@ -39,6 +40,7 @@ function GoogleFields({ google }: { google: GoogleSignupSummary }) {
 }
 
 export function GoogleSignupCard({ google }: { google: GoogleSignupSummary }) {
+  const product = useProduct();
   const status = STATUS[google.status];
 
   return (
@@ -49,7 +51,7 @@ export function GoogleSignupCard({ google }: { google: GoogleSignupSummary }) {
         title="Google Workspace (OAuth)"
         updated={google.updated_at}
         action={
-          <EditSection section="google_signup" version={0} action={saveGoogleSignup} title="Alta con Google" description="Las agencias que se suscriben desde la página de KipuControl pueden traer su nombre y su correo verificado desde su cuenta de Google. Cada cambio queda en la auditoría.">
+          <EditSection section="google_signup" version={0} action={saveGoogleSignup} title="Alta con Google" description={`Las agencias que se suscriben desde la página de ${product.name} pueden traer su nombre y su correo verificado desde su cuenta de Google. Cada cambio queda en la auditoría.`}>
             <GoogleFields google={google} />
           </EditSection>
         }

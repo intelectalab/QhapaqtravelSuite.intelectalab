@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowUpRight, Check, Clock3, Eye, Gauge, History, LayoutTemplate, Lock, Palette, RefreshCw, RotateCcw, ShoppingCart, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -84,13 +85,14 @@ function TierBadge({ template }: { template: SiteTemplate }) {
 }
 
 export function SiteTemplateTiles({ theme, gallery }: { theme: ThemeOverview; gallery: GalleryTemplate[] }) {
+  const product = useProduct();
   const active = theme.active;
   const available = gallery.filter((template) => template.available);
   const performance = active?.template.lighthouse;
 
   return (
     <TileGrid>
-      <TintTile icon={Palette} label="Plantilla activa" value={active ? active.template.name : "Sin plantilla"} note={active ? `v${active.version} · ${active.chosen_by_label}` : undefined} info="El tema activo de tu sitio público. Si nunca elegiste una, tu sitio usa la plantilla por defecto de KipuControl." />
+      <TintTile icon={Palette} label="Plantilla activa" value={active ? active.template.name : "Sin plantilla"} note={active ? `v${active.version} · ${active.chosen_by_label}` : undefined} info={`El tema activo de tu sitio público. Si nunca elegiste una, tu sitio usa la plantilla por defecto de ${product.name}.`} />
       <TintTile icon={LayoutTemplate} label="Disponibles" value={`${available.length} de ${gallery.length}`} note={`${gallery.filter((template) => template.tier === "premium").length} premium · ${gallery.length - available.length} llegan pronto`} info="Plantillas publicadas en la galería. Las que aún no tienen diseño propio en el sitio aparecen como «Llega pronto»." />
       <TintTile icon={Gauge} label="Rendimiento móvil" value={performance?.measured ? `${performance.performance} / 100` : "Por medir"} note="Lighthouse de la versión publicada" info="Puntaje Lighthouse móvil que el equipo registró al publicar la versión de tu plantilla activa." />
       <TintTile icon={RefreshCw} label="Actualización" value={active?.update_available ? `v${active.update_available}` : "Al día"} note={active?.update_available ? "Hay una versión nueva" : "Sin cambios pendientes"} info="Compara la versión que usa tu sitio con la última publicada de la misma plantilla." />
@@ -130,6 +132,7 @@ function ApplyAction({ template, lockVersion, defaultOpen = false, label = "Apli
 }
 
 function PurchaseAction({ template }: { template: GalleryTemplate }) {
+  const product = useProduct();
   return (
     <PanelAction<StepResult>
       label="Comprar"
@@ -153,7 +156,7 @@ function PurchaseAction({ template }: { template: GalleryTemplate }) {
             <dt className="text-fg-3">Autor</dt>
             <dd>{template.author.name}</dd>
             <dt className="text-fg-3">Se factura en</dt>
-            <dd>Tu próxima factura de KipuControl</dd>
+            <dd>Tu próxima factura de {product.name}</dd>
           </dl>
         </>
       )}
@@ -303,6 +306,7 @@ export function ActiveTheme({ theme }: { theme: ThemeOverview }) {
 }
 
 export function TemplateGallery({ gallery, theme, applyCode }: { gallery: GalleryTemplate[]; theme: ThemeOverview; applyCode?: string }) {
+  const product = useProduct();
   const [category, setCategory] = useState("");
   const categories = useMemo(() => [...new Set(gallery.map((template) => template.category))], [gallery]);
   const shown = gallery.filter((template) => !category || template.category === category);
@@ -321,7 +325,7 @@ export function TemplateGallery({ gallery, theme, applyCode }: { gallery: Galler
       </div>
       {shown.length === 0 ? (
         <Card>
-          <EmptyState icon={<LayoutTemplate size={20} />} title="No hay plantillas publicadas" description="El catálogo de KipuControl todavía no tiene plantillas de este tipo." />
+          <EmptyState icon={<LayoutTemplate size={20} />} title="No hay plantillas publicadas" description={`El catálogo de ${product.name} todavía no tiene plantillas de este tipo.`} />
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -377,7 +381,7 @@ export function TemplateGallery({ gallery, theme, applyCode }: { gallery: Galler
       )}
       <div className="mt-4 flex items-start gap-3 rounded-card border border-line bg-surface-2/60 px-4 py-3 text-[13px] text-fg-2">
         <Sparkles size={17} className="mt-0.5 flex-none text-[var(--violet)]" />
-        <p>¿Quiere un diseño propio? El equipo de KipuControl o un estudio partner puede crear una plantilla exclusiva para tu marca con el mismo contrato técnico. Las plantillas nuevas aparecen aquí cuando pasan la revisión de calidad.</p>
+        <p>¿Quiere un diseño propio? El equipo de {product.name} o un estudio partner puede crear una plantilla exclusiva para tu marca con el mismo contrato técnico. Las plantillas nuevas aparecen aquí cuando pasan la revisión de calidad.</p>
       </div>
     </section>
   );

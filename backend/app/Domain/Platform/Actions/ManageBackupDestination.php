@@ -9,6 +9,7 @@ use App\Domain\Platform\Backups\BackupStoreFactory;
 use App\Domain\Platform\Backups\PgBackRestConfig;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\BackupSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -83,7 +84,7 @@ final class ManageBackupDestination
             $store = $this->stores->remote();
             $store?->probe();
             $ok = true;
-            $message = 'KipuControl escribió y borró un archivo de prueba en el destino.';
+            $message = ProductName::text('{producto} escribió y borró un archivo de prueba en el destino.');
         } catch (BackupStoreException|RuntimeException $error) {
             $ok = false;
             $message = $error->getMessage();

@@ -14,7 +14,7 @@ export interface ReservationState {
 
 const STEPS: Record<string, { path: (form: FormData) => string; method: "POST" | "PATCH" | "PUT" | "DELETE"; fields: string[]; flags?: string[]; lists?: string[] }> = {
   update: { path: () => "", method: "PATCH", fields: ["notes"] },
-  passenger: { path: (form) => (form.get("passenger") ? `/passengers/${form.get("passenger")}` : "/passengers"), method: "POST", fields: ["full_name", "pax_type", "doc_type", "doc_number", "nationality", "birth_date", "phone", "email", "diet_notes", "relationship"], flags: ["is_lead"] },
+  passenger: { path: (form) => (form.get("passenger") ? `/passengers/${form.get("passenger")}` : "/passengers"), method: "POST", fields: ["given_names", "paternal_surname", "maternal_surname", "pax_type", "doc_type", "doc_number", "nationality", "birth_date", "phone", "email", "diet_notes", "relationship"], flags: ["is_lead"] },
   remove_passenger: { path: (form) => `/passengers/${form.get("passenger")}`, method: "DELETE", fields: [] },
   confirm: { path: () => "/confirm", method: "POST", fields: [] },
   start_operation: { path: () => "/start-operation", method: "POST", fields: [] },

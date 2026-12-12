@@ -91,6 +91,36 @@ export default function AssignmentScreen() {
           ) : null}
         </View>
 
+        {assignment.departure ? (
+          <>
+            <SectionTitle title="Salida compartida" aside={`${assignment.departure.passengers}${assignment.departure.capacity ? ` de ${assignment.departure.capacity}` : ""} pasajeros`} />
+            <Card style={{ paddingVertical: space.sm }}>
+              <Text style={ui.muted}>
+                {assignment.departure.code} · {assignment.departure.reservations.length} reservas en el mismo vehículo. Toca una reserva para ver a sus pasajeros y marcar su check-in.
+              </Text>
+              {assignment.departure.reservations.map((item, index, list) => (
+                <Pressable
+                  key={item.assignment_id}
+                  testID={`departure-${item.reservation}`}
+                  disabled={!item.mine || item.assignment_id === assignment.id}
+                  onPress={() => router.push(`/servicio/${item.assignment_id}`)}
+                  style={({ pressed }) => [styles.pax, index < list.length - 1 && styles.paxLine, pressed && { opacity: 0.8 }]}
+                >
+                  <Ionicons name={item.assignment_id === assignment.id ? "radio-button-on" : "people-outline"} size={18} color={colors.accent} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.paxName}>{item.reservation}</Text>
+                    <Text style={ui.muted}>
+                      {item.passengers} {item.passengers === 1 ? "pasajero" : "pasajeros"}
+                      {item.assignment_id === assignment.id ? " · estás aquí" : ""}
+                    </Text>
+                  </View>
+                  <Pill label={STATUS[item.status].label} tone={STATUS[item.status].tone} />
+                </Pressable>
+              ))}
+            </Card>
+          </>
+        ) : null}
+
         <Card>
           {assignment.meeting_point ? <Row icon="location-outline" label={MEETING_LABELS[assignment.meeting_point.source]} value={assignment.meeting_point.text} /> : null}
           {assignment.vehicle ? <Row icon="car-outline" label="Vehículo" value={assignment.vehicle} /> : null}

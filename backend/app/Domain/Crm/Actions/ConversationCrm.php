@@ -8,6 +8,7 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Inbox\Actions\ConversationWorkflow;
 use App\Domain\Inbox\Support\ConversationDirectory;
 use App\Domain\Inbox\Support\MessageCipher;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -51,6 +52,7 @@ final class ConversationCrm
                 ...$data,
                 'channel' => $data['channel'] ?? $defaults['channel'],
                 'source' => $data['source'] ?? $defaults['source'],
+                'attribution' => $data['attribution'] ?? Attribution::decode($conversation->attribution ?? null),
                 'notes' => trim("{$notes}\nDesde la conversación {$conversation->code}."),
             ], $actor);
 

@@ -7,6 +7,7 @@ namespace App\Domain\Integrations\Mail;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Platform\Support\MailSenderName;
 use App\Domain\Platform\Support\OutgoingMail;
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Mail\MailManager;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -32,14 +33,14 @@ final class PlatformMailTransport implements TransportInterface
         $redirect = $this->settings->redirect();
 
         if ($connection === null && IntegrationReadiness::enforced()) {
-            throw new TransportException('El correo de KipuControl no está configurado en la consola (Integraciones › Correo de salida): el mensaje no se envió.');
+            throw new TransportException(ProductName::text('El correo de {producto} no está configurado en la consola (Integraciones › Correo de salida): el mensaje no se envió.'));
         }
 
         $agency = $message instanceof Email ? MailSenderName::agencyOf($message) : null;
 
         if ($connection === null || ($redirect !== null && ($redirect['to'] === null || ! $message instanceof Email))) {
             if ($agency !== null && ($from = $message->getFrom()[0] ?? null) !== null) {
-                $message->from(new Address($from->getAddress(), $this->senderName($from->getName(), $agency)));
+                $message->from(new Address($from->getAddress(), $this->senderName($from->getName() === (string) config('mail.from.name') ? '' : $from->getName(), $agency)));
             }
 
             return $this->mail->mailer($this->fallback)->getSymfonyTransport()->send($message, $envelope);

@@ -7,6 +7,7 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Platform\Backups\PlatformBackupDirectory;
 use App\Domain\Platform\Backups\RestoreSandbox;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Jobs\ExtractTenantFromBackup;
 use App\Jobs\RunRestoreTest;
@@ -109,7 +110,7 @@ final class ManagePlatformRestores
     private function ensureKey(object $source, ?string $privateKey): void
     {
         if (RestoreSandbox::needsKey($source) && $this->cleanKey($privateKey) === null) {
-            throw ApiException::unprocessable('BACKUP_KEY_REQUIRED', 'Esta copia está cifrada: pega la clave privada que guardaste fuera de KipuControl. No se guarda.');
+            throw ApiException::unprocessable('BACKUP_KEY_REQUIRED', ProductName::text('Esta copia está cifrada: pega la clave privada que guardaste fuera de {producto}. No se guarda.'));
         }
     }
 

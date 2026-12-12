@@ -19,7 +19,7 @@ final class SiteTemplatesSeeder
 
     public const ORDER = 80;
 
-    private const TEAM = 'Equipo KipuControl';
+    private const TEAM = 'Equipo {producto}';
 
     private const PARTNER = 'Estudio Wayra (partner)';
 

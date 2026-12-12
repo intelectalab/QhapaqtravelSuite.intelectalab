@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowRight, Check, CircleAlert, CreditCard, LoaderCircle, QrCode, Smartphone, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -20,6 +21,7 @@ const TEST_CARDS = [
 ];
 
 function PaymentForm({ token, status }: { token: string; status: SignupStatus }) {
+  const product = useProduct();
   const router = useRouter();
   const [method, setMethod] = useState<PaymentMethod>("tarjeta");
   const [message, setMessage] = useState<string | null>(status.last_error);
@@ -42,7 +44,7 @@ function PaymentForm({ token, status }: { token: string; status: SignupStatus })
           <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold">
             <CreditCard size={15} /> Campos seguros de la pasarela
           </p>
-          <SelectField label="Tarjeta de prueba" name="card_token" defaultValue="tok_ok_4242" options={TEST_CARDS} hint="La pasarela está en modo de pruebas. Con la cuenta real, aquí aparecen sus campos alojados y KipuControl solo recibe un token." />
+          <SelectField label="Tarjeta de prueba" name="card_token" defaultValue="tok_ok_4242" options={TEST_CARDS} hint={`La pasarela está en modo de pruebas. Con la cuenta real, aquí aparecen sus campos alojados y ${product.name} solo recibe un token.`} />
         </div>
       )}
       {(method === "yape" || method === "plin") && (
@@ -90,6 +92,7 @@ function WaitingQr({ token, status }: { token: string; status: SignupStatus }) {
 }
 
 function Done({ status }: { status: SignupStatus }) {
+  const product = useProduct();
   const trial = status.state === "prueba";
   return (
     <div className="flex flex-col gap-6">
@@ -105,7 +108,7 @@ function Done({ status }: { status: SignupStatus }) {
           {trial ? `Tu prueba está activa${status.trial_ends_at ? ` hasta el ${formatDate(status.trial_ends_at, "long")}` : ""}. No te cobraremos nada sin tu confirmación.` : `Recibimos tu pago${status.invoice ? ` y emitimos el comprobante ${status.invoice.number}` : ""}. Tu agencia ya está activa.`}
         </p>
         <Button href={status.login_url} className="mt-6" icon={<ArrowRight size={16} />}>
-          Entrar a KipuControl
+          Entrar a {product.name}
         </Button>
       </div>
       <section className="rounded-[20px] border border-line bg-surface p-5">

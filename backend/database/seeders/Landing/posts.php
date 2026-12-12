@@ -28,7 +28,7 @@ Con esa separación el margen deja de ser un porcentaje único que aplicas a tod
 | Boleto Machu Picchu circuito 2 | USD 41,00 | 0 % | USD 41,00 |
 | Guía oficial bilingüe | USD 35,00 | 35 % | USD 47,25 |
 | Hotel boutique 4 estrellas, por noche | USD 85,00 | 30 % | USD 110,50 |
-## El cotizador de KipuControl
+## El cotizador de {producto}
 El cotizador toma las tarifas vigentes de tu catálogo, aplica la exoneración del IGV para no domiciliados y calcula el margen por pasajero antes de que envíes la propuesta. Si alguien del equipo baja el precio por debajo del margen mínimo de tu agencia, la cotización pide aprobación.
 [[maqueta:cotizador]]
 Cada versión queda guardada. Si el viajero pide cambiar el hotel, comparas la versión anterior con la nueva y ves la diferencia de margen en una sola pantalla.
@@ -44,7 +44,7 @@ El enlace acepta soles o dólares y guarda el tipo de cambio del día de la coti
 - Guarda el tipo de cambio en la cotización para no discutir montos después.
 MD,
         'faq' => [
-            ['q' => '¿Cómo aplica la exoneración del IGV para turistas no domiciliados?', 'a' => 'Los servicios de hospedaje y alimentación a no domiciliados con pasaporte se tratan como exportación de servicios (DL 1125). KipuControl la aplica por ítem al emitir el comprobante.'],
+            ['q' => '¿Cómo aplica la exoneración del IGV para turistas no domiciliados?', 'a' => 'Los servicios de hospedaje y alimentación a no domiciliados con pasaporte se tratan como exportación de servicios (DL 1125). {producto} la aplica por ítem al emitir el comprobante.'],
             ['q' => '¿Puedo cotizar en dólares y cobrar en soles con Yape?', 'a' => 'Sí. La cotización guarda el tipo de cambio y el enlace de pago acepta soles o dólares.'],
             ['q' => '¿Qué pasa si el pasajero reprograma Machu Picchu?', 'a' => 'La reserva pasa a reprogramación, libera los cupos y recalcula las diferencias de tarifa.'],
         ],
@@ -76,12 +76,12 @@ Si el viajero paga a nombre propio emites boleta o factura según tenga o no RUC
 | Alimentación incluida en el hospedaje | Exportación de servicios | 0 % |
 | Transporte interno | Gravado | 18 % |
 | Entradas a museos y sitios | Inafecto según el emisor | 0 % |
-## Cómo lo resuelve KipuControl
-Cada producto de tu catálogo guarda su tratamiento tributario. Al confirmar el pago, KipuControl arma el comprobante con los ítems separados, toma el documento del pasajero de la reserva y lo envía a tu proveedor de facturación electrónica. Recibes el XML y la constancia de recepción en la ficha de la reserva.
+## Cómo lo resuelve {producto}
+Cada producto de tu catálogo guarda su tratamiento tributario. Al confirmar el pago, {producto} arma el comprobante con los ítems separados, toma el documento del pasajero de la reserva y lo envía a tu proveedor de facturación electrónica. Recibes el XML y la constancia de recepción en la ficha de la reserva.
 El contador revisa un solo reporte mensual con lo exonerado y lo gravado, en lugar de reconstruirlo desde los correos del equipo.
 MD,
         'faq' => [
-            ['q' => '¿Necesito un proveedor de facturación electrónica aparte?', 'a' => 'Sí. KipuControl se conecta con tu operador de servicios electrónicos (OSE) y le envía cada comprobante; tú eliges el proveedor.'],
+            ['q' => '¿Necesito un proveedor de facturación electrónica aparte?', 'a' => 'Sí. {producto} se conecta con tu operador de servicios electrónicos (OSE) y le envía cada comprobante; tú eliges el proveedor.'],
             ['q' => '¿Qué pasa si el viajero no tiene pasaporte a la mano al pagar?', 'a' => 'La reserva queda con el dato pendiente y el comprobante no se emite como exportación hasta completarlo.'],
         ],
     ],
@@ -108,9 +108,9 @@ Cada tour necesita su propia dirección, su título con el destino y la duració
 - Preguntas frecuentes con respuestas cortas.
 > Dato útil: las páginas de tour con precio visible reciben más clics desde Google que las que dicen «consultar precio», porque el buscador puede mostrar el monto en el resultado.
 ## Reseñas que cuentan
-Google valora las reseñas verificadas y recientes. Pide la reseña al terminar el viaje, no tres semanas después, y responde cada una. KipuControl envía la invitación al pasajero cuando el operador cierra el servicio y muestra las reseñas en la página del tour.
+Google valora las reseñas verificadas y recientes. Pide la reseña al terminar el viaje, no tres semanas después, y responde cada una. {producto} envía la invitación al pasajero cuando el operador cierra el servicio y muestra las reseñas en la página del tour.
 ## Datos estructurados de turismo
-Los datos estructurados le dicen a Google, en su idioma, que tu página describe un tour con un precio, una duración y una calificación. El sitio que crea KipuControl los publica en cada tour, con su versión en inglés y portugués, sin que tengas que escribir código.
+Los datos estructurados le dicen a Google, en su idioma, que tu página describe un tour con un precio, una duración y una calificación. El sitio que crea {producto} los publica en cada tour, con su versión en inglés y portugués, sin que tengas que escribir código.
 ## Lo que medimos cada mes
 Mide las búsquedas que te traen visitas, las páginas que convierten en reservas y las que reciben visitas pero no ventas. Esas últimas son tu lista de trabajo del mes siguiente.
 ## Ficha de Google de la agencia
@@ -148,7 +148,7 @@ En Ollantaytambo y Aguas Calientes los controles revisan documento y boleto de c
 El guía avisa a la oficina cada vez que el grupo pasa un punto clave: recojo completo, llegada a la estación, ingreso al sitio y regreso. Con esos avisos, quien atiende al cliente puede responder al familiar que pregunta dónde está su pasajero sin llamar al guía en pleno recorrido.
 ## Al cierre del día
 El operador cierra el servicio con sus evidencias. Ese cierre dispara el pago al proveedor y la invitación de reseña al pasajero. Si no se cierra, ni el proveedor cobra ni el pasajero opina.
-## Lo que cambia con KipuControl
+## Lo que cambia con {producto}
 Las órdenes de servicio salen de la reserva confirmada, con los pasajeros, el guía y el vehículo asignados. El guía las ve en la app móvil, incluso sin cobertura, y las evidencias suben al recuperar la señal.
 MD,
         'faq' => [],
@@ -181,11 +181,11 @@ Cada etapa tiene un mensaje que la mueve a la siguiente. Al calificar, pregunta 
 Revisa cuántas consultas entraron, cuántas se cotizaron y cuántas pagaron el anticipo. Si muchas se quedan en «Nuevo», falta gente o velocidad para responder. Si se quedan en «Cotizado», la propuesta no convence: revisa el precio, el itinerario o la forma de pago. Los motivos de pérdida te dicen qué cambiar en la temporada siguiente.
 ## Recordatorios sin perseguir
 Programa un recordatorio a las 24 horas de enviada la cotización y otro antes de que venza. Si el viajero no responde a ninguno, marca la oportunidad como perdida con el motivo «sin respuesta» y libera al asesor para las consultas nuevas.
-## Lo que hace KipuControl
-La bandeja de WhatsApp de KipuControl crea el lead al primer mensaje, lo asigna por turno y lo lleva por las etapas. La cotización se envía desde la misma conversación y el pago del anticipo confirma la reserva sin que nadie copie datos.
+## Lo que hace {producto}
+La bandeja de WhatsApp de {producto} crea el lead al primer mensaje, lo asigna por turno y lo lleva por las etapas. La cotización se envía desde la misma conversación y el pago del anticipo confirma la reserva sin que nadie copie datos.
 MD,
         'faq' => [
-            ['q' => '¿Necesito WhatsApp Business API?', 'a' => 'Para enviar desde KipuControl sí. Te ayudamos a conectar el número de tu agencia en la puesta en marcha.'],
+            ['q' => '¿Necesito WhatsApp Business API?', 'a' => 'Para enviar desde {producto} sí. Te ayudamos a conectar el número de tu agencia en la puesta en marcha.'],
         ],
     ],
     [
@@ -223,8 +223,8 @@ La inteligencia artificial redacta bien, pero inventa con la misma seguridad. Da
 - Redacta una respuesta corta a esta consulta con las fechas disponibles y el precio.
 - Propón una alternativa si las fechas pedidas no tienen cupo.
 - Escribe un recordatorio amable para una cotización enviada hace dos días.
-## En KipuControl
-El contenido con IA de KipuControl usa los datos de tu catálogo como fuente y deja cada texto en borrador para que alguien del equipo lo apruebe antes de publicarlo en tu web.
+## En {producto}
+El contenido con IA de {producto} usa los datos de tu catálogo como fuente y deja cada texto en borrador para que alguien del equipo lo apruebe antes de publicarlo en tu web.
 MD,
         'faq' => [],
     ],

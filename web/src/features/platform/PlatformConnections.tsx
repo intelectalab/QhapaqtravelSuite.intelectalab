@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CalendarCheck, FileSearch, FileText, Mail, Megaphone, MessageSquareWarning, ReceiptText, ScanSearch, ShieldCheck, ShoppingCart, Sparkles, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { saveFormProtection } from "@/app/plataforma/(consola)/configuracion/actions";
@@ -58,6 +59,7 @@ function FormProtectionFields({ protection }: { protection: Sections["form_prote
 }
 
 export function FormProtectionCard({ protection, version }: { protection: Sections["form_protection"]; version: number }) {
+  const product = useProduct();
   const captcha = CAPTCHA_STATUS[protection.status];
 
   return (
@@ -95,7 +97,7 @@ export function FormProtectionCard({ protection, version }: { protection: Sectio
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[12px] text-fg-3">En los sitios de todas las agencias y en la página comercial de KipuControl.</p>
+        <p className="mt-3 text-[12px] text-fg-3">En los sitios de todas las agencias y en la página comercial de {product.name}.</p>
       </Card>
     </div>
   );

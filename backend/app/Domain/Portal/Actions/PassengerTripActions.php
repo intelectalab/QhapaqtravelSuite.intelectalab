@@ -6,7 +6,9 @@ namespace App\Domain\Portal\Actions;
 
 use App\Domain\Admin\Support\NotificationLog;
 use App\Domain\Booking\Rules\RuleResolver;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Channels\Support\ChannelKit;
+use App\Domain\Crm\Support\PersonName;
 use App\Domain\Portal\Support\PassengerTrip;
 use App\Domain\Portal\Support\PortalAccount;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -136,13 +138,14 @@ final class PassengerTripActions
             'editable' => $this->editable($account, (string) $row->travel_from),
             'when' => $this->rules->on('R-COMPANIONS') ? (string) ($this->rules->param('R-COMPANIONS', 'when') ?? 'al_reservar') : 'opcional',
             'passengers' => DB::table('booking_passengers')->where('reservation_id', $reservation->id)->orderBy('seq')
-                ->get(['seq', 'full_name', 'pax_type', 'doc_type', 'doc_number', 'nationality', 'birth_date', 'diet_notes', 'is_lead', 'pending', 'is_placeholder'])
+                ->get(['seq', 'full_name', 'given_names', 'paternal_surname', 'maternal_surname', 'pax_type', 'doc_type', 'doc_number', 'nationality', 'birth_date', 'diet_notes', 'is_lead', 'pending', 'is_placeholder'])
                 ->map(fn (stdClass $p): array => [
                     'seq' => (int) $p->seq,
                     'name' => $p->full_name,
+                    ...PersonName::of($p),
                     'type' => $p->pax_type,
                     'doc_type' => $p->doc_type,
-                    'document' => $p->doc_number ? '···'.substr((string) $p->doc_number, -3) : null,
+                    'document' => PassengerDocument::masked($p->doc_number),
                     'nationality' => $p->nationality,
                     'birth_date' => $p->birth_date,
                     'diet' => $p->diet_notes,
@@ -170,7 +173,9 @@ final class PassengerTripActions
             'passengers' => ['array', 'max:40'],
             'passengers.*.seq' => ['required', 'integer', 'min:1'],
             'passengers.*.first_name' => ['required', 'string', 'min:2', 'max:80'],
-            'passengers.*.last_name' => ['required', 'string', 'min:2', 'max:80'],
+            'passengers.*.last_name' => ['required_without:passengers.*.paternal_surname', 'nullable', 'string', 'min:2', 'max:80'],
+            'passengers.*.paternal_surname' => ['nullable', 'string', 'min:2', 'max:60'],
+            'passengers.*.maternal_surname' => ['nullable', 'string', 'max:60'],
             'passengers.*.birth_date' => ['required', 'date', 'before:today'],
             'passengers.*.doc_type' => ['required', 'in:DNI,CE,Pasaporte'],
             'passengers.*.doc_number' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[A-Za-z0-9-]+$/'],
@@ -184,6 +189,8 @@ final class PassengerTripActions
         ], [
             'passengers.*.first_name.*' => 'Escribe los nombres.',
             'passengers.*.last_name.*' => 'Escribe los apellidos.',
+            'passengers.*.paternal_surname.*' => 'Escribe el apellido paterno.',
+            'passengers.*.maternal_surname.*' => 'Revisa el apellido materno.',
             'passengers.*.birth_date.*' => 'Indica la fecha de nacimiento.',
             'passengers.*.doc_type.*' => 'Elige el documento.',
             'passengers.*.doc_number.*' => 'Escribe un número de documento válido.',
@@ -224,10 +231,10 @@ final class PassengerTripActions
                 }
 
                 DB::table('booking_passengers')->where('id', $current->id)->update([
-                    'full_name' => Str::limit(trim($passenger['first_name'].' '.$passenger['last_name']), 145, ''),
+                    ...$this->names($passenger),
                     'birth_date' => $passenger['birth_date'],
                     'doc_type' => $passenger['doc_type'],
-                    'doc_number' => Str::upper((string) $passenger['doc_number']),
+                    'doc_number' => PassengerDocument::seal($passenger['doc_number']),
                     'nationality' => $passenger['nationality'],
                     'diet_notes' => $passenger['diet'] ?? null,
                     'pending' => false,
@@ -276,5 +283,16 @@ final class PassengerTripActions
         $when = $this->rules->on('R-COMPANIONS') ? (string) ($this->rules->param('R-COMPANIONS', 'when') ?? 'al_reservar') : 'opcional';
 
         return ! $account->isPassenger() || in_array($when, ['antes_de_viaje', 'opcional'], true);
+    }
+
+    private function names(array $passenger): array
+    {
+        if (filled($passenger['paternal_surname'] ?? null)) {
+            $parts = PersonName::parts($passenger['first_name'], $passenger['paternal_surname'], $passenger['maternal_surname'] ?? null);
+
+            return ['full_name' => PersonName::compose($parts), ...$parts];
+        }
+
+        return PersonName::fromFirstLast($passenger['first_name'], $passenger['last_name'] ?? null);
     }
 }

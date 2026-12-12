@@ -1,4 +1,5 @@
 import type { ActivityItem } from "./activities";
+import type { AttributionView } from "./attribution";
 import type { RecordEvent } from "./history";
 
 export type LeadStatus = "nuevo" | "contactado" | "calificado" | "convertido" | "duplicado" | "descartado";
@@ -6,6 +7,9 @@ export type LeadStatus = "nuevo" | "contactado" | "calificado" | "convertido" | 
 export interface LeadRow {
   code: string;
   name: string;
+  given_names?: string | null;
+  paternal_surname?: string | null;
+  maternal_surname?: string | null;
   company: string | null;
   email: string | null;
   phone: string | null;
@@ -27,6 +31,7 @@ export interface LeadRow {
 
 export interface LeadDetail extends LeadRow {
   notes: string | null;
+  attribution: AttributionView | null;
   product: { id: string; code: string; name: string } | null;
   bant: { budget: number; authority: number; need: number; timeline: number; score: number; declared_amount: string | null; currency: string | null; notes: string | null; qualified_at: string; qualified_by: string | null } | null;
   validated_at: string | null;

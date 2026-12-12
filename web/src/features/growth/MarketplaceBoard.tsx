@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowDownLeft, ArrowUpRight, Check, CircleDollarSign, Handshake, MapPin, Network, Plus, Radio, ReceiptText, ShoppingBag, Store, X } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useActionState, useState } from "react";
@@ -30,6 +31,7 @@ const DECISION_LABELS: Record<string, string> = { aceptar: "Aceptar", rechazar: 
 const PARTNERSHIP_LABELS: Record<string, string> = { solicitada: "Solicitud enviada", activa: "Aliados", rechazada: "Rechazada", suspendida: "Suspendida", terminada: "Terminada" };
 
 function PublishForm({ mine, listing }: { mine: MarketListings; listing?: MarketListing }) {
+  const product = useProduct();
   const [publish, setPublish] = useState(true);
   const [refreshPrice, setRefreshPrice] = useState(false);
   return (
@@ -39,7 +41,7 @@ function PublishForm({ mine, listing }: { mine: MarketListings; listing?: Market
       variant="primary"
       formId={listing ? `pub-${listing.id}` : "pub-nueva"}
       title={listing ? `Editar ${listing.title}` : "Publicar en el marketplace"}
-      description="Otras agencias de KipuControl lo verán a precio neto y lo podrán vender con su margen, una vez que aceptes la alianza."
+      description={`Otras agencias de ${product.name} lo verán a precio neto y lo podrán vender con su margen, una vez que aceptes la alianza.`}
       submitLabel={listing ? "Guardar cambios" : "Publicar"}
       action={saveListing}
       initial={initial}
@@ -373,6 +375,7 @@ function SettlementsTable({ data, toolbar }: { data: MarketSettlements | null; t
 }
 
 function SalesAndSettlements({ orders, settlements }: { orders: MarketOrder[]; settlements: MarketSettlements | null }) {
+  const product = useProduct();
   const [view, setView] = useState<"ventas" | "liquidaciones">("ventas");
   const toolbar = (
     <div role="group" aria-label="Ver ventas o liquidaciones" className="inline-flex rounded-full border border-line bg-surface p-1">
@@ -389,7 +392,7 @@ function SalesAndSettlements({ orders, settlements }: { orders: MarketOrder[]; s
       {view === "liquidaciones" && settlements && (
         <p className="mt-3 flex items-center gap-1.5 px-1 text-[12.5px] text-fg-3">
           Liquidación {settlements.policy.period_label.toLowerCase()}: la próxima se cierra el {formatDate(settlements.policy.next_run, "long")}.
-          <InfoTip label="Cómo se liquida">Al cerrar cada periodo se agrupan las ventas confirmadas de cada alianza y pasan a «Liquidada». Cada venta ya tiene su cuenta por cobrar (vendedor) o por pagar (revendedor) en Finanzas, con el mismo vencimiento, y cada agencia registra ahí su cobro o su pago. La tarifa de plataforma la paga el vendedor y se factura en su suscripción. El periodo y la tarifa los define KipuControl.</InfoTip>
+          <InfoTip label="Cómo se liquida">Al cerrar cada periodo se agrupan las ventas confirmadas de cada alianza y pasan a «Liquidada». Cada venta ya tiene su cuenta por cobrar (vendedor) o por pagar (revendedor) en Finanzas, con el mismo vencimiento, y cada agencia registra ahí su cobro o su pago. La tarifa de plataforma la paga el vendedor y se factura en su suscripción. El periodo y la tarifa los define {product.name}.</InfoTip>
         </p>
       )}
     </>

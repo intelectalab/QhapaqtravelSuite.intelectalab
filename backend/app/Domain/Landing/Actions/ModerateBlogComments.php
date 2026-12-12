@@ -8,6 +8,7 @@ use App\Domain\Landing\Support\CommentCodes;
 use App\Domain\Landing\Support\LandingBlog;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -28,7 +29,7 @@ final class ModerateBlogComments
 
     public const ACTIONS = ['aprobado' => 'Aprobar', 'rechazado' => 'Rechazar', 'spam' => 'Marcar spam', 'pendiente' => 'No es spam'];
 
-    public const STAFF_NAME = 'Equipo KipuControl';
+    public const STAFF_NAME = 'Equipo {producto}';
 
     private const ENTITY = 'Comentario blog';
 
@@ -93,7 +94,7 @@ final class ModerateBlogComments
                 'code' => $code,
                 'post_id' => $parent->post_id,
                 'parent_id' => $parent->id,
-                'name' => self::STAFF_NAME,
+                'name' => ProductName::text(self::STAFF_NAME),
                 'body' => trim($body),
                 'status' => 'aprobado',
                 'staff' => true,

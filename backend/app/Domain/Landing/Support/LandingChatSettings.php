@@ -7,6 +7,7 @@ namespace App\Domain\Landing\Support;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Platform\Support\OpenAiSettings;
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductName;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -16,11 +17,11 @@ final class LandingChatSettings
 
     public const UNAVAILABLE = 'LANDING_CHAT_UNAVAILABLE';
 
-    public const UNAVAILABLE_MESSAGE = 'Kipu no está disponible en este momento. Escríbenos desde el formulario de contacto.';
+    public const UNAVAILABLE_MESSAGE = '{asistente} no está disponible en este momento. Escríbenos desde el formulario de contacto.';
 
     public const DEFAULTS = [
         'enabled' => false,
-        'welcome' => 'Hola, soy Kipu. Te cuento cómo KipuControl ordena las ventas, la operación y los cobros de tu agencia, y qué plan te conviene.',
+        'welcome' => 'Hola, soy {asistente}. Te cuento cómo {producto} ordena las ventas, la operación y los cobros de tu agencia, y qué plan te conviene.',
         'max_messages' => 12,
         'per_ip_hour' => 40,
         'whatsapp' => null,
@@ -48,7 +49,7 @@ final class LandingChatSettings
 
         return [
             'enabled' => ($raw['enabled'] ?? false) === true,
-            'welcome' => trim((string) ($raw['welcome'] ?? '')) ?: self::DEFAULTS['welcome'],
+            'welcome' => ProductName::text(trim((string) ($raw['welcome'] ?? '')) ?: self::DEFAULTS['welcome']),
             'max_messages' => (int) ($raw['max_messages'] ?? self::DEFAULTS['max_messages']),
             'per_ip_hour' => (int) ($raw['per_ip_hour'] ?? self::DEFAULTS['per_ip_hour']),
             'whatsapp' => filled($raw['whatsapp'] ?? null) ? (string) $raw['whatsapp'] : null,
@@ -115,7 +116,7 @@ final class LandingChatSettings
             'status' => ! $values['enabled'] ? 'apagado' : ($ready ? 'activo' : 'sin_ia'),
             'hours' => self::HOURS_LABEL,
             'limits' => self::LIMITS,
-            'defaults' => self::DEFAULTS,
+            'defaults' => [...self::DEFAULTS, 'welcome' => ProductName::text(self::DEFAULTS['welcome'])],
             'updated_at' => $raw['updated_at'] ?? null,
             'usage' => $this->sessions->usage(),
         ];

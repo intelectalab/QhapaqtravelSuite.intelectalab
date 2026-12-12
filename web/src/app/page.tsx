@@ -1,4 +1,5 @@
 import { CloudOff } from "lucide-react";
+import { currentProduct } from "@/lib/server/brand";
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CallToAction, HomeHero, Journey, type HeroStat } from "@/features/software/Blocks";
@@ -18,14 +19,14 @@ import { MODULE_AREAS, MODULE_SCREEN_COUNT, trialDays } from "@/lib/software";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: { absolute: "KipuControl · Software para agencias de viaje" },
+    title: { absolute: `${(await currentProduct()).name} · Software para agencias de viaje` },
     description: "Gestión integral para agencias de viaje y operadores turísticos del Perú: leads, cotizaciones, reservas, operación y cobranza en un solo sistema.",
     alternates: landingAlternates(`${await softwareOrigin()}/`),
   };
 }
 
 export default async function Home() {
-  const [catalog, overview, signedIn, origin] = await Promise.all([getPlansCatalog(), getOverview(), hasAgencySession(), softwareOrigin()]);
+  const [catalog, overview, signedIn, origin, product] = await Promise.all([getPlansCatalog(), getOverview(), hasAgencySession(), softwareOrigin(), currentProduct()]);
   const faq = catalog ? buildFaq(catalog) : [];
   const days = catalog ? trialDays(catalog.plans) : 0;
   const stats: HeroStat[] = [
@@ -77,7 +78,7 @@ export default async function Home() {
       )}
 
       <CallToAction days={days} />
-      <StructuredData data={softwareNodes(origin, catalog, faq)} />
+      <StructuredData data={softwareNodes(origin, catalog, faq, product)} />
     </SiteFrame>
   );
 }

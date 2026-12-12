@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductText } from "@/components/shell/BrandMark";
 import { Ban, CircleAlert, CircleCheck, CopyPlus, Eye, Handshake, MessagesSquare, RefreshCw, Send, ShieldCheck, ShieldQuestion, ThumbsUp, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -67,7 +68,7 @@ const SEND_CHANNELS = [
   { value: "Portal", label: "Publicar en el portal" },
 ];
 
-function CheckRow({ ok, warn = false, title, detail }: { ok: boolean; warn?: boolean; title: string; detail: string }) {
+function CheckRow({ ok, warn = false, title, detail }: { ok: boolean; warn?: boolean; title: string; detail: ReactNode }) {
   return (
     <li className={cn("flex items-start gap-2.5 rounded-xl px-3 py-2 text-[13px]", ok ? "bg-surface-2" : warn ? "bg-[color-mix(in_srgb,var(--warn)_10%,transparent)]" : "bg-[color-mix(in_srgb,var(--bad)_9%,transparent)]")}>
       <span className={cn("mt-0.5 flex-none", ok ? "text-ok" : warn ? "text-warn" : "text-bad")}>{ok ? <CircleCheck size={15} /> : <CircleAlert size={15} />}</span>
@@ -84,7 +85,7 @@ function NewVersionSwitch({ version }: { version: number }) {
   return <SwitchField label="Crear una nueva versión para ajustar" hint={`Se copia la versión ${version} como borrador para aplicar lo que pidió el cliente.`} name="new_version" checked={on} onCheckedChange={setOn} />;
 }
 
-export const PLATFORM_MAIL_NOTICE = "Tu agencia aún no conecta su correo: el envío por correo sale con la cuenta de KipuControl y las respuestas del cliente llegan a tu correo de contacto. Conéctalo en Administración › Integraciones.";
+export const PLATFORM_MAIL_NOTICE = "Tu agencia aún no conecta su correo: el envío por correo sale con la cuenta de {producto} y las respuestas del cliente llegan a tu correo de contacto. Conéctalo en Administración › Integraciones.";
 
 export function SendFields({ quote }: { quote: QuoteDetail }) {
   const internalOk = !quote.internal?.required || quote.internal.status === "aprobada";
@@ -96,7 +97,7 @@ export function SendFields({ quote }: { quote: QuoteDetail }) {
         <CheckRow ok title="Documento" detail={`Se comparte la propuesta de la versión ${quote.version} con su PDF.`} />
         <CheckRow ok title="Enlace con token" detail={quote.share?.active ? `Se usa el enlace activo, vigente hasta el ${formatDate(quote.share.expires_at ?? quote.valid_until)}.` : "Se crea al enviar y vence con la cotización."} />
         <CheckRow ok={valid} warn={!valid} title="Validez" detail={valid ? `Válida hasta el ${formatDate(quote.valid_until)}.` : "La validez ya pasó: se renueva al enviar el borrador."} />
-        {quote.mail_sender === "plataforma" && <CheckRow ok={false} warn title="Correo de salida" detail={PLATFORM_MAIL_NOTICE} />}
+        {quote.mail_sender === "plataforma" && <CheckRow ok={false} warn title="Correo de salida" detail={<ProductText text={PLATFORM_MAIL_NOTICE} />} />}
       </ul>
       <ChipToggleGroup label="Canales" name="channels" options={SEND_CHANNELS} optionTestId={(value) => `quote-send-channel:${value.toLowerCase()}`} defaultValue={["Email"]} hint="Elige uno o varios. Se registra un envío por canal." />
       <div className="grid gap-3 sm:grid-cols-2">

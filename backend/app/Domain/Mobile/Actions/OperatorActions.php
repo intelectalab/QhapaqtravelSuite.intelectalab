@@ -13,6 +13,7 @@ use App\Domain\Operations\Actions\NoShowRegistry;
 use App\Domain\Operations\Actions\OfflineCheckinScans;
 use App\Domain\Operations\Support\IncidentDirectory;
 use App\Domain\Operations\Support\OpsNotices;
+use App\Domain\Operations\Support\SharedDepartures;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Carbon\CarbonImmutable;
@@ -310,8 +311,9 @@ final class OperatorActions
 
         $checkins = DB::table('ops_assignment_checkins')->where('assignment_id', $assignment->id)->whereNull('undone_at')->pluck('passenger_id')->map(fn (mixed $id): string => (string) $id);
         $evidences = DB::table('ops_evidences')->where('order_id', $assignment->order_id)->where('reservation_service_id', $assignment->reservation_service_id)->whereNull('removed_at')->count();
+        $shared = app(SharedDepartures::class)->fieldProof((string) $assignment->id);
 
-        if ($checkins->isEmpty() || $evidences === 0) {
+        if ($shared !== null ? ($shared['checkins'] === 0 || $shared['evidences'] === 0) : ($checkins->isEmpty() || $evidences === 0)) {
             throw ApiException::unprocessable('OPS-BR-51', 'Para finalizar registre al menos un check-in y una evidencia del servicio.');
         }
 

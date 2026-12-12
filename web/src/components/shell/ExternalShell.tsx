@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Eye, Menu, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -110,6 +111,7 @@ function ExternalLink({ item, active, collapsed, onNavigate }: { item: ExternalN
 }
 
 export function ExternalShell({ home, items, account, person, preview, actions, banner, footer, children }: ExternalShellProps) {
+  const product = useProduct();
   const isActive = useActive(home);
   const current = items.find(isActive);
 
@@ -152,7 +154,7 @@ export function ExternalShell({ home, items, account, person, preview, actions, 
           <span>{footer}</span>
           <span className="flex items-center gap-1.5">
             <BrandMark size={14} />
-            KipuControl
+            {product.name}
           </span>
         </div>
       </footer>

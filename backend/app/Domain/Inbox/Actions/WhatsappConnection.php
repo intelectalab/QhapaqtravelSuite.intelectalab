@@ -11,6 +11,7 @@ use App\Domain\Inbox\Support\WhatsappAccounts;
 use App\Domain\Integrations\Contracts\WhatsappCloud;
 use App\Domain\Integrations\Support\ChannelWebhooks;
 use App\Domain\Platform\Support\IntegrationSecrets;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\WhatsappWebhook;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -46,7 +47,7 @@ final class WhatsappConnection
         return [
             'connected' => $connected,
             'mode' => $mode,
-            'mode_label' => WhatsappAccounts::MODES[$mode] ?? $mode,
+            'mode_label' => ProductName::text(WhatsappAccounts::MODES[$mode] ?? $mode),
             'status' => $account->status ?? null,
             'display_phone' => $account->display_phone ?? null,
             'phone_number_id' => $account->phone_number_id ?? null,
@@ -76,7 +77,7 @@ final class WhatsappConnection
         $this->rules->ensure('R-WHATSAPP-OFFICIAL', ChannelAccounts::PERMISSION);
 
         if (! $this->platform->ready()) {
-            throw ApiException::unprocessable('WA-CONNECT-01', 'KipuControl todavía no terminó de configurar su app de Meta. Avísanos y lo dejamos listo.');
+            throw ApiException::unprocessable('WA-CONNECT-01', ProductName::text('{producto} todavía no terminó de configurar su app de Meta. Avísanos y lo dejamos listo.'));
         }
 
         $result = $this->cloud->exchangeSignup((string) $data['code'], $this->platform->appId(), $this->platform->appSecret());

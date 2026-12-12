@@ -36,6 +36,16 @@ export interface Evidence {
   pending?: boolean;
 }
 
+export interface SharedDeparture {
+  code: string;
+  label: string;
+  language: string | null;
+  passengers: number;
+  capacity: number | null;
+  meeting_point: string | null;
+  reservations: { assignment_id: string; reservation: string; passengers: number; status: AssignmentStatus; mine: boolean }[];
+}
+
 export interface Assignment {
   id: string;
   status: AssignmentStatus;
@@ -63,6 +73,7 @@ export interface Assignment {
   checked_in: number;
   evidences: Evidence[];
   can: { confirm: boolean; start: boolean; checkin: boolean; evidence: boolean; finish: boolean };
+  departure?: SharedDeparture | null;
 }
 
 export interface OperatorMe {

@@ -35,8 +35,6 @@ final class ClientDocument
 
     public static function phoneNorm(?string $phone): ?string
     {
-        $digits = preg_replace('/\D/', '', (string) $phone);
-
-        return $digits === '' ? null : substr($digits, -9);
+        return PhoneNumber::e164($phone);
     }
 }

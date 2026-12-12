@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Portal\Support;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Channels\Support\ChannelKit;
 use App\Domain\Channels\Support\CustomerPortalPreview;
 use App\Domain\Corporate\Support\CorporateMember;
@@ -160,7 +161,7 @@ final class PortalDirectory
                 'name' => $row->full_name,
                 'type' => $row->pax_type,
                 'nationality' => $row->nationality,
-                'document' => $row->doc_number ? trim(($row->doc_type ?? '').' ···'.substr((string) $row->doc_number, -3)) : null,
+                'document' => PassengerDocument::masked($row->doc_number) === null ? null : trim(($row->doc_type ?? '').' '.PassengerDocument::masked($row->doc_number)),
                 'lead' => (bool) $row->is_lead,
                 'missing' => $this->missingData($row),
             ])->values(),

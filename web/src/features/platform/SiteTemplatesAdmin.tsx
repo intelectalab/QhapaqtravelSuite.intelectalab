@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Archive, BookOpen, Building2, CircleCheck, CircleX, Clock3, Coins, Eye, FileCheck2, LayoutTemplate, Pencil, Plus, RotateCcw, Send, Star, Upload, Wallet } from "lucide-react";
 import { assignTenantTheme, changeTemplateState, decideSubmission, saveAiPack, saveTemplate, submitTemplateVersion } from "@/app/plataforma/(consola)/plantillas/actions";
 import { DataTable } from "@/components/table/DataTable";
@@ -53,6 +54,7 @@ export function TemplatesNav({ overview, submissions }: { overview: TemplatesAdm
 }
 
 export function TemplateFormAction({ template, overview }: { template?: CatalogTemplate; overview: TemplatesAdminOverview }) {
+  const product = useProduct();
   return (
     <ConsoleAction
       id={template ? `template-${template.code}` : "template-new"}
@@ -78,8 +80,8 @@ export function TemplateFormAction({ template, overview }: { template?: CatalogT
       <TextField label="Etiquetas" name="tags" defaultValue={template?.tags.join(", ") ?? ""} hint="Separadas por comas, hasta 8." />
       {!template && (
         <>
-          <ChoiceGroup label="Autor" name="author_kind" options={[{ value: "equipo", label: "Equipo KipuControl" }, { value: "partner", label: "Partner" }]} defaultValue="equipo" />
-          <TextField label="Nombre del autor" name="author_name" required maxLength={120} defaultValue="Equipo KipuControl" />
+          <ChoiceGroup label="Autor" name="author_kind" options={[{ value: "equipo", label: `Equipo ${product.name}` }, { value: "partner", label: "Partner" }]} defaultValue="equipo" />
+          <TextField label="Nombre del autor" name="author_name" required maxLength={120} defaultValue={`Equipo ${product.name}`} />
           <TextField label="Repositorio" name="repo_url" type="url" maxLength={300} placeholder="https://" />
         </>
       )}
@@ -384,6 +386,7 @@ const REQUIREMENTS = [
 ];
 
 export function DeveloperGuide({ overview }: { overview: TemplatesAdminOverview }) {
+  const product = useProduct();
   const example = JSON.stringify(
     {
       id: "inti-raymi",
@@ -392,7 +395,7 @@ export function DeveloperGuide({ overview }: { overview: TemplatesAdminOverview 
       kipu: "^2.9",
       category: "agencia",
       tier: "incluida",
-      author: { name: "Equipo KipuControl" },
+      author: { name: `Equipo ${product.name}` },
       tokens: { side: "#7E1526", accent: "#C8102E", soft: "#FBEDE6", sun: "#E3A33B", radius: 18, font: { display: "Plus Jakarta Sans", body: "Plus Jakarta Sans" } },
       sections: ["hero_buscador", "destinos", "mas_vendidos", "resenas", "aventuras", "blog"],
       pages: overview.catalog.pages,

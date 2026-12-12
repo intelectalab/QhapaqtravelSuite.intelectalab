@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import type { ReceivablesOverview } from "@/lib/finance";
 import { amountAttr, formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { FeedbackIncidentAction } from "@/features/operations/FeedbackIncidentAction";
+import { AttributionCard } from "@/features/marketing/AttributionCard";
 import { FeedbackReplyActions } from "./FeedbackReplyActions";
 import { daysBetween, PolicyLadder } from "./PolicyLadder";
 import { InfoTip } from "@/components/ui/InfoTip";
@@ -120,6 +121,7 @@ export function SummarySection({ reservation }: { reservation: ReservationDetail
             <ReservationFacts reservation={reservation} />
           </Card>
         )}
+        <AttributionCard attribution={reservation.attribution} note="La reserva lo hereda de la oportunidad o lo toma del pedido web, y con él Reportes › Campañas suma el ingreso cerrado." />
         <Card>
           <TintCardTitle icon={CalendarClock} title="Modificaciones y reprogramaciones" aside={reservation.change_log.length ? String(reservation.change_log.length) : undefined} />
           {reservation.change_log.length === 0 ? (

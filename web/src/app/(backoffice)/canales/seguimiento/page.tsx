@@ -1,4 +1,5 @@
 import { Cookie, Lock, ShieldCheck } from "lucide-react";
+import { productText } from "@/lib/server/brand";
 import type { Metadata } from "next";
 import { TagsTable } from "@/features/tracking/TrackingTags";
 import { StepCard } from "@/features/tracking/StepCard";
@@ -28,7 +29,7 @@ export default async function SeguimientoPage() {
         <StepCard icon={Cookie} title="Primero el consentimiento">
           Antes de cualquier etiqueta se carga Consent Mode v2 con todo denegado. Analíticas activa GA4, GTM y Clarity; marketing activa Google Ads, Meta, TikTok y LinkedIn.
         </StepCard>
-        <StepCard icon={ShieldCheck} title="Código generado por KipuControl">
+        <StepCard icon={ShieldCheck} title={await productText("Código generado por {producto}")}>
           Solo pegas el ID. El código de cada proveedor sale de plantillas propias; lo que no esté en la lista va como script propio con revisión.
         </StepCard>
         <StepCard icon={Lock} title="El pago queda limpio">

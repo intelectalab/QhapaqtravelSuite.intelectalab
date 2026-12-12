@@ -7,6 +7,7 @@ namespace App\Domain\Admin\Actions;
 use App\Domain\Integrations\Data\PaymentRequest;
 use App\Domain\Integrations\Payments\ConnectorCatalog;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\SubscriptionGateway;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -33,7 +34,7 @@ final class SubscriptionCards
         }
 
         if (IntegrationReadiness::enforced()) {
-            throw ApiException::conflict('BILLING_GATEWAY_OFF', 'Todavía no se pueden registrar tarjetas: KipuControl activará el cobro con tarjeta en breve. Mientras tanto, tus facturas se pagan por transferencia.');
+            throw ApiException::conflict('BILLING_GATEWAY_OFF', ProductName::text('Todavía no se pueden registrar tarjetas: {producto} activará el cobro con tarjeta en breve. Mientras tanto, tus facturas se pagan por transferencia.'));
         }
 
         return false;

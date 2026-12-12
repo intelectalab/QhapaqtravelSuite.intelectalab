@@ -1,4 +1,5 @@
 import { BadgeCheck, Building2, Check, Plus, ShieldCheck } from "lucide-react";
+import { ProductText } from "@/components/shell/BrandMark";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AgencyForm } from "@/features/rutas-libres/Forms";
@@ -38,7 +39,7 @@ export default async function AgenciesPage() {
         <div className="rl-wrap relative pb-6 pt-16 text-center sm:pt-24">
           <span className="rl-tag rl-tag-cobalt rl-rise"><Building2 size={14} />Para agencias y guías</span>
           <h1 className="rl-h1 rl-rise mx-auto mt-5 max-w-[18ch]" style={{ animationDelay: "60ms" }}>Tu agencia, vista por <span className="text-[var(--rl-cobalt)]">miles de viajeros</span></h1>
-          <p className="rl-muted rl-rise mx-auto mt-5 max-w-[60ch] text-[18px]" style={{ animationDelay: "120ms" }}>Publica tus free tours gratis en {overview.brand.name}. Los viajeros reservan con nombre y correo y tú recibes la lista en tu correo o en KipuControl.</p>
+          <p className="rl-muted rl-rise mx-auto mt-5 max-w-[60ch] text-[18px]" style={{ animationDelay: "120ms" }}>Publica tus free tours gratis en {overview.brand.name}. Los viajeros reservan con nombre y correo y tú recibes la lista en tu correo o en <ProductText text="{producto}" />.</p>
           <div className="rl-rise mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "180ms" }}>
             <Link href="#registro" className="rl-cta"><Plus size={16} />Publicar mi primer tour</Link>
             <Link href="#planes" className="rl-btn">Ver planes</Link>

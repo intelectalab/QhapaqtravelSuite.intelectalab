@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, BellRing, Briefcase, Download, FileText, LayoutDashboard, Plane, Truck, UsersRound, Wallet, Workflow } from "lucide-react";
+import { BarChart3, BellRing, Briefcase, Download, FileText, LayoutDashboard, Megaphone, Plane, Truck, UsersRound, Wallet, Workflow } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { SectionNav } from "@/components/ui/SectionNav";
@@ -8,6 +8,7 @@ import type { ReportKey, ReportTab } from "@/lib/reports";
 
 const ICONS: Record<ReportKey, ReactNode> = {
   comercial: <Briefcase size={16} />,
+  campanas: <Megaphone size={16} />,
   cotizaciones: <FileText size={16} />,
   reservas: <Plane size={16} />,
   operaciones: <Workflow size={16} />,

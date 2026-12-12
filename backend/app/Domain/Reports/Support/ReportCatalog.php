@@ -6,6 +6,7 @@ namespace App\Domain\Reports\Support;
 
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
+use App\Domain\Reports\Builders\CampaignReport;
 use App\Domain\Reports\Builders\ClientsReport;
 use App\Domain\Reports\Builders\CommercialReport;
 use App\Domain\Reports\Builders\FinanceReport;
@@ -20,6 +21,7 @@ final class ReportCatalog
 {
     private const BUILDERS = [
         'comercial' => CommercialReport::class,
+        'campanas' => CampaignReport::class,
         'cotizaciones' => QuotesReport::class,
         'reservas' => ReservationsReport::class,
         'operaciones' => OperationsReport::class,

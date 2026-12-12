@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Http\Controllers;
 
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Site\Actions\SiteCart;
 use App\Domain\Site\Actions\SiteCheckout;
@@ -33,6 +34,7 @@ final class SiteCartController
             'quote_token' => ['nullable', 'string', 'max:2000'],
             'source' => ['nullable', 'string', 'in:sitio,widget'],
             ...SiteBooking::rules(),
+            ...Attribution::rules(),
         ], [
             'product.*' => 'Elige un producto.',
             'date.*' => 'Elige una fecha disponible.',
@@ -56,6 +58,7 @@ final class SiteCartController
             'promo' => ['nullable', 'string', 'max:40'],
             'source' => ['nullable', 'string', 'in:sitio,widget'],
             ...SiteBooking::rules(),
+            ...Attribution::rules(),
         ], [
             'quote_token.*' => 'Cotiza el precio antes de reservar.',
             'product.*' => 'Elige un producto.',

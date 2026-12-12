@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\SiteTemplates\Actions;
 
 use App\Domain\Platform\Support\AddonPurchases;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Concurrency\IfMatch;
 use App\Domain\Shared\Errors\ApiException;
@@ -24,7 +25,7 @@ final class SiteThemes
 
     public const PREVIEW_HOURS = 24;
 
-    public const CHOSEN_BY = ['alta' => 'Elegida al contratar', 'agencia' => 'Elegida por su equipo', 'admin_plataforma' => 'Asignada por KipuControl'];
+    public const CHOSEN_BY = ['alta' => 'Elegida al contratar', 'agencia' => 'Elegida por su equipo', 'admin_plataforma' => 'Asignada por {producto}'];
 
     public function __construct(
         private readonly TenantContext $context,
@@ -48,7 +49,7 @@ final class SiteThemes
                 'template' => $this->catalog->present($template, $version),
                 'version' => $version?->version,
                 'chosen_by' => $active->chosen_by ?? 'alta',
-                'chosen_by_label' => self::CHOSEN_BY[$active->chosen_by ?? 'alta'],
+                'chosen_by_label' => ProductName::text(self::CHOSEN_BY[$active->chosen_by ?? 'alta']),
                 'applied_at' => $this->iso($active->applied_at ?? $this->context->tenant()->created_at),
                 'applied_by' => $active !== null ? $this->userName($active->applied_by) : null,
                 'update_available' => $current !== null && $version !== null && $current->id !== $version->id && $current->status === 'publicada' ? $current->version : null,
@@ -376,7 +377,7 @@ final class SiteThemes
                     'template' => $template !== null ? ['code' => $template->code, 'name' => $template->name, 'status' => $template->status] : null,
                     'version' => $version?->version,
                     'chosen_by' => $row->chosen_by,
-                    'chosen_by_label' => self::CHOSEN_BY[$row->chosen_by] ?? $row->chosen_by,
+                    'chosen_by_label' => ProductName::text(self::CHOSEN_BY[$row->chosen_by] ?? $row->chosen_by),
                     'applied_at' => $this->iso($row->applied_at),
                     'applied_by' => $this->userName($row->applied_by),
                     'until' => $this->iso($row->updated_at),

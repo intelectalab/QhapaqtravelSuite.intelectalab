@@ -1,5 +1,7 @@
 import "server-only";
+import { withProduct } from "@/lib/brand";
 import { formatMoney } from "@/lib/format";
+import { currentProduct } from "@/lib/server/brand";
 import { getBlogList, getBlogPost, softwareOrigin } from "@/lib/server/landing-content";
 import { MODULE_AREAS } from "@/lib/software";
 import { getPlansCatalog } from "./data";
@@ -7,10 +9,10 @@ import { buildFaq } from "./faq";
 import { SOFTWARE_DESCRIPTION } from "./seo";
 
 const PAGES = [
-  ["/", "Inicio: qué resuelve KipuControl, recorrido del lead a la cobranza y preguntas frecuentes."],
+  ["/", "Inicio: qué resuelve {producto}, recorrido del lead a la cobranza y preguntas frecuentes."],
   ["/software/modulos", "Módulos del sistema agrupados por área de trabajo."],
   ["/software/planes", "Planes, precios en soles, comparativo de funciones y adicionales."],
-  ["/software/agencias", "Agencias y operadores que usan KipuControl."],
+  ["/software/agencias", "Agencias y operadores que usan {producto}."],
   ["/software/blog", "Blog con guías de ventas, SUNAT, operación, SEO e IA para agencias."],
   ["/software/contacto", "Solicitar una demo o hablar con ventas."],
   ["/software/legal/terminos", "Términos del servicio (texto provisional)."],
@@ -18,8 +20,8 @@ const PAGES = [
 ];
 
 export async function llmsText(full: boolean): Promise<string> {
-  const [origin, catalog, blog] = await Promise.all([softwareOrigin(), getPlansCatalog(), getBlogList({ site: "kipucontrol" })]);
-  const lines: string[] = ["# KipuControl", "", `> ${SOFTWARE_DESCRIPTION}`, ""];
+  const [origin, catalog, blog, product] = await Promise.all([softwareOrigin(), getPlansCatalog(), getBlogList({ site: "kipucontrol" }), currentProduct()]);
+  const lines: string[] = [`# ${product.name}`, "", `> ${SOFTWARE_DESCRIPTION}`, ""];
 
   lines.push("## Producto", "");
   for (const area of MODULE_AREAS) lines.push(`- ${area.title}: ${area.pitch}`);
@@ -37,7 +39,7 @@ export async function llmsText(full: boolean): Promise<string> {
   }
 
   lines.push("## Páginas", "");
-  for (const [path, text] of PAGES) lines.push(`- [${path}](${origin}${path === "/" ? "" : path}): ${text}`);
+  for (const [path, text] of PAGES) lines.push(`- [${path}](${origin}${path === "/" ? "" : path}): ${withProduct(text, product)}`);
   lines.push("");
 
   if (blog && blog.items.length > 0) {

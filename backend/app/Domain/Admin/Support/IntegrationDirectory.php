@@ -7,6 +7,7 @@ namespace App\Domain\Admin\Support;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Mail\AgencyMailbox;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Http\CursorPage;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -186,7 +187,7 @@ final class IntegrationDirectory
         }
 
         if (! isset(self::REAL_DRIVER[$row->kind])) {
-            return ['status' => 'futuro', 'environment' => 'sandbox', 'reason' => 'KipuControl todavía no tiene un proveedor para este tipo de integración.'];
+            return ['status' => 'futuro', 'environment' => 'sandbox', 'reason' => ProductName::text('{producto} todavía no tiene un proveedor para este tipo de integración.')];
         }
 
         if (in_array($row->status, ['activo', 'parcial'], true) && ! IntegrationReadiness::real(self::REAL_DRIVER[$row->kind])) {

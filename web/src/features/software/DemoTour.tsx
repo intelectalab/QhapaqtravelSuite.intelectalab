@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductText } from "@/components/shell/BrandMark";
 import { ArrowRight, CalendarCheck, ChevronLeft, ChevronRight, FileText, MessageCircle, Pause, Play, PlayCircle, Receipt, Route, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -28,7 +29,7 @@ const STEPS: TourStep[] = [
     tone: "t1",
     label: "Captar",
     title: "Cada consulta entra como lead y nadie la pierde",
-    text: "WhatsApp, el formulario de tu web y el correo llegan a una sola bandeja. KipuControl asigna al asesor de turno y agenda el primer contacto.",
+    text: "WhatsApp, el formulario de tu web y el correo llegan a una sola bandeja. {producto} asigna al asesor de turno y agenda el primer contacto.",
     rows: [
       { label: "Rosa H. · Cusco 5D/4N · 4 pax", value: "Nuevo", state: "warn" },
       { label: "Luis C. · Salkantay · 2 pax", value: "Calificado", state: "ok" },
@@ -225,7 +226,9 @@ export function DemoTour() {
             <h2 id="demo-title" className="site-display mt-4 text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-fg sm:text-[32px]">
               {step.title}
             </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-fg-2">{step.text}</p>
+            <p className="mt-3 text-[15px] leading-relaxed text-fg-2">
+              <ProductText text={step.text} />
+            </p>
           </div>
           <StepMock step={step} />
         </div>

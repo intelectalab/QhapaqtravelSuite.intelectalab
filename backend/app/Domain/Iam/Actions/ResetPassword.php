@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Iam\Actions;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\TenantResolver;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -91,7 +92,7 @@ final class ResetPassword
     private function send(object $user, string $token): void
     {
         $link = rtrim((string) config('app.frontend_url'), '/').'/restablecer/'.$token.'?email='.rawurlencode((string) $user->email);
-        $body = "Hola {$user->name}:\n\nRecibimos un pedido para restablecer tu contraseña de {$user->agency} en KipuControl.\n\nDefine una nueva aquí (el enlace vence en ".self::MINUTES." minutos y solo sirve una vez):\n{$link}\n\nSi no lo pediste, ignora este correo: tu contraseña actual sigue vigente.";
+        $body = ProductName::text("Hola {$user->name}:\n\nRecibimos un pedido para restablecer tu contraseña de {$user->agency} en {producto}.\n\nDefine una nueva aquí (el enlace vence en ").self::MINUTES." minutos y solo sirve una vez):\n{$link}\n\nSi no lo pediste, ignora este correo: tu contraseña actual sigue vigente.";
 
         app(QueuedMail::class)->send((string) $user->email, (string) $user->name, "Restablece tu contraseña · {$user->agency}", $body);
     }

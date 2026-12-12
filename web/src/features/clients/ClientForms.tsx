@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, AtSign, Building2, CalendarDays, FileLock2, MapPin, Pencil, Phone, Plus, Tag, TriangleAlert, User, UserRound } from "lucide-react";
+import { Archive, AtSign, Building2, CalendarDays, FileLock2, MapPin, Pencil, Phone, Plus, Tag, TriangleAlert, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -20,6 +20,8 @@ import { TextField } from "@/components/ui/TextField";
 import { DOC_TYPES, segmentLabel, type ClientDataExport, type ClientDetail, type ClientFormOptions } from "@/lib/clients";
 import { ClientDataExportAction, ClientDataExportList } from "./ClientDataExport";
 import { formatDate } from "@/lib/format";
+import { guessPersonName } from "@/lib/person-name";
+import { PersonNameFields } from "@/features/crm/PersonNameFields";
 
 const initial: ClientActionState = { message: null, done: false };
 
@@ -116,7 +118,11 @@ function ClientFields({ options, client }: { options: ClientFormOptions; client?
             { value: "empresa", label: "Empresa" },
           ]}
         />
-        <TextField label={company ? "Razón social" : "Nombre completo"} name="name" required defaultValue={client?.name} icon={company ? <Building2 size={17} /> : <User size={17} />} />
+        {company ? (
+          <TextField label="Razón social" name="name" required defaultValue={client?.rawKind === "empresa" ? client.name : undefined} icon={<Building2 size={17} />} />
+        ) : (
+          <PersonNameFields value={client ? (client.personName.given_names ? client.personName : guessPersonName(client.name)) : undefined} />
+        )}
         <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3">
           <SelectField label="Documento" name="doc_type" options={DOC_TYPES} value={docType} onChange={setDocType} />
           <TextField label="Número" name="doc_number" required defaultValue={client?.docNumber} onChange={(event) => setDocNumber(event.target.value)} inputMode="text" autoComplete="off" />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProductText } from "@/components/shell/BrandMark";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
@@ -31,7 +32,7 @@ export default async function PlatformPostPage({ params }: PageProps<"/plataform
     if (!creating && !post) notFound();
     return (
       <>
-        <PageHeader back={back} title={post ? "Artículo del blog" : "Nuevo artículo"} subtitle={`Blog de ${site.label}`} info={info} />
+        <PageHeader back={back} title={post ? "Artículo del blog" : "Nuevo artículo"} subtitle={<ProductText text={`Blog de ${site.label}`} />} info={info} />
         <KipuPostEditor overview={overview} post={post} />
         {post && <BlogTranslationsCard site={sitio} id={post.id} data={await translationsOf(sitio, post.id)} />}
       </>
@@ -43,7 +44,7 @@ export default async function PlatformPostPage({ params }: PageProps<"/plataform
   if (!creating && !post) notFound();
   return (
     <>
-      <PageHeader back={back} title={post ? "Artículo del blog" : "Nuevo artículo"} subtitle={`Blog de ${site.label}`} info={info} />
+      <PageHeader back={back} title={post ? "Artículo del blog" : "Nuevo artículo"} subtitle={<ProductText text={`Blog de ${site.label}`} />} info={info} />
       <ShowcasePostEditor overview={overview} post={post} publicHref={post ? rlPath(base, `/blog/${post.slug}`) : null} />
       {post && <BlogTranslationsCard site={sitio} id={post.id} data={await translationsOf(sitio, post.id)} />}
     </>

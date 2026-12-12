@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Documents\Support;
 
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Facades\DB;
 
 final class PlatformInvoiceSheet
@@ -43,11 +44,11 @@ final class PlatformInvoiceSheet
         $issuer = $this->settings->issuer();
         $billTo = $invoice->bill_to ? (array) json_decode((string) $invoice->bill_to, true) : [];
         $lines = DB::connection('pgsql_platform')->table('platform_invoice_lines')->where('invoice_id', $invoice->id)->orderBy('id')->get(['description', 'quantity', 'unit_price', 'amount']);
-        $name = (string) ($issuer['name'] ?: 'KipuControl Cloud S.A.C.');
+        $name = ProductName::current()->legalName();
 
         $data = [
             'agency' => [
-                'name' => 'KipuControl',
+                'name' => ProductName::text('{producto}'),
                 'legal_name' => $name,
                 'ruc' => (string) $issuer['ruc'],
                 'address' => (string) $issuer['address'],
@@ -55,7 +56,7 @@ final class PlatformInvoiceSheet
                 'phone' => null,
                 'web' => (string) $issuer['web'],
                 'registry' => null,
-                'initials' => 'KC',
+                'initials' => ProductName::current()->initials(),
                 'brand' => AgencyLetterhead::ACCENT,
                 'accent' => AgencyLetterhead::ACCENT,
                 'ink' => AgencyLetterhead::INK,

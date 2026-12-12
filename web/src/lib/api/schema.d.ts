@@ -23059,6 +23059,12 @@ export interface components {
             seq: number;
             /** @description placeholder "Pasajero ADT 1 (por completar)" */
             full_name: string;
+            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            given_names?: string | null;
+            /** @description apellido paterno, o el único apellido */
+            paternal_surname?: string | null;
+            /** @description apellido materno (opcional, extranjeros) */
+            maternal_surname?: string | null;
             /**
              * @description CHECK IN ('DNI','Pasaporte','CE','Passport')
              * @enum {string|null}
@@ -26076,6 +26082,12 @@ export interface components {
             kind: "persona" | "empresa";
             /** @description nombre o razón social */
             name: string;
+            /** @description nombres de pila; con los apellidos arma name (disparador app_person_name_sync) */
+            given_names?: string | null;
+            /** @description apellido paterno, o el único apellido */
+            paternal_surname?: string | null;
+            /** @description apellido materno (opcional, extranjeros) */
+            maternal_surname?: string | null;
             /**
              * @description CHECK IN (DNI,RUC,PASAPORTE,CE)
              * @enum {string}
@@ -26089,7 +26101,7 @@ export interface components {
             email_norm?: string | null;
             /** @description idem leads, índice */
             phone?: string | null;
-            /** @description idem leads, índice */
+            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
             phone_norm?: string | null;
             /** @description default Perú (recomendado migrar a country_code char(2)) */
             country: string;
@@ -26288,12 +26300,18 @@ export interface components {
             /** @description UNIQUE (tenant_id, code) */
             code: string;
             full_name: string;
+            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            given_names?: string | null;
+            /** @description apellido paterno, o el único apellido */
+            paternal_surname?: string | null;
+            /** @description apellido materno (opcional, extranjeros) */
+            maternal_surname?: string | null;
             company?: string | null;
             email?: string | null;
             /** @description lower(trim(email)), generada STORED. Índice (tenant_id, email_norm) */
             email_norm?: string | null;
             phone?: string | null;
-            /** @description últimos 9 dígitos si hay ≥ 7 dígitos; si no, NULL (CRM-BR-03). Índice (tenant_id, phone_norm) */
+            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
             phone_norm?: string | null;
             /** @description catálogo lead_channel */
             channel_code: string;
@@ -31370,6 +31388,12 @@ export interface components {
             seq?: number;
             /** @description placeholder "Pasajero ADT 1 (por completar)" */
             full_name?: string;
+            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            given_names?: string | null;
+            /** @description apellido paterno, o el único apellido */
+            paternal_surname?: string | null;
+            /** @description apellido materno (opcional, extranjeros) */
+            maternal_surname?: string | null;
             /**
              * @description CHECK IN ('DNI','Pasaporte','CE','Passport')
              * @enum {string|null}
@@ -33331,6 +33355,12 @@ export interface components {
             kind?: "persona" | "empresa";
             /** @description nombre o razón social */
             name?: string;
+            /** @description nombres de pila; con los apellidos arma name (disparador app_person_name_sync) */
+            given_names?: string | null;
+            /** @description apellido paterno, o el único apellido */
+            paternal_surname?: string | null;
+            /** @description apellido materno (opcional, extranjeros) */
+            maternal_surname?: string | null;
             /**
              * @description CHECK IN (DNI,RUC,PASAPORTE,CE)
              * @enum {string}
@@ -33344,7 +33374,7 @@ export interface components {
             email_norm?: string | null;
             /** @description idem leads, índice */
             phone?: string | null;
-            /** @description idem leads, índice */
+            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
             phone_norm?: string | null;
             /** @description default Perú (recomendado migrar a country_code char(2)) */
             country?: string;
@@ -33491,12 +33521,18 @@ export interface components {
         /** @description Campos escribibles (sin `required`: la obligatoriedad real la fija el FormRequest; supuesto). */
         CrmLeadInput: {
             full_name?: string;
+            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            given_names?: string | null;
+            /** @description apellido paterno, o el único apellido */
+            paternal_surname?: string | null;
+            /** @description apellido materno (opcional, extranjeros) */
+            maternal_surname?: string | null;
             company?: string | null;
             email?: string | null;
             /** @description lower(trim(email)), generada STORED. Índice (tenant_id, email_norm) */
             email_norm?: string | null;
             phone?: string | null;
-            /** @description últimos 9 dígitos si hay ≥ 7 dígitos; si no, NULL (CRM-BR-03). Índice (tenant_id, phone_norm) */
+            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
             phone_norm?: string | null;
             /** @description catálogo lead_channel */
             channel_code?: string;

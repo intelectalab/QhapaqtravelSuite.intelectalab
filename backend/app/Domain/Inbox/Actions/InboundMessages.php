@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Inbox\Actions;
 
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Inbox\Jobs\FetchWhatsappMedia;
 use App\Domain\Inbox\Support\AttachmentAudit;
 use App\Domain\Inbox\Support\InboxNotices;
@@ -118,7 +119,7 @@ final class InboundMessages
         $phone = $phone === '' ? null : $phone;
         $client = $email !== null
             ? DB::table('crm_clients')->whereNull('deleted_at')->where('email_norm', $email)->value('id')
-            : ($phone !== null && strlen($phone) >= 9 ? DB::table('crm_clients')->whereNull('deleted_at')->where('phone_norm', substr($phone, -9))->value('id') : null);
+            : ($phone !== null && strlen($phone) >= 9 ? DB::table('crm_clients')->whereNull('deleted_at')->where('phone_norm', PhoneNumber::e164($phone, international: true))->value('id') : null);
         $id = (string) Str::uuid7();
 
         DB::table('collab_conversations')->insert([

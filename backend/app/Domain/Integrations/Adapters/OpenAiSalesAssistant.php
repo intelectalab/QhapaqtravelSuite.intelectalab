@@ -10,12 +10,13 @@ use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\AiCompletion;
 use App\Domain\Integrations\Support\DocumentText;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 final class OpenAiSalesAssistant implements SalesAssistant
 {
-    private const ROLE = 'Eres el asistente de ventas de una agencia de viajes y turismo en Perú que usa KipuControl. Escribes en español neutro, claro y cordial, sin emojis. '
+    private const ROLE = 'Eres el asistente de ventas de una agencia de viajes y turismo en Perú que usa {producto}. Escribes en español neutro, claro y cordial, sin emojis. '
         .'Trabajas solo con los datos que te entregan: el catálogo activo de la agencia, sus destinos y, si existe, el registro de origen (cotización, lead o conversación). '
         .'Nunca inventas precios, horarios, disponibilidad ni productos. Si falta un dato, lo pones en pending o en las notas en lugar de suponerlo. '
         .'Todo lo que produces es un borrador que una persona de la agencia revisa antes de usarlo. '
@@ -51,7 +52,7 @@ final class OpenAiSalesAssistant implements SalesAssistant
 
         try {
             $result = $this->client->structured(
-                self::ROLE."\n\n".(self::TASKS[$kind] ?? self::TASKS['summary']),
+                ProductName::text(self::ROLE)."\n\n".(self::TASKS[$kind] ?? self::TASKS['summary']),
                 [['type' => 'input_text', 'text' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) ?: '{}']],
                 'borrador_'.$kind,
                 $this->schema($kind),
@@ -72,7 +73,7 @@ final class OpenAiSalesAssistant implements SalesAssistant
                 ['type' => 'input_text', 'text' => "Destinos de la agencia (ruta y tipo):\n".(implode("\n", array_values($context['destination_tree'] ?? $context['destinations'] ?? [])) ?: 'ninguno todavía')],
                 ...$this->material($sourceType, $source, $context),
             ];
-            $result = $this->client->structured(self::ROLE."\n\n".self::IMPORT_TASK, $content, 'productos_importados', $this->productsSchema(array_values($context['destinations'] ?? [])));
+            $result = $this->client->structured(ProductName::text(self::ROLE)."\n\n".self::IMPORT_TASK, $content, 'productos_importados', $this->productsSchema(array_values($context['destinations'] ?? [])));
         } catch (RuntimeException $e) {
             return AiCompletion::failed($e->getMessage());
         }
@@ -220,7 +221,7 @@ final class OpenAiSalesAssistant implements SalesAssistant
     private function ensureReady(string $feature): void
     {
         if (! $this->client->ready()) {
-            throw IntegrationReadiness::exception($feature, 'La IA todavía no está lista: KipuControl debe guardar la clave de OpenAI en la consola.');
+            throw IntegrationReadiness::exception($feature, ProductName::text('La IA todavía no está lista: {producto} debe guardar la clave de OpenAI en la consola.'));
         }
     }
 }

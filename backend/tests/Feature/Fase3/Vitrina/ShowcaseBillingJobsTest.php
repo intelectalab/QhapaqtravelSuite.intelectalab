@@ -115,7 +115,7 @@ it('VT-03: una agencia sin cuenta o sin suscripción no se factura y el proceso 
     $job = new ShowcaseMonthlyFees;
     $job->handle();
 
-    expect($job->runResult)->toContain('sin cuenta en KipuControl')
+    expect($job->runResult)->toContain('sin cuenta en RutaMatriz')
         ->and($job->runWarning)->not->toBeNull()
         ->and(showcaseBillingDb()->table('platform_showcase_bookings')->where('code', $code)->value('invoice_id'))->toBeNull();
 });

@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, shortName } from "@/lib/format";
 import { SEVERITY_LABEL, guideOnly, type Assignment, type EvidenceFile, type IncidentList, type OrderDetail, type VoucherOverview } from "@/lib/operations";
 import { PAX_TYPE, SERVICE_KIND } from "@/lib/reservations";
+import { sharedHref } from "@/lib/shared-departures";
 import { EvidenceSection, ServiceCompleteAction } from "./Evidence";
 import { OrderIncidentCreateAction } from "./Incidents";
 import { NoShowAction, NoShowsCard } from "./NoShows";
@@ -113,6 +114,14 @@ export function ServicesSection({ order, editable }: { order: OrderDetail; edita
                     <b className="block truncate text-[13.5px] font-semibold">{assignment.label}</b>
                     <span className="text-xs text-fg-3">
                       {formatDate(assignment.date)} · <TimeSlot time={assignment.time} className="min-w-0 text-xs" />
+                      {assignment.shared_departure && (
+                        <>
+                          {" · "}
+                          <Link href={sharedHref(assignment.shared_departure.code)} className="font-semibold text-[var(--tint)] hover:underline">
+                            Salida compartida {assignment.shared_departure.code} · {assignment.shared_departure.passengers} pax
+                          </Link>
+                        </>
+                      )}
                     </span>
                     <span className={cn("block truncate text-[12.5px]", people.length ? "text-fg-2" : "text-warn")}>{people.length ? people.join(" · ") : guideOnly(assignment) ? "Sin guía asignado" : "Sin recursos asignados"}</span>
                     {(assignment.checked_in?.length ?? 0) > 0 && (

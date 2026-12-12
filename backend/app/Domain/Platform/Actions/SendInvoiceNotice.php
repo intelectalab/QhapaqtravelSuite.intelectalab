@@ -6,6 +6,7 @@ namespace App\Domain\Platform\Actions;
 
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\PlatformSequence;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Mail\QueuedMail;
 use Illuminate\Support\Carbon;
@@ -31,7 +32,7 @@ final class SendInvoiceNotice
         }
 
         $link = rtrim((string) config('app.frontend_url'), '/').'/admin/suscripcion/pago';
-        $this->mail->send($recipient['email'], $recipient['name'], "Actualiza tu medio de pago · factura {$number}", "Hola, equipo de {$recipient['name']}:\n\nNo pudimos cobrar la factura {$number} por S/ {$this->money($invoice->total)} (incluye IGV), con vencimiento el {$this->date($invoice->due_date)}.\n\nRegistra o actualiza tu tarjeta en este enlace para que la cobremos y tu cuenta siga activa:\n{$link}\n\nSi ya pagaste por transferencia, responde este correo con el número de operación.\n\nKipuControl");
+        $this->mail->send($recipient['email'], $recipient['name'], "Actualiza tu medio de pago · factura {$number}", ProductName::text("Hola, equipo de {$recipient['name']}:\n\nNo pudimos cobrar la factura {$number} por S/ {$this->money($invoice->total)} (incluye IGV), con vencimiento el {$this->date($invoice->due_date)}.\n\nRegistra o actualiza tu tarjeta en este enlace para que la cobremos y tu cuenta siga activa:\n{$link}\n\nSi ya pagaste por transferencia, responde este correo con el número de operación.\n\n{producto}"));
         $this->session->log(self::ENTITY, $number, 'enviar_enlace_pago', null, $recipient['email'], $actor);
 
         return $recipient['email'];
@@ -41,7 +42,7 @@ final class SendInvoiceNotice
     {
         [$invoice, $number, $recipient] = $this->load($id);
         $status = self::STATUS[$invoice->status] ?? $invoice->status;
-        $this->mail->send($recipient['email'], $recipient['name'], "Factura {$number} de KipuControl", "Hola, equipo de {$recipient['name']}:\n\nTe reenviamos la factura {$number} de tu suscripción, emitida el {$this->date($invoice->issue_date)} por S/ {$this->money($invoice->total)} (incluye IGV). Estado: {$status}.\n\nPuedes verla y descargarla desde Administración, Suscripción y uso, Facturas.\n\nKipuControl");
+        $this->mail->send($recipient['email'], $recipient['name'], ProductName::text("Factura {$number} de {producto}"), ProductName::text("Hola, equipo de {$recipient['name']}:\n\nTe reenviamos la factura {$number} de tu suscripción, emitida el {$this->date($invoice->issue_date)} por S/ {$this->money($invoice->total)} (incluye IGV). Estado: {$status}.\n\nPuedes verla y descargarla desde Administración, Suscripción y uso, Facturas.\n\n{producto}"));
         $this->session->log(self::ENTITY, $number, 'reenviar', null, $recipient['email'], $actor);
 
         return $recipient['email'];

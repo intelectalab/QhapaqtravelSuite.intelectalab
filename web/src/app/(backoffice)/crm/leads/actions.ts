@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { DuplicateMatch } from "@/lib/leads";
+import { personNameBody } from "@/lib/person-name";
 import { apiFetch } from "@/lib/server/api";
 
 export interface LeadActionState {
@@ -35,6 +36,7 @@ async function send(path: string, body: Record<string, unknown>, method: "POST" 
 
 const leadBody = (form: FormData) => ({
   name: text(form, "name"),
+  ...personNameBody(form),
   company: text(form, "company"),
   email: text(form, "email"),
   phone: text(form, "phone"),

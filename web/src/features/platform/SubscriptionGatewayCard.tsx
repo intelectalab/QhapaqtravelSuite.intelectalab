@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CircleCheck, CircleSlash, CreditCard, Loader2, PlugZap, Repeat } from "lucide-react";
 import { useState, useTransition } from "react";
 import { saveSubscriptionGateway, testSubscriptionGateway } from "@/app/plataforma/(consola)/configuracion/actions";
@@ -68,6 +69,7 @@ function TestButton({ disabled }: { disabled: boolean }) {
 }
 
 export function SubscriptionGatewayCard({ gateway }: { gateway: SubscriptionGatewaySummary }) {
+  const product = useProduct();
   const status = STATUS[gateway.status];
   const ready = gateway.credentials.length > 0 && gateway.credentials.every((item) => item.set);
 
@@ -78,7 +80,7 @@ export function SubscriptionGatewayCard({ gateway }: { gateway: SubscriptionGate
         icon={CreditCard}
         title="Cobro de suscripciones"
         action={
-          <EditSection section="subscription_gateway" version={0} action={saveSubscriptionGateway} title="Cobro de suscripciones" description="La pasarela con la que KipuControl cobra las facturas mensuales y anuales de las agencias. Las claves son de la cuenta de KipuControl, no de las agencias.">
+          <EditSection section="subscription_gateway" version={0} action={saveSubscriptionGateway} title="Cobro de suscripciones" description={`La pasarela con la que ${product.name} cobra las facturas mensuales y anuales de las agencias. Las claves son de la cuenta de ${product.name}, no de las agencias.`}>
             <GatewayFields gateway={gateway} />
           </EditSection>
         }

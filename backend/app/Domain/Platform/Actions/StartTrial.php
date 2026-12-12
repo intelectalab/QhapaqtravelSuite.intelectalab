@@ -7,6 +7,7 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Landing\Actions\RegisterSignup;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\Entitlements;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\TenantNotice;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Database\ConnectionInterface;
@@ -110,7 +111,7 @@ final class StartTrial
         });
 
         Entitlements::flush();
-        $this->notice->send($result['tenant_id'], 'Tu prueba de KipuControl está activa', "Activamos una prueba del plan {$result['plan']['name']} por {$result['days']} días, hasta el ".Carbon::parse($result['ends_at'])->format('d/m/Y').". Durante la prueba tienes todas sus funciones.\n\nAntes de que termine, registra tu tarjeta en Administración, Suscripción y uso para seguir sin interrupciones.");
+        $this->notice->send($result['tenant_id'], ProductName::text('Tu prueba de {producto} está activa'), "Activamos una prueba del plan {$result['plan']['name']} por {$result['days']} días, hasta el ".Carbon::parse($result['ends_at'])->format('d/m/Y').". Durante la prueba tienes todas sus funciones.\n\nAntes de que termine, registra tu tarjeta en Administración, Suscripción y uso para seguir sin interrupciones.");
         unset($result['tenant_id']);
 
         return $result;

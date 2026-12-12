@@ -149,7 +149,7 @@ it('sin clave guardada, la IA con OpenAI avisa que falta configurarla', function
     config(['integrations.drivers.sales_ai' => 'openai']);
     Http::fake();
 
-    expect(fn () => app(SalesAssistant::class)->complete('summary', 'Hola', []))->toThrow(Exception::class, 'KipuControl debe guardar la clave de OpenAI');
+    expect(fn () => app(SalesAssistant::class)->complete('summary', 'Hola', []))->toThrow(Exception::class, 'RutaMatriz debe guardar la clave de OpenAI');
     Http::assertNothingSent();
 });
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Operations\Support;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Errors\ApiException;
 use App\Jobs\RemindTravelDocuments;
@@ -265,7 +266,7 @@ final class TravelDocDirectory
                 'minor' => in_array($person->pax_type, ['CHD', 'INF'], true),
                 'nationality' => $person->nationality,
                 'is_lead' => (bool) $person->is_lead,
-                'doc' => $person->doc_number ? trim("{$person->doc_type} {$person->doc_number}") : null,
+                'doc' => PassengerDocument::label($person->doc_type, $person->doc_number),
                 'identity' => $identity ? ['status' => $identity->state, 'expiry' => $identity->expiry_date] : null,
                 'missing' => $missing,
                 'attention' => isset($special[$person->id]),

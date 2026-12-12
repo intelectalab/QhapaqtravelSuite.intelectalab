@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Landing\Support;
 
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Text\ArticleText;
 use Illuminate\Database\ConnectionInterface;
@@ -17,7 +18,7 @@ final class LandingBlog
 {
     public const SITE = 'kipucontrol';
 
-    public const SITES = ['kipucontrol' => 'KipuControl', 'rutaslibres' => 'Rutas Libres'];
+    public const SITES = ['kipucontrol' => '{producto}', 'rutaslibres' => 'Rutas Libres'];
 
     public const CATEGORIES = [
         'kipucontrol' => ['ventas' => 'Ventas', 'marketing-seo' => 'Marketing y SEO', 'operaciones' => 'Operaciones', 'finanzas' => 'Finanzas', 'ia' => 'IA para turismo'],
@@ -54,7 +55,7 @@ final class LandingBlog
             'featured' => $featured !== null && $category === '' && $search === '' && $site !== 'rutaslibres' ? $this->card($featured) : null,
             'popular' => $published->sortByDesc('reads')->take(3)->map(fn (object $row): array => $this->card($row))->values()->all(),
             'categories' => $this->categories($published, $site),
-            'sites' => collect(self::SITES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label, 'count' => $published->where('site', $value)->count()])->values()->all(),
+            'sites' => collect(self::SITES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => ProductName::text($label), 'count' => $published->where('site', $value)->count()])->values()->all(),
             'orders' => collect(self::ORDERS)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values()->all(),
             'filters' => ['site' => $site, 'category' => $category === '' ? null : $category, 'q' => $search === '' ? null : $search, 'order' => $order],
             'total' => $rows->count(),
@@ -75,8 +76,8 @@ final class LandingBlog
 
         return [
             ...$this->card($row),
-            'body' => (string) $row->body,
-            'faq' => array_values(array_filter((array) json_decode((string) $row->faq, true), fn ($item): bool => is_array($item) && isset($item['q'], $item['a']))),
+            'body' => ProductName::text((string) $row->body),
+            'faq' => array_values(array_map(fn (array $item): array => ['q' => ProductName::text((string) $item['q']), 'a' => ProductName::text((string) $item['a'])], array_filter((array) json_decode((string) $row->faq, true), fn ($item): bool => is_array($item) && isset($item['q'], $item['a'])))),
             'allow_comments' => (bool) $row->allow_comments,
             'useful' => ['yes' => (int) $row->useful_yes, 'no' => (int) $row->useful_no],
             'comments' => $comments,
@@ -100,14 +101,14 @@ final class LandingBlog
             'id' => (string) $row->id,
             'slug' => (string) $row->slug,
             'site' => $site,
-            'site_label' => self::SITES[$site] ?? $site,
-            'title' => (string) $row->title,
-            'title_accent' => $row->title_accent,
-            'excerpt' => (string) $row->excerpt,
+            'site_label' => ProductName::text(self::SITES[$site] ?? $site),
+            'title' => ProductName::text((string) $row->title),
+            'title_accent' => $row->title_accent === null ? null : ProductName::text((string) $row->title_accent),
+            'excerpt' => ProductName::text((string) $row->excerpt),
             'category' => $row->category,
             'category_label' => self::CATEGORIES[$site][(string) $row->category] ?? null,
             'keyword' => (string) $row->focus_keyword,
-            'author' => $row->author_name ?? $row->platform_author ?? 'Equipo KipuControl',
+            'author' => $row->author_name ?? $row->platform_author ?? ProductName::text('Equipo {producto}'),
             'author_role' => $row->author_role,
             'published_at' => Carbon::parse($row->published_at)->toIso8601String(),
             'reading_minutes' => max(1, (int) ceil(((int) $row->word_count ?: str_word_count(strip_tags((string) $row->body))) / self::WORDS_PER_MINUTE)),
@@ -127,7 +128,7 @@ final class LandingBlog
     private function comments(string $postId): array
     {
         $rows = $this->db()->table('platform_blog_comments')->where('post_id', $postId)->where('status', 'aprobado')->orderBy('created_at')->get(['id', 'code', 'parent_id', 'name', 'body', 'useful', 'staff', 'created_at']);
-        $present = fn (object $row): array => ['id' => (string) $row->id, 'code' => (string) $row->code, 'name' => (string) $row->name, 'body' => (string) $row->body, 'useful' => (int) $row->useful, 'staff' => (bool) $row->staff, 'created_at' => Carbon::parse($row->created_at)->toIso8601String()];
+        $present = fn (object $row): array => ['id' => (string) $row->id, 'code' => (string) $row->code, 'name' => ProductName::text((string) $row->name), 'body' => (string) $row->body, 'useful' => (int) $row->useful, 'staff' => (bool) $row->staff, 'created_at' => Carbon::parse($row->created_at)->toIso8601String()];
 
         return $rows->whereNull('parent_id')->map(fn (object $root): array => [
             ...$present($root),

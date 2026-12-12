@@ -9,6 +9,7 @@ use App\Domain\Finance\Support\GrowthFeatureGate;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Contracts\TravelInventory;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
@@ -248,7 +249,7 @@ final class ExternalOffers
             'editable' => $editable,
             'rule_enabled' => $this->gate->enabled(self::RULE),
             'available' => IntegrationReadiness::usable('travel_inventory'),
-            'unavailable_message' => IntegrationReadiness::usable('travel_inventory') ? null : 'Las ofertas de aéreo y hotel estarán disponibles cuando KipuControl active un GDS o banco de camas.',
+            'unavailable_message' => IntegrationReadiness::usable('travel_inventory') ? null : ProductName::text('Las ofertas de aéreo y hotel estarán disponibles cuando {producto} active un GDS o banco de camas.'),
             'external_offers' => $offers->map(fn (object $row) => [
                 'id' => $row->id,
                 'provider' => $row->provider,

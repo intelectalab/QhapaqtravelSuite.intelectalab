@@ -1,5 +1,7 @@
 "use client";
 
+import { withProduct } from "@/lib/brand";
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowLeft, ArrowUp, Headset, LoaderCircle, MessageCircle, MessageSquareText, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -101,8 +103,9 @@ function Bubble({ message }: { message: Message }) {
 }
 
 function Typing() {
+  const product = useProduct();
   return (
-    <div className="flex justify-start" aria-label="Kipu está escribiendo">
+    <div className="flex justify-start" aria-label={`${product.assistant} está escribiendo`}>
       <div className="flex items-center gap-1 rounded-[18px] rounded-bl-[6px] border border-line bg-surface-2 px-4 py-3.5">
         {[0, 160, 320].map((delay) => (
           <span key={delay} style={{ animationDelay: `${delay}ms` }} className="size-1.5 animate-bounce rounded-full bg-fg-3" />
@@ -125,6 +128,7 @@ function ActionCard({ title, text, children }: { title: string; text: string; ch
 const pill = "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition";
 
 function ChatWidget({ config, options }: { config: Ready; options: DemoOptions | null }) {
+  const product = useProduct();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(restore);
   const [session] = useState(sessionId);
@@ -187,16 +191,16 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
 
   const quick = (reply: (typeof QUICK_REPLIES)[number]) => {
     if (reply.lead) {
-      setMessages((current) => [...current, { role: "user", text: reply.prompt }, { role: "assistant", text: "Con gusto. Déjame tus datos y el equipo comercial coordina la demo contigo.", intent: "demo" }]);
+      setMessages((current) => [...current, { role: "user", text: withProduct(reply.prompt, product) }, { role: "assistant", text: "Con gusto. Déjame tus datos y el equipo comercial coordina la demo contigo.", intent: "demo" }]);
       setLead("demo");
       return;
     }
-    void send(reply.prompt);
+    void send(withProduct(reply.prompt, product));
   };
 
   const wantsLead = last?.role === "assistant" && (last.intent === "demo" || last.intent === "ventas");
   const wantsPerson = last?.role === "assistant" && !wantsLead && (last.handoff || last.intent === "persona");
-  const whatsapp = handoff.open_now && handoff.whatsapp ? whatsappLink(handoff.whatsapp, conversation) : null;
+  const whatsapp = handoff.open_now && handoff.whatsapp ? whatsappLink(handoff.whatsapp, conversation, product.name) : null;
 
   const handoffCard = (
     <ActionCard title="Hablar con una persona" text={whatsapp ? `El equipo comercial está atendiendo ahora (${handoff.hours.toLowerCase()}).` : `Nuestro equipo atiende ${handoff.hours.toLowerCase()}. Deja tus datos y te respondemos en ${handoff.response_time}.`}>
@@ -220,7 +224,7 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="kipu-chat"
-        aria-label={open ? "Cerrar el chat con Kipu" : "Abrir el chat con Kipu"}
+        aria-label={open ? `Cerrar el chat con ${product.assistant}` : `Abrir el chat con ${product.assistant}`}
         className={cn("group fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-menu text-white shadow-[0_18px_40px_-14px_rgb(14_17_32/0.7)] ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:scale-105 animate-[pop-in_520ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]", open && "max-sm:hidden")}
       >
         {open ? <X size={22} className="transition-transform duration-300 group-hover:rotate-90" /> : <MessageCircle size={23} className="transition-transform duration-300 group-hover:-rotate-6" />}
@@ -249,9 +253,9 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
             )}
             <div className="min-w-0 flex-1">
               <p id="kipu-chat-title" className="text-[15px] font-semibold text-fg">
-                {lead ? (lead === "demo" ? "Agendar una demo" : "Hablar con ventas") : "Kipu"}
+                {lead ? (lead === "demo" ? "Agendar una demo" : "Hablar con ventas") : product.assistant}
               </p>
-              <p className="text-[12px] text-fg-3">{lead ? `Te respondemos en ${handoff.response_time}` : "Asistente de KipuControl · en línea"}</p>
+              <p className="text-[12px] text-fg-3">{lead ? `Te respondemos en ${handoff.response_time}` : `Asistente de ${product.name} · en línea`}</p>
             </div>
             <button type="button" onClick={close} aria-label="Cerrar el chat" className="grid size-9 place-items-center rounded-full text-fg-3 transition hover:rotate-90 hover:bg-surface-2 hover:text-fg">
               <X size={18} />
@@ -260,7 +264,7 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
 
           {lead && options ? (
             <div className="flex-1 overflow-y-auto px-4 py-4">
-              <SalesLeadForm key={lead} options={options} source="chatbot" intent={lead} transcript={chatTranscript(conversation)} chatSession={messages.length > 0 ? session : undefined} compact />
+              <SalesLeadForm key={lead} options={options} source="chatbot" intent={lead} transcript={chatTranscript(conversation, product.assistant)} chatSession={messages.length > 0 ? session : undefined} compact />
             </div>
           ) : (
             <>

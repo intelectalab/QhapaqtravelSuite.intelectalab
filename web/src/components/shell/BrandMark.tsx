@@ -1,9 +1,23 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { DEFAULT_LOGO, type LogoMark } from "@/lib/brand";
+import { DEFAULT_LOGO, DEFAULT_PRODUCT, withProduct, type LogoMark, type ProductBrand } from "@/lib/brand";
 
 const LogoContext = createContext<LogoMark>(DEFAULT_LOGO);
+
+const ProductContext = createContext<ProductBrand>(DEFAULT_PRODUCT);
+
+export function ProductProvider({ product, children }: { product: ProductBrand; children: ReactNode }) {
+  return <ProductContext.Provider value={product}>{children}</ProductContext.Provider>;
+}
+
+export function useProduct() {
+  return useContext(ProductContext);
+}
+
+export function ProductText({ text }: { text: string }) {
+  return <>{withProduct(text, useProduct())}</>;
+}
 
 export function LogoProvider({ mark, children }: { mark: LogoMark; children: ReactNode }) {
   return <LogoContext.Provider value={mark}>{children}</LogoContext.Provider>;

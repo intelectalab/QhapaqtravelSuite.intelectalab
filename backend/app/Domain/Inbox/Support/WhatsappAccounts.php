@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 final class WhatsappAccounts
 {
-    public const MODES = ['plataforma' => 'Registro guiado de KipuControl', 'propia' => 'App de Meta propia'];
+    public const MODES = ['plataforma' => 'Registro guiado de {producto}', 'propia' => 'App de Meta propia'];
 
     public static function hash(string $wabaId): string
     {

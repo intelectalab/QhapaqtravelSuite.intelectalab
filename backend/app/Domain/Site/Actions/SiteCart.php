@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Site\Actions;
 
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -71,8 +72,11 @@ final class SiteCart
                 'locale' => 'es',
                 'status' => 'activo',
                 'promo_code' => isset($data['promo']) ? strtoupper(trim($data['promo'])) : null,
+                'attribution' => Attribution::encode(Attribution::fromInput($data)),
             ]);
             $cart = DB::table('channel_web_carts')->where('id', $cartId)->first();
+        } elseif (($incoming = Attribution::fromInput($data)) !== null) {
+            DB::table('channel_web_carts')->where('id', $cart->id)->update(['attribution' => Attribution::encode(Attribution::merge($cart->attribution ?? null, $incoming))]);
         }
 
         $line = (int) DB::table('channel_web_cart_items')->where('cart_id', $cart->id)->max('line_no') + 1;

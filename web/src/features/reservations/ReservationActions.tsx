@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonNameFields } from "@/features/crm/PersonNameFields";
+import { guessPersonName } from "@/lib/person-name";
 import { Ban, CircleX, ListX, Pencil, Plus, ShieldQuestion } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -89,7 +91,7 @@ function PassengerFields({ passenger }: { passenger?: ReservationPassenger }) {
   const [lead, setLead] = useState(passenger?.is_lead ?? false);
   return (
     <>
-      <TextField label="Nombre completo" name="full_name" required minLength={3} maxLength={150} defaultValue={passenger && !passenger.is_placeholder ? passenger.full_name : ""} placeholder="Como figura en su documento" />
+      <PersonNameFields value={passenger && !passenger.is_placeholder ? (passenger.given_names ? passenger : guessPersonName(passenger.full_name)) : undefined} />
       <ChoiceGroup label="Tipo" name="pax_type" options={Object.entries(PAX_TYPE).map(([value, label]) => ({ value, label }))} defaultValue={passenger?.pax_type ?? "ADT"} />
       <div className="grid grid-cols-[0.8fr_1.2fr] gap-3">
         <SelectField label="Documento" name="doc_type" options={[{ value: "DNI", label: "DNI" }, { value: "Pasaporte", label: "Pasaporte" }, { value: "CE", label: "Carné de extranjería" }]} defaultValue={passenger?.doc_type ?? ""} placeholder="Elegir" />

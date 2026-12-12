@@ -8,6 +8,7 @@ import { accountCookie, cartCookie, NO_EXTRAS, orderCookie, SITE_CURRENCY_COOKIE
 import { parseSiteLocale, SITE_LOCALE_COOKIE } from "@/lib/site-i18n";
 import { authenticationResult, type GatewaySession, type PayResult, type SessionResult } from "@/lib/payment-gateway";
 import type { SiteTagsPayload } from "@/lib/site-tags";
+import type { AttributionPair } from "@/lib/attribution";
 import { captchaHeaders } from "@/lib/server/captcha";
 import { apiFetch } from "@/lib/server/api";
 import { accountFetch, accountToken, cartHeaders, readSite, sendSite, siteBase, siteRequestHeaders } from "@/lib/server/site";
@@ -19,6 +20,16 @@ function text(form: FormData, key: string): string | undefined {
 
 function list(form: FormData, key: string): string[] {
   return form.getAll(key).filter((value): value is string => typeof value === "string" && value !== "");
+}
+
+function attribution(form: FormData): unknown {
+  const raw = text(form, "attribution");
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
 }
 
 function flag(form: FormData, key: string): boolean {
@@ -61,6 +72,7 @@ export async function sendLead(agencia: string, _state: SiteFormState, form: For
       preferred_contact: text(form, "preferred_contact"),
       comments: text(form, "comments"),
       consent: flag(form, "consent"),
+      attribution: attribution(form),
     },
     "No pudimos enviar tu solicitud.",
     form,
@@ -71,7 +83,7 @@ export async function sendContact(agencia: string, _state: SiteFormState, form: 
   return submit(
     agencia,
     "/contact",
-    { name: text(form, "name"), email: text(form, "email"), phone: text(form, "phone"), reason: text(form, "reason"), reservation: text(form, "reservation"), message: text(form, "message"), consent: flag(form, "consent") },
+    { name: text(form, "name"), email: text(form, "email"), phone: text(form, "phone"), reason: text(form, "reason"), reservation: text(form, "reservation"), message: text(form, "message"), consent: flag(form, "consent"), attribution: attribution(form) },
     "No pudimos enviar tu mensaje.",
     form,
   );
@@ -199,7 +211,7 @@ export async function placeOrder(agencia: string, _state: SiteFormState, form: F
   if (!token) return { status: "error", message: "Tu carrito expiró. Vuelve a elegir tus fechas." };
   let payload: Record<string, unknown> = {};
   try {
-    payload = JSON.parse(String(form.get("payload") ?? "{}"));
+    payload = { ...JSON.parse(String(form.get("payload") ?? "{}")), attribution: attribution(form) };
   } catch {
     return { status: "error", message: "No pudimos leer tus datos. Vuelve a intentarlo." };
   }
@@ -397,10 +409,10 @@ async function chatSession(agencia: string): Promise<{ session: string; token: s
   return session && token ? { session, token } : null;
 }
 
-export async function openSiteChat(agencia: string, input: { name: string; contact: string; message: string; consent: boolean }): Promise<ChatResult> {
+export async function openSiteChat(agencia: string, input: { name: string; contact: string; message: string; consent: boolean; attribution?: AttributionPair | null }): Promise<ChatResult> {
   const contact = input.contact.trim();
   const email = contact.includes("@") ? contact : null;
-  const result = await sendSite<{ session: string; token: string; messages: ChatMessage[] }>(agencia, "/chat/sessions", { name: input.name, email, whatsapp: email ? null : contact, message: input.message, consent: input.consent });
+  const result = await sendSite<{ session: string; token: string; messages: ChatMessage[] }>(agencia, "/chat/sessions", { name: input.name, email, whatsapp: email ? null : contact, message: input.message, consent: input.consent, attribution: input.attribution ?? undefined });
   if (!result.ok || !result.data) return { messages: null, message: result.status === 429 ? "Recibimos muchos mensajes seguidos. Intenta en un minuto." : (result.error?.message ?? "No pudimos abrir el chat."), errors: fieldErrors(result.error?.errors) };
   (await cookies()).set(chatCookie(agencia), `${result.data.session}.${result.data.token}`, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 7 * 86_400 });
   return { messages: result.data.messages, message: null };

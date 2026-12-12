@@ -34,9 +34,9 @@ final class ConsoleInvitations
 
     public function send(PlatformUser $user, string $token): void
     {
-        $body = "Hola {$user->name}:\n\nTe dieron acceso a la consola de KipuControl con el rol «{$user->roleLabel()}».\n\nCrea tu contraseña aquí (el enlace vence en ".self::HOURS." horas):\n{$this->link($token)}\n\nAl entrar por primera vez configurarás la verificación en dos pasos con Google Authenticator o Microsoft Authenticator. Nunca te enviaremos tu contraseña por correo.";
+        $body = ProductName::text("Hola {$user->name}:\n\nTe dieron acceso a la consola de {producto} con el rol «{$user->roleLabel()}».\n\nCrea tu contraseña aquí (el enlace vence en ").self::HOURS." horas):\n{$this->link($token)}\n\nAl entrar por primera vez configurarás la verificación en dos pasos con Google Authenticator o Microsoft Authenticator. Nunca te enviaremos tu contraseña por correo.";
 
-        app(QueuedMail::class)->send((string) $user->email, (string) $user->name, 'Tu acceso a la consola de KipuControl', $body);
+        app(QueuedMail::class)->send((string) $user->email, (string) $user->name, ProductName::text('Tu acceso a la consola de {producto}'), $body);
     }
 
     public function pending(PlatformUser $user): ?object

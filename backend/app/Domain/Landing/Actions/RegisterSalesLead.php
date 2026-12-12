@@ -8,6 +8,7 @@ use App\Domain\Landing\Support\LandingChatSessions;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Http\Requests\DemoRequestStoreRequest;
 use App\Domain\Platform\Http\Requests\TenantProvisionRequest;
+use App\Domain\Platform\Support\ProductName;
 use App\Jobs\ChatHandoff;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
@@ -75,7 +76,7 @@ final class RegisterSalesLead
         $plan = filled($data['plan'] ?? null) ? $db->table('plans')->where('code', $data['plan'])->where('status', 'active')->first(['id']) : null;
         $message = trim(implode("\n\n", array_filter([
             $data['message'] ?? null,
-            isset($data['transcript']) ? "Conversación con Kipu:\n".$data['transcript'] : null,
+            isset($data['transcript']) ? ProductName::text("Conversación con {asistente}:\n").$data['transcript'] : null,
             ! empty($data['utm']) ? 'Campaña: '.collect($data['utm'])->map(fn ($value, $key) => "{$key}={$value}")->implode(', ') : null,
         ])));
 

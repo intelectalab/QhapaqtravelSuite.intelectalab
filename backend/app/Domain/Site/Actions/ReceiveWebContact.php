@@ -8,6 +8,7 @@ use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Inbox\Support\InboxNotices;
 use App\Domain\Inbox\Support\InboxResponseTimes;
 use App\Domain\Inbox\Support\MessageCipher;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Carbon;
@@ -40,6 +41,7 @@ final class ReceiveWebContact
             'phone' => $data['phone'] ?? null,
             'adults' => 1,
             'comments' => $data['message'],
+            ...Attribution::only($data),
         ], 'contacto') : null;
         $client = DB::table('crm_clients')->whereNull('deleted_at')->where('email_norm', $email)->value('id');
         $reservation = isset($data['reservation']) ? DB::table('booking_reservations')->whereNull('deleted_at')->where('code', Str::upper(trim($data['reservation'])))->first(['id', 'client_id']) : null;
@@ -65,6 +67,7 @@ final class ReceiveWebContact
             'last_inbound_at' => $now,
             'last_message_at' => $now,
             'unread_count' => 1,
+            'attribution' => Attribution::encode(Attribution::fromInput($data)),
         ]);
         DB::table('collab_messages')->insert([
             'id' => (string) Str::uuid7(),

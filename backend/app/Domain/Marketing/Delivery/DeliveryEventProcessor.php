@@ -9,6 +9,7 @@ use App\Domain\Marketing\Support\DeliveryReceipts;
 use App\Domain\Marketing\Support\EmailBlocks;
 use App\Domain\Marketing\Support\MarketingMeasurement;
 use App\Domain\Marketing\Support\MessageEvents;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Tenancy\TenantDatabase;
@@ -113,7 +114,7 @@ final class DeliveryEventProcessor
     private function engagement(DeliveryEvent $event, MessageEvents $events, MarketingMeasurement $measurement, ?array $found): array
     {
         if ($found === null || $measurement->values()['own_tracking'] !== 'nunca') {
-            return ['result' => 'ignorado', 'message' => 'Las aperturas y los clics se miden con el seguimiento propio de KipuControl.'];
+            return ['result' => 'ignorado', 'message' => ProductName::text('Las aperturas y los clics se miden con el seguimiento propio de {producto}.')];
         }
 
         $automated = CampaignTracking::automated($event->userAgent);

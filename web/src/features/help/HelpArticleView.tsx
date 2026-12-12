@@ -1,4 +1,5 @@
 import { ArrowUpRight, History, Info } from "lucide-react";
+import { ProductText } from "@/components/shell/BrandMark";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -68,7 +69,7 @@ export function HelpArticleView({ article, realm, actions, editing = false }: { 
               <ol className="flex flex-col gap-2.5">
                 {article.history.map((entry) => (
                   <li key={entry.code} className="border-l-2 border-accent/30 pl-3">
-                    <b className="block text-[13px] font-semibold">{HELP_ACTIONS[entry.action] ?? entry.action}</b>
+                    <b className="block text-[13px] font-semibold"><ProductText text={HELP_ACTIONS[entry.action] ?? entry.action} /></b>
                     <span className="block text-[12px] text-fg-3">
                       {entry.actor ?? "Sistema"} · {formatDateTime(entry.at)}
                     </span>

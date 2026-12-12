@@ -64,6 +64,11 @@ const CHECKIN_RULES: { key: string; label: string; hint: string }[] = [
   { key: "qr_offline", label: "Escáner QR sin conexión", hint: "La app guarda los pases de los servicios del día del guía o conductor y valida el QR aunque no haya señal. Los ingresos se envían al volver la conexión; si dos teléfonos registran el mismo pase, se conserva la hora más temprana. Apagado, sin señal se marca al pasajero en la lista del servicio." },
 ];
 
+const SHARED_RULES: { key: string; label: string; hint: string }[] = [
+  { key: "shared_auto_join", label: "Unir solas las reservas a su salida", hint: "Al crearse la orden operativa de una reserva con un producto de modalidad Compartido, su tour o traslado se une a la salida abierta del mismo producto, fecha y hora, o crea una nueva. Apagado, cada reserva se asigna por separado como un servicio privado." },
+  { key: "shared_split_language", label: "Separar las salidas por idioma", hint: "Un grupo en inglés y otro en español del mismo tour salen en salidas distintas, cada una con su guía. Apagado, todas las reservas de esa hora van juntas." },
+];
+
 const CANCEL_TOTAL_REASONS = [
   { value: "01", label: "01 · Anulación de la operación" },
   { value: "06", label: "06 · Devolución total" },
@@ -557,6 +562,13 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                 ))}
               </div>
               <div className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4">
+                <p className="text-[13px] font-semibold text-fg">Salidas compartidas</p>
+                {SHARED_RULES.map((rule) => (
+                  <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={Boolean(ops[rule.key])} hint={rule.hint} />
+                ))}
+                <TextField label="Hora de corte del mínimo (h antes)" name="shared_cutoff_hours" type="number" inputMode="numeric" min={0} max={240} required defaultValue={ops.shared_cutoff_hours ?? 48} hint="Cuántas horas antes de la salida se avisa a operaciones si todavía no llega al mínimo de pasajeros del producto." />
+              </div>
+              <div className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4">
                 <p className="text-[13px] font-semibold text-fg">Check-in con QR</p>
                 {CHECKIN_RULES.map((rule) => (
                   <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={Boolean(ops[rule.key])} hint={rule.hint} />
@@ -593,6 +605,7 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
         {[
           { title: "Si un pasajero no se presenta", rules: NO_SHOW_RULES, info: null },
           { title: "Avisos y documentos", rules: NOTICE_RULES, info: "Apagados por defecto: el aviso del convenio sale solo por la campana del portal B2B, las ofertas de aéreo y hotel quedan solo en la cotización interna y un documento aprobado ya no se puede reemplazar desde el portal." },
+          { title: "Salidas compartidas", rules: SHARED_RULES, info: `Encendidos por defecto: la propuesta de salidas compartidas pide unir solas las reservas y separar los grupos por idioma. El aviso de mínimo sale ${ops.shared_cutoff_hours ?? 48} horas antes de la salida.` },
           { title: "Check-in con QR", rules: CHECKIN_RULES, info: "El servicio en curso viene apagado por defecto: la especificación del escáner (19 §6) no lo exige; la regla OPS-BR-50 lo pide solo para el check-in manual de la app. El escaneo sin conexión viene encendido: usa el modo sin conexión de la app (05 PROC-058) y el servidor resuelve los duplicados al sincronizar. Con la regla R-QR-CHECKIN apagada por la agencia, el escáner y el manifiesto responden 403; si el plan ya no la incluye, los pases emitidos siguen sirviendo." },
         ].map((group) => (
           <div key={group.title}>

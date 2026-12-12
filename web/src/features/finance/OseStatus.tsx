@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Check, FileCheck2, Plug, ShieldAlert } from "lucide-react";
 import { selectOse } from "@/app/(backoffice)/finanzas/facturacion/ose-actions";
 import { Badge } from "@/components/ui/Badge";
@@ -31,6 +32,7 @@ export function OseProgress({ status }: { status: OseStatus }) {
 }
 
 function OseChooseAction({ data }: { data: AgencyOse }) {
+  const product = useProduct();
   const options = [{ value: "", label: "Sin OSE (modo simulado)" }, ...data.options.map((option) => ({ value: option.code, label: option.name }))];
 
   return (
@@ -38,7 +40,7 @@ function OseChooseAction({ data }: { data: AgencyOse }) {
       label={data.provider ? "Cambiar OSE" : "Elegir OSE"}
       formId="ose-select"
       title="Proveedor de facturación electrónica"
-      description="Elige uno de los OSE homologados por KipuControl. Tu RUC lo designa ante SUNAT; después KipuControl carga tus credenciales y prueba la conexión."
+      description={`Elige uno de los OSE homologados por ${product.name}. Tu RUC lo designa ante SUNAT; después ${product.name} carga tus credenciales y prueba la conexión.`}
       submitLabel="Guardar"
       action={selectOse}
       initial={{ message: null, done: false }}
@@ -51,8 +53,8 @@ function OseChooseAction({ data }: { data: AgencyOse }) {
       {() => (
         <div className="flex flex-col gap-3">
           <SelectField label="OSE" name="code" options={options} defaultValue={data.provider?.code ?? ""} />
-          {data.options.length === 0 && <p className="text-[12.5px] text-fg-3">KipuControl todavía no homologa ningún OSE. Mientras tanto se emite en modo simulado.</p>}
-          {data.provider && <p className="text-[12.5px] text-fg-2">Al cambiar de OSE se borran las credenciales cargadas y KipuControl debe volver a cargarlas y probar la conexión.</p>}
+          {data.options.length === 0 && <p className="text-[12.5px] text-fg-3">{product.name} todavía no homologa ningún OSE. Mientras tanto se emite en modo simulado.</p>}
+          {data.provider && <p className="text-[12.5px] text-fg-2">Al cambiar de OSE se borran las credenciales cargadas y {product.name} debe volver a cargarlas y probar la conexión.</p>}
         </div>
       )}
     </PanelAction>

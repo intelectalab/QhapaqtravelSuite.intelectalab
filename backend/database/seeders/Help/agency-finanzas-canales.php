@@ -153,7 +153,7 @@ return [
         'title' => 'Facturación',
         'summary' => 'Facturas, boletas y notas de crédito y de débito electrónicas, su envío al OSE que eligió la agencia y su entrega al cliente con el XML y el CDR.',
         'steps' => [
-            ['title' => 'Elegir el OSE', 'text' => 'El recuadro de arriba indica si emites en modo simulado o conectado y qué falta. Con permiso de administración pulsa «Elegir OSE» y escoge uno de los homologados por KipuControl. Después KipuControl carga tus credenciales y prueba la conexión; los pasos se marcan en el mismo recuadro.'],
+            ['title' => 'Elegir el OSE', 'text' => 'El recuadro de arriba indica si emites en modo simulado o conectado y qué falta. Con permiso de administración pulsa «Elegir OSE» y escoge uno de los homologados por {producto}. Después {producto} carga tus credenciales y prueba la conexión; los pasos se marcan en el mismo recuadro.'],
             ['title' => 'Emitir un comprobante', 'text' => 'En «Cobrado por facturar» pulsa «Emitir» junto al cobro. Elige factura o boleta, revisa documento, nombre, tipo de adquirente e importe. El panel valida los datos y calcula base, IGV y total mientras escribes. Confirma con «Validar y emitir».'],
             ['title' => 'Seguir la respuesta del OSE', 'text' => 'Un comprobante emitido o en cola muestra «Consultar respuesta del OSE». Si queda observado, usa «Corregir y reenviar» para ajustar el tipo de cambio o la descripción y pulsa «Reenviar al OSE».'],
             ['title' => 'Entregar al cliente', 'text' => 'En un comprobante aceptado pulsa «Entregar al cliente». Si dejas vacío el correo se usa el del cliente; además queda disponible en su portal. Después el botón cambia a «Reenviar al cliente».'],
@@ -490,13 +490,15 @@ return [
             ['title' => 'Ver la evolución', 'text' => '«Ventas por mes» compara los seis meses y destaca el actual. «Leads y cotizaciones por mes» muestra cuántos se crearon en cada uno.'],
             ['title' => 'Revisar la conversión', 'text' => 'Los indicadores «Conversión de leads», «Cotizaciones ganadas» y «Cobranza» resumen la eficiencia del embudo. «Embudo de cotizaciones» reparte propuestas y leads por estado.'],
             ['title' => 'Analizar canales y deuda', 'text' => '«Antigüedad de la deuda» muestra lo vencido por tramos, y «Ventas por canal» y «Ventas por asesor» reparten la venta del período.'],
+            ['title' => 'Medir el ingreso por campaña', 'text' => 'La pestaña «Campañas» suma, por cada campaña, los leads que trajo, cuántos terminaron en una reserva vendida, el ticket promedio y el ingreso cerrado. La tabla usa el último contacto; la columna «Ingreso primer contacto» y el gráfico comparan cuánto se lleva cada campaña si el crédito va al anuncio con que la persona llegó la primera vez.'],
         ],
         'faqs' => [
             ['question' => '¿Cómo se calculan ventas y margen?', 'answer' => 'Ventas son las reservas confirmadas en soles, con el tipo de cambio de cada reserva. Margen es la venta menos el costo de los servicios no cancelados.'],
             ['question' => '¿Por qué solo veo mis números?', 'answer' => 'Los asesores ven los indicadores de su propia cartera y no tienen el bloque «Ventas por asesor». Gerencia ve toda la agencia.'],
             ['question' => '¿Puedo cambiar el período?', 'answer' => 'No. El reporte cubre siempre los últimos seis meses. Para el detalle por reserva usa «Rentabilidad».'],
+            ['question' => '¿De dónde sale la campaña de cada lead?', 'answer' => 'Del enlace con que la persona llegó al sitio, al widget o al chat: los parámetros utm del anuncio, el identificador de clic de Google, Meta o TikTok, o la página de procedencia. Se guarda el primer y el último contacto en el lead, y la oportunidad y la reserva lo heredan. Los leads cargados a mano o por teléfono quedan como «Sin origen registrado».'],
         ],
-        'keywords' => ['kpi', 'indicadores', 'ventas', 'conversión', 'dashboard', 'estadísticas'],
+        'keywords' => ['kpi', 'indicadores', 'ventas', 'conversión', 'dashboard', 'estadísticas', 'campañas', 'atribución', 'utm'],
         'roles' => [],
     ],
 ];

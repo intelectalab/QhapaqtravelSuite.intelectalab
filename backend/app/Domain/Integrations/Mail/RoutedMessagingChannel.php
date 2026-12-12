@@ -10,6 +10,7 @@ use App\Domain\Integrations\Data\OutboundMessage;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Platform\Support\MailSenderName;
 use App\Domain\Platform\Support\NotificationThrottler;
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -74,7 +75,7 @@ final class RoutedMessagingChannel implements MessagingChannel
         } catch (Throwable $exception) {
             report($exception);
 
-            return AdapterResult::transient('No pudimos enviar el correo con la cuenta de KipuControl.');
+            return AdapterResult::transient(ProductName::text('No pudimos enviar el correo con la cuenta de {producto}.'));
         }
     }
 

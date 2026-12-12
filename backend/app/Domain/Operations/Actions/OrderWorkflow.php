@@ -10,6 +10,7 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\OrderDirectory;
 use App\Domain\Operations\Support\OrderFlow;
+use App\Domain\Operations\Support\SharedDepartures;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Sequences\SequenceService;
@@ -31,6 +32,7 @@ final class OrderWorkflow
         private readonly OpsCommon $common,
         private readonly AuditLogger $audit,
         private readonly OrderDirectory $directory,
+        private readonly SharedDepartures $departures,
     ) {}
 
     public function create(string $reservationCode, string $coordinatorId, User $actor): string
@@ -71,8 +73,12 @@ final class OrderWorkflow
                 DB::table('ops_order_tasks')->insert(['order_id' => $orderId, 'title' => $title, 'position' => $position, 'created_by' => $actor->getKey()]);
             }
 
+            $created = [];
+
             foreach ($services as $service) {
+                $created[] = $assignmentId = (string) Str::uuid7();
                 DB::table('ops_assignments')->insert([
+                    'id' => $assignmentId,
                     'order_id' => $orderId,
                     'reservation_service_id' => $service->id,
                     'service_date' => $service->service_date,
@@ -84,6 +90,11 @@ final class OrderWorkflow
             }
 
             $this->audit->log('Orden operativa', $code, 'crear', null, "{$reservation->code} · ".count($services).' servicios');
+
+            foreach ($created as $assignmentId) {
+                $this->departures->attach($assignmentId, $actor);
+            }
+
             app(ReservationNotices::class)->orderCreated($orderId, $code, DB::table('ops_orders')->where('id', $orderId)->value('coordinator_id'), (string) $actor->getKey());
 
             return $code;

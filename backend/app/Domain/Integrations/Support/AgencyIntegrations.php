@@ -8,6 +8,7 @@ use App\Domain\Inbox\Support\WhatsappAccounts;
 use App\Domain\Integrations\Mail\AgencyMailbox;
 use App\Domain\Integrations\Payments\AgencyPaymentGateways;
 use App\Domain\Platform\Support\OseCatalog;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 
@@ -38,7 +39,7 @@ final class AgencyIntegrations
             'label' => $row['label'],
             'description' => $row['description'],
             'status' => $status,
-            'detail' => $simulated ? IntegrationCatalog::TRIAL_SIMULATION[$key] : ($detail ?? ($status === 'conectado' ? null : $row['missing'])),
+            'detail' => $simulated ? IntegrationCatalog::TRIAL_SIMULATION[$key] : ($detail ?? ($status === 'conectado' ? null : ProductName::text($row['missing']))),
             'usable' => ! $enforced || $key === 'email' || ($status === 'conectado' && $real) || $simulated,
             'href' => $row['href'],
             'cta' => $status === 'conectado' ? 'Ver conexión' : $row['cta'],

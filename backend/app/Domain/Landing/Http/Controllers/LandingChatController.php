@@ -7,6 +7,7 @@ namespace App\Domain\Landing\Http\Controllers;
 use App\Domain\Landing\Actions\AnswerLandingChat;
 use App\Domain\Landing\Actions\UpdateLandingChat;
 use App\Domain\Landing\Support\LandingChatSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Showcase\Http\Controllers\PlatformShowcaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,7 +48,7 @@ final class LandingChatController
             'sales_email' => ['nullable', 'email:rfc', 'max:190'],
             'retention_days' => ['sometimes', 'integer', "between:{$keepFrom},{$keepTo}"],
         ], [
-            'enabled.*' => 'Indica si Kipu queda encendido.',
+            'enabled.*' => ProductName::text('Indica si {asistente} queda encendido.'),
             'welcome.*' => 'El mensaje de bienvenida va de 10 a 280 caracteres.',
             'max_messages.*' => "Las preguntas por conversación van de {$maxFrom} a {$maxTo}.",
             'per_ip_hour.*' => "Las preguntas por hora van de {$ipFrom} a {$ipTo}.",

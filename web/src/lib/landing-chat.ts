@@ -58,8 +58,8 @@ export interface LandingChatUsage {
 export const QUICK_REPLIES: { label: string; prompt: string; lead?: true }[] = [
   { label: "Ver precios", prompt: "¿Cuánto cuestan los planes y qué incluye cada uno?" },
   { label: "Agendar una demo", prompt: "Quiero agendar una demo.", lead: true },
-  { label: "Rutas Libres", prompt: "¿Qué es Rutas Libres y cómo se relaciona con KipuControl?" },
-  { label: "Facturación SUNAT", prompt: "¿KipuControl emite comprobantes electrónicos para SUNAT?" },
+  { label: "Rutas Libres", prompt: "¿Qué es Rutas Libres y cómo se relaciona con {producto}?" },
+  { label: "Facturación SUNAT", prompt: "¿{producto} emite comprobantes electrónicos para SUNAT?" },
   { label: "Cupos y cobros", prompt: "¿Cómo controlo los cupos de mis salidas y los cobros de cada reserva?" },
 ];
 
@@ -90,8 +90,8 @@ export function chatBlocks(text: string): ChatBlock[] {
   return blocks;
 }
 
-export function chatTranscript(turns: ChatTurn[], max = TRANSCRIPT_MAX): string {
-  const lines = turns.map((turn) => `${turn.role === "user" ? "Visitante" : "Kipu"}: ${turn.text.replace(/\s+/g, " ").trim()}`);
+export function chatTranscript(turns: ChatTurn[], assistant: string, max = TRANSCRIPT_MAX): string {
+  const lines = turns.map((turn) => `${turn.role === "user" ? "Visitante" : assistant}: ${turn.text.replace(/\s+/g, " ").trim()}`);
   let text = lines.join("\n");
   while (text.length > max && lines.length > 1) {
     lines.shift();
@@ -100,9 +100,9 @@ export function chatTranscript(turns: ChatTurn[], max = TRANSCRIPT_MAX): string 
   return text.slice(-max);
 }
 
-export function whatsappLink(number: string, turns: ChatTurn[]): string {
+export function whatsappLink(number: string, turns: ChatTurn[], product: string): string {
   const questions = turns.filter((turn) => turn.role === "user").slice(-3).map((turn) => `- ${turn.text.replace(/\s+/g, " ").trim()}`);
-  const summary = ["Hola, vengo del chat de KipuControl.", ...(questions.length > 0 ? ["Consulté:", ...questions] : [])].join("\n");
+  const summary = [`Hola, vengo del chat de ${product}.`, ...(questions.length > 0 ? ["Consulté:", ...questions] : [])].join("\n");
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(summary.slice(0, 900))}`;
 }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Admin\Support;
 
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -142,8 +143,8 @@ final class TenantBackupPackage
         $sheets = count($data['counts']);
         $size = number_format($bytes / 1048576, 1, ',', ' ');
 
-        return <<<TXT
-            Respaldo de {$name} en KipuControl
+        return ProductName::text(<<<TXT
+            Respaldo de {$name} en {producto}
             Generado el {$when}
 
             Qué contiene
@@ -158,7 +159,7 @@ final class TenantBackupPackage
             Qué no contiene
             - Contraseñas, claves de integraciones ni tokens de acceso.
 
-            Este archivo es una copia de tus datos para guardarla fuera de KipuControl. Guárdalo en un lugar seguro: contiene datos personales de tus clientes y pasajeros.
-            TXT;
+            Este archivo es una copia de tus datos para guardarla fuera de {producto}. Guárdalo en un lugar seguro: contiene datos personales de tus clientes y pasajeros.
+            TXT);
     }
 }

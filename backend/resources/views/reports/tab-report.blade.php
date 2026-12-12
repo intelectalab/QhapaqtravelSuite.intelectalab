@@ -72,7 +72,7 @@
     <div class="rule"><span></span></div>
 </header>
 <footer>
-    <table class="band"><tr><td>{{ $agency['name'] }} · Confidencial, uso interno · KipuControl</td></tr></table>
+    <table class="band"><tr><td>{{ $agency['name'] }} · Confidencial, uso interno · {{ \App\Domain\Platform\Support\ProductName::current()->name() }}</td></tr></table>
 </footer>
 
 <h1>{{ $report['title'] }}</h1>

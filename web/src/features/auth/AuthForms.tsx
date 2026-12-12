@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CircleAlert, Copy, KeyRound, Lock, Mail, ShieldCheck, Smartphone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -96,6 +97,7 @@ interface MfaSetupFormProps {
 }
 
 export function MfaSetupForm({ begin, finish, next, switchHref, reason = "Tu rol la exige." }: MfaSetupFormProps) {
+  const product = useProduct();
   const [key, setKey] = useState<MfaSetupState>({ message: null });
   const [starting, startTransition] = useTransition();
   const [state, action, pending] = useActionState(finish, { message: null });
@@ -153,7 +155,7 @@ export function MfaSetupForm({ begin, finish, next, switchHref, reason = "Tu rol
                   <b className="text-fg">1.</b> En tu aplicación elige <b className="text-fg">Agregar</b> y luego <b className="text-fg">Escanear un código QR</b>:
                 </span>
                 <span className="self-center rounded-2xl border border-line bg-white p-2.5" data-testid="mfa-qr">
-                  <Image src={key.qr} alt="Código QR para agregar KipuControl a tu aplicación" width={176} height={176} unoptimized className="block h-44 w-44" />
+                  <Image src={key.qr} alt={`Código QR para agregar ${product.name} a tu aplicación`} width={176} height={176} unoptimized className="block h-44 w-44" />
                 </span>
               </li>
             )}

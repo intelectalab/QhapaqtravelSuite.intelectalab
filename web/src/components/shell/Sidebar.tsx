@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, ChevronsUpDown, Lock, LogOut, PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
 import Link from "next/link";
@@ -36,6 +37,7 @@ interface SidebarProps {
 export const navKey = (href: string) => href.replace(/^\/+|\/+$/g, "").replaceAll("/", "-");
 
 export function Sidebar({ collapsed, onToggle, onExpand, onNavigate, tagged = true }: SidebarProps) {
+  const product = useProduct();
   const pathname = usePathname();
   const { groups, account, navigation } = useWorkspace();
   const activeGroup = groupFor(pathname, groups);
@@ -68,7 +70,7 @@ export function Sidebar({ collapsed, onToggle, onExpand, onNavigate, tagged = tr
         </span>
         {!collapsed && (
           <span className="min-w-0 leading-tight">
-            <b className="block text-base font-bold tracking-tight text-white">KipuControl</b>
+            <b className="block text-base font-bold tracking-tight text-white">{product.name}</b>
           </span>
         )}
         <button

@@ -9,6 +9,7 @@ import { ANALYTICS_CONSENT_KEY, COOKIE_POLICY_VERSION, COOKIE_PREFERENCES_EVENT,
 import { parseConsent as parseStoredConsent, type SiteConsent as Consent } from "@/lib/site-tags";
 import { useStoredValue } from "@/lib/useStoredValue";
 import { uuid } from "@/lib/uuid";
+import { AttributionCapture } from "./AttributionCapture";
 import { useSite } from "./SiteContext";
 import { SiteTags } from "./SiteTags";
 
@@ -92,6 +93,7 @@ function sessionId(): string {
 export function SiteAnalytics({ nonce }: { nonce?: string }) {
   return (
     <>
+      <AttributionCapture />
       <SiteTags nonce={nonce} />
       <CookieBanner />
     </>

@@ -76,7 +76,7 @@ export interface ProcessMapData {
   scope: "own" | "tenant";
 }
 
-export type ReportKey = "comercial" | "cotizaciones" | "reservas" | "operaciones" | "finanzas" | "proveedores" | "clientes";
+export type ReportKey = "comercial" | "campanas" | "cotizaciones" | "reservas" | "operaciones" | "finanzas" | "proveedores" | "clientes";
 
 export type ReportValueFormat = "money" | "number" | "percent" | "hours" | "days" | "rating" | "text" | "date" | "datetime" | "status";
 

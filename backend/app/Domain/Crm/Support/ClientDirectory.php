@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Support;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Crm\Actions\ArcoRequests;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -53,6 +54,7 @@ final class ClientDirectory
             'birth_date' => $row->birth_date,
             'doc_type' => $row->doc_type,
             'doc_number' => $row->doc_number,
+            ...PersonName::of($row),
             'owner_id' => $row->owner_id,
             'trips' => $trips->values(),
             'quotes' => DB::table('quote_quotes')->where('client_id', $row->id)->whereNull('deleted_at')->when($only, fn ($query) => $query->where('owner_id', $only))->orderByDesc('created_at')
@@ -89,7 +91,7 @@ final class ClientDirectory
             ->whereNull('c.deleted_at')
             ->groupBy('c.id', 'u.id')
             ->select([
-                'c.id', 'c.code', 'c.kind', 'c.name', 'c.doc_type', 'c.doc_number', 'c.email', 'c.phone', 'c.city', 'c.country',
+                'c.id', 'c.code', 'c.kind', 'c.name', 'c.given_names', 'c.paternal_surname', 'c.maternal_surname', 'c.doc_type', 'c.doc_number', 'c.email', 'c.phone', 'c.city', 'c.country',
                 'c.segment_code', 'c.owner_id', 'c.nps_last', 'c.tags', 'c.birth_date', 'c.created_at', 'u.name as owner_name', 'u.avatar_color as owner_color',
             ])
             ->selectRaw("count(r.id) filter (where {$counted}) as trips")
@@ -156,7 +158,7 @@ final class ClientDirectory
             ->unique('full_name')
             ->map(fn (object $passenger) => [
                 'name' => $passenger->full_name,
-                'document' => trim(($passenger->doc_type ?? '').' '.($passenger->doc_number ?? '')),
+                'document' => (string) PassengerDocument::label($passenger->doc_type, $passenger->doc_number),
                 'diet' => $passenger->diet_notes ?? '',
             ])
             ->values();

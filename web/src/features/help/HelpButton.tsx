@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowRight, BookOpen, CircleHelp, Compass, Pencil } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -108,6 +109,7 @@ function PanelContent({ screen, pending, failed, realm, close }: { screen: HelpS
 }
 
 export function HelpButton({ realm, path, label = "Ayuda de esta pantalla" }: { realm: HelpRealm; path?: string; label?: string }) {
+  const product = useProduct();
   const currentPath = usePathname();
   const pathname = path ?? currentPath;
   const [open, setOpen] = useState(false);
@@ -169,7 +171,7 @@ export function HelpButton({ realm, path, label = "Ayuda de esta pantalla" }: { 
         open={open}
         onOpenChange={setOpen}
         title={article?.title ?? "Ayuda"}
-        description={article ? (path ? "Ayuda del panel que tienes abierto." : "Ayuda de la pantalla en la que estás.") : "Guías y respuestas para trabajar en KipuControl."}
+        description={article ? (path ? "Ayuda del panel que tienes abierto." : "Ayuda de la pantalla en la que estás.") : `Guías y respuestas para trabajar en ${product.name}.`}
         footer={
           <>
             {article && screen?.can_manage && (

@@ -1,4 +1,5 @@
 import { CloudOff } from "lucide-react";
+import { currentProduct, productText } from "@/lib/server/brand";
 import type { Metadata } from "next";
 import { landingAlternates } from "@/lib/landing-seo";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -19,13 +20,13 @@ import { trialDays } from "@/lib/software";
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Planes y precios",
-    description: "Planes de KipuControl para agencias de viaje: precios mensuales y anuales en soles, límites, funciones y adicionales.",
+    description: await productText("Planes de {producto} para agencias de viaje: precios mensuales y anuales en soles, límites, funciones y adicionales."),
     alternates: landingAlternates(`${await softwareOrigin()}/software/planes`),
   };
 }
 
 export default async function PlanesPage({ searchParams }: PageProps<"/software/planes">) {
-  const [{ ciclo }, catalog, options, origin] = await Promise.all([searchParams, getPlansCatalog(), getDemoOptions(), softwareOrigin()]);
+  const [{ ciclo }, catalog, options, origin, product] = await Promise.all([searchParams, getPlansCatalog(), getDemoOptions(), softwareOrigin(), currentProduct()]);
   const faq = catalog ? buildFaq(catalog).slice(0, 6) : [];
   const days = catalog ? trialDays(catalog.plans) : 0;
   const entry = catalog?.plans[0];
@@ -72,7 +73,7 @@ export default async function PlanesPage({ searchParams }: PageProps<"/software/
       <div className="pt-16 sm:pt-24">
         <CallToAction days={days} title="¿No sabes qué plan elegir?" description="Cuéntanos cuántas personas venden y operan en tu agencia y te recomendamos el plan que se ajusta a tu volumen." />
       </div>
-      <StructuredData data={softwareNodes(origin, catalog, faq)} />
+      <StructuredData data={softwareNodes(origin, catalog, faq, product)} />
     </>
   );
 }

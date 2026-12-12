@@ -3,6 +3,7 @@
 import { Loader2, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { openSiteChat, readSiteChat, sendSiteChat } from "@/app/(sitio)/sitio/[agencia]/actions";
+import { currentAttribution } from "@/lib/attribution";
 import { cn } from "@/lib/cn";
 import type { ChatMessage } from "@/lib/site";
 import { trackSiteEvent } from "@/lib/site-analytics";
@@ -80,7 +81,7 @@ export function SiteChat() {
 
   const begin = () =>
     start(async () => {
-      const result = await openSiteChat(agencia, form);
+      const result = await openSiteChat(agencia, { ...form, attribution: currentAttribution() });
       setError(result.message);
       if (result.messages) {
         setMessages(result.messages);

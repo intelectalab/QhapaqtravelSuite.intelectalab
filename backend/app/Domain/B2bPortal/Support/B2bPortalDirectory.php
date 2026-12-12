@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\B2bPortal\Support;
 
 use App\Domain\Booking\Actions\ReservationWorkflow;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Channels\Support\ChannelKit;
 use App\Domain\Finance\Support\CommissionDirectory;
 use App\Domain\Finance\Support\PaymentMethods;
@@ -211,7 +212,7 @@ final class B2bPortalDirectory
                 'name' => $row->full_name,
                 'type' => $row->pax_type,
                 'doc_type' => $row->doc_type,
-                'doc_number' => $row->doc_number,
+                'doc_number' => PassengerDocument::open($row->doc_number),
                 'nationality' => $row->nationality,
                 'birth_date' => $row->birth_date,
                 'lead' => (bool) $row->is_lead,

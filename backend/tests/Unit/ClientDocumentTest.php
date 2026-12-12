@@ -17,7 +17,8 @@ it('rejects documents that break CRM-BR-15', function (string $kind, string $typ
     'número vacío' => ['persona', 'PASAPORTE', '   '],
 ])->throws(ApiException::class);
 
-it('normalizes phones to the last nine digits', function (): void {
-    expect(ClientDocument::phoneNorm('+51 987 000 111'))->toBe('987000111')
+it('normalizes phones to E.164 with +51 by default', function (): void {
+    expect(ClientDocument::phoneNorm('+51 987 000 111'))->toBe('+51987000111')
+        ->and(ClientDocument::phoneNorm('987 000 111'))->toBe('+51987000111')
         ->and(ClientDocument::phoneNorm(''))->toBeNull();
 });

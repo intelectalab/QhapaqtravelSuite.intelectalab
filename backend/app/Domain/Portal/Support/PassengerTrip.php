@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Portal\Support;
 
 use App\Domain\Booking\Actions\TripBooking;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Channels\Support\ChannelKit;
 use App\Domain\Documents\Actions\ClientDocuments;
 use App\Domain\Documents\Support\QrImage;
@@ -337,7 +338,7 @@ final class PassengerTrip
         return DB::table('booking_passengers')->where('reservation_id', $reservation->id)->orderBy('seq')->get(['id', 'full_name', 'doc_type', 'doc_number', 'nationality'])
             ->map(fn (stdClass $row): array => [
                 'passenger' => $row->full_name,
-                'document' => $row->doc_number ? trim(($row->doc_type ?? '').' ···'.substr((string) $row->doc_number, -3)) : null,
+                'document' => PassengerDocument::masked($row->doc_number) === null ? null : trim(($row->doc_type ?? '').' '.PassengerDocument::masked($row->doc_number)),
                 'nationality' => $row->nationality,
                 'status' => $checked[$row->id]->status ?? null,
                 'expires_on' => $checked[$row->id]->expiry_date ?? null,

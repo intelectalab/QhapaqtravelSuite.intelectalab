@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Showcase\Actions;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Showcase\Contracts\DomainProvisioner;
@@ -31,7 +32,7 @@ final class ManageSiteBrand
         $sitesDomain = (string) config('sites.domain');
 
         if ($sitesDomain !== '' && Str::endsWith($host, '.'.$sitesDomain)) {
-            throw ApiException::unprocessable('VT-11', 'Ese subdominio ya es de KipuControl. Agrega un dominio propio de la agencia.', ['field' => 'host']);
+            throw ApiException::unprocessable('VT-11', ProductName::text('Ese subdominio ya es de {producto}. Agrega un dominio propio de la agencia.'), ['field' => 'host']);
         }
 
         $id = (string) Str::uuid7();
@@ -49,7 +50,7 @@ final class ManageSiteBrand
             ]));
         } catch (QueryException $e) {
             if ($e->getCode() === '23505') {
-                throw ApiException::conflict('VT-11', 'Ese dominio ya está registrado en KipuControl. Un dominio pertenece a una sola agencia.');
+                throw ApiException::conflict('VT-11', ProductName::text('Ese dominio ya está registrado en {producto}. Un dominio pertenece a una sola agencia.'));
             }
 
             throw $e;

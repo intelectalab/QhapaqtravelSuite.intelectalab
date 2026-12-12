@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Http\Controllers;
 
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Site\Actions\NewsletterLifecycle;
 use App\Domain\Site\Actions\RecordWebEvents;
 use App\Domain\Site\Actions\WebChat;
@@ -21,6 +22,7 @@ final class SiteEngagementController
             'whatsapp' => ['required_without:email', 'nullable', 'string', 'max:30', 'regex:/^[0-9+()\s-]{6,30}$/'],
             'message' => ['required', 'string', 'min:2', 'max:1000'],
             'consent' => ['accepted'],
+            ...Attribution::rules(),
         ], [
             'name.*' => 'Escribe tu nombre.',
             'email.*' => 'Escribe tu correo o tu WhatsApp.',

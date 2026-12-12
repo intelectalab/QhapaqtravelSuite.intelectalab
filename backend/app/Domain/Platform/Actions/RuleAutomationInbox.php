@@ -8,6 +8,7 @@ use App\Domain\Admin\Actions\RuleAutomationRequests;
 use App\Domain\Admin\Support\StaffNotices;
 use App\Domain\Booking\Rules\RuleResolver;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Concurrency\IfMatch;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -106,7 +107,7 @@ final class RuleAutomationInbox
             default => "«{$request->rule_name}» ya tiene efecto automático",
         };
         $body = match ($request->status) {
-            'en_evaluacion' => "El equipo de KipuControl revisa el pedido {$request->code}. Te avisaremos cuando esté resuelto.",
+            'en_evaluacion' => ProductName::text("El equipo de {producto} revisa el pedido {$request->code}. Te avisaremos cuando esté resuelto."),
             'rechazado' => "Motivo: {$request->decision_reason}",
             default => "Publicamos la regla estándar {$request->linked_rule_code}. Tu regla personalizada quedó enlazada a ella; actívala desde Reglas si tu plan la incluye.",
         };

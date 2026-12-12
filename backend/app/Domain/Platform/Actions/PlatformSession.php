@@ -10,6 +10,7 @@ use App\Domain\Iam\Support\LoginLockout;
 use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Iam\Support\TotpVerifier;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\Cache;
@@ -77,7 +78,7 @@ final class PlatformSession
         $secret = $this->google2fa->generateSecretKey(32);
         Cache::put($this->pendingKey($user), Crypt::encryptString($secret), now()->addMinutes(15));
 
-        $uri = $this->google2fa->getQRCodeUrl('KipuControl', (string) $user->email, $secret);
+        $uri = $this->google2fa->getQRCodeUrl(ProductName::text('{producto}'), (string) $user->email, $secret);
 
         return ['secret' => $secret, 'otpauth_uri' => $uri, 'qr_data_uri' => QrImage::dataUri($uri, 5)];
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { KeyRound, LockKeyhole, MessageCircle, PlugZap, Smartphone, Unplug } from "lucide-react";
 import { useState } from "react";
 import { connectWhatsapp, disconnectWhatsapp } from "@/app/(backoffice)/inbox/whatsapp-actions";
@@ -30,10 +31,11 @@ const OWN_STEPS = [
 ];
 
 function Notice() {
+  const product = useProduct();
   return (
     <p className="flex items-start gap-2.5 rounded-xl bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-2">
       <LockKeyhole size={15} className="mt-0.5 shrink-0 text-accent" />
-      <span>Los mensajes pasan por el servidor de KipuControl, que actúa como encargado de tratamiento, y se guardan cifrados. El número y la cuenta de WhatsApp Business siguen siendo tuyos.</span>
+      <span>Los mensajes pasan por el servidor de {product.name}, que actúa como encargado de tratamiento, y se guardan cifrados. El número y la cuenta de WhatsApp Business siguen siendo tuyos.</span>
     </p>
   );
 }
@@ -58,6 +60,7 @@ function Summary({ connection }: { connection: WhatsappConnection }) {
 }
 
 function GuidedFields({ connection }: { connection: WhatsappConnection }) {
+  const product = useProduct();
   const [testPhone, setTestPhone] = useState("");
   const code = `SIM-${testPhone.replace(/\D/g, "") || "registro"}`;
   return (
@@ -75,9 +78,9 @@ function GuidedFields({ connection }: { connection: WhatsappConnection }) {
           </li>
         ))}
       </ol>
-      {!connection.platform.ready && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg">KipuControl todavía no terminó de configurar su app de Meta. Puedes usar tu propia app mientras tanto.</p>}
+      {!connection.platform.ready && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg">{product.name} todavía no terminó de configurar su app de Meta. Puedes usar tu propia app mientras tanto.</p>}
       {!connection.platform.simulated && connection.platform.ready && connection.platform.app_id && connection.platform.config_id && <MetaSignup appId={connection.platform.app_id} configId={connection.platform.config_id} version={connection.platform.api_version} formId="inbox-whatsapp-connect" />}
-      {!connection.platform.simulated && connection.platform.ready && !connection.platform.config_id && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg">Falta el ID de configuración del registro guiado en la app de Meta de KipuControl. Puedes usar tu propia app mientras tanto.</p>}
+      {!connection.platform.simulated && connection.platform.ready && !connection.platform.config_id && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg">Falta el ID de configuración del registro guiado en la app de Meta de {product.name}. Puedes usar tu propia app mientras tanto.</p>}
       {connection.platform.simulated && (
         <>
           <TextField label="Número de prueba" name="sim_phone" value={testPhone} onChange={(event) => setTestPhone(event.target.value)} inputMode="tel" maxLength={20} placeholder="+51 984 000 111" hint="El conector de Meta está en modo simulado: con este número armamos un registro de prueba." />
@@ -123,6 +126,7 @@ function OwnAppFields({ connection }: { connection: WhatsappConnection }) {
 }
 
 export function WhatsappConnectPanel({ connection }: { connection: WhatsappConnection }) {
+  const product = useProduct();
   const [mode, setMode] = useState<string>(connection.mode);
   return (
     <PanelAction<StepResult>
@@ -131,7 +135,7 @@ export function WhatsappConnectPanel({ connection }: { connection: WhatsappConne
       variant={connection.connected ? "secondary" : "primary"}
       formId="inbox-whatsapp-connect"
       title={connection.connected ? "WhatsApp conectado" : "Conectar WhatsApp"}
-      description="Conecta tu propio número de WhatsApp Business con la app oficial de KipuControl en Meta."
+      description={`Conecta tu propio número de WhatsApp Business con la app oficial de ${product.name} en Meta.`}
       submitLabel={mode === "propia" ? "Guardar mi app de Meta" : connection.connected ? "Volver a conectar" : "Conectar con Meta"}
       action={connectWhatsapp}
       initial={initial}

@@ -13,6 +13,7 @@ use App\Domain\Landing\Support\SignupState;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Actions\ProvisionTenant;
 use App\Domain\Platform\Http\Requests\TenantProvisionRequest;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Tracking\Actions\ConversionWorkflow;
 use App\Domain\Tracking\Support\TagScope;
@@ -28,7 +29,7 @@ use Illuminate\Validation\Rule;
 
 final class RegisterSignup
 {
-    private const COMMON_PASSWORDS = ['1234567890', '0123456789', 'contraseña', 'contrasena', 'password12', 'password123', 'qwertyuiop', '1q2w3e4r5t', 'kipucontrol', 'admin12345', 'peru123456', 'iloveyou12', '11111111111', 'abcdefghij', 'turismo123'];
+    private const COMMON_PASSWORDS = ['1234567890', '0123456789', 'contraseña', 'contrasena', 'password12', 'password123', 'qwertyuiop', '1q2w3e4r5t', 'kipucontrol', 'rutamatriz', 'admin12345', 'peru123456', 'iloveyou12', '11111111111', 'abcdefghij', 'turismo123'];
 
     public const FREE_MAIL = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'yahoo.es', 'live.com', 'icloud.com', 'proton.me', 'protonmail.com'];
 
@@ -82,7 +83,7 @@ final class RegisterSignup
             'ruc.*' => 'Escribe el RUC de tu agencia.',
             'city.*' => 'Escribe la ciudad de tu agencia.',
             'business_type.*' => 'Elige el tipo de agencia.',
-            'doc_type.*' => 'KipuControl emite siempre factura electrónica al RUC de la agencia.',
+            'doc_type.*' => ProductName::text('{producto} emite siempre factura electrónica al RUC de la agencia.'),
             'addons.*' => 'Revisa los complementos elegidos.',
             'accept_terms.accepted' => 'Acepta los términos y la política de privacidad para continuar.',
             'terms_version.*' => 'Falta la versión de los términos aceptados.',
@@ -100,7 +101,7 @@ final class RegisterSignup
         $data['email_verified_via'] = $this->google->verifiedEmail($ticket, $email) ? 'google' : null;
 
         if ($this->db()->table('iam_users')->whereRaw('lower(email) = ?', [$email])->whereNull('deleted_at')->exists()) {
-            throw ApiException::conflict('SIGNUP_EMAIL_TAKEN', 'Ese correo ya tiene una cuenta en KipuControl. Inicia sesión para continuar.', ['field' => 'email', 'login_url' => '/login']);
+            throw ApiException::conflict('SIGNUP_EMAIL_TAKEN', ProductName::text('Ese correo ya tiene una cuenta en {producto}. Inicia sesión para continuar.'), ['field' => 'email', 'login_url' => '/login']);
         }
 
         $this->assertPassword((string) $data['password'], $email);

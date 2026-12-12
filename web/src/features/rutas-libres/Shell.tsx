@@ -1,4 +1,5 @@
 import { Footprints, Plus } from "lucide-react";
+import { ProductText } from "@/components/shell/BrandMark";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cityName, rlPath, type RlOverview } from "@/lib/rutas-libres";
@@ -59,7 +60,7 @@ export function Footer({ base, overview }: { base: string; overview: RlOverview 
         <FooterList title="Agencias" links={[{ href: rlPath(base, "/agencias"), label: "Publica gratis" }, { href: rlPath(base, "/agencias#planes"), label: "Planes y beneficios" }, { href: rlPath(base, "/agencias#registro"), label: "Registra tu agencia" }]} />
       </div>
       <div className="border-t border-white/10">
-        <p className="rl-wrap py-5 text-[12.5px] text-slate-500">{overview.brand.name} · {overview.brand.domain} · Con la tecnología de KipuControl</p>
+        <p className="rl-wrap py-5 text-[12.5px] text-slate-500">{overview.brand.name} · {overview.brand.domain} · Con la tecnología de <ProductText text="{producto}" /></p>
       </div>
     </footer>
   );

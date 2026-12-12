@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Modules;
 
 use App\Domain\Admin\Support\PgArray;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Corporate\Actions\CorporateStatements;
 use App\Domain\Corporate\Support\CorporateDirectory;
 use App\Domain\Corporate\Support\CorporateLedger;
@@ -142,7 +143,7 @@ final class CorporateAccountsSeeder
             $ids[$name] = $this->upsert('crm_corporate_travelers', ['account_id' => $accountId, 'full_name' => $name], [
                 'cost_center_id' => $centers[$center] ?? null,
                 'doc_type' => $docType,
-                'doc_number' => $document?->doc_number,
+                'doc_number' => $document ? PassengerDocument::open($document->doc_number) : null,
                 'active' => true,
             ]);
         }

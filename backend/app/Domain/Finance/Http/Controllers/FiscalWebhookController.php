@@ -9,6 +9,7 @@ use App\Domain\Integrations\Contracts\FiscalGateway;
 use App\Domain\Integrations\Fake\FakeFiscalGateway;
 use App\Domain\Platform\Support\FiscalWebhookSecret;
 use App\Domain\Platform\Support\OseCatalog;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantDatabase;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +21,7 @@ final class FiscalWebhookController
 {
     public function __invoke(Request $request, string $provider, FiscalGateway $adapter, TenantDatabase $database, QueryFiscalStatus $query, OseCatalog $catalog, FiscalWebhookSecret $keys): JsonResponse
     {
-        $ose = $catalog->find($provider) ?? throw ApiException::notFound('El OSE indicado no está en el catálogo de KipuControl.');
+        $ose = $catalog->find($provider) ?? throw ApiException::notFound(ProductName::text('El OSE indicado no está en el catálogo de {producto}.'));
         $raw = $request->getContent();
         $signature = (string) $request->header(FakeFiscalGateway::SIGNATURE_HEADER, '');
         $key = $keys->signedWith($ose['code'], $raw, $signature, fn (string $body, string $sent, string $secret): bool => $adapter->verifyWebhook($body, $sent, $secret));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Documents\Support;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use Illuminate\Support\Facades\DB;
 
 final class VoucherSheet
@@ -45,7 +46,7 @@ final class VoucherSheet
             ->map(fn (object $row): array => [
                 'name' => (string) $row->full_name,
                 'type' => DocumentFormat::paxType((string) $row->pax_type),
-                'document' => $row->doc_number ? trim("{$row->doc_type} {$row->doc_number}") : null,
+                'document' => PassengerDocument::label($row->doc_type, $row->doc_number),
                 'diet' => $row->diet_notes,
                 'lead' => (bool) $row->is_lead,
             ])->values()->all();

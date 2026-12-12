@@ -129,7 +129,7 @@ export function OrderAdvanceActions({ order, checks }: { order: Pick<OrderDetail
 
 type Picked = { guide_id: string; driver_id: string; vehicle_id: string };
 
-function PreviewList({ preview, checking }: { preview: AssignmentPreview | null; checking: boolean }) {
+export function PreviewList({ preview, checking }: { preview: Pick<AssignmentPreview, "blocks" | "warnings" | "ready"> | null; checking: boolean }) {
   if (checking && !preview) return <ConfirmNote>Revisando disponibilidad…</ConfirmNote>;
   if (!preview) return <ConfirmNote>Elige al menos un recurso para revisar cruces de horario, capacidad y vigencia de licencias y SOAT.</ConfirmNote>;
   const clean = preview.ready && preview.warnings.length === 0;

@@ -10,6 +10,7 @@ use App\Domain\Admin\Support\SubscriptionDirectory;
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Iam\Models\User;
 use App\Domain\Platform\Support\Entitlements;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\PublicPlans;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Concurrency\IfMatch;
@@ -67,7 +68,7 @@ final class SubscriptionController
         ]);
 
         if (($data['doc_type'] ?? 'Factura') === 'Boleta') {
-            throw ApiException::unprocessable('SUB-BR-09', 'KipuControl emite siempre factura electrónica (serie FQ01) al RUC que indiques, también a un RUC 10 de persona natural.');
+            throw ApiException::unprocessable('SUB-BR-09', ProductName::text('{producto} emite siempre factura electrónica (serie FQ01) al RUC que indiques, también a un RUC 10 de persona natural.'));
         }
 
         $data['doc_type'] = 'Factura';

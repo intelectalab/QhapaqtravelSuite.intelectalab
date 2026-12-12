@@ -126,7 +126,7 @@ final class AddonPurchases
     private function subscription(): object
     {
         return $this->db()->table('subscriptions')->where('tenant_id', $this->context->idOrFail())->where('status', '<>', 'canceled')->lock('for no key update')->first()
-            ?? throw ApiException::unprocessable('SUBSCRIPTION_REQUIRED', 'Tu agencia no tiene una suscripción vigente: no podemos sumar este cobro a tu factura de KipuControl.');
+            ?? throw ApiException::unprocessable('SUBSCRIPTION_REQUIRED', ProductName::text('Tu agencia no tiene una suscripción vigente: no podemos sumar este cobro a tu factura de {producto}.'));
     }
 
     private function item(string $subscriptionId, string $addon, string $mode): ?object

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { BarChart3, CalendarClock, Check, CreditCard, Layers, Lock, MessageSquare, Pencil, Receipt, ShieldCheck, Webhook, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
@@ -183,6 +184,7 @@ function randomToken(): string {
 }
 
 function GatewayCardUpdate({ holder, label, gateway }: { holder: string | null; label: string; gateway: GatewayInfo }) {
+  const product = useProduct();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   return (
@@ -190,7 +192,7 @@ function GatewayCardUpdate({ holder, label, gateway }: { holder: string | null; 
       <Button variant="primary" size="sm" icon={<Pencil size={14} />} onClick={() => setOpen(true)}>
         {label}
       </Button>
-      <SidePanel open={open} onOpenChange={setOpen} title={label} description={`Los datos de la tarjeta los recibe ${gateway.label} directamente y quedan guardados allí. A KipuControl solo llegan la marca, los últimos 4 dígitos y el vencimiento; nunca el número completo ni el CVV.`}>
+      <SidePanel open={open} onOpenChange={setOpen} title={label} description={`Los datos de la tarjeta los recibe ${gateway.label} directamente y quedan guardados allí. A ${product.name} solo llegan la marca, los últimos 4 dígitos y el vencimiento; nunca el número completo ni el CVV.`}>
         {open && (
           <GatewayCardForm
             info={gateway}
@@ -209,6 +211,7 @@ function GatewayCardUpdate({ holder, label, gateway }: { holder: string | null; 
 }
 
 function CardUpdate({ holder, label }: { holder: string | null; label: string }) {
+  const product = useProduct();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -243,7 +246,7 @@ function CardUpdate({ holder, label }: { holder: string | null; label: string })
         open={open}
         onOpenChange={setOpen}
         title={label}
-        description="Formulario de la pasarela. Se valida con un cargo de S/ 1.00 que se revierte al instante. A KipuControl solo llegan la marca, los últimos 4 dígitos, el vencimiento y el titular; nunca el número completo ni el CVV."
+        description={`Formulario de la pasarela. Se valida con un cargo de S/ 1.00 que se revierte al instante. A ${product.name} solo llegan la marca, los últimos 4 dígitos, el vencimiento y el titular; nunca el número completo ni el CVV.`}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>

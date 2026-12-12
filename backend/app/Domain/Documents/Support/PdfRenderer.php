@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Documents\Support;
 
+use App\Domain\Platform\Support\ProductName;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 final class PdfRenderer
@@ -16,7 +17,7 @@ final class PdfRenderer
         $dompdf = $pdf->getDomPDF();
         $dompdf->addInfo('Title', $draft->title);
         $dompdf->addInfo('Author', (string) ($draft->data['agency']['name'] ?? ''));
-        $dompdf->addInfo('Creator', 'KipuControl');
+        $dompdf->addInfo('Creator', ProductName::text('{producto}'));
         $dompdf->render();
         $canvas = $dompdf->getCanvas();
         [$r, $g, $b] = sscanf(DocumentFormat::tint((string) ($draft->data['agency']['ink'] ?? AgencyLetterhead::INK), 0.45), '#%02x%02x%02x');

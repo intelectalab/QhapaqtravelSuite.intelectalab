@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Showcase\Actions\ManageSiteBrand;
 use App\Jobs\Concerns\NotifiesStaff;
 use Illuminate\Support\Carbon;
@@ -45,7 +46,7 @@ final class RenewCertificates extends TenantJob
 
             foreach ($this->managers() as $userId) {
                 $this->notifyOnce('dominio.ssl_error', $userId, 'cms_site_domain', (string) $domain->id, "No pudimos renovar el SSL de {$domain->host}",
-                    "{$expires} Revisa que el CNAME siga apuntando a KipuControl en Canales › Dominio y SEO; lo volvemos a intentar mañana.", true);
+                    ProductName::text("{$expires} Revisa que el CNAME siga apuntando a {producto} en Canales › Dominio y SEO; lo volvemos a intentar mañana."), true);
             }
         }
 

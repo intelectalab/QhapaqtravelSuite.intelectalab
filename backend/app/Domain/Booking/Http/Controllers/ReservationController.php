@@ -17,6 +17,7 @@ use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\Support\DirectBookingPlan;
 use App\Domain\Booking\Support\ReservationDirectory;
 use App\Domain\Crm\Support\Advisors;
+use App\Domain\Crm\Support\PersonName;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Actions\OrderWorkflow;
@@ -181,7 +182,8 @@ final class ReservationController
     public function savePassenger(Request $request, string $code, ReservationWorkflow $workflow, ?string $passenger = null): JsonResponse
     {
         $data = $request->validate([
-            'full_name' => ['required', 'string', 'min:3', 'max:150'],
+            'full_name' => ['required_without:given_names', 'nullable', 'string', 'min:3', 'max:200'],
+            ...PersonName::rules('full_name'),
             'pax_type' => ['required', 'in:ADT,CHD,INF'],
             'doc_type' => ['nullable', 'in:DNI,Pasaporte,CE'],
             'doc_number' => ['required', 'string', 'max:30'],
@@ -192,7 +194,7 @@ final class ReservationController
             'diet_notes' => ['nullable', 'string', 'max:200'],
             'relationship' => ['nullable', 'in:Titular,Cónyuge / pareja,Hijo/a,Padre / madre,Hermano/a,Amigo/a,Otro'],
             'is_lead' => ['nullable', 'boolean'],
-        ], ['full_name.*' => 'Escribe el nombre completo.', 'email.email' => 'Revisa el correo.', 'birth_date.before' => 'La fecha de nacimiento debe ser anterior a hoy.', 'birth_date.required' => 'Indica la fecha de nacimiento (RES-BR-09).', 'doc_number.required' => 'Indica el número de documento (RES-BR-09).', 'nationality.required' => 'Indica la nacionalidad (RES-BR-09).']);
+        ], [...PersonName::messages(), 'full_name.*' => 'Escribe el nombre completo.', 'email.email' => 'Revisa el correo.', 'birth_date.before' => 'La fecha de nacimiento debe ser anterior a hoy.', 'birth_date.required' => 'Indica la fecha de nacimiento (RES-BR-09).', 'doc_number.required' => 'Indica el número de documento (RES-BR-09).', 'nationality.required' => 'Indica la nacionalidad (RES-BR-09).']);
 
         return response()->json(['data' => $workflow->savePassenger($code, $passenger, $data, $this->user($request))], $passenger ? 200 : 201);
     }

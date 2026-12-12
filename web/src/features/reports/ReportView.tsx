@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Briefcase, CalendarClock, Download, FileText, Gauge, Layers, Lock, Percent, Plane, ShieldCheck, Star, Truck, UsersRound, Wallet } from "lucide-react";
+import { BarChart3, Briefcase, CalendarClock, Download, FileText, Gauge, Layers, Lock, Megaphone, Percent, Plane, ShieldCheck, Star, Truck, UsersRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
@@ -31,7 +31,7 @@ const KPI_ICONS: Record<string, LucideIcon> = { money: Wallet, percent: Percent,
 
 const TONES: Tone[] = ["t1", "t3", "t4", "violet", "t2"];
 
-const REPORT_ICON: Record<string, LucideIcon> = { comercial: Briefcase, cotizaciones: FileText, reservas: Plane, operaciones: Layers, finanzas: Wallet, proveedores: Truck, clientes: UsersRound };
+const REPORT_ICON: Record<string, LucideIcon> = { comercial: Briefcase, campanas: Megaphone, cotizaciones: FileText, reservas: Plane, operaciones: Layers, finanzas: Wallet, proveedores: Truck, clientes: UsersRound };
 
 const SOURCES: Record<string, string> = {
   "comercial.leads": "Leads creados en el periodo, sin contar los duplicados descartados.",
@@ -39,6 +39,11 @@ const SOURCES: Record<string, string> = {
   "comercial.pipeline": "Monto de las oportunidades abiertas (calificación, descubrimiento, cotización y negociación) creadas en el periodo.",
   "comercial.win_rate": "Oportunidades ganadas entre las ya decididas (ganadas más perdidas).",
   "comercial.ticket": "Ventas confirmadas en soles divididas entre el número de reservas.",
+  "campanas.attributed": "Leads del periodo, sin duplicados, que llegaron con fuente, medio o campaña desde el sitio, el widget, el chat o la API.",
+  "campanas.campaigns": "Campañas distintas que trajeron al menos un lead en el periodo, según su último contacto.",
+  "campanas.conversion": "Leads del periodo cuya oportunidad terminó en una reserva vendida, entre todos los leads del periodo.",
+  "campanas.ticket": "Ingreso de las reservas vendidas del periodo, en soles al tipo de cambio de cada reserva, dividido entre su número.",
+  "campanas.revenue": "Ingreso de las reservas vendidas del periodo cuyo último contacto trae campaña; las canceladas no suman.",
   "cotizaciones.issued": "Cotizaciones creadas en el periodo; el detalle suma sus versiones.",
   "cotizaciones.approval": "Aprobadas o convertidas entre las decididas (aprobadas, convertidas, rechazadas y vencidas).",
   "cotizaciones.first_view": "Promedio de horas entre la creación y la primera vez que el cliente abrió la propuesta.",

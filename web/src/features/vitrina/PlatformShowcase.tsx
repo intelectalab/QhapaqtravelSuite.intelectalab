@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Building2, CheckCircle2, Pause, Percent, Play, ShieldCheck, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { decideListing, moderateAgency } from "@/app/plataforma/(consola)/vitrina/actions";
@@ -71,8 +72,9 @@ function AgencyActions({ agency }: { agency: Agency }) {
 }
 
 function AgenciesTable({ agencies, kpis }: { agencies: Agency[]; kpis: ModerationOverview["kpis"] }) {
+  const product = useProduct();
   const columns: Column<Agency>[] = [
-    { id: "name", header: "Agencia", mobile: "title", cell: (row) => <span className="min-w-0"><b className="block truncate text-[13.5px]">{row.name}</b><span className="text-[12px] text-fg-3">{row.has_account ? "Con cuenta KipuControl" : "Sin cuenta"} · {row.email}</span></span> },
+    { id: "name", header: "Agencia", mobile: "title", cell: (row) => <span className="min-w-0"><b className="block truncate text-[13.5px]">{row.name}</b><span className="text-[12px] text-fg-3">{row.has_account ? `Con cuenta ${product.name}` : "Sin cuenta"} · {row.email}</span></span> },
     { id: "city", header: "Ciudad", cell: (row) => <span className="text-[13px]">{cityLabel(row.city)}</span> },
     { id: "plan", header: "Plan", cell: (row) => <span className="text-[13px]">{row.plan}</span> },
     { id: "listings", header: "Tours", align: "right", cell: (row) => <span className="font-mono text-[13px]">{row.listings}</span> },
@@ -82,8 +84,8 @@ function AgenciesTable({ agencies, kpis }: { agencies: Agency[]; kpis: Moderatio
     { id: "actions", header: "", cell: (row) => <AgencyActions agency={row} /> },
   ];
   const metrics: MetricFilter<Agency>[] = [
-    { id: "review", label: "Por verificar", icon: <ShieldCheck size={19} />, note: `de ${kpis.agencies} agencias en la vitrina`, info: <p>Agencias que esperan la verificación de su RUC y su licencia antes de publicar. La nota cuenta todas las agencias de la vitrina, con o sin cuenta de KipuControl.</p>, matches: (row) => row.status === "en_revision" },
-    { id: "account", label: "Con cuenta", icon: <Building2 size={19} />, info: <p>Agencias de la vitrina que además tienen cuenta en KipuControl.</p>, matches: (row) => row.has_account },
+    { id: "review", label: "Por verificar", icon: <ShieldCheck size={19} />, note: `de ${kpis.agencies} agencias en la vitrina`, info: <p>Agencias que esperan la verificación de su RUC y su licencia antes de publicar. La nota cuenta todas las agencias de la vitrina, con o sin cuenta de {product.name}.</p>, matches: (row) => row.status === "en_revision" },
+    { id: "account", label: "Con cuenta", icon: <Building2 size={19} />, info: <p>Agencias de la vitrina que además tienen cuenta en {product.name}.</p>, matches: (row) => row.has_account },
     { id: "fees", label: "Cargos y comisiones", icon: <Percent size={19} />, display: formatMoney(kpis.fees, "PEN"), info: <p>Suma de cargos por asistente y comisiones de tours de pago de todas las reservas no canceladas.</p>, matches: (row) => Number(row.fees) > 0 },
   ];
   const sorts: SortOption<Agency>[] = [{ id: "bookings", label: "Reservas", type: "number", value: (row) => row.bookings }];

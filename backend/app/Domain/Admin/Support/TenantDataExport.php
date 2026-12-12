@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Admin\Support;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Platform\Models\Tenant;
 use App\Domain\Reports\Support\ReportBranding;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -43,6 +44,8 @@ final class TenantDataExport
     public const EXCLUDED = ['jobs', 'failed_jobs', 'job_batches', 'sessions', 'personal_access_tokens', 'cache', 'cache_locks', 'report_exports', 'tenant_backups', 'integration_vault_secrets', 'tenants'];
 
     public const EXCLUDED_PREFIXES = ['sys_', 'zz_', 'platform_'];
+
+    private const SEALED = ['booking_passengers' => ['doc_number']];
 
     private const HIDDEN = ['tenant_id', 'password', 'remember_token', 'lock_version', 'search_vector'];
 
@@ -93,9 +96,9 @@ final class TenantDataExport
             $count = 0;
 
             $db->table($table)->where('tenant_id', $tenantId)->orderBy($this->orderColumn($db, $table))->limit(self::MAX_ROWS)->select($columns)
-                ->chunk(1000, function ($rows) use ($writer, $columns, &$count): void {
+                ->chunk(1000, function ($rows) use ($writer, $columns, $table, &$count): void {
                     foreach ($rows as $row) {
-                        $writer->addRow(Row::fromValues(array_map(fn (string $column): string|int|float => $this->value($row->{$column}), $columns)));
+                        $writer->addRow(Row::fromValues(array_map(fn (string $column): string|int|float => $this->value($this->readable($table, $column, $row->{$column})), $columns)));
                         $count++;
                     }
                 });
@@ -161,6 +164,11 @@ final class TenantDataExport
         $key = spl_object_id($db).':'.$table;
 
         return $cache[$key] ??= $db->table('information_schema.columns')->where('table_schema', 'public')->where('table_name', $table)->orderBy('ordinal_position')->pluck('column_name')->all();
+    }
+
+    private function readable(string $table, string $column, mixed $value): mixed
+    {
+        return in_array($column, self::SEALED[$table] ?? [], true) ? PassengerDocument::open($value) : $value;
     }
 
     private function value(mixed $value): string|int|float

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Bot, FileUp, Image as ImageIcon, KeyRound, PenLine, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import { saveOpenAi, testOpenAi } from "@/app/plataforma/(consola)/integraciones/inteligencia-artificial/actions";
 import { Badge } from "@/components/ui/Badge";
@@ -57,6 +58,7 @@ function OpenAiFields({ openai }: { openai: OpenAiSummary }) {
 }
 
 function TestOpenAi({ openai }: { openai: OpenAiSummary }) {
+  const product = useProduct();
   return (
     <PanelAction<AdminActionState>
       label="Probar"
@@ -72,12 +74,13 @@ function TestOpenAi({ openai }: { openai: OpenAiSummary }) {
         </Button>
       )}
     >
-      {() => <p className="text-[13px] text-fg-2">La prueba consulta los modelos guardados con la clave de KipuControl.</p>}
+      {() => <p className="text-[13px] text-fg-2">La prueba consulta los modelos guardados con la clave de {product.name}.</p>}
     </PanelAction>
   );
 }
 
 export function OpenAiCard({ openai }: { openai: OpenAiSummary }) {
+  const product = useProduct();
   const status = STATUS[openai.status];
 
   return (
@@ -88,7 +91,7 @@ export function OpenAiCard({ openai }: { openai: OpenAiSummary }) {
         title="OpenAI"
         updated={openai.checked_at}
         action={
-          <EditSection section="openai" version={0} action={saveOpenAi} title="Conexión con OpenAI" description="Una sola cuenta de OpenAI de KipuControl atiende la IA de todas las agencias. Cada agencia consume su cupo mensual de pedidos y créditos.">
+          <EditSection section="openai" version={0} action={saveOpenAi} title="Conexión con OpenAI" description={`Una sola cuenta de OpenAI de ${product.name} atiende la IA de todas las agencias. Cada agencia consume su cupo mensual de pedidos y créditos.`}>
             <OpenAiFields openai={openai} />
           </EditSection>
         }

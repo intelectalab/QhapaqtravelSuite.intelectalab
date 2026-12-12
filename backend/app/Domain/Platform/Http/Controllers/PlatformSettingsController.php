@@ -17,6 +17,7 @@ use App\Domain\Platform\Support\PlatformLogo;
 use App\Domain\Platform\Support\PlatformNotifications;
 use App\Domain\Platform\Support\PlatformSearch;
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Concurrency\IfMatch;
 use App\Domain\Shared\Errors\ApiException;
 use App\Http\Middleware\EnsurePlatformUser;
@@ -82,6 +83,24 @@ final class PlatformSettingsController
         $logo->choose($data['mark'], $this->user($request));
 
         return response()->json(['data' => $logo->overview()]);
+    }
+
+    public function saveProduct(Request $request, ProductName $product): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:40', 'regex:/^[\pL\pN][\pL\pN .&-]*$/u'],
+            'legal_name' => ['nullable', 'string', 'max:120'],
+            'assistant' => ['required', 'string', 'min:2', 'max:30', 'regex:/^[\pL\pN][\pL\pN .-]*$/u'],
+        ], [
+            'name.required' => 'Escribe el nombre del producto.',
+            'name.*' => 'Usa de 2 a 40 letras o números; se permiten espacios, punto, guion y &.',
+            'legal_name.*' => 'La razón social admite hasta 120 caracteres.',
+            'assistant.required' => 'Escribe el nombre del asistente.',
+            'assistant.*' => 'Usa de 2 a 30 letras o números; se permiten espacios, punto y guion.',
+        ]);
+        $changed = $product->save($data, $this->user($request));
+
+        return response()->json(['data' => $product->overview(), 'meta' => ['changed' => $changed]]);
     }
 
     public function updateFormProtection(Request $request, UpdateFormProtection $forms): JsonResponse

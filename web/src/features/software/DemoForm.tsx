@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowRight, Building2, CalendarCheck, Check, LoaderCircle, Mail, MapPin, MonitorPlay, Phone, User } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -59,6 +60,7 @@ function Success({ state }: { state: DemoFormState }) {
 }
 
 export function DemoForm({ options, action, initialKind, initialPlan, initialCycle }: DemoFormProps) {
+  const product = useProduct();
   const [state, submit, pending] = useActionState(action, DEMO_INITIAL);
   const [kind, setKind] = useState<DemoKind>(initialKind);
   const [plan, setPlan] = useState(initialPlan ?? "");
@@ -139,7 +141,7 @@ export function DemoForm({ options, action, initialKind, initialPlan, initialCyc
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute left-[-9999px] h-px w-px opacity-0" />
 
       <div className="rounded-[14px] bg-surface-2 p-4">
-        <SwitchField label="Acepto que KipuControl me contacte por esta solicitud" hint={errors.consent ?? "Usamos tus datos solo para responder a esta solicitud."} name="consent" checked={consent} onCheckedChange={setConsent} />
+        <SwitchField label={`Acepto que ${product.name} me contacte por esta solicitud`} hint={errors.consent ?? "Usamos tus datos solo para responder a esta solicitud."} name="consent" checked={consent} onCheckedChange={setConsent} />
       </div>
 
       <Captcha />

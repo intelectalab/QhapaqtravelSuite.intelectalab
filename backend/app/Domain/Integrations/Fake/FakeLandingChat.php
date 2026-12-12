@@ -8,6 +8,7 @@ use App\Domain\Integrations\Contracts\LandingChat;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Landing\Support\LandingChatSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Str;
 
@@ -16,7 +17,7 @@ final class FakeLandingChat implements LandingChat
     public function reply(array $conversation, array $knowledge): array
     {
         if (IntegrationReadiness::enforced()) {
-            throw ApiException::conflict(LandingChatSettings::UNAVAILABLE, LandingChatSettings::UNAVAILABLE_MESSAGE);
+            throw ApiException::conflict(LandingChatSettings::UNAVAILABLE, ProductName::text(LandingChatSettings::UNAVAILABLE_MESSAGE));
         }
 
         $last = Str::lower(Str::ascii((string) (collect($conversation)->last(fn (array $turn): bool => $turn['role'] === 'user')['text'] ?? '')));
@@ -37,7 +38,7 @@ final class FakeLandingChat implements LandingChat
 
     public function healthcheck(): AdapterResult
     {
-        return IntegrationReadiness::enforced() ? AdapterResult::permanent(LandingChatSettings::UNAVAILABLE_MESSAGE) : AdapterResult::success('ok', null, ['simulated' => true]);
+        return IntegrationReadiness::enforced() ? AdapterResult::permanent(ProductName::text(LandingChatSettings::UNAVAILABLE_MESSAGE)) : AdapterResult::success('ok', null, ['simulated' => true]);
     }
 
     private function prices(array $knowledge): string

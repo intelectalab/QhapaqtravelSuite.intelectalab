@@ -1,4 +1,5 @@
 import type { ActivityItem } from "./activities";
+import type { AttributionView } from "./attribution";
 import type { RecordEvent } from "./history";
 import type { Tone } from "./tone";
 
@@ -47,6 +48,7 @@ export interface OpportunityDetail extends OpportunityItem {
   lost_reason: string | null;
   lost_detail: string | null;
   lost_at_stage: string | null;
+  attribution: AttributionView | null;
   lead: { code: string; name: string } | null;
   client_card: {
     kind: string | null;

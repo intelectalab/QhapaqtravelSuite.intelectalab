@@ -13,6 +13,7 @@ import { RelatedActivities } from "@/features/activities/ActivityRow";
 import { RecordHistory } from "@/features/crm/RecordHistory";
 import { OpportunityActions, OpportunityReassignAction, OpportunityStageButtons } from "@/features/opportunities/OpportunityActions";
 import { OpportunityEditAction } from "@/features/opportunities/OpportunityForms";
+import { AttributionCard } from "@/features/marketing/AttributionCard";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney, shortName } from "@/lib/format";
 import { OPEN_STAGES, STAGE_TONE } from "@/lib/opportunities";
@@ -207,6 +208,7 @@ export default async function OportunidadPage({ params }: PageProps<"/crm/oportu
             </ul>
           )}
         </Card>
+        <AttributionCard attribution={opportunity.attribution} note="La oportunidad lo hereda de su lead y lo pasa a la reserva que se genere al convertir la cotización." />
         <RelatedActivities
           activities={opportunity.activities}
           options={activityOptions}

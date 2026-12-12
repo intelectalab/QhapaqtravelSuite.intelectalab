@@ -111,7 +111,7 @@ it('agencias sin cuenta: por defecto sus cargos esperan; con «No se cobran» qu
     $booking = h5ShowcaseBooking($agency);
 
     $job = h5BillMonth();
-    expect($job->runResult)->toContain('sin cuenta en KipuControl')
+    expect($job->runResult)->toContain('sin cuenta en RutaMatriz')
         ->and(h5Platform()->table('platform_showcase_bookings')->where('code', $booking)->value('fee_waived_at'))->toBeNull();
 
     h5Platform()->table('platform_settings')->updateOrInsert(['key' => ShowcaseBillingPolicy::KEY], ['value' => json_encode(['without_account' => 'no_cobrar']), 'updated_at' => now()]);

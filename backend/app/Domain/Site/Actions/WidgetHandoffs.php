@@ -6,6 +6,7 @@ namespace App\Domain\Site\Actions;
 
 use App\Domain\Channels\Support\WidgetHosts;
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -82,6 +83,7 @@ final class WidgetHandoffs
             'quote_snapshot' => json_encode(['total' => $quote['total'], 'currency' => $quote['currency'], 'lines' => $quote['lines'], 'extras' => $extras], JSON_UNESCAPED_UNICODE),
             'status' => 'pendiente',
             'expires_at' => $expires,
+            'attribution' => Attribution::encode(Attribution::fromInput($data)),
         ]);
 
         $this->audit->log('Traspaso del widget', $code, 'crear', after: "{$product->name} · {$data['date']} · {$quote['currency']} {$quote['total']}");
@@ -111,7 +113,7 @@ final class WidgetHandoffs
             $pax = (array) json_decode((string) $handoff->pax, true);
             $slug = (string) DB::table('catalog_products')->where('id', $handoff->product_id)->value('slug');
             $extras = (array) (json_decode((string) $handoff->quote_snapshot, true)['extras'] ?? []);
-            $cart = $this->carts->add($token, ['product' => $slug, 'date' => $handoff->service_date, 'adults' => (int) ($pax['adt'] ?? 1), 'children' => (int) ($pax['chd'] ?? 0), 'infants' => (int) ($pax['inf'] ?? 0), 'source' => 'widget', ...SiteBooking::extrasFrom($extras)]);
+            $cart = $this->carts->add($token, ['product' => $slug, 'date' => $handoff->service_date, 'adults' => (int) ($pax['adt'] ?? 1), 'children' => (int) ($pax['chd'] ?? 0), 'infants' => (int) ($pax['inf'] ?? 0), 'source' => 'widget', 'attribution' => Attribution::decode($handoff->attribution ?? null), ...SiteBooking::extrasFrom($extras)]);
             $cartId = $this->carts->find((string) $cart['token'])?->id;
 
             DB::table('channel_widget_handoffs')->where('id', $handoff->id)->update(['status' => 'en_carrito', 'cart_id' => $cartId, 'updated_at' => now()]);

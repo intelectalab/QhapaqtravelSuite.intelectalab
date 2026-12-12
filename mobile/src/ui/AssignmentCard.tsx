@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
+import { departurePax } from "../departures";
 import { dayLabel, STATUS } from "../format";
 import { colors, font, space } from "../theme";
 import type { Assignment } from "../types";
@@ -9,7 +10,8 @@ import { Card, Pill } from "./components";
 export function AssignmentCard({ assignment, showDay = false }: { assignment: Assignment; showDay?: boolean }) {
   const router = useRouter();
   const status = STATUS[assignment.status];
-  const pax = assignment.passengers.length;
+  const pax = departurePax(assignment);
+  const shared = assignment.departure;
 
   return (
     <Card onPress={() => router.push(`/servicio/${assignment.id}`)} accessibilityLabel={`${assignment.label}, ${status.label}`}>
@@ -23,7 +25,7 @@ export function AssignmentCard({ assignment, showDay = false }: { assignment: As
             {assignment.label}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {assignment.order.code} · {pax} {pax === 1 ? "pasajero" : "pasajeros"}
+            {shared ? `${shared.code} · ${shared.reservations.length} reservas` : assignment.order.code} · {pax} {pax === 1 ? "pasajero" : "pasajeros"}
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color={colors.fg3} />
@@ -53,6 +55,7 @@ export function AssignmentCard({ assignment, showDay = false }: { assignment: As
       ) : null}
       <View style={styles.bottom}>
         <Pill label={status.label} tone={status.tone} />
+        {shared ? <Pill label="Salida compartida" icon="people-outline" tone="info" /> : null}
         {assignment.vehicle ? <Pill label={assignment.vehicle} icon="car-outline" /> : null}
       </View>
     </Card>

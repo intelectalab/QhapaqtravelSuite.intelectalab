@@ -8,6 +8,7 @@ use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Inbox\Support\InboxNotices;
 use App\Domain\Inbox\Support\InboxResponseTimes;
 use App\Domain\Inbox\Support\MessageCipher;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -63,6 +64,7 @@ final class WebChat
             'last_inbound_at' => $now,
             'last_message_at' => $now,
             'unread_count' => 1,
+            'attribution' => Attribution::encode(Attribution::fromInput($data)),
         ]);
         $this->message($id, 'in', trim((string) $data['message']), $now);
         $this->message($id, 'system', $this->autoReply($now, $locale), $now->copy()->addSecond());

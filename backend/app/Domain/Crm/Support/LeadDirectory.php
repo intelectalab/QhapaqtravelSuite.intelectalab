@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Crm\Support;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Marketing\Support\Attribution;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -46,6 +47,7 @@ final class LeadDirectory
         return [
             ...$this->summary($row),
             'notes' => $row->notes,
+            'attribution' => Attribution::present(DB::table('crm_leads')->where('id', $row->id)->value('attribution')),
             'product' => $this->interest->label($row->product_id),
             'bant' => $this->bant($row->id),
             'validated_at' => $this->iso($row->validated_at),
@@ -98,6 +100,7 @@ final class LeadDirectory
         return [
             'code' => $row->code,
             'name' => $row->full_name,
+            ...PersonName::of($row),
             'company' => $row->company,
             'email' => $row->email,
             'phone' => $row->phone,

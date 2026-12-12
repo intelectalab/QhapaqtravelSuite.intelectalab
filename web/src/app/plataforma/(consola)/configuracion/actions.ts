@@ -98,6 +98,12 @@ export async function choosePlatformLogo(_state: AdminActionState, form: FormDat
   return result;
 }
 
+export async function savePlatformProduct(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  const result = await send("/branding/product", "PUT", { name: text(form, "name"), legal_name: text(form, "legal_name"), assistant: text(form, "assistant") }, "No pudimos guardar el nombre del producto.");
+  if (result.done) revalidatePath("/", "layout");
+  return result;
+}
+
 export async function resetPlatformBranding(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   return send("/branding/reset", "POST", { reason: text(form, "reason") }, "No pudimos restablecer la apariencia.");
 }

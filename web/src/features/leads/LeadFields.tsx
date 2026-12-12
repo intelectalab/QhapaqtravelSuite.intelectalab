@@ -1,12 +1,14 @@
 "use client";
 
-import { CalendarDays, Mail, Phone, User, Users } from "lucide-react";
+import { CalendarDays, Mail, Phone, Users } from "lucide-react";
 import { useCan } from "@/components/shell/SessionProvider";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextArea } from "@/components/ui/TextArea";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
+import { PersonNameFields } from "@/features/crm/PersonNameFields";
 import { TIME_ZONE } from "@/lib/format";
+import { guessPersonName } from "@/lib/person-name";
 import { catalogOptions, destinationOptions, productOptions, type Advisor, type CrmCatalogs, type LeadDetail } from "@/lib/leads";
 
 export interface LeadDefaults {
@@ -35,7 +37,7 @@ export function LeadFields({ catalogs, advisors, lead, defaults, autoFocus = fal
   return (
     <>
       <FormSection title="Persona">
-        <TextField label="Nombre" name="name" required autoFocus={autoFocus} defaultValue={lead?.name ?? defaults?.name ?? undefined} icon={<User size={17} />} />
+        <PersonNameFields autoFocus={autoFocus} value={lead?.given_names ? lead : guessPersonName(lead?.name ?? defaults?.name)} />
         <TextField label="Empresa (opcional)" name="company" defaultValue={lead?.company ?? undefined} />
         <div className="grid grid-cols-2 gap-3">
           <TextField label="Correo" name="email" type="email" defaultValue={lead?.email ?? defaults?.email ?? undefined} icon={<Mail size={17} />} />

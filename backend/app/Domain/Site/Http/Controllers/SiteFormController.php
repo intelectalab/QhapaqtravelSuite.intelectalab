@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Site\Http\Controllers;
 
 use App\Domain\Crm\Support\ClaimConsumer;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Site\Actions\CaptureWebLead;
 use App\Domain\Site\Actions\ReceiveWebContact;
 use App\Domain\Site\Actions\RegisterWebClaim;
@@ -47,6 +48,7 @@ final class SiteFormController
             'preferred_contact' => ['nullable', 'in:whatsapp,email,llamada'],
             'comments' => ['nullable', 'string', 'max:1500'],
             'consent' => ['accepted'],
+            ...Attribution::rules(),
         ], self::CONTACT_MESSAGES + [
             'name.regex' => 'Escribe nombre y apellido.',
             'destinations.*' => 'Elige al menos un destino.',
@@ -74,6 +76,7 @@ final class SiteFormController
             'reservation' => ['nullable', 'string', 'max:30'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
             'consent' => ['accepted'],
+            ...Attribution::rules(),
         ], self::CONTACT_MESSAGES + [
             'reason.*' => 'Elige el motivo de tu mensaje.',
             'message.*' => 'Cuéntanos tu consulta (al menos 10 caracteres).',

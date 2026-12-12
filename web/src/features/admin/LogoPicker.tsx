@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Check, Shapes } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
 import { LogoGlyph } from "@/components/shell/BrandMark";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { RISE } from "./AdminParts";
 
 export function LogoPicker({ data, choose }: { data: LogoOverview; choose: (state: AdminActionState, form: FormData) => Promise<AdminActionState> }) {
+  const product = useProduct();
   const [picked, setPicked] = useState<LogoMark>(data.current);
   const [state, run, pending] = useActionState<AdminActionState, FormData>(choose, ADMIN_INITIAL);
   const active = pending ? picked : data.current;
@@ -25,8 +27,8 @@ export function LogoPicker({ data, choose }: { data: LogoOverview; choose: (stat
 
   return (
     <Card>
-      <TintCardTitle icon={Shapes} title="Logo de KipuControl" aside="Menú, inicio de sesión, landing y pestaña" />
-      <div role="radiogroup" aria-label="Logo de KipuControl" className="grid gap-3 sm:grid-cols-2">
+      <TintCardTitle icon={Shapes} title={`Logo de ${product.name}`} aside="Menú, inicio de sesión, landing y pestaña" />
+      <div role="radiogroup" aria-label={`Logo de ${product.name}`} className="grid gap-3 sm:grid-cols-2">
         {data.options.map((option, index) => {
           const selected = active === option.value;
           return (
@@ -45,11 +47,11 @@ export function LogoPicker({ data, choose }: { data: LogoOverview; choose: (stat
                 <span className="flex-none transition-transform duration-300 group-hover:-rotate-6">
                   <LogoGlyph mark={option.value} size={34} />
                 </span>
-                <b className="text-[15px] font-bold tracking-tight text-white">KipuControl</b>
+                <b className="text-[15px] font-bold tracking-tight text-white">{product.name}</b>
               </span>
               <span className="flex items-center gap-2 rounded-t-[9px] border border-b-0 border-line bg-surface-2 px-2.5 py-1.5 text-[11.5px] text-fg-2">
                 <LogoGlyph mark={option.value} size={14} />
-                Inicio · KipuControl
+                Inicio · {product.name}
               </span>
               <span className="flex items-start justify-between gap-2 px-0.5">
                 <span className="leading-tight">

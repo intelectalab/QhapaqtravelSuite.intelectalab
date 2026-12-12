@@ -17,6 +17,7 @@ import { RecordHistory } from "@/features/crm/RecordHistory";
 import { AssistantSideAction } from "@/features/growth/AssistantSideAction";
 import { LeadActions } from "@/features/leads/LeadActions";
 import { LeadDuplicates } from "@/features/leads/LeadDuplicates";
+import { AttributionCard } from "@/features/marketing/AttributionCard";
 import { getRelatedOptions } from "@/lib/server/activities";
 import { isOutOfPortfolio } from "@/lib/server/detail";
 import { getAdvisors, getCatalogs, getLead } from "@/lib/server/leads";
@@ -154,6 +155,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
             )}
           </div>
         </Card>
+        <AttributionCard attribution={lead.attribution} note="La oportunidad y la reserva que nazcan de este lead lo heredan, y Reportes › Campañas suma su ingreso." />
 
         <Card>
           {lead.converted ? (

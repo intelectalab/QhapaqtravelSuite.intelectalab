@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { BellRing, Newspaper, Receipt } from "lucide-react";
 import type { ReactNode } from "react";
 import { saveCommentNotice, saveNewsletterSettings } from "@/app/plataforma/(consola)/marketing-vitrina/avisos-actions";
@@ -55,9 +56,10 @@ export function CommentNoticeAction({ settings }: { settings: CommentNoticeSetti
 }
 
 export function NewsletterSettingsAction({ settings }: { settings: NewsletterSettings }) {
+  const product = useProduct();
   const posts = Array.from({ length: settings.limit }, (_, index) => ({ value: String(index + 1), label: index === 0 ? "1 artículo" : `${index + 1} artículos` }));
   return (
-    <ConsoleAction id="ajustes-boletin" label="Próximo boletín" icon={<Newspaper size={15} />} size="sm" title="Próximo boletín mensual" description="Sale el primer día de cada mes con los artículos del blog de KipuControl del mes anterior." submitLabel="Guardar" action={saveNewsletterSettings}>
+    <ConsoleAction id="ajustes-boletin" label="Próximo boletín" icon={<Newspaper size={15} />} size="sm" title="Próximo boletín mensual" description={`Sale el primer día de cada mes con los artículos del blog de ${product.name} del mes anterior.`} submitLabel="Guardar" action={saveNewsletterSettings}>
       <TextArea label="Nota del mes" name="note" rows={5} maxLength={settings.note_max} defaultValue={settings.note} hint={`Opcional, hasta ${settings.note_max} caracteres. Va al inicio del próximo boletín, por ejemplo con novedades del producto, y se borra al enviarse.`} />
       <SelectField label="Artículos por boletín" name="max_posts" options={posts} defaultValue={String(settings.max_posts)} hint="Los más recientes del mes anterior." />
       <Explain>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CheckCircle2, CircleAlert, MailX } from "lucide-react";
 import type { ReactNode } from "react";
 import { useActionState } from "react";
@@ -28,6 +29,7 @@ export function NewsletterNotice({ tone, title, children, actions }: { tone: "ok
 }
 
 export function UnsubscribeForm({ token }: { token: string }) {
+  const product = useProduct();
   const [state, action, pending] = useActionState<FormResult | null, FormData>(unsubscribeNewsletter, null);
   if (state?.ok) {
     return (
@@ -38,7 +40,7 @@ export function UnsubscribeForm({ token }: { token: string }) {
   }
   return (
     <NewsletterNotice tone="warn" title="¿Darte de baja del boletín?">
-      <p>Dejarás de recibir el boletín mensual de KipuControl. Puedes volver a suscribirte cuando quieras.</p>
+      <p>Dejarás de recibir el boletín mensual de {product.name}. Puedes volver a suscribirte cuando quieras.</p>
       <form action={action} className="mt-7 flex flex-wrap justify-center gap-2">
         <input type="hidden" name="token" value={token} />
         <Button type="submit" variant="primary" disabled={pending}>

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Integrations\Support;
 
+use App\Domain\Platform\Support\ProductName;
+
 final class IntegrationCatalog
 {
     public const AGENCY = [
         'email' => [
             'label' => 'Correo de salida',
             'description' => 'Cotizaciones, vouchers y avisos a tus clientes salen desde tu propio correo.',
-            'missing' => 'Mientras no conectes el correo de tu agencia, los envíos salen con la cuenta de KipuControl.',
+            'missing' => 'Mientras no conectes el correo de tu agencia, los envíos salen con la cuenta de {producto}.',
             'href' => '/admin/integraciones?conectar=correo',
             'cta' => 'Conectar correo',
             'driver' => null,
@@ -47,7 +49,7 @@ final class IntegrationCatalog
         'site_content_ai' => ['label' => 'Contenido con IA', 'driver' => 'site_content_ai', 'missing' => 'El contenido con IA estará disponible próximamente.'],
         'ruc' => ['label' => 'Validación del RUC', 'driver' => 'ruc', 'missing' => 'La consulta del RUC en SUNAT estará disponible próximamente.'],
         'fx' => ['label' => 'Tipo de cambio automático', 'driver' => 'fx', 'missing' => 'La actualización automática del tipo de cambio estará disponible próximamente. Mientras tanto, cárgalo a mano.'],
-        'antivirus' => ['label' => 'Antivirus de archivos', 'driver' => 'antivirus', 'missing' => 'La carga de archivos estará disponible cuando KipuControl active el antivirus.'],
+        'antivirus' => ['label' => 'Antivirus de archivos', 'driver' => 'antivirus', 'missing' => 'La carga de archivos estará disponible cuando {producto} active el antivirus.'],
         'checkout' => ['label' => 'Cobro de la suscripción', 'driver' => 'checkout', 'missing' => 'El pago en línea de la suscripción estará disponible próximamente. Empieza con la prueba gratuita o escríbenos para pagar por transferencia.'],
         'ota' => ['label' => 'Conexión con OTAs', 'driver' => 'ota', 'missing' => 'La conexión con OTAs estará disponible próximamente.'],
         'accounting' => ['label' => 'Exportación contable', 'driver' => 'accounting', 'missing' => 'La exportación al sistema contable estará disponible próximamente.'],
@@ -64,7 +66,7 @@ final class IntegrationCatalog
 
     public static function missing(string $key): string
     {
-        return self::AGENCY[$key]['missing'] ?? self::PLATFORM[$key]['missing'] ?? 'Esta función estará disponible próximamente.';
+        return ProductName::text(self::AGENCY[$key]['missing'] ?? self::PLATFORM[$key]['missing'] ?? 'Esta función estará disponible próximamente.');
     }
 
     public static function driver(string $key): ?string

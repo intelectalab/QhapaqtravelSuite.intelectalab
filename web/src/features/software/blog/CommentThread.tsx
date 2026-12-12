@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { BadgeCheck, CornerDownRight, MessageSquareText, ThumbsUp, X } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -45,6 +46,7 @@ function UsefulButton({ comment }: { comment: BlogComment }) {
 }
 
 function CommentItem({ comment, onReply, nested = false }: { comment: BlogComment; onReply?: () => void; nested?: boolean }) {
+  const product = useProduct();
   return (
     <article className={cn("group flex gap-3", nested && "rounded-[16px] bg-surface-2/70 p-3.5")}>
       <AuthorAvatar name={comment.name} size={nested ? 30 : 36} />
@@ -54,7 +56,7 @@ function CommentItem({ comment, onReply, nested = false }: { comment: BlogCommen
           {comment.staff && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--t1)_12%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-t1">
               <BadgeCheck size={12} />
-              Equipo KipuControl
+              Equipo {product.name}
             </span>
           )}
           <span className="text-[12px] text-fg-3">{formatDate(comment.created_at)}</span>

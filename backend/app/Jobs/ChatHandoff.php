@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Landing\Support\LandingChatSessions;
 use App\Domain\Landing\Support\LandingChatSettings;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Mail\QueuedMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,7 +37,7 @@ final class ChatHandoff implements ShouldQueue
         $email = $settings->values()['sales_email'];
 
         if ($email !== null) {
-            return [['email' => $email, 'name' => 'Equipo comercial de KipuControl']];
+            return [['email' => $email, 'name' => ProductName::text('Equipo comercial de {producto}')]];
         }
 
         return PlatformUser::query()->where('status', 'activo')->where(fn ($query) => $query->whereNull('role')->orWhere('role', PlatformUser::SUPER_ADMIN))->orderBy('email')->get(['name', 'email'])
@@ -55,8 +56,8 @@ final class ChatHandoff implements ShouldQueue
         $questions = array_values(array_filter($sessions->turns($session), fn (array $turn): bool => $turn['role'] === 'user'));
         $started = Carbon::parse($session->created_at)->setTimezone(LandingChatSettings::TIMEZONE)->locale('es')->isoFormat('D [de] MMMM [a las] HH:mm');
         $subject = $this->reason === self::LEAD
-            ? "Kipu: nuevo contacto comercial desde el chat ({$session->lead_code})"
-            : 'Kipu: un visitante pide hablar con una persona';
+            ? ProductName::text("{asistente}: nuevo contacto comercial desde el chat ({$session->lead_code})")
+            : ProductName::text('{asistente}: un visitante pide hablar con una persona');
         $body = implode("\n\n", array_filter([
             $this->reason === self::LEAD
                 ? "Un visitante dejó sus datos desde el chat de kipucontrol.com. La solicitud {$session->lead_code} está en la consola: {$console}/plataforma/solicitudes"

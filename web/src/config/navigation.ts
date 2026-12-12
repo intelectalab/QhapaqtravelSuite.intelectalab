@@ -1,4 +1,4 @@
-import { Award, Newspaper, BarChart3, BedDouble, Bell, BellRing, FileSpreadsheet, Gift, ScanLine, Box, Brain, Briefcase, Building, Building2, CalendarCheck, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Coins, CreditCard, Database, DatabaseBackup, FileCheck2, FileText, Filter, Globe, Grid3x3, Handshake, Heart, Images, KeyRound, Layers, Layers3, LayoutDashboard, LayoutTemplate, LifeBuoy, Link2, Luggage, Mail, Map, MapPinned, Megaphone, MessageCircle, MessagesSquare, Network, Palette, Percent, Plug, Radio, Receipt, ReceiptText, RotateCcw, Route, Scale, Send, Settings, Share2, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Star, Tag, Target, Ticket, TrendingUp, TriangleAlert, Truck, type LucideIcon, Upload, User, Users, Wallet } from "lucide-react";
+import { Award, Newspaper, BarChart3, BedDouble, Bell, BellRing, FileSpreadsheet, Gift, ScanLine, Box, Brain, Briefcase, Building, Building2, CalendarCheck, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Coins, CreditCard, Database, DatabaseBackup, FileCheck2, FileText, Filter, Globe, Grid3x3, Handshake, Heart, Images, KeyRound, Layers, Layers3, LayoutDashboard, LayoutTemplate, LifeBuoy, Link2, Luggage, Mail, Map, MapPinned, Megaphone, MessageCircle, MessagesSquare, Network, Palette, Percent, Plug, Radio, Receipt, ReceiptText, RotateCcw, Route, Scale, Send, Settings, Share2, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Star, Tag, Target, Ticket, TrendingUp, TriangleAlert, Truck, type LucideIcon, Upload, User, Users, UsersRound, Wallet } from "lucide-react";
 
 export interface Screen {
   href: string;
@@ -87,6 +87,7 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Truck,
     screens: [
       { href: "/operaciones/ordenes", label: "Órdenes operativas", icon: ClipboardList },
+      { href: "/operaciones/salidas-compartidas", label: "Salidas compartidas", icon: UsersRound },
       { href: "/operaciones/calendario", label: "Calendario operativo", icon: CalendarClock },
       { href: "/operaciones/asignaciones", label: "Asignaciones y recursos", icon: Truck },
       { href: "/operaciones/rooming", label: "Rooming list", icon: BedDouble },

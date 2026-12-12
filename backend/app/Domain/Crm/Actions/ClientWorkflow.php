@@ -11,6 +11,7 @@ use App\Domain\Crm\Support\ClientDuplicates;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Crm\Support\CrmCatalog;
 use App\Domain\Crm\Support\CrmNotices;
+use App\Domain\Crm\Support\PersonName;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -18,6 +19,7 @@ use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 final class ClientWorkflow
 {
@@ -172,7 +174,7 @@ final class ClientWorkflow
 
         $values = [
             'kind' => $kind,
-            'name' => trim($data['name']),
+            ...$this->names($kind, $data),
             'doc_type' => $data['doc_type'],
             'doc_number' => $number,
             'email' => $email,
@@ -193,6 +195,21 @@ final class ClientWorkflow
         }
 
         return $values;
+    }
+
+    private function names(string $kind, array $data): array
+    {
+        if ($kind === 'persona') {
+            return PersonName::values($data, 'name', 'name');
+        }
+
+        $name = trim((string) ($data['name'] ?? ''));
+
+        if ($name === '') {
+            throw ValidationException::withMessages(['name' => 'Escribe la razón social.']);
+        }
+
+        return ['name' => $name, 'given_names' => null, 'paternal_surname' => null, 'maternal_surname' => null];
     }
 
     private function segment(?string $value): string

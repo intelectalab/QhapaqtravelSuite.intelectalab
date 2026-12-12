@@ -1,3 +1,4 @@
+import type { PersonNameParts } from "./person-name";
 export type ClientKind = "Persona" | "Empresa";
 
 export interface ClientRow {
@@ -90,6 +91,7 @@ export interface ClientDetail extends ClientRow {
   tags: string[];
   birth: string | null;
   rawKind: "persona" | "empresa";
+  personName: PersonNameParts;
   docType: string;
   docNumber: string;
   ownerId: string;
@@ -177,6 +179,9 @@ export interface ApiClientDetail extends ApiClient {
   birth_date: string | null;
   doc_type: string;
   doc_number: string;
+  given_names?: string | null;
+  paternal_surname?: string | null;
+  maternal_surname?: string | null;
   owner_id: string;
   trips: ApiTrip[];
   quotes: { code: string; title: string; status: string; valid_until: string }[];
@@ -246,6 +251,7 @@ export function toClientDetail(client: ApiClientDetail, today: string): ClientDe
     tags: client.tags,
     birth: client.birth_date,
     rawKind: client.kind,
+    personName: { given_names: client.given_names ?? null, paternal_surname: client.paternal_surname ?? null, maternal_surname: client.maternal_surname ?? null },
     docType: client.doc_type,
     docNumber: client.doc_number,
     ownerId: client.owner_id,

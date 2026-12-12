@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Crm\Support;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -75,6 +76,7 @@ final class OpportunityDirectory
             'lock_version' => (int) $row->lock_version,
             'owner_id' => $row->owner_id,
             'origin' => $row->origin,
+            'attribution' => Attribution::present(DB::table('crm_opportunities')->where('id', $row->id)->value('attribution')),
             'product' => $this->interest->label($row->product_id),
             'lost_reason' => $this->catalog->label('lost_reason', $row->lost_reason_code),
             'lost_detail' => $row->lost_detail,

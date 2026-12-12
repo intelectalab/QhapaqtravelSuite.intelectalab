@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { personNameBody } from "@/lib/person-name";
 import { apiFetch } from "@/lib/server/api";
 
 export interface ClientActionState {
@@ -30,6 +31,7 @@ async function send(path: string, method: "POST" | "PATCH", body: Record<string,
 const payload = (form: FormData) => ({
   kind: text(form, "kind"),
   name: text(form, "name"),
+  ...(text(form, "kind") === "empresa" ? {} : personNameBody(form)),
   doc_type: text(form, "doc_type"),
   doc_number: text(form, "doc_number"),
   email: text(form, "email"),

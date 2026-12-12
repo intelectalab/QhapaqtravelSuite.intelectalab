@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Operations\Actions;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Finance\Support\DerivedTokens;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\CheckinPasses;
@@ -127,7 +128,7 @@ final class Checkin
                     'pax_type' => $passenger->pax_type,
                     'is_lead' => (bool) $passenger->is_lead,
                     'minor' => CheckinPasses::isMinor($passenger, $date),
-                    'document' => trim(($passenger->doc_type ?? '').' '.($passenger->doc_number ? '•••'.mb_substr((string) $passenger->doc_number, -3) : '')),
+                    'document' => trim(($passenger->doc_type ?? '').' '.(PassengerDocument::open($passenger->doc_number) ? '•••'.mb_substr((string) PassengerDocument::open($passenger->doc_number), -3) : '')),
                     'diet_notes' => $passenger->diet_notes,
                     'pass_status' => $pass->status ?? 'sin_pase',
                     'pass_label' => $pass ? (CheckinPasses::STATUSES[$pass->status] ?? $pass->status) : 'Sin pase',

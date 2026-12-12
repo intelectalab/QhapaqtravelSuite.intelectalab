@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Domain\Platform\Backups\BackupHealth;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\BackupSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Mail\QueuedMail;
 use Illuminate\Console\Command;
 
@@ -45,7 +46,7 @@ final class BackupsHealth extends Command
         $body = implode("\n\n", [
             $issue['title'].'.',
             $issue['detail'],
-            'Revisa el estado en la consola de KipuControl: '.rtrim((string) config('app.frontend_url', config('app.url')), '/').'/plataforma/respaldos',
+            ProductName::text('Revisa el estado en la consola de {producto}: ').rtrim((string) config('app.frontend_url', config('app.url')), '/').'/plataforma/respaldos',
             'Este correo sale una sola vez por incidente. Si se resuelve y vuelve a pasar, te avisamos de nuevo.',
         ]);
 

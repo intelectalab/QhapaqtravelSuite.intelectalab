@@ -11,6 +11,7 @@ final class ReportTabs
 {
     public const TITLES = [
         'comercial' => 'Comercial',
+        'campanas' => 'Campañas',
         'cotizaciones' => 'Cotizaciones',
         'reservas' => 'Reservas',
         'operaciones' => 'Operaciones',
@@ -20,9 +21,9 @@ final class ReportTabs
     ];
 
     private const BY_ROLE = [
-        'tenant_admin' => ['comercial', 'cotizaciones', 'reservas', 'operaciones', 'finanzas', 'proveedores', 'clientes'],
-        'manager' => ['comercial', 'cotizaciones', 'reservas', 'operaciones', 'finanzas', 'proveedores', 'clientes'],
-        'sales' => ['comercial', 'cotizaciones'],
+        'tenant_admin' => ['comercial', 'campanas', 'cotizaciones', 'reservas', 'operaciones', 'finanzas', 'proveedores', 'clientes'],
+        'manager' => ['comercial', 'campanas', 'cotizaciones', 'reservas', 'operaciones', 'finanzas', 'proveedores', 'clientes'],
+        'sales' => ['comercial', 'campanas', 'cotizaciones'],
         'operations' => ['reservas', 'operaciones', 'proveedores'],
         'finance' => ['finanzas'],
         'accounting' => ['finanzas'],
@@ -30,6 +31,7 @@ final class ReportTabs
 
     private const BY_PERMISSION = [
         'comercial' => ['crm.leads.view'],
+        'campanas' => ['crm.leads.view'],
         'cotizaciones' => ['quotes.view'],
         'reservas' => ['reservations.view'],
         'operaciones' => ['operations.view'],

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { AtSign, KeyRound, Lock, Send, Server } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { saveOutgoingMail, sendOutgoingMailTest } from "@/app/plataforma/(consola)/configuracion/actions";
@@ -73,6 +74,7 @@ function PresetServerFields({ preset }: { preset: OutgoingMailProviderOption }) 
 }
 
 function OutgoingMailFields({ mail }: { mail: OutgoingMailSummary }) {
+  const product = useProduct();
   const [enabled, setEnabled] = useState(mail.enabled);
   const [provider, setProvider] = useState<OutgoingMailProvider>(mail.provider);
   const current = mail.providers.find((option) => option.value === provider) ?? mail.providers[0];
@@ -103,7 +105,7 @@ function OutgoingMailFields({ mail }: { mail: OutgoingMailSummary }) {
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Remitente" name="from_address" type="email" required={enabled} defaultValue={mail.from_address} maxLength={190} placeholder="avisos@tudominio.com" hint={copy.fromHint} />
-        <TextField label="Nombre del remitente" name="from_name" defaultValue={mail.from_name} maxLength={120} placeholder="KipuControl" />
+        <TextField label="Nombre del remitente" name="from_name" defaultValue={mail.from_name} maxLength={120} placeholder={product.name} />
       </div>
       <InlineTestMail mail={mail} />
       <div className="grid gap-3 border-t border-line-2 pt-4">

@@ -6,6 +6,7 @@ namespace App\Domain\Landing\Support;
 
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -53,9 +54,9 @@ final class LandingPopups
                 'trigger' => (string) $row->trigger,
                 'kind' => (string) $row->kind,
                 'freq_days' => (int) $row->freq_days,
-                'eyebrow' => $row->eyebrow,
-                'title' => (string) $row->title,
-                'body' => (string) $row->body,
+                'eyebrow' => $row->eyebrow === null ? null : ProductName::text((string) $row->eyebrow),
+                'title' => ProductName::text((string) $row->title),
+                'body' => ProductName::text((string) $row->body),
                 'cta_label' => (string) $row->cta_label,
                 'cta_href' => $row->cta_href,
             ])->values()->all();

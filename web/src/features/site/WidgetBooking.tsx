@@ -4,6 +4,7 @@ import { MapPin, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { startWidgetHandoff } from "@/app/(sitio)/widget/actions";
+import { widgetTouch } from "@/lib/attribution";
 import type { ProductDetail, Quote, WidgetConfig } from "@/lib/site";
 import { siteLogos } from "@/lib/site-design";
 import { RatingLine } from "./Bits";
@@ -75,7 +76,8 @@ export function WidgetBooking({ config, detail, widgetKey, currency, reviews }: 
 
   const onReserve = useCallback(async (selection: BookingSelection) => {
     const origin = parentOrigin(config.domains);
-    const result = await startWidgetHandoff(widgetKey, { product: selection.product, date: selection.date, adults: selection.adults, children: selection.children, infants: selection.infants, lang: locale, currency, origin, extras: selection.extras, payment_mode: selection.payment_mode });
+    const touch = widgetTouch(window.location.href, new Date());
+    const result = await startWidgetHandoff(widgetKey, { product: selection.product, date: selection.date, adults: selection.adults, children: selection.children, infants: selection.infants, lang: locale, currency, origin, extras: selection.extras, payment_mode: selection.payment_mode, attribution: touch ? { first: touch, last: touch } : null });
     if (!result.ok || !result.handoff) return { ok: false, message: result.message };
     emit("kipucontrol:checkout", { handoffId: result.handoff.code, total: Number(result.handoff.total), currency: result.handoff.currency });
     window.open(result.handoff.checkout_url, window.parent === window ? "_self" : "_top");

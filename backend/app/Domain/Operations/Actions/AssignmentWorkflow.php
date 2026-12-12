@@ -10,6 +10,7 @@ use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\OpsNotices;
 use App\Domain\Operations\Support\ResourceDirectory;
+use App\Domain\Operations\Support\SharedDepartures;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Carbon\CarbonImmutable;
@@ -23,7 +24,7 @@ final class AssignmentWorkflow
 
     private const GAP_MINUTES = 360;
 
-    private const NATIONALITY_LANGUAGE = ['Alemana' => 'DE', 'Francesa' => 'FR', 'Brasileña' => 'PT', 'Portuguesa' => 'PT', 'Italiana' => 'IT', 'Estadounidense' => 'EN', 'Británica' => 'EN', 'Canadiense' => 'EN', 'Australiana' => 'EN'];
+    public const NATIONALITY_LANGUAGE = ['Alemana' => 'DE', 'Francesa' => 'FR', 'Brasileña' => 'PT', 'Portuguesa' => 'PT', 'Italiana' => 'IT', 'Estadounidense' => 'EN', 'Británica' => 'EN', 'Canadiense' => 'EN', 'Australiana' => 'EN'];
 
     public function __construct(
         private readonly OpsCommon $common,
@@ -35,6 +36,11 @@ final class AssignmentWorkflow
     public function preview(string $id, array $data): array
     {
         $assignment = $this->assignment($id);
+
+        if ($assignment->shared_departure_id !== null) {
+            return app(SharedDepartureWorkflow::class)->preview($this->departureCode($assignment), $data);
+        }
+
         $resources = $this->resourcesOf($data);
         $result = array_filter($resources) === [] ? ['blocks' => [], 'warnings' => []] : $this->validate($assignment, $resources);
         $languages = $this->requiredLanguages($assignment->reservation_id);
@@ -97,6 +103,11 @@ final class AssignmentWorkflow
     public function assign(string $id, array $data, User $actor): array
     {
         $assignment = $this->assignment($id);
+
+        if ($assignment->shared_departure_id !== null) {
+            return app(SharedDepartureWorkflow::class)->assign($this->departureCode($assignment), $data, $actor);
+        }
+
         $resources = $this->resourcesOf($data);
 
         if (! in_array($assignment->status, ['pendiente', 'asignada', 'confirmada'], true)) {
@@ -251,6 +262,7 @@ final class AssignmentWorkflow
             }
 
             $this->audit->log('Asignación', $order->code.' · '.$service->name, 'crear', null, "pendiente · {$service->code}", actor: $actor);
+            app(SharedDepartures::class)->attach($id, $actor);
 
             return $id;
         });
@@ -274,6 +286,12 @@ final class AssignmentWorkflow
     public function release(string $id, User $actor): void
     {
         $assignment = $this->assignment($id);
+
+        if ($assignment->shared_departure_id !== null) {
+            app(SharedDepartureWorkflow::class)->release($this->departureCode($assignment), $actor);
+
+            return;
+        }
 
         if (in_array($assignment->status, ['pendiente', 'completada', 'en_curso'], true)) {
             throw ApiException::conflict('OPS-BR-05', 'Esta asignación no tiene recursos que liberar.');
@@ -315,10 +333,12 @@ final class AssignmentWorkflow
         }
     }
 
-    private function validate(object $assignment, array $resources): array
+    public function validate(object $assignment, array $resources, ?array $scope = null): array
     {
         $blocks = [];
         $warnings = [];
+        $passengers = $scope['pax'] ?? DB::table('booking_passengers')->where('reservation_id', $assignment->reservation_id)->count();
+        $languages = $scope['languages'] ?? $this->requiredLanguages($assignment->reservation_id);
         $date = $assignment->service_date;
         $today = $this->common->today();
         $soon = $this->common->now()->addDays(30)->toDateString();
@@ -335,18 +355,17 @@ final class AssignmentWorkflow
                 'descanso' => $warnings[] = "{$guide->full_name} figura en descanso.",
                 default => null,
             };
-            $missing = array_diff($this->requiredLanguages($assignment->reservation_id), $this->resources->languages($guide->languages));
+            $missing = array_diff($languages, $this->resources->languages($guide->languages));
 
             if ($missing !== []) {
                 $warnings[] = "{$guide->full_name} no habla ".implode(', ', array_map(fn (string $code) => ResourceDirectory::LANGUAGES[$code] ?? $code, $missing)).'.';
             }
 
-            $this->overlaps('guide_id', $guide->id, $guide->full_name, $assignment, $blocks, $warnings);
+            $this->overlaps('guide_id', $guide->id, $guide->full_name, $assignment, $blocks, $warnings, $scope['ids'] ?? []);
             $perGuide = (int) (app(TenantSettings::class)->section('operations')['max_pax_per_guide'] ?? 16);
-            $pax = DB::table('booking_passengers')->where('reservation_id', $assignment->reservation_id)->count();
 
-            if ($perGuide > 0 && $pax > $perGuide) {
-                $warnings[] = "El grupo tiene {$pax} pasajeros y el máximo por guía es {$perGuide}: considera un segundo guía.";
+            if ($perGuide > 0 && $passengers > $perGuide) {
+                $warnings[] = "El grupo tiene {$passengers} pasajeros y el máximo por guía es {$perGuide}: considera un segundo guía.";
             }
         }
 
@@ -364,18 +383,19 @@ final class AssignmentWorkflow
                 $warnings[] = "La licencia de {$driver->full_name} vence en menos de 30 días.";
             }
 
-            $this->overlaps('driver_id', $driver->id, $driver->full_name, $assignment, $blocks, $warnings);
+            $this->overlaps('driver_id', $driver->id, $driver->full_name, $assignment, $blocks, $warnings, $scope['ids'] ?? []);
         }
 
         if ($resources['vehicle_id']) {
             $vehicle = DB::table('ops_vehicles')->whereNull('deleted_at')->where('id', $resources['vehicle_id'])->first() ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'El vehículo no existe.');
-            $passengers = DB::table('booking_passengers')->where('reservation_id', $assignment->reservation_id)->count();
 
             if ($vehicle->status === 'mantenimiento') {
                 $blocks[] = "El vehículo {$vehicle->plate} está en mantenimiento.";
             }
 
-            if ((int) $vehicle->capacity < $passengers) {
+            if ((int) $vehicle->capacity < $passengers && isset($scope['ids'])) {
+                $warnings[] = "Aforo: el vehículo {$vehicle->plate} tiene {$vehicle->capacity} plazas y la salida lleva {$passengers} pasajeros. Divide la salida o cambia a un vehículo mayor.";
+            } elseif ((int) $vehicle->capacity < $passengers) {
                 $blocks[] = "El vehículo {$vehicle->plate} tiene {$vehicle->capacity} plazas y el grupo es de {$passengers}.";
             }
 
@@ -385,17 +405,17 @@ final class AssignmentWorkflow
                 $warnings[] = "El SOAT de {$vehicle->plate} vence en menos de 30 días.";
             }
 
-            $this->overlaps('vehicle_id', $vehicle->id, $vehicle->plate, $assignment, $blocks, $warnings);
+            $this->overlaps('vehicle_id', $vehicle->id, $vehicle->plate, $assignment, $blocks, $warnings, $scope['ids'] ?? []);
         }
 
         return ['blocks' => $blocks, 'warnings' => $warnings];
     }
 
-    private function overlaps(string $column, string $resourceId, string $name, object $assignment, array &$blocks, array &$warnings): void
+    private function overlaps(string $column, string $resourceId, string $name, object $assignment, array &$blocks, array &$warnings, array $siblings = []): void
     {
         $strict = app(OperationsSettings::class)->restGapBlocks();
         $others = DB::table('ops_assignments as a')->join('ops_orders as o', 'o.id', '=', 'a.order_id')
-            ->where("a.{$column}", $resourceId)->where('a.id', '<>', $assignment->id)->where('a.service_date', $assignment->service_date)
+            ->where("a.{$column}", $resourceId)->whereNotIn('a.id', [$assignment->id, ...$siblings])->where('a.service_date', $assignment->service_date)
             ->whereNotIn('a.status', ['completada', 'cancelada'])->where('o.status', '<>', 'cancelada')->whereNull('o.deleted_at')
             ->get(['a.order_id', 'a.service_time', 'a.service_label', 'o.code']);
 
@@ -447,10 +467,15 @@ final class AssignmentWorkflow
         return (int) abs(CarbonImmutable::parse($first)->diffInMinutes(CarbonImmutable::parse($second)));
     }
 
-    private function requiredLanguages(string $reservationId): array
+    public function requiredLanguages(string $reservationId): array
     {
         return DB::table('booking_passengers')->where('reservation_id', $reservationId)->pluck('nationality')
             ->map(fn (?string $nationality) => self::NATIONALITY_LANGUAGE[$nationality ?? ''] ?? null)->filter()->unique()->values()->all();
+    }
+
+    private function departureCode(object $assignment): string
+    {
+        return (string) DB::table('ops_shared_departures')->where('id', $assignment->shared_departure_id)->value('code');
     }
 
     private function assignment(string $id): object

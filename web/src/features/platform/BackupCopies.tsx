@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CloudUpload, Download, FolderOutput, HardDrive, History, Lock, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { extractTenant } from "@/app/plataforma/(consola)/respaldos/actions";
@@ -129,6 +130,7 @@ function StepList({ item }: { item: PlatformBackupItem }) {
 }
 
 function ExtractAction({ copy, tenants, tenant }: { copy: PlatformBackupItem; tenants: TenantOption[]; tenant?: string }) {
+  const product = useProduct();
   return (
     <PanelAction<ConsoleResult>
       label="Extraer agencia"
@@ -149,7 +151,7 @@ function ExtractAction({ copy, tenants, tenant }: { copy: PlatformBackupItem; te
           <input type="hidden" name="backup_id" value={copy.id} />
           <SelectField label="Agencia" name="tenant_id" options={tenants.map((item) => ({ value: item.id, label: item.name }))} defaultValue={tenant ?? ""} searchable placeholder="Elige la agencia" />
           <TextArea label="Motivo" name="reason" rows={3} hint="Queda en la auditoría. Por ejemplo: la agencia pidió recuperar sus reservas del 3 de diciembre." />
-          {copy.encrypted && <TextField label="Clave privada" name="private_key" type="password" revealable autoComplete="off" hint="La copia está cifrada. Pega la clave que guardaste fuera de KipuControl; se usa ahora y no se guarda." placeholder="AGE-SECRET-KEY-1…" />}
+          {copy.encrypted && <TextField label="Clave privada" name="private_key" type="password" revealable autoComplete="off" hint={`La copia está cifrada. Pega la clave que guardaste fuera de ${product.name}; se usa ahora y no se guarda.`} placeholder="AGE-SECRET-KEY-1…" />}
           <FieldError message={state.message} />
         </div>
       )}

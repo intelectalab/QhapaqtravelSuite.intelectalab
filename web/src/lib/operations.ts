@@ -70,6 +70,7 @@ export interface Assignment {
   driver: { id: string; name: string } | null;
   vehicle: { id: string; name: string; capacity: number } | null;
   checked_in?: string[];
+  shared_departure?: { code: string; passengers: number } | null;
   steps?: { key: "confirmado" | "inicio" | "checkin" | "evidencia" | "fin"; state: "done" | "current" | "todo"; at: string | null }[];
 }
 

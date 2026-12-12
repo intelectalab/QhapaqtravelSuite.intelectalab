@@ -477,7 +477,7 @@ export interface PaxCompanions {
   lock_version: number;
   editable: boolean;
   when: string;
-  passengers: { seq: number; name: string; type: "ADT" | "CHD" | "INF"; doc_type: string | null; document: string | null; nationality: string | null; birth_date: string | null; diet: string | null; lead: boolean; pending: boolean }[];
+  passengers: { seq: number; name: string; given_names?: string | null; paternal_surname?: string | null; maternal_surname?: string | null; type: "ADT" | "CHD" | "INF"; doc_type: string | null; document: string | null; nationality: string | null; birth_date: string | null; diet: string | null; lead: boolean; pending: boolean }[];
   pickup: { point: string | null; address: string | null; flight: string | null; arrival: string | null; points?: { label: string; kind: string; requires_address: boolean }[] } | null;
 }
 

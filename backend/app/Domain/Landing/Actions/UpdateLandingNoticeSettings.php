@@ -15,7 +15,7 @@ final class UpdateLandingNoticeSettings
 {
     public const COMMENTS_ENTITY = 'Aviso de comentarios del blog';
 
-    public const NEWSLETTER_ENTITY = 'Boletín de KipuControl';
+    public const NEWSLETTER_ENTITY = 'Boletín comercial';
 
     public function __construct(private readonly PlatformSession $session) {}
 

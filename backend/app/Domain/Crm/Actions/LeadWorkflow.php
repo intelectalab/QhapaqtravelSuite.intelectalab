@@ -11,8 +11,10 @@ use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Crm\Support\CrmCatalog;
 use App\Domain\Crm\Support\CrmNotices;
 use App\Domain\Crm\Support\LeadDuplicates;
+use App\Domain\Crm\Support\PersonName;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -64,7 +66,7 @@ final class LeadWorkflow
             'id' => (string) Str::uuid7(),
             'tenant_id' => $this->context->idOrFail(),
             'code' => $code,
-            'full_name' => trim($data['name']),
+            ...PersonName::values($data),
             'company' => $data['company'] ?? null,
             'email' => $data['email'] ?? null,
             'phone' => $data['phone'] ?? null,
@@ -82,6 +84,7 @@ final class LeadWorkflow
             'notes' => $notes ?: null,
             'duplicate_of_type' => $resolution === 'mark_duplicate' ? $first['type'] : null,
             'duplicate_of_id' => $resolution === 'mark_duplicate' ? $first['id'] : null,
+            'attribution' => Attribution::encode(Attribution::fromInput($data)),
             'assigned_at' => $owner ? now() : null,
             'created_by' => $actor->getKey(),
         ]);
@@ -98,7 +101,7 @@ final class LeadWorkflow
         $this->assertCatalog($data);
 
         $values = [
-            'full_name' => trim($data['name']),
+            ...PersonName::values($data),
             'company' => trim((string) ($data['company'] ?? '')) ?: null,
             'email' => trim((string) ($data['email'] ?? '')) ?: null,
             'phone' => trim((string) ($data['phone'] ?? '')) ?: null,
@@ -400,6 +403,11 @@ final class LeadWorkflow
         $note = trim("[Fusionado {$stamp} · {$source}/".$this->catalog->label('lead_channel', $data['channel']).'] '.trim((string) ($data['notes'] ?? '')));
         $values['notes'] = trim(($target->notes ? $target->notes."\n" : '').$note);
         $values['score'] = min(100, (int) $target->score + 5);
+        $attribution = Attribution::merge($target->attribution ?? null, Attribution::fromInput($data));
+
+        if ($attribution !== null) {
+            $values['attribution'] = Attribution::encode($attribution);
+        }
 
         $this->save($target, (int) $target->lock_version, $values, $actor);
         $this->audit->log('Lead', $target->code, 'fusionar', "ingreso {$source}", "fusionado en {$target->code}");
@@ -463,6 +471,7 @@ final class LeadWorkflow
                 'pax' => $lead->pax,
                 'lead_id' => $lead->id,
                 'origin' => 'lead',
+                'attribution' => $lead->attribution ?? null,
                 'created_by' => $actor->getKey(),
             ]);
 
@@ -579,7 +588,7 @@ final class LeadWorkflow
             'tenant_id' => $lead->tenant_id,
             'code' => $code,
             'kind' => $kind,
-            'name' => trim((string) ($data['name'] ?? '')) ?: ($kind === 'empresa' && $lead->company ? $lead->company : $lead->full_name),
+            ...$this->convertedName($kind, $data, $lead),
             'doc_type' => $type,
             'doc_number' => $number,
             'email' => $lead->email,
@@ -651,6 +660,25 @@ final class LeadWorkflow
             + (in_array($data['source'] ?? '', ['referido', 'llamada_entrante'], true) ? 6 : 0);
 
         return min(70, $score);
+    }
+
+    private function convertedName(string $kind, array $data, object $lead): array
+    {
+        if ($kind === 'persona' && PersonName::given($data)) {
+            return PersonName::values($data, 'name', 'name');
+        }
+
+        $name = trim((string) ($data['name'] ?? ''));
+
+        if ($name !== '') {
+            return ['name' => $name];
+        }
+
+        if ($kind === 'empresa') {
+            return ['name' => $lead->company ?: $lead->full_name];
+        }
+
+        return $lead->given_names ? PersonName::values((array) $lead, 'full_name', 'name') : ['name' => $lead->full_name];
     }
 
     private function phoneNorm(?string $phone): ?string

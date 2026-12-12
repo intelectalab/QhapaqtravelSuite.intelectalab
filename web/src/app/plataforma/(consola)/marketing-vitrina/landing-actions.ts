@@ -1,5 +1,6 @@
 "use server";
 
+import { productText } from "@/lib/server/brand";
 import { revalidatePath } from "next/cache";
 import { type ConsoleResult, platformSend } from "@/lib/server/platformConsole";
 
@@ -23,7 +24,8 @@ export async function moderateComment(_state: ConsoleResult, form: FormData): Pr
 }
 
 export async function replyComment(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
-  return done(await platformSend(`/landing/comments/${id(form)}/reply`, "POST", { body: text(form, "body") }, "No pudimos publicar la respuesta.", () => "Respuesta publicada como Equipo KipuControl."));
+  const published = await productText("Respuesta publicada como Equipo {producto}.");
+  return done(await platformSend(`/landing/comments/${id(form)}/reply`, "POST", { body: text(form, "body") }, "No pudimos publicar la respuesta.", () => published));
 }
 
 export async function deleteComment(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {

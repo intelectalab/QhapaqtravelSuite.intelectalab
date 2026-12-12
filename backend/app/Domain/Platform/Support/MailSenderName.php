@@ -12,11 +12,9 @@ final class MailSenderName
 
     public const HEADER = 'X-Kipu-Agency';
 
-    public const PLATFORM = 'KipuControl';
-
     public const MODES = [
-        'agencia_via' => 'Nombre de la agencia vía KipuControl',
-        'plataforma' => 'KipuControl',
+        'agencia_via' => 'Nombre de la agencia vía {producto}',
+        'plataforma' => '{producto}',
     ];
 
     public const DEFAULT = 'agencia_via';
@@ -34,14 +32,14 @@ final class MailSenderName
 
         return [
             'mode' => $this->mode(),
-            'modes' => collect(self::MODES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label, 'example' => $this->name($value, self::PLATFORM, 'Andes Horizonte')])->values()->all(),
+            'modes' => collect(self::MODES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => ProductName::text($label), 'example' => $this->name($value, ProductName::current()->name(), 'Andes Horizonte')])->values()->all(),
             'updated_at' => $raw['updated_at'] ?? null,
         ];
     }
 
     public function name(string $mode, string $platform, ?string $agency): string
     {
-        $platform = trim($platform) !== '' ? trim($platform) : self::PLATFORM;
+        $platform = trim($platform) !== '' ? trim($platform) : ProductName::current()->name();
         $agency = trim((string) $agency);
 
         return $mode === 'agencia_via' && $agency !== '' ? mb_substr($agency.' vía '.$platform, 0, 120) : $platform;

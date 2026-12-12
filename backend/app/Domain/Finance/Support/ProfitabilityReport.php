@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Finance\Support;
 
+use App\Domain\Operations\Support\SharedDepartures;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
 use Brick\Math\RoundingMode;
@@ -71,15 +72,17 @@ final class ProfitabilityReport
         $servicesBy = $services->groupBy('reservation_id');
         $gatewayFees = $this->fees->costByReservation($ids);
         $settled = DB::table('fin_settlements')->whereIn('reservation_id', $ids)->pluck('closed_at', 'reservation_id');
+        $sharedCosts = app(SharedDepartures::class)->costShares($ids);
         ['target' => $target, 'floor' => $floor] = TreasurySettings::margins();
 
-        $rows = $reservations->map(function (object $reservation) use ($servicesBy, $extraCosts, $commissions, $gatewayFees, $settled, $target, $floor): array {
+        $rows = $reservations->map(function (object $reservation) use ($servicesBy, $extraCosts, $commissions, $gatewayFees, $settled, $sharedCosts, $target, $floor): array {
             $income = $this->money->pen((string) NetSales::of($reservation->total_amount, $reservation->currency), $reservation->currency, $reservation->fx_rate);
             $serviceCost = ($servicesBy->get($reservation->id) ?? collect())->sum(fn (object $row): float => $this->money->pen($row->cost_amount, $row->currency, $row->fx_rate ?? $reservation->fx_rate));
             $extra = ($extraCosts->get($reservation->id) ?? collect())->sum(fn (object $row): float => $this->money->pen($row->amount, $row->currency, $row->fx_rate));
             $commission = ($commissions->get($reservation->id) ?? collect())->sum(fn (object $row): float => $this->money->pen($row->amount, $row->currency, $row->fx_rate));
             $gatewayFee = (float) (string) ($gatewayFees->get($reservation->id) ?? '0');
-            $cost = round($serviceCost + $extra, 2);
+            $shared = (float) ($sharedCosts->get($reservation->id) ?? 0.0);
+            $cost = round($serviceCost + $extra + $shared, 2);
             $margin = round($income - $cost, 2);
             $pct = $income > 0 ? round($margin / $income * 100, 1) : 0.0;
 
@@ -95,6 +98,7 @@ final class ProfitabilityReport
                 'income_pen' => $income,
                 'cost_pen' => $cost,
                 'extra_cost_pen' => round($extra, 2),
+                'shared_cost_pen' => round($shared, 2),
                 'commissions_pen' => round($commission, 2),
                 'gateway_fees_pen' => round($gatewayFee, 2),
                 'margin_pen' => $margin,

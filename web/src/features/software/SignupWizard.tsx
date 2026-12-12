@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowLeft, ArrowRight, BadgeCheck, Building2, Check, ExternalLink, LoaderCircle, Lock, Mail, MessageSquare, Phone, Receipt, Search, Tag, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -113,6 +114,7 @@ function localTotals(plan: LandingPlan, cycle: SignupCycle, igvPct: number): Sig
 }
 
 export function OrderSummary({ totals, compact = false }: { totals: SignupTotals; compact?: boolean }) {
+  const product = useProduct();
   const rows: [string, string, boolean?][] = [
     [totals.cycle === "anual" ? `Plan ${totals.plan_name} · 12 meses (pagas ${totals.months_paid})` : `Plan ${totals.plan_name} · ${totals.cycle === "prueba" ? `${totals.trial_days} días gratis` : "1 mes"}`, formatMoney(totals.plan_price)],
     ...(Number(totals.discount) > 0 ? [[`Cupón ${totals.coupon ?? ""}`, `− ${formatMoney(totals.discount)}`, true] as [string, string, boolean]] : []),
@@ -134,18 +136,19 @@ export function OrderSummary({ totals, compact = false }: { totals: SignupTotals
         <span className="whitespace-nowrap font-mono text-[24px] font-bold tracking-tight">{formatMoney(totals.total)}</span>
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-[12px] text-fg-3">
-        <Lock size={12} /> {totals.cycle === "prueba" ? "No pedimos tarjeta para la prueba." : "Los datos de la tarjeta los captura la pasarela; nunca pasan por KipuControl."}
+        <Lock size={12} /> {totals.cycle === "prueba" ? "No pedimos tarjeta para la prueba." : `Los datos de la tarjeta los captura la pasarela; nunca pasan por ${product.name}.`}
       </p>
     </div>
   );
 }
 
 function NoRucNotice({ onWrite }: { onWrite: () => void }) {
+  const product = useProduct();
   return (
     <div className="lift flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-line bg-surface px-4 py-3 text-[13px]">
       <p className="min-w-0 flex-1 text-fg-2">
         <b className="block text-fg">¿No tienes RUC?</b>
-        Para usar KipuControl necesitas RUC activo. Si eres persona natural, puedes sacarlo en línea con tu DNI en SUNAT.
+        Para usar {product.name} necesitas RUC activo. Si eres persona natural, puedes sacarlo en línea con tu DNI en SUNAT.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button href={SUNAT_RUC_GUIDE} target="_blank" variant="secondary" size="sm" icon={<ExternalLink size={14} />}>
@@ -160,6 +163,7 @@ function NoRucNotice({ onWrite }: { onWrite: () => void }) {
 }
 
 export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan, initialCycle, attribution, google }: { catalog: LandingCatalog; businessTypes: string[]; leadOptions: DemoOptions; initialPlan?: string; initialCycle: SignupCycle; attribution: Record<string, string>; google: SignupGoogle }) {
+  const product = useProduct();
   const [initialEmail] = useState(signupEmail);
   const router = useRouter();
   const plans = catalog.plans.filter((plan) => plan.self_service);
@@ -320,7 +324,7 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
               <TextField label="Contraseña" name="password" type="password" revealable required minLength={10} hint="10 caracteres o más." error={errors.password} />
             </div>
             <ConsentSwitch name="accept_terms" label="Acepto los términos del servicio y la política de privacidad" hint={errors.accept_terms ?? <TermsLinks />} />
-            <ConsentSwitch name="marketing_consent" label="Quiero recibir novedades y guías de KipuControl" />
+            <ConsentSwitch name="marketing_consent" label={`Quiero recibir novedades y guías de ${product.name}`} />
             <Captcha />
             {message && <p className="rounded-[12px] bg-[color-mix(in_srgb,var(--bad)_9%,transparent)] px-4 py-2.5 text-[13px] font-medium text-bad">{message}</p>}
             <div className="flex flex-wrap justify-between gap-2">

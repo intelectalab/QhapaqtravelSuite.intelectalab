@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Booking\Support\PassengerDocument;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
@@ -44,7 +45,7 @@ it('la agencia nomina a un pasajero y el dato queda en la reserva sin marcador d
     $passenger = b2bPassenger('RES-2026-000345', 2);
     expect($passenger->full_name)->toBe('Rosa Quispe Mamani')
         ->and($passenger->doc_type)->toBe('DNI')
-        ->and($passenger->doc_number)->toBe('41235566')
+        ->and(PassengerDocument::open($passenger->doc_number))->toBe('41235566')
         ->and($passenger->nationality)->toBe('Peruana')
         ->and((int) $passenger->age)->toBe(36)
         ->and($passenger->is_placeholder)->toBeFalse()

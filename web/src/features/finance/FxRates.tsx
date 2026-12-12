@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowDownRight, ArrowUpRight, Banknote, CircleCheck, CircleOff, Coins, Minus, Percent, PlugZap, Plus, Power, PowerOff, RefreshCw, Wallet } from "lucide-react";
 import { refreshFxRates, registerFxRate, saveFxSettings, selectFxProvider, testFxProvider, updateCurrency } from "@/app/(backoffice)/admin/monedas/actions";
 import { DataTable } from "@/components/table/DataTable";
@@ -284,9 +285,10 @@ function FxChooseAction({ provider }: { provider: FxProvider | null }) {
 }
 
 export function FxProvidersCard({ data, canTest }: { data: FxProvidersData; canTest: boolean }) {
+  const product = useProduct();
   return (
     <div className="flex flex-col gap-3">
-      {data.simulated && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg-2">Los proveedores responden con valores de prueba hasta que KipuControl active las conexiones reales.</p>}
+      {data.simulated && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg-2">Los proveedores responden con valores de prueba hasta que {product.name} active las conexiones reales.</p>}
       <ul className="flex flex-col gap-2">
         {data.providers.map((provider) => (
           <li key={provider.code} className={cn("lift flex items-start gap-3 rounded-[12px] px-3.5 py-3", provider.active ? "bg-[color-mix(in_srgb,var(--ok)_9%,var(--surface-2))] ring-1 ring-[color-mix(in_srgb,var(--ok)_30%,transparent)]" : "bg-surface-2", !provider.selectable && !provider.active && "opacity-70")}>

@@ -23,6 +23,7 @@ dataset('accesos_prohibidos', [
     'Ventas cancela reserva' => ['U04', 'POST', '/api/v1/reservations/RES-2026-000350/cancel', 'reservations.cancel'],
     'Operaciones cancela reserva' => ['U05', 'POST', '/api/v1/reservations/RES-2026-000350/cancel', 'reservations.cancel'],
     'T-24 Ventas pide reporte de finanzas' => ['U03', 'GET', '/api/v1/reports/finanzas', 'finance.receivables'],
+    'Operaciones pide reporte de campañas' => ['U05', 'GET', '/api/v1/reports/campanas', 'crm.leads.view'],
     'T-02 Ventas en órdenes operativas' => ['U03', 'GET', '/api/v1/ops/orders', 'operations.view'],
     'T-02 Finanzas en órdenes operativas' => ['U07', 'GET', '/api/v1/ops/orders', 'operations.view'],
     'T-02 Contabilidad en órdenes operativas' => ['U08', 'GET', '/api/v1/ops/orders', 'operations.view'],

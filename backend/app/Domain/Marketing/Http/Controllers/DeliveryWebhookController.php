@@ -9,6 +9,7 @@ use App\Domain\Integrations\Support\ProviderSignature;
 use App\Domain\Marketing\Delivery\SnsEnvelope;
 use App\Domain\Marketing\Support\DeliveryReceipts;
 use App\Domain\Marketing\Support\WhatsappDeliveries;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantDatabase;
 use Illuminate\Http\JsonResponse;
@@ -83,7 +84,7 @@ final class DeliveryWebhookController
     public function providers(Request $request, string $provider, ProviderSignature $signature, ChannelWebhooks $channels): JsonResponse
     {
         if ($provider === 'fcm') {
-            throw ApiException::notFound('Los acuses push ya no llegan por este aviso: KipuControl consulta los recibos de Expo cada 15 minutos.');
+            throw ApiException::notFound(ProductName::text('Los acuses push ya no llegan por este aviso: {producto} consulta los recibos de Expo cada 15 minutos.'));
         }
 
         $raw = $request->getContent();

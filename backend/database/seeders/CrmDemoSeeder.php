@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Domain\Booking\Support\PassengerDocument;
+use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Platform\Models\Tenant;
 use App\Domain\Quotes\Actions\QuoteAccessTokens;
 use App\Domain\Quotes\Support\QuotePricing;
@@ -81,7 +83,7 @@ final class CrmDemoSeeder
                 'doc_number' => $number,
                 'email' => $seed['email'] ?: null,
                 'phone' => $seed['phone'] ?: null,
-                'phone_norm' => substr(preg_replace('/\D/', '', (string) $seed['phone']), -9) ?: null,
+                'phone_norm' => PhoneNumber::e164($seed['phone'] ?: null),
                 'country' => $seed['country'],
                 'city' => $seed['city'] ?: null,
                 'birth_date' => $seed['birth'] ?? null,
@@ -160,7 +162,7 @@ final class CrmDemoSeeder
                 'company' => ($seed['company'] ?? '') ?: null,
                 'email' => ($seed['email'] ?? '') ?: null,
                 'phone' => ($seed['phone'] ?? '') ?: null,
-                'phone_norm' => substr(preg_replace('/\D/', '', (string) ($seed['phone'] ?? '')), -9) ?: null,
+                'phone_norm' => PhoneNumber::e164($seed['phone'] ?? null),
                 'channel_code' => CrmCatalogSeeder::code($seed['channel']),
                 'source_code' => CrmCatalogSeeder::code($seed['source']),
                 'interest_code' => CrmCatalogSeeder::code($seed['interest']),
@@ -223,7 +225,7 @@ final class CrmDemoSeeder
                 $this->insert('booking_passengers', ['reservation_id' => $id, 'seq' => $index + 1], [
                     'full_name' => $passenger['name'],
                     'doc_type' => $number === '' ? null : ($type === 'Passport' ? 'Passport' : ($type === 'Pasaporte' ? 'Pasaporte' : ($type === 'CE' ? 'CE' : 'DNI'))),
-                    'doc_number' => $number ?: null,
+                    'doc_number' => PassengerDocument::seal($number),
                     'pax_type' => $passenger['type'] ?? 'ADT',
                     'nationality' => $passenger['nationality'] ?? null,
                     'birth_date' => $passenger['birth'] ?? null,

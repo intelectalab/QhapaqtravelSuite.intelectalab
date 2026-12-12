@@ -1,6 +1,17 @@
 const SCRIPT_ORIGIN = new URL(import.meta.url).origin;
 const EVENTS = ["kipucontrol:ready", "kipucontrol:resize", "kipucontrol:date_selected", "kipucontrol:quote", "kipucontrol:checkout"];
 const PASSTHROUGH = ["key", "lang", "currency", "theme", "radius", "reviews"];
+const TRACKING = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "ttclid"];
+
+function hostTracking(query) {
+  const page = new URLSearchParams(window.location.search);
+  for (const name of TRACKING) {
+    const value = page.get(name);
+    if (value) query.set(name, value);
+  }
+  if (document.referrer) query.set("kc_ref", document.referrer);
+  query.set("kc_page", window.location.pathname);
+}
 
 class KipuControlFrame extends HTMLElement {
   static get observedAttributes() {
@@ -43,6 +54,7 @@ class KipuControlFrame extends HTMLElement {
     }
     const category = this.getAttribute("category");
     if (category) query.set("category", category);
+    hostTracking(query);
     return `${this.host()}/widget/${encodeURIComponent(this.path())}?${query.toString()}`;
   }
 

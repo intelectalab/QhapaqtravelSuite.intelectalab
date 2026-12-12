@@ -8,6 +8,7 @@ use App\Domain\Growth\Marketplace\MarketplacePolicy;
 use App\Domain\Growth\Marketplace\MarketplaceSettlements;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
 use App\Domain\Showcase\Http\Controllers\PlatformShowcaseController;
@@ -76,7 +77,7 @@ final class PlatformMarketplaceController
             'fee_pct' => "{$value} %",
             'period' => MarketplacePolicy::PERIODS[$value] ?? $value,
             'min_fee' => Decimal::display($value, MarketplacePolicy::FEE_CURRENCY),
-            default => MarketplacePolicy::FEE_INVOICES[$value] ?? $value,
+            default => ProductName::text(MarketplacePolicy::FEE_INVOICES[$value] ?? $value),
         };
     }
 }

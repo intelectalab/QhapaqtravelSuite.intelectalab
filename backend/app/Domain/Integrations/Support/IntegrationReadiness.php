@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Integrations\Support;
 
 use App\Domain\Integrations\Data\AdapterResult;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ final class IntegrationReadiness
         return collect(IntegrationCatalog::PLATFORM)->mapWithKeys(fn (array $row, string $key): array => [$key => [
             'available' => self::usable($key),
             'label' => $row['label'],
-            'message' => self::usable($key) ? null : $row['missing'],
+            'message' => self::usable($key) ? null : ProductName::text($row['missing']),
         ]])->all();
     }
 }

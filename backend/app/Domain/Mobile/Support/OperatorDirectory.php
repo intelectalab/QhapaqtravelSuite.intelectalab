@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Mobile\Support;
 
 use App\Domain\Admin\Support\TenantSettings;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Operations\Support\OpsCommon;
+use App\Domain\Operations\Support\SharedDepartureDirectory;
+use App\Domain\Operations\Support\SharedDepartures;
 use App\Domain\Shared\Errors\ApiException;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -82,7 +85,7 @@ final class OperatorDirectory
             ->leftJoin('iam_users as c', 'c.id', '=', 'o.coordinator_id')
             ->leftJoin('catalog_providers as p', 'p.id', '=', 's.provider_id')
             ->first([
-                'a.id', 'a.status', 'a.lock_version', 'a.service_date', 'a.service_time', 'a.service_label', 'a.confirmed_at', 'a.started_at', 'a.first_checkin_at', 'a.finished_at', 'a.updated_at', 'a.reservation_service_id',
+                'a.id', 'a.status', 'a.lock_version', 'a.service_date', 'a.service_time', 'a.service_label', 'a.confirmed_at', 'a.started_at', 'a.first_checkin_at', 'a.finished_at', 'a.updated_at', 'a.reservation_service_id', 'a.shared_departure_id',
                 'o.id as order_id', 'o.code as order_code', 'o.title as order_title', 'o.status as order_status', 'r.id as reservation_id', 'r.code as reservation_code', 'r.notes as reservation_notes',
                 's.code as service_code', 's.name as service_name', 's.service_kind', 's.status as service_status', 's.confirmation_code', 's.departure_id', 's.product_id', 'p.name as provider_name',
                 'g.id as guide_id', 'g.full_name as guide_name', 'g.phone as guide_phone', 'd.id as driver_id', 'd.full_name as driver_name', 'd.phone as driver_phone', 'v.plate', 'v.vehicle_type',
@@ -93,6 +96,8 @@ final class OperatorDirectory
         $checkins = DB::table('ops_assignment_checkins')->where('assignment_id', $row->id)->whereNull('undone_at')->get(['passenger_id', 'checked_at', 'source'])->keyBy('passenger_id');
         $evidences = DB::table('ops_evidences')->where('order_id', $row->order_id)->where('reservation_service_id', $row->reservation_service_id)->whereNull('removed_at')->orderBy('captured_at')->get(['id', 'file_name', 'mime_type', 'sha256', 'captured_at', 'source']);
         $done = $row->status === 'completada';
+        $shared = $row->shared_departure_id === null ? null : app(SharedDepartureDirectory::class)->forAssignment((string) $row->shared_departure_id, $resource->column(), $resource->id());
+        $proof = $shared === null ? null : app(SharedDepartures::class)->fieldProof((string) $row->id);
         $pickupApplies = $this->pickupServiceId((string) $row->reservation_id) === (string) $row->reservation_service_id;
         $partner = $resource->type === 'guide'
             ? ($row->driver_name ? ['role' => 'Conductor', 'name' => $row->driver_name, 'phone' => $row->driver_phone] : null)
@@ -111,7 +116,8 @@ final class OperatorDirectory
             'reservation' => $row->reservation_code,
             'notes' => $row->reservation_notes,
             'vehicle' => $row->plate ? "{$row->plate} · {$row->vehicle_type}" : null,
-            'meeting_point' => $this->meetingPoint($row, $pickupApplies),
+            'meeting_point' => $shared !== null && filled($shared['meeting_point']) ? ['text' => (string) $shared['meeting_point'], 'source' => 'salida'] : $this->meetingPoint($row, $pickupApplies),
+            'departure' => $shared,
             'pickup' => $this->pickup($row, $passengers, $pickupApplies),
             'incidents' => DB::table('ops_incidents')->where('order_id', $row->order_id)->whereIn('status', ['abierta', 'en_proceso'])->orderByDesc('created_at')->limit(10)
                 ->get(['code', 'type', 'severity', 'title', 'status'])->map(fn (object $incident): array => (array) $incident)->values(),
@@ -126,7 +132,7 @@ final class OperatorDirectory
                 'id' => $pax->id,
                 'name' => $pax->full_name,
                 'type' => $pax->pax_type,
-                'doc' => $pax->doc_number ? trim("{$pax->doc_type} {$pax->doc_number}") : null,
+                'doc' => PassengerDocument::label($pax->doc_type, $pax->doc_number),
                 'diet' => $pax->diet_notes,
                 'lead' => (bool) $pax->is_lead,
                 'phone' => $pax->is_lead ? $pax->phone : null,
@@ -140,7 +146,7 @@ final class OperatorDirectory
                 'start' => $row->status === 'confirmada',
                 'checkin' => $row->status === 'en_curso',
                 'evidence' => in_array($row->status, ['en_curso', 'completada'], true),
-                'finish' => $row->status === 'en_curso' && $checkins->isNotEmpty() && $evidences->isNotEmpty(),
+                'finish' => $row->status === 'en_curso' && ($proof !== null ? $proof['checkins'] > 0 && $proof['evidences'] > 0 : $checkins->isNotEmpty() && $evidences->isNotEmpty()),
             ],
         ];
     }

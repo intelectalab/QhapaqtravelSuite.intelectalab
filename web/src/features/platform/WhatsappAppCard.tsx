@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { KeyRound, LockKeyhole, MessageCircle, PlugZap, ShieldCheck, Smartphone } from "lucide-react";
 import { saveWhatsappApp, testWhatsappApp } from "@/app/plataforma/(consola)/integraciones/whatsapp/actions";
 import { Badge } from "@/components/ui/Badge";
@@ -85,6 +86,7 @@ function TestApp({ app }: { app: WhatsappAppSummary }) {
 }
 
 export function WhatsappAppCard({ app }: { app: WhatsappAppSummary }) {
+  const product = useProduct();
   const status = STATUS[app.status];
   const test = app.last_test;
 
@@ -93,10 +95,10 @@ export function WhatsappAppCard({ app }: { app: WhatsappAppSummary }) {
       <SectionCard
         index={0}
         icon={MessageCircle}
-        title="App de Meta de KipuControl"
+        title={`App de Meta de ${product.name}`}
         updated={app.changed_at}
         action={
-          <EditSection section="whatsapp_app" version={0} action={saveWhatsappApp} title="App de Meta de KipuControl" description="Una sola app de KipuControl en Meta conecta los números de todas las agencias. Cada agencia paga sus mensajes a Meta.">
+          <EditSection section="whatsapp_app" version={0} action={saveWhatsappApp} title={`App de Meta de ${product.name}`} description={`Una sola app de ${product.name} en Meta conecta los números de todas las agencias. Cada agencia paga sus mensajes a Meta.`}>
             <AppFields app={app} />
           </EditSection>
         }
@@ -120,7 +122,7 @@ export function WhatsappAppCard({ app }: { app: WhatsappAppSummary }) {
         </div>
       </SectionCard>
       <Card className="lift">
-        <TintCardTitle icon={PlugZap} title="Cómo se conecta cada agencia" aside={<InfoTip>Los mensajes de las agencias pasan por KipuControl como encargado de tratamiento y se guardan cifrados. La agencia también puede usar su propia app de Meta desde su bandeja.</InfoTip>} />
+        <TintCardTitle icon={PlugZap} title="Cómo se conecta cada agencia" aside={<InfoTip>Los mensajes de las agencias pasan por {product.name} como encargado de tratamiento y se guardan cifrados. La agencia también puede usar su propia app de Meta desde su bandeja.</InfoTip>} />
         <ol className="mt-1 grid gap-3">
           {STEPS.map((step, index) => (
             <li key={step.title} className="flex items-start gap-3 rounded-xl border border-line-2 p-3 transition hover:border-line hover:bg-surface-2">

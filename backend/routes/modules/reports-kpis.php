@@ -13,5 +13,5 @@ Route::middleware('permission:reports.view')->group(function (): void {
     Route::post('reports/exports', [ReportExportController::class, 'store'])->middleware('throttle:exports')->name('reports.exports.store');
     Route::get('reports/exports/{id}/download', [ReportExportController::class, 'download'])->name('reports.exports.download');
     Route::post('reports/schedules', [ReportExportController::class, 'schedule'])->name('reports.schedules.store');
-    Route::get('reports/{report}', [KpiController::class, 'report'])->where('report', 'comercial|cotizaciones|reservas|operaciones|finanzas|proveedores|clientes')->name('reports.show');
+    Route::get('reports/{report}', [KpiController::class, 'report'])->where('report', 'comercial|campanas|cotizaciones|reservas|operaciones|finanzas|proveedores|clientes')->name('reports.show');
 });

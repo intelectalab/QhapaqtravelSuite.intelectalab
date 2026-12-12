@@ -24,7 +24,7 @@ it('actualizar el perfil desde el portal cambia la ficha del cliente en el back-
     expect($client->email)->toBe('Gabriela.Rios@NuevoCorreo.pe')
         ->and($client->email_norm)->toBe('gabriela.rios@nuevocorreo.pe')
         ->and($client->phone)->toBe('+51 988 777 666')
-        ->and($client->phone_norm)->toBe('988777666')
+        ->and($client->phone_norm)->toBe('+51988777666')
         ->and($client->city)->toBe('Arequipa')
         ->and(rowOf('iam_users', 'U14')->locale)->toBe('en')
         ->and($profile['client']['city'])->toBe('Arequipa')

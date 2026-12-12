@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { FolderInput, Inbox, Loader2, MailOpen, RefreshCw, Server, Settings2, Unplug } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -79,6 +80,7 @@ function SyncButton() {
 }
 
 export function AgencyInboxCard({ inbox }: { inbox: AgencyInboxSummary }) {
+  const product = useProduct();
   const status = STATUS[inbox.status];
   const on = inbox.status === "leyendo" || inbox.status === "error";
 
@@ -90,7 +92,7 @@ export function AgencyInboxCard({ inbox }: { inbox: AgencyInboxSummary }) {
         aside={
           <span className="flex items-center gap-1.5">
             <Badge tone={status.tone}>{status.label}</Badge>
-            <InfoTip>KipuControl revisa tu buzón por IMAP cada 5 minutos y cada correo de un cliente aparece en Bandeja como conversación, con sus adjuntos. Las respuestas del mismo hilo se agrupan.</InfoTip>
+            <InfoTip>{product.name} revisa tu buzón por IMAP cada 5 minutos y cada correo de un cliente aparece en Bandeja como conversación, con sus adjuntos. Las respuestas del mismo hilo se agrupan.</InfoTip>
           </span>
         }
       />

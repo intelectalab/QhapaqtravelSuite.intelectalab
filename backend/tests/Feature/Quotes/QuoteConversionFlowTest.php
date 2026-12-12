@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Booking\Support\PassengerDocument;
 use Illuminate\Support\Facades\DB;
 
 it('04 §4.3: la vista previa trae disponibilidad y el plan de cobro 40/60 con montos exactos', function () {
@@ -141,7 +142,7 @@ it('M9: al convertir, el pasajero titular toma los datos del cliente persona', f
     expect($lead->is_lead)->toBeTrue()
         ->and($lead->full_name)->toBe($client->name)
         ->and($lead->doc_type)->toBe('DNI')
-        ->and($lead->doc_number)->toBe('45879632')
+        ->and(PassengerDocument::open($lead->doc_number))->toBe('45879632')
         ->and($lead->nationality)->toBe('Perú')
         ->and($lead->birth_date)->toBe('1988-04-12')
         ->and($lead->email)->toBe('titular@ejemplo.pe')

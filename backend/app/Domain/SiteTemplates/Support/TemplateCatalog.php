@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\SiteTemplates\Support;
 
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Site\Support\SiteDesign;
 use Illuminate\Database\ConnectionInterface;
@@ -147,7 +148,7 @@ final class TemplateCatalog
             'price' => number_format((float) $template->price_once, 2, '.', ''),
             'currency' => $template->currency,
             'min_plan' => $plan !== null ? ['code' => $plan->code, 'name' => $plan->name] : null,
-            'author' => ['kind' => $template->author_kind, 'name' => $template->author_name],
+            'author' => ['kind' => $template->author_kind, 'name' => ProductName::text((string) $template->author_name)],
             'repo_url' => $template->repo_url,
             'status' => $template->status,
             'status_label' => self::STATUSES[$template->status] ?? $template->status,

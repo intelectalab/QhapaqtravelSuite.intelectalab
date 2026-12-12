@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Gauge, MailX, Undo2 } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 import { saveMeasurement, unblockAddress } from "@/app/(backoffice)/marketing/campanas/measurement-actions";
@@ -58,6 +59,7 @@ function BlockedRow({ block }: { block: EmailBlock }) {
 }
 
 export function MeasurementSettingsAction({ settings }: { settings: Settings }) {
+  const product = useProduct();
   const { values, defaults } = settings;
 
   return (
@@ -86,7 +88,7 @@ export function MeasurementSettingsAction({ settings }: { settings: Settings }) 
             defaultValue={values.attribution_days}
             tip={<p>Una reserva cuenta para la última campaña o automatización que recibió el contacto si se crea dentro de estos días después del envío. Por defecto {defaults.attribution_days}, como pide la especificación.</p>}
           />
-          <Tipped tip={<p>Seguimiento propio: un píxel para aperturas y enlaces firmados para clics, servidos por tu agencia. Con «con correo propio» se activa solo cuando envías desde el correo de tu agencia; con «siempre», también desde la cuenta de KipuControl. Con «nunca» se usan los avisos de apertura y clic del proveedor de correo, si están conectados.</p>}>
+          <Tipped tip={<p>Seguimiento propio: un píxel para aperturas y enlaces firmados para clics, servidos por tu agencia. Con «con correo propio» se activa solo cuando envías desde el correo de tu agencia; con «siempre», también desde la cuenta de {product.name}. Con «nunca» se usan los avisos de apertura y clic del proveedor de correo, si están conectados.</p>}>
             <ChoiceGroup label="Seguimiento de aperturas y clics" name="own_tracking" options={settings.options.own_tracking} defaultValue={values.own_tracking} />
           </Tipped>
           <Tipped tip={<p>Apple Mail y los filtros de seguridad abren las imágenes y enlaces por su cuenta. Separarlas evita una apertura más alta que la real; contarlas iguala lo que muestran otros proveedores.</p>}>

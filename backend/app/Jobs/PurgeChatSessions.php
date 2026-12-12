@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Landing\Support\LandingChatSessions;
 use App\Domain\Landing\Support\LandingChatSettings;
+use App\Domain\Platform\Support\ProductName;
 
 final class PurgeChatSessions extends PlatformJob
 {
@@ -16,6 +17,6 @@ final class PurgeChatSessions extends PlatformJob
         $days = app(LandingChatSettings::class)->values()['retention_days'];
         $deleted = app(LandingChatSessions::class)->purge($days);
 
-        return $deleted === 0 ? 'Sin conversaciones de Kipu por borrar' : self::plural($deleted, 'conversación de Kipu borrada', 'conversaciones de Kipu borradas')." (más de {$days} días)";
+        return $deleted === 0 ? ProductName::text('Sin conversaciones de {asistente} por borrar') : self::plural($deleted, ProductName::text('conversación de {asistente} borrada'), ProductName::text('conversaciones de {asistente} borradas'))." (más de {$days} días)";
     }
 }

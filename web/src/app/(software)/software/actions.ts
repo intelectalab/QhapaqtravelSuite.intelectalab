@@ -1,5 +1,6 @@
 "use server";
 
+import { productText } from "@/lib/server/brand";
 import { getDemoOptions } from "@/features/software/data";
 import type { ChatConfig, ChatReply } from "@/lib/landing-chat";
 import type { FormResult, NewsletterSource, PopupPage, PublicPopup } from "@/lib/landing-content";
@@ -75,7 +76,7 @@ export async function loadKipuChat(): Promise<{ config: ChatConfig; options: Dem
 export async function askKipu(session: string, text: string, page: string): Promise<{ ok: true; data: ChatReply } | { ok: false; message: string; code: string | null }> {
   const result = await apiFetch<ChatReply>("/public/landing/chat", { method: "POST", body: { session, text, page }, auth: false, headers: await visitorHeaders() });
   if (result.ok && result.data) return { ok: true, data: result.data };
-  return { ok: false, message: result.error?.message ?? "Kipu no pudo responder. Inténtalo de nuevo.", code: result.error?.code ?? null };
+  return { ok: false, message: result.error?.message ?? await productText("{asistente} no pudo responder. Inténtalo de nuevo."), code: result.error?.code ?? null };
 }
 
 export async function requestKipuHandoff(session: string): Promise<void> {

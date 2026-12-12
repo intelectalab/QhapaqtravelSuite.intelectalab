@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Check, Layers, Link2, Lock, PencilRuler, Plus, Power, PowerOff, RotateCcw, SlidersHorizontal, Sparkles, Trash2, UserPen, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
@@ -130,6 +131,7 @@ function AutomationBadge({ rule }: { rule: BookingRule }) {
 }
 
 function RequestAutomationAction({ rule }: { rule: BookingRule }) {
+  const product = useProduct();
   return (
     <PanelAction<AdminActionState>
       label="Pedir automatización"
@@ -138,7 +140,7 @@ function RequestAutomationAction({ rule }: { rule: BookingRule }) {
       formId={`rule-automation-${rule.code}`}
       trigger={(open) => <RowIcon tone="neutral" label="Pedir automatización" icon={<Wand2 size={15} />} onClick={open} />}
       title="Pedir automatización"
-      description={`${rule.name} hoy es solo una bandera. Cuéntanos qué debe hacer y el equipo de KipuControl evaluará programarla como regla estándar. Te avisaremos en la campana.`}
+      description={`${rule.name} hoy es solo una bandera. Cuéntanos qué debe hacer y el equipo de ${product.name} evaluará programarla como regla estándar. Te avisaremos en la campana.`}
       submitLabel="Enviar pedido"
       action={requestRuleAutomation}
       initial={ADMIN_INITIAL}

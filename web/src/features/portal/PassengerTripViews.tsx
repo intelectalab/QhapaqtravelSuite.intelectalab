@@ -183,7 +183,7 @@ function ReceivedMessages({ notices }: { notices: PaxAlerts["notices"] }) {
   );
 }
 
-type Draft = Record<"first_name" | "last_name" | "birth_date" | "doc_type" | "doc_number" | "nationality" | "diet", string>;
+type Draft = Record<"first_name" | "paternal_surname" | "maternal_surname" | "birth_date" | "doc_type" | "doc_number" | "nationality" | "diet", string>;
 
 export function CompanionsForm({ data }: { data: PaxCompanions }) {
   const pendingSeqs = data.passengers.filter((passenger) => passenger.pending).map((passenger) => passenger.seq);
@@ -195,7 +195,8 @@ export function CompanionsForm({ data }: { data: PaxCompanions }) {
   const needsAddress = pickup.point === OTHER_PICKUP || points.some((point) => point.label === pickup.point && point.requires_address);
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
-  const draft = (seq: number): Draft => drafts[seq] ?? { first_name: "", last_name: "", birth_date: "", doc_type: "Pasaporte", doc_number: "", nationality: "Perú", diet: "" };
+  const saved = (seq: number) => data.passengers.find((passenger) => passenger.seq === seq && !passenger.pending);
+  const draft = (seq: number): Draft => drafts[seq] ?? { first_name: saved(seq)?.given_names ?? "", paternal_surname: saved(seq)?.paternal_surname ?? "", maternal_surname: saved(seq)?.maternal_surname ?? "", birth_date: saved(seq)?.birth_date ?? "", doc_type: saved(seq)?.doc_type ?? "Pasaporte", doc_number: "", nationality: saved(seq)?.nationality ?? "Perú", diet: saved(seq)?.diet ?? "" };
   const set = (seq: number, key: keyof Draft, value: string) => setDrafts({ ...drafts, [seq]: { ...draft(seq), [key]: value } });
 
   return (
@@ -232,7 +233,8 @@ export function CompanionsForm({ data }: { data: PaxCompanions }) {
                 {open && (
                   <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <TextField label="Nombres" value={value.first_name} onChange={(event) => set(passenger.seq, "first_name", event.target.value)} />
-                    <TextField label="Apellidos" value={value.last_name} onChange={(event) => set(passenger.seq, "last_name", event.target.value)} />
+                    <TextField label="Apellido paterno" value={value.paternal_surname} onChange={(event) => set(passenger.seq, "paternal_surname", event.target.value)} tip="Si tienes un solo apellido, escríbelo aquí." />
+                    <TextField label="Apellido materno" value={value.maternal_surname} onChange={(event) => set(passenger.seq, "maternal_surname", event.target.value)} hint="Opcional" />
                     <DateField label="Fecha de nacimiento" name={`birth_date_${passenger.seq}`} hiddenInput={false} value={value.birth_date} onChange={(next) => set(passenger.seq, "birth_date", next ?? "")} />
                     <SelectField label="Documento" name={`doc_type_${passenger.seq}`} options={DOCS} value={value.doc_type} onChange={(next) => set(passenger.seq, "doc_type", next)} />
                     <TextField label="Número" value={value.doc_number} onChange={(event) => set(passenger.seq, "doc_number", event.target.value)} />

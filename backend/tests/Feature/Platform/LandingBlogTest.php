@@ -195,7 +195,7 @@ it('la consola modera, responde como equipo y elimina comentarios con auditoría
         ->and($list['counts']['spam'])->toBe(1);
 
     $reply = $this->postJson("/api/v1/platform/landing/comments/{$pending['id']}/reply", ['body' => 'Sí, mientras la agencia del exterior factura el paquete completo.'])->assertCreated()->json('data');
-    expect($reply['staff'])->toBeTrue()->and($reply['name'])->toBe('Equipo KipuControl')
+    expect($reply['staff'])->toBeTrue()->and($reply['name'])->toBe('Equipo RutaMatriz')
         ->and(landingRow('platform_blog_comments', ['code' => 'CMT-0005'])->status)->toBe('aprobado')
         ->and(landingAudit('Comentario blog', 'responder'))->not->toBeNull();
 
@@ -256,7 +256,7 @@ it('la consola publica, archiva y elimina artículos del blog de KipuControl', f
 
     $draft = collect($this->getJson('/api/v1/platform/landing/posts')->json('data.items'))->firstWhere('slug', 'precios-dinamicos-temporada-alta');
     $this->deleteJson("/api/v1/platform/landing/posts/{$draft['id']}")->assertOk();
-    expect(landingAudit('Blog KipuControl', 'publicar'))->not->toBeNull()->and(landingAudit('Blog KipuControl', 'eliminar'))->not->toBeNull();
+    expect(landingAudit('Blog comercial', 'publicar'))->not->toBeNull()->and(landingAudit('Blog comercial', 'eliminar'))->not->toBeNull();
 });
 
 it('la consola lista los suscriptores del boletín por estado', function () {
@@ -306,15 +306,15 @@ it('PLT-LND-1: el boletín del mes lleva los artículos de KipuControl del mes a
 
     expect(landingNewsletterRun())->toContain('con 1 artículo de enero 2027');
 
-    $sent = Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_starts_with($job->subject, 'Boletín de KipuControl'));
+    $sent = Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_starts_with($job->subject, 'Boletín de RutaMatriz'));
     $mine = $sent->first(fn (SendPlainMail $job): bool => $job->to === 'confirmada@agencia.pe');
     expect($sent)->toHaveCount($confirmed)
         ->and($sent->pluck('to'))->not->toContain('pendiente@agencia.pe')->not->toContain('baja@agencia.pe')
-        ->and($mine->subject)->toBe('Boletín de KipuControl · enero 2027')
+        ->and($mine->subject)->toBe('Boletín de RutaMatriz · enero 2027')
         ->and($mine->body)->toContain('/software/blog/'.LANDING_POST)->not->toContain('/vitrina/blog/');
 
     expect(landingNewsletterRun())->toBe('El boletín de enero 2027 ya se envió');
-    expect(Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_starts_with($job->subject, 'Boletín de KipuControl')))->toHaveCount($confirmed);
+    expect(Queue::pushed(SendPlainMail::class, fn (SendPlainMail $job): bool => str_starts_with($job->subject, 'Boletín de RutaMatriz')))->toHaveCount($confirmed);
 
     preg_match('#/software/boletin/baja/([a-f0-9]+)#', $mine->body, $match);
     $this->postJson('/api/v1/public/landing/newsletter/unsubscribe', ['token' => $match[1]])->assertOk()->assertJsonPath('data.status', 'baja');
@@ -324,6 +324,6 @@ it('PLT-LND-1: sin artículos nuevos el mes anterior no se envía el boletín', 
     DB::connection('pgsql_platform')->table('platform_settings')->where('key', SendLandingNewsletter::SETTING)->delete();
     $this->travelTo(CarbonImmutable::parse('2031-06-01 10:00', 'America/Lima'));
 
-    expect(landingNewsletterRun())->toBe('Sin artículos nuevos de KipuControl en mayo 2031: no se envió el boletín');
+    expect(landingNewsletterRun())->toBe('Sin artículos nuevos de RutaMatriz en mayo 2031: no se envió el boletín');
     Queue::assertNotPushed(SendPlainMail::class);
 });

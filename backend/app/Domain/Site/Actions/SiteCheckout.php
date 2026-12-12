@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Site\Actions;
 
 use App\Domain\Booking\Actions\TripBooking;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\PersonName;
 use App\Domain\Finance\Events\PaymentApplied;
 use App\Domain\Finance\Support\PaymentFees;
 use App\Domain\Finance\Support\ReceivableLedger;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
@@ -159,12 +162,14 @@ final class SiteCheckout
 
             $reservations = [];
             $receivables = [];
+            $attribution = Attribution::encode(Attribution::merge($cart->attribution ?? null, Attribution::fromInput($data)));
 
             foreach ($lines->values() as $index => $line) {
                 $termsLine = $terms['items'][$index];
                 [$reservationId, $receivableId, $serviceId] = $this->reservation($line, $termsLine, $extras[$index], $orderId, $orderCode, $clientId, $owner, $sede, $buyer, $passengers, $deposit, $rate, $today, $currency, $holdUntil);
                 $reservations[] = $reservationId;
                 $receivables[] = $receivableId;
+                DB::table('booking_reservations')->where('id', $reservationId)->update(['attribution' => $attribution]);
                 $quote = $line['quote'];
                 $rateRow = DB::table('catalog_rates')->where('id', $quote['rate_id'])->first(['cost', 'season_id']);
                 $seats = (int) $line['item']->pax_adults + (int) $line['item']->pax_children;
@@ -634,15 +639,14 @@ final class SiteCheckout
         foreach ($rows as $index => [$type, $passenger]) {
             $lead = $index === 0;
             $label = ['ADT' => 'Adulto', 'CHD' => 'Niño', 'INF' => 'Infante'][$type].' '.($index + 1).' (por completar)';
-            $name = $passenger ? trim($passenger['first_name'].' '.$passenger['last_name']) : ($lead ? trim($buyer['name']) : $label);
             DB::table('booking_passengers')->insert([
                 'id' => (string) Str::uuid7(),
                 'tenant_id' => $this->context->idOrFail(),
                 'reservation_id' => $reservationId,
                 'seq' => $index + 1,
-                'full_name' => Str::limit($name, 145),
+                ...($passenger ? PersonName::fromFirstLast($passenger['first_name'], $passenger['last_name']) : ['full_name' => Str::limit($lead ? trim($buyer['name']) : $label, 200, ''), 'given_names' => null, 'paternal_surname' => null, 'maternal_surname' => null]),
                 'doc_type' => $passenger['doc_type'] ?? ($lead ? $buyer['doc_type'] : null),
-                'doc_number' => isset($passenger['doc_number']) ? Str::upper((string) $passenger['doc_number']) : ($lead ? Str::upper($buyer['doc_number']) : null),
+                'doc_number' => PassengerDocument::seal(isset($passenger['doc_number']) ? $passenger['doc_number'] : ($lead ? $buyer['doc_number'] : null)),
                 'pax_type' => $type,
                 'nationality' => $passenger['nationality'] ?? ($lead ? ($buyer['nationality'] ?? $buyer['country']) : null),
                 'birth_date' => $passenger['birth_date'] ?? ($lead ? ($buyer['birth_date'] ?? null) : null),

@@ -45,7 +45,7 @@ final class SubscriptionCharger
         $connector = $this->gateway->connector();
         $tenant = $db->table('tenants')->where('id', $invoice->tenant_id)->first(['admin_email', 'code']);
         $number = PlatformSequence::format(trim((string) $invoice->series), (int) $invoice->number);
-        $result = $connector->chargeSaved((string) $method->gateway_token, (string) $invoice->total, (string) $invoice->currency, (string) ($tenant->admin_email ?? ''), $number, "KipuControl {$number}");
+        $result = $connector->chargeSaved((string) $method->gateway_token, (string) $invoice->total, (string) $invoice->currency, (string) ($tenant->admin_email ?? ''), $number, ProductName::text("{producto} {$number}"));
 
         if ($result->ok) {
             return ['result' => 'succeeded', 'code' => '00', 'message' => 'Aprobado por '.ConnectorCatalog::label($provider), 'method' => $this->local->label($method), 'reference' => $result->externalId];

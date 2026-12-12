@@ -11,6 +11,7 @@ use App\Domain\Booking\Enums\ReservationStatus;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Support\NetSales;
 use App\Domain\Iam\Models\User;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditActorName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Http\CursorPage;
@@ -137,6 +138,7 @@ final class ReservationDirectory
             'view' => $view,
             'today' => $today,
             'notes' => $row->notes,
+            'attribution' => Attribution::present(DB::table('booking_reservations')->where('id', $row->id)->value('attribution')),
             'sede' => $row->sede_name,
             'quote' => $row->quote_id ? DB::table('quote_quotes')->where('id', $row->quote_id)->first(['code', 'title']) : null,
             'cancel_reason' => $row->cancel_reason,
@@ -144,8 +146,8 @@ final class ReservationDirectory
             'replaced_by' => DB::table('booking_reservations')->where('replaces_reservation_id', $row->id)->whereNull('deleted_at')->value('code'),
             ...($view['margin'] ? ['margin_pct' => $price > 0 ? round(($price - $cost) / $price * 100, 2) : null, 'economics' => ['sale_net' => round($price, 2), 'cost' => round($cost, 2), 'profit' => round($price - $cost, 2)]] : []),
             'passengers' => DB::table('booking_passengers')->where('reservation_id', $row->id)->orderBy('seq')
-                ->get(['id', 'full_name', 'doc_type', 'doc_number', 'pax_type', 'nationality', 'birth_date', 'age', 'phone', 'email', 'diet_notes', 'relationship', 'is_lead', 'is_placeholder'])
-                ->map(fn (object $passenger): object => (object) [...(array) $passenger, 'age_warning' => $passenger->is_placeholder ? null : app(PassengerAgeCheck::class)->warning((string) $row->id, $passenger->age === null ? null : (int) $passenger->age, (string) $passenger->pax_type)]),
+                ->get(['id', 'full_name', 'given_names', 'paternal_surname', 'maternal_surname', 'doc_type', 'doc_number', 'pax_type', 'nationality', 'birth_date', 'age', 'phone', 'email', 'diet_notes', 'relationship', 'is_lead', 'is_placeholder'])
+                ->map(fn (object $passenger): object => (object) [...(array) PassengerDocument::openRow($passenger), 'age_warning' => $passenger->is_placeholder ? null : app(PassengerAgeCheck::class)->warning((string) $row->id, $passenger->age === null ? null : (int) $passenger->age, (string) $passenger->pax_type)]),
             'owner_id' => $row->owner_id,
             'order' => $order,
             'can' => [

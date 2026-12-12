@@ -7,6 +7,7 @@ namespace App\Domain\Help\Actions;
 use App\Domain\Help\Support\HelpArticleShape;
 use App\Domain\Help\Support\HelpLibrary;
 use App\Domain\Iam\Models\User;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Concurrency\IfMatch;
 use App\Domain\Shared\Errors\ApiException;
@@ -67,7 +68,7 @@ final class ManageHelpArticles
             }
 
             $this->adapt($global, [...$values, 'status' => 'published'], $actor);
-            $this->audit->log(HelpArticleShape::ENTITY, $slug, 'adaptar', 'Versión de KipuControl', $values['title'] ?? $global->title);
+            $this->audit->log(HelpArticleShape::ENTITY, $slug, 'adaptar', ProductName::text('Versión de {producto}'), $values['title'] ?? $global->title);
         });
     }
 
@@ -113,15 +114,15 @@ final class ManageHelpArticles
             [$own, $global] = $this->lock($slug);
 
             if ($global === null) {
-                throw ApiException::conflict('HLP-BR-04', 'Es un artículo propio de la agencia: no tiene versión de KipuControl. Si ya no sirve, archívalo.');
+                throw ApiException::conflict('HLP-BR-04', ProductName::text('Es un artículo propio de la agencia: no tiene versión de {producto}. Si ya no sirve, archívalo.'));
             }
 
             if ($own === null) {
-                throw ApiException::conflict('HLP-BR-04', 'Este artículo ya muestra la versión de KipuControl.');
+                throw ApiException::conflict('HLP-BR-04', ProductName::text('Este artículo ya muestra la versión de {producto}.'));
             }
 
             DB::table('help_articles')->where('id', $own->id)->delete();
-            $this->audit->log(HelpArticleShape::ENTITY, $slug, 'restaurar_original', $own->title.($own->status === 'archived' ? ' (archivado)' : ''), 'Versión de KipuControl');
+            $this->audit->log(HelpArticleShape::ENTITY, $slug, 'restaurar_original', $own->title.($own->status === 'archived' ? ' (archivado)' : ''), ProductName::text('Versión de {producto}'));
         });
     }
 

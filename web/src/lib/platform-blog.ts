@@ -10,7 +10,7 @@ export interface BlogSiteConfig {
 }
 
 export const BLOG_SITES: Record<BlogSiteKey, BlogSiteConfig> = {
-  kipucontrol: { key: "kipucontrol", label: "KipuControl", api: "/landing/posts", publicBase: "/software/blog", list: "/plataforma/blog", imageSite: "kipucontrol" },
+  kipucontrol: { key: "kipucontrol", label: "{producto}", api: "/landing/posts", publicBase: "/software/blog", list: "/plataforma/blog", imageSite: "kipucontrol" },
   "rutas-libres": { key: "rutas-libres", label: "Rutas Libres", api: "/showcase/posts", publicBase: "/vitrina/blog", list: "/plataforma/blog/rutas-libres", imageSite: "rutaslibres" },
 };
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { currentProduct } from "@/lib/server/brand";
 import { type ReactNode, Suspense } from "react";
 import { SITE_LINKS } from "@/lib/software";
 import { LandingPopups } from "./blog/LandingPopups";
@@ -32,7 +33,7 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
 }
 
 export async function SiteFrame({ children }: { children: ReactNode }) {
-  const signedIn = await hasAgencySession();
+  const [signedIn, product] = await Promise.all([hasAgencySession(), currentProduct()]);
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg">
@@ -56,7 +57,7 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
         </div>
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[12.5px] text-white/45 sm:px-8">
-            <span>© {new Date().getFullYear()} KipuControl Cloud S.A.C.</span>
+            <span>© {new Date().getFullYear()} {product.legal_name}</span>
             <nav aria-label="Legal" className="flex gap-4">
               {LEGAL_LINKS.map((link) => (
                 <Link key={link.href} href={link.href} className="transition hover:text-white">

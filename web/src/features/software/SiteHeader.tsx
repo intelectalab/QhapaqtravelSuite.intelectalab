@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowRight, LayoutDashboard, LogIn, Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,13 +15,14 @@ import { useStoredValue } from "@/lib/useStoredValue";
 const keepTheme = (theme: Theme) => theme;
 
 export function SiteBrand({ inverted = false }: { inverted?: boolean }) {
+  const product = useProduct();
   return (
-    <Link href="/" className="group flex items-center gap-2.5" aria-label="KipuControl, inicio">
+    <Link href="/" className="group flex items-center gap-2.5" aria-label={`${product.name}, inicio`}>
       <span className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
         <BrandMark size={40} />
       </span>
       <span className="leading-tight">
-        <b className={cn("block text-[16px] font-bold tracking-tight", inverted ? "text-white" : "text-fg")}>KipuControl</b>
+        <b className={cn("block text-[16px] font-bold tracking-tight", inverted ? "text-white" : "text-fg")}>{product.name}</b>
       </span>
     </Link>
   );

@@ -6,6 +6,9 @@ namespace App\Domain\Site\Actions;
 
 use App\Domain\Crm\Support\BusinessDays;
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\PersonName;
+use App\Domain\Crm\Support\PhoneNumber;
+use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Site\Support\SiteCatalog;
@@ -40,12 +43,18 @@ final class CaptureWebLead
         $children = (int) ($data['children'] ?? 0);
         $code = $this->codes->next('crm_leads', 'LEAD-');
         $slaDue = $this->days->add($now, 1)->setTimeFrom($now);
+        $attribution = Attribution::fromInput($data);
+
+        if ($open && $attribution !== null) {
+            $current = DB::table('crm_leads')->where('id', $open->id)->value('attribution');
+            DB::table('crm_leads')->where('id', $open->id)->update(['attribution' => Attribution::encode(Attribution::merge($current, $attribution))]);
+        }
 
         DB::table('crm_leads')->insert([
             'id' => (string) Str::uuid7(),
             'tenant_id' => $this->context->idOrFail(),
             'code' => $code,
-            'full_name' => trim($data['name']),
+            ...PersonName::values($data),
             'email' => $email,
             'phone' => $data['phone'] ?? null,
             'phone_norm' => $this->phoneNorm($data['phone'] ?? null),
@@ -65,6 +74,7 @@ final class CaptureWebLead
             'duplicate_of_id' => $open?->id,
             'matched_client_id' => $client,
             'sla_due_at' => $slaDue,
+            'attribution' => Attribution::encode($attribution),
             'web_request' => json_encode(array_filter([
                 'origin' => $origin,
                 'destinations' => $destinations->pluck('slug')->all(),
@@ -125,8 +135,6 @@ final class CaptureWebLead
 
     private function phoneNorm(?string $phone): ?string
     {
-        $digits = preg_replace('/\D/', '', (string) $phone);
-
-        return $digits === '' ? null : substr($digits, -9);
+        return PhoneNumber::e164($phone);
     }
 }

@@ -95,10 +95,10 @@ export const ORIGIN_TONES: Record<HelpOrigin, Tone> = { kipucontrol: "info", ada
 export const HELP_ACTIONS: Record<string, string> = {
   crear: "Creó el artículo",
   editar: "Editó el artículo",
-  adaptar: "Adaptó la versión de KipuControl",
+  adaptar: "Adaptó la versión de {producto}",
   archivar: "Archivó el artículo",
   reactivar: "Reactivó el artículo",
-  restaurar_original: "Volvió a la versión de KipuControl",
+  restaurar_original: "Volvió a la versión de {producto}",
 };
 
 export function helpHref(realm: HelpRealm, slug: string, edit = false): string {

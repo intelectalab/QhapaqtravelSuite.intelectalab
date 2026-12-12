@@ -60011,8 +60011,26 @@ components:
           description: orden
         full_name:
           type: string
-          maxLength: 150
+          maxLength: 200
           description: placeholder "Pasajero ADT 1 (por completar)"
+        given_names:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+        paternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido paterno, o el único apellido
+        maternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido materno (opcional, extranjeros)
         doc_type:
           type:
           - string
@@ -65298,6 +65316,24 @@ components:
           type: string
           maxLength: 200
           description: nombre o razón social
+        given_names:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: nombres de pila; con los apellidos arma name (disparador app_person_name_sync)
+        paternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido paterno, o el único apellido
+        maternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido materno (opcional, extranjeros)
         doc_type:
           type: string
           maxLength: 10
@@ -65333,8 +65369,8 @@ components:
           type:
           - string
           - 'null'
-          maxLength: 40
-          description: idem leads, índice
+          maxLength: 16
+          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
         country:
           type: string
           maxLength: 80
@@ -65693,7 +65729,25 @@ components:
           description: UNIQUE (tenant_id, code)
         full_name:
           type: string
-          maxLength: 160
+          maxLength: 200
+        given_names:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+        paternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido paterno, o el único apellido
+        maternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido materno (opcional, extranjeros)
         company:
           type:
           - string
@@ -65719,8 +65773,8 @@ components:
           type:
           - string
           - 'null'
-          maxLength: 9
-          description: últimos 9 dígitos si hay ≥ 7 dígitos; si no, NULL (CRM-BR-03). Índice (tenant_id, phone_norm)
+          maxLength: 16
+          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
         channel_code:
           type: string
           maxLength: 40
@@ -74682,8 +74736,26 @@ components:
           description: orden
         full_name:
           type: string
-          maxLength: 150
+          maxLength: 200
           description: placeholder "Pasajero ADT 1 (por completar)"
+        given_names:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+        paternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido paterno, o el único apellido
+        maternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido materno (opcional, extranjeros)
         doc_type:
           type:
           - string
@@ -77739,6 +77811,24 @@ components:
           type: string
           maxLength: 200
           description: nombre o razón social
+        given_names:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: nombres de pila; con los apellidos arma name (disparador app_person_name_sync)
+        paternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido paterno, o el único apellido
+        maternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido materno (opcional, extranjeros)
         doc_type:
           type: string
           maxLength: 10
@@ -77774,8 +77864,8 @@ components:
           type:
           - string
           - 'null'
-          maxLength: 40
-          description: idem leads, índice
+          maxLength: 16
+          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
         country:
           type: string
           maxLength: 80
@@ -78001,7 +78091,25 @@ components:
       properties:
         full_name:
           type: string
-          maxLength: 160
+          maxLength: 200
+        given_names:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+        paternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido paterno, o el único apellido
+        maternal_surname:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: apellido materno (opcional, extranjeros)
         company:
           type:
           - string
@@ -78027,8 +78135,8 @@ components:
           type:
           - string
           - 'null'
-          maxLength: 9
-          description: últimos 9 dígitos si hay ≥ 7 dígitos; si no, NULL (CRM-BR-03). Índice (tenant_id, phone_norm)
+          maxLength: 16
+          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
         channel_code:
           type: string
           maxLength: 40

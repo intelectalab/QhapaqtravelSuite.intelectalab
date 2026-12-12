@@ -1,4 +1,5 @@
 import { Check, CloudOff, Rocket, SearchX } from "lucide-react";
+import { currentProduct } from "@/lib/server/brand";
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -25,11 +26,11 @@ export async function blogMetadata(searchParams: BlogSearchParams, category?: { 
   };
 }
 
-function Sidebar({ list }: { list: BlogList }) {
+function Sidebar({ list, product }: { list: BlogList; product: string }) {
   return (
     <aside className="grid content-start gap-5 lg:sticky lg:top-24">
       <div className="rounded-[20px] border border-line bg-surface p-5">
-        <p className="text-[15px] font-bold text-fg">Boletín KipuControl</p>
+        <p className="text-[15px] font-bold text-fg">Boletín {product}</p>
         <p className="mb-4 mt-1.5 text-[13px] leading-relaxed text-fg-2">Cambios de SUNAT, métricas de turismo receptivo y guías de digitalización, una vez al mes.</p>
         <NewsletterForm source="blog" cta="Suscribirme" />
       </div>
@@ -62,12 +63,12 @@ function Sidebar({ list }: { list: BlogList }) {
 export async function BlogIndex({ searchParams, category }: { searchParams: BlogSearchParams; category?: string }) {
   const params = await searchParams;
   const list = await getBlogList({ site: params.sitio, category, q: params.q, order: params.orden });
-  const origin = await softwareOrigin();
+  const [origin, product] = await Promise.all([softwareOrigin(), currentProduct()]);
   const current = list?.categories.find((item) => item.value === category);
 
   return (
     <>
-      <PageHero eyebrow="Blog de KipuControl" title={current ? current.label : "Ideas para vender, operar y cobrar mejor."} description={current ? `Guías de ${current.label.toLowerCase()} escritas por quienes operan agencias en el Perú.` : "Guías prácticas de ventas, SUNAT, operación, SEO e IA para agencias de viaje y operadores turísticos del Perú."}>
+      <PageHero eyebrow={`Blog de ${product.name}`} title={current ? current.label : "Ideas para vender, operar y cobrar mejor."} description={current ? `Guías de ${current.label.toLowerCase()} escritas por quienes operan agencias en el Perú.` : "Guías prácticas de ventas, SUNAT, operación, SEO e IA para agencias de viaje y operadores turísticos del Perú."}>
         {list && <BlogSearch list={list} />}
       </PageHero>
       <section className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 sm:py-16">
@@ -95,13 +96,13 @@ export async function BlogIndex({ searchParams, category }: { searchParams: Blog
                   </div>
                 )}
               </div>
-              <Sidebar list={list} />
+              <Sidebar list={list} product={product.name} />
             </div>
             <StructuredData
               data={{
                 "@context": "https://schema.org",
                 "@type": "Blog",
-                name: "Blog de KipuControl",
+                name: `Blog de ${product.name}`,
                 url: `${origin}${BLOG_BASE}`,
                 blogPost: list.items
                   .filter((card) => card.site === "kipucontrol")

@@ -16,6 +16,7 @@ use App\Domain\Booking\Support\ReservationAssembler;
 use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Catalog\Support\RateResolver;
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Growth\Shared\GrowthRules;
 use App\Domain\Iam\Models\User;
@@ -476,7 +477,7 @@ final class OtaBookingConversion
             'doc_number' => Str::upper((string) preg_replace('/\s+/', '', (string) $customer['doc_number'])),
             'email' => $email ?: null,
             'phone' => $phone ?: null,
-            'phone_norm' => substr((string) preg_replace('/\D/', '', (string) $phone), -9) ?: null,
+            'phone_norm' => PhoneNumber::e164($phone),
             'country' => mb_substr(trim((string) ($customer['country'] ?? '')) ?: 'Perú', 0, 80),
             'segment_code' => 'Retail',
             'owner_id' => $owner->getKey(),

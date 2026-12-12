@@ -66,6 +66,7 @@ use App\Jobs\SendLandingNewsletter;
 use App\Jobs\SendPaymentReminders;
 use App\Jobs\SendScheduledReports;
 use App\Jobs\SeoNightlyAudit;
+use App\Jobs\SharedDepartureMinimum;
 use App\Jobs\ShowcaseMonthlyFees;
 use App\Jobs\ShowcaseReminder;
 use App\Jobs\SnapshotPlatformMetrics;
@@ -141,6 +142,7 @@ final class JobCatalog
         'JOB-IA-3' => ['class' => ExpireAiPacks::class, 'name' => 'Vencer paquetes de créditos de IA con 12 meses', 'cron' => '15 0 * * *', 'label' => 'diario 00:15', 'queue' => 'low'],
         'JOB-B2B-1' => ['class' => MarkB2bAgreementsExpired::class, 'name' => 'Avisar convenios B2B por vencer y vencidos', 'cron' => '10 0 * * *', 'label' => 'diario 00:10', 'queue' => 'low'],
         'JOB-B2B-2' => ['class' => RecalculateB2bCredit::class, 'name' => 'Cuadrar el crédito B2B con sus movimientos', 'cron' => '40 0 * * *', 'label' => 'diario 00:40', 'queue' => 'low'],
+        'JOB-SAL-1' => ['class' => SharedDepartureMinimum::class, 'name' => 'Avisar salidas compartidas sin el mínimo de pasajeros', 'cron' => '15 * * * *', 'label' => 'cada hora, minuto 15', 'queue' => 'notifications'],
     ];
 
     public const PLATFORM = [
@@ -156,7 +158,7 @@ final class JobCatalog
         'PLT-VIT-1' => ['class' => ShowcaseMonthlyFees::class, 'name' => 'Facturar cargos de la vitrina', 'cron' => '0 4 1 * *', 'label' => 'mensual, día 1 04:00', 'queue' => 'critical'],
         'PLT-VIS-1' => ['class' => AggregatePlatformWebAnalytics::class, 'name' => 'Sumar las visitas de la vitrina y el blog', 'cron' => '0 * * * *', 'label' => 'cada hora; a las 03:00 también el día anterior', 'queue' => 'reports'],
         'PLT-LND-1' => ['class' => SendLandingNewsletter::class, 'name' => 'Enviar el boletín mensual de la landing', 'cron' => '0 10 1 * *', 'label' => 'mensual, día 1 10:00', 'queue' => 'notifications'],
-        'PLT-LND-2' => ['class' => PurgeChatSessions::class, 'name' => 'Borrar conversaciones vencidas de Kipu', 'cron' => '50 0 * * *', 'label' => 'diario 00:50', 'queue' => 'low'],
+        'PLT-LND-2' => ['class' => PurgeChatSessions::class, 'name' => 'Borrar conversaciones vencidas del chatbot', 'cron' => '50 0 * * *', 'label' => 'diario 00:50', 'queue' => 'low'],
         'PLT-VIT-2' => ['class' => ShowcaseReminder::class, 'name' => 'Recordar salidas de mañana de la vitrina', 'cron' => '0 18 * * *', 'label' => 'diario 18:00', 'queue' => 'notifications'],
         'PLT-MKP-1' => ['class' => MarketplaceSettlements::class, 'name' => 'Liquidar el marketplace y facturar su tarifa', 'cron' => '30 4 * * *', 'label' => 'diario 04:30; liquida los periodos ya cerrados', 'queue' => 'critical'],
     ];

@@ -6,6 +6,7 @@ namespace App\Domain\B2bPortal\Actions;
 
 use App\Domain\B2bPortal\Support\B2bAccount;
 use App\Domain\Booking\Actions\ReservationWorkflow;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Carbon;
@@ -26,7 +27,7 @@ final class B2bReservationChanges
         DB::table('booking_passengers')->where('id', $passenger->id)->update([
             'full_name' => trim((string) $data['full_name']),
             'doc_type' => $doc ? $data['doc_type'] : null,
-            'doc_number' => $doc ?: null,
+            'doc_number' => PassengerDocument::seal($doc),
             'nationality' => $data['nationality'] ?? null,
             'birth_date' => $data['birth_date'] ?? null,
             'age' => isset($data['birth_date']) ? (int) Carbon::parse($data['birth_date'])->diffInYears(Carbon::parse((string) ($reservation->travel_from ?? now()->toDateString()))) : null,

@@ -34,16 +34,16 @@ describe("chatBlocks", () => {
 
 describe("chatTranscript", () => {
   it("rotula cada turno y recorta desde el inicio cuando excede el máximo", () => {
-    expect(chatTranscript(turns)).toBe("Kipu: Hola, soy Kipu.\nVisitante: ¿Cuánto cuesta Starter?\nKipu: Starter cuesta S/ 490 al mes.\nVisitante: Quiero una demo");
-    expect(chatTranscript(turns, 40)).toBe("Visitante: Quiero una demo");
+    expect(chatTranscript(turns, "Kipu")).toBe("Kipu: Hola, soy Kipu.\nVisitante: ¿Cuánto cuesta Starter?\nKipu: Starter cuesta S/ 490 al mes.\nVisitante: Quiero una demo");
+    expect(chatTranscript(turns, "Kipu", 40)).toBe("Visitante: Quiero una demo");
   });
 });
 
 describe("whatsappLink", () => {
   it("arma el enlace con el número limpio y el resumen de las preguntas", () => {
-    const link = whatsappLink("+51 987-654-321", turns);
+    const link = whatsappLink("+51 987-654-321", turns, "RutaMatriz");
     expect(link.startsWith("https://wa.me/51987654321?text=")).toBe(true);
-    expect(decodeURIComponent(link.split("text=")[1] ?? "")).toBe("Hola, vengo del chat de KipuControl.\nConsulté:\n- ¿Cuánto cuesta Starter?\n- Quiero una demo");
+    expect(decodeURIComponent(link.split("text=")[1] ?? "")).toBe("Hola, vengo del chat de RutaMatriz.\nConsulté:\n- ¿Cuánto cuesta Starter?\n- Quiero una demo");
   });
 });
 

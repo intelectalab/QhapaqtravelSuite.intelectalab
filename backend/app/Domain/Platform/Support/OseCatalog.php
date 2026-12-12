@@ -13,7 +13,7 @@ final class OseCatalog
     public const TENANT_PREFIX = 'ose:';
 
     public const DRIVERS = [
-        'sandbox' => ['label' => 'Sandbox de KipuControl (simulado)', 'fields' => []],
+        'sandbox' => ['label' => 'Sandbox de {producto} (simulado)', 'fields' => []],
         'rest' => ['label' => 'OSE con API REST', 'fields' => ['usuario' => 'Usuario', 'clave' => 'Clave', 'token' => 'Token de API']],
         'sol' => ['label' => 'OSE con usuario SOL secundario', 'fields' => ['usuario_sol' => 'Usuario SOL secundario', 'clave_sol' => 'Clave SOL', 'certificado_clave' => 'Clave del certificado digital']],
     ];
@@ -49,7 +49,7 @@ final class OseCatalog
             'code' => $provider['code'],
             'name' => $provider['name'],
             'driver' => $provider['driver'],
-            'driver_label' => self::DRIVERS[$provider['driver']]['label'] ?? $provider['driver'],
+            'driver_label' => ProductName::text(self::DRIVERS[$provider['driver']]['label'] ?? $provider['driver']),
             'status' => $provider['status'],
             'status_label' => self::STATUS[$provider['status']] ?? $provider['status'],
             'note' => $provider['note'],
@@ -64,7 +64,7 @@ final class OseCatalog
     {
         return collect(self::DRIVERS)->map(fn (array $driver, string $code): array => [
             'value' => $code,
-            'label' => $driver['label'],
+            'label' => ProductName::text($driver['label']),
             'fields' => collect($driver['fields'])->map(fn (string $label, string $field): array => ['field' => $field, 'label' => $label])->values()->all(),
         ])->values()->all();
     }
@@ -125,12 +125,12 @@ final class OseCatalog
 
         $reason = match (true) {
             $record['code'] === null => ['sin_ose', 'La agencia aún no elige un OSE homologado: los comprobantes se emiten en modo simulado y no tienen validez ante SUNAT.'],
-            $provider === null => ['fuera_de_catalogo', 'El OSE elegido ya no está en el catálogo de KipuControl: elige otro para emitir comprobantes válidos.'],
-            $provider['status'] !== 'homologado' => ['por_homologar', "{$provider['name']} todavía no está homologado por KipuControl: mientras tanto se emite en modo simulado."],
+            $provider === null => ['fuera_de_catalogo', ProductName::text('El OSE elegido ya no está en el catálogo de {producto}: elige otro para emitir comprobantes válidos.')],
+            $provider['status'] !== 'homologado' => ['por_homologar', ProductName::text("{$provider['name']} todavía no está homologado por {producto}: mientras tanto se emite en modo simulado.")],
             $provider['driver'] === 'sandbox' => ['sandbox', "{$provider['name']} es un entorno de pruebas: los comprobantes no tienen validez ante SUNAT."],
-            $missing !== [] => ['sin_credenciales', "Falta que KipuControl cargue las credenciales de {$provider['name']} para la agencia."],
-            $record['last_test_ok'] !== true => ['sin_probar', "Falta que KipuControl pruebe la conexión con {$provider['name']}."],
-            $simulatedAdapter => ['adaptador_pendiente', "Todo listo con {$provider['name']}; la emisión real se activa cuando KipuControl publique su adaptador."],
+            $missing !== [] => ['sin_credenciales', ProductName::text("Falta que {producto} cargue las credenciales de {$provider['name']} para la agencia.")],
+            $record['last_test_ok'] !== true => ['sin_probar', ProductName::text("Falta que {producto} pruebe la conexión con {$provider['name']}.")],
+            $simulatedAdapter => ['adaptador_pendiente', ProductName::text("Todo listo con {$provider['name']}; la emisión real se activa cuando {producto} publique su adaptador.")],
             default => ['conectado', "Conectado con {$provider['name']}."],
         };
 

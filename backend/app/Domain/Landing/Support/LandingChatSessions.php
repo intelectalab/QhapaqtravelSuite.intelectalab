@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Landing\Support;
 
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +56,7 @@ final class LandingChatSessions
 
     public function transcript(object $session, int $max = 6000): string
     {
-        $lines = array_map(fn (array $turn): string => ($turn['role'] === 'user' ? 'Visitante: ' : 'Kipu: ').preg_replace('/\s+/', ' ', trim((string) $turn['text'])), $this->turns($session));
+        $lines = array_map(fn (array $turn): string => ($turn['role'] === 'user' ? 'Visitante: ' : ProductName::text('{asistente}: ')).preg_replace('/\s+/', ' ', trim((string) $turn['text'])), $this->turns($session));
         $text = implode("\n", $lines);
 
         while (mb_strlen($text) > $max && count($lines) > 1) {

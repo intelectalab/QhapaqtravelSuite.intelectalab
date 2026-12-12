@@ -8,6 +8,7 @@ use App\Domain\Inbox\Actions\InboundEvents;
 use App\Domain\Inbox\Actions\WhatsappWebhookRouter;
 use App\Domain\Inbox\Support\InboundPayloads;
 use App\Domain\Integrations\Support\ChannelWebhooks;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\WhatsappWebhook;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
@@ -37,7 +38,7 @@ final class InboundChannelController
         $raw = $request->getContent();
 
         if (! $settings->signedByPlatform($raw, $this->signature($request))) {
-            throw ApiException::unauthorized('WEBHOOK_SIGNATURE_INVALID', 'La firma no corresponde al secreto de la app de Meta de KipuControl.');
+            throw ApiException::unauthorized('WEBHOOK_SIGNATURE_INVALID', ProductName::text('La firma no corresponde al secreto de la app de Meta de {producto}.'));
         }
 
         return response()->json(['data' => $router->route(self::meta($raw))], 202);

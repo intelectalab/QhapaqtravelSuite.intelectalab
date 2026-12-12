@@ -2,6 +2,7 @@
 
 use App\Domain\Landing\Support\LandingChatSettings;
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Facades\DB;
 
 it('la consola lee la configuración de Kipu apagada por defecto', function () {
@@ -10,7 +11,7 @@ it('la consola lee la configuración de Kipu apagada por defecto', function () {
     $data = $this->getJson('/api/v1/platform/landing/chat')->assertOk()->json('data');
 
     expect($data)->toMatchArray(['enabled' => false, 'status' => 'apagado', 'ai_ready' => true, 'max_messages' => 12, 'per_ip_hour' => 40, 'whatsapp' => null, 'sales_email' => null, 'retention_days' => 90])
-        ->and($data['welcome'])->toBe(LandingChatSettings::DEFAULTS['welcome']);
+        ->and($data['welcome'])->toBe(ProductName::text(LandingChatSettings::DEFAULTS['welcome']))->and($data['welcome'])->toContain('RutaMatriz');
 });
 
 it('la consola enciende a Kipu, guarda sus límites y audita cada cambio', function () {
@@ -23,7 +24,7 @@ it('la consola enciende a Kipu, guarda sus límites y audita cada cambio', funct
         ->and(PlatformSettings::read(LandingChatSettings::KEY)['welcome'])->toBe($body['welcome']);
 
     $audit = DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where('entity', 'Chatbot de la landing')->pluck('after_value', 'entity_id');
-    expect($audit['Chatbot Kipu'])->toBe('encendido')
+    expect($audit['Chatbot encendido'])->toBe('encendido')
         ->and($audit['Preguntas por conversación'])->toBe('8')
         ->and($audit['WhatsApp del equipo comercial'])->toBe('51987654321')
         ->and($audit['Días que se guardan las conversaciones'])->toBe('120');

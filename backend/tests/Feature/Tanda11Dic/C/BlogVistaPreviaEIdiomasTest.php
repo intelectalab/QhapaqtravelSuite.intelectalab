@@ -36,7 +36,7 @@ it('vista previa: la consola firma un enlace de 30 minutos para un borrador y el
         ->and($draftView->json('data.title'))->toBe('Cómo vender rutas al Colca')
         ->and($draftView->json('data.body'))->toContain('## Primer paso')
         ->and($draftView->headers->get('Cache-Control'))->toContain('no-store')
-        ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where(['entity' => 'Blog KipuControl', 'entity_id' => 'borrador-de-vista-previa-tanda-c', 'action' => 'vista_previa'])->exists())->toBeTrue();
+        ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where(['entity' => 'Blog comercial', 'entity_id' => 'borrador-de-vista-previa-tanda-c', 'action' => 'vista_previa'])->exists())->toBeTrue();
 
     $this->getJson('/api/v1/public/landing/blog/borrador-de-vista-previa-tanda-c')->assertNotFound();
 });
@@ -85,11 +85,11 @@ it('idiomas: el inglés y el portugués se agregan sin tocar el español, salen 
         ->and($portuguese['title'])->toBe($post->title)
         ->and($card['locales'])->toBe(['es', 'en'])
         ->and(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('id', $post->id)->value('title'))->toBe($post->title)
-        ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where(['entity' => 'Blog KipuControl', 'entity_id' => TCC_POST, 'action' => 'traducir'])->exists())->toBeTrue();
+        ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where(['entity' => 'Blog comercial', 'entity_id' => TCC_POST, 'action' => 'traducir'])->exists())->toBeTrue();
 
     $this->deleteJson("/api/v1/platform/blog/kipucontrol/posts/{$post->id}/translations/en")->assertOk();
     expect($this->getJson('/api/v1/public/landing/blog/'.TCC_POST)->json('data.locales'))->toBe(['es'])
-        ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where(['entity' => 'Blog KipuControl', 'entity_id' => TCC_POST, 'action' => 'quitar_traduccion'])->exists())->toBeTrue();
+        ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where(['entity' => 'Blog comercial', 'entity_id' => TCC_POST, 'action' => 'quitar_traduccion'])->exists())->toBeTrue();
 });
 
 it('idiomas: Rutas Libres también publica su traducción y la lista avisa qué idiomas tiene', function () {

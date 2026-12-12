@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { currentProduct } from "@/lib/server/brand";
+import { ProductText } from "@/components/shell/BrandMark";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { TabbedCard } from "@/components/ui/RouteTabs";
@@ -14,12 +16,12 @@ export default async function PlatformBlogLayout({ children }: { children: React
     <>
       <PageHeader
         title="Blog"
-        subtitle="Artículos del blog de KipuControl y del blog de Rutas Libres: se escriben, se publican y se archivan desde aquí."
-        info={<InfoTip>Cada blog tiene sus reglas para publicar. KipuControl pide categoría y {kipu.rules.min_words} palabras; Rutas Libres pide {showcase.rules.min_words} palabras y {showcase.rules.min_listings} tours enlazados de la ciudad. Los comentarios se moderan en Marketing de la vitrina.</InfoTip>}
+        subtitle={<ProductText text="Artículos del blog de {producto} y del blog de Rutas Libres: se escriben, se publican y se archivan desde aquí." />}
+        info={<InfoTip>Cada blog tiene sus reglas para publicar. <ProductText text="{producto}" /> pide categoría y {kipu.rules.min_words} palabras; Rutas Libres pide {showcase.rules.min_words} palabras y {showcase.rules.min_listings} tours enlazados de la ciudad. Los comentarios se moderan en Marketing de la vitrina.</InfoTip>}
       />
       <TabbedCard
         tabs={[
-          { href: BLOG_SITES.kipucontrol.list, label: BLOG_SITES.kipucontrol.label, count: kipu.items.length },
+          { href: BLOG_SITES.kipucontrol.list, label: (await currentProduct()).name, count: kipu.items.length },
           { href: BLOG_SITES["rutas-libres"].list, label: BLOG_SITES["rutas-libres"].label, count: showcase.items.length },
         ]}
       >

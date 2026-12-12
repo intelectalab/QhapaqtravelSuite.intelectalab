@@ -9,6 +9,12 @@
     if (data[name] === undefined) return;
     query.set(name, name === "theme" ? data[name].replace("#", "") : name === "reviews" && data[name] === "" ? "1" : data[name]);
   });
+  var page = new URLSearchParams(window.location.search);
+  ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "ttclid"].forEach(function (name) {
+    if (page.get(name)) query.set(name, page.get(name));
+  });
+  if (document.referrer) query.set("kc_ref", document.referrer);
+  query.set("kc_page", window.location.pathname);
   var src = host + "/widget/" + encodeURIComponent(data.product || "catalogo") + "?" + query.toString();
   var overlay = null;
 

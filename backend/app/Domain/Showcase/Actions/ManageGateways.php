@@ -7,6 +7,7 @@ namespace App\Domain\Showcase\Actions;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Payments\AgencyPaymentGateways;
 use App\Domain\Integrations\Payments\ConnectorCatalog;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
@@ -192,7 +193,7 @@ final class ManageGateways
             : DB::table('fin_payments')->where('code', $line['payment'])->first(['id', 'code', 'amount', 'currency']);
 
         if ($payment === null) {
-            throw ApiException::unprocessable('VT-08', 'El cobro '.($line['payment'] ?? '').' no existe en KipuControl.', ['field' => 'lines']);
+            throw ApiException::unprocessable('VT-08', 'El cobro '.($line['payment'] ?? '').ProductName::text(' no existe en {producto}.'), ['field' => 'lines']);
         }
 
         $existing = DB::table('fin_payment_fees')->where('payment_id', $payment->id)->first();

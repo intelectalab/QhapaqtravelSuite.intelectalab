@@ -9,11 +9,11 @@ return [
         'module' => 'Negocio',
         'screen' => '/plataforma/marketing-vitrina/rastreadores',
         'title' => 'Buscadores e IA en la landing',
-        'summary' => 'Quién puede leer la página de KipuControl: buscadores, asistentes que responden preguntas y rastreadores que entrenan modelos de IA.',
+        'summary' => 'Quién puede leer la página de {producto}: buscadores, asistentes que responden preguntas y rastreadores que entrenan modelos de IA.',
         'steps' => [
             ['title' => 'Revisar quién entra', 'text' => 'La tarjeta «Quién puede leer el sitio» separa tres grupos. Los buscadores y los asistentes que responden preguntas (ChatGPT, Perplexity, Claude) siempre leen las páginas públicas. Pasa el cursor por el ícono de información para ver los nombres de cada rastreador.'],
-            ['title' => 'Permitir o bloquear el entrenamiento', 'text' => 'Pulsa el lápiz de «robots.txt de KipuControl» y usa «Permitir rastreadores de entrenamiento de IA». Viene apagado: GPTBot, Google-Extended, CCBot y similares solo pueden leer /llms.txt. Encendido, leen las mismas páginas públicas que los buscadores.'],
-            ['title' => 'Ver el resultado', 'text' => 'El cambio se ve al instante en /robots.txt del dominio de KipuControl y queda en la auditoría con quién lo hizo.'],
+            ['title' => 'Permitir o bloquear el entrenamiento', 'text' => 'Pulsa el lápiz de «robots.txt de {producto}» y usa «Permitir rastreadores de entrenamiento de IA». Viene apagado: GPTBot, Google-Extended, CCBot y similares solo pueden leer /llms.txt. Encendido, leen las mismas páginas públicas que los buscadores.'],
+            ['title' => 'Ver el resultado', 'text' => 'El cambio se ve al instante en /robots.txt del dominio de {producto} y queda en la auditoría con quién lo hizo.'],
         ],
         'faqs' => [
             ['question' => '¿Bloquear el entrenamiento nos saca de Google?', 'answer' => 'No. Google Search y Bing usan otros rastreadores, que siguen entrando. Tampoco afecta a las respuestas de ChatGPT o Perplexity, que usan sus rastreadores de búsqueda.'],
@@ -37,7 +37,7 @@ return [
         ],
         'faqs' => [
             ['question' => '¿Qué pasa si no hay claves?', 'answer' => 'El botón no aparece y la suscripción se hace solo con el formulario, como siempre.'],
-            ['question' => '¿Por qué igual se pide una contraseña?', 'answer' => 'Porque el inicio de sesión de KipuControl es con correo y contraseña. Google solo confirma que el correo es de quien se suscribe.'],
+            ['question' => '¿Por qué igual se pide una contraseña?', 'answer' => 'Porque el inicio de sesión de {producto} es con correo y contraseña. Google solo confirma que el correo es de quien se suscribe.'],
             ['question' => '¿Qué datos pide a Google?', 'answer' => 'Solo el nombre y el correo, con los permisos básicos «openid email profile». No lee calendario, contactos ni correos.'],
             ['question' => '¿Cuánto dura la vuelta de Google?', 'answer' => 'El ingreso con Google vence a los 10 minutos y el correo verificado vale 30 minutos para terminar el alta. Después hay que volver a pulsar el botón.'],
         ],
@@ -50,7 +50,7 @@ return [
         'module' => 'Negocio',
         'screen' => '/plataforma/blog/articulo',
         'title' => 'Vista previa e idiomas de un artículo del blog',
-        'summary' => 'Cómo revisar un borrador antes de publicarlo y cómo publicar el artículo en inglés y en portugués en los blogs de KipuControl y Rutas Libres.',
+        'summary' => 'Cómo revisar un borrador antes de publicarlo y cómo publicar el artículo en inglés y en portugués en los blogs de {producto} y Rutas Libres.',
         'steps' => [
             ['title' => 'Ver el borrador', 'text' => 'En el editor del artículo pulsa «Vista previa». Se abre una pestaña con el artículo tal como está guardado, aunque siga en borrador. El enlace sirve 30 minutos y lo puedes pasar a quien revisa: no necesita entrar a la consola y los buscadores no lo indexan. Cada enlace que pides queda en la auditoría.'],
             ['title' => 'Traducir', 'text' => 'Debajo del editor, la tarjeta «Idiomas del artículo» muestra el español como idioma principal y una fila para inglés y otra para portugués. Pulsa «Traducir», escribe el título, el resumen y el texto, y guarda. Si dejas el texto vacío se muestra el texto en español con el título y el resumen traducidos.'],
@@ -59,7 +59,7 @@ return [
         'faqs' => [
             ['question' => '¿La traducción cambia el artículo en español?', 'answer' => 'No. Se guarda aparte. La categoría, la portada, los tours enlazados y el estado son los del artículo en español: la traducción se publica cuando se publica el artículo.'],
             ['question' => '¿Qué pasa cuando vence el enlace de vista previa?', 'answer' => 'La página avisa que ya no está disponible. Pulsa «Vista previa» otra vez para pedir uno nuevo.'],
-            ['question' => '¿Dónde están las páginas por categoría y por destino?', 'answer' => 'El blog de KipuControl tiene una página por categoría en /software/blog/categoria/… y el de Rutas Libres una por ciudad en /blog/destino/…. Las dos entran en el mapa del sitio. Una búsqueda o dos filtros a la vez no se indexan y apuntan a la página sin filtros.'],
+            ['question' => '¿Dónde están las páginas por categoría y por destino?', 'answer' => 'El blog de {producto} tiene una página por categoría en /software/blog/categoria/… y el de Rutas Libres una por ciudad en /blog/destino/…. Las dos entran en el mapa del sitio. Una búsqueda o dos filtros a la vez no se indexan y apuntan a la página sin filtros.'],
         ],
         'keywords' => ['blog', 'vista previa', 'borrador', 'traduccion', 'ingles', 'portugues', 'hreflang', 'idiomas', 'sitemap'],
         'roles' => [],

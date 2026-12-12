@@ -1,4 +1,5 @@
 import { CircleAlert } from "lucide-react";
+import { productText } from "@/lib/server/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InvitationForm } from "@/features/auth/InvitationForm";
@@ -32,5 +33,5 @@ export default async function ConsoleInvitationPage({ params }: PageProps<"/invi
     );
   }
 
-  return <InvitationForm action={acceptConsoleInvitation} token={token} name={result.data.name} email={result.data.email} agency="la consola de KipuControl" role={result.data.role_label} />;
+  return <InvitationForm action={acceptConsoleInvitation} token={token} name={result.data.name} email={result.data.email} agency={await productText("la consola de {producto}")} role={result.data.role_label} />;
 }

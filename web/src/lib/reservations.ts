@@ -1,4 +1,5 @@
 import { BedDouble, Bus, Car, Coffee, Map as MapIcon, Plane, TrainFront, type LucideIcon } from "lucide-react";
+import type { AttributionView } from "@/lib/attribution";
 import type { PricingApplied } from "@/lib/pricing-applied";
 
 export interface ReservationRow {
@@ -92,6 +93,7 @@ export interface ReservationCan {
 export interface ReservationDetail extends Omit<ReservationRow, "passengers" | "balance_pen" | "open_incidents" | "services" | "origin" | "cancel_requested"> {
   today: string;
   notes: string | null;
+  attribution: AttributionView | null;
   sede: string | null;
   quote: { code: string; title: string } | null;
   cancel_reason: string | null;
@@ -275,6 +277,9 @@ export const PAX_TYPE: Record<string, string> = { ADT: "Adulto", CHD: "Niño", I
 export interface ReservationPassenger {
   id: string;
   full_name: string;
+  given_names?: string | null;
+  paternal_surname?: string | null;
+  maternal_surname?: string | null;
   doc_type: string | null;
   doc_number: string | null;
   pax_type: string;

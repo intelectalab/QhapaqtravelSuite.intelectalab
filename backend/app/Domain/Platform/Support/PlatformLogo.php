@@ -45,6 +45,6 @@ final class PlatformLogo
         }
 
         PlatformSettings::write(self::KEY, ['mark' => $mark], (string) $actor->getKey());
-        $this->session->log(PlatformBranding::ENTITY, 'Logo de KipuControl', 'actualizar', self::MARKS[$before]['label'], self::MARKS[$mark]['label'], $actor);
+        $this->session->log(PlatformBranding::ENTITY, 'Logo de '.ProductName::current()->name(), 'actualizar', self::MARKS[$before]['label'], self::MARKS[$mark]['label'], $actor);
     }
 }

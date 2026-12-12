@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Backups;
 
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -43,7 +44,7 @@ final class RestoreSandbox
         $row = self::backupFile($backupId);
 
         if (self::needsKey($row) && trim((string) $privateKey) === '') {
-            throw ApiException::unprocessable('BACKUP_KEY_REQUIRED', 'Esta copia está cifrada: pega la clave privada que guardaste fuera de KipuControl. No se guarda.');
+            throw ApiException::unprocessable('BACKUP_KEY_REQUIRED', ProductName::text('Esta copia está cifrada: pega la clave privada que guardaste fuera de {producto}. No se guarda.'));
         }
 
         $work = $this->workDirectory();

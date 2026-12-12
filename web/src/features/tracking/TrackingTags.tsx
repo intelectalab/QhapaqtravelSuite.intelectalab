@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { Check, Pause, Play, Plus, RefreshCw, Send, ShieldCheck, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { DataTable } from "@/components/table/DataTable";
@@ -54,6 +55,7 @@ function ActButton<S extends PanelActionState>({ tag, action, values, label, tit
 }
 
 export function TagsTable<S extends PanelActionState>({ screen, rows, providers, canManage, canApprove, me, selfApprovalBlocked, actions, platform = false }: TagsTableProps<S>) {
+  const product = useProduct();
   const columns: Column<TrackingTag>[] = [
     { id: "provider", header: "Proveedor", cell: (row) => <ProviderChip provider={row.provider} label={row.provider_short} /> },
     {
@@ -139,7 +141,7 @@ export function TagsTable<S extends PanelActionState>({ screen, rows, providers,
       emptyTitle="Aún no hay etiquetas"
       toolbarEnd={
         canManage ? (
-          <PanelAction<S> label="Nueva etiqueta" icon={<Plus size={16} strokeWidth={2.4} />} size="sm" formId={`${screen}-new`} title="Nueva etiqueta" description={platform ? "Nace en borrador; otro Super Admin la aprueba antes de cargar." : "Se activa al guardarla. El código lo genera KipuControl con el ID; no pegues el código del proveedor."} submitLabel={platform ? "Crear borrador" : "Crear y activar"} action={actions.create} initial={actions.initial}>
+          <PanelAction<S> label="Nueva etiqueta" icon={<Plus size={16} strokeWidth={2.4} />} size="sm" formId={`${screen}-new`} title="Nueva etiqueta" description={platform ? "Nace en borrador; otro Super Admin la aprueba antes de cargar." : `Se activa al guardarla. El código lo genera ${product.name} con el ID; no pegues el código del proveedor.`} submitLabel={platform ? "Crear borrador" : "Crear y activar"} action={actions.create} initial={actions.initial}>
             {() => <TagFields providers={providers} withSite={platform} />}
           </PanelAction>
         ) : undefined

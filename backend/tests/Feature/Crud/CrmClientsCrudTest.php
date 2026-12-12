@@ -37,7 +37,7 @@ it('editar un cliente guarda los datos y la ficha 360 los muestra', function () 
         ->assertJsonPath('data.segment', 'VIP')
         ->assertJsonPath('data.tags', ['Aventura', 'Gastronomía']);
 
-    expect(rowOf('crm_clients', 'CLI-0006')->phone_norm)->toBe('699887766')
+    expect(rowOf('crm_clients', 'CLI-0006')->phone_norm)->toBe('+33699887766')
         ->and(crmClienteAuditado('CLI-0006', 'editar'))->toBeTrue();
 });
 

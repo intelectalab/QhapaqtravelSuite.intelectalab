@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 
 final class RefreshHelpArticles extends Command
 {
-    protected $signature = 'help:actualizar {slugs* : Artículos de KipuControl que se reemplazan con el texto de database/seeders/Help}';
+    protected $signature = 'help:actualizar {slugs* : Artículos de la plataforma que se reemplazan con el texto de database/seeders/Help}';
 
-    protected $description = 'Reemplaza artículos de ayuda de KipuControl ya sembrados con su versión actual de los seeders, sin tocar las versiones de las agencias';
+    protected $description = 'Reemplaza artículos de ayuda de la plataforma ya sembrados con su versión actual de los seeders, sin tocar las versiones de las agencias';
 
     public function handle(): int
     {

@@ -9,6 +9,7 @@ use App\Domain\Landing\Support\LandingChatKnowledge;
 use App\Domain\Landing\Support\LandingChatSessions;
 use App\Domain\Landing\Support\LandingChatSettings;
 use App\Domain\Landing\Support\Visitor;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
 use App\Jobs\ChatHandoff;
 use Illuminate\Http\Request;
@@ -98,7 +99,7 @@ final class AnswerLandingChat
     private function ensureAvailable(): void
     {
         if (! $this->settings->available()) {
-            throw ApiException::conflict(LandingChatSettings::UNAVAILABLE, LandingChatSettings::UNAVAILABLE_MESSAGE);
+            throw ApiException::conflict(LandingChatSettings::UNAVAILABLE, ProductName::text(LandingChatSettings::UNAVAILABLE_MESSAGE));
         }
     }
 }

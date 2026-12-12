@@ -1,3 +1,4 @@
+import type { ProductBrand } from "@/lib/brand";
 import type { PlansCatalog } from "@/lib/software";
 import type { FaqItem } from "./Faq";
 
@@ -5,13 +6,13 @@ type Node = Record<string, unknown>;
 
 export const SOFTWARE_DESCRIPTION = "Software de gestión para agencias de viaje y operadores turísticos del Perú: leads, cotizaciones, reservas, operación y cobranza en un solo sistema.";
 
-export function organizationNode(origin: string): Node {
+export function organizationNode(origin: string, product: ProductBrand): Node {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${origin}#kipucontrol`,
-    name: "KipuControl",
-    legalName: "KipuControl Cloud S.A.C.",
+    name: product.name,
+    legalName: product.legal_name,
     url: origin,
     logo: `${origin}/marca/prototipo.svg`,
     description: SOFTWARE_DESCRIPTION,
@@ -19,11 +20,11 @@ export function organizationNode(origin: string): Node {
   };
 }
 
-export function softwareNode(origin: string, catalog: PlansCatalog): Node {
+export function softwareNode(origin: string, catalog: PlansCatalog, product: ProductBrand): Node {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "KipuControl",
+    name: product.name,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web, Android, iOS",
     url: origin,
@@ -50,6 +51,6 @@ export function faqPageNode(items: FaqItem[]): Node | null {
   };
 }
 
-export function softwareNodes(origin: string, catalog: PlansCatalog | null, faq: FaqItem[]): Node[] {
-  return [organizationNode(origin), ...(catalog ? [softwareNode(origin, catalog)] : []), ...[faqPageNode(faq)].filter((node): node is Node => node !== null)];
+export function softwareNodes(origin: string, catalog: PlansCatalog | null, faq: FaqItem[], product: ProductBrand): Node[] {
+  return [organizationNode(origin, product), ...(catalog ? [softwareNode(origin, catalog, product)] : []), ...[faqPageNode(faq)].filter((node): node is Node => node !== null)];
 }

@@ -138,7 +138,7 @@ return [
         ['Publicar', 'En «Publicaciones» crea la publicación con horarios y punto de encuentro.'],
         ['Reservas y asistencia', 'En «Reservas» marca quién asistió. El día anterior a cada salida, a las 18:00, el viajero recibe un correo con la hora, el punto de encuentro y el enlace para cancelar.'],
         ['Cargos', 'En «Cargos y comisiones» ves por mes los cargos por asistente que superan las reservas gratuitas y las comisiones de tus tours de pago.'],
-        ['Factura del mes', 'El día 1 KipuControl factura los cargos del mes anterior a tu suscripción. La columna «Factura» muestra el número y si está por pagar o pagada; el mes en curso aún no se factura.'],
+        ['Factura del mes', 'El día 1 {producto} factura los cargos del mes anterior a tu suscripción. La columna «Factura» muestra el número y si está por pagar o pagada; el mes en curso aún no se factura.'],
     ], [
         ['¿Tiene costo?', 'Hay un número de reservas gratuitas al mes; las siguientes se cobran según tu plan.'],
         ['¿Qué pasa si marco no-show después de la factura?', 'El cargo ya facturado se mantiene. Marca la asistencia antes de fin de mes para que un no-show no se cobre.'],
@@ -173,7 +173,7 @@ return [
         ['Comisiones', 'Revisa la comisión de cada cobro e importa la liquidación de la pasarela.'],
     ], [
         ['¿Qué credenciales pide cada pasarela?', 'Izipay: usuario (ID de tienda), contraseña, clave pública JavaScript y clave HMAC-SHA-256. Culqi: llave pública y llave secreta. Niubiz: código de comercio, usuario y contraseña de la API. Mercado Pago: Public Key, Access Token y la clave secreta de webhooks.'],
-        ['¿Los datos de la tarjeta pasan por KipuControl?', 'No. El cliente los escribe en el formulario seguro de la pasarela y a nosotros solo nos llega una referencia del cobro y los últimos 4 dígitos.'],
+        ['¿Los datos de la tarjeta pasan por {producto}?', 'No. El cliente los escribe en el formulario seguro de la pasarela y a nosotros solo nos llega una referencia del cobro y los últimos 4 dígitos.'],
         ['¿Se nota el modo Pruebas en el sitio?', 'Sí. El formulario de pago avisa que la pasarela está en modo prueba y que no se cobra dinero real.'],
         ['¿Puedo comparar pasarelas?', 'Sí, el simulador muestra cuánto recibirías con cada una.'],
     ], ['pasarela', 'comision', 'izipay', 'culqi', 'niubiz', 'mercado pago', 'tarjeta', 'credenciales', 'webhook', 'paypal', 'yape', 'liquidacion']),

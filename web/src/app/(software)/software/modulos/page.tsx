@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { currentProduct } from "@/lib/server/brand";
 import { landingAlternates } from "@/lib/landing-seo";
 import { softwareOrigin } from "@/lib/server/landing-content";
 import { CallToAction, Journey } from "@/features/software/Blocks";
@@ -12,7 +13,7 @@ import { MODULE_AREAS, MODULE_SCREEN_COUNT, trialDays } from "@/lib/software";
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Módulos",
-    description: "CRM, catálogo turístico, cotizaciones, reservas, operaciones, finanzas, canales y administración: los módulos de KipuControl.",
+    description: `CRM, catálogo turístico, cotizaciones, reservas, operaciones, finanzas, canales y administración: los módulos de ${(await currentProduct()).name}.`,
     alternates: landingAlternates(`${await softwareOrigin()}/software/modulos`),
   };
 }

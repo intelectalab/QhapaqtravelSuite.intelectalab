@@ -13,6 +13,7 @@ final class DefaultSequences
         'reservation' => ['label' => 'Reserva', 'prefix' => 'RES-{Y}-', 'pad' => 6, 'year_reset' => true, 'table' => 'booking_reservations'],
         'receivable' => ['label' => 'Cuenta por cobrar', 'prefix' => 'CXC-', 'pad' => 5, 'year_reset' => false, 'table' => 'fin_receivables'],
         'ops_order' => ['label' => 'Orden operativa', 'prefix' => 'OP-{Y}-', 'pad' => 4, 'year_reset' => true, 'table' => 'ops_orders'],
+        'shared_departure' => ['label' => 'Salida compartida', 'prefix' => 'SAL-{Y}-', 'pad' => 4, 'year_reset' => true, 'table' => 'ops_shared_departures'],
         'voucher' => ['label' => 'Voucher', 'prefix' => 'VOU-{Y}-', 'pad' => 5, 'year_reset' => true, 'table' => 'ops_vouchers'],
         'payment' => ['label' => 'Pago', 'prefix' => 'PAG-', 'pad' => 5, 'year_reset' => false, 'table' => 'fin_payments'],
         'payable' => ['label' => 'Cuenta por pagar', 'prefix' => 'CXP-', 'pad' => 5, 'year_reset' => false, 'table' => 'fin_payables'],

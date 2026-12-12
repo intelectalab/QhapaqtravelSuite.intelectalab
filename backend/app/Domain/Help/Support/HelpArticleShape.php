@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Help\Support;
 
+use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,7 @@ final class HelpArticleShape
 
     public const AUDIENCES = ['agency' => 'Agencias', 'platform' => 'Consola de plataforma'];
 
-    public const ORIGINS = ['kipucontrol' => 'Versión de KipuControl', 'adaptado' => 'Adaptado por la agencia', 'propio' => 'Propio de la agencia'];
+    public const ORIGINS = ['kipucontrol' => 'Versión de {producto}', 'adaptado' => 'Adaptado por la agencia', 'propio' => 'Propio de la agencia'];
 
     public const CONTENT = ['module', 'screen', 'title', 'summary', 'steps', 'faqs', 'keywords', 'roles', 'sort_order'];
 
@@ -160,14 +161,14 @@ final class HelpArticleShape
             'audience' => $row->audience,
             'module' => $row->module,
             'screen' => $row->screen,
-            'title' => $row->title,
-            'summary' => $row->summary,
+            'title' => ProductName::text((string) $row->title),
+            'summary' => ProductName::text((string) $row->summary),
             'roles' => self::decode($row->roles),
             'steps_count' => count(self::decode($row->steps)),
             'faqs_count' => count(self::decode($row->faqs)),
             'status' => $row->status,
             'origin' => $origin,
-            'origin_label' => self::ORIGINS[$origin] ?? $origin,
+            'origin_label' => ProductName::text(self::ORIGINS[$origin] ?? $origin),
             'sort_order' => (int) $row->sort_order,
             'updated_at' => Carbon::parse($row->updated_at)->toIso8601String(),
         ];
@@ -177,11 +178,16 @@ final class HelpArticleShape
     {
         return [
             ...self::summary($row, $origin),
-            'steps' => self::decode($row->steps),
-            'faqs' => self::decode($row->faqs),
+            'steps' => self::filled(self::decode($row->steps)),
+            'faqs' => self::filled(self::decode($row->faqs)),
             'keywords' => self::decode($row->keywords),
             'lock_version' => (int) $row->lock_version,
         ];
+    }
+
+    public static function filled(array $items): array
+    {
+        return array_map(fn (mixed $item): mixed => is_array($item) ? array_map(fn (mixed $value): mixed => is_string($value) ? ProductName::text($value) : $value, $item) : $item, $items);
     }
 
     public static function haystack(object $row): string
@@ -196,7 +202,7 @@ final class HelpArticleShape
             $parts[] = $faq['question'].' '.$faq['answer'];
         }
 
-        return self::normalize(implode(' ', $parts));
+        return self::normalize(ProductName::text(implode(' ', $parts)));
     }
 
     public static function matches(object $row, string $query): bool

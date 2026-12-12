@@ -77,7 +77,7 @@ it('boletín: la consola guarda la nota del mes y los artículos por boletín; l
     $this->putJson('/api/v1/platform/landing/newsletter-settings', ['note' => 'Este mes estrenamos los respaldos diarios.', 'max_posts' => 3])->assertOk()->assertJsonPath('data.max_posts', 3);
     $this->putJson('/api/v1/platform/landing/newsletter-settings', ['note' => null, 'max_posts' => 11])->assertUnprocessable()->assertJsonValidationErrors(['max_posts']);
 
-    expect(g1PlatformAudit('Boletín de KipuControl'))->toBe(2);
+    expect(g1PlatformAudit('Boletín comercial'))->toBe(2);
 
     $db = DB::connection('pgsql_platform');
     $this->travelTo(CarbonImmutable::parse('2027-04-01 10:00', 'America/Lima'));

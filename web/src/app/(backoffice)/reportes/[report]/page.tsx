@@ -4,7 +4,7 @@ import { ReportNotAllowed } from "@/features/reports/ReportNotAllowed";
 import { ReportView } from "@/features/reports/ReportView";
 import { getReport } from "@/lib/server/reports";
 
-const TITLES: Record<string, string> = { comercial: "Comercial", cotizaciones: "Cotizaciones", reservas: "Reservas", operaciones: "Operaciones", finanzas: "Finanzas", proveedores: "Proveedores", clientes: "Clientes" };
+const TITLES: Record<string, string> = { comercial: "Comercial", campanas: "Campañas", cotizaciones: "Cotizaciones", reservas: "Reservas", operaciones: "Operaciones", finanzas: "Finanzas", proveedores: "Proveedores", clientes: "Clientes" };
 
 export async function generateMetadata({ params }: PageProps<"/reportes/[report]">): Promise<Metadata> {
   const { report } = await params;

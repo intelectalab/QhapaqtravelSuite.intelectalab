@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Crm\Support;
 
 use App\Domain\Booking\Enums\ReservationStatus;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Finance\Support\PaymentMethods;
 use App\Domain\Iam\Models\User;
 use Illuminate\Database\Query\Builder;
@@ -132,10 +133,10 @@ final class ClientTabs
         return DB::table('booking_passengers as p')->join('booking_reservations as r', 'r.id', '=', 'p.reservation_id')
             ->where('r.client_id', $clientId)->whereNull('r.deleted_at')->where('r.status', '<>', 'borrador')
             ->orderBy('p.full_name')->get(['p.full_name', 'p.doc_type', 'p.doc_number', 'p.pax_type', 'p.nationality', 'p.birth_date', 'p.diet_notes', 'p.relationship', 'r.code as reservation'])
-            ->groupBy(fn (object $passenger) => $passenger->doc_number ? "{$passenger->doc_type}|{$passenger->doc_number}" : mb_strtolower($passenger->full_name))
+            ->groupBy(fn (object $passenger) => PassengerDocument::open($passenger->doc_number) !== null ? $passenger->doc_type.'|'.PassengerDocument::open($passenger->doc_number) : mb_strtolower($passenger->full_name))
             ->map(fn (Collection $rows) => [
                 'name' => $rows->first()->full_name,
-                'document' => trim(($rows->first()->doc_type ?? '').' '.($rows->first()->doc_number ?? '')) ?: null,
+                'document' => PassengerDocument::label($rows->first()->doc_type, $rows->first()->doc_number),
                 'pax_type' => $rows->first()->pax_type,
                 'nationality' => $rows->pluck('nationality')->filter()->first(),
                 'birth_date' => $rows->pluck('birth_date')->filter()->first(),

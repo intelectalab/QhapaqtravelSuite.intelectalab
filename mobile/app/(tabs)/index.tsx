@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { groupByDeparture } from "../../src/departures";
 import { getIncidents, getMe, listAssignments } from "../../src/data/repository";
 import { todayIso } from "../../src/format";
 import { useApp, useLocal } from "../../src/state/AppProvider";
@@ -24,7 +25,7 @@ export default function TodayScreen() {
   const incidents = useLocal(useCallback(() => getIncidents(), []), [] as Incident[]);
 
   const today = todayIso();
-  const active = assignments.filter((assignment) => assignment.status !== "cancelada");
+  const active = groupByDeparture(assignments.filter((assignment) => assignment.status !== "cancelada"));
   const todays = active.filter((assignment) => assignment.date === today);
   const upcoming = active.filter((assignment) => assignment.date > today);
   const recent = active.filter((assignment) => assignment.date < today).slice(-2).reverse();

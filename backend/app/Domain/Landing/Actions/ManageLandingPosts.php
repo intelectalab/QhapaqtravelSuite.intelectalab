@@ -22,7 +22,7 @@ final class ManageLandingPosts
 
     public const MIN_WORDS = 300;
 
-    private const ENTITY = 'Blog KipuControl';
+    private const ENTITY = 'Blog comercial';
 
     public function __construct(private readonly PlatformSession $session, private readonly PlatformBlogImages $images) {}
 

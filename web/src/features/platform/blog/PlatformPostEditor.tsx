@@ -1,5 +1,6 @@
 "use client";
 
+import { useProduct } from "@/components/shell/BrandMark";
 import { CircleSlash, ExternalLink, FilePen, Send, Sparkles, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { changePlatformPostStatus, deletePlatformPost, savePlatformPost, uploadPlatformBlogImage } from "@/app/plataforma/(consola)/blog/actions";
@@ -89,6 +90,7 @@ function Header({ site, id, status, href }: { site: BlogSiteKey; id: string; sta
 }
 
 export function KipuPostEditor({ overview, post }: { overview: PostsOverview; post?: ConsolePost }) {
+  const product = useProduct();
   const [category, setCategory] = useState(post?.category ?? overview.categories[0]?.value ?? "");
   const [featured, setFeatured] = useState(post?.featured ?? false);
   const [comments, setComments] = useState(post?.allow_comments ?? true);
@@ -136,7 +138,7 @@ export function KipuPostEditor({ overview, post }: { overview: PostsOverview; po
             <TextField label="Dirección" name="slug" maxLength={150} defaultValue={post?.slug ?? ""} hint="Se arma del título si la dejas vacía." />
           </AsideCard>
           <AsideCard title="Autor">
-            <TextField label="Nombre" name="author_name" maxLength={80} defaultValue={post?.author_name ?? ""} placeholder="Equipo KipuControl" />
+            <TextField label="Nombre" name="author_name" maxLength={80} defaultValue={post?.author_name ?? ""} placeholder={`Equipo ${product.name}`} />
             <TextField label="Cargo" name="author_role" maxLength={120} defaultValue={post?.author_role ?? ""} />
           </AsideCard>
           <AsideCard title="Opciones">

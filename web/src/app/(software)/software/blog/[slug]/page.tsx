@@ -1,4 +1,5 @@
 import { ArrowLeft, BadgeCheck, CalendarCheck, Rocket } from "lucide-react";
+import { currentProduct } from "@/lib/server/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,6 +55,7 @@ function InlineCta() {
 }
 
 export default async function BlogPostPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+  const product = await currentProduct();
   const { slug } = await params;
   const post = await getBlogPost(slug, blogLocale((await searchParams).lang));
   if (!post) notFound();
@@ -167,7 +169,7 @@ export default async function BlogPostPage({ params, searchParams }: { params: P
             mainEntityOfPage: url,
             datePublished: post.published_at,
             author: { "@type": "Person", name: post.author, jobTitle: post.author_role ?? undefined },
-            publisher: { "@type": "Organization", name: "KipuControl", url: origin },
+            publisher: { "@type": "Organization", name: product.name, url: origin },
             commentCount: post.comment_count,
           },
           breadcrumbNode([{ name: "Blog", url: `${origin}${BLOG_BASE}` }, ...(post.category_label ? [{ name: post.category_label, url: `${origin}${categoryHref}` }] : []), { name: post.title, url }]),

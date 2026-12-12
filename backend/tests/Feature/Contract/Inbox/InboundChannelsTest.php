@@ -119,7 +119,7 @@ it('POST /integrations/whatsapp/webhook valida la firma, crea la conversación u
     inboxCtWaPost($payload)->assertStatus(202)->assertJsonPath('data.received', 0)->assertJsonPath('data.duplicates', 1)->assertJsonPath('data.events.0.status', 'duplicado');
 
     $conversation = inboxCtTenant(fn () => DB::table('collab_conversations')->where('channel_account_id', $account)->first());
-    $client = inboxCtTenant(fn () => DB::table('crm_clients')->whereNull('deleted_at')->where('phone_norm', '999102334')->value('id'));
+    $client = inboxCtTenant(fn () => DB::table('crm_clients')->whereNull('deleted_at')->where('phone_norm', '+51999102334')->value('id'));
 
     expect($conversation)->not->toBeNull()
         ->and($conversation->channel)->toBe('whatsapp')

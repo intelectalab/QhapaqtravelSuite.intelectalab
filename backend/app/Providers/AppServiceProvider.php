@@ -20,6 +20,8 @@ use App\Domain\Finance\Listeners\CreateTargetBonus;
 use App\Domain\Finance\Listeners\TreasurySyncListener;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Operations\Listeners\CreateTravelDocChecklist;
+use App\Domain\Operations\Listeners\SyncSharedDepartures;
+use App\Domain\Platform\Support\ProductName;
 use App\Domain\Quotes\Models\Quote;
 use App\Domain\Quotes\Policies\QuotePolicy;
 use App\Domain\Shared\Outbox\OutboxMessagePublished;
@@ -40,6 +42,7 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->scoped(ProductName::class);
         $this->app->singleton(ApiCallCounter::class, fn (): ApiCallCounter => config('cache.default') === 'redis' ? new RedisApiCallCounter : new CacheApiCallCounter);
     }
 
@@ -52,6 +55,7 @@ final class AppServiceProvider extends ServiceProvider
         require base_path('routes/channels.php');
         Event::listen(ReservationConfirmed::class, NotifyReservationConfirmed::class);
         Event::listen(ReservationConfirmed::class, CreateTravelDocChecklist::class);
+        Event::listen(SyncSharedDepartures::EVENTS, SyncSharedDepartures::class);
         Event::listen(ConsumeAllotmentOnServiceChange::EVENTS, ConsumeAllotmentOnServiceChange::class);
         Event::listen(TreasurySyncListener::EVENTS, TreasurySyncListener::class);
         Event::listen(OutboxMessagePublished::class, QueueWebhookDeliveries::class);

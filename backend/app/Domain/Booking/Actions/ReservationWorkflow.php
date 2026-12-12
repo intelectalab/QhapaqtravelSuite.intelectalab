@@ -9,9 +9,11 @@ use App\Domain\Booking\Events\ReservationCancelled;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\StateMachines\ReservationStateMachine;
 use App\Domain\Booking\Support\PassengerAgeCheck;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Booking\Support\ReservationNotices;
 use App\Domain\Catalog\Support\CancellationTiers;
 use App\Domain\Channels\Support\B2bCredit;
+use App\Domain\Crm\Support\PersonName;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Actions\IssueAdjustmentNote;
 use App\Domain\Finance\Actions\SyncServicePayables;
@@ -57,9 +59,9 @@ final class ReservationWorkflow
 
         $id = DB::transaction(function () use ($reservation, $passengerId, $data, $actor): string {
             $values = [
-                'full_name' => $data['full_name'],
+                ...PersonName::values($data, 'full_name'),
                 'doc_type' => $data['doc_type'] ?? null,
-                'doc_number' => $data['doc_number'] ?? null,
+                'doc_number' => PassengerDocument::seal($data['doc_number'] ?? null),
                 'pax_type' => $data['pax_type'],
                 'nationality' => $data['nationality'] ?? null,
                 'birth_date' => $data['birth_date'] ?? null,
@@ -83,7 +85,7 @@ final class ReservationWorkflow
                 if ($updated === 0) {
                     throw ApiException::notFound('El pasajero no existe.');
                 }
-                $this->audit->log('Reserva', $reservation->code, 'editar_pasajero', null, $data['full_name']);
+                $this->audit->log('Reserva', $reservation->code, 'editar_pasajero', null, $values['full_name']);
                 $this->touch($reservation->id, $actor);
 
                 return $passengerId;
@@ -92,7 +94,7 @@ final class ReservationWorkflow
             $seq = (int) DB::table('booking_passengers')->where('reservation_id', $reservation->id)->max('seq') + 1;
             $first = ! DB::table('booking_passengers')->where('reservation_id', $reservation->id)->exists();
             $id = (string) DB::table('booking_passengers')->insertGetId([...$values, 'reservation_id' => $reservation->id, 'seq' => $seq, 'is_lead' => $values['is_lead'] ?? $first, 'created_by' => $actor->getKey()]);
-            $this->audit->log('Reserva', $reservation->code, 'agregar_pasajero', null, $data['full_name']);
+            $this->audit->log('Reserva', $reservation->code, 'agregar_pasajero', null, $values['full_name']);
             $this->touch($reservation->id, $actor);
             app(TravelDocChecklist::class)->sync((string) $reservation->id);
 
@@ -100,7 +102,8 @@ final class ReservationWorkflow
         });
 
         $passenger = DB::table('booking_passengers')->where('id', $id)
-            ->first(['id', 'reservation_id', 'seq', 'full_name', 'doc_type', 'doc_number', 'pax_type', 'nationality', 'birth_date', 'age', 'phone', 'email', 'diet_notes', 'relationship', 'is_lead', 'is_placeholder']);
+            ->first(['id', 'reservation_id', 'seq', 'full_name', 'given_names', 'paternal_surname', 'maternal_surname', 'doc_type', 'doc_number', 'pax_type', 'nationality', 'birth_date', 'age', 'phone', 'email', 'diet_notes', 'relationship', 'is_lead', 'is_placeholder']);
+        $passenger = PassengerDocument::openRow($passenger);
         $passenger->warning = app(PassengerAgeCheck::class)->warning((string) $reservation->id, $passenger->age === null ? null : (int) $passenger->age, (string) $passenger->pax_type);
 
         return $passenger;

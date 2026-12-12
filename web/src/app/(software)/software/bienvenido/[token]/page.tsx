@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { productText } from "@/lib/server/brand";
 import { notFound } from "next/navigation";
 import { signupStatus } from "@/app/(software)/software/suscribirse/actions";
 import { SignupStatusView } from "@/features/software/SignupStatusView";
 
-export const metadata: Metadata = { title: "Tu alta en KipuControl", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await productText("Tu alta en {producto}"), robots: { index: false, follow: false } };
+}
 
 export default async function BienvenidoPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
