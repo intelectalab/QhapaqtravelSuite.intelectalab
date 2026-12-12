@@ -36,6 +36,31 @@ Derivada de los dos colores del logotipo. El número es el contraste sobre blanc
 | Rojo · error | `#D1324F` | 4,91:1 | Errores y bloqueos |
 | Azul · informativo | `#1B6FC4` | 5,10:1 | Mensajes informativos |
 
+## Hasta dónde llega esta paleta
+
+Esto es lo que más fácil se rompe por error, así que conviene tenerlo claro antes de tocar un color.
+
+**Lleva los colores de KipuControl:**
+
+| Qué | Por qué |
+| --- | --- |
+| El back-office de la plataforma | Es el producto |
+| La landing pública del producto | Es el producto |
+| Correos y documentos generados | Los firma KipuControl |
+| El escritorio de una agencia nueva | Arranca con los colores del producto hasta que la agencia ponga los suyos (`Branding::DEFAULTS`) |
+
+La landing y el back-office **comparten `web/src/app/globals.css`** y ninguno de los dos tiene colores escritos por su cuenta. Cambiar un token los cambia a los dos a la vez: no hay que tocarlos por separado, y tocarlos por separado es justamente lo que los desalinea.
+
+**NO lleva los colores de KipuControl:**
+
+| Qué | Por qué |
+| --- | --- |
+| El catálogo de plantillas de sitio | Cada plantilla tiene su propia paleta, pensada para el viajero. No se tocan |
+| El sitio público de una agencia | Es la cara del cliente ante sus viajeros, no la de KipuControl (`SiteDesign`) |
+| Las agencias que ya existen | Tienen sus colores guardados. Nada de esto las toca |
+
+El sitio público de una agencia nueva arranca con los valores neutros de siempre, `#e8a33d` y `#26357a`. **No los alinee con la marca de KipuControl**: que el sitio de una agencia de viajes se parezca al de su proveedor de software es un error, no una coherencia.
+
 ### Quién manda en cada sitio
 
 Tres colores y tres trabajos distintos. Ninguno hace el trabajo de otro.

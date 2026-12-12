@@ -32,6 +32,8 @@ Qué trae, en concreto:
 - La paleta derivada del logotipo: azul `#023577`, naranja `#FE7502` y el resto, todos con su contraste medido. Está en `docs/marca/LEEME.md` y se puede ver de un vistazo abriendo `docs/marca/paleta.html`.
 - Colores planos. No hay degradados en el back-office, ni violetas. Es decisión del cliente.
 
+**Hasta dónde llega la paleta.** El back-office y la landing comparten `web/src/app/globals.css` y no tienen colores propios: un token los cambia a los dos. El catálogo de plantillas de sitio y el sitio público de cada agencia **quedan fuera a propósito** —son la cara del cliente ante sus viajeros, no la de KipuControl— y las agencias que ya existen no se ven afectadas en ningún caso. Está detallado en `docs/marca/LEEME.md`.
+
 Antes de tocar un color, lea la sección «Tres pares que se parecen» de `docs/marca/LEEME.md`. Hay tres parejas que comparten tono y se distinguen por luminosidad o por saturación: si alguien «corrige» uno de esos valores acercándolo al otro, los dos dejan de distinguirse.
 
 **Lo que queda abierto de marca:** la incidencia **#52** (pedir el vector original al diseñador, icono de la aplicación móvil, logotipo en correos y documentos generados) y la **#54** (el sistema de diseño de `docs/kit/design/` todavía tiene un tercer juego de colores, distinto del logotipo y del que renderiza la aplicación).
