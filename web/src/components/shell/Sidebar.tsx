@@ -197,7 +197,7 @@ function GroupBlock({ group, open, active, onToggle, activeHref, onNavigate, tag
         onClick={onToggle}
         aria-expanded={open}
         aria-current={current ? "page" : undefined}
-        className={cn("relative flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-semibold transition", current ? "bg-white/10 text-white" : "text-white/50 hover:text-white/80")}
+        className={cn("relative flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-semibold transition", current ? "bg-white/10 text-white" : "text-white/65 hover:text-white")}
       >
         {current && <span className="absolute -left-2.5 bottom-1.5 top-1.5 w-[3px] rounded-r bg-t2" />}
         <span className="min-w-0 flex-1 truncate">
@@ -234,7 +234,7 @@ function ScreenLink({ screen, active, onNavigate, tagged }: { screen: Screen; ac
     >
       {active && <span className="absolute -left-2.5 bottom-2 top-2 w-[3px] rounded-r bg-t2" />}
       <Icon size={17} strokeWidth={1.8} className={cn("flex-none", active ? "text-t2" : "text-white/50")} />
-      <span className={cn("truncate", (locked || upcoming) && "text-white/45")}>{screen.label}</span>
+      <span className={cn("truncate", (locked || upcoming) && "text-white/55")}>{screen.label}</span>
       {upcoming && (
         <span
           data-testid={tagged ? `nav-upcoming:${navKey(screen.href)}` : undefined}

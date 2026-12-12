@@ -16,6 +16,11 @@ Medidos sobre el archivo original. Son los dos únicos colores de la marca.
 | --- | --- | --- |
 | Azul KipuControl | `#023577` | Color principal: el trazo de la «K», la palabra «Kipu» |
 | Naranja KipuControl | `#FE7502` | Acento: la cuña inferior de la «K», la palabra «Control» |
+| Azul cielo | `#2E8BE6` | Color de apoyo. No está en el logotipo |
+
+El azul cielo no viene del logotipo: se agregó porque el azul de marca solo, en superficies grandes, queda plano. Se usa en degradados —la franja superior del menú y el título de pantalla— y como paso intermedio hacia el naranja. **No lo use como color de texto sobre fondo claro:** da 3,56:1 y solo cumple para texto grande.
+
+En modo oscuro el azul cielo se aclara a `#58A6F0` para que siga leyéndose.
 
 Si existe un manual de marca con valores oficiales, esos mandan sobre estos: lo de arriba sale de muestrear el PNG, no de una especificación.
 

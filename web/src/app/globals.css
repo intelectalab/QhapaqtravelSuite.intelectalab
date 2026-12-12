@@ -22,7 +22,8 @@
   --brand-fg: #141a33;
   --brand-ink: var(--accent);
   --accent: #023577;
-  --menu: #141a33;
+  --menu: #023577;
+  --sky: #2e8ae6;
 
   --t1: #023577;
   --t2: #fe7502;
@@ -31,7 +32,7 @@
   --t4: #2c7a66;
 
   --title-from: var(--t1);
-  --title-to: color-mix(in srgb, var(--t1) 45%, #8b5cf6);
+  --title-to: var(--sky);
 
   --kit-navy: #023577;
   --kit-sun: #fe7502;
@@ -58,9 +59,10 @@
   --info: #6aa2ff;
   --violet: #a48dff;
   --accent: color-mix(in srgb, var(--t1) 45%, #b9c2ff);
-  --menu: #0e1120;
+  --menu: #011d42;
+  --sky: #58a6f0;
   --title-from: color-mix(in srgb, var(--t1) 25%, #ffffff);
-  --title-to: color-mix(in srgb, var(--t1) 30%, #c4b5fd);
+  --title-to: var(--sky);
   --shadow-card: none;
   --glow-a: color-mix(in srgb, var(--t1) 30%, transparent);
   --glow-b: color-mix(in srgb, var(--t4) 18%, transparent);
@@ -87,6 +89,7 @@
   --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);
   --color-menu: var(--menu);
+  --color-sky: var(--sky);
   --color-t1: var(--t1);
   --color-t2: var(--t2);
   --color-t2-fg: var(--t2-fg);
@@ -296,7 +299,7 @@
 
   .brand-band,
   .brand-line {
-    background: var(--t1);
+    background: linear-gradient(90deg, var(--t1), var(--sky) 55%, var(--brand));
   }
 
   .title-gradient {
