@@ -1,0 +1,15 @@
+{
+  "url": "/integrations/hook-subscriptions",
+  "method": "POST",
+  "body": {
+    "target_url": "{{webhook.url}}",
+    "event": "lead.converted",
+    "platform": "make",
+    "label": "Make · Lead convertido"
+  },
+  "response": {
+    "data": {
+      "externalHookId": "{{body.data.id}}"
+    }
+  }
+}

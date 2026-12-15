@@ -9,5 +9,5 @@ const PUBLIC_API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api
 export default async function ApiDocumentacionPage() {
   const data = await getApiAccess();
   if (!data) return null;
-  return <ApiDocs openapiUrl={`${PUBLIC_API.replace(/\/$/, "")}/docs/openapi.json`} version={data.api_version} />;
+  return <ApiDocs openapiUrl={`${PUBLIC_API.replace(/\/$/, "")}/docs/openapi.json`} version={data.api_version} events={data.events} />;
 }

@@ -1,0 +1,85 @@
+{
+    "slug": "rutamatriz",
+    "version": "1.0.0",
+    "requires_wp": "6.1",
+    "requires_php": "7.4",
+    "size": 17180,
+    "sha256": "6e5b1622ff4c5584d1a2f5354cf34f5e13c54e458c0204c4b436de9a078fadbf",
+    "files": [
+        {
+            "path": "assets/attribution.js",
+            "sha256": "7fabd60309ab872029655c6171b6ccf32d34ce5e278f20c207deaf7ddaf6b162",
+            "size": 2641
+        },
+        {
+            "path": "blocks/widget/block.json",
+            "sha256": "875b928a421725afa3df59c93b6f4ffe795c2866bcc25c1fdca47ead18bf8dc0",
+            "size": 781
+        },
+        {
+            "path": "blocks/widget/index.asset.php",
+            "sha256": "f5c3dde650b163a8dc4afbfab7f8e950c1725e60178005cb03f8727e325fa905",
+            "size": 185
+        },
+        {
+            "path": "blocks/widget/index.js",
+            "sha256": "77bbd5d2ddee79a1dde7ab3da392f72b9d0a5e0a932008f925c7af6cbf1c4643",
+            "size": 5196
+        },
+        {
+            "path": "includes/class-rutamatriz-api.php",
+            "sha256": "f33ae16521f5a97700089b5e597065d344c19405f8d62089e22268c08ef27a1f",
+            "size": 2152
+        },
+        {
+            "path": "includes/class-rutamatriz-attributes.php",
+            "sha256": "ea1a04d69b2c04785b47fb7688ee2043e3f3796f3f3ce92374dffbdcc898c5bb",
+            "size": 3412
+        },
+        {
+            "path": "includes/class-rutamatriz-connection.php",
+            "sha256": "6626ae811a5b34099c362e5c1770f6409e9bcbb9af6246d9ad1691f461fff130",
+            "size": 2318
+        },
+        {
+            "path": "includes/class-rutamatriz-embed.php",
+            "sha256": "cd95191120efe04de0fbee8c2cf1728e143ce1e12288bd65701481f4aaef7002",
+            "size": 5328
+        },
+        {
+            "path": "includes/class-rutamatriz-plugin.php",
+            "sha256": "fb3f254c9ee999fd62d42d01a65ae19fac4a811e9a9d6f9c658638aa9c593de4",
+            "size": 3716
+        },
+        {
+            "path": "includes/class-rutamatriz-settings.php",
+            "sha256": "4141bc0b7f2f8c8c4fe54d7cd12268f2fce2f0293e5d4ab9b8b882279fe988c8",
+            "size": 8225
+        },
+        {
+            "path": "includes/class-rutamatriz-sync.php",
+            "sha256": "7ae11208afe7c279aaa3cccf462b223eccb95057c0ba30df0431c87362226c91",
+            "size": 1996
+        },
+        {
+            "path": "includes/class-rutamatriz-verification.php",
+            "sha256": "c023fbe088de2879cf63662e341b1c8b59534d570c8c49e52ffc5d43c512aee5",
+            "size": 1068
+        },
+        {
+            "path": "readme.txt",
+            "sha256": "694e9d65ffef7ea45a08857c67c79dadeebd853455781f227526347ac4cc1fd2",
+            "size": 3400
+        },
+        {
+            "path": "rutamatriz.php",
+            "sha256": "230ad61eca61eaf887a455459fca5c3f89ea39c6f8173744848e4abd5d255647",
+            "size": 1556
+        },
+        {
+            "path": "uninstall.php",
+            "sha256": "bb4250f348d82b0c30c3f9df31d313fd8a9ee97648ec90d7b0c44b5d0ffcd27f",
+            "size": 180
+        }
+    ]
+}

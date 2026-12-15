@@ -1,0 +1,47 @@
+[
+  {
+    "name": "code",
+    "label": "code",
+    "type": "text"
+  },
+  {
+    "name": "kind",
+    "label": "kind",
+    "type": "text"
+  },
+  {
+    "name": "name",
+    "label": "name",
+    "type": "text"
+  },
+  {
+    "name": "doc_type",
+    "label": "doc_type",
+    "type": "text"
+  },
+  {
+    "name": "doc_number",
+    "label": "doc_number",
+    "type": "text"
+  },
+  {
+    "name": "email",
+    "label": "email",
+    "type": "text"
+  },
+  {
+    "name": "phone",
+    "label": "phone",
+    "type": "text"
+  },
+  {
+    "name": "country",
+    "label": "country",
+    "type": "text"
+  },
+  {
+    "name": "city",
+    "label": "city",
+    "type": "text"
+  }
+]

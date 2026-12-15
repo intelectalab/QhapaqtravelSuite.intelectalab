@@ -6,6 +6,7 @@ namespace App\Domain\Quotes\Http\Controllers;
 
 use App\Domain\Iam\Models\User;
 use App\Domain\Quotes\Actions\ExternalOffers;
+use App\Domain\Quotes\Support\ThirdPartyPricing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,6 +32,7 @@ final class ExternalOfferController
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date'],
             'pax' => ['nullable', 'integer', 'between:1,500'],
+            'rooms' => ['nullable', 'integer', 'between:1,9'],
         ], [
             'kind.*' => 'Elige qué buscar: aéreo, hotel, auto o seguro.',
             'origin.*' => 'Escribe la ciudad o el código de origen del vuelo.',
@@ -38,6 +40,7 @@ final class ExternalOfferController
             'date_from.*' => 'La fecha de salida no es válida.',
             'date_to.*' => 'La fecha de regreso no es válida.',
             'pax.*' => 'Los pasajeros van de 1 a 500.',
+            'rooms.*' => 'Las habitaciones van de 1 a 9.',
         ]);
 
         return response()->json(['data' => $offers->search($id, $data, $this->user($request))]);
@@ -46,9 +49,10 @@ final class ExternalOfferController
     public function store(Request $request, string $id, ExternalOffers $offers): JsonResponse
     {
         $data = $request->validate([
-            'provider' => ['required', 'in:amadeus,sabre,travelport,hotelbeds,otro'],
-            'offer_ref' => ['required', 'string', 'max:160'],
-        ], ['provider.*' => 'Falta el proveedor de la oferta.', 'offer_ref.*' => 'Falta la referencia de la oferta.']);
+            'provider' => ['required', 'in:'.implode(',', ExternalOffers::PROVIDERS)],
+            'offer_ref' => ['required', 'string', 'max:1000'],
+            'markup_pct' => ['nullable', 'numeric', 'between:0,'.ThirdPartyPricing::MAX_MARKUP],
+        ], ['provider.*' => 'Falta el proveedor de la oferta.', 'offer_ref.*' => 'Falta la referencia de la oferta.', 'markup_pct.*' => 'El margen sobre la tarifa neta va de 0 a '.ThirdPartyPricing::MAX_MARKUP.' %.']);
 
         return response()->json(['data' => $offers->add($id, $data, $this->user($request))]);
     }

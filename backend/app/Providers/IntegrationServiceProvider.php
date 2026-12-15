@@ -8,12 +8,15 @@ use App\Domain\Integrations\Adapters\BcrpFxRateProvider;
 use App\Domain\Integrations\Adapters\ClamAvMalwareScanner;
 use App\Domain\Integrations\Adapters\ExpoPushSender;
 use App\Domain\Integrations\Adapters\FileAccountingGateway;
+use App\Domain\Integrations\Adapters\HotelbedsTravelInventory;
+use App\Domain\Integrations\Adapters\HttpSiteProbe;
 use App\Domain\Integrations\Adapters\MetaWhatsappChannel;
 use App\Domain\Integrations\Adapters\MetaWhatsappCloud;
 use App\Domain\Integrations\Adapters\MetaWhatsappMedia;
 use App\Domain\Integrations\Adapters\OpenAiLandingChat;
 use App\Domain\Integrations\Adapters\OpenAiSalesAssistant;
 use App\Domain\Integrations\Adapters\OpenAiSiteContentAi;
+use App\Domain\Integrations\Adapters\Ota\LiveOtaConnector;
 use App\Domain\Integrations\Adapters\SystemDnsResolver;
 use App\Domain\Integrations\Contracts\AccountingGateway;
 use App\Domain\Integrations\Contracts\CaptchaVerifier;
@@ -29,6 +32,7 @@ use App\Domain\Integrations\Contracts\PushSender;
 use App\Domain\Integrations\Contracts\ReviewsProvider;
 use App\Domain\Integrations\Contracts\SalesAssistant;
 use App\Domain\Integrations\Contracts\SiteContentAi;
+use App\Domain\Integrations\Contracts\SiteProbe;
 use App\Domain\Integrations\Contracts\SnsMessageVerifier;
 use App\Domain\Integrations\Contracts\TravelInventory;
 use App\Domain\Integrations\Contracts\WhatsappCloud;
@@ -46,6 +50,7 @@ use App\Domain\Integrations\Fake\FakePushSender;
 use App\Domain\Integrations\Fake\FakeReviewsProvider;
 use App\Domain\Integrations\Fake\FakeSalesAssistant;
 use App\Domain\Integrations\Fake\FakeSiteContentAi;
+use App\Domain\Integrations\Fake\FakeSiteProbe;
 use App\Domain\Integrations\Fake\FakeSnsMessageVerifier;
 use App\Domain\Integrations\Fake\FakeTravelInventory;
 use App\Domain\Integrations\Fake\FakeWhatsappCloud;
@@ -61,6 +66,9 @@ use App\Domain\Landing\Contracts\GoogleIdentity;
 use App\Domain\Landing\Fake\FakeGoogleIdentity;
 use App\Domain\Platform\Support\NotificationThrottler;
 use App\Domain\Platform\Support\OutgoingMail;
+use App\Domain\Showcase\Acme\AcmeDomainProvisioner;
+use App\Domain\Showcase\Contracts\DomainProvisioner;
+use App\Domain\Showcase\Fake\FakeDomainProvisioner;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
@@ -82,11 +90,13 @@ final class IntegrationServiceProvider extends ServiceProvider
         SalesAssistant::class => ['config' => 'integrations.drivers.sales_ai', 'drivers' => ['fake' => FakeSalesAssistant::class, 'openai' => OpenAiSalesAssistant::class]],
         LandingChat::class => ['config' => 'integrations.drivers.landing_chat', 'drivers' => ['fake' => FakeLandingChat::class, 'openai' => OpenAiLandingChat::class]],
         GoogleIdentity::class => ['config' => 'integrations.drivers.google_signup', 'drivers' => ['fake' => FakeGoogleIdentity::class, 'google' => GoogleOAuthIdentity::class]],
-        OtaConnector::class => ['config' => 'integrations.drivers.ota', 'drivers' => ['fake' => FakeOtaConnector::class]],
+        OtaConnector::class => ['config' => 'integrations.drivers.ota', 'drivers' => ['fake' => FakeOtaConnector::class, 'live' => LiveOtaConnector::class]],
         AccountingGateway::class => ['config' => 'integrations.drivers.accounting', 'drivers' => ['fake' => FakeAccountingGateway::class, 'archivo' => FileAccountingGateway::class]],
-        TravelInventory::class => ['config' => 'integrations.drivers.travel_inventory', 'drivers' => ['fake' => FakeTravelInventory::class]],
+        TravelInventory::class => ['config' => 'integrations.drivers.travel_inventory', 'drivers' => ['fake' => FakeTravelInventory::class, 'hotelbeds' => HotelbedsTravelInventory::class]],
         DnsResolver::class => ['config' => 'integrations.drivers.dns', 'drivers' => ['dns' => SystemDnsResolver::class, 'fake' => FakeDnsResolver::class]],
+        SiteProbe::class => ['config' => 'integrations.drivers.site_probe', 'drivers' => ['http' => HttpSiteProbe::class, 'fake' => FakeSiteProbe::class]],
         SnsMessageVerifier::class => ['config' => 'integrations.drivers.ses_events', 'drivers' => ['fake' => FakeSnsMessageVerifier::class]],
+        DomainProvisioner::class => ['config' => 'integrations.drivers.domains', 'drivers' => ['fake' => FakeDomainProvisioner::class, 'acme' => AcmeDomainProvisioner::class]],
     ];
 
     public function register(): void

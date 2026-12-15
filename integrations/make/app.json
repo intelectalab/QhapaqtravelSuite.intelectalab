@@ -1,0 +1,96 @@
+{
+  "name": "rutamatriz",
+  "label": "RutaMatriz",
+  "description": "Recibe leads, oportunidades, reservas y pagos de tu agencia y crea leads y actividades en el CRM.",
+  "version": "1.0.0",
+  "language": "es",
+  "theme": "#6d28d9",
+  "connection": "rutamatriz",
+  "webhooks": [
+    {
+      "name": "lead_created_hook",
+      "type": "dedicated",
+      "event": "lead.created"
+    },
+    {
+      "name": "lead_converted_hook",
+      "type": "dedicated",
+      "event": "lead.converted"
+    },
+    {
+      "name": "opportunity_won_hook",
+      "type": "dedicated",
+      "event": "opportunity.won"
+    },
+    {
+      "name": "opportunity_lost_hook",
+      "type": "dedicated",
+      "event": "opportunity.lost"
+    },
+    {
+      "name": "reservation_confirmed_hook",
+      "type": "dedicated",
+      "event": "reservation.confirmed"
+    },
+    {
+      "name": "payment_applied_hook",
+      "type": "dedicated",
+      "event": "payment.applied"
+    }
+  ],
+  "modules": [
+    {
+      "name": "lead_created",
+      "type": "instant_trigger",
+      "webhook": "lead_created_hook"
+    },
+    {
+      "name": "lead_converted",
+      "type": "instant_trigger",
+      "webhook": "lead_converted_hook"
+    },
+    {
+      "name": "opportunity_won",
+      "type": "instant_trigger",
+      "webhook": "opportunity_won_hook"
+    },
+    {
+      "name": "opportunity_lost",
+      "type": "instant_trigger",
+      "webhook": "opportunity_lost_hook"
+    },
+    {
+      "name": "reservation_confirmed",
+      "type": "instant_trigger",
+      "webhook": "reservation_confirmed_hook"
+    },
+    {
+      "name": "payment_applied",
+      "type": "instant_trigger",
+      "webhook": "payment_applied_hook"
+    },
+    {
+      "name": "create_lead",
+      "type": "action"
+    },
+    {
+      "name": "register_activity",
+      "type": "action"
+    },
+    {
+      "name": "search_clients",
+      "type": "search"
+    }
+  ],
+  "rpcs": [
+    {
+      "name": "list_lead_channels"
+    },
+    {
+      "name": "list_lead_sources"
+    },
+    {
+      "name": "list_lead_interests"
+    }
+  ]
+}

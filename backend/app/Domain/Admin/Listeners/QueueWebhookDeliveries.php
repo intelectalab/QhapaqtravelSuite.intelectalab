@@ -6,6 +6,7 @@ namespace App\Domain\Admin\Listeners;
 
 use App\Domain\Admin\Actions\ManageWebhookDeliveries;
 use App\Domain\Admin\Support\ApiDirectory;
+use App\Domain\Admin\Support\HookSubscriptions;
 use App\Domain\Shared\Outbox\OutboxMessagePublished;
 use App\Jobs\DeliverWebhookJob;
 use Illuminate\Support\Facades\DB;
@@ -30,8 +31,8 @@ final class QueueWebhookDeliveries
             return;
         }
 
-        $hooks = DB::table('integration_webhooks')->where('status', 'active')->whereNull('deleted_at')
-            ->whereRaw('events @> ARRAY[?]::text[]', [$type])->orderBy('code')->get(['id', 'api_version']);
+        $hooks = HookSubscriptions::live(DB::table('integration_webhooks')->where('status', 'active')->whereNull('deleted_at')
+            ->whereRaw('events @> ARRAY[?]::text[]', [$type])->orderBy('code')->get(['id', 'tenant_id', 'api_version', 'api_key_id', 'oauth_client_id']));
 
         foreach ($hooks as $hook) {
             $id = (string) Str::uuid7();

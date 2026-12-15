@@ -44,6 +44,7 @@ final class WidgetDomainVerifier
         $updated = DB::table('channel_widget_domains')->where('id', $row->id)->where('status', 'pendiente')->update([
             'status' => 'verificado',
             'verified_at' => now()->utc(),
+            'verify_method' => 'dns',
             'updated_by' => $actor?->getKey(),
             'updated_at' => now()->utc(),
         ]);

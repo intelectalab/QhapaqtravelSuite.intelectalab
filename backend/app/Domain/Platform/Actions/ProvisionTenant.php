@@ -21,6 +21,7 @@ use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Jobs\DefaultScheduledJobs;
 use App\Domain\Shared\Sequences\DefaultSequences;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Showcase\Support\SiteHosts;
 use App\Domain\Site\Support\SiteNavDefaults;
 use Carbon\CarbonImmutable;
 use Database\Seeders\CrmCatalogSeeder;
@@ -47,6 +48,10 @@ final class ProvisionTenant
     public function validate(array $data): void
     {
         $subdomain = Str::lower(trim((string) ($data['subdomain'] ?? '')));
+
+        if ($subdomain !== '' && SiteHosts::reserved($subdomain)) {
+            throw ApiException::unprocessable('TEN-BR-08', 'Ese subdominio está reservado para la plataforma. Elige otro.', ['field' => 'subdomain']);
+        }
 
         if ($subdomain !== '' && DB::connection(self::CONNECTION)->table('tenants')->where('subdomain', $subdomain)->exists()) {
             throw ApiException::unprocessable('TEN-BR-01', 'El subdominio ya está en uso por otra agencia.', ['field' => 'subdomain']);

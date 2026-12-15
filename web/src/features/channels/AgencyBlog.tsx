@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, ExternalLink, EyeOff, FilePen, Globe, Plus, Search, SendHorizontal } from "lucide-react";
+import { CircleCheck, ExternalLink, EyeOff, FilePen, Globe, Plus, SendHorizontal } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { saveArticle, uploadArticleImage } from "@/app/(backoffice)/canales/blog/actions";
@@ -122,7 +122,7 @@ export function AgencyPostEditor({ overview, post, publicHref }: { overview: Cms
       aside={(markDirty) => (
         <>
           <AsideCard title="Buscadores" info={<InfoTip>El título SEO es obligatorio para publicar. Es lo que aparece en Google; hasta 60 caracteres.</InfoTip>}>
-            <TextField label="Título SEO" name="seo_title" maxLength={60} defaultValue={post?.seo_title ?? ""} icon={<Search size={17} />} />
+            <TextField label="Título SEO" name="seo_title" maxLength={60} defaultValue={post?.seo_title ?? ""} hint="Obligatorio para publicar. Hasta 60 caracteres." />
             <TextField label="Dirección" name="slug" maxLength={60} defaultValue={post?.slug ?? ""} hint="Se arma del título si la dejas vacía." />
           </AsideCard>
           <AsideCard title="Dónde se muestra">

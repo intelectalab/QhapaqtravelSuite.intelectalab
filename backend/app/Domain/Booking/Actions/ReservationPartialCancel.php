@@ -7,6 +7,7 @@ namespace App\Domain\Booking\Actions;
 use App\Domain\Booking\Enums\ReservationStatus;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\StateMachines\ReservationStateMachine;
+use App\Domain\Booking\Support\ExternalBookingCancellation;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Iam\Models\User;
@@ -35,7 +36,12 @@ final class ReservationPartialCancel
 
     public function preview(string $code, array $services, User $actor): array
     {
-        return $this->calculate($this->reservation($code, $actor), $services);
+        $reservation = $this->reservation($code, $actor);
+        $calc = $this->calculate($reservation, $services);
+        $ids = DB::table('booking_reservation_services')->where('reservation_id', $reservation->id)->whereIn('code', $calc['services'])->pluck('id')->map(fn (mixed $id): string => (string) $id)->all();
+        $external = app(ExternalBookingCancellation::class)->preview($ids);
+
+        return [...$calc, 'external' => $external, 'external_note' => ExternalBookingCancellation::note($external)];
     }
 
     public function cancel(string $code, array $services, string $reason, string $detail, User $actor): void
@@ -45,6 +51,7 @@ final class ReservationPartialCancel
             $calc = $this->calculate($reservation, $services);
             $ids = DB::table('booking_reservation_services')->where('reservation_id', $reservation->id)->whereIn('code', $calc['services'])->pluck('id')->all();
             $now = now();
+            app(ExternalBookingCancellation::class)->cancel($reservation, array_map('strval', $ids), $actor);
 
             $this->releaseSeats($ids, $actor);
             DB::table('booking_reservation_services')->whereIn('id', $ids)->update(['status' => 'cancelado', 'updated_by' => $actor->getKey(), 'updated_at' => $now]);

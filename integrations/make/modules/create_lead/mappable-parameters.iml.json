@@ -1,0 +1,138 @@
+[
+  {
+    "name": "given_names",
+    "type": "text",
+    "label": "Nombres"
+  },
+  {
+    "name": "paternal_surname",
+    "type": "text",
+    "label": "Apellido paterno"
+  },
+  {
+    "name": "maternal_surname",
+    "type": "text",
+    "label": "Apellido materno"
+  },
+  {
+    "name": "name",
+    "type": "text",
+    "label": "Nombre completo",
+    "help": "Úsalo si tu formulario no separa nombres y apellidos."
+  },
+  {
+    "name": "email",
+    "type": "email",
+    "label": "Correo"
+  },
+  {
+    "name": "phone",
+    "type": "text",
+    "label": "Teléfono",
+    "help": "Con código de país, por ejemplo +51 987 654 321. Envía al menos correo o teléfono."
+  },
+  {
+    "name": "company",
+    "type": "text",
+    "label": "Empresa"
+  },
+  {
+    "name": "channel",
+    "type": "select",
+    "label": "Canal",
+    "options": "rpc://list_lead_channels"
+  },
+  {
+    "name": "source",
+    "type": "select",
+    "label": "Fuente",
+    "options": "rpc://list_lead_sources"
+  },
+  {
+    "name": "interest",
+    "type": "select",
+    "label": "Interés",
+    "options": "rpc://list_lead_interests"
+  },
+  {
+    "name": "destination",
+    "type": "text",
+    "label": "Destino"
+  },
+  {
+    "name": "travel_date",
+    "type": "date",
+    "label": "Fecha de viaje"
+  },
+  {
+    "name": "pax",
+    "type": "uinteger",
+    "label": "Pasajeros"
+  },
+  {
+    "name": "notes",
+    "type": "text",
+    "label": "Notas",
+    "multiline": true
+  },
+  {
+    "name": "utm_source",
+    "type": "text",
+    "label": "utm_source",
+    "advanced": true
+  },
+  {
+    "name": "utm_medium",
+    "type": "text",
+    "label": "utm_medium",
+    "advanced": true
+  },
+  {
+    "name": "utm_campaign",
+    "type": "text",
+    "label": "utm_campaign",
+    "advanced": true
+  },
+  {
+    "name": "utm_term",
+    "type": "text",
+    "label": "utm_term",
+    "advanced": true
+  },
+  {
+    "name": "utm_content",
+    "type": "text",
+    "label": "utm_content",
+    "advanced": true
+  },
+  {
+    "name": "gclid",
+    "type": "text",
+    "label": "gclid",
+    "advanced": true
+  },
+  {
+    "name": "fbclid",
+    "type": "text",
+    "label": "fbclid",
+    "advanced": true
+  },
+  {
+    "name": "if_exists",
+    "type": "select",
+    "label": "Si ya existe",
+    "required": true,
+    "default": "mark_duplicate",
+    "help": "Qué hacer cuando el correo o el teléfono ya están en un lead o un cliente.",
+    "options": [
+      {
+        "label": "Registrarlo marcado como duplicado",
+        "value": "mark_duplicate"
+      },
+      {
+        "label": "Sumarlo al lead abierto que coincide",
+        "value": "merge"
+      }
+    ]
+  }
+]

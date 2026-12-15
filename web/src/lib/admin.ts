@@ -104,6 +104,8 @@ export interface PolicySettings {
   noshow_text?: string;
   refund_text?: string;
   converted_status?: "confirmada" | "pendiente_proveedor";
+  third_party_markup_pct?: number;
+  third_party_provider_id?: string | null;
 }
 
 export type OperationSettings = Record<string, number>;
@@ -262,6 +264,7 @@ export interface SettingsOverview {
     rounding: Option[];
     round_modes: Option[];
     alt_currencies: Option[];
+    third_party_providers?: Option[];
   };
   kpis: { changes_30d: number; channels_on: number; channels_allowed: number; sequences: number; updated_at: string | null };
   history: AuditEntry[];
@@ -650,6 +653,8 @@ export interface Webhook {
   secret: string;
   api_version: string;
   status: "active" | "paused" | "disabled";
+  origin?: "panel" | "api" | "zapier" | "make";
+  origin_label?: string | null;
   failures: number;
   disabled_reason: string | null;
   failure_limit: number;
@@ -676,6 +681,11 @@ export interface WebhookDelivery {
   at: string;
 }
 
+export interface WebhookEvent extends Option {
+  group?: string;
+  when?: string;
+}
+
 export interface ApiOverview {
   keys: ApiKey[];
   webhooks: Webhook[];
@@ -688,7 +698,7 @@ export interface ApiOverview {
   api_version: string;
   public_endpoints?: { method: string; path: string; scopes: string[]; label: string }[];
   scopes: Option[];
-  events: Option[];
+  events: WebhookEvent[];
   owner_modes: Option[];
   advisors: { id: string; name: string; color: string | null }[];
   history: AuditEntry[];

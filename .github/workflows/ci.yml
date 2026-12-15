@@ -86,6 +86,10 @@ jobs:
       - run: ./vendor/bin/pest --parallel --exclude-group=base-sola
       - run: ./vendor/bin/pest --group=base-sola
       - run: php artisan qa:write-coverage
+      - name: Plugin de WordPress (pruebas sin WordPress y paquete al día)
+        run: |
+          php ../integrations/wordpress/tests/run.php
+          php ../integrations/wordpress/empaquetar.php --check
       - name: Contrato OpenAPI
         run: |
           pip install pyyaml

@@ -74,7 +74,7 @@ final class OtaBookingConversion
         try {
             $owner = $this->tenantDb->run($tenantId, fn (): User => $this->owner($bookingId));
             $this->asTeam($tenantId);
-            $client = $this->tenantDb->run($tenantId, fn (): ?object => $this->payloadClient($bookingId, $owner, true));
+            $client = $this->tenantDb->run($tenantId, fn (): ?object => $this->payloadClient($bookingId, $owner, true) ?? $this->connectionClient($bookingId));
 
             if ($client === null) {
                 $this->tenantDb->run($tenantId, fn () => $this->note($bookingId, 'Falta identificar al cliente: conviértela desde Reservas recibidas eligiendo uno de tu cartera.'));
@@ -302,7 +302,8 @@ final class OtaBookingConversion
 
         if ($departure !== null) {
             $row = $this->inventory->lockRows('catalog_product_departures', [(string) $departure->id])[(string) $departure->id];
-            $held = (int) DB::table('catalog_availability_holds')->where('departure_id', $departure->id)->where('status', 'hold')->where('expires_at', '>', now())->sum('quantity');
+            $held = (int) DB::table('catalog_availability_holds')->where('departure_id', $departure->id)->where('status', 'hold')->where('expires_at', '>', now())
+                ->when($booking->hold_id !== null, fn ($query) => $query->where('id', '<>', $booking->hold_id))->sum('quantity');
             $free = (int) $row->capacity - (int) $row->sold - $held;
 
             if ($free < $pax) {
@@ -370,10 +371,15 @@ final class OtaBookingConversion
         ];
         $this->assembler->addServices($reservation, $item, $departure?->id, '0', $currency, $fx, $product->main_provider_id, 0, $actor, $departure !== null);
         $this->assembler->placeholders($reservation, $pax, 0, 0);
+        $this->travelers((string) $reservation->id, $booking);
         $this->receivables->create($reservation, $actor, $net);
         $this->payables->handle((string) $reservation->id, $actor);
 
         DB::table('channel_ota_bookings')->where('id', $bookingId)->update(['status' => 'confirmada', 'reservation_id' => $reservation->id, 'error' => null, 'processed_at' => now(), 'updated_at' => now()]);
+
+        if ($booking->hold_id !== null) {
+            DB::table('catalog_availability_holds')->where('id', $booking->hold_id)->where('status', 'hold')->update(['status' => 'consumida', 'updated_at' => now()]);
+        }
 
         $this->audit->log('Reserva', $reservation->code, 'crear_ota', null, "confirmada · {$label} {$ref} · {$currency} {$net} neto · {$pax} pax", actor: $actor);
         $this->audit->log('Reserva OTA', $setup['connection']->code.'/'.$ref, 'convertir', 'recibida', "confirmada · {$reservation->code} · {$origin}", actor: $actor);
@@ -488,6 +494,35 @@ final class OtaBookingConversion
         $this->audit->log('Cliente', $code, 'crear_desde_ota', after: mb_substr(trim((string) $customer['name']).' · Retail', 0, 200), actor: $owner);
 
         return (object) ['id' => $id, 'code' => $code, 'name' => trim((string) $customer['name'])];
+    }
+
+    private function connectionClient(string $bookingId): ?object
+    {
+        return DB::table('channel_ota_bookings as b')->join('channel_ota_connections as c', 'c.id', '=', 'b.connection_id')
+            ->join('crm_clients as cl', 'cl.id', '=', 'c.client_id')->whereNull('cl.deleted_at')
+            ->where('b.id', $bookingId)->first(['cl.id', 'cl.code', 'cl.name']);
+    }
+
+    private function travelers(string $reservationId, object $booking): void
+    {
+        $payload = json_decode((string) $booking->payload, true);
+        $travelers = is_array($payload) ? array_values(array_filter((array) ($payload['booking']['travelers'] ?? []), 'is_array')) : [];
+
+        foreach ($travelers as $index => $traveler) {
+            $name = trim((string) ($traveler['name'] ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            DB::table('booking_passengers')->where('reservation_id', $reservationId)->where('seq', $index + 1)->update(array_filter([
+                'full_name' => mb_substr($name, 0, 150),
+                'email' => isset($traveler['email']) ? mb_substr((string) $traveler['email'], 0, 150) : null,
+                'phone' => isset($traveler['phone']) ? mb_substr((string) $traveler['phone'], 0, 30) : null,
+                'nationality' => isset($traveler['country']) ? mb_substr((string) $traveler['country'], 0, 60) : null,
+                'is_placeholder' => false,
+            ], fn ($value) => $value !== null));
+        }
     }
 
     private function existingClient(array $customer): ?object

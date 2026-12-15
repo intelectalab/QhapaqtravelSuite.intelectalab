@@ -15,6 +15,7 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import type { ConsolePost, PostsOverview } from "@/lib/landing-content";
 import type { ArticleImageKit } from "@/lib/article";
+import { withProduct } from "@/lib/brand";
 import { BLOG_SITES, type BlogSiteKey, blogImageHref, editorHref } from "@/lib/platform-blog";
 import type { Tone } from "@/lib/tone";
 import { type BlogPost, cityLabel, type PostsOverview as ShowcasePostsOverview } from "@/lib/vitrina";
@@ -47,7 +48,14 @@ export function nextDescription(status: string, minWords: number): string {
   return "Sale del blog y vuelve a borrador para seguir editándolo.";
 }
 
-export function StatusActions({ site, id, title, next, minWords, rowTone = false }: { site: BlogSiteKey; id: string; title: string; next: { value: string; label: string }[]; minWords: number; rowTone?: boolean }) {
+export function publishBlocker({ words, minWords, listings, minListings }: { words: number; minWords: number; listings?: number; minListings?: number }): string | null {
+  const missing: string[] = [];
+  if (words < minWords) missing.push(`tiene ${words} palabras guardadas y necesita al menos ${minWords}`);
+  if (listings !== undefined && minListings !== undefined && listings < minListings) missing.push(`enlaza ${listings} tours y necesita al menos ${minListings}`);
+  return missing.length > 0 ? `Todavía no se puede publicar: ${missing.join("; ")}. Guarda los cambios y vuelve a intentarlo.` : null;
+}
+
+export function StatusActions({ site, id, title, next, minWords, blocked = null, rowTone = false }: { site: BlogSiteKey; id: string; title: string; next: { value: string; label: string }[]; minWords: number; blocked?: string | null; rowTone?: boolean }) {
   return (
     <>
       {next.map((option) => (
@@ -63,6 +71,7 @@ export function StatusActions({ site, id, title, next, minWords, rowTone = false
           submitLabel={option.label}
           action={changePlatformPostStatus}
           fields={{ site, id, status: option.value }}
+          blocked={option.value === "publicado" ? blocked : null}
         />
       ))}
     </>
@@ -76,13 +85,14 @@ export function DeleteAction({ site, id, title, deletable, rowTone = false }: { 
 
 function Header({ site, id, status, href }: { site: BlogSiteKey; id: string; status: string; href: string | null }) {
   const meta = POST_STATUS[status] ?? POST_STATUS.borrador;
+  const product = useProduct();
   return (
     <>
       <Badge tone={meta.tone}>{meta.label}</Badge>
       <PreviewButton site={site} id={id} />
       {href && status === "publicado" && (
         <Button href={href} target="_blank" variant="ghost" size="sm" icon={<ExternalLink size={14} />}>
-          Ver en {BLOG_SITES[site].label}
+          Ver en {withProduct(BLOG_SITES[site].label, product)}
         </Button>
       )}
     </>
@@ -115,7 +125,7 @@ export function KipuPostEditor({ overview, post }: { overview: PostsOverview; po
         post && (
           <>
             <Header site="kipucontrol" id={post.id} status={post.status} href={post.href} />
-            <StatusActions site="kipucontrol" id={post.id} title={post.title} next={post.next} minWords={minWords} />
+            <StatusActions site="kipucontrol" id={post.id} title={post.title} next={post.next} minWords={minWords} blocked={publishBlocker({ words: post.word_count, minWords })} />
             <DeleteAction site="kipucontrol" id={post.id} title={post.title} deletable={post.deletable} />
           </>
         )
@@ -133,7 +143,7 @@ export function KipuPostEditor({ overview, post }: { overview: PostsOverview; po
                 markDirty();
               }}
             />
-            <TextField label="Palabra clave" name="focus_keyword" required minLength={3} maxLength={120} defaultValue={post?.focus_keyword} />
+            <TextField label="Palabra clave" name="focus_keyword" required minLength={3} maxLength={120} defaultValue={post?.focus_keyword} hint="Obligatoria. La frase con la que quieres aparecer en los buscadores." />
             <TextField label="Complemento del título" name="title_accent" maxLength={120} defaultValue={post?.title_accent ?? ""} hint="Opcional. Se muestra en color." />
             <TextField label="Dirección" name="slug" maxLength={150} defaultValue={post?.slug ?? ""} hint="Se arma del título si la dejas vacía." />
           </AsideCard>
@@ -195,7 +205,7 @@ export function ShowcasePostEditor({ overview, post, publicHref }: { overview: S
         post && (
           <>
             <Header site="rutas-libres" id={post.id} status={post.status} href={publicHref} />
-            <StatusActions site="rutas-libres" id={post.id} title={post.title} next={showcaseNext(post.status)} minWords={minWords} />
+            <StatusActions site="rutas-libres" id={post.id} title={post.title} next={showcaseNext(post.status)} minWords={minWords} blocked={publishBlocker({ words: post.word_count, minWords, listings: post.linked_listing_ids.length, minListings: overview.rules.min_listings })} />
           </>
         )
       }
@@ -212,7 +222,7 @@ export function ShowcasePostEditor({ overview, post, publicHref }: { overview: S
                 markDirty();
               }}
             />
-            <TextField label="Palabra clave" name="focus_keyword" required minLength={3} maxLength={120} defaultValue={post?.focus_keyword} />
+            <TextField label="Palabra clave" name="focus_keyword" required minLength={3} maxLength={120} defaultValue={post?.focus_keyword} hint="Obligatoria. La frase con la que quieres aparecer en los buscadores." />
             <TextField label="Dirección" name="slug" maxLength={160} defaultValue={post?.slug ?? ""} hint="Se arma del título si la dejas vacía." />
           </AsideCard>
           <AsideCard title="Tours enlazados">

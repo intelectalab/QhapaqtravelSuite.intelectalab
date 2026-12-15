@@ -1,0 +1,13 @@
+{
+  "url": "/crm/client-lookup",
+  "method": "GET",
+  "qs": {
+    "email": "{{parameters.email}}",
+    "document": "{{parameters.document}}",
+    "doc_type": "{{parameters.doc_type}}"
+  },
+  "response": {
+    "iterate": "{{body.data}}",
+    "output": "{{item}}"
+  }
+}

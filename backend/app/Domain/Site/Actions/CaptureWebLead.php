@@ -6,6 +6,7 @@ namespace App\Domain\Site\Actions;
 
 use App\Domain\Crm\Support\BusinessDays;
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\CommercialWebhooks;
 use App\Domain\Crm\Support\PersonName;
 use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Marketing\Support\Attribution;
@@ -50,8 +51,9 @@ final class CaptureWebLead
             DB::table('crm_leads')->where('id', $open->id)->update(['attribution' => Attribution::encode(Attribution::merge($current, $attribution))]);
         }
 
+        $id = (string) Str::uuid7();
         DB::table('crm_leads')->insert([
-            'id' => (string) Str::uuid7(),
+            'id' => $id,
             'tenant_id' => $this->context->idOrFail(),
             'code' => $code,
             ...PersonName::values($data),
@@ -93,6 +95,10 @@ final class CaptureWebLead
         ]);
 
         $this->audit->log('Lead', $code, 'crear_desde_sitio_web', after: $open ? "duplicado de {$open->code}" : 'nuevo');
+
+        if ($open === null) {
+            app(CommercialWebhooks::class)->lead('lead.created', $id);
+        }
 
         return ['code' => $code, 'sla_due_at' => $slaDue->toIso8601String(), 'duplicate' => $open !== null];
     }

@@ -1,0 +1,62 @@
+{
+  "id": "evt_muestra_opportunity_lost",
+  "type": "opportunity.lost",
+  "api_version": "2026-09-01",
+  "created_at": "2026-12-15T15:00:00+00:00",
+  "data": {
+    "code": "OPP-0001",
+    "title": "Cusco para dos",
+    "stage": {
+      "code": "perdida",
+      "label": "Perdida"
+    },
+    "previous_stage": {
+      "code": "negociacion",
+      "label": "Negociación"
+    },
+    "amount": "1800.00",
+    "currency": "USD",
+    "probability": 0,
+    "expected_close_date": "2027-01-15",
+    "closed_at": "2026-12-15",
+    "client": {
+      "code": "CLI-0001",
+      "name": "Lucía Benavides Ortiz",
+      "email": "lucia@ejemplo.pe"
+    },
+    "owner": {
+      "name": "Asesor de ventas",
+      "email": "ventas@ejemplo.pe"
+    },
+    "lead": "LEAD-0001",
+    "lost": {
+      "reason": {
+        "code": "precio",
+        "label": "Precio"
+      },
+      "detail": null,
+      "at_stage": {
+        "code": "negociacion",
+        "label": "Negociación"
+      }
+    },
+    "origin": {
+      "channel": {
+        "code": "web",
+        "label": "Sitio web"
+      },
+      "source": {
+        "code": "formulario_web",
+        "label": "Formulario web"
+      },
+      "utm_source": "google",
+      "utm_medium": "cpc",
+      "utm_campaign": "cusco-verano",
+      "utm_term": "tour cusco",
+      "utm_content": null,
+      "click_id_type": "gclid",
+      "referrer": "google.com",
+      "landing": "/tours/cusco"
+    }
+  }
+}

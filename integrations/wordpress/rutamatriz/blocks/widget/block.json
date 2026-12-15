@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 2,
+	"name": "rutamatriz/widget",
+	"version": "1.0.0",
+	"title": "Widget de reservas",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "Muestra el widget de reservas de tu agencia: un producto, el catálogo o un botón que lo abre.",
+	"keywords": [ "reservas", "tours", "catálogo", "booking" ],
+	"textdomain": "rutamatriz",
+	"attributes": {
+		"mode": { "type": "string", "default": "" },
+		"product": { "type": "string", "default": "" },
+		"category": { "type": "string", "default": "" },
+		"method": { "type": "string", "default": "" },
+		"buttonText": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "file:./index.js"
+}

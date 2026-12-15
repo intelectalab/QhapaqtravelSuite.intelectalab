@@ -186,6 +186,7 @@ export interface ExternalOfferSearch {
   date_from?: string;
   date_to?: string;
   pax?: number;
+  rooms?: number;
 }
 
 function firstMessage(error: { message?: string; errors?: Record<string, string[]> } | null | undefined, fallback: string): string {
@@ -200,11 +201,11 @@ export async function searchExternalOffers(code: string, criteria: ExternalOffer
   return { results: result.data.results ?? [], message: null };
 }
 
-export async function changeExternalOffer(code: string, change: { op: "add"; provider: string; offer_ref: string; key: string } | { op: "hold" | "remove"; id: string }): Promise<{ state: ExternalOfferState | null; message: string | null }> {
+export async function changeExternalOffer(code: string, change: { op: "add"; provider: string; offer_ref: string; key: string; markup_pct?: number } | { op: "hold" | "remove"; id: string }): Promise<{ state: ExternalOfferState | null; message: string | null }> {
   const base = `/quotes/${encodeURIComponent(code)}/external-offers`;
   const result =
     change.op === "add"
-      ? await apiFetch<ExternalOfferState>(base, { method: "POST", body: { provider: change.provider, offer_ref: change.offer_ref }, headers: { "Idempotency-Key": change.key } })
+      ? await apiFetch<ExternalOfferState>(base, { method: "POST", body: { provider: change.provider, offer_ref: change.offer_ref, ...(change.markup_pct !== undefined ? { markup_pct: change.markup_pct } : {}) }, headers: { "Idempotency-Key": change.key } })
       : change.op === "hold"
         ? await apiFetch<ExternalOfferState>(`${base}/${encodeURIComponent(change.id)}/hold`, { method: "POST" })
         : await apiFetch<ExternalOfferState>(`${base}/${encodeURIComponent(change.id)}`, { method: "DELETE" });

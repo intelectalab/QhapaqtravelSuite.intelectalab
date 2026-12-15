@@ -1,0 +1,15 @@
+{
+  "url": "/integrations/hook-subscriptions",
+  "method": "POST",
+  "body": {
+    "target_url": "{{webhook.url}}",
+    "event": "reservation.confirmed",
+    "platform": "make",
+    "label": "Make · Reserva confirmada"
+  },
+  "response": {
+    "data": {
+      "externalHookId": "{{body.data.id}}"
+    }
+  }
+}

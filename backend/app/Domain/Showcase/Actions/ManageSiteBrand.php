@@ -11,6 +11,7 @@ use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Showcase\Contracts\DomainProvisioner;
 use App\Domain\Showcase\Support\PgArray;
 use App\Domain\Showcase\Support\SeoAuditor;
+use App\Domain\Showcase\Support\SiteHosts;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -29,9 +30,8 @@ final class ManageSiteBrand
     public function addDomain(array $data, User $actor): array
     {
         $host = Str::lower(trim((string) $data['host']));
-        $sitesDomain = (string) config('sites.domain');
 
-        if ($sitesDomain !== '' && Str::endsWith($host, '.'.$sitesDomain)) {
+        if (SiteHosts::platformHost($host)) {
             throw ApiException::unprocessable('VT-11', ProductName::text('Ese subdominio ya es de {producto}. Agrega un dominio propio de la agencia.'), ['field' => 'host']);
         }
 
@@ -78,19 +78,18 @@ final class ManageSiteBrand
             return ['id' => $domain->id, 'status' => 'error', 'ssl_status' => $domain->ssl_status, 'error' => $check['error']];
         }
 
-        $certificate = $this->provisioner->issueCertificate((string) $domain->host);
-        DB::table('cms_site_domains')->where('id', $domain->id)->update([
-            'status' => 'verificado',
-            'verified_at' => now(),
-            'ssl_status' => $certificate['ok'] ? 'emitido' : 'error',
-            'ssl_expires_at' => $certificate['ok'] ? Carbon::parse($certificate['expires_at']) : null,
-            'last_error' => $certificate['ok'] ? null : $certificate['error'],
-            'last_check_at' => now(),
-            'updated_at' => now(),
-        ]);
-        $this->audit->log('Dominio', (string) $domain->host, 'verificar', $domain->status, 'verificado · SSL '.($certificate['ok'] ? 'emitido' : 'con error'));
+        $updated = DB::table('cms_site_domains')->where('id', $domain->id)->whereIn('status', ['pendiente_dns', 'error'])->update(['status' => 'verificado', 'verified_at' => now(), 'ssl_status' => 'pendiente', 'last_error' => null, 'last_check_at' => now(), 'updated_at' => now()]);
 
-        return ['id' => $domain->id, 'status' => 'verificado', 'ssl_status' => $certificate['ok'] ? 'emitido' : 'error', 'error' => null];
+        if ($updated === 0) {
+            throw ApiException::conflict('VT-11', 'Otra persona acaba de revisar este dominio. Recarga para ver su estado.');
+        }
+
+        $this->audit->log('Dominio', (string) $domain->host, 'verificar', $domain->status, 'verificado');
+        $fresh = DB::table('cms_site_domains')->where('id', $domain->id)->first();
+        $issued = $fresh !== null && $this->certify($fresh, 'emitir_ssl');
+        $error = $issued ? null : DB::table('cms_site_domains')->where('id', $domain->id)->value('last_error');
+
+        return ['id' => $domain->id, 'status' => 'verificado', 'ssl_status' => $issued ? 'emitido' : 'error', 'error' => $error];
     }
 
     public function recheck(object $domain, bool $giveUp): string
@@ -242,10 +241,7 @@ final class ManageSiteBrand
 
     public static function dns(string $host, string $token): array
     {
-        return [
-            ['type' => 'TXT', 'name' => '_kipu-verify.'.$host, 'value' => 'kipu-verify='.$token],
-            ['type' => 'CNAME', 'name' => $host, 'value' => 'sites.kipucontrol.com'],
-        ];
+        return SiteHosts::records($host, $token);
     }
 
     private function syncStoryPages(): int

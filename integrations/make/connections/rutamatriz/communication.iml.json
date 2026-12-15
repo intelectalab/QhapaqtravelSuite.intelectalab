@@ -1,0 +1,22 @@
+{
+  "url": "{{parameters.baseUrl}}/integrations/connection",
+  "method": "GET",
+  "headers": {
+    "Authorization": "Bearer {{parameters.apiKey}}",
+    "Accept": "application/json"
+  },
+  "response": {
+    "metadata": {
+      "type": "text",
+      "value": "{{body.data.agency}} · {{body.data.credential.name}}"
+    },
+    "error": {
+      "message": "[{{statusCode}}] {{body.message}}"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization"
+    ]
+  }
+}

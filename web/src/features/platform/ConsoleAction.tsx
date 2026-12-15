@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { RowIcon } from "@/components/table/RowActions";
+import { BlockedNotice } from "@/components/ui/BlockedNotice";
 import { Button } from "@/components/ui/Button";
 import { PanelAction } from "@/components/ui/PanelAction";
 import type { ConsoleResult } from "@/lib/server/platformConsole";
@@ -22,11 +23,12 @@ interface ConsoleActionProps {
   variant?: "primary" | "secondary" | "ghost";
   size?: "md" | "sm";
   children?: ReactNode;
+  blocked?: string | null;
 }
 
 const initial: ConsoleResult = { message: null, done: false };
 
-export function ConsoleAction({ id, label, icon, title, description, submitLabel, action, fields = {}, rowTone, variant = "secondary", size = "md", children }: ConsoleActionProps) {
+export function ConsoleAction({ id, label, icon, title, description, submitLabel, action, fields = {}, rowTone, variant = "secondary", size = "md", children, blocked = null }: ConsoleActionProps) {
   const readOnly = useConsoleReadOnly();
   if (readOnly) return null;
   return (
@@ -41,6 +43,7 @@ export function ConsoleAction({ id, label, icon, title, description, submitLabel
       submitLabel={submitLabel}
       action={action}
       initial={initial}
+      submitDisabled={blocked !== null}
       successToast={(state) => state.notice ?? "Cambios guardados."}
       trigger={
         rowTone
@@ -57,6 +60,7 @@ export function ConsoleAction({ id, label, icon, title, description, submitLabel
           {Object.entries(fields).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
+          {blocked && <BlockedNotice text={blocked} />}
           {children}
         </>
       )}

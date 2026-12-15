@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Admin\Actions\ManageWebhookDeliveries;
+use App\Domain\Admin\Support\HookSubscriptions;
 use App\Domain\Admin\Support\StaffNotices;
 use App\Domain\Shared\Tenancy\Jobs\RestoreTenantContext;
 use App\Domain\Shared\Tenancy\Jobs\TenantAware;
@@ -49,6 +50,12 @@ final class DeliverWebhookJob implements ShouldQueue
 
         if ($hook === null || $hook->status !== 'active') {
             DB::table('integration_webhook_deliveries')->where('id', $delivery->id)->update(['status' => 'failed', 'next_retry_at' => null, 'error' => 'El webhook no está activo.']);
+
+            return;
+        }
+
+        if (! HookSubscriptions::isLive($hook)) {
+            DB::table('integration_webhook_deliveries')->where('id', $delivery->id)->update(['status' => 'failed', 'next_retry_at' => null, 'error' => 'La clave o la aplicación que suscribió el webhook ya no es válida.']);
 
             return;
         }

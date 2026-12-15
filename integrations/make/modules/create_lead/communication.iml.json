@@ -1,0 +1,34 @@
+{
+  "url": "/crm/leads",
+  "method": "POST",
+  "body": {
+    "given_names": "{{parameters.given_names}}",
+    "paternal_surname": "{{parameters.paternal_surname}}",
+    "maternal_surname": "{{parameters.maternal_surname}}",
+    "name": "{{parameters.name}}",
+    "email": "{{parameters.email}}",
+    "phone": "{{parameters.phone}}",
+    "company": "{{parameters.company}}",
+    "channel": "{{parameters.channel}}",
+    "source": "{{parameters.source}}",
+    "interest": "{{parameters.interest}}",
+    "destination": "{{parameters.destination}}",
+    "travel_date": "{{formatDate(parameters.travel_date; 'YYYY-MM-DD')}}",
+    "pax": "{{parameters.pax}}",
+    "notes": "{{parameters.notes}}",
+    "utm_source": "{{parameters.utm_source}}",
+    "utm_medium": "{{parameters.utm_medium}}",
+    "utm_campaign": "{{parameters.utm_campaign}}",
+    "utm_term": "{{parameters.utm_term}}",
+    "utm_content": "{{parameters.utm_content}}",
+    "gclid": "{{parameters.gclid}}",
+    "fbclid": "{{parameters.fbclid}}",
+    "duplicate_resolution": "{{ifempty(parameters.if_exists; 'mark_duplicate')}}"
+  },
+  "response": {
+    "output": {
+      "code": "{{body.data.code}}",
+      "merged": "{{ifempty(body.data.merged; false)}}"
+    }
+  }
+}

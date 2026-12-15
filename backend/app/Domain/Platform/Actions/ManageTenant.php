@@ -13,6 +13,7 @@ use App\Domain\Platform\Support\Entitlements;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Tenancy\TenantDatabase;
+use App\Domain\Showcase\Support\SiteHosts;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -140,6 +141,10 @@ final class ManageTenant
         if (isset($values['base_currency']) && $values['base_currency'] !== (string) $tenant->base_currency
             && ($db->table('booking_reservations')->where('tenant_id', $tenant->getKey())->exists() || $db->table('fin_payments')->where('tenant_id', $tenant->getKey())->exists())) {
             throw ApiException::conflict('CFG-BR-05', 'La moneda base no se puede cambiar porque la agencia ya tiene reservas o pagos registrados.');
+        }
+
+        if ($values['subdomain'] !== (string) $tenant->subdomain && SiteHosts::reserved($values['subdomain'])) {
+            throw ApiException::unprocessable('TEN-BR-08', 'Ese subdominio está reservado para la plataforma. Elige otro.');
         }
 
         if ($db->table('tenants')->where('subdomain', $values['subdomain'])->where('id', '<>', $tenant->getKey())->exists()) {

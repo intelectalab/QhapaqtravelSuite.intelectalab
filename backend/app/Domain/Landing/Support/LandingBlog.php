@@ -108,7 +108,7 @@ final class LandingBlog
             'category' => $row->category,
             'category_label' => self::CATEGORIES[$site][(string) $row->category] ?? null,
             'keyword' => (string) $row->focus_keyword,
-            'author' => $row->author_name ?? $row->platform_author ?? ProductName::text('Equipo {producto}'),
+            'author' => $row->author_name ?? ProductName::text('Equipo {producto}'),
             'author_role' => $row->author_role,
             'published_at' => Carbon::parse($row->published_at)->toIso8601String(),
             'reading_minutes' => max(1, (int) ceil(((int) $row->word_count ?: str_word_count(strip_tags((string) $row->body))) / self::WORDS_PER_MINUTE)),
@@ -167,9 +167,9 @@ final class LandingBlog
 
     private function published(): Builder
     {
-        return $this->db()->table('platform_blog_posts as p')->leftJoin('platform_users as u', 'u.id', '=', 'p.author_id')
+        return $this->db()->table('platform_blog_posts as p')
             ->where('p.status', 'publicado')->whereNotNull('p.published_at')->where('p.published_at', '<=', now())
-            ->select(['p.id', 'p.slug', 'p.site', 'p.title', 'p.title_accent', 'p.excerpt', 'p.body', 'p.category', 'p.focus_keyword', 'p.author_name', 'p.author_role', 'p.published_at', 'p.updated_at', 'p.word_count', 'p.reads', 'p.featured', 'p.allow_comments', 'p.faq', 'p.useful_yes', 'p.useful_no', 'p.cover_image_id', 'p.cover_alt', 'u.name as platform_author']);
+            ->select(['p.id', 'p.slug', 'p.site', 'p.title', 'p.title_accent', 'p.excerpt', 'p.body', 'p.category', 'p.focus_keyword', 'p.author_name', 'p.author_role', 'p.published_at', 'p.updated_at', 'p.word_count', 'p.reads', 'p.featured', 'p.allow_comments', 'p.faq', 'p.useful_yes', 'p.useful_no', 'p.cover_image_id', 'p.cover_alt']);
     }
 
     private function db(): ConnectionInterface

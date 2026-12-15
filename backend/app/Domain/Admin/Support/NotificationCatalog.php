@@ -28,6 +28,7 @@ final class NotificationCatalog
         'reserva.liquidada' => 'Reserva liquidada',
         'estado_cuenta.enviado' => 'Estado de cuenta',
         'integracion.fallo' => 'Falla de integración',
+        'ota.cancelacion_pendiente' => 'Cancelación pendiente en la OTA',
         'usuario.invitado' => 'Usuario invitado',
         'seguridad.mfa_reset' => 'Verificación en dos pasos reiniciada',
         'arco.solicitud' => 'Solicitud de datos personales (ARCO)',

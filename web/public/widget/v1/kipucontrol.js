@@ -9,11 +9,42 @@
     if (data[name] === undefined) return;
     query.set(name, name === "theme" ? data[name].replace("#", "") : name === "reviews" && data[name] === "" ? "1" : data[name]);
   });
-  var page = new URLSearchParams(window.location.search);
-  ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "ttclid"].forEach(function (name) {
-    if (page.get(name)) query.set(name, page.get(name));
+  var tracked = (function () {
+    var page = new URLSearchParams(window.location.search);
+    var params = {};
+    var found = false;
+    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "ttclid"].forEach(function (name) {
+      if (page.get(name)) {
+        params[name] = page.get(name).slice(0, 200);
+        found = true;
+      }
+    });
+    var external = "";
+    try {
+      external = document.referrer && new URL(document.referrer).host !== window.location.host ? document.referrer : "";
+    } catch {
+      external = "";
+    }
+    var stored = null;
+    try {
+      stored = JSON.parse(window.sessionStorage.getItem("kc_attribution") || "null");
+    } catch {
+      stored = null;
+    }
+    if (found || (!stored && external)) {
+      stored = { params: found ? params : stored ? stored.params : {}, ref: external || (stored ? stored.ref : ""), page: window.location.pathname, at: new Date().toISOString() };
+      try {
+        window.sessionStorage.setItem("kc_attribution", JSON.stringify(stored));
+      } catch {
+        return stored;
+      }
+    }
+    return stored && typeof stored === "object" ? stored : { params: {}, ref: document.referrer || "" };
+  })();
+  Object.keys(tracked.params || {}).forEach(function (name) {
+    query.set(name, String(tracked.params[name]));
   });
-  if (document.referrer) query.set("kc_ref", document.referrer);
+  if (tracked.ref) query.set("kc_ref", tracked.ref);
   query.set("kc_page", window.location.pathname);
   var src = host + "/widget/" + encodeURIComponent(data.product || "catalogo") + "?" + query.toString();
   var overlay = null;

@@ -44,7 +44,7 @@ it('JOB-WEB-2 verifica el DNS pendiente, emite el SSL y deja esperando el que aÃ
         ->and($verified->ssl_status)->toBe('emitido')
         ->and(Carbon::parse($verified->ssl_expires_at)->isAfter(now()->addDays(60)))->toBeTrue()
         ->and(siteJobRow($waiting)->status)->toBe('pendiente_dns')
-        ->and(siteJobRow($waiting)->last_error)->toContain('kipu-verify=')
+        ->and(siteJobRow($waiting)->last_error)->toContain('rutamatriz-verify=')
         ->and(siteJobRow($stale)->status)->toBe('error')
         ->and($run->status)->toBe('advertencia')
         ->and($run->result)->toContain('SSL emitido')->toContain('esperando el DNS')->toContain('sin DNS tras 72 h')

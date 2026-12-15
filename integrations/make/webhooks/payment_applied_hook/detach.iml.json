@@ -1,0 +1,4 @@
+{
+  "url": "/integrations/hook-subscriptions/{{webhook.externalHookId}}",
+  "method": "DELETE"
+}

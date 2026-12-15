@@ -314,6 +314,9 @@ export interface WebDomain {
   status: string;
   token: string;
   verified_at: string | null;
+  verify_method?: "dns" | "plugin" | null;
+  plugin_version?: string | null;
+  plugin_seen_at?: string | null;
   checking_until?: string | null;
   added_at: string;
   added_by: string | null;
@@ -355,8 +358,15 @@ export interface WebOverview {
   webhooks?: { event: string; when: string; subscriptions: number; endpoints: string[] }[];
   handoffs?: { code: string; at: string; product: string | null; date: string; pax: number; total: string | null; currency: string; origin: string | null; status: string }[];
   methods: { value: string; label: string }[];
+  wordpress?: WordPressSetup;
   can_manage: boolean;
   can_rotate: boolean;
+}
+
+export interface WordPressSetup {
+  plugin: { version: string; size: number; requires_wp: string; requires_php: string; sha256: string } | null;
+  key: { hint: string; created_at: string; created_by: string | null } | null;
+  sites: { id: string; domain: string; status: string; verify_method: string | null; version: string | null; seen_at: string; outdated: boolean }[];
 }
 
 export interface OwnReview {

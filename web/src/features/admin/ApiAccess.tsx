@@ -373,6 +373,7 @@ function WebhookCard({ hook, data, index }: { hook: Webhook; data: ApiOverview; 
         </div>
         <div className="mt-3 flex items-center gap-1.5">
           <Badge tone="t1">{hook.events.length === 1 ? "1 evento" : `${hook.events.length} eventos`}</Badge>
+          {hook.origin_label && <Badge tone="t3">{hook.origin_label}</Badge>}
           <InfoTip label="Eventos suscritos">
             <span className="flex flex-col gap-1 text-left">
               {hook.events.map((event) => (

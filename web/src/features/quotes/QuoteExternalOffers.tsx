@@ -1,6 +1,7 @@
 "use client";
 
 import { BedDouble, CarFront, Clock, Lock, Plane, Plus, Search, ShieldCheck, Sparkles, Ticket, X } from "lucide-react";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { useState, useTransition } from "react";
 import { changeExternalOffer, searchExternalOffers } from "@/app/(backoffice)/cotizaciones/actions";
 import { RowIcon } from "@/components/table/RowActions";
@@ -14,8 +15,8 @@ import { TextField } from "@/components/ui/TextField";
 import { TintCardTitle } from "@/components/ui/Tinted";
 import { toast } from "@/components/ui/Toast";
 import { PlanNotice } from "@/features/growth/GrowthUi";
-import { formatDateTime, formatMoney } from "@/lib/format";
-import { OFFER_KINDS, OFFER_STATUS_TONE, PROVIDER_LABEL, offerExpiry, offerTotal, pendingIssue, type ExternalOffer, type ExternalOfferKind, type ExternalOfferResult, type ExternalOfferState } from "@/lib/external-offers";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { OFFER_KINDS, OFFER_STATUS_TONE, PROVIDER_LABEL, offerExpiry, offerTotal, pendingIssue, sellWithMarkup, type CancellationPolicy, type ExternalOffer, type ExternalOfferKind, type ExternalOfferResult, type ExternalOfferState } from "@/lib/external-offers";
 
 const KIND_ICON: Record<ExternalOfferKind, typeof Plane> = { aereo: Plane, hotel: BedDouble, auto: CarFront, seguro: ShieldCheck };
 
@@ -26,6 +27,30 @@ function KindGlyph({ kind }: { kind: ExternalOfferKind }) {
       <Icon size={18} />
     </span>
   );
+}
+
+function PricingTip({ net, netCurrency, fx, markup, sell, currency, policies }: { net: string; netCurrency: string; fx: string | null; markup: string | number | null; sell: string; currency: string; policies: CancellationPolicy[] }) {
+  return (
+    <InfoTip label="Cómo se calcula el precio">
+      <p>Tarifa neta del proveedor: {formatMoney(net, netCurrency)}.</p>
+      {fx && <p>Tipo de cambio guardado: {Number(fx).toFixed(4)}.</p>}
+      {markup !== null && <p>Margen de la agencia: {Number(markup)} %, precio de venta {formatMoney(sell, currency)}.</p>}
+      {policies.length > 0 ? (
+        <ul className="mt-1.5 list-disc pl-4">
+          {policies.map((policy) => (
+            <li key={policy.from}>{policy.label}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1.5">El proveedor no informó penalidades de anulación.</p>
+      )}
+    </InfoTip>
+  );
+}
+
+function CancellationBadge({ refundable, freeUntil }: { refundable: boolean; freeUntil: string | null }) {
+  if (freeUntil) return <Badge tone="ok" dot={false}>Anulación gratis hasta el {formatDate(freeUntil)}</Badge>;
+  return <Badge tone={refundable ? "ok" : "warn"} dot={false}>{refundable ? "Reembolsable" : "No reembolsable"}</Badge>;
 }
 
 function OfferRow({ offer, busy, onHold, onRemove }: { offer: ExternalOffer; busy: boolean; onHold: () => void; onRemove: () => void }) {
@@ -39,6 +64,8 @@ function OfferRow({ offer, busy, onHold, onRemove }: { offer: ExternalOffer; bus
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-fg-3">
           <span>{offer.kind_label} · {PROVIDER_LABEL[offer.provider] ?? offer.provider}</span>
           {offer.pnr && <span className="font-mono font-semibold text-fg-2">PNR {offer.pnr}</span>}
+          {offer.markup_pct !== null && <span>Neto {formatMoney(offer.net_amount, offer.currency)} · margen {formatMoney(offer.margin_amount, offer.currency)}</span>}
+          {offer.status === "anulada" && offer.penalty_amount !== null && Number(offer.penalty_amount) > 0 && <span className="text-bad">Penalidad {formatMoney(offer.penalty_amount, offer.provider_currency)}</span>}
           {expiry && (
             <span className="inline-flex items-center gap-1" title={offer.offer_expires_at ? formatDateTime(offer.offer_expires_at) : undefined}>
               <Clock size={12} /> {expiry.label}
@@ -46,8 +73,12 @@ function OfferRow({ offer, busy, onHold, onRemove }: { offer: ExternalOffer; bus
           )}
         </p>
       </div>
+      {offer.markup_pct !== null && offer.status !== "anulada" && <CancellationBadge refundable={offer.refundable} freeUntil={offer.free_until} />}
       <Badge tone={OFFER_STATUS_TONE[offer.status]} dot={false}>{offer.status_label}</Badge>
-      <p className="w-28 text-right text-[15px] font-bold tabular-nums">{formatMoney(offer.sell_amount, offer.currency)}</p>
+      <p className="inline-flex w-32 items-center justify-end gap-1 text-right text-[15px] font-bold tabular-nums">
+        {formatMoney(offer.sell_amount, offer.currency)}
+        {offer.markup_pct !== null && <PricingTip net={offer.provider_net_amount} netCurrency={offer.provider_currency} fx={offer.fx_rate} markup={offer.markup_pct} sell={offer.sell_amount} currency={offer.currency} policies={offer.cancellation_policies} />}
+      </p>
       <div className="flex items-center gap-1.5">
         {offer.can_hold && (
           <Button size="sm" variant="secondary" icon={<Lock size={14} />} onClick={onHold} disabled={busy}>
@@ -70,8 +101,10 @@ function OfferRow({ offer, busy, onHold, onRemove }: { offer: ExternalOffer; bus
   );
 }
 
-function ResultCard({ result, index, busy, added, onAdd }: { result: ExternalOfferResult; index: number; busy: boolean; added: boolean; onAdd: () => void }) {
+function ResultCard({ result, index, busy, added, markup, onAdd }: { result: ExternalOfferResult; index: number; busy: boolean; added: boolean; markup: number; onAdd: () => void }) {
   const expiry = offerExpiry(result.offer_expires_at);
+  const sell = sellWithMarkup(result.net_amount, markup);
+  const margin = (Number(sell) - Number(result.net_amount)).toFixed(2);
   return (
     <li style={{ animationDelay: `${index * 50}ms` }} className="lift flex animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] flex-col gap-3 rounded-tile border border-line bg-surface p-4">
       <div className="flex items-start gap-3">
@@ -82,13 +115,17 @@ function ResultCard({ result, index, busy, added, onAdd }: { result: ExternalOff
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <Badge tone={result.payload.refundable ? "ok" : "warn"} dot={false}>{result.payload.refundable ? "Reembolsable" : "No reembolsable"}</Badge>
+        <CancellationBadge refundable={Boolean(result.refundable ?? result.payload.refundable)} freeUntil={result.free_until} />
         {expiry && <Badge tone={expiry.tone} dot={false}>{expiry.label}</Badge>}
       </div>
       <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-3">
         <div>
           <p className="text-[11px] text-fg-3">Precio de venta</p>
-          <p className="text-[17px] font-bold tabular-nums">{formatMoney(result.sell_amount, result.currency)}</p>
+          <p className="inline-flex items-center gap-1 text-[17px] font-bold tabular-nums">
+            {formatMoney(sell, result.currency)}
+            <PricingTip net={result.provider_net_amount} netCurrency={result.provider_currency} fx={result.fx_rate} markup={markup} sell={sell} currency={result.currency} policies={result.cancellation_policies} />
+          </p>
+          <p className="text-[11.5px] text-fg-3">Neto {formatMoney(result.net_amount, result.currency)} · margen {formatMoney(margin, result.currency)}</p>
         </div>
         {added ? (
           <Badge tone="ok" dot={false}>En la cotización</Badge>
@@ -102,8 +139,11 @@ function ResultCard({ result, index, busy, added, onAdd }: { result: ExternalOff
   );
 }
 
-function SearchPanel({ state, busy, onAdd }: { state: ExternalOfferState; busy: boolean; onAdd: (result: ExternalOfferResult) => void }) {
-  const [kind, setKind] = useState<ExternalOfferKind>("aereo");
+function SearchPanel({ state, busy, onAdd }: { state: ExternalOfferState; busy: boolean; onAdd: (result: ExternalOfferResult, markup: number | undefined) => void }) {
+  const kinds = OFFER_KINDS.filter((option) => state.kinds.includes(option.value));
+  const [kind, setKind] = useState<ExternalOfferKind>(kinds[0]?.value ?? "hotel");
+  const [markup, setMarkup] = useState(String(state.markup_pct));
+  const markupValue = Math.min(100, Math.max(0, Number(markup) || 0));
   const [results, setResults] = useState<ExternalOfferResult[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [searching, startSearch] = useTransition();
@@ -112,7 +152,7 @@ function SearchPanel({ state, busy, onAdd }: { state: ExternalOfferState; busy: 
   function submit(form: FormData) {
     const text = (name: string) => String(form.get(name) ?? "").trim() || undefined;
     startSearch(async () => {
-      const response = await searchExternalOffers(state.code, { kind, origin: kind === "aereo" ? text("origin") : undefined, destination: text("destination") ?? "", date_from: text("date_from"), date_to: text("date_to"), pax: Number(text("pax")) || undefined });
+      const response = await searchExternalOffers(state.code, { kind, origin: kind === "aereo" ? text("origin") : undefined, destination: text("destination") ?? "", date_from: text("date_from"), date_to: text("date_to"), pax: Number(text("pax")) || undefined, rooms: kind === "hotel" ? Number(text("rooms")) || undefined : undefined });
       setMessage(response.message);
       setResults(response.message ? null : response.results);
     });
@@ -122,13 +162,15 @@ function SearchPanel({ state, busy, onAdd }: { state: ExternalOfferState; busy: 
     <Card>
       <TintCardTitle icon={Search} title="Buscar en el proveedor" aside={<span className="text-[12.5px] text-fg-3">Precios en {state.currency}</span>} />
       <form action={submit} className="grid gap-3">
-        <ChoiceGroup label="Qué buscar" name="kind" options={OFFER_KINDS} defaultValue={kind} onChange={(value) => { setKind(value as ExternalOfferKind); setResults(null); }} />
+        <ChoiceGroup label="Qué buscar" name="kind" options={kinds} defaultValue={kind} onChange={(value) => { setKind(value as ExternalOfferKind); setResults(null); }} />
         <div className="grid gap-3 sm:grid-cols-2">
           {kind === "aereo" && <TextField label="Origen" name="origin" required minLength={3} maxLength={60} placeholder="Lima o LIM" />}
           <TextField label="Destino" name="destination" required minLength={3} maxLength={60} placeholder="Cusco o CUZ" />
           <DateField label={kind === "aereo" ? "Salida" : "Desde"} name="date_from" defaultValue={state.travel_from} />
           <DateField label={kind === "aereo" ? "Regreso (opcional)" : "Hasta"} name="date_to" defaultValue={kind === "aereo" ? null : state.travel_to} />
           <TextField label="Pasajeros" name="pax" type="number" min={1} max={500} defaultValue={String(pax || 1)} />
+          {kind === "hotel" && <TextField label="Habitaciones" name="rooms" type="number" min={1} max={9} defaultValue={String(Math.max(1, Math.ceil((pax || 1) / 2)))} />}
+          <TextField label="Margen sobre la tarifa neta (%)" name="markup_pct" type="number" min={0} max={100} step="0.5" value={markup} onChange={(event) => setMarkup(event.target.value)} hint={`Por defecto ${state.markup_pct} %, según Configuración › Políticas comerciales.`} />
         </div>
         <div className="flex justify-end">
           <Button type="submit" variant="primary" icon={<Search size={15} />} disabled={searching}>
@@ -143,7 +185,7 @@ function SearchPanel({ state, busy, onAdd }: { state: ExternalOfferState; busy: 
         ) : (
           <ul data-testid="external-offer-results" className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {results.map((result, index) => (
-              <ResultCard key={result.offer_ref} result={result} index={index} busy={busy} added={state.external_offers.some((offer) => offer.offer_ref === result.offer_ref && !["cancelada", "vencida", "error"].includes(offer.status))} onAdd={() => onAdd(result)} />
+              <ResultCard key={result.offer_ref} result={result} index={index} busy={busy} added={state.external_offers.some((offer) => offer.offer_ref === result.offer_ref && !["cancelada", "anulada", "vencida", "error"].includes(offer.status))} markup={markupValue} onAdd={() => onAdd(result, markupValue === state.markup_pct ? undefined : markupValue)} />
             ))}
           </ul>
         ))}
@@ -184,7 +226,7 @@ export function QuoteExternalOffers({ initial, blocked, versionTotal }: { initia
   const code = state.code;
   const offers = state.external_offers;
   const { count, blocked: stuck } = pendingIssue(offers);
-  const canSearch = state.available && state.rule_enabled && state.editable;
+  const canSearch = state.available && state.rule_enabled && state.editable && state.kinds.length > 0;
 
   function run(change: Parameters<typeof changeExternalOffer>[1], done: string) {
     startChange(async () => {
@@ -215,7 +257,7 @@ export function QuoteExternalOffers({ initial, blocked, versionTotal }: { initia
         <TintCardTitle icon={Ticket} title="Aéreo y hotel en la cotización" aside={<span className="text-[12.5px] text-fg-3">{offers.length} {offers.length === 1 ? "oferta" : "ofertas"}</span>} />
         {state.status === "aprobada" && count > 0 && (
           <p className="mb-3 rounded-xl bg-[color-mix(in_srgb,var(--violet)_9%,var(--surface))] px-4 py-3 text-[13px] text-fg-2">
-            Se emiten en el proveedor al convertir en reserva. Retén las cotizadas para que el precio no venza antes.
+            Se emiten en el proveedor al convertir en reserva. Retén las cotizadas para que el precio no venza antes; si el proveedor no retiene, se revalida su precio.
           </p>
         )}
         {stuck > 0 && (
@@ -236,7 +278,7 @@ export function QuoteExternalOffers({ initial, blocked, versionTotal }: { initia
           </>
         )}
       </Card>
-      {canSearch && <SearchPanel state={state} busy={busy} onAdd={(result) => run({ op: "add", provider: result.provider, offer_ref: result.offer_ref, key: crypto.randomUUID() }, "Oferta agregada a la cotización.")} />}
+      {canSearch && <SearchPanel state={state} busy={busy} onAdd={(result, markup) => run({ op: "add", provider: result.provider, offer_ref: result.offer_ref, key: crypto.randomUUID(), markup_pct: markup }, "Oferta agregada a la cotización.")} />}
     </div>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import { Archive, CircleCheck, Eye, EyeOff, FilePen, FileText, Globe, Image as ImageIcon, Loader2, Plus, Scale, Search, SendHorizontal } from "lucide-react";
+import { Archive, CircleCheck, Eye, EyeOff, FilePen, FileText, Globe, Image as ImageIcon, Loader2, Plus, Scale, SendHorizontal } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 import { archiveContent, previewContent, saveContent, transitionContent } from "@/app/(backoffice)/canales/cms/actions";
+import { BlockedNotice } from "@/components/ui/BlockedNotice";
 import { Button } from "@/components/ui/Button";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
@@ -104,7 +105,7 @@ export function ContentFormAction({ content, overview, iconOnly = false }: { con
           <TextField label="URL" name="slug" maxLength={60} defaultValue={content?.slug} hint="Si la dejas vacía, se genera a partir del título." />
           <TextArea label="Contenido" name="body" rows={9} required defaultValue={content?.body} hint="Usa ## para subtítulos y - para listas." />
           <PanelSection title="Buscadores">
-            <TextField label="Título SEO" name="seo_title" maxLength={60} defaultValue={content?.seo_title ?? undefined} hint="Obligatorio para publicar. Hasta 60 caracteres." icon={<Search size={17} />} />
+            <TextField label="Título SEO" name="seo_title" maxLength={60} defaultValue={content?.seo_title ?? undefined} hint="Obligatorio para publicar. Hasta 60 caracteres." />
             <TextArea label="Descripción SEO" name="seo_description" rows={2} maxLength={160} defaultValue={content?.seo_description ?? undefined} />
           </PanelSection>
           <PanelSection title="Vigencia (banners y landings)">
@@ -122,6 +123,7 @@ export function ContentFormAction({ content, overview, iconOnly = false }: { con
 
 export function TransitionAction({ content, to }: { content: CmsContent; to: string }) {
   const meta = CMS_ACTIONS[to];
+  const blocked = to === "publicado" && !content.seo_title ? "Falta el título SEO: complétalo y guarda el artículo antes de publicar." : null;
   return (
     <PanelAction<StepResult>
       label={meta.label}
@@ -131,6 +133,7 @@ export function TransitionAction({ content, to }: { content: CmsContent; to: str
       submitLabel={meta.label}
       action={transitionContent}
       initial={initial}
+      submitDisabled={blocked !== null}
       trigger={(open) => (
         <button type="button" onClick={open} className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-accent/10 px-2.5 text-[12.5px] font-semibold text-accent transition-transform duration-300 hover:-translate-y-0.5">
           <SendHorizontal size={13} />
@@ -143,7 +146,7 @@ export function TransitionAction({ content, to }: { content: CmsContent; to: str
           <input type="hidden" name="code" value={content.code} />
           <input type="hidden" name="lock_version" value={content.lock_version} />
           <input type="hidden" name="to" value={to} />
-          {meta.reason ? <TextArea label="Motivo" name="reason" rows={3} required maxLength={300} /> : <p className="text-[13px] text-fg-2">{to === "publicado" && !content.seo_title ? "Falta el título SEO: complétalo antes de publicar." : "Confirma para continuar."}</p>}
+          {meta.reason ? <TextArea label="Motivo" name="reason" rows={3} required maxLength={300} hint="Obligatorio. Queda en la bitácora del artículo." /> : blocked ? <BlockedNotice text={blocked} /> : <p className="text-[13px] text-fg-2">Confirma para continuar.</p>}
         </>
       )}
     </PanelAction>

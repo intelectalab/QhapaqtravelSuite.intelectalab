@@ -333,6 +333,7 @@ return [
         'steps' => [
             ['title' => 'Configurar el widget', 'text' => 'En «Widget de reservas» pulsa «Configurar». Elige si muestra un producto o el catálogo por categoría, el método (web component, iframe, script con botón o enlace directo), idioma, moneda, color, radio de esquinas y si se muestran reseñas verificadas. Guarda con «Guardar».'],
             ['title' => 'Copiar el código', 'text' => 'El bloque de código se genera con tu clave pública y la configuración elegida. Pulsa «Copiar» y pégalo en tu sitio. A la derecha ves una vista previa del widget.'],
+            ['title' => 'Conectar un sitio WordPress', 'text' => 'En «Métodos», tarjeta «Plugin de WordPress», pulsa «Descargar plugin» y súbelo en WordPress en Plugins › Añadir nuevo › Subir plugin. Luego pulsa «Generar clave», cópiala (se muestra una sola vez) y pégala en Ajustes › Widget de reservas del sitio. El plugin agrega el dominio y lo verifica solo, sin registro TXT. Coloca el widget con el bloque «Widget de reservas» o el shortcode [rutamatriz]; conserva el origen de la campaña aunque el visitante reserve en otra página.'],
             ['title' => 'Autorizar un dominio', 'text' => 'Pulsa «Agregar dominio», escribe el dominio sin https:// ni rutas y, si quieres, la plataforma que usa. Crea en su DNS un registro TXT con el nombre del dominio (o en _kipucontrol.tu-dominio, si ese nombre ya es un CNAME) y el valor que aparece en la tabla, y luego pulsa «Verificar».'],
             ['title' => 'Verificar el dominio', 'text' => 'Al pulsar «Verificar» buscamos el registro TXT en el DNS en ese momento. Si ya está, el dominio pasa a verificado y el widget responde ahí. Si todavía no se propaga, el dominio sigue pendiente y lo revisamos solos cada 10 minutos durante 72 horas; la columna «Estado» muestra hasta cuándo. Pasado ese plazo, pulsa «Verificar» otra vez para reiniciar la revisión.'],
             ['title' => 'Quitar un dominio', 'text' => 'Pulsa «Quitar» en la fila del dominio. Desde ese momento el widget deja de cargar en ese sitio.'],
@@ -342,9 +343,11 @@ return [
             ['question' => 'El widget no aparece en mi sitio', 'answer' => 'Solo responde en dominios verificados. Revisa que el dominio figure como verificado en la tabla y que el código copiado sea el actual.'],
             ['question' => '¿Por qué mi dominio sigue pendiente si ya creé el registro TXT?', 'answer' => 'Los cambios de DNS pueden tardar en propagarse. Revisa que el registro esté en el mismo nombre del dominio agregado y que el valor sea idéntico al de la tabla. Si en tu DNS ese nombre ya es un CNAME, el proveedor no admite un TXT en el mismo nombre: créalo en _kipucontrol.tu-dominio, que también lo revisamos.'],
             ['question' => '¿Qué productos puedo mostrar?', 'answer' => 'Solo los publicados en la tienda. Publícalos desde «E-commerce».'],
+            ['question' => 'El plugin de WordPress dice que la clave no es válida', 'answer' => 'La clave se regeneró o se revocó. Pulsa «Regenerar clave» en la tarjeta de WordPress y pégala de nuevo en Ajustes › Widget de reservas. Los dominios ya verificados siguen funcionando mientras tanto.'],
+            ['question' => 'El plugin conectó, pero el dominio sigue pendiente', 'answer' => 'Para verificarlo leemos una dirección de la API de WordPress del sitio. Si un plugin de seguridad o un firewall la bloquea, permite /?rest_route=/rutamatriz/v1/verificacion y pulsa «Verificar de nuevo» en el plugin, o verifica el dominio con el registro TXT.'],
             ['question' => '¿Los cambios llegan a las páginas que ya usan el widget?', 'answer' => 'Sí. Las páginas que ya usan el widget toman la nueva configuración al recargar.'],
         ],
-        'keywords' => ['widget', 'motor de reservas', 'dominio', 'dns', 'iframe', 'wordpress'],
+        'keywords' => ['widget', 'motor de reservas', 'dominio', 'dns', 'iframe', 'wordpress', 'plugin', 'shortcode', 'bloque', 'utm'],
         'roles' => [],
     ],
     [

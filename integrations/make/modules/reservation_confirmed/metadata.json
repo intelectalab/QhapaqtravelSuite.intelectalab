@@ -1,0 +1,7 @@
+{
+  "type": "instant_trigger",
+  "label": "Reserva confirmada",
+  "description": "Se dispara cuando se confirma una reserva, también las del sitio y el widget.",
+  "webhook": "reservation_confirmed_hook",
+  "connection": "rutamatriz"
+}

@@ -8,6 +8,7 @@ use App\Domain\Crm\Support\Advisors;
 use App\Domain\Crm\Support\CatalogInterest;
 use App\Domain\Crm\Support\ClientDocument;
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\CommercialWebhooks;
 use App\Domain\Crm\Support\CrmCatalog;
 use App\Domain\Crm\Support\CrmNotices;
 use App\Domain\Crm\Support\LeadDuplicates;
@@ -42,7 +43,7 @@ final class LeadWorkflow
         $data = [...$data, ...CrmCatalog::classify($data)];
         $this->assertCatalog($data);
         $matches = $this->duplicates($data['email'] ?? null, $data['phone'] ?? null);
-        $resolution = $data['duplicate_resolution'] ?? null;
+        $resolution = $matches === [] ? null : ($data['duplicate_resolution'] ?? null);
 
         if ($matches !== [] && $resolution === null) {
             throw ApiException::conflict('CRM-BR-04', 'Ya existe un lead o cliente con ese correo o teléfono. Elige qué hacer.', ['matches' => $matches]);
@@ -63,8 +64,9 @@ final class LeadWorkflow
             $notes = trim("{$notes}\nRegistrado pese a coincidencia con {$first['code']}.");
         }
 
+        $id = (string) Str::uuid7();
         DB::table('crm_leads')->insert([
-            'id' => (string) Str::uuid7(),
+            'id' => $id,
             'tenant_id' => $this->context->idOrFail(),
             'code' => $code,
             ...PersonName::values($data),
@@ -91,6 +93,14 @@ final class LeadWorkflow
         ]);
 
         $this->audit->log('Lead', $code, 'crear', after: $resolution === 'mark_duplicate' ? 'duplicado' : 'nuevo');
+
+        if ($resolution !== 'mark_duplicate') {
+            app(CommercialWebhooks::class)->lead('lead.created', $id);
+
+            if ($owner) {
+                app(CommercialWebhooks::class)->lead('lead.assigned', $id);
+            }
+        }
 
         return ['code' => $code];
     }
@@ -197,6 +207,7 @@ final class LeadWorkflow
             $after = DB::table('iam_users')->where('id', $ownerId)->value('name');
             $this->audit->log('Lead', $lead->code, $lead->owner_id ? 'reasignar' : 'asignar', $before, trim($after.($reason ? " · {$reason}" : '')));
             app(CrmNotices::class)->leadAssigned((string) $lead->code, $ownerId, (string) $actor->getKey());
+            app(CommercialWebhooks::class)->lead('lead.assigned', (string) $lead->id, ['previous_owner' => $before]);
 
             if ($firstContact) {
                 $activity = $this->activities->scheduleFirstContact(DB::table('crm_leads')->where('id', $lead->id)->first(), $actor);
@@ -216,6 +227,7 @@ final class LeadWorkflow
 
         $this->audit->log('Lead', $code, 'tomar_lead', after: $actor->name);
         app(CrmNotices::class)->leadTaken($code, (string) $actor->getKey(), (string) $actor->name);
+        app(CommercialWebhooks::class)->lead('lead.assigned', (string) DB::table('crm_leads')->where('code', $code)->whereNull('deleted_at')->value('id'));
         $this->activities->scheduleFirstContact(DB::table('crm_leads')->where('code', $code)->first(), $actor);
     }
 
@@ -241,6 +253,10 @@ final class LeadWorkflow
             'first_contact_at' => $status !== 'nuevo' ? ($lead->first_contact_at ?? now()) : $lead->first_contact_at,
         ], $actor);
         $this->audit->log('Lead', $code, 'cambio_estado', $lead->status, trim($status.($note ? " · {$note}" : '')));
+
+        if ($status === 'calificado' && $lead->status !== 'calificado') {
+            app(CommercialWebhooks::class)->lead('lead.qualified', (string) $lead->id);
+        }
     }
 
     public function qualify(string $code, array $bant, int $version, bool $markQualified, User $actor): array
@@ -284,6 +300,10 @@ final class LeadWorkflow
 
         $this->audit->log('Lead', $code, 'calificar', (string) $lead->score, "BANT {$score}");
 
+        if ($markQualified && $lead->status !== 'calificado') {
+            app(CommercialWebhooks::class)->lead('lead.qualified', (string) $lead->id, ['bant' => ['budget' => (int) $bant['budget'], 'authority' => (int) $bant['authority'], 'need' => (int) $bant['need'], 'timeline' => (int) $bant['timeline']]]);
+        }
+
         return ['score' => $score, 'qualified' => $markQualified];
     }
 
@@ -315,6 +335,7 @@ final class LeadWorkflow
             ]);
         });
         $this->audit->log('Lead', $code, 'descartar', $lead->status, $this->catalog->label('discard_reason', $reason));
+        app(CommercialWebhooks::class)->lead('lead.discarded', (string) $lead->id);
     }
 
     public function reopen(string $code, int $version, User $actor): void
@@ -541,6 +562,7 @@ final class LeadWorkflow
             $this->audit->log('Oportunidad', $opportunityCode, 'crear', after: "desde {$lead->code}");
             $this->audit->log('Lead', $lead->code, 'convertir', 'calificado', "{$client->code} + {$opportunityCode}");
             app(CrmNotices::class)->leadConverted((string) $lead->code, $owner ? (string) $owner : null, (string) $opportunityCode, (string) $actor->getKey());
+            app(CommercialWebhooks::class)->lead('lead.converted', (string) $lead->id);
             $activity = ($data['schedule_discovery_meeting'] ?? false) ? $this->scheduleDiscovery($opportunityCode, trim($data['opportunity_title']), $owner, $actor) : null;
 
             return ['client' => $client->code, 'opportunity' => $opportunityCode, 'activity' => $activity];

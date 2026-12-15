@@ -213,7 +213,7 @@ final class ManageLandingPosts
             'slug' => (string) $row->slug,
             'status' => (string) $row->status,
             'status_label' => self::STATUSES[$row->status] ?? $row->status,
-            'next' => array_map(fn (string $status): array => ['value' => $status, 'label' => ['publicado' => 'Publicar', 'archivado' => 'Archivar', 'borrador' => 'Volver a borrador'][$status]], self::TRANSITIONS[$row->status] ?? []),
+            'next' => array_map(fn (string $status): array => ['value' => $status, 'label' => ['publicado' => 'Publicar', 'archivado' => 'Archivar', 'borrador' => $row->status === 'publicado' ? 'Despublicar' : 'Volver a borrador'][$status]], self::TRANSITIONS[$row->status] ?? []),
             'category_label' => LandingBlog::CATEGORIES[LandingBlog::SITE][(string) $row->category] ?? null,
             'word_count' => (int) $row->word_count,
             'reads' => (int) $row->reads,

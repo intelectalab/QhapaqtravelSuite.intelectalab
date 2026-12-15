@@ -1,0 +1,9 @@
+{
+  "name": "rutamatriz-make",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Definición de la app de Make para la API de RutaMatriz.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

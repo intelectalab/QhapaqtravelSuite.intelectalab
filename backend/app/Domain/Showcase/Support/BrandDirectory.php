@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Showcase\Support;
 
+use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Showcase\Actions\ManageSiteBrand;
 use Illuminate\Support\Carbon;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 
 final class BrandDirectory
 {
+    public const CHECK_EVERY_MINUTES = 10;
+
     public function __construct(private readonly TenantContext $context) {}
 
     public function domains(): array
@@ -26,7 +29,9 @@ final class BrandDirectory
                 'status' => $row->status,
                 'ssl_status' => $row->ssl_status,
                 'ssl_expires_at' => $row->ssl_expires_at ? Carbon::parse($row->ssl_expires_at)->toIso8601String() : null,
-                'ssl_renews_on' => $row->ssl_expires_at ? Carbon::parse($row->ssl_expires_at)->subDays(30)->toDateString() : null,
+                'ssl_renews_on' => $row->ssl_expires_at ? Carbon::parse($row->ssl_expires_at)->subDays(ManageSiteBrand::RENEW_DAYS)->toDateString() : null,
+                'created_at' => Carbon::parse($row->created_at)->toIso8601String(),
+                'dns_deadline' => $row->status === 'pendiente_dns' ? Carbon::parse($row->created_at)->addHours(ManageSiteBrand::DNS_WAIT_HOURS)->toIso8601String() : null,
                 'verified_at' => $row->verified_at ? Carbon::parse($row->verified_at)->toIso8601String() : null,
                 'last_check_at' => $row->last_check_at ? Carbon::parse($row->last_check_at)->toIso8601String() : null,
                 'last_error' => $row->last_error,
@@ -35,6 +40,11 @@ final class BrandDirectory
             'kpis' => ['total' => $live->count(), 'verified' => $live->where('status', 'verificado')->count(), 'pending' => $live->whereIn('status', ['pendiente_dns', 'error'])->count()],
             'purposes' => ManageSiteBrand::PURPOSES,
             'fallback_host' => $this->fallbackHost(),
+            'platform_host' => $this->context->tenant()->subdomain.'.'.config('sites.domain'),
+            'dns_wait_hours' => ManageSiteBrand::DNS_WAIT_HOURS,
+            'check_every_minutes' => self::CHECK_EVERY_MINUTES,
+            'renew_days' => ManageSiteBrand::RENEW_DAYS,
+            'provider_ready' => IntegrationReadiness::usable('domains'),
         ];
     }
 

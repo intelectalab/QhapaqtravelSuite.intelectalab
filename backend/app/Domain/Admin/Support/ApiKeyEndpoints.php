@@ -26,7 +26,7 @@ final class ApiKeyEndpoints
                     'method' => collect($route->methods())->reject(fn (string $method): bool => $method === 'HEAD')->first(),
                     'path' => '/'.$route->uri(),
                     'scopes' => $scopes,
-                    'label' => collect($scopes)->map(fn (string $scope): string => ApiDirectory::SCOPES[$scope] ?? $scope)->implode(' · '),
+                    'label' => collect($scopes)->map(fn (string $scope): string => ApiDirectory::SCOPES[$scope] ?? $scope)->implode(' · ') ?: 'Cualquier llave válida',
                 ];
             })
             ->sortBy('path')

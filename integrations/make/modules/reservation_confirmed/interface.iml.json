@@ -1,0 +1,44 @@
+[
+  {
+    "name": "id",
+    "label": "id",
+    "type": "text"
+  },
+  {
+    "name": "type",
+    "label": "type",
+    "type": "text"
+  },
+  {
+    "name": "api_version",
+    "label": "api_version",
+    "type": "text"
+  },
+  {
+    "name": "created_at",
+    "label": "created_at",
+    "type": "text"
+  },
+  {
+    "name": "data",
+    "label": "data",
+    "type": "collection",
+    "spec": [
+      {
+        "name": "reservation_id",
+        "label": "reservation_id",
+        "type": "text"
+      },
+      {
+        "name": "reservation_code",
+        "label": "reservation_code",
+        "type": "text"
+      },
+      {
+        "name": "quote_id",
+        "label": "quote_id",
+        "type": "text"
+      }
+    ]
+  }
+]

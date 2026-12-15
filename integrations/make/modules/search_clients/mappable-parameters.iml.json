@@ -1,0 +1,35 @@
+[
+  {
+    "name": "email",
+    "type": "email",
+    "label": "Correo"
+  },
+  {
+    "name": "document",
+    "type": "text",
+    "label": "Número de documento"
+  },
+  {
+    "name": "doc_type",
+    "type": "select",
+    "label": "Tipo de documento",
+    "options": [
+      {
+        "label": "DNI",
+        "value": "DNI"
+      },
+      {
+        "label": "RUC",
+        "value": "RUC"
+      },
+      {
+        "label": "Pasaporte",
+        "value": "PASAPORTE"
+      },
+      {
+        "label": "Carné de extranjería",
+        "value": "CE"
+      }
+    ]
+  }
+]

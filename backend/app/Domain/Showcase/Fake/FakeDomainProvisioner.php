@@ -6,6 +6,7 @@ namespace App\Domain\Showcase\Fake;
 
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Showcase\Contracts\DomainProvisioner;
+use App\Domain\Showcase\Support\SiteHosts;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -16,7 +17,7 @@ final class FakeDomainProvisioner implements DomainProvisioner
         IntegrationReadiness::refuse('domains');
 
         if (Str::endsWith($host, ['.invalid', '.test']) || Str::startsWith($host, 'sin-dns.')) {
-            return ['ok' => false, 'error' => "No encontramos el registro TXT kipu-verify={$token} ni el CNAME a sites.kipucontrol.com para {$host}."];
+            return ['ok' => false, 'error' => 'No encontramos el registro TXT '.SiteHosts::verifyName($host).' con el valor '.SiteHosts::verifyValue($token).'. Si ya lo creaste, espera a que se propague.'];
         }
 
         return ['ok' => true, 'error' => null];

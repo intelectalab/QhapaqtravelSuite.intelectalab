@@ -1,0 +1,15 @@
+{
+  "url": "/integrations/hook-subscriptions",
+  "method": "POST",
+  "body": {
+    "target_url": "{{webhook.url}}",
+    "event": "opportunity.won",
+    "platform": "make",
+    "label": "Make · Oportunidad ganada"
+  },
+  "response": {
+    "data": {
+      "externalHookId": "{{body.data.id}}"
+    }
+  }
+}

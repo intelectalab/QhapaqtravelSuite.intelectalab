@@ -1,0 +1,6 @@
+{
+  "type": "action",
+  "label": "Crear lead",
+  "description": "Registra un lead en el CRM. Si ya existe por correo o teléfono, entra como duplicado detectado o se suma al lead abierto, según elijas.",
+  "connection": "rutamatriz"
+}

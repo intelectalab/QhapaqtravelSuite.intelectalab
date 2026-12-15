@@ -1,0 +1,234 @@
+[
+  {
+    "name": "id",
+    "label": "id",
+    "type": "text"
+  },
+  {
+    "name": "type",
+    "label": "type",
+    "type": "text"
+  },
+  {
+    "name": "api_version",
+    "label": "api_version",
+    "type": "text"
+  },
+  {
+    "name": "created_at",
+    "label": "created_at",
+    "type": "text"
+  },
+  {
+    "name": "data",
+    "label": "data",
+    "type": "collection",
+    "spec": [
+      {
+        "name": "code",
+        "label": "code",
+        "type": "text"
+      },
+      {
+        "name": "status",
+        "label": "status",
+        "type": "text"
+      },
+      {
+        "name": "name",
+        "label": "name",
+        "type": "text"
+      },
+      {
+        "name": "given_names",
+        "label": "given_names",
+        "type": "text"
+      },
+      {
+        "name": "paternal_surname",
+        "label": "paternal_surname",
+        "type": "text"
+      },
+      {
+        "name": "maternal_surname",
+        "label": "maternal_surname",
+        "type": "text"
+      },
+      {
+        "name": "company",
+        "label": "company",
+        "type": "text"
+      },
+      {
+        "name": "email",
+        "label": "email",
+        "type": "text"
+      },
+      {
+        "name": "phone",
+        "label": "phone",
+        "type": "text"
+      },
+      {
+        "name": "interest",
+        "label": "interest",
+        "type": "collection",
+        "spec": [
+          {
+            "name": "code",
+            "label": "code",
+            "type": "text"
+          },
+          {
+            "name": "label",
+            "label": "label",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "name": "destination",
+        "label": "destination",
+        "type": "text"
+      },
+      {
+        "name": "product",
+        "label": "product",
+        "type": "text"
+      },
+      {
+        "name": "travel_date",
+        "label": "travel_date",
+        "type": "text"
+      },
+      {
+        "name": "pax",
+        "label": "pax",
+        "type": "number"
+      },
+      {
+        "name": "score",
+        "label": "score",
+        "type": "number"
+      },
+      {
+        "name": "owner",
+        "label": "owner",
+        "type": "collection",
+        "spec": [
+          {
+            "name": "name",
+            "label": "name",
+            "type": "text"
+          },
+          {
+            "name": "email",
+            "label": "email",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "name": "origin",
+        "label": "origin",
+        "type": "collection",
+        "spec": [
+          {
+            "name": "channel",
+            "label": "channel",
+            "type": "collection",
+            "spec": [
+              {
+                "name": "code",
+                "label": "code",
+                "type": "text"
+              },
+              {
+                "name": "label",
+                "label": "label",
+                "type": "text"
+              }
+            ]
+          },
+          {
+            "name": "source",
+            "label": "source",
+            "type": "collection",
+            "spec": [
+              {
+                "name": "code",
+                "label": "code",
+                "type": "text"
+              },
+              {
+                "name": "label",
+                "label": "label",
+                "type": "text"
+              }
+            ]
+          },
+          {
+            "name": "utm_source",
+            "label": "utm_source",
+            "type": "text"
+          },
+          {
+            "name": "utm_medium",
+            "label": "utm_medium",
+            "type": "text"
+          },
+          {
+            "name": "utm_campaign",
+            "label": "utm_campaign",
+            "type": "text"
+          },
+          {
+            "name": "utm_term",
+            "label": "utm_term",
+            "type": "text"
+          },
+          {
+            "name": "utm_content",
+            "label": "utm_content",
+            "type": "text"
+          },
+          {
+            "name": "click_id_type",
+            "label": "click_id_type",
+            "type": "text"
+          },
+          {
+            "name": "referrer",
+            "label": "referrer",
+            "type": "text"
+          },
+          {
+            "name": "landing",
+            "label": "landing",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "name": "duplicate_of",
+        "label": "duplicate_of",
+        "type": "text"
+      },
+      {
+        "name": "converted",
+        "label": "converted",
+        "type": "text"
+      },
+      {
+        "name": "discarded",
+        "label": "discarded",
+        "type": "text"
+      },
+      {
+        "name": "created_at",
+        "label": "created_at",
+        "type": "text"
+      }
+    ]
+  }
+]

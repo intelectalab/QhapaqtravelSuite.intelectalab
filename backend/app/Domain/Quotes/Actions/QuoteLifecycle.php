@@ -7,6 +7,7 @@ namespace App\Domain\Quotes\Actions;
 use App\Domain\Admin\Support\ApiKeyActor;
 use App\Domain\Crm\Support\Advisors;
 use App\Domain\Crm\Support\ClientLocale;
+use App\Domain\Crm\Support\CommercialWebhooks;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Data\OutboundMessage;
@@ -308,6 +309,7 @@ final class QuoteLifecycle
 
             $this->audit->log('Cotización', (string) $quote->code, 'enviar', $before, 'v'.$quote->current_version_no.' · '.implode(', ', array_map(fn (string $channel): string => "{$channel} {$recipients[$channel]}", $channels)));
             app(QuoteFollowUps::class)->start($quote);
+            app(CommercialWebhooks::class)->quote('quote.sent', (string) $quote->id, ['channels' => $channels, 'resend' => $before !== QuoteStatus::Borrador->value]);
 
             return [$quote, $version, $link, $recipients];
         });
@@ -393,6 +395,7 @@ final class QuoteLifecycle
             if ($opportunity) {
                 DB::table('crm_opportunities')->where('id', $opportunity->id)->update(['stage' => 'negociacion', 'probability' => 70, 'updated_at' => now()]);
                 $this->audit->log('Oportunidad', (string) $opportunity->code, 'cambio_etapa', (string) $opportunity->stage, 'negociacion');
+                app(CommercialWebhooks::class)->stage((string) $opportunity->id, (string) $opportunity->stage, 'negociacion');
             }
 
             $this->audit->log('Cotización', (string) $quote->code, 'negociacion', $before, "{$channel} · {$note}");
@@ -446,6 +449,7 @@ final class QuoteLifecycle
                 'updated_by' => $actor->getKey(),
             ])->save();
             $this->audit->log('Cotización', (string) $quote->code, 'aprobar', $before, "{$data['approved_by_name']} · {$data['channel']}");
+            app(CommercialWebhooks::class)->quote('quote.approved', (string) $quote->id);
             $this->notices->approved($quote, (string) $data['approved_by_name'], $data['channel'] === 'Portal' ? null : (string) $actor->getKey());
         });
     }

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { offerExpiry, offerTotal, pendingIssue, type ExternalOffer } from "./external-offers";
+import { offerExpiry, offerTotal, pendingIssue, sellWithMarkup, type ExternalOffer } from "./external-offers";
 
 const now = new Date("2026-11-24T12:00:00Z");
 
 function offer(status: ExternalOffer["status"], sell: string): ExternalOffer {
-  return { id: status + sell, provider: "amadeus", kind: "aereo", kind_label: "Aéreo", offer_ref: "SBX", summary: "LATAM", net_amount: sell, sell_amount: sell, currency: "USD", offer_expires_at: null, pnr: null, status, status_label: status, can_hold: false, can_remove: true };
+  return { id: status + sell, provider: "amadeus", kind: "aereo", kind_label: "Aéreo", offer_ref: "SBX", summary: "LATAM", net_amount: sell, sell_amount: sell, currency: "USD", margin_amount: "0.00", provider_currency: "USD", provider_net_amount: sell, fx_rate: null, markup_pct: null, refundable: false, free_until: null, cancellation_policies: [], penalty_amount: null, cancelled_at: null, reconciliation_status: null, offer_expires_at: null, pnr: null, status, status_label: status, can_hold: false, can_remove: true };
 }
 
 describe("offerExpiry", () => {
@@ -34,5 +34,13 @@ describe("totales de aéreo y hotel", () => {
 
   it("cuenta lo que se emitirá al convertir y lo que bloquea la conversión", () => {
     expect(pendingIssue(offers)).toEqual({ count: 2, blocked: 2 });
+  });
+});
+
+describe("margen sobre la tarifa neta", () => {
+  it("aplica el margen de la agencia sin errores de redondeo", () => {
+    expect(sellWithMarkup("140.20", 15)).toBe("161.23");
+    expect(sellWithMarkup("100", 0)).toBe("100.00");
+    expect(sellWithMarkup("99.99", 12.5)).toBe("112.49");
   });
 });

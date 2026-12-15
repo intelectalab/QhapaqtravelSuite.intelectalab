@@ -146,6 +146,11 @@ it('SC-16: si el proveedor no emite, la conversión responde 422 OFFER_ISSUE_FAI
             $this->fake = new FakeTravelInventory;
         }
 
+        public function kinds(): array
+        {
+            return $this->fake->kinds();
+        }
+
         public function search(array $criteria): array
         {
             return $this->fake->search($criteria);
@@ -161,9 +166,19 @@ it('SC-16: si el proveedor no emite, la conversión responde 422 OFFER_ISSUE_FAI
             return $this->fake->hold($provider, $offerRef);
         }
 
-        public function issue(string $provider, string $offerRef, string $idempotencyKey): AdapterResult
+        public function issue(string $provider, string $offerRef, string $idempotencyKey, array $booking = []): AdapterResult
         {
             return AdapterResult::transient('Tarifa no disponible');
+        }
+
+        public function cancel(string $provider, string $reference, bool $simulate = false): AdapterResult
+        {
+            return $this->fake->cancel($provider, $reference, $simulate);
+        }
+
+        public function booking(string $provider, string $reference): AdapterResult
+        {
+            return $this->fake->booking($provider, $reference);
         }
 
         public function void(string $provider, string $reference): AdapterResult

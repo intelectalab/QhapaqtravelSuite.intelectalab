@@ -230,8 +230,9 @@ it('G6-02: las 35 operaciones del contrato con tenantApiKey están mapeadas a su
     expect($contract)->toHaveCount(35)
         ->and(collect(ApiKeyRoutes::ROUTES)->countBy()->all())->toEqual($contract->countBy()->all())
         ->and(ApiKeyRoutes::unknown(app('router')))->toBe([])
-        ->and(collect(ApiKeyEndpoints::all()))->toHaveCount(35)
-        ->and(array_diff(array_unique(array_values(ApiKeyRoutes::ROUTES)), t16llAllScopes()))->toBe([]);
+        ->and(collect(ApiKeyEndpoints::all()))->toHaveCount(35 + count(ApiKeyRoutes::OWN_ROUTES))
+        ->and(array_diff(array_unique(array_values(ApiKeyRoutes::ROUTES)), t16llAllScopes()))->toBe([])
+        ->and(array_diff(array_filter(array_unique(array_values(ApiKeyRoutes::OWN_ROUTES))), t16llAllScopes()))->toBe([]);
 });
 
 it('G6-02: con su scope la llave usa la operación como la agencia', function (string $operation) {

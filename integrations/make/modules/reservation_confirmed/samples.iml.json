@@ -1,0 +1,11 @@
+{
+  "id": "evt_muestra_reservation_confirmed",
+  "type": "reservation.confirmed",
+  "api_version": "2026-09-01",
+  "created_at": "2026-12-15T15:00:00+00:00",
+  "data": {
+    "reservation_id": "0190c0de-0000-7000-8000-000000000001",
+    "reservation_code": "RES-0001",
+    "quote_id": null
+  }
+}

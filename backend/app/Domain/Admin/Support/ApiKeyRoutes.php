@@ -48,11 +48,21 @@ final class ApiKeyRoutes
         'admin.api.webhooks.destroy' => 'webhooks:manage',
     ];
 
+    public const OWN_ROUTES = [
+        'crm.catalogs' => 'crm:read',
+        'crm.activities.store' => 'crm:write',
+        'fase3-w.crm.client-lookup' => 'crm:read',
+        'fase3-w.integrations.connection' => '',
+        'fase3-w.integrations.hook-subscriptions.samples' => 'webhooks:manage',
+        'fase3-w.integrations.hook-subscriptions.store' => 'webhooks:manage',
+        'fase3-w.integrations.hook-subscriptions.destroy' => 'webhooks:manage',
+    ];
+
     public const PERMISSIONS = [
         'catalog:read' => ['catalog.products.view'],
         'availability:read' => ['catalog.products.view'],
         'crm:read' => ['crm.leads.view', 'crm.opportunities.manage', 'crm.clients.manage'],
-        'crm:write' => ['crm.leads.view', 'crm.leads.manage', 'crm.clients.manage', 'crm.records.reassign'],
+        'crm:write' => ['crm.leads.view', 'crm.leads.manage', 'crm.clients.manage', 'crm.records.reassign', 'crm.activities.manage'],
         'quotes:read' => ['quotes.view'],
         'quotes:write' => ['quotes.view', 'quotes.create'],
         'reservations:read' => ['reservations.view'],
@@ -66,10 +76,10 @@ final class ApiKeyRoutes
     public static function apply(Router $router): void
     {
         foreach ($router->getRoutes()->getRoutes() as $route) {
-            $scope = self::ROUTES[(string) $route->getName()] ?? null;
+            $scope = self::ROUTES[(string) $route->getName()] ?? self::OWN_ROUTES[(string) $route->getName()] ?? null;
 
             if ($scope !== null) {
-                $route->middleware([AuthenticateApiKey::class, RequireApiScope::class.':'.$scope]);
+                $route->middleware($scope === '' ? [AuthenticateApiKey::class] : [AuthenticateApiKey::class, RequireApiScope::class.':'.$scope]);
             }
         }
     }
@@ -83,6 +93,6 @@ final class ApiKeyRoutes
     {
         $names = collect($router->getRoutes()->getRoutes())->map(fn ($route) => (string) $route->getName())->flip();
 
-        return collect(array_keys(self::ROUTES))->reject(fn (string $name) => $names->has($name))->values()->all();
+        return collect(array_keys([...self::ROUTES, ...self::OWN_ROUTES]))->reject(fn (string $name) => $names->has($name))->values()->all();
     }
 }

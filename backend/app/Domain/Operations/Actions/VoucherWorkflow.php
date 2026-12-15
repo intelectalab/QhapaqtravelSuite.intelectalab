@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Operations\Actions;
 
+use App\Domain\Admin\Support\OperationalWebhooks;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\OpsMail;
@@ -51,6 +52,7 @@ final class VoucherWorkflow
             ]);
             $this->snapshot($voucherId, 1, 'Emisión inicial', $service, $provider->name, $pax, $actor);
             $this->audit->log('Voucher', $code, 'emitir', null, "{$service->reservation_code} · {$service->name}");
+            app(OperationalWebhooks::class)->voucherIssued($voucherId);
             app(OpsMail::class)->voucher($voucherId, 'issued');
             app(PassengerNotices::class)->send((string) $service->reservation_id, 'voucher.emitido', "Tu voucher de {$service->name} está listo", 'Ya puedes verlo en la app con su código QR. Preséntalo al proveedor el '.CarbonImmutable::parse((string) $service->service_date)->format('d/m/Y').'.', 'ops_voucher', $voucherId);
 

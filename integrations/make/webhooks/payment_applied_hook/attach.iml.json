@@ -1,0 +1,15 @@
+{
+  "url": "/integrations/hook-subscriptions",
+  "method": "POST",
+  "body": {
+    "target_url": "{{webhook.url}}",
+    "event": "payment.applied",
+    "platform": "make",
+    "label": "Make · Pago aplicado"
+  },
+  "response": {
+    "data": {
+      "externalHookId": "{{body.data.id}}"
+    }
+  }
+}

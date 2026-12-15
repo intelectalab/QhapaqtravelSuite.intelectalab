@@ -1,0 +1,56 @@
+{
+  "id": "evt_muestra_lead_converted",
+  "type": "lead.converted",
+  "api_version": "2026-09-01",
+  "created_at": "2026-12-15T15:00:00+00:00",
+  "data": {
+    "code": "LEAD-0001",
+    "status": "convertido",
+    "name": "Lucía Benavides Ortiz",
+    "given_names": "Lucía",
+    "paternal_surname": "Benavides",
+    "maternal_surname": "Ortiz",
+    "company": null,
+    "email": "lucia@ejemplo.pe",
+    "phone": "+51944222333",
+    "interest": {
+      "code": "paquete",
+      "label": "Paquete"
+    },
+    "destination": "Cusco",
+    "product": null,
+    "travel_date": "2027-03-10",
+    "pax": 2,
+    "score": 51,
+    "owner": {
+      "name": "Asesor de ventas",
+      "email": "ventas@ejemplo.pe"
+    },
+    "origin": {
+      "channel": {
+        "code": "web",
+        "label": "Sitio web"
+      },
+      "source": {
+        "code": "formulario_web",
+        "label": "Formulario web"
+      },
+      "utm_source": "google",
+      "utm_medium": "cpc",
+      "utm_campaign": "cusco-verano",
+      "utm_term": "tour cusco",
+      "utm_content": null,
+      "click_id_type": "gclid",
+      "referrer": "google.com",
+      "landing": "/tours/cusco"
+    },
+    "duplicate_of": null,
+    "converted": {
+      "client": "CLI-0001",
+      "opportunity": "OPP-0001",
+      "at": "2026-12-15T15:00:00+00:00"
+    },
+    "discarded": null,
+    "created_at": "2026-12-15T14:58:00+00:00"
+  }
+}

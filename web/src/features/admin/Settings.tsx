@@ -474,6 +474,10 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
               <TextArea label="No presentarse" name="noshow_text" rows={2} defaultValue={policies.noshow_text} />
               <TextArea label="Reembolsos" name="refund_text" rows={2} defaultValue={policies.refund_text} />
               <SelectField label="Estado inicial de la reserva convertida" name="converted_status" options={CONVERTED_OPTIONS} defaultValue={policies.converted_status ?? "confirmada"} hint="Con «Pendiente de proveedor», la reserva pasa sola a confirmada cuando el último proveedor confirma su servicio." />
+              <div className="grid grid-cols-2 gap-3">
+                {numberField("third_party_markup_pct", "Margen sobre tarifa neta de terceros (%)", policies.third_party_markup_pct ?? 15, 0, 100, "Se suma a la tarifa neta de hoteles buscados en un proveedor externo. Se puede cambiar en cada oferta")}
+                <SelectField label="Proveedor externo en el catálogo" name="third_party_provider_id" options={[{ value: "", label: "Sin vincular" }, ...(data.options.third_party_providers ?? [])]} defaultValue={policies.third_party_provider_id ?? ""} hint="Proveedor del catálogo al que se cargan el costo y las penalidades de las reservas con el proveedor externo." />
+              </div>
             </EditSection>
           )
         }
@@ -512,6 +516,17 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                       ))}
                     </span>
                   </InfoTip>
+                </span>
+              ),
+            },
+            {
+              label: "Proveedores externos",
+              value: (
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate">
+                    Margen {policies.third_party_markup_pct ?? 15} % · {(data.options.third_party_providers ?? []).find((option) => option.value === policies.third_party_provider_id)?.label ?? "sin proveedor vinculado"}
+                  </span>
+                  <InfoTip label="Inventario de terceros">El margen se suma a la tarifa neta de los hoteles que buscas en un proveedor externo desde la cotización; el tipo de cambio queda guardado en cada oferta. El proveedor vinculado recibe el costo y las penalidades como cuentas por pagar. Sin vincularlo, la reserva se emite pero su costo no genera cuenta por pagar.</InfoTip>
                 </span>
               ),
             },

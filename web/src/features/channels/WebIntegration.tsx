@@ -17,6 +17,7 @@ import type { WebDomain, WebEvent, WebOverview, WidgetDefaults } from "@/lib/cha
 import { formatDate, formatDateTime, formatMoney, formatNumber, formatPercent } from "@/lib/format";
 import type { StepResult } from "@/lib/server/resource";
 import { ChannelBadge, CodeSnippet } from "./ChannelUi";
+import { WordPressPluginCard } from "./WordPressPlugin";
 
 const initial: StepResult = { message: null, done: false };
 
@@ -230,7 +231,7 @@ const METHOD_HINTS: Record<string, string> = {
 };
 
 const PLATFORM_GUIDES = [
-  { platform: "WordPress", method: "webcomponent", steps: "Bloque HTML personalizado en la página o entrada." },
+  { platform: "WordPress", method: "webcomponent", steps: "Plugin oficial: bloque «Widget de reservas» o shortcode [rutamatriz]." },
   { platform: "Wix", method: "iframe", steps: "Elemento Insertar código y luego Insertar un sitio." },
   { platform: "Shopify", method: "script", steps: "Sección Liquid personalizada en el tema." },
   { platform: "Sitio propio", method: "webcomponent", steps: "Pega el código donde debe aparecer el widget." },
@@ -241,6 +242,7 @@ export function MethodsSection({ overview }: { overview: WebOverview }) {
   const label = (value: string) => overview.methods.find((method) => method.value === value)?.label ?? value;
   return (
     <div className="flex flex-col gap-6">
+      <WordPressPluginCard overview={overview} />
       <div className="grid gap-4 xl:grid-cols-2">
         {overview.methods.map((method, index) => {
           const current = method.value === overview.defaults.method;
@@ -292,7 +294,7 @@ export function DomainsSection({ overview }: { overview: WebOverview }) {
         <div>
           <SectionHead icon={BadgeCheck} title="Cómo verificar un dominio" />
           <ol className="flex flex-col gap-2">
-            {["Agrega el dominio sin https:// ni rutas.", "Crea en tu DNS un registro TXT con el valor que te damos.", "Pulsa Verificar. Si el DNS aún no se propaga, lo revisamos cada 10 minutos durante 72 horas."].map((step, index) => (
+            {["Agrega el dominio sin https:// ni rutas.", "Crea en tu DNS un registro TXT con el valor que te damos.", "Pulsa Verificar. Si el DNS aún no se propaga, lo revisamos cada 10 minutos durante 72 horas.", "En WordPress no hace falta: el plugin oficial agrega y verifica el dominio solo (ver Métodos)."].map((step, index) => (
               <li key={step} className="lift flex items-center gap-3 rounded-tile border border-line px-3.5 py-2.5 text-[13px]">
                 <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-accent/10 text-[12px] font-bold text-accent">{index + 1}</span>
                 {step}
@@ -386,6 +388,7 @@ export function DomainsTable({ rows, canManage }: { rows: WebDomain[]; canManage
       cell: (row) => (
         <span className="flex flex-col items-start gap-1">
           <ChannelBadge status={row.status} />
+          {row.status === "verificado" && row.verify_method === "plugin" && <span className="text-[11.5px] text-fg-3">Verificado por el plugin de WordPress</span>}
           {row.status !== "verificado" && (row.checking_until ? <span className="text-[11.5px] text-fg-3">Revisión automática hasta {formatDateTime(row.checking_until)}</span> : <span className="text-[11.5px] text-warn">Pasaron las 72 h sin encontrar el TXT: pulsa «Verificar» para revisar otras 72 h</span>)}
         </span>
       ),

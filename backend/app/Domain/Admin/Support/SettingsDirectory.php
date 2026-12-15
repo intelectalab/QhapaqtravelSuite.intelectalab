@@ -12,6 +12,7 @@ use App\Domain\Finance\Support\DebitNoteSettings;
 use App\Domain\Growth\Marketplace\MarketplaceAgencySettings;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
+use App\Domain\Quotes\Support\ThirdPartyPricing;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Http\CursorPage;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -95,6 +96,7 @@ final class SettingsDirectory
                 'rounding' => $this->options(SettingsCatalog::ROUNDING),
                 'round_modes' => $this->options(SettingsCatalog::ROUND_MODES),
                 'alt_currencies' => $this->options(SettingsCatalog::ALT_CURRENCIES),
+                'third_party_providers' => ThirdPartyPricing::providerOptions(),
             ],
             'kpis' => [
                 'changes_30d' => $changes,

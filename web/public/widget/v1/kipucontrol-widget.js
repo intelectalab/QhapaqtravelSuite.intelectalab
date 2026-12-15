@@ -3,13 +3,50 @@ const EVENTS = ["kipucontrol:ready", "kipucontrol:resize", "kipucontrol:date_sel
 const PASSTHROUGH = ["key", "lang", "currency", "theme", "radius", "reviews"];
 const TRACKING = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "ttclid"];
 
-function hostTracking(query) {
+const ATTRIBUTION_KEY = "kc_attribution";
+
+function externalReferrer() {
+  try {
+    return document.referrer && new URL(document.referrer).host !== window.location.host ? document.referrer : "";
+  } catch {
+    return "";
+  }
+}
+
+function storedTracking() {
+  try {
+    const value = JSON.parse(window.sessionStorage.getItem(ATTRIBUTION_KEY) || "null");
+    return value && typeof value === "object" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function currentTracking() {
   const page = new URLSearchParams(window.location.search);
+  const params = {};
   for (const name of TRACKING) {
     const value = page.get(name);
-    if (value) query.set(name, value);
+    if (value) params[name] = value.slice(0, 200);
   }
-  if (document.referrer) query.set("kc_ref", document.referrer);
+  const found = Object.keys(params).length > 0;
+  const external = externalReferrer();
+  let stored = storedTracking();
+  if (found || (!stored && external)) {
+    stored = { params: found ? params : (stored?.params ?? {}), ref: external || stored?.ref || "", page: window.location.pathname, at: new Date().toISOString() };
+    try {
+      window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(stored));
+    } catch {
+      return stored;
+    }
+  }
+  return stored ?? { params: {}, ref: document.referrer || "" };
+}
+
+function hostTracking(query) {
+  const tracked = currentTracking();
+  for (const [name, value] of Object.entries(tracked.params ?? {})) query.set(name, String(value));
+  if (tracked.ref) query.set("kc_ref", tracked.ref);
   query.set("kc_page", window.location.pathname);
 }
 

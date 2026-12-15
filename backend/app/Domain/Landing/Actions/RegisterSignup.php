@@ -15,6 +15,7 @@ use App\Domain\Platform\Actions\ProvisionTenant;
 use App\Domain\Platform\Http\Requests\TenantProvisionRequest;
 use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Showcase\Support\SiteHosts;
 use App\Domain\Tracking\Actions\ConversionWorkflow;
 use App\Domain\Tracking\Support\TagScope;
 use Brick\Math\BigDecimal;
@@ -257,7 +258,7 @@ final class RegisterSignup
         $candidate = $base;
         $suffix = 2;
 
-        while ($this->db()->table('tenants')->where('subdomain', $candidate)->exists()) {
+        while (SiteHosts::reserved($candidate) || $this->db()->table('tenants')->where('subdomain', $candidate)->exists()) {
             $candidate = $base.'-'.$suffix++;
         }
 

@@ -5,6 +5,7 @@ import { TabbedCard } from "@/components/ui/RouteTabs";
 import { CreateCostAction } from "@/features/finance/Payables";
 import type { PayablesOverview } from "@/lib/finance";
 import { getCachedResource } from "@/lib/server/resource";
+import type { ThirdPartyBookingsOverview } from "@/lib/third-party";
 
 export default async function PayablesLayout({ children }: { children: ReactNode }) {
   const data = await getCachedResource<PayablesOverview>("/finance/payables", "No pudimos cargar las cuentas por pagar.");
@@ -15,6 +16,7 @@ export default async function PayablesLayout({ children }: { children: ReactNode
 
   const providers = new Set(data.rows.map((row) => row.provider.ref)).size;
   const costs = data.rows.filter((row) => row.kind === "costo_adicional").length;
+  const external = await getCachedResource<ThirdPartyBookingsOverview>("/finance/third-party-bookings", "No pudimos cargar las reservas con proveedores externos.");
 
   return (
     <>
@@ -29,6 +31,7 @@ export default async function PayablesLayout({ children }: { children: ReactNode
           { href: "/finanzas/proveedores", label: "Por documento", count: data.rows.length },
           { href: "/finanzas/proveedores/por-proveedor", label: "Por proveedor", count: providers },
           { href: "/finanzas/proveedores/costos", label: "Costos registrados", count: costs },
+          ...(external && (external.available || external.rows.length > 0) ? [{ href: "/finanzas/proveedores/terceros", label: "Proveedores externos", count: external.rows.length }] : []),
         ]}
       >
         {children}

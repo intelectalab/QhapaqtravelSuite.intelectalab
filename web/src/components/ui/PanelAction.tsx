@@ -35,13 +35,19 @@ interface PanelActionProps<S extends PanelActionState> {
   confirmTestId?: string;
   successToast?: string | false | ((state: S) => string | false);
   help?: string;
+  submitDisabled?: boolean;
 }
 
 const DEFAULT_TOAST = "Cambios guardados.";
 
-export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast = DEFAULT_TOAST, help }: PanelActionProps<S>) {
+export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast = DEFAULT_TOAST, help, submitDisabled = false }: PanelActionProps<S>) {
   const [open, setOpen] = useState(defaultOpen);
   const [formKey, setFormKey] = useState(0);
+  const [showError, setShowError] = useState(true);
+  const openPanel = () => {
+    setShowError(false);
+    setOpen(true);
+  };
   useEffect(() => {
     if (defaultOpen && !open && /(editar|cancelar|nuevo|nueva)=/.test(window.location.search)) window.history.replaceState(null, "", window.location.pathname);
   }, [defaultOpen, open]);
@@ -62,6 +68,7 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const form = new FormData(event.currentTarget, submitter instanceof HTMLButtonElement ? submitter : null);
+    setShowError(true);
     startTransition(() => run(form));
   };
   const formId = explicitFormId ?? `panel-${title.replace(/\s+/g, "-").toLowerCase()}`;
@@ -69,9 +76,9 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
   return (
     <>
       {trigger ? (
-        trigger(() => setOpen(true))
+        trigger(openPanel)
       ) : (
-        <Button variant={variant} size={size} iconOnlyOnMobile icon={icon} onClick={() => setOpen(true)} data-testid={testId}>
+        <Button variant={variant} size={size} iconOnlyOnMobile icon={icon} onClick={openPanel} data-testid={testId}>
           {label}
         </Button>
       )}
@@ -87,14 +94,14 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
               Cancelar
             </Button>
             {footerExtra?.(state, pending)}
-            <Button type="submit" form={formId} variant="primary" disabled={pending} data-testid={confirmTestId}>
+            <Button type="submit" form={formId} variant="primary" disabled={pending || submitDisabled} data-testid={confirmTestId}>
               {pending ? "Un momento…" : submitLabel}
             </Button>
           </>
         }
       >
         <form key={formKey} id={formId} onSubmit={submit} className="flex flex-col gap-4">
-          <FormError message={state.done ? null : state.message} help={state.done ? null : state.help} />
+          <FormError message={state.done || !showError ? null : state.message} help={state.done || !showError ? null : state.help} />
           {children(state)}
         </form>
       </SidePanel>

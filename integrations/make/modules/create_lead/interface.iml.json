@@ -1,0 +1,12 @@
+[
+  {
+    "name": "code",
+    "type": "text",
+    "label": "Código del lead"
+  },
+  {
+    "name": "merged",
+    "type": "boolean",
+    "label": "Se sumó a un lead abierto"
+  }
+]

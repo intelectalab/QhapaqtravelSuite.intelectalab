@@ -7,6 +7,7 @@ namespace App\Domain\Crm\Actions;
 use App\Domain\Crm\Support\Advisors;
 use App\Domain\Crm\Support\CatalogInterest;
 use App\Domain\Crm\Support\CodeSequence;
+use App\Domain\Crm\Support\CommercialWebhooks;
 use App\Domain\Crm\Support\CrmCatalog;
 use App\Domain\Crm\Support\CrmNotices;
 use App\Domain\Crm\Support\LoyaltySegments;
@@ -103,6 +104,7 @@ final class OpportunityWorkflow
 
         DB::table('crm_opportunities')->where('id', $opportunity->id)->update([...$values, 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
         $this->audit->log('Oportunidad', $code, $closed && ! in_array($target, ['ganada', 'perdida'], true) ? 'reabrir' : 'cambio_etapa', $opportunity->stage, $target);
+        app(CommercialWebhooks::class)->stage((string) $opportunity->id, (string) $opportunity->stage, $target);
 
         if (in_array($target, ['ganada', 'perdida'], true)) {
             app(CrmNotices::class)->opportunityClosed($code, $target === 'ganada', (string) $actor->getKey());

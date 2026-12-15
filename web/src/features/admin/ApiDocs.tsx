@@ -1,9 +1,11 @@
 "use client";
 
-import { Check, Copy, FileJson, ListChecks, ShieldCheck } from "lucide-react";
+import { Cable, Check, Copy, FileJson, ListChecks, Radio, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { TintCardTitle } from "@/components/ui/Tinted";
+import type { WebhookEvent } from "@/lib/admin";
 import { cn } from "@/lib/cn";
 
 const SAMPLES: { id: string; label: string; code: string }[] = [
@@ -64,6 +66,38 @@ const HEADERS: [string, string][] = [
   ["KipuControl-Delivery-Id", "Código de la entrega, el mismo que ves en el log de entregas."],
 ];
 
+const LEAD_SAMPLE = `{
+  "id": "evt_…",
+  "type": "lead.created",
+  "api_version": "2026-09-01",
+  "created_at": "2026-12-15T15:04:05+00:00",
+  "data": {
+    "code": "LEAD-…",
+    "status": "nuevo",
+    "name": "…",
+    "email": "…",
+    "phone": "+51…",
+    "interest": { "code": "paquete", "label": "Paquete" },
+    "origin": {
+      "channel": { "code": "web", "label": "Sitio web" },
+      "source": { "code": "formulario_web", "label": "Formulario web" },
+      "utm_source": "google",
+      "utm_medium": "cpc",
+      "utm_campaign": "cusco-verano",
+      "click_id_type": "gclid",
+      "first_touch": { … },
+      "last_touch": { … }
+    }
+  }
+}`;
+
+const SUBSCRIPTION_STEPS: [string, string, string][] = [
+  ["POST", "/integrations/hook-subscriptions", "Envía target_url, event y platform (zapier, make o api). Responde con id y el secreto para verificar la firma."],
+  ["DELETE", "/integrations/hook-subscriptions/{id}", "Da de baja la suscripción. Repetir la baja no da error."],
+  ["GET", "/integrations/hook-subscriptions/samples?event=", "Hasta tres eventos recientes con la misma forma que el aviso, para mapear campos."],
+  ["GET", "/integrations/connection", "Prueba la llave: devuelve la agencia, la llave y sus alcances."],
+];
+
 const CONVENTIONS: [string, string][] = [
   ["Paginación", "Por cursor: page[size] y page[cursor]. La respuesta trae meta.next_cursor mientras haya más."],
   ["Montos", "Como texto decimal con dos posiciones y su moneda al lado, para no perder céntimos."],
@@ -95,7 +129,38 @@ function CodeBlock({ code }: { code: string }) {
   );
 }
 
-export function ApiDocs({ openapiUrl, version }: { openapiUrl: string; version: string }) {
+function EventGroups({ events }: { events: WebhookEvent[] }) {
+  const groups = events.reduce<Record<string, WebhookEvent[]>>((acc, event) => {
+    const key = event.group ?? "Otros";
+    acc[key] = [...(acc[key] ?? []), event];
+    return acc;
+  }, {});
+  return (
+    <div className="grid gap-3 lg:grid-cols-2">
+      {Object.entries(groups).map(([group, items]) => (
+        <section key={group} className="lift rounded-tile border border-line p-3">
+          <h3 className="mb-2 flex items-center justify-between text-[13px] font-semibold">
+            {group}
+            <span className="text-[12px] font-medium text-fg-3">{items.length === 1 ? "1 evento" : `${items.length} eventos`}</span>
+          </h3>
+          <ul className="flex flex-col divide-y divide-line-2">
+            {items.map((event) => (
+              <li key={event.value} className="flex items-center gap-2 py-1.5 text-[12.5px]">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono font-semibold">{event.value}</span>
+                  <span className="text-fg-3">{event.label}</span>
+                </span>
+                {event.when && <InfoTip label={event.label}>{event.when}</InfoTip>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function ApiDocs({ openapiUrl, version, events }: { openapiUrl: string; version: string; events: WebhookEvent[] }) {
   const [language, setLanguage] = useState(SAMPLES[0].id);
   const sample = SAMPLES.find((item) => item.id === language) ?? SAMPLES[0];
 
@@ -140,6 +205,31 @@ export function ApiDocs({ openapiUrl, version }: { openapiUrl: string; version: 
           ))}
         </dl>
         <p className="mt-3 text-[12.5px] text-fg-3">Responde con un código 2xx en menos de 10 segundos. Si una entrega falla, puedes reenviarla desde el log de entregas; tras 10 fallos seguidos, o si respondes 410, el webhook se deshabilita.</p>
+      </Card>
+
+      <Card>
+        <TintCardTitle icon={Radio} title="Eventos de los webhooks" aside={`${events.length} eventos`} />
+        <p className="mb-3 text-[13px] text-fg-2">Cada aviso trae id, type, api_version, created_at y data. Los eventos comerciales incluyen el origen completo del lead: canal, fuente, parámetros de campaña y primer y último contacto.</p>
+        <EventGroups events={events} />
+        <h3 className="mb-2 mt-4 text-[13px] font-semibold">Ejemplo de lead.created</h3>
+        <CodeBlock code={LEAD_SAMPLE} />
+        <p className="mt-3 text-[12.5px] text-fg-3">lead.discarded trae discarded.reason, discarded.step y discarded.step_status; opportunity.lost trae lost.reason y lost.at_stage.</p>
+      </Card>
+
+      <Card>
+        <TintCardTitle icon={Cable} title="Suscripciones para Zapier, Make y otras plataformas" />
+        <p className="mb-3 text-[13px] text-fg-2">Una plataforma de automatización crea y borra sus propios webhooks con la llave de API o con OAuth. Si revocas la llave o la aplicación, sus suscripciones dejan de recibir eventos.</p>
+        <dl className="flex flex-col divide-y divide-line-2 rounded-[14px] border border-line">
+          {SUBSCRIPTION_STEPS.map(([method, path, text]) => (
+            <div key={`${method} ${path}`} className="grid gap-1 px-3.5 py-2.5 text-[13px] transition-colors hover:bg-surface-2 sm:grid-cols-[300px_minmax(0,1fr)]">
+              <dt className="font-mono text-[12px] font-semibold">
+                <span className="mr-2 text-accent">{method}</span>
+                {path}
+              </dt>
+              <dd className="text-fg-2">{text}</dd>
+            </div>
+          ))}
+        </dl>
       </Card>
 
       <Card>

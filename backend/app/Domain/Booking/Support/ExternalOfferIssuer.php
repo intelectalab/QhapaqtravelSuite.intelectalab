@@ -8,6 +8,7 @@ use App\Domain\Booking\Models\Reservation;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Contracts\TravelInventory;
 use App\Domain\Quotes\Actions\ExternalOffers;
+use App\Domain\Quotes\Support\ThirdPartyPricing;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
@@ -17,6 +18,7 @@ use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class ExternalOfferIssuer
 {
@@ -30,6 +32,7 @@ final class ExternalOfferIssuer
         private readonly TenantContext $context,
         private readonly TravelInventory $inventory,
         private readonly AuditLogger $audit,
+        private readonly ThirdPartyPricing $pricing,
     ) {}
 
     public function pending(string $quoteId, bool $lock = false): Collection
@@ -37,7 +40,7 @@ final class ExternalOfferIssuer
         $query = DB::table('quote_external_offers')->where('quote_id', $quoteId)->whereIn('status', self::BLOCKING)->orderBy('created_at');
 
         return ($lock ? $query->lock('for no key update') : $query)
-            ->get(['id', 'provider', 'kind', 'offer_ref', 'summary', 'payload', 'net_amount', 'sell_amount', 'currency', 'offer_expires_at', 'status']);
+            ->get(['id', 'provider', 'kind', 'offer_ref', 'summary', 'payload', 'net_amount', 'sell_amount', 'currency', 'offer_expires_at', 'status', 'provider_currency', 'provider_net_amount', 'fx_rate']);
     }
 
     public function assertIssuable(Collection $offers, string $currency): BigDecimal
@@ -65,16 +68,17 @@ final class ExternalOfferIssuer
         return [
             'total' => $this->total($offers),
             'check' => ['key' => 'external_offers', 'title' => 'Aéreo y hotel', 'ok' => $problem === null, 'detail' => $problem['message']
-                ?? $count.' '.($count === 1 ? 'oferta se emite' : 'ofertas se emiten').' en el proveedor por '.Decimal::display($this->total($offers), $currency).' y '.($count === 1 ? 'entra' : 'entran').' como servicio de la reserva.'],
+                ?? $count.' '.($count === 1 ? 'oferta se emite' : 'ofertas se emiten').' en el proveedor por '.Decimal::display($this->total($offers), $currency).' y '.($count === 1 ? 'entra' : 'entran').' como servicio de la reserva.'.($this->pricing->providerId() === null ? ' Vincula el proveedor en Configuración › Políticas comerciales para que su costo genere la cuenta por pagar.' : '')],
         ];
     }
 
     public function issue(Reservation $reservation, string $quoteCode, Collection $offers, string $fxRate, int $seq, string $idempotencyKey, User $actor): int
     {
         $issued = [];
+        $holder = $this->holder((string) $reservation->client_id);
 
         foreach ($offers->whereIn('status', self::ISSUABLE) as $offer) {
-            $result = $this->inventory->issue((string) $offer->provider, (string) $offer->offer_ref, $idempotencyKey.':'.$offer->id);
+            $result = $this->inventory->issue((string) $offer->provider, (string) $offer->offer_ref, $idempotencyKey.':'.$offer->id, ['holder' => $holder, 'reference' => mb_substr($quoteCode, 0, 20), 'remark' => mb_substr((string) $reservation->code, 0, 60)]);
 
             if (! $result->ok || $result->externalId === null) {
                 foreach ($issued as [$done, $pnr]) {
@@ -84,27 +88,36 @@ final class ExternalOfferIssuer
                 throw ApiException::unprocessable(self::FAILED, 'El proveedor no emitió «'.$offer->summary.'»: '.rtrim($result->message ?? 'sin respuesta', '. ').'. No se creó la reserva. Quita la oferta o búscala de nuevo y vuelve a convertir.', ['offer_id' => $offer->id, 'quote_code' => $quoteCode, 'summary' => $offer->summary]);
             }
 
-            $issued[] = [$offer, mb_substr($result->externalId, 0, 20)];
+            $issued[] = [$offer, mb_substr($result->externalId, 0, 20), $result->payload];
         }
 
         $number = SequenceService::numberOf($reservation->code);
         $tenantId = $this->context->idOrFail();
+        $providerId = $this->pricing->providerId();
 
-        foreach ($issued as [$offer, $pnr]) {
+        foreach ($issued as [$offer, $pnr, $payload]) {
             $seq++;
             $criteria = (array) (json_decode((string) $offer->payload, true)['criteria'] ?? []);
+            $currency = (string) ($offer->provider_currency ?? $offer->currency);
+            $offerFx = $offer->fx_rate !== null ? (string) $offer->fx_rate : null;
+            $cost = isset($payload['net_amount']) && is_numeric($payload['net_amount']) && ($payload['currency'] ?? $currency) === $currency ? Decimal::round2((string) $payload['net_amount']) : Decimal::round2((string) ($offer->provider_net_amount ?? $offer->net_amount));
+            $price = ThirdPartyPricing::convert((string) $offer->sell_amount, (string) $offer->currency, $currency, $offerFx);
+            $serviceFx = $currency === 'USD' && $offerFx !== null ? $offerFx : $fxRate;
+            $serviceId = (string) Str::uuid7();
             DB::table('booking_reservation_services')->insert([
+                'id' => $serviceId,
                 'tenant_id' => $tenantId,
                 'reservation_id' => $reservation->id,
                 'code' => sprintf('RS-%d%02d', $number, $seq),
                 'name' => mb_substr((ExternalOffers::KINDS[$offer->kind] ?? $offer->kind).' · '.$offer->summary, 0, 200),
+                'provider_id' => $providerId,
                 'service_date' => $this->date($criteria['f'] ?? null) ?? $reservation->travel_from,
                 'pax' => isset($criteria['p']) ? (int) $criteria['p'] : null,
                 'status' => 'confirmado',
-                'currency' => $offer->currency,
-                'fx_rate' => $fxRate,
-                'cost_amount' => (string) Decimal::round2((string) $offer->net_amount),
-                'price_amount' => (string) Decimal::round2((string) $offer->sell_amount),
+                'currency' => $currency,
+                'fx_rate' => $serviceFx,
+                'cost_amount' => (string) $cost,
+                'price_amount' => (string) $price,
                 'is_required' => true,
                 'requires_assignment' => false,
                 'service_kind' => $offer->kind === 'hotel' ? 'alojamiento' : 'libre',
@@ -115,11 +128,26 @@ final class ExternalOfferIssuer
                 'created_by' => $actor->getKey(),
                 'updated_by' => $actor->getKey(),
             ]);
-            DB::table('quote_external_offers')->where('id', $offer->id)->update(['status' => 'emitida', 'pnr' => $pnr, 'reservation_id' => $reservation->id, 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
-            $this->audit->log('Reserva', (string) $reservation->code, 'emitir_oferta', $offer->status, 'emitida · '.$offer->summary.' · '.$pnr, evidence: ['offer_ref' => $offer->offer_ref, 'provider' => $offer->provider, 'idempotency_key' => $idempotencyKey], actor: $actor);
+            DB::table('quote_external_offers')->where('id', $offer->id)->update(['status' => 'emitida', 'pnr' => $pnr, 'reservation_id' => $reservation->id, 'reservation_service_id' => $serviceId, 'provider_net_amount' => (string) $cost, 'provider_currency' => $currency, 'reconciliation_status' => $providerId !== null ? 'pendiente' : 'sin_proveedor', 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+            $this->audit->log('Reserva', (string) $reservation->code, 'emitir_oferta', $offer->status, mb_substr('emitida · '.$offer->summary.' · '.$pnr.' · costo '.Decimal::display((string) $cost, $currency), 0, 500), evidence: ['offer_ref' => mb_substr((string) $offer->offer_ref, 0, 200), 'provider' => $offer->provider, 'idempotency_key' => $idempotencyKey], actor: $actor);
         }
 
         return $seq;
+    }
+
+    private function holder(string $clientId): array
+    {
+        $client = DB::table('crm_clients')->where('id', $clientId)->first();
+        $given = trim((string) ($client->given_names ?? ''));
+        $surname = trim((string) ($client->paternal_surname ?? ''));
+
+        if ($given === '' || $surname === '') {
+            $parts = preg_split('/\s+/u', trim((string) ($client->name ?? 'Cliente'))) ?: ['Cliente'];
+            $given = (string) array_shift($parts);
+            $surname = $parts === [] ? $given : implode(' ', $parts);
+        }
+
+        return ['name' => mb_substr($given, 0, 50), 'surname' => mb_substr($surname, 0, 50)];
     }
 
     public function reportFailure(ApiException $exception): void

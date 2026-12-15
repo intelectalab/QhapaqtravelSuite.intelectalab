@@ -1,0 +1,87 @@
+[
+  {
+    "name": "type",
+    "type": "select",
+    "label": "Tipo",
+    "required": true,
+    "options": [
+      {
+        "label": "Llamada",
+        "value": "llamada"
+      },
+      {
+        "label": "Correo",
+        "value": "email"
+      },
+      {
+        "label": "WhatsApp",
+        "value": "whatsapp"
+      },
+      {
+        "label": "Reunión",
+        "value": "reunion"
+      },
+      {
+        "label": "Tarea",
+        "value": "tarea"
+      },
+      {
+        "label": "Postventa",
+        "value": "postventa"
+      }
+    ]
+  },
+  {
+    "name": "result",
+    "type": "text",
+    "label": "Qué pasó",
+    "required": true,
+    "multiline": true
+  },
+  {
+    "name": "subject",
+    "type": "text",
+    "label": "Asunto"
+  },
+  {
+    "name": "description",
+    "type": "text",
+    "label": "Detalle",
+    "multiline": true
+  },
+  {
+    "name": "related_type",
+    "type": "select",
+    "label": "Ligada a",
+    "default": "lead",
+    "options": [
+      {
+        "label": "Lead",
+        "value": "lead"
+      },
+      {
+        "label": "Cliente",
+        "value": "client"
+      },
+      {
+        "label": "Oportunidad",
+        "value": "opportunity"
+      },
+      {
+        "label": "Cotización",
+        "value": "quote"
+      }
+    ]
+  },
+  {
+    "name": "related_code",
+    "type": "text",
+    "label": "Código del registro",
+    "help": "Por ejemplo LEAD-0001 o CLI-0001."
+  },
+  {
+    "name": "occurred_at",
+    "type": "date",
+    "label": "Cuándo ocurrió"
+  }
+]

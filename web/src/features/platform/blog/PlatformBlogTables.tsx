@@ -12,7 +12,7 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import type { ConsolePost, PostsOverview } from "@/lib/landing-content";
 import { editorHref } from "@/lib/platform-blog";
 import { type BlogPost, cityLabel, type PostsOverview as ShowcasePostsOverview } from "@/lib/vitrina";
-import { DeleteAction, POST_STATUS, showcaseNext, StatusActions } from "./PlatformPostEditor";
+import { DeleteAction, POST_STATUS, publishBlocker, showcaseNext, StatusActions } from "./PlatformPostEditor";
 
 const NewButton = ({ href }: { href: string }) => (
   <Button href={href} variant="primary" icon={<Plus size={16} />} iconOnlyOnMobile>
@@ -51,7 +51,7 @@ export function KipuPostsTable({ overview }: { overview: PostsOverview }) {
         <RowActions>
           <RowIcon tone="view" label="Ver artículo" href={editorHref("kipucontrol", row.id)} />
           <RowIcon tone="neutral" label="Ver en el blog" icon={<ExternalLink size={15} />} href={row.status === "publicado" ? row.href : undefined} disabledHint={row.status === "publicado" ? undefined : "Todavía no está publicado"} opensRow={false} />
-          <StatusActions site="kipucontrol" id={row.id} title={row.title} next={row.next} minWords={min} rowTone />
+          <StatusActions site="kipucontrol" id={row.id} title={row.title} next={row.next} minWords={min} blocked={publishBlocker({ words: row.word_count, minWords: min })} rowTone />
           {row.deletable ? <DeleteAction site="kipucontrol" id={row.id} title={row.title} deletable rowTone /> : <RowIcon tone="delete" label="Eliminar" disabledHint="Ya se publicó: archívalo para retirarlo" />}
         </RowActions>
       ),
@@ -80,7 +80,7 @@ export function ShowcasePostsTable({ overview, publicBase }: { overview: Showcas
         <RowActions>
           <RowIcon tone="view" label="Ver artículo" href={editorHref("rutas-libres", row.id)} />
           <RowIcon tone="neutral" label="Ver en el blog" icon={<ExternalLink size={15} />} href={row.status === "publicado" ? `${publicBase}/${row.slug}` : undefined} disabledHint={row.status === "publicado" ? undefined : "Todavía no está publicado"} opensRow={false} />
-          <StatusActions site="rutas-libres" id={row.id} title={row.title} next={showcaseNext(row.status)} minWords={min} rowTone />
+          <StatusActions site="rutas-libres" id={row.id} title={row.title} next={showcaseNext(row.status)} minWords={min} blocked={publishBlocker({ words: row.word_count, minWords: min, listings: row.linked_listing_ids.length, minListings: overview.rules.min_listings })} rowTone />
         </RowActions>
       ),
     },

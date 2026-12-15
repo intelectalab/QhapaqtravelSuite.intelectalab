@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Showcase\Support\SiteHosts;
 use App\Domain\Site\Support\SiteMessages;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
@@ -60,17 +61,13 @@ final class ResolvePublicSite
             return null;
         }
 
-        $domain = mb_strtolower((string) config('sites.domain'));
-        $subdomain = str_ends_with($host, ".{$domain}") ? explode('.', substr($host, 0, -strlen(".{$domain}")))[0] : null;
-        $tenant = $this->db()->table('tenants')->whereIn('status', self::ACTIVE)
-            ->where(fn ($query) => $query->where('custom_domain', $host)->when($subdomain !== null, fn ($query) => $query->orWhere('subdomain', $subdomain)))
-            ->value('id');
+        $site = app(SiteHosts::class)->resolve($host);
 
-        if ($tenant !== null) {
-            return (string) $tenant;
+        if ($site !== null) {
+            return $site['tenant_id'];
         }
 
-        $verified = $this->db()->table('channel_widget_domains')->where('domain', $host)->where('status', 'verificado')->value('tenant_id');
+        $verified = DB::selectOne('select app_widget_domain_owner(?) as tenant_id', [$host])?->tenant_id;
 
         return $verified !== null ? $this->active((string) $verified) : null;
     }

@@ -1,0 +1,7 @@
+{
+  "type": "instant_trigger",
+  "label": "Oportunidad perdida",
+  "description": "Se dispara cuando una oportunidad se pierde, con el motivo y la etapa.",
+  "webhook": "opportunity_lost_hook",
+  "connection": "rutamatriz"
+}

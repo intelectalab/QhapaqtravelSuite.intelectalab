@@ -14,6 +14,7 @@ use App\Domain\Growth\Marketplace\Marketplace;
 use App\Domain\Growth\Marketplace\MarketplaceAgencySettings;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
+use App\Domain\Quotes\Support\ThirdPartyPricing;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
@@ -24,7 +25,7 @@ final class UpdateSettings
 {
     private const AGENCY_FIELDS = ['commercial_name', 'logo_initials', 'timezone', 'fiscal_address', 'legal_rep'];
 
-    private const INTEGERS = ['tax_pct', 'quote_validity_days', 'hold_minutes', 'markup_pct', 'max_discount_pct', 'approval_margin_pct', 'discount_cap_pct', 'advance_pct', 'balance_days_before', 'site_min_photos', MarketplaceAgencySettings::COMMISSION_KEY];
+    private const INTEGERS = ['tax_pct', 'quote_validity_days', 'hold_minutes', 'markup_pct', 'max_discount_pct', 'approval_margin_pct', 'discount_cap_pct', 'advance_pct', 'balance_days_before', 'site_min_photos', MarketplaceAgencySettings::COMMISSION_KEY, ThirdPartyPricing::MARKUP_KEY];
 
     private const DEFAULTS = ['currency' => DebitNoteSettings::DEFAULTS, 'catalog' => PricingPolicy::DEFAULTS];
 
@@ -195,6 +196,7 @@ final class UpdateSettings
                 $key === 'price_with_tax', $key === 'charge_multi_currency', $key === 'foreign_zero_tax', $key === B2bRuleDisclosure::KEY, in_array($key, OperationsSettings::SWITCHES, true), in_array($key, [...DebitNoteSettings::SWITCHES, ...PricingPolicy::SWITCHES], true) => (bool) $value,
                 in_array($key, DebitNoteSettings::SERIES_KEYS, true) => is_string($value) && trim($value) !== '' ? mb_strtoupper(trim($value)) : null,
                 $key === 'debit_note_reasons' => DebitNoteSettings::codes((array) $value),
+                $key === ThirdPartyPricing::PROVIDER_KEY => is_string($value) && $value !== '' ? $value : null,
                 default => $value,
             };
         })->all();

@@ -15,6 +15,7 @@ use App\Domain\Booking\Support\ReservationAssembler;
 use App\Domain\Booking\Support\ReservationConfirmation;
 use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Corporate\Actions\CorporateApprovals;
+use App\Domain\Crm\Support\CommercialWebhooks;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Iam\Models\User;
 use App\Domain\Marketing\Support\Attribution;
@@ -234,6 +235,7 @@ final class ConvertQuoteToReservation
             'stage' => 'ganada', 'probability' => 100, 'closed_at' => $today->toDateString(), 'updated_by' => $actor->getKey(), 'updated_at' => now(),
         ]);
         $this->audit->log('Oportunidad', $opportunity->code, 'cambio_etapa', $opportunity->stage, 'ganada', actor: $actor);
+        app(CommercialWebhooks::class)->stage((string) $opportunity->id, (string) $opportunity->stage, 'ganada');
     }
 
     private function publish(Reservation $reservation, Quote $quote, string $idempotencyKey, User $actor): void

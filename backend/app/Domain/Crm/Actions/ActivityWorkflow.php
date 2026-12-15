@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Actions;
 
+use App\Domain\Admin\Support\ApiKeyActor;
 use App\Domain\Crm\Support\ActivityDirectory;
 use App\Domain\Crm\Support\Advisors;
 use App\Domain\Crm\Support\CrmNotices;
@@ -24,6 +25,8 @@ final class ActivityWorkflow
 
     public const MAX_AGO_MINUTES = 43200;
 
+    private const OWNER_TABLES = ['lead' => 'crm_leads', 'opportunity' => 'crm_opportunities', 'client' => 'crm_clients', 'quote' => 'quote_quotes'];
+
     public function __construct(
         private readonly ActivityDirectory $directory,
         private readonly AuditLogger $audit,
@@ -34,7 +37,7 @@ final class ActivityWorkflow
     public function create(array $data, User $actor, ?string $previousId = null): string
     {
         $relatedId = $this->relatedId($data, $actor);
-        $owner = $this->owner($data['owner_id'] ?? null, $actor) ?? $actor->getKey();
+        $owner = $this->owner($data['owner_id'] ?? null, $actor) ?? $this->actorOwner($actor, $data['related_type'] ?? null, $relatedId);
         $due = $this->dueAt($data['due_at']);
         $previousId ??= empty($data['previous_code']) ? null : $this->activity((string) $data['previous_code'], $actor)->id;
         $code = $this->nextCode();
@@ -67,6 +70,7 @@ final class ActivityWorkflow
 
         return DB::transaction(function () use ($data, $actor, $relatedId, $at, $subject): string {
             $code = $this->nextCode();
+            $owner = $this->actorOwner($actor, $data['related_type'] ?? null, $relatedId);
             DB::table('crm_activities')->insert([
                 'id' => (string) Str::uuid7(),
                 'tenant_id' => $this->context->idOrFail(),
@@ -77,12 +81,12 @@ final class ActivityWorkflow
                 'description' => $data['description'] ?? null,
                 'related_type' => $relatedId ? $data['related_type'] : null,
                 'related_id' => $relatedId,
-                'owner_id' => $actor->getKey(),
+                'owner_id' => $owner,
                 'due_at' => $at->copy()->utc(),
                 'status' => 'completada',
                 'result' => trim($data['result']),
                 'completed_at' => $at->copy()->utc(),
-                'completed_by' => $actor->getKey(),
+                'completed_by' => $owner,
                 'created_by' => $actor->getKey(),
             ]);
             $this->audit->log('Actividad', $code, 'registrar', after: $subject);
@@ -321,6 +325,14 @@ final class ActivityWorkflow
         $owned = in_array($data['related_type'], ActivityDirectory::OWNED, true) ? Portfolio::scope($query, $actor, 'owner_id') : $query;
 
         return $owned->value('id') ?? throw ApiException::unprocessable('CRM-BR-28', 'Elige el registro relacionado.');
+    }
+
+    private function actorOwner(User $actor, ?string $relatedType, ?string $relatedId): string
+    {
+        $table = self::OWNER_TABLES[$relatedType ?? ''] ?? null;
+        $related = $table !== null && $relatedId !== null && ApiKeyActor::is($actor) ? DB::table($table)->where('id', $relatedId)->value('owner_id') : null;
+
+        return $related !== null ? (string) $related : ApiKeyActor::owner($actor);
     }
 
     private function owner(?string $requested, User $actor): ?string

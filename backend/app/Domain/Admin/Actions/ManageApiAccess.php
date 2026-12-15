@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Admin\Actions;
 
 use App\Domain\Admin\Support\ApiDirectory;
+use App\Domain\Admin\Support\HookSubscriptions;
 use App\Domain\Admin\Support\PgArray;
 use App\Domain\Crm\Support\Advisors;
 use App\Domain\Iam\Models\User;
@@ -145,14 +146,21 @@ final class ManageApiAccess
 
             DB::table('integration_api_keys')->where('id', $key->id)->update(['status' => 'revoked', 'revoked_at' => now(), 'revoked_by' => $actor->getKey(), 'revoke_reason' => $reason]);
             $this->audit->log('Clave de API', $code, 'revocar', 'activa', $reason);
+            $hooks = DB::table('integration_webhooks')->where('api_key_id', $key->id)->where('status', 'active')->lockForUpdate()->pluck('code');
+            DB::table('integration_webhooks')->where('api_key_id', $key->id)->where('status', 'active')
+                ->update(['status' => 'disabled', 'disabled_reason' => "Se revocó la clave {$code} que lo suscribió", 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+
+            foreach ($hooks as $hook) {
+                $this->audit->log('Webhook', (string) $hook, 'deshabilitar', 'active', "Se revocó la clave {$code}");
+            }
         });
     }
 
-    public function createWebhook(array $data, User $actor): array
+    public function createWebhook(array $data, User $actor, array $link = []): array
     {
         $this->assertSafeUrl($data['url']);
 
-        return DB::transaction(function () use ($data, $actor): array {
+        return DB::transaction(function () use ($data, $actor, $link): array {
             $limit = $this->limit('webhooks');
             $count = count(DB::table('integration_webhooks')->where('status', '<>', 'deleted')->lockForUpdate()->pluck('id')->all());
 
@@ -171,10 +179,11 @@ final class ManageApiAccess
                 'secret_prefix' => substr($secret, 0, 10),
                 'api_version' => ApiDirectory::API_VERSION,
                 'status' => 'active',
+                ...$link,
                 'created_by' => $actor->getKey(),
                 'updated_by' => $actor->getKey(),
             ]);
-            $this->audit->log('Webhook', $code, 'crear', null, $data['url'].' · '.implode(', ', $data['events']));
+            $this->audit->log('Webhook', $code, isset($link['origin']) ? 'suscribir' : 'crear', null, $data['url'].' · '.implode(', ', $data['events']).(isset($link['origin']) ? ' · '.$link['origin'] : ''));
 
             return ['code' => $code, 'secret' => $secret];
         });
@@ -207,6 +216,10 @@ final class ManageApiAccess
 
             if ($hook->status !== $from && ! ($to === 'active' && $hook->status === 'disabled')) {
                 throw ApiException::unprocessable('API-BR-07', $to === 'paused' ? 'El webhook no está activo.' : 'El webhook no está pausado.');
+            }
+
+            if ($to === 'active' && ! HookSubscriptions::isLive($hook)) {
+                throw ApiException::unprocessable('API-BR-07', 'La clave o la aplicación que suscribió este webhook ya no es válida. Vuelve a conectar la integración para que cree una suscripción nueva.');
             }
 
             DB::table('integration_webhooks')->where('id', $hook->id)->update(['status' => $to, 'consecutive_failures' => $to === 'active' ? 0 : $hook->consecutive_failures, 'disabled_reason' => null, 'updated_by' => $actor->getKey(), 'updated_at' => now()]);

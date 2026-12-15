@@ -36,6 +36,7 @@ final class DefaultSequences
         'catalog_import' => ['label' => 'Importación de productos', 'prefix' => 'IMP-', 'pad' => 4, 'year_reset' => false, 'table' => 'catalog_import_jobs'],
         'dynamic_price_rule' => ['label' => 'Regla de precio dinámico', 'prefix' => 'PDN-', 'pad' => 3, 'year_reset' => false, 'table' => 'catalog_dynamic_price_rules'],
         'ota_connection' => ['label' => 'Conexión con OTA', 'prefix' => 'OTA-', 'pad' => 2, 'year_reset' => false, 'table' => 'channel_ota_connections'],
+        'ota_settlement' => ['label' => 'Liquidación de OTA', 'prefix' => 'LQO-', 'pad' => 4, 'year_reset' => false, 'table' => 'channel_ota_settlements'],
         'payment_link' => ['label' => 'Link de pago', 'prefix' => 'LPG-', 'pad' => 4, 'year_reset' => false, 'table' => 'fin_payment_links'],
         'gift_card' => ['label' => 'Vale de regalo', 'prefix' => 'VAL-', 'pad' => 4, 'year_reset' => false, 'table' => 'fin_gift_cards'],
         'accounting_export' => ['label' => 'Exportación contable', 'prefix' => 'EXC-', 'pad' => 4, 'year_reset' => false, 'table' => 'fin_accounting_exports'],

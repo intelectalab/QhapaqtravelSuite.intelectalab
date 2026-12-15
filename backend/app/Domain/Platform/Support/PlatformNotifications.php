@@ -7,6 +7,7 @@ namespace App\Domain\Platform\Support;
 use App\Domain\Landing\Support\CommentModerationNotice;
 use App\Domain\Platform\Backups\BackupHealth;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Showcase\Acme\CertificateHealth;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +24,10 @@ final class PlatformNotifications
         'demo' => 'Solicitudes comerciales',
         'comentario' => 'Comentarios del blog',
         'respaldo' => 'Respaldos',
+        'certificado' => 'Certificados',
     ];
 
-    public function __construct(private readonly PlatformHome $home, private readonly BackupHealth $backups) {}
+    public function __construct(private readonly PlatformHome $home, private readonly BackupHealth $backups, private readonly CertificateHealth $certificates) {}
 
     public function feed(PlatformUser $user): array
     {
@@ -103,7 +105,16 @@ final class PlatformNotifications
             'at' => null,
         ]);
 
-        return $this->home->alerts()->map(fn (array $alert): array => [...$alert, 'at' => null])->concat($backups)->concat($demos)->concat($comments)
+        $certificates = collect($this->certificates->issues())->map(fn (array $issue): array => [
+            'tone' => $issue['severity'] === 'error' ? 'bad' : 'warn',
+            'kind' => 'certificado',
+            'title' => $issue['title'],
+            'detail' => $issue['detail'],
+            'href' => CertificateHealth::HREF,
+            'at' => null,
+        ]);
+
+        return $this->home->alerts()->map(fn (array $alert): array => [...$alert, 'at' => null])->concat($backups)->concat($certificates)->concat($demos)->concat($comments)
             ->map(fn (array $alert): array => [...$alert, 'key' => substr(hash('sha256', $alert['kind'].'|'.$alert['title']), 0, 24)])
             ->unique('key')->values();
     }

@@ -18,6 +18,7 @@ use App\Domain\Finance\Support\DebitNoteSettings;
 use App\Domain\Growth\Marketplace\MarketplaceAgencySettings;
 use App\Domain\Iam\Models\User;
 use App\Domain\Operations\Support\OperationsSettings;
+use App\Domain\Quotes\Support\ThirdPartyPricing;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -236,8 +237,12 @@ final class SettingsController
                 'noshow_text' => ['nullable', 'string', 'max:1000'],
                 'refund_text' => ['nullable', 'string', 'max:1000'],
                 'converted_status' => ['sometimes', 'required', 'in:'.implode(',', ConversionStatus::OPTIONS)],
+                ThirdPartyPricing::MARKUP_KEY => ['sometimes', 'required', 'integer', 'between:0,'.ThirdPartyPricing::MAX_MARKUP],
+                ThirdPartyPricing::PROVIDER_KEY => ['sometimes', 'nullable', 'uuid', 'exists:catalog_providers,id'],
             ], [
                 'converted_status.*' => 'Elige el estado inicial de la reserva convertida.',
+                ThirdPartyPricing::MARKUP_KEY.'.*' => 'El margen sobre la tarifa neta de terceros va de 0 a '.ThirdPartyPricing::MAX_MARKUP.' %.',
+                ThirdPartyPricing::PROVIDER_KEY.'.*' => 'Elige un proveedor de tu catálogo.',
                 'quote_validity_days.*' => 'La validez de la cotización va de 1 a 60 días (CFG-BR-09).',
                 'hold_minutes.*' => 'El bloqueo de cupos va de 5 a 1 440 minutos (CFG-BR-09).',
                 'markup_pct.*' => 'Revisa el margen sugerido.',

@@ -2,7 +2,14 @@ import type { Tone } from "@/lib/tone";
 
 export type ExternalOfferKind = "aereo" | "hotel" | "auto" | "seguro";
 
-export type ExternalOfferStatus = "cotizada" | "retenida" | "emitida" | "vencida" | "cancelada" | "error";
+export type ExternalOfferStatus = "cotizada" | "retenida" | "emitida" | "vencida" | "cancelada" | "anulada" | "error";
+
+export interface CancellationPolicy {
+  from: string;
+  amount: string;
+  currency: string;
+  label: string;
+}
 
 export interface ExternalOffer {
   id: string;
@@ -14,6 +21,17 @@ export interface ExternalOffer {
   net_amount: string;
   sell_amount: string;
   currency: string;
+  margin_amount: string;
+  provider_currency: string;
+  provider_net_amount: string;
+  fx_rate: string | null;
+  markup_pct: string | null;
+  refundable: boolean;
+  free_until: string | null;
+  cancellation_policies: CancellationPolicy[];
+  penalty_amount: string | null;
+  cancelled_at: string | null;
+  reconciliation_status: string | null;
   offer_expires_at: string | null;
   pnr: string | null;
   status: ExternalOfferStatus;
@@ -31,6 +49,14 @@ export interface ExternalOfferResult {
   net_amount: string;
   sell_amount: string;
   currency: string;
+  margin_amount: string;
+  provider_currency: string;
+  provider_net_amount: string;
+  fx_rate: string | null;
+  markup_pct: string;
+  refundable?: boolean;
+  free_until: string | null;
+  cancellation_policies: CancellationPolicy[];
   offer_expires_at: string;
   payload: { refundable?: boolean; units?: number };
 }
@@ -47,9 +73,12 @@ export interface ExternalOfferState {
   editable: boolean;
   rule_enabled: boolean;
   available: boolean;
+  kinds: ExternalOfferKind[];
+  markup_pct: number;
   unavailable_message: string | null;
   external_offers: ExternalOffer[];
   external_total: string;
+  external_margin: string;
   results?: ExternalOfferResult[];
 }
 
@@ -60,7 +89,7 @@ export const OFFER_KINDS: { value: ExternalOfferKind; label: string }[] = [
   { value: "seguro", label: "Seguro" },
 ];
 
-export const OFFER_STATUS_TONE: Record<ExternalOfferStatus, Tone> = { cotizada: "info", retenida: "violet", emitida: "ok", vencida: "warn", cancelada: "mute", error: "bad" };
+export const OFFER_STATUS_TONE: Record<ExternalOfferStatus, Tone> = { cotizada: "info", retenida: "violet", emitida: "ok", vencida: "warn", cancelada: "mute", anulada: "mute", error: "bad" };
 
 export const PROVIDER_LABEL: Record<string, string> = { amadeus: "Amadeus", sabre: "Sabre", travelport: "Travelport", hotelbeds: "Hotelbeds", otro: "Otro proveedor" };
 
@@ -74,6 +103,12 @@ export function offerExpiry(iso: string | null, now: Date = new Date()): { label
   if (hours < 48) return { label: hours === 1 ? "Vence en 1 h" : `Vence en ${hours} h`, tone: hours < 6 ? "warn" : "mute" };
   const days = Math.floor(hours / 24);
   return { label: `Vence en ${days} días`, tone: "mute" };
+}
+
+export function sellWithMarkup(net: string | number, markup: number): string {
+  const cents = Math.round(Number(net) * 100);
+  const basis = Math.round(markup * 100);
+  return (Math.round((cents * (10000 + basis)) / 10000) / 100).toFixed(2);
 }
 
 export function pendingIssue(offers: ExternalOffer[]): { count: number; blocked: number } {

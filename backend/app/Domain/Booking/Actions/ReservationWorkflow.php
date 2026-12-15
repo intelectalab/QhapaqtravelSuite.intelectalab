@@ -8,6 +8,7 @@ use App\Domain\Booking\Enums\ReservationStatus;
 use App\Domain\Booking\Events\ReservationCancelled;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\StateMachines\ReservationStateMachine;
+use App\Domain\Booking\Support\ExternalBookingCancellation;
 use App\Domain\Booking\Support\PassengerAgeCheck;
 use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Booking\Support\ReservationNotices;
@@ -135,8 +136,14 @@ final class ReservationWorkflow
     public function cancellationPreview(string $code, User $actor): array
     {
         $reservation = $this->open($code, $actor);
+        $external = app(ExternalBookingCancellation::class)->preview($this->activeServiceIds((string) $reservation->id));
 
-        return $this->penalty($reservation);
+        return [...$this->penalty($reservation), 'external' => $external, 'external_note' => ExternalBookingCancellation::note($external)];
+    }
+
+    private function activeServiceIds(string $reservationId): array
+    {
+        return DB::table('booking_reservation_services')->where('reservation_id', $reservationId)->whereNotIn('status', ['cancelado', 'completado', 'rechazado'])->pluck('id')->map(fn (mixed $id): string => (string) $id)->all();
     }
 
     public function cancel(string $code, string $reason, string $detail, User $actor): void
@@ -150,6 +157,7 @@ final class ReservationWorkflow
             $calc = $this->penalty($reservation);
             $full = "{$reason}: {$detail}";
             $now = now();
+            app(ExternalBookingCancellation::class)->cancel($reservation, $this->activeServiceIds((string) $reservation->id), $actor);
 
             $this->releaseSeats($reservation->id, $actor);
             $this->credit->reservationCancelled($reservation->id, $reservation->code, $actor->getKey());

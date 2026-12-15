@@ -12,6 +12,7 @@ use App\Domain\Booking\Support\LineRates;
 use App\Domain\Booking\Support\TenantBookingEngine;
 use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Catalog\Support\RateDirectory;
+use App\Domain\Crm\Support\CommercialWebhooks;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
 use App\Domain\Quotes\Support\QuotePricing;
@@ -213,6 +214,7 @@ final class QuoteBuilder
             if ($opportunity && in_array($opportunity->stage, ['calificacion', 'descubrimiento'], true)) {
                 DB::table('crm_opportunities')->where('id', $opportunity->id)->update(['stage' => 'cotizacion', 'probability' => 55, 'updated_at' => now()]);
                 $this->audit->log('Oportunidad', $opportunity->code, 'cambio_etapa', $opportunity->stage, 'cotizacion');
+                app(CommercialWebhooks::class)->stage((string) $opportunity->id, (string) $opportunity->stage, 'cotizacion');
             }
 
             return $code;

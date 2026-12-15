@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Admin\Listeners\PublishOperationalWebhooks;
 use App\Domain\Admin\Listeners\QueueWebhookDeliveries;
 use App\Domain\Admin\Support\ApiCallCounter;
 use App\Domain\Admin\Support\CacheApiCallCounter;
 use App\Domain\Admin\Support\RedisApiCallCounter;
+use App\Domain\Booking\Events\ReservationCancelled;
 use App\Domain\Booking\Events\ReservationConfirmed;
 use App\Domain\Booking\Listeners\NotifyReservationConfirmed;
 use App\Domain\Booking\Listeners\SettleInTripOffer;
@@ -18,6 +20,8 @@ use App\Domain\Crm\Events\SalesTargetClosed;
 use App\Domain\Finance\Events\PaymentApplied;
 use App\Domain\Finance\Listeners\CreateTargetBonus;
 use App\Domain\Finance\Listeners\TreasurySyncListener;
+use App\Domain\Growth\Listeners\FlagOtaCancellation;
+use App\Domain\Growth\Listeners\QueueOtaAvailabilityPush;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Operations\Listeners\CreateTravelDocChecklist;
 use App\Domain\Operations\Listeners\SyncSharedDepartures;
@@ -59,8 +63,11 @@ final class AppServiceProvider extends ServiceProvider
         Event::listen(ConsumeAllotmentOnServiceChange::EVENTS, ConsumeAllotmentOnServiceChange::class);
         Event::listen(TreasurySyncListener::EVENTS, TreasurySyncListener::class);
         Event::listen(OutboxMessagePublished::class, QueueWebhookDeliveries::class);
+        Event::listen(PublishOperationalWebhooks::EVENTS, PublishOperationalWebhooks::class);
         Event::listen(SalesTargetClosed::class, CreateTargetBonus::class);
         Event::listen(PaymentApplied::class, SettleInTripOffer::class);
+        Event::listen(QueueOtaAvailabilityPush::EVENTS, QueueOtaAvailabilityPush::class);
+        Event::listen(ReservationCancelled::class, FlagOtaCancellation::class);
         Sanctum::usePersonalAccessTokenModel(AccessToken::class);
         Sanctum::authenticateAccessTokensUsing(fn ($token, bool $isValid): bool => $isValid && (! method_exists($token->tokenable, 'isActive') || $token->tokenable->isActive()));
 

@@ -10,10 +10,12 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Contracts\TravelInventory;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Platform\Support\ProductName;
+use App\Domain\Quotes\Support\ThirdPartyPricing;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Tenancy\TenantContext;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,7 +28,9 @@ final class ExternalOffers
 
     public const KINDS = ['aereo' => 'Aéreo', 'hotel' => 'Hotel', 'auto' => 'Auto', 'seguro' => 'Seguro'];
 
-    public const STATUSES = ['cotizada' => 'Cotizada', 'retenida' => 'Retenida', 'emitida' => 'Emitida', 'vencida' => 'Vencida', 'cancelada' => 'Quitada', 'error' => 'Error'];
+    public const STATUSES = ['cotizada' => 'Cotizada', 'retenida' => 'Retenida', 'emitida' => 'Emitida', 'vencida' => 'Vencida', 'cancelada' => 'Quitada', 'error' => 'Error', 'anulada' => 'Anulada'];
+
+    public const PROVIDERS = ['amadeus', 'sabre', 'travelport', 'hotelbeds', 'otro'];
 
     private const EDITABLE = ['borrador', 'enviada', 'vista', 'negociacion'];
 
@@ -39,6 +43,7 @@ final class ExternalOffers
         private readonly TravelInventory $inventory,
         private readonly AuditLogger $audit,
         private readonly GrowthFeatureGate $gate,
+        private readonly ThirdPartyPricing $pricing,
     ) {}
 
     public function overview(string $quoteKey, User $actor): array
@@ -58,6 +63,10 @@ final class ExternalOffers
             throw ApiException::unprocessable('DATES_INVALID', 'La fecha de regreso debe ser igual o posterior a la de salida.');
         }
 
+        if (! in_array($criteria['kind'], $this->inventory->kinds(), true)) {
+            throw IntegrationReadiness::exception('travel_inventory', ProductName::text('El proveedor conectado a {producto} no ofrece '.mb_strtolower(self::KINDS[$criteria['kind']]).'. Busca otro tipo de servicio.'));
+        }
+
         $offers = $this->inventory->search([
             'kind' => $criteria['kind'],
             'origin' => $criteria['origin'] ?? null,
@@ -65,10 +74,18 @@ final class ExternalOffers
             'date_from' => $from,
             'date_to' => $criteria['kind'] === 'aereo' && empty($criteria['date_to']) ? null : $to,
             'pax' => (int) ($criteria['pax'] ?? ((int) $quote->pax_adt + (int) $quote->pax_chd + (int) $quote->pax_inf)),
+            'rooms' => (int) ($criteria['rooms'] ?? 1),
             'currency' => $quote->currency,
         ]);
+        $markup = $this->pricing->markup();
 
-        return [...$this->state($quote), 'results' => array_map(fn (array $offer) => [...$offer, 'kind_label' => self::KINDS[$offer['kind']]], $offers)];
+        return [...$this->state($quote), 'results' => array_map(fn (array $offer) => [
+            ...$offer,
+            ...$this->pricing->quote($offer, (string) $quote->currency, (string) $quote->fx_rate, $markup),
+            'kind_label' => self::KINDS[$offer['kind']],
+            'free_until' => ThirdPartyPricing::freeUntil((array) ($offer['cancellation_policies'] ?? [])),
+            'cancellation_policies' => ThirdPartyPricing::describe((array) ($offer['cancellation_policies'] ?? []), (string) $offer['currency'], $this->context->timezone()),
+        ], $offers)];
     }
 
     public function add(string $quoteKey, array $data, User $actor): array
@@ -87,10 +104,7 @@ final class ExternalOffers
                 throw ApiException::unprocessable('OFFER_EXPIRED', 'La oferta venció. Vuelve a buscar para ver el precio vigente.');
             }
 
-            if ($offer['currency'] !== $quote->currency) {
-                throw ApiException::unprocessable('CURRENCY_MISMATCH', 'La oferta está en otra moneda que la cotización.');
-            }
-
+            $price = $this->pricing->quote($offer, (string) $quote->currency, (string) $quote->fx_rate, isset($data['markup_pct']) ? (string) $data['markup_pct'] : null);
             $existing = DB::table('quote_external_offers')->where('provider', $offer['provider'])->where('offer_ref', $offer['offer_ref'])->first(['id', 'quote_id', 'status']);
 
             if ($existing !== null && ((string) $existing->quote_id !== (string) $quote->id || ! in_array($existing->status, ['cancelada', 'vencida', 'error'], true))) {
@@ -101,14 +115,20 @@ final class ExternalOffers
                 'version_id' => $quote->current_version_id,
                 'kind' => $offer['kind'],
                 'summary' => mb_substr($offer['summary'], 0, 300),
-                'payload' => json_encode($offer['payload'], JSON_UNESCAPED_UNICODE),
-                'net_amount' => $offer['net_amount'],
-                'sell_amount' => $offer['sell_amount'],
-                'currency' => $offer['currency'],
+                'payload' => json_encode([...(array) $offer['payload'], 'refundable' => (bool) ($offer['refundable'] ?? false)], JSON_UNESCAPED_UNICODE),
+                'net_amount' => $price['net_amount'],
+                'sell_amount' => $price['sell_amount'],
+                'currency' => $price['currency'],
+                'provider_currency' => $price['provider_currency'],
+                'provider_net_amount' => $price['provider_net_amount'],
+                'fx_rate' => $price['fx_rate'],
+                'markup_pct' => $price['markup_pct'],
+                'cancellation_policies' => json_encode(array_values((array) ($offer['cancellation_policies'] ?? [])), JSON_UNESCAPED_UNICODE),
                 'offer_expires_at' => $offer['offer_expires_at'],
                 'status' => 'cotizada',
                 'pnr' => null,
                 'reservation_id' => null,
+                'reservation_service_id' => null,
                 'updated_by' => $actor->getKey(),
             ];
 
@@ -118,7 +138,7 @@ final class ExternalOffers
                 DB::table('quote_external_offers')->insert([...$values, 'id' => (string) Str::uuid7(), 'tenant_id' => $this->context->idOrFail(), 'quote_id' => $quote->id, 'provider' => $offer['provider'], 'offer_ref' => $offer['offer_ref'], 'created_by' => $actor->getKey()]);
             }
 
-            $this->audit->log('Cotización', (string) $quote->code, 'agregar_oferta', after: self::KINDS[$offer['kind']].' · '.$offer['summary'].' · '.Decimal::display($offer['sell_amount'], $offer['currency']), actor: $actor);
+            $this->audit->log('Cotización', (string) $quote->code, 'agregar_oferta', after: mb_substr(self::KINDS[$offer['kind']].' · '.$offer['summary'].' · neto '.Decimal::display($price['provider_net_amount'], $price['provider_currency']).($price['fx_rate'] !== null ? ' · TC '.$price['fx_rate'] : '').' · margen '.$price['markup_pct'].' % · venta '.Decimal::display($price['sell_amount'], $price['currency']), 0, 500), actor: $actor);
 
             return $this->state($quote);
         });
@@ -151,8 +171,21 @@ final class ExternalOffers
             }
 
             $until = isset($result->payload['expires_at']) ? Carbon::parse((string) $result->payload['expires_at']) : null;
-            DB::table('quote_external_offers')->where('id', $offer->id)->update(['status' => 'retenida', 'offer_expires_at' => $until ?? $offer->offer_expires_at, 'updated_by' => $actor->getKey()]);
-            $this->audit->log('Cotización', (string) $quote->code, 'retener_oferta', 'cotizada', 'retenida · '.$offer->summary.($until !== null ? ' · hasta '.$until->setTimezone($this->context->timezone())->format('d/m/Y H:i') : ''), actor: $actor);
+            $update = ['status' => 'retenida', 'offer_expires_at' => $until ?? $offer->offer_expires_at, 'updated_by' => $actor->getKey()];
+            $repriced = null;
+
+            if (isset($result->payload['net_amount']) && is_numeric($result->payload['net_amount']) && ! Decimal::round2((string) $result->payload['net_amount'])->isEqualTo(Decimal::round2((string) ($offer->provider_net_amount ?? $offer->net_amount)))) {
+                $price = $this->pricing->quote(['net_amount' => (string) $result->payload['net_amount'], 'currency' => (string) ($offer->provider_currency ?? $offer->currency)], (string) $quote->currency, $offer->fx_rate !== null ? (string) $offer->fx_rate : (string) $quote->fx_rate, $offer->markup_pct !== null ? (string) $offer->markup_pct : null);
+                $update = [...$update, 'net_amount' => $price['net_amount'], 'sell_amount' => $price['sell_amount'], 'provider_net_amount' => $price['provider_net_amount']];
+                $repriced = ' · precio del proveedor '.Decimal::display($price['provider_net_amount'], $price['provider_currency']).' · venta '.Decimal::display($price['sell_amount'], $price['currency']);
+            }
+
+            if (isset($result->payload['cancellation_policies']) && is_array($result->payload['cancellation_policies'])) {
+                $update['cancellation_policies'] = json_encode(array_values($result->payload['cancellation_policies']), JSON_UNESCAPED_UNICODE);
+            }
+
+            DB::table('quote_external_offers')->where('id', $offer->id)->update($update);
+            $this->audit->log('Cotización', (string) $quote->code, 'retener_oferta', 'cotizada', mb_substr((($result->payload['hold'] ?? null) === 'sin_retencion' ? 'precio revalidado (el proveedor no retiene) · ' : 'retenida · ').$offer->summary.($until !== null ? ' · hasta '.$until->setTimezone($this->context->timezone())->format('d/m/Y H:i') : '').($repriced ?? ''), 0, 500), actor: $actor);
 
             return $this->state($quote);
         });
@@ -164,7 +197,7 @@ final class ExternalOffers
             $quote = $this->quote($quoteKey, $actor, self::HOLDABLE, true);
             $offer = $this->offer($quote, $offerKey);
 
-            if ($offer->status === 'emitida') {
+            if (in_array($offer->status, ['emitida', 'anulada'], true)) {
                 throw ApiException::conflict('OFFER_ISSUED', 'La oferta ya fue emitida en el proveedor y no se puede quitar. Anúlala desde la reserva.');
             }
 
@@ -180,7 +213,7 @@ final class ExternalOffers
     private function offer(object $quote, string $offerKey): object
     {
         $offer = DB::table('quote_external_offers')->where('quote_id', $quote->id)->where(Str::isUuid($offerKey) ? 'id' : 'offer_ref', $offerKey)
-            ->lock('for no key update')->first(['id', 'provider', 'offer_ref', 'status', 'summary', 'offer_expires_at']);
+            ->lock('for no key update')->first(['id', 'provider', 'offer_ref', 'status', 'summary', 'offer_expires_at', 'net_amount', 'currency', 'provider_currency', 'provider_net_amount', 'fx_rate', 'markup_pct']);
 
         if ($offer === null || $offer->status === 'cancelada') {
             throw ApiException::notFound('La oferta no está en esta cotización.');
@@ -222,11 +255,14 @@ final class ExternalOffers
     {
         DB::table('quote_external_offers')->where('quote_id', $quote->id)->whereIn('status', ['cotizada', 'retenida'])->where('offer_expires_at', '<', now())->update(['status' => 'vencida']);
         $offers = DB::table('quote_external_offers')->where('quote_id', $quote->id)->where('status', '<>', 'cancelada')->orderBy('created_at')
-            ->get(['id', 'provider', 'kind', 'offer_ref', 'summary', 'net_amount', 'sell_amount', 'currency', 'offer_expires_at', 'pnr', 'status']);
+            ->get(['id', 'provider', 'kind', 'offer_ref', 'summary', 'net_amount', 'sell_amount', 'currency', 'offer_expires_at', 'pnr', 'status', 'provider_currency', 'provider_net_amount', 'fx_rate', 'markup_pct', 'cancellation_policies', 'penalty_amount', 'cancelled_at', 'reconciliation_status', 'payload']);
         $active = $offers->whereIn('status', ['cotizada', 'retenida', 'emitida']);
         $expired = $this->expired($quote);
         $editable = ! $expired && in_array($quote->status, self::EDITABLE, true);
         $holdable = ! $expired && in_array($quote->status, self::HOLDABLE, true);
+        $kinds = IntegrationReadiness::usable('travel_inventory') ? $this->inventory->kinds() : [];
+        $available = $kinds !== [];
+        $timezone = $this->context->timezone();
 
         return [
             'id' => $quote->id,
@@ -248,26 +284,46 @@ final class ExternalOffers
             'lock_version' => (int) $quote->lock_version,
             'editable' => $editable,
             'rule_enabled' => $this->gate->enabled(self::RULE),
-            'available' => IntegrationReadiness::usable('travel_inventory'),
-            'unavailable_message' => IntegrationReadiness::usable('travel_inventory') ? null : ProductName::text('Las ofertas de aéreo y hotel estarán disponibles cuando {producto} active un GDS o banco de camas.'),
-            'external_offers' => $offers->map(fn (object $row) => [
-                'id' => $row->id,
-                'provider' => $row->provider,
-                'kind' => $row->kind,
-                'kind_label' => self::KINDS[$row->kind] ?? $row->kind,
-                'offer_ref' => $row->offer_ref,
-                'summary' => $row->summary,
-                'net_amount' => (string) $row->net_amount,
-                'sell_amount' => (string) $row->sell_amount,
-                'currency' => $row->currency,
-                'offer_expires_at' => $row->offer_expires_at ? Carbon::parse((string) $row->offer_expires_at)->toIso8601String() : null,
-                'pnr' => $row->pnr,
-                'status' => $row->status,
-                'status_label' => self::STATUSES[$row->status] ?? $row->status,
-                'can_hold' => $holdable && $row->status === 'cotizada',
-                'can_remove' => in_array($quote->status, self::HOLDABLE, true) && $row->status !== 'emitida',
-            ])->values()->all(),
-            'external_total' => (string) $active->reduce(fn ($carry, object $row) => $carry->plus((string) $row->sell_amount), Decimal::round2('0')),
+            'available' => $available,
+            'kinds' => array_values(array_intersect(array_keys(self::KINDS), $kinds)),
+            'markup_pct' => $this->pricing->markup(),
+            'unavailable_message' => $available ? null : ProductName::text('Las ofertas de aéreo y hotel estarán disponibles cuando {producto} active un GDS o banco de camas.'),
+            'external_offers' => $offers->map(function (object $row) use ($holdable, $quote, $timezone): array {
+                $policies = (array) json_decode((string) $row->cancellation_policies, true);
+                $providerCurrency = (string) ($row->provider_currency ?? $row->currency);
+                $payload = (array) json_decode((string) $row->payload, true);
+
+                return [
+                    'id' => $row->id,
+                    'provider' => $row->provider,
+                    'kind' => $row->kind,
+                    'kind_label' => self::KINDS[$row->kind] ?? $row->kind,
+                    'offer_ref' => $row->offer_ref,
+                    'summary' => $row->summary,
+                    'net_amount' => (string) $row->net_amount,
+                    'sell_amount' => (string) $row->sell_amount,
+                    'margin_amount' => (string) Decimal::round2((string) $row->sell_amount)->minus(Decimal::round2((string) $row->net_amount)),
+                    'currency' => $row->currency,
+                    'provider_currency' => $providerCurrency,
+                    'provider_net_amount' => (string) ($row->provider_net_amount ?? $row->net_amount),
+                    'fx_rate' => $row->fx_rate !== null ? (string) $row->fx_rate : null,
+                    'markup_pct' => $row->markup_pct !== null ? (string) $row->markup_pct : null,
+                    'refundable' => (bool) ($payload['refundable'] ?? false),
+                    'free_until' => ThirdPartyPricing::freeUntil($policies),
+                    'cancellation_policies' => ThirdPartyPricing::describe($policies, $providerCurrency, $timezone),
+                    'penalty_amount' => $row->penalty_amount !== null ? (string) $row->penalty_amount : null,
+                    'cancelled_at' => $row->cancelled_at ? Carbon::parse((string) $row->cancelled_at)->toIso8601String() : null,
+                    'reconciliation_status' => $row->reconciliation_status,
+                    'offer_expires_at' => $row->offer_expires_at ? Carbon::parse((string) $row->offer_expires_at)->toIso8601String() : null,
+                    'pnr' => $row->pnr,
+                    'status' => $row->status,
+                    'status_label' => self::STATUSES[$row->status] ?? $row->status,
+                    'can_hold' => $holdable && $row->status === 'cotizada',
+                    'can_remove' => in_array($quote->status, self::HOLDABLE, true) && ! in_array($row->status, ['emitida', 'anulada'], true),
+                ];
+            })->values()->all(),
+            'external_total' => (string) $active->reduce(fn (BigDecimal $carry, object $row) => $carry->plus((string) $row->sell_amount), Decimal::round2('0')),
+            'external_margin' => (string) $active->reduce(fn (BigDecimal $carry, object $row) => $carry->plus(Decimal::round2((string) $row->sell_amount)->minus(Decimal::round2((string) $row->net_amount))), Decimal::round2('0')),
         ];
     }
 }

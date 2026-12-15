@@ -67,6 +67,7 @@
         <env name="TELESCOPE_ENABLED" value="false" force="true"/>
         <env name="NIGHTWATCH_ENABLED" value="false" force="true"/>
         <env name="DNS_RESOLVER" value="fake" force="true"/>
+        <env name="SITE_PROBE" value="fake" force="true"/>
         <env name="FISCAL_GATEWAY" value="fake" force="true"/>
         <env name="PAYMENT_GATEWAY" value="fake" force="true"/>
         <env name="MESSAGING_CHANNEL" value="fake" force="true"/>

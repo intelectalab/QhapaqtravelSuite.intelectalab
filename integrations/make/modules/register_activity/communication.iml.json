@@ -1,0 +1,19 @@
+{
+  "url": "/crm/activities",
+  "method": "POST",
+  "body": {
+    "kind": "registrada",
+    "type": "{{parameters.type}}",
+    "result": "{{parameters.result}}",
+    "subject": "{{parameters.subject}}",
+    "description": "{{parameters.description}}",
+    "related_type": "{{if(parameters.related_code; parameters.related_type; undefined)}}",
+    "related_code": "{{parameters.related_code}}",
+    "occurred_at": "{{parameters.occurred_at}}"
+  },
+  "response": {
+    "output": {
+      "code": "{{body.data.code}}"
+    }
+  }
+}

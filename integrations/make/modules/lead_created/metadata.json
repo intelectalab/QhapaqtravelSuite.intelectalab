@@ -1,0 +1,7 @@
+{
+  "type": "instant_trigger",
+  "label": "Lead nuevo",
+  "description": "Se dispara cuando se registra un lead por cualquier vía, con su origen y campaña.",
+  "webhook": "lead_created_hook",
+  "connection": "rutamatriz"
+}

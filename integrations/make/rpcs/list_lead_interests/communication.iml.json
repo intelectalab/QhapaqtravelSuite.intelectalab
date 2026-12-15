@@ -1,0 +1,11 @@
+{
+  "url": "/crm/catalogs",
+  "method": "GET",
+  "response": {
+    "iterate": "{{body.data.lead_interest}}",
+    "output": {
+      "label": "{{item.label}}",
+      "value": "{{item.code}}"
+    }
+  }
+}

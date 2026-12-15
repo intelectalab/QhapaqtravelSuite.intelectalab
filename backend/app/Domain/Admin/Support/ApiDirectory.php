@@ -37,11 +37,38 @@ final class ApiDirectory
         'payment.applied' => 'Pago aplicado',
         'invoice.issued' => 'Comprobante emitido',
         'lead.created' => 'Contacto nuevo',
+        'lead.assigned' => 'Lead asignado',
+        'lead.qualified' => 'Lead calificado',
+        'lead.converted' => 'Lead convertido',
+        'lead.discarded' => 'Lead descartado',
+        'opportunity.stage_changed' => 'Oportunidad cambia de etapa',
+        'opportunity.won' => 'Oportunidad ganada',
+        'opportunity.lost' => 'Oportunidad perdida',
         'quote.sent' => 'Cotización enviada',
         'quote.approved' => 'Cotización aprobada',
         'voucher.issued' => 'Voucher emitido',
         'incident.created' => 'Incidencia registrada',
         'incident.resolved' => 'Incidencia resuelta',
+    ];
+
+    public const EVENT_DETAILS = [
+        'reservation.confirmed' => ['group' => 'Reservas', 'when' => 'Se confirma una reserva, también las del sitio, el widget y los canales.'],
+        'reservation.cancelled' => ['group' => 'Reservas', 'when' => 'Se cancela una reserva.'],
+        'payment.applied' => ['group' => 'Cobros', 'when' => 'Se aplica un pago de adelanto o de saldo.'],
+        'invoice.issued' => ['group' => 'Cobros', 'when' => 'SUNAT acepta un comprobante.'],
+        'lead.created' => ['group' => 'Comercial', 'when' => 'Se registra un lead por cualquier vía, con su origen completo. Los marcados como duplicados no lo disparan.'],
+        'lead.assigned' => ['group' => 'Comercial', 'when' => 'Se despacha el lead a un asesor o un asesor lo toma.'],
+        'lead.qualified' => ['group' => 'Comercial', 'when' => 'El lead pasa la calificación BANT.'],
+        'lead.converted' => ['group' => 'Comercial', 'when' => 'El lead se convierte en cliente y oportunidad.'],
+        'lead.discarded' => ['group' => 'Comercial', 'when' => 'Se descarta el lead, con el motivo codificado y el paso del embudo.'],
+        'opportunity.stage_changed' => ['group' => 'Comercial', 'when' => 'La oportunidad cambia de etapa, a mano o por la cotización.'],
+        'opportunity.won' => ['group' => 'Comercial', 'when' => 'La oportunidad se gana.'],
+        'opportunity.lost' => ['group' => 'Comercial', 'when' => 'La oportunidad se pierde, con el motivo codificado y la etapa donde se perdió.'],
+        'quote.sent' => ['group' => 'Comercial', 'when' => 'Se envía la cotización al cliente, también los reenvíos.'],
+        'quote.approved' => ['group' => 'Comercial', 'when' => 'Se registra la aprobación del cliente.'],
+        'voucher.issued' => ['group' => 'Operaciones', 'when' => 'Se emite el voucher de un servicio de la reserva.'],
+        'incident.created' => ['group' => 'Operaciones', 'when' => 'Se registra una incidencia en la operación.'],
+        'incident.resolved' => ['group' => 'Operaciones', 'when' => 'Se resuelve una incidencia.'],
     ];
 
     public const API_VERSION = '2026-09-01';
@@ -103,7 +130,7 @@ final class ApiDirectory
             'api_version' => self::API_VERSION,
             'public_endpoints' => ApiKeyEndpoints::all(),
             'scopes' => collect(self::SCOPES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values(),
-            'events' => collect(self::EVENTS)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values(),
+            'events' => collect(self::EVENTS)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label, ...(self::EVENT_DETAILS[$value] ?? [])])->values(),
             'owner_modes' => collect(ApiKeyActor::MODES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values(),
             'advisors' => app(Advisors::class)->all()->values(),
             'history' => $this->audit->recent(['Clave de API', 'Webhook'], 8),
@@ -161,7 +188,7 @@ final class ApiDirectory
         return DB::table('integration_webhooks')
             ->where('status', '<>', 'deleted')
             ->orderBy('code')
-            ->get(['id', 'code', 'url', 'description', 'events', 'secret_prefix', 'api_version', 'status', 'consecutive_failures', 'disabled_reason', 'previous_secret_expires_at', 'created_at', 'updated_at'])
+            ->get(['id', 'code', 'url', 'description', 'events', 'secret_prefix', 'api_version', 'status', 'consecutive_failures', 'disabled_reason', 'previous_secret_expires_at', 'created_at', 'updated_at', 'origin'])
             ->map(function (object $row) use ($deliveries): array {
                 $mine = $deliveries->where('webhook', $row->code);
                 $last = $mine->first();
@@ -174,6 +201,8 @@ final class ApiDirectory
                     'secret' => $row->secret_prefix.'••••',
                     'api_version' => $row->api_version,
                     'status' => $row->status,
+                    'origin' => $row->origin,
+                    'origin_label' => HookSubscriptions::ORIGINS[$row->origin] ?? null,
                     'failures' => (int) $row->consecutive_failures,
                     'disabled_reason' => $row->disabled_reason,
                     'failure_limit' => ManageWebhookDeliveries::DISABLE_AFTER,

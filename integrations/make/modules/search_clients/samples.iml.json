@@ -1,0 +1,11 @@
+{
+  "code": "CLI-0001",
+  "kind": "persona",
+  "name": "Lucía Benavides Ortiz",
+  "doc_type": "DNI",
+  "doc_number": "41236587",
+  "email": "lucia@ejemplo.pe",
+  "phone": "+51944222333",
+  "country": "Perú",
+  "city": "Lima"
+}

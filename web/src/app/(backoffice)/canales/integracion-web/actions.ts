@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { AdminActionState } from "@/lib/admin";
 import { apiFetch } from "@/lib/server/api";
 import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 
@@ -32,4 +33,18 @@ export async function removeDomain(_state: StepResult, form: FormData): Promise<
 
 export async function rotateWidgetKey(_state: StepResult, form: FormData): Promise<StepResult> {
   return done(await sendStep("/channels/widget/rotate-key", "POST", formValues(form, ["reason"]), "No pudimos regenerar la clave pública."));
+}
+
+export async function generateWordPressKey(): Promise<AdminActionState> {
+  const result = await apiFetch<{ code: string; hint: string }>("/channels/widget/wordpress/key", { method: "POST", body: {} });
+  if (!result.ok || !result.data) return { message: result.error?.message ?? "No pudimos generar la clave de WordPress.", done: false };
+  revalidatePath("/canales/integracion-web", "layout");
+  return { message: null, done: true, secret: result.data.code, label: `…${result.data.hint}` };
+}
+
+export async function revokeWordPressKey(): Promise<AdminActionState> {
+  const result = await apiFetch<{ revoked: boolean }>("/channels/widget/wordpress/key", { method: "DELETE" });
+  if (!result.ok) return { message: result.error?.message ?? "No pudimos revocar la clave de WordPress.", done: false };
+  revalidatePath("/canales/integracion-web", "layout");
+  return { message: null, done: true };
 }
