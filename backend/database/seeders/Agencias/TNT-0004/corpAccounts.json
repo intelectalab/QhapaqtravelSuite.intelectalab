@@ -1,0 +1,392 @@
+[
+  {
+    "id": "CORP-001",
+    "clientId": "CLI-0001",
+    "status": "activa",
+    "currency": "PEN",
+    "creditDays": 30,
+    "requireApproval": true,
+    "approvalThreshold": 8000,
+    "defaultCc": "CC-RRHH",
+    "statement": {
+      "auto": true,
+      "day": 1,
+      "recipients": [
+        "gponce@chachanisur.com.pe",
+        "cuentasporpagar@chachanisur.com.pe"
+      ],
+      "lastSent": "2026-09-01"
+    },
+    "costCenters": [
+      {
+        "id": "CC-GER",
+        "name": "Gerencia general",
+        "budget": 40000,
+        "period": "anual",
+        "active": true
+      },
+      {
+        "id": "CC-OPS",
+        "name": "Operaciones mina",
+        "budget": 35000,
+        "period": "anual",
+        "active": true
+      },
+      {
+        "id": "CC-SSO",
+        "name": "Seguridad y salud ocupacional",
+        "budget": 30000,
+        "period": "anual",
+        "active": true
+      },
+      {
+        "id": "CC-RRHH",
+        "name": "RR. HH. · Incentivos y bienestar",
+        "budget": 60000,
+        "period": "anual",
+        "active": true
+      }
+    ],
+    "users": [
+      {
+        "id": "CPU-01",
+        "userId": null,
+        "name": "Gisela Ponce Valdivia",
+        "email": "gponce@chachanisur.com.pe",
+        "role": "administrador",
+        "cc": null,
+        "active": true
+      },
+      {
+        "id": "CPU-02",
+        "userId": null,
+        "name": "Héctor Linares Bedoya",
+        "email": "hlinares@chachanisur.com.pe",
+        "role": "aprobador",
+        "cc": "CC-OPS",
+        "active": true
+      },
+      {
+        "id": "CPU-03",
+        "userId": null,
+        "name": "Elena Gamarra Soto",
+        "email": "cuentasporpagar@chachanisur.com.pe",
+        "role": "pagador",
+        "cc": null,
+        "active": true
+      },
+      {
+        "id": "CPU-04",
+        "userId": null,
+        "name": "Karen Valdivia Rosas",
+        "email": "kvaldivia@chachanisur.com.pe",
+        "role": "viajero",
+        "cc": "CC-SSO",
+        "active": true
+      }
+    ],
+    "allocations": {
+      "RES-2026-000101": {
+        "cc": "CC-SSO"
+      },
+      "RES-2026-000109": {
+        "cc": "CC-RRHH"
+      }
+    },
+    "history": [
+      {
+        "resId": "RES-2026-000058",
+        "title": "Traslados ejecutivos — auditores externos",
+        "date": "2026-05-14",
+        "travelFrom": "2026-05-18",
+        "cc": "CC-GER",
+        "amount": 2400,
+        "currency": "PEN",
+        "travelers": [
+          "Héctor Linares Bedoya",
+          "Julio Quispe Apaza"
+        ],
+        "approvedBy": "Héctor Linares Bedoya",
+        "invoice": "F001-00000162",
+        "payments": [
+          {
+            "id": "PAG-00431",
+            "date": "2026-06-12",
+            "amount": 2400,
+            "method": "Transferencia BCP"
+          }
+        ]
+      },
+      {
+        "resId": "RES-2026-000072",
+        "title": "Comité de seguridad en Lima — 4 pax",
+        "date": "2026-05-28",
+        "travelFrom": "2026-06-08",
+        "cc": "CC-SSO",
+        "amount": 7850,
+        "currency": "PEN",
+        "travelers": [
+          "Karen Valdivia Rosas",
+          "Julio Quispe Apaza",
+          "Nadia Cornejo Salas",
+          "Héctor Linares Bedoya"
+        ],
+        "approvedBy": "Héctor Linares Bedoya",
+        "invoice": "F001-00000187",
+        "payments": [
+          {
+            "id": "PAG-00458",
+            "date": "2026-07-03",
+            "amount": 6650,
+            "method": "Transferencia BCP"
+          }
+        ],
+        "creditNote": {
+          "id": "F001-00000199",
+          "date": "2026-06-15",
+          "amount": 1200,
+          "reason": "Noche de hotel no utilizada"
+        }
+      }
+    ],
+    "approvals": [
+      {
+        "id": "APC-0012",
+        "ref": "RES-2026-000109",
+        "title": "Incentivo supervisores destacados — Puno",
+        "amount": 13500,
+        "currency": "PEN",
+        "cc": "CC-RRHH",
+        "requestedBy": "Gisela Ponce Valdivia",
+        "approver": "Héctor Linares Bedoya",
+        "status": "aprobada",
+        "requestedAt": "2026-09-21 09:40",
+        "expiresAt": "2026-09-24",
+        "decidedAt": "2026-09-22 11:55",
+        "reason": ""
+      },
+      {
+        "id": "APC-0009",
+        "ref": "COT-2026-00061",
+        "title": "Capacitación SSO — Colca",
+        "amount": 12040,
+        "currency": "PEN",
+        "cc": "CC-SSO",
+        "requestedBy": "Karen Valdivia Rosas",
+        "approver": "Héctor Linares Bedoya",
+        "status": "aprobada",
+        "requestedAt": "2026-06-20 10:15",
+        "expiresAt": "2026-06-23",
+        "decidedAt": "2026-06-22 18:05",
+        "reason": ""
+      }
+    ],
+    "exports": []
+  },
+  {
+    "id": "CORP-002",
+    "clientId": "CLI-0002",
+    "status": "activa",
+    "currency": "PEN",
+    "creditDays": 15,
+    "requireApproval": true,
+    "approvalThreshold": 5000,
+    "defaultCc": "CC-COM",
+    "statement": {
+      "auto": true,
+      "day": 1,
+      "recipients": [
+        "ncespedes@interandino.com.pe",
+        "proveedores@interandino.com.pe"
+      ],
+      "lastSent": "2026-09-01"
+    },
+    "costCenters": [
+      {
+        "id": "CC-GER",
+        "name": "Gerencia general",
+        "budget": 50000,
+        "period": "anual",
+        "active": true
+      },
+      {
+        "id": "CC-COM",
+        "name": "Banca comercial · Región sur",
+        "budget": 45000,
+        "period": "anual",
+        "active": true
+      },
+      {
+        "id": "CC-MKT",
+        "name": "Marketing y eventos",
+        "budget": 250000,
+        "period": "anual",
+        "active": true
+      }
+    ],
+    "users": [
+      {
+        "id": "CPU-11",
+        "userId": null,
+        "name": "Natalia Céspedes Arbulú",
+        "email": "ncespedes@interandino.com.pe",
+        "role": "administrador",
+        "cc": "CC-MKT",
+        "active": true
+      },
+      {
+        "id": "CPU-12",
+        "userId": null,
+        "name": "Javier Larrabure Ugaz",
+        "email": "jlarrabure@interandino.com.pe",
+        "role": "aprobador",
+        "cc": "CC-GER",
+        "active": true
+      },
+      {
+        "id": "CPU-13",
+        "userId": null,
+        "name": "Tesorería Interandino",
+        "email": "proveedores@interandino.com.pe",
+        "role": "pagador",
+        "cc": null,
+        "active": false
+      }
+    ],
+    "allocations": {
+      "RES-2026-000102": {
+        "cc": "CC-COM"
+      }
+    },
+    "history": [
+      {
+        "resId": "RES-2026-000064",
+        "title": "Visita de auditoría a agencias Arequipa — 3 pax",
+        "date": "2026-05-20",
+        "travelFrom": "2026-05-26",
+        "cc": "CC-COM",
+        "amount": 3180,
+        "currency": "PEN",
+        "travelers": [
+          "Natalia Céspedes Arbulú",
+          "Javier Larrabure Ugaz",
+          "Sofía Pazos Reátegui"
+        ],
+        "approvedBy": "Javier Larrabure Ugaz",
+        "invoice": "F001-00000171",
+        "payments": [
+          {
+            "id": "PAG-00440",
+            "date": "2026-06-05",
+            "amount": 3180,
+            "method": "Transferencia BBVA"
+          }
+        ]
+      }
+    ],
+    "approvals": [
+      {
+        "id": "APC-0013",
+        "ref": "COT-2026-00066",
+        "title": "Convención nacional de agencias — Arequipa",
+        "amount": 194655.0,
+        "currency": "PEN",
+        "cc": "CC-MKT",
+        "requestedBy": "Natalia Céspedes Arbulú",
+        "approver": "Javier Larrabure Ugaz",
+        "status": "pendiente",
+        "requestedAt": "2026-09-27 16:20",
+        "expiresAt": "2026-10-02",
+        "decidedAt": null,
+        "reason": ""
+      }
+    ],
+    "exports": []
+  },
+  {
+    "id": "CORP-003",
+    "clientId": "CLI-0003",
+    "status": "activa",
+    "currency": "PEN",
+    "creditDays": 30,
+    "requireApproval": false,
+    "approvalThreshold": 0,
+    "defaultCc": "CC-VTA",
+    "statement": {
+      "auto": false,
+      "day": 5,
+      "recipients": [
+        "rsalas@pichupichu.com.pe"
+      ],
+      "lastSent": "2026-09-05"
+    },
+    "costCenters": [
+      {
+        "id": "CC-VTA",
+        "name": "Gerencia comercial · Fuerza de ventas",
+        "budget": 40000,
+        "period": "anual",
+        "active": true
+      },
+      {
+        "id": "CC-PLT",
+        "name": "Planta Uchumayo",
+        "budget": 15000,
+        "period": "anual",
+        "active": true
+      }
+    ],
+    "users": [
+      {
+        "id": "CPU-21",
+        "userId": null,
+        "name": "Ricardo Salas Mostajo",
+        "email": "rsalas@pichupichu.com.pe",
+        "role": "administrador",
+        "cc": "CC-VTA",
+        "active": true
+      },
+      {
+        "id": "CPU-22",
+        "userId": null,
+        "name": "Diana Herrera Tejada",
+        "email": "dherrera@pichupichu.com.pe",
+        "role": "viajero",
+        "cc": "CC-VTA",
+        "active": true
+      }
+    ],
+    "allocations": {
+      "RES-2026-000104": {
+        "cc": "CC-VTA"
+      }
+    },
+    "history": [
+      {
+        "resId": "RES-2026-000081",
+        "title": "Visita técnica a planta Uchumayo — proveedores europeos",
+        "date": "2026-06-10",
+        "travelFrom": "2026-06-16",
+        "cc": "CC-PLT",
+        "amount": 4620,
+        "currency": "PEN",
+        "travelers": [
+          "Raúl Paredes Núñez",
+          "Diana Herrera Tejada"
+        ],
+        "approvedBy": "Ricardo Salas Mostajo",
+        "invoice": "F001-00000205",
+        "payments": [
+          {
+            "id": "PAG-00467",
+            "date": "2026-07-10",
+            "amount": 4620,
+            "method": "Transferencia BCP"
+          }
+        ]
+      }
+    ],
+    "approvals": [],
+    "exports": []
+  }
+]

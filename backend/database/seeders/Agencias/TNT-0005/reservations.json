@@ -1,0 +1,266 @@
+[
+  {
+    "id": "RES-2026-000003",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0005",
+    "title": "Gálvez — Trujillo arqueológico y Sipán (3 pax)",
+    "status": "pendiente_pago",
+    "channel": "Directo",
+    "travelFrom": "2026-10-09",
+    "travelTo": "2026-10-10",
+    "currency": "PEN",
+    "total": 1425,
+    "owner": "U03",
+    "createdAt": "2026-09-27 10:15",
+    "sede": "SED-01",
+    "notes": "Familia de Lima en feriado largo; reportó adelanto por Yape pendiente de validar.",
+    "passengers": [
+      {
+        "name": "Ricardo Alfonso Gálvez Tello",
+        "doc": "DNI 10458732",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-03-22",
+        "phone": "996 318 054",
+        "diet": ""
+      },
+      {
+        "name": "Susana Ortiz Chirinos",
+        "doc": "DNI 10663291",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-11-05",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Diego Gálvez Ortiz",
+        "doc": "DNI 72815064",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2009-01-14",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-0031",
+        "productId": "PRD-101",
+        "name": "Chan Chan, Huaca Esmeralda y Huanchaco",
+        "date": "2026-10-09",
+        "time": "09:00",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 225,
+        "price": 360,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-0032",
+        "productId": "PRD-102",
+        "name": "Huacas del Sol y de la Luna y Trujillo colonial",
+        "date": "2026-10-09",
+        "time": "14:30",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 180,
+        "price": 285,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-0033",
+        "productId": "PRD-105",
+        "name": "Chiclayo y Señor de Sipán Full Day",
+        "date": "2026-10-10",
+        "time": "05:30",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 510,
+        "price": 780,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000002",
+    "quoteId": "COT-2026-00001",
+    "quoteVersion": 1,
+    "clientId": "CLI-0001",
+    "title": "Familia Villanueva — Máncora 4D/3N",
+    "status": "confirmada",
+    "channel": "Directo",
+    "travelFrom": "2026-10-22",
+    "travelTo": "2026-10-25",
+    "currency": "PEN",
+    "total": 4560,
+    "owner": "U02",
+    "createdAt": "2026-09-19 16:40",
+    "sede": "SED-01",
+    "notes": "Adelanto 50 % recibido; saldo hasta el 12/10. Pidieron asientos en el primer piso del bus.",
+    "passengers": [
+      {
+        "name": "Patricia Villanueva Castañeda",
+        "doc": "DNI 41872360",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-06-11",
+        "phone": "949 603 118",
+        "diet": ""
+      },
+      {
+        "name": "Jorge Luis Rebaza Polo",
+        "doc": "DNI 40915527",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-09-30",
+        "phone": "949 221 604",
+        "diet": ""
+      },
+      {
+        "name": "Camila Rebaza Villanueva",
+        "doc": "DNI 79120345",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2017-02-08",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Mateo Rebaza Villanueva",
+        "doc": "DNI 80233419",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2020-05-17",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-0021",
+        "productId": "PRD-104",
+        "name": "Traslado domicilio → terminal terrestre (Trujillo)",
+        "date": "2026-10-22",
+        "time": "07:00",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 45,
+        "price": 80,
+        "confirmationCode": "MX-30221"
+      },
+      {
+        "id": "RS-0022",
+        "productId": "PRD-104",
+        "name": "Bus cama Trujillo → Máncora → Trujillo, ida y vuelta (4 pax)",
+        "date": "2026-10-22",
+        "time": "08:00",
+        "providerId": "PRV-003",
+        "status": "confirmado",
+        "cost": 760,
+        "price": 1240,
+        "confirmationCode": "CNB-55812"
+      },
+      {
+        "id": "RS-0023",
+        "productId": "PRD-104",
+        "name": "Hotel Las Arenas de Máncora — 2 hab. dobles × 3 noches",
+        "date": "2026-10-22",
+        "time": "15:00",
+        "providerId": "PRV-001",
+        "status": "confirmado",
+        "cost": 2280,
+        "price": 3160,
+        "confirmationCode": "LAM-88231"
+      },
+      {
+        "id": "RS-0024",
+        "productId": "PRD-104",
+        "name": "Traslado terminal terrestre → domicilio (Trujillo)",
+        "date": "2026-10-25",
+        "time": "19:30",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 45,
+        "price": 80,
+        "confirmationCode": "MX-30224"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000001",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0002",
+    "title": "Mendoza — Trujillo arqueológico y El Brujo (pareja)",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-09-26",
+    "travelTo": "2026-09-27",
+    "currency": "PEN",
+    "total": 790,
+    "owner": "U03",
+    "createdAt": "2026-09-15 11:20",
+    "sede": "SED-01",
+    "notes": "Pareja de Lima; viaje por el Festival de la Primavera.",
+    "passengers": [
+      {
+        "name": "José Carlos Mendoza Ruiz",
+        "doc": "DNI 44518073",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-08-19",
+        "phone": "987 245 610",
+        "diet": ""
+      },
+      {
+        "name": "Andrea Salas Quiñones",
+        "doc": "DNI 46200871",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-12-02",
+        "phone": "987 330 412",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-0011",
+        "productId": "PRD-101",
+        "name": "Chan Chan, Huaca Esmeralda y Huanchaco",
+        "date": "2026-09-26",
+        "time": "09:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 150,
+        "price": 240,
+        "confirmationCode": "MX-29611"
+      },
+      {
+        "id": "RS-0012",
+        "productId": "PRD-102",
+        "name": "Huacas del Sol y de la Luna y Trujillo colonial",
+        "date": "2026-09-26",
+        "time": "14:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 120,
+        "price": 190,
+        "confirmationCode": "MX-29612"
+      },
+      {
+        "id": "RS-0013",
+        "productId": "PRD-103",
+        "name": "Complejo El Brujo y Señora de Cao Full Day",
+        "date": "2026-09-27",
+        "time": "08:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 230,
+        "price": 360,
+        "confirmationCode": "MX-29713"
+      }
+    ]
+  }
+]

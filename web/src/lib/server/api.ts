@@ -4,6 +4,7 @@ import { headers as requestHeaders } from "next/headers";
 import type { ApiErrorBody } from "@/lib/api/types";
 import { errorHelpOf } from "@/lib/help";
 import type { Realm } from "@/lib/realms";
+import { classifyHost } from "@/lib/site-host";
 import { sessionToken } from "./session";
 
 const API_URL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
@@ -98,8 +99,6 @@ export async function apiFile(path: string, realm?: Realm): Promise<Response> {
 }
 
 export function tenantSlugFrom(host: string | null): string | undefined {
-  const domain = process.env.NEXT_PUBLIC_APP_DOMAIN ?? "localhost";
-  const hostname = (host ?? "").split(":")[0];
-  if (hostname.endsWith(`.${domain}`)) return hostname.slice(0, -(domain.length + 1)).split(".").pop();
-  return undefined;
+  const site = classifyHost(host);
+  return site.kind === "agency" ? site.subdomain : undefined;
 }

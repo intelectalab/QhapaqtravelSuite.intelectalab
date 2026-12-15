@@ -1,0 +1,110 @@
+[
+  {
+    "id": "U01",
+    "name": "Rosa Elvira Chávez Vásquez",
+    "email": "gerencia@selvaviva.pe",
+    "role": "tenant_admin",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 08:05",
+    "mfa": false,
+    "phone": "982 710 115",
+    "color": "#1560B8"
+  },
+  {
+    "id": "U02",
+    "name": "Jhonatan Ríos Panduro",
+    "email": "jrios@selvaviva.pe",
+    "role": "manager",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 08:32",
+    "mfa": false,
+    "phone": "982 714 208",
+    "color": "#6A4FB3"
+  },
+  {
+    "id": "U03",
+    "name": "Milagros Ruiz Shapiama",
+    "email": "mruiz@selvaviva.pe",
+    "role": "sales",
+    "sede": "SED-02",
+    "status": "activo",
+    "lastLogin": "2026-09-29 09:10",
+    "mfa": false,
+    "phone": "954 330 871",
+    "color": "#0E9AAB"
+  },
+  {
+    "id": "U04",
+    "name": "Kevin Arévalo Tuesta",
+    "email": "karevalo@selvaviva.pe",
+    "role": "sales",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 08:47",
+    "mfa": false,
+    "phone": "982 640 392",
+    "color": "#2F6FB5"
+  },
+  {
+    "id": "U05",
+    "name": "Edith Mamani Huaypuna",
+    "email": "emamani@selvaviva.pe",
+    "role": "operations",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 05:40",
+    "mfa": false,
+    "phone": "982 551 027",
+    "color": "#1E8A55"
+  },
+  {
+    "id": "U06",
+    "name": "Luis Alberto Pinedo Ramírez",
+    "email": "lpinedo@selvaviva.pe",
+    "role": "operations",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 06:15",
+    "mfa": false,
+    "phone": "982 518 640",
+    "color": "#1F6FB8"
+  },
+  {
+    "id": "U07",
+    "name": "Carmen Rosa Del Águila Paima",
+    "email": "cdelaguila@selvaviva.pe",
+    "role": "finance",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 08:58",
+    "mfa": false,
+    "phone": "982 703 441",
+    "color": "#C0392B"
+  },
+  {
+    "id": "U08",
+    "name": "Wilfredo Saavedra Lozano",
+    "email": "wsaavedra@selvaviva.pe",
+    "role": "accounting",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-28 17:20",
+    "mfa": false,
+    "phone": "982 690 314",
+    "color": "#46606B"
+  },
+  {
+    "id": "U09",
+    "name": "Daniela Vega Montes",
+    "email": "dvega@selvaviva.pe",
+    "role": "sales",
+    "sede": "SED-02",
+    "status": "activo",
+    "lastLogin": "2026-09-29 09:25",
+    "mfa": false,
+    "phone": "945 118 260",
+    "color": "#7C4DBA"
+  }
+]

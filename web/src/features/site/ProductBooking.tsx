@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useTra
 import { addToCart, loadMonth, quoteProduct } from "@/app/(sitio)/sitio/[agencia]/actions";
 import { cn } from "@/lib/cn";
 import { trackSiteEvent } from "@/lib/site-analytics";
+import { BOTTOM_BAR_INSET, useBottomInset } from "@/lib/useBottomInset";
 import { capitalize, formatDate, formatMoney, monthName } from "@/lib/format";
 import { listingQuery, NO_EXTRAS, type BookingConfig, type BookingExtras, type CalendarDay, type CalendarMonth, type PaymentMode, type ProductDetail, type Quote, type QuoteLine, type RangeSummary } from "@/lib/site";
 import { QuoteLines, TripCategories } from "./QuoteLines";
@@ -516,8 +517,10 @@ export function MobileBookingBar() {
   const { product, date, days } = useBooking();
   const day = date ? days.get(date) : undefined;
   const price = day?.sellable && day.price !== null ? formatMoney(day.price, day.currency ?? "PEN") : product.from ? formatMoney(product.from.amount, product.from.currency) : null;
+  const bar = useRef<HTMLDivElement>(null);
+  useBottomInset(bar, BOTTOM_BAR_INSET);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+    <div ref={bar} className="fixed inset-x-0 bottom-[var(--site-consent-h,0px)] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3">
         <span className="leading-tight">
           <span className="block text-[11px] text-fg-3">{day?.sellable ? formatDate(day.date, "short", dateLocale) : t.common.from}</span>

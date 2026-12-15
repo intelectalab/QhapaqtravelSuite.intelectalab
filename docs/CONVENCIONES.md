@@ -19,6 +19,8 @@ Stack objetivo: **Laravel 12 / PHP 8.4** (API) · **PostgreSQL 17** · **Redis 8
 - Concurrencia optimista: `lock_version integer not null default 0` en cotizaciones, reservas, salidas/cupos y pagos.
 - JSONB solo para snapshots y atributos configurables (`attributes jsonb`), con índice GIN si se filtra.
 - Índices: FK siempre indexadas; `(tenant_id, status)`, `(tenant_id, owner_id)`, `(tenant_id, created_at desc)` en tablas de listados.
+- Tablas con dato personal (correo, teléfono, documento, fecha de nacimiento, nombres, dirección, RUC) o con dinero (montos, precios, costos, saldos, comisiones): nacen con modelo Eloquent y policy. El modelo declara los casts (dinero con `MoneyCast` y su moneda, documentos cifrados con su cast, fechas inmutables) y la policy concentra los permisos y la regla de cartera del asesor (`PortfolioGuard`), en lugar de repetirlos en cada acción. El par modelo y policy se registra en `App\Domain\Shared\Data\SensitiveModels::POLICIES`. La prueba `tests/Feature/Fase4/T/ModelosConPolicyTest.php` lee el esquema y falla si aparece una tabla de ese tipo sin modelo; las tablas antiguas que aún no se migran están en `SensitiveModels::PENDING` y esa lista solo puede achicarse.
+- SQL: ningún valor se interpola en una cadena SQL (`DB::raw`, `selectRaw`, `whereRaw`, `DB::update`). Los valores van como enlaces (`?`) o con `increment`/`incrementEach`; solo se interpolan nombres de columnas o fragmentos fijos del propio código. Los cupos de salidas se mueven con `DepartureSeats::take()` y `release()`.
 
 ## 3. API REST
 - Prefijo `/api/v1`. Recursos en inglés plural y kebab-case: `/api/v1/crm/leads`, `/api/v1/quotes/{id}/versions`.

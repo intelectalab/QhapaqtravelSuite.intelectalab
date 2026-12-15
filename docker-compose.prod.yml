@@ -12,6 +12,8 @@ x-php: &php
     - ./docker/php/php.prod.ini:/usr/local/etc/php/conf.d/zz-kipucontrol-prod.ini:ro
     - ${RESPALDOS_PLATAFORMA:-/var/backups/kipucontrol/plataforma}:/var/backups/plataforma
     - ${RESPALDOS_HEREDADOS:-/var/backups/kipucontrol}:/var/backups/heredadas:ro
+    - ${KIPU_ACME:-/var/lib/kipucontrol/acme}:/var/acme
+    - ${KIPU_CERTIFICADOS:-/var/lib/kipucontrol/certificados}:/var/certificados
     - pgbackrest_conf:/etc/pgbackrest/conf.d
     - backup_status:/backup-status:ro
   env_file: [ ./backend/.env ]

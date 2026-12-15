@@ -1,0 +1,282 @@
+[
+  {
+    "id": "CLI-0001",
+    "kind": "Empresa",
+    "name": "Andean Discovery Tours S.A.C.",
+    "doc": "RUC 20604411872",
+    "email": "reservas@andeandiscovery.pe",
+    "phone": "01 446 1290",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "B2B",
+    "owner": "U03",
+    "createdAt": "2026-03-10",
+    "tags": [
+      "Agencia",
+      "Crédito 15d"
+    ],
+    "nps": 9,
+    "contactName": "Paola Vergara (Reservas)",
+    "contacts": [
+      {
+        "name": "Paola Vergara (Reservas)",
+        "role": "Contacto principal",
+        "email": "reservas@andeandiscovery.pe",
+        "phone": "01 446 1290",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0002",
+    "kind": "Empresa",
+    "name": "Terra Inca Viajes E.I.R.L.",
+    "doc": "RUC 20556120347",
+    "email": "operaciones@terrainca.pe",
+    "phone": "01 421 7735",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "B2B",
+    "owner": "U10",
+    "createdAt": "2026-03-18",
+    "tags": [
+      "Agencia",
+      "Mayorista"
+    ],
+    "nps": 8,
+    "contactName": "Javier Morote (Operaciones)",
+    "contacts": [
+      {
+        "name": "Javier Morote (Operaciones)",
+        "role": "Contacto principal",
+        "email": "operaciones@terrainca.pe",
+        "phone": "01 421 7735",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0003",
+    "kind": "Empresa",
+    "name": "Südamerika Reisen GmbH",
+    "doc": "Pasaporte HRB118842",
+    "email": "peru@suedamerika-reisen.de",
+    "phone": "+49 69 5550 1840",
+    "country": "Alemania",
+    "city": "Fráncfort",
+    "segment": "B2B",
+    "owner": "U03",
+    "createdAt": "2026-03-25",
+    "tags": [
+      "Operador extranjero",
+      "Grupos"
+    ],
+    "nps": 9,
+    "contactName": "Katrin Vogel (Producto Perú)",
+    "contacts": [
+      {
+        "name": "Katrin Vogel (Producto Perú)",
+        "role": "Contacto principal",
+        "email": "peru@suedamerika-reisen.de",
+        "phone": "+49 69 5550 1840",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0004",
+    "kind": "Empresa",
+    "name": "Voyages Altiplano SARL",
+    "doc": "Pasaporte SIRET80245117",
+    "email": "groupes@voyages-altiplano.fr",
+    "phone": "+33 4 72 55 01 38",
+    "country": "Francia",
+    "city": "Lyon",
+    "segment": "B2B",
+    "owner": "U10",
+    "createdAt": "2026-04-08",
+    "tags": [
+      "Operador extranjero"
+    ],
+    "nps": null,
+    "contactName": "Claire Dubois (Groupes)",
+    "contacts": [
+      {
+        "name": "Claire Dubois (Groupes)",
+        "role": "Contacto principal",
+        "email": "groupes@voyages-altiplano.fr",
+        "phone": "+33 4 72 55 01 38",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0005",
+    "kind": "Empresa",
+    "name": "Agroexportadora Valle de Ica S.A.C.",
+    "doc": "RUC 20494417735",
+    "email": "gerencia@agrovalleica.pe",
+    "phone": "056 21 8840",
+    "country": "Perú",
+    "city": "Ica",
+    "segment": "Corporativo",
+    "owner": "U02",
+    "createdAt": "2026-05-12",
+    "tags": [
+      "Incentivos",
+      "Crédito 30d"
+    ],
+    "nps": 8,
+    "contactName": "Mónica Uribe (Gerencia)",
+    "contacts": [
+      {
+        "name": "Mónica Uribe (Gerencia)",
+        "role": "Contacto principal",
+        "email": "gerencia@agrovalleica.pe",
+        "phone": "056 21 8840",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0006",
+    "kind": "Empresa",
+    "name": "Pacific Coast Adventures LLC",
+    "doc": "Pasaporte EIN872204415",
+    "email": "ops@pacificcoastadv.com",
+    "phone": "+1 305 555 0147",
+    "country": "Estados Unidos",
+    "city": "Miami",
+    "segment": "B2B",
+    "owner": "U03",
+    "createdAt": "2026-06-03",
+    "tags": [
+      "Operador extranjero",
+      "FIT"
+    ],
+    "nps": 10,
+    "contactName": "Brian Mitchell (Operations)",
+    "contacts": [
+      {
+        "name": "Brian Mitchell (Operations)",
+        "role": "Contacto principal",
+        "email": "ops@pacificcoastadv.com",
+        "phone": "+1 305 555 0147",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0007",
+    "kind": "Persona",
+    "name": "Lucía Fernández Ugarte",
+    "doc": "DNI 45218833",
+    "email": "lucia.fernandez@correo.pe",
+    "phone": "998 214 506",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Retail",
+    "owner": "U04",
+    "createdAt": "2026-04-02",
+    "tags": [
+      "Familia"
+    ],
+    "nps": 10,
+    "birth": "1987-08-19",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0008",
+    "kind": "Persona",
+    "name": "Martin Schneider",
+    "doc": "Pasaporte C9KX27715",
+    "email": "m.schneider@mail.de",
+    "phone": "+49 30 5550 7712",
+    "country": "Alemania",
+    "city": "Berlín",
+    "segment": "Retail",
+    "owner": "U04",
+    "createdAt": "2026-05-20",
+    "tags": [
+      "Extranjero"
+    ],
+    "nps": 9,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0009",
+    "kind": "Persona",
+    "name": "Valentina Rossi",
+    "doc": "Pasaporte YA4418203",
+    "email": "valentina.rossi@mail.it",
+    "phone": "+39 340 555 2817",
+    "country": "Italia",
+    "city": "Milán",
+    "segment": "Retail",
+    "owner": "U04",
+    "createdAt": "2026-07-14",
+    "tags": [
+      "Extranjero",
+      "Pareja"
+    ],
+    "nps": null,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0010",
+    "kind": "Persona",
+    "name": "Jorge Luis Paredes Chacaltana",
+    "doc": "DNI 21564870",
+    "email": "jlparedes@correo.pe",
+    "phone": "956 118 402",
+    "country": "Perú",
+    "city": "Ica",
+    "segment": "VIP",
+    "owner": "U02",
+    "createdAt": "2026-03-28",
+    "tags": [
+      "VIP",
+      "Recurrente"
+    ],
+    "nps": 9,
+    "birth": "1972-11-03",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0011",
+    "kind": "Persona",
+    "name": "Hannah Clarke",
+    "doc": "Passport 548812306",
+    "email": "hannah.clarke@mail.co.uk",
+    "phone": "+44 7700 900418",
+    "country": "Reino Unido",
+    "city": "Londres",
+    "segment": "Retail",
+    "owner": "U04",
+    "createdAt": "2026-08-30",
+    "tags": [
+      "Extranjero",
+      "Web"
+    ],
+    "nps": null,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0012",
+    "kind": "Persona",
+    "name": "Familia Gutiérrez Salazar",
+    "doc": "DNI 40877126",
+    "email": "egutierrez@correo.pe",
+    "phone": "959 330 712",
+    "country": "Perú",
+    "city": "Arequipa",
+    "segment": "Retail",
+    "owner": "U10",
+    "createdAt": "2026-09-05",
+    "tags": [
+      "Familia"
+    ],
+    "nps": null,
+    "contacts": []
+  }
+]

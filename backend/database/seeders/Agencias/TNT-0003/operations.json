@@ -1,0 +1,481 @@
+[
+  {
+    "id": "OP-2026-0108",
+    "resId": "RES-2026-000112",
+    "title": "Gutiérrez — Ballestas, Reserva y Huacachina",
+    "status": "pendiente_asignacion",
+    "coordinator": "U12",
+    "createdAt": "2026-09-06",
+    "dateFrom": "2026-10-04",
+    "dateTo": "2026-10-05",
+    "tasks": [
+      {
+        "t": "Confirmar zarpe de las 08:00",
+        "done": true
+      },
+      {
+        "t": "Asignar guía y movilidad",
+        "done": false
+      },
+      {
+        "t": "Pedir dieta sin sal en restaurante",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-11201",
+        "date": "2026-10-04",
+        "time": "08:00",
+        "service": "Full Day Islas Ballestas + Reserva de Paracas",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-11202",
+        "date": "2026-10-05",
+        "time": "15:30",
+        "service": "Huacachina: tubulares y sandboard",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0107",
+    "resId": "RES-2026-000111",
+    "title": "Agroexportadora — Visita de clientes",
+    "status": "asignada",
+    "coordinator": "U06",
+    "createdAt": "2026-09-17",
+    "dateFrom": "2026-10-01",
+    "dateTo": "2026-10-01",
+    "tasks": [
+      {
+        "t": "Reservar bodega y cata privada",
+        "done": true
+      },
+      {
+        "t": "Asignar guía y Sprinter",
+        "done": true
+      },
+      {
+        "t": "Confirmar tubulares para 10 pax",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-11101",
+        "date": "2026-10-01",
+        "time": "09:00",
+        "service": "Ruta del pisco: bodegas de Ica",
+        "guideId": "G03",
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "confirmada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-11102",
+        "date": "2026-10-01",
+        "time": "15:30",
+        "service": "Huacachina: tubulares y sandboard",
+        "guideId": "G03",
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "asignada",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0106",
+    "resId": "RES-2026-000107",
+    "title": "Schneider — Paracas + Nazca 2D/1N",
+    "status": "completada",
+    "coordinator": "U05",
+    "createdAt": "2026-08-13",
+    "dateFrom": "2026-09-24",
+    "dateTo": "2026-09-25",
+    "tasks": [
+      {
+        "t": "Emitir vouchers de hotel y sobrevuelo",
+        "done": true
+      },
+      {
+        "t": "Asignar guía bilingüe",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-10701",
+        "date": "2026-09-24",
+        "time": "08:00",
+        "service": "Islas Ballestas en lancha",
+        "guideId": "G02",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "completada",
+        "checkin": "2026-09-24 07:40"
+      },
+      {
+        "serviceId": "RS-10702",
+        "date": "2026-09-24",
+        "time": "11:00",
+        "service": "Reserva Nacional de Paracas",
+        "guideId": "G02",
+        "driverId": "C03",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-09-24 10:50"
+      },
+      {
+        "serviceId": "RS-10704",
+        "date": "2026-09-25",
+        "time": "09:00",
+        "service": "Sobrevuelo Líneas de Nazca",
+        "guideId": null,
+        "driverId": "C03",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-09-25 08:20"
+      },
+      {
+        "serviceId": "RS-10705",
+        "date": "2026-09-25",
+        "time": "14:00",
+        "service": "Traslado y tubulares en Huacachina",
+        "guideId": null,
+        "driverId": "C03",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-09-25 13:45"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0105",
+    "resId": "RES-2026-000105",
+    "title": "Terra Inca — Ballestas + Huacachina",
+    "status": "completada",
+    "coordinator": "U05",
+    "createdAt": "2026-09-15",
+    "dateFrom": "2026-09-20",
+    "dateTo": "2026-09-20",
+    "tasks": [
+      {
+        "t": "Recibir al grupo en el terminal de Paracas",
+        "done": true
+      },
+      {
+        "t": "Coordinar traslado a Huacachina",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-10501",
+        "date": "2026-09-20",
+        "time": "08:00",
+        "service": "Islas Ballestas en lancha",
+        "guideId": "G01",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "completada",
+        "checkin": "2026-09-20 07:35"
+      },
+      {
+        "serviceId": "RS-10502",
+        "date": "2026-09-20",
+        "time": "15:30",
+        "service": "Huacachina: tubulares y sandboard",
+        "guideId": "G01",
+        "driverId": "C01",
+        "vehicleId": "V04",
+        "status": "completada",
+        "checkin": "2026-09-20 13:30"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0104",
+    "resId": "RES-2026-000104",
+    "title": "Andean Discovery — Full Day Paracas",
+    "status": "pendiente_asignacion",
+    "coordinator": "U12",
+    "createdAt": "2026-09-22",
+    "dateFrom": "2026-10-03",
+    "dateTo": "2026-10-03",
+    "tasks": [
+      {
+        "t": "Recibir lista de pasajeros",
+        "done": true
+      },
+      {
+        "t": "Asignar guía y Sprinter",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-10401",
+        "date": "2026-10-03",
+        "time": "08:00",
+        "service": "Full Day Islas Ballestas + Reserva de Paracas",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0103",
+    "resId": "RES-2026-000103",
+    "title": "Pacific Coast — Paracas + Nazca FIT julio",
+    "status": "completada",
+    "coordinator": "U06",
+    "createdAt": "2026-06-19",
+    "dateFrom": "2026-07-18",
+    "dateTo": "2026-07-19",
+    "tasks": [
+      {
+        "t": "Emitir vouchers",
+        "done": true
+      },
+      {
+        "t": "Reprogramar sobrevuelo por neblina",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-10301",
+        "date": "2026-07-18",
+        "time": "05:30",
+        "service": "Traslado Lima — Paracas",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-07-18 05:20"
+      },
+      {
+        "serviceId": "RS-10302",
+        "date": "2026-07-18",
+        "time": "10:00",
+        "service": "Islas Ballestas en lancha",
+        "guideId": "G04",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "completada",
+        "checkin": "2026-07-18 09:40"
+      },
+      {
+        "serviceId": "RS-10303",
+        "date": "2026-07-18",
+        "time": "13:00",
+        "service": "Reserva Nacional de Paracas",
+        "guideId": "G04",
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-07-18 12:50"
+      },
+      {
+        "serviceId": "RS-10305",
+        "date": "2026-07-19",
+        "time": "09:00",
+        "service": "Sobrevuelo Líneas de Nazca",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-07-19 08:15"
+      },
+      {
+        "serviceId": "RS-10306",
+        "date": "2026-07-19",
+        "time": "14:00",
+        "service": "Traslado y tubulares en Huacachina",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-07-19 13:40"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0102",
+    "resId": "RES-2026-000102",
+    "title": "Südamerika Reisen — Gruppe Küste Süd",
+    "status": "en_ejecucion",
+    "coordinator": "U05",
+    "createdAt": "2026-09-13",
+    "dateFrom": "2026-09-28",
+    "dateTo": "2026-09-30",
+    "tasks": [
+      {
+        "t": "Confirmar guía de habla alemana",
+        "done": true
+      },
+      {
+        "t": "Emitir vouchers",
+        "done": true
+      },
+      {
+        "t": "Reconfirmar zarpe con Capitanía",
+        "done": false
+      },
+      {
+        "t": "Cata en bodega para 16 pax",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-10201",
+        "date": "2026-09-28",
+        "time": "06:00",
+        "service": "Traslado Lima — Paracas",
+        "guideId": null,
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "completada",
+        "checkin": "2026-09-28 05:50"
+      },
+      {
+        "serviceId": "RS-10202",
+        "date": "2026-09-29",
+        "time": "08:00",
+        "service": "Full Day Islas Ballestas + Reserva de Paracas",
+        "guideId": "G02",
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "en_curso",
+        "checkin": "2026-09-29 07:40"
+      },
+      {
+        "serviceId": "RS-10203",
+        "date": "2026-09-30",
+        "time": "10:00",
+        "service": "Ruta del pisco: bodegas de Ica",
+        "guideId": "G02",
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "confirmada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-10204",
+        "date": "2026-09-30",
+        "time": "15:30",
+        "service": "Huacachina: tubulares y sandboard",
+        "guideId": "G02",
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "asignada",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0101",
+    "resId": "RES-2026-000101",
+    "title": "Voyages Altiplano — Groupe Paracas + Nazca",
+    "status": "asignada",
+    "coordinator": "U05",
+    "createdAt": "2026-08-31",
+    "dateFrom": "2026-10-08",
+    "dateTo": "2026-10-09",
+    "tasks": [
+      {
+        "t": "Enviar rooming list al hotel",
+        "done": false
+      },
+      {
+        "t": "Confirmar pesos para el sobrevuelo",
+        "done": true
+      },
+      {
+        "t": "Asignar guía francófono",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-10101",
+        "date": "2026-10-08",
+        "time": "08:00",
+        "service": "Islas Ballestas en lancha",
+        "guideId": "G01",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "confirmada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-10102",
+        "date": "2026-10-08",
+        "time": "11:00",
+        "service": "Reserva Nacional de Paracas",
+        "guideId": "G01",
+        "driverId": "C03",
+        "vehicleId": "V03",
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-10104",
+        "date": "2026-10-09",
+        "time": "09:00",
+        "service": "Sobrevuelo Líneas de Nazca",
+        "guideId": "G01",
+        "driverId": "C03",
+        "vehicleId": "V03",
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-10105",
+        "date": "2026-10-09",
+        "time": "13:00",
+        "service": "Traslado Paracas — Huacachina — Lima",
+        "guideId": null,
+        "driverId": "C03",
+        "vehicleId": "V03",
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-10106",
+        "date": "2026-10-09",
+        "time": "15:30",
+        "service": "Tubulares y sandboard en Huacachina",
+        "guideId": "G01",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  }
+]

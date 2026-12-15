@@ -6,6 +6,7 @@ namespace App\Domain\Marketing\Actions;
 
 use App\Domain\Iam\Models\User;
 use App\Domain\Marketing\Support\AutomationDirectory;
+use App\Domain\Marketing\Support\AutomationSettings;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Outbox\OutboxWriter;
@@ -37,9 +38,22 @@ final class AutomationWorkflow
             throw ApiException::unprocessable('MKT-BR-03', 'Una automatización activa no puede usar una plantilla de WhatsApp sin aprobación de Meta.');
         }
 
-        $before = DB::table('mkt_templates')->where('id', $automation->template_id)->value('code').' · '.$automation->delay_desc;
-        DB::table('mkt_automations')->where('id', $automation->id)->update(['template_id' => $template->id, 'delay_desc' => $data['delay'], 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
-        $this->audit->log('Automatización', $automation->code, 'configurar', $before, "{$template->code} · {$data['delay']}");
+        $minutes = AutomationDirectory::minutes($automation);
+
+        if (isset($data['wait'])) {
+            $wait = AutomationDirectory::WAITS[$automation->key];
+
+            if ((int) $data['wait'] < $wait['min'] || (int) $data['wait'] > $wait['max']) {
+                throw ApiException::unprocessable('VALIDATION_ERROR', 'La espera va de '.$wait['min'].' a '.$wait['max'].($wait['unit'] === 'days' ? ' días.' : ' minutos.'));
+            }
+
+            $minutes = AutomationDirectory::toMinutes($automation->key, (int) $data['wait']);
+        }
+
+        $delay = isset($data['wait']) || ! isset($data['delay']) ? AutomationDirectory::describe($automation->key, $minutes) : trim((string) $data['delay']);
+        $before = DB::table('mkt_templates')->where('id', $automation->template_id)->value('code').' · '.AutomationDirectory::describe($automation->key, AutomationDirectory::minutes($automation));
+        DB::table('mkt_automations')->where('id', $automation->id)->update(['template_id' => $template->id, 'delay_minutes' => $minutes, 'delay_desc' => mb_substr($delay, 0, 80), 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+        $this->audit->log('Automatización', $automation->code, 'configurar', $before, "{$template->code} · {$delay}");
     }
 
     public function activate(string $code, User $actor): void
@@ -79,6 +93,14 @@ final class AutomationWorkflow
                 throw ApiException::conflict('MKT-AUT-STATE', 'Activa la automatización para ejecutarla.');
             }
 
+            $window = app(AutomationSettings::class);
+
+            if (! $window->allows()) {
+                $values = $window->values();
+
+                throw ApiException::conflict('MKT-AUT-WINDOW', "Fuera de la ventana horaria de envío ({$values['send_from']} a {$values['send_until']}). La cola sale sola a partir de las {$values['send_from']}.")->withHelp('marketing-campanas', 'ventana horaria');
+            }
+
             $queue = $this->directory->queue($automation)->map(fn (array $item): array => [...$item, 'enrollment_id' => (string) Str::uuid7()]);
 
             if ($queue->isEmpty()) {
@@ -111,9 +133,10 @@ final class AutomationWorkflow
                 'reason' => $item['block'],
                 'processed_at' => now(),
             ])->all());
-            DB::table('mkt_automations')->where('id', $automation->id)->update([
-                'sent_total' => DB::raw('sent_total + '.$sent->count()),
-                'suppressed_total' => DB::raw('suppressed_total + '.$suppressed->count()),
+            DB::table('mkt_automations')->where('id', $automation->id)->incrementEach([
+                'sent_total' => $sent->count(),
+                'suppressed_total' => $suppressed->count(),
+            ], [
                 'updated_by' => $actor->getKey(),
                 'updated_at' => now(),
             ]);

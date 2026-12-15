@@ -12,9 +12,10 @@ final class PlatformLogo
 {
     public const KEY = 'platform_logo';
 
-    public const DEFAULT = 'prototipo';
+    public const DEFAULT = 'kipucontrol';
 
     public const MARKS = [
+        'kipucontrol' => ['label' => 'Logotipo KipuControl', 'hint' => 'La marca oficial: la K en azul y naranja sobre placa blanca.'],
         'prototipo' => ['label' => 'Montañas y sol', 'hint' => 'El icono del prototipo: montañas con sol en amarillo sobre azul.'],
         'kit' => ['label' => 'Marca del kit 2.13', 'hint' => 'Cuadro azul marino con cuadrícula amarilla.'],
     ];

@@ -231,7 +231,7 @@ const METHOD_HINTS: Record<string, string> = {
 };
 
 const PLATFORM_GUIDES = [
-  { platform: "WordPress", method: "webcomponent", steps: "Plugin oficial: bloque «Widget de reservas» o shortcode [rutamatriz]." },
+  { platform: "WordPress", method: "webcomponent", steps: "Plugin oficial: bloque «Widget de reservas» o shortcode [kipucontrol]." },
   { platform: "Wix", method: "iframe", steps: "Elemento Insertar código y luego Insertar un sitio." },
   { platform: "Shopify", method: "script", steps: "Sección Liquid personalizada en el tema." },
   { platform: "Sitio propio", method: "webcomponent", steps: "Pega el código donde debe aparecer el widget." },

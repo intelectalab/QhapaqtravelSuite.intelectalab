@@ -1,0 +1,167 @@
+[
+  {
+    "id": "CXC-00215",
+    "resId": "RES-2026-000111",
+    "clientId": "CLI-0010",
+    "concept": "Pago total — Andía Colca 2D/1N",
+    "amount": 1580,
+    "currency": "PEN",
+    "due": "2026-08-10",
+    "paid": 1580,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00214",
+    "resId": "RES-2026-000109",
+    "clientId": "CLI-0001",
+    "concept": "Saldo 70 % — Incentivo supervisores Puno (crédito 30 d)",
+    "amount": 9450,
+    "currency": "PEN",
+    "due": "2026-12-14",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00213",
+    "resId": "RES-2026-000109",
+    "clientId": "CLI-0001",
+    "concept": "Anticipo 30 % — Incentivo supervisores Puno",
+    "amount": 4050,
+    "currency": "PEN",
+    "due": "2026-10-05",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00212",
+    "resId": "RES-2026-000108",
+    "clientId": "CLI-0006",
+    "concept": "Saldo 50 % — Lanzamiento Farmacéutica Sillar",
+    "amount": 3900,
+    "currency": "PEN",
+    "due": "2026-10-12",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00211",
+    "resId": "RES-2026-000108",
+    "clientId": "CLI-0006",
+    "concept": "Adelanto 50 % — Lanzamiento Farmacéutica Sillar",
+    "amount": 3900,
+    "currency": "PEN",
+    "due": "2026-09-15",
+    "paid": 3900,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00210",
+    "resId": "RES-2026-000107",
+    "clientId": "CLI-0008",
+    "concept": "Pago total — Reunión de gerentes regionales",
+    "amount": 3570,
+    "currency": "PEN",
+    "due": "2026-09-27",
+    "paid": 0,
+    "status": "vencida"
+  },
+  {
+    "id": "CXC-00209",
+    "resId": "RES-2026-000106",
+    "clientId": "CLI-0004",
+    "concept": "Saldo 70 % — Bienestar Textil Alpaca Sur",
+    "amount": 11088,
+    "currency": "PEN",
+    "due": "2026-10-10",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00208",
+    "resId": "RES-2026-000106",
+    "clientId": "CLI-0004",
+    "concept": "Adelanto 30 % — Bienestar Textil Alpaca Sur",
+    "amount": 4752,
+    "currency": "PEN",
+    "due": "2026-09-15",
+    "paid": 4752,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00207",
+    "resId": "RES-2026-000105",
+    "clientId": "CLI-0005",
+    "concept": "Pago total — Visita de directorio (crédito 30 d)",
+    "amount": 8440,
+    "currency": "PEN",
+    "due": "2026-11-08",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00206",
+    "resId": "RES-2026-000104",
+    "clientId": "CLI-0003",
+    "concept": "Saldo 50 % — Incentivo Puno (crédito 30 d)",
+    "amount": 10800,
+    "currency": "PEN",
+    "due": "2026-10-30",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00205",
+    "resId": "RES-2026-000104",
+    "clientId": "CLI-0003",
+    "concept": "Anticipo 50 % — Incentivo Puno",
+    "amount": 10800,
+    "currency": "PEN",
+    "due": "2026-09-15",
+    "paid": 10800,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00204",
+    "resId": "RES-2026-000103",
+    "clientId": "CLI-0007",
+    "concept": "Saldo 50 % — Convención Minera del Sur (crédito 30 d)",
+    "amount": 40560,
+    "currency": "PEN",
+    "due": "2026-10-11",
+    "paid": 20000,
+    "status": "parcial"
+  },
+  {
+    "id": "CXC-00203",
+    "resId": "RES-2026-000103",
+    "clientId": "CLI-0007",
+    "concept": "Adelanto 50 % — Convención Minera del Sur",
+    "amount": 40560,
+    "currency": "PEN",
+    "due": "2026-08-20",
+    "paid": 40560,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00202",
+    "resId": "RES-2026-000102",
+    "clientId": "CLI-0002",
+    "concept": "Pago total — Comité regional sur",
+    "amount": 2940,
+    "currency": "PEN",
+    "due": "2026-08-28",
+    "paid": 2940,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00201",
+    "resId": "RES-2026-000101",
+    "clientId": "CLI-0001",
+    "concept": "Pago total — Capacitación SSO Colca (crédito 30 d)",
+    "amount": 12040,
+    "currency": "PEN",
+    "due": "2026-07-24",
+    "paid": 12040,
+    "status": "pagada"
+  }
+]

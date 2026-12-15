@@ -42,7 +42,7 @@ export function NewsletterForm({ source, tone = "light", cta = "Suscribirme", pl
           Correo electrónico
         </label>
         <input id={`newsletter-${source}`} name="email" type="email" required autoComplete="email" placeholder={placeholder} className={cn("h-10 min-w-0 flex-1 bg-transparent px-1.5 text-[14px] outline-none", dark ? "text-white placeholder:text-white/40" : "text-fg placeholder:text-fg-3")} />
-        <button type="submit" disabled={pending} className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[10px] bg-brand px-3.5 text-[13.5px] font-semibold text-brand-fg transition hover:brightness-110 disabled:opacity-60">
+        <button type="submit" disabled={pending} className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[10px] bg-action px-3.5 text-[13.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60">
           {pending ? "Enviando…" : cta}
           <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
         </button>

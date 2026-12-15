@@ -50,8 +50,8 @@ final class MeController
 
     public function search(Request $request, GlobalSearch $search): JsonResponse
     {
-        $data = $request->validate(['q' => ['required', 'string', 'min:'.GlobalSearch::MIN, 'max:80']], ['q.*' => 'Escribe al menos '.GlobalSearch::MIN.' caracteres para buscar.']);
-        $result = $search->search($this->user($request), $data['q']);
+        $data = $request->validate(['q' => ['required', 'string', 'min:'.GlobalSearch::MIN, 'max:80'], 'path' => ['nullable', 'string', 'max:300']], ['q.*' => 'Escribe al menos '.GlobalSearch::MIN.' caracteres para buscar.', 'path.*' => 'Indica la pantalla desde la que buscas.']);
+        $result = $search->search($this->user($request), $data['q'], $data['path'] ?? null);
 
         return response()->json(['data' => $result['items'], 'meta' => ['query' => trim($data['q']), 'limit' => GlobalSearch::LIMIT, 'types' => $result['types'], 'scope' => $result['scope']]]);
     }

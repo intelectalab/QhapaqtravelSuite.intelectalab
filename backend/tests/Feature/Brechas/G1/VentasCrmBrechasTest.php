@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Booking\Rules\RuleResolver;
+use App\Domain\Shared\Fiscal\Ruc;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -108,7 +109,7 @@ it('G1-19: una empresa nueva toma a la persona del lead como contacto principal 
     g1Qualify($code);
     $lead = rowOf('crm_leads', $code);
 
-    $result = g1Convert($code, ['kind' => 'empresa', 'name' => 'Grupo G1 SAC', 'doc_type' => 'RUC', 'doc_number' => '20'.random_int(100000000, 999999999)]);
+    $result = g1Convert($code, ['kind' => 'empresa', 'name' => 'Grupo G1 SAC', 'doc_type' => 'RUC', 'doc_number' => Ruc::withCheckDigit('20'.random_int(10000000, 99999999))]);
     $client = rowOf('crm_clients', $result['client']);
     $contact = withinTenant(tenantA(), fn () => DB::table('crm_client_contacts')->where('client_id', $client->id)->first());
 

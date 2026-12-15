@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 beforeEach(function () {
     lockShowcase();
-    config(['sites.domain' => 'rutamatriz.test', 'sites.public_ip' => '', 'sites.cname_target' => '']);
+    config(['sites.domain' => 'kipucontrol.test', 'sites.public_ip' => '', 'sites.cname_target' => '']);
 });
 
 function hostDomain(string $host, string $status, string $purpose = 'principal'): void
@@ -17,10 +17,10 @@ function hostDomain(string $host, string $status, string $purpose = 'principal')
 it('el subdominio de la agencia resuelve su sitio y el dominio de la plataforma o www no son agencias', function () {
     $subdomain = (string) tenantA()->subdomain;
 
-    $this->getJson('/api/v1/public/site-host?host='.strtoupper($subdomain).'.rutamatriz.test:443')->assertOk()
+    $this->getJson('/api/v1/public/site-host?host='.strtoupper($subdomain).'.kipucontrol.test:443')->assertOk()
         ->assertJsonPath('data.subdomain', $subdomain)->assertJsonPath('data.kind', 'subdominio')->assertJsonPath('data.purpose', 'principal');
 
-    foreach (['rutamatriz.test', 'www.rutamatriz.test', 'api.rutamatriz.test', 'sites.rutamatriz.test', "x.{$subdomain}.rutamatriz.test", 'no-existe-'.Str::lower(Str::random(6)).'.rutamatriz.test', 'otro-sitio.example.org', '', 'host con espacios'] as $host) {
+    foreach (['kipucontrol.test', 'www.kipucontrol.test', 'api.kipucontrol.test', 'sites.kipucontrol.test', "x.{$subdomain}.kipucontrol.test", 'no-existe-'.Str::lower(Str::random(6)).'.kipucontrol.test', 'otro-sitio.example.org', '', 'host con espacios'] as $host) {
         expect($this->getJson('/api/v1/public/site-host?host='.urlencode($host)))->toBeApiError(404, null);
     }
 });
@@ -44,7 +44,7 @@ it('un dominio propio verificado resuelve la agencia con su uso; pendiente o ret
 it('las dos formas funcionan a la vez para la misma agencia', function () {
     $own = 'www.andes-'.Str::lower(Str::random(6)).'.com.pe';
     hostDomain($own, 'verificado');
-    $sub = (string) tenantA()->subdomain.'.rutamatriz.test';
+    $sub = (string) tenantA()->subdomain.'.kipucontrol.test';
 
     $bySub = withPlatformSeeingTenant(fn () => $this->withHeader('X-Forwarded-Host', $sub)->getJson('/api/v1/public/site')->assertOk()->json('data'));
     $byOwn = withPlatformSeeingTenant(fn () => $this->withHeader('X-Forwarded-Host', $own)->getJson('/api/v1/public/site')->assertOk()->json('data'));
@@ -54,10 +54,10 @@ it('las dos formas funcionan a la vez para la misma agencia', function () {
 
 it('las instrucciones de DNS separan tipo, nombre y valor, y un dominio raíz usa A o ALIAS en lugar de CNAME', function () {
     expect(SiteHosts::records('www.miagencia.pe', 'abc123'))->toBe([
-        ['type' => 'TXT', 'name' => '_rutamatriz-verify.www.miagencia.pe', 'value' => 'rutamatriz-verify=abc123', 'role' => 'verificar'],
-        ['type' => 'CNAME', 'name' => 'www.miagencia.pe', 'value' => 'sites.rutamatriz.test', 'role' => 'apuntar'],
+        ['type' => 'TXT', 'name' => '_kipucontrol-verify.www.miagencia.pe', 'value' => 'kipucontrol-verify=abc123', 'role' => 'verificar'],
+        ['type' => 'CNAME', 'name' => 'www.miagencia.pe', 'value' => 'sites.kipucontrol.test', 'role' => 'apuntar'],
     ])
-        ->and(SiteHosts::records('miagencia.com.pe', 'abc123')[1])->toMatchArray(['type' => 'ALIAS', 'value' => 'sites.rutamatriz.test'])
+        ->and(SiteHosts::records('miagencia.com.pe', 'abc123')[1])->toMatchArray(['type' => 'ALIAS', 'value' => 'sites.kipucontrol.test'])
         ->and(SiteHosts::apex('miagencia.pe'))->toBeTrue()
         ->and(SiteHosts::apex('tours.miagencia.pe'))->toBeFalse();
 
@@ -76,7 +76,7 @@ it('la pantalla de dominios trae el subdominio de la plataforma, la espera del D
     $data = $this->getJson('/api/v1/cms/domains')->assertOk()->json('data');
     $pending = collect($data['items'])->firstWhere('status', 'pendiente_dns');
 
-    expect($data)->toMatchArray(['platform_host' => tenantA()->subdomain.'.rutamatriz.test', 'dns_wait_hours' => 72, 'check_every_minutes' => 10, 'renew_days' => 30, 'provider_ready' => true])
+    expect($data)->toMatchArray(['platform_host' => tenantA()->subdomain.'.kipucontrol.test', 'dns_wait_hours' => 72, 'check_every_minutes' => 10, 'renew_days' => 30, 'provider_ready' => true])
         ->and($pending['dns_deadline'])->not->toBeNull()
         ->and(collect($pending['dns'])->pluck('role')->all())->toBe(['verificar', 'apuntar']);
 });
@@ -94,6 +94,6 @@ it('un subdominio reservado no se puede tomar al crear ni al editar una agencia'
 it('agregar como dominio propio un host de la plataforma se rechaza', function () {
     actingAsSeed('U02');
 
-    expect($this->postJson('/api/v1/cms/domains', ['host' => 'tienda.rutamatriz.test']))->toBeApiError(422, 'VT-11')
-        ->and($this->postJson('/api/v1/cms/domains', ['host' => 'rutamatriz.test']))->toBeApiError(422, 'VT-11');
+    expect($this->postJson('/api/v1/cms/domains', ['host' => 'tienda.kipucontrol.test']))->toBeApiError(422, 'VT-11')
+        ->and($this->postJson('/api/v1/cms/domains', ['host' => 'kipucontrol.test']))->toBeApiError(422, 'VT-11');
 });

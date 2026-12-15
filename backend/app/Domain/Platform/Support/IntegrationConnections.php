@@ -15,9 +15,10 @@ final class IntegrationConnections
         'proteccion-de-formularios' => 'Protección de formularios',
         'cobro-de-suscripciones' => 'Cobro de suscripciones',
         'antivirus' => 'Antivirus',
+        'inventario-de-terceros' => 'Inventario de terceros',
     ];
 
-    private const KINDS = ['fiscal' => 'facturacion-electronica', 'email' => 'correo-de-salida', 'messaging' => 'whatsapp'];
+    private const KINDS = ['fiscal' => 'facturacion-electronica', 'email' => 'correo-de-salida', 'messaging' => 'whatsapp', 'travel_inventory' => 'inventario-de-terceros'];
 
     private const PATTERNS = [
         '/whatsapp/iu' => 'whatsapp',
@@ -27,6 +28,7 @@ final class IntegrationConnections
         '/sunat|\bose\b|comprobante|facturaci[oó]n electr[oó]nica/iu' => 'facturacion-electronica',
         '/antivirus|clamav/iu' => 'antivirus',
         '/turnstile|captcha/iu' => 'proteccion-de-formularios',
+        '/hotelbeds|banco de camas|inventario de terceros/iu' => 'inventario-de-terceros',
     ];
 
     public static function for(string $target, ?string $adapterKind = null): ?string

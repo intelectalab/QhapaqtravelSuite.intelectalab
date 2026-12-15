@@ -35,7 +35,7 @@ final class AllotmentSamples
         $codes = [];
 
         foreach (self::CONTRACTS as $index => $seed) {
-            $service = DB::table('catalog_services')->where('ref', $seed['service'])->whereNull('deleted_at')->first(['id', 'provider_id']);
+            $service = DB::table('catalog_services')->where('tenant_id', $actor->tenant_id)->where('ref', $seed['service'])->whereNull('deleted_at')->first(['id', 'provider_id']);
 
             if ($service === null || DB::table('catalog_allotments')->where('service_id', $service->id)->where('name', $seed['name'])->exists()) {
                 continue;
@@ -81,7 +81,7 @@ final class AllotmentSamples
 
     private function history(string $code, array $seed, Carbon $today, User $actor): void
     {
-        $contract = DB::table('catalog_allotments')->where('code', $code)->first();
+        $contract = DB::table('catalog_allotments')->where('tenant_id', $actor->tenant_id)->where('code', $code)->first();
         $days = DB::table('catalog_allotment_days')->where('allotment_id', $contract->id)->whereNull('retained_at')->where('release_deadline', '<=', $today->toDateString())->orderBy('service_date')->get();
         $charged = false;
 

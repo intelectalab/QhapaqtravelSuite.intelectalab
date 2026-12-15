@@ -19,9 +19,13 @@ final class PricingSamples
         ['ref' => 'PR-08', 'name' => 'Precio mínimo Machu Picchu Full Day', 'kind' => 'Precio mínimo', 'value' => 300, 'scope' => 'Machu Picchu Full Day en USD, por pasajero', 'product' => 'PRD-001', 'currency' => 'USD', 'priority' => 10],
     ];
 
-    public function seed(string $tenantId): void
+    public function seed(string $tenantId, bool $kitProducts = true): void
     {
         foreach (self::RULES as $rule) {
+            if (isset($rule['product']) && ! $kitProducts) {
+                continue;
+            }
+
             if (DB::table('catalog_price_rules')->where('tenant_id', $tenantId)->where('ref', $rule['ref'])->exists()) {
                 continue;
             }

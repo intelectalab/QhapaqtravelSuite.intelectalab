@@ -6,6 +6,7 @@ import { LogoProvider, ProductProvider } from "@/components/shell/BrandMark";
 import { Toaster } from "@/components/ui/Toast";
 import { logoIcon } from "@/lib/brand";
 import { NONCE_HEADER } from "@/lib/security-headers";
+import { DEFAULT_SITE_LOCALE, DOCUMENT_LANG_HEADER } from "@/lib/site-alternates";
 import { currentBrand } from "@/lib/server/brand";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -24,9 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [nonce, { logo, product }] = await Promise.all([headers().then((list) => list.get(NONCE_HEADER) ?? undefined), currentBrand()]);
+  const [list, { logo, product }] = await Promise.all([headers(), currentBrand()]);
+  const nonce = list.get(NONCE_HEADER) ?? undefined;
   return (
-    <html lang="es" data-theme="light" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang={list.get(DOCUMENT_LANG_HEADER) ?? DEFAULT_SITE_LOCALE} data-theme="light" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <body suppressHydrationWarning>
         <Script id="theme-boot" strategy="beforeInteractive" nonce={nonce}>
           {THEME_BOOT_SCRIPT}

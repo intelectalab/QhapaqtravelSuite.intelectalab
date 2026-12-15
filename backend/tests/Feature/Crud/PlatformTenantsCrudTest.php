@@ -33,7 +33,7 @@ it('validate-step valida por partes el alta sin crear nada', function () {
     actingAsPlatform();
     $before = DB::connection('pgsql_platform')->table('tenants')->count();
 
-    $this->postJson('/api/v1/platform/tenants/validate-step', ['commercial_name' => 'Inka Rutas', 'subdomain' => 'Inka-Rutas', 'ruc' => '20123456789'])
+    $this->postJson('/api/v1/platform/tenants/validate-step', ['commercial_name' => 'Inka Rutas', 'subdomain' => 'Inka-Rutas', 'ruc' => '20123456786'])
         ->assertOk()->assertJsonPath('data.valid', true);
     $this->postJson('/api/v1/platform/tenants/validate-step', [])->assertOk()->assertJsonPath('data.valid', true);
 
@@ -42,11 +42,12 @@ it('validate-step valida por partes el alta sin crear nada', function () {
 
 it('validate-step rechaza el subdominio, el RUC y el correo del administrador ya usados', function (array $body, string $code) {
     actingAsPlatform();
+    DB::connection('pgsql_platform')->table('tenants')->where('ruc', '20609876543')->update(['ruc' => '20609876540']);
 
     expect($this->postJson('/api/v1/platform/tenants/validate-step', $body))->toBeApiError(422, $code);
 })->with([
     'subdominio' => [['subdomain' => 'ANDES'], 'TEN-BR-01'],
-    'RUC' => [['ruc' => '20609876543'], 'TEN-BR-02'],
+    'RUC' => [['ruc' => '20609876540'], 'TEN-BR-02'],
     'correo' => [['admin_email' => 'MQUISPE@andeshorizonte.pe'], 'TEN-BR-03'],
 ]);
 
@@ -93,6 +94,7 @@ it('la edición exige If-Match y rechaza una versión vieja', function () {
 
 it('TEN-BR-01/02: la edición no toma el subdominio ni el RUC de otra agencia', function (array $overrides, string $code) {
     actingAsPlatform();
+    DB::connection('pgsql_platform')->table('tenants')->where('ruc', '20611234567')->update(['ruc' => '20611234563']);
     $before = platTenant('TNT-0002');
 
     expect($this->patchJson('/api/v1/platform/tenants/TNT-0002', platTenantBody('TNT-0002', $overrides), platTenantVersion('TNT-0002')))->toBeApiError(422, $code);
@@ -100,14 +102,14 @@ it('TEN-BR-01/02: la edición no toma el subdominio ni el RUC de otra agencia', 
         ->and(platTenant('TNT-0002')->ruc)->toBe($before->ruc);
 })->with([
     'subdominio' => [['subdomain' => 'andes'], 'TEN-BR-01'],
-    'RUC' => [['ruc' => '20611234567'], 'TEN-BR-02'],
+    'RUC' => [['ruc' => '20611234563'], 'TEN-BR-02'],
 ]);
 
 it('la edición exige los datos de la agencia y una agencia existente', function () {
     actingAsPlatform();
 
     $this->patchJson('/api/v1/platform/tenants/TNT-0002', platTenantBody('TNT-0002', ['commercial_name' => '']), platTenantVersion('TNT-0002'))->assertStatus(422)->assertJsonValidationErrors('commercial_name');
-    expect($this->patchJson('/api/v1/platform/tenants/TNT-9999', platTenantBody('TNT-0002'), ['If-Match' => '1']))->toBeApiError(404);
+    expect($this->patchJson('/api/v1/platform/tenants/TNT-9999', platTenantBody('TNT-0002', ['ruc' => '20100047218']), ['If-Match' => '1']))->toBeApiError(404);
 });
 
 it('el Tenant Admin no valida ni edita agencias de la plataforma', function () {

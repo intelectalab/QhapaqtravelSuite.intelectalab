@@ -1,0 +1,50 @@
+[
+  {
+    "id": "OPP-0003",
+    "clientId": "CLI-0004",
+    "title": "Chiclayo y Señor de Sipán — pareja",
+    "stage": "perdida",
+    "amount": 520,
+    "currency": "PEN",
+    "probability": 0,
+    "closeDate": "2026-09-22",
+    "owner": "U03",
+    "destination": "Chiclayo",
+    "pax": 2,
+    "leadId": null,
+    "createdAt": "2026-09-14",
+    "lostReason": "Postergó el viaje para el próximo año."
+  },
+  {
+    "id": "OPP-0002",
+    "clientId": "CLI-0003",
+    "title": "Integración de fin de año — El Brujo y Huanchaco (30 pax)",
+    "stage": "negociacion",
+    "amount": 9912,
+    "currency": "PEN",
+    "probability": 70,
+    "closeDate": "2026-10-10",
+    "owner": "U02",
+    "destination": "Trujillo",
+    "pax": 30,
+    "leadId": null,
+    "createdAt": "2026-09-22",
+    "lostReason": ""
+  },
+  {
+    "id": "OPP-0001",
+    "clientId": "CLI-0001",
+    "title": "Máncora 4D/3N — Familia Villanueva",
+    "stage": "ganada",
+    "amount": 4560,
+    "currency": "PEN",
+    "probability": 100,
+    "closeDate": "2026-09-19",
+    "owner": "U02",
+    "destination": "Máncora",
+    "pax": 4,
+    "leadId": "LEAD-0001",
+    "createdAt": "2026-09-15",
+    "lostReason": ""
+  }
+]

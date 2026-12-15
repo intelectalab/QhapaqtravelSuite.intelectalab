@@ -240,7 +240,7 @@ it('F3-TEN-01: el alta crea la suscripción en prueba o activa con su primera fa
     $code = $this->postJson('/api/v1/platform/tenants', [
         'commercial_name' => 'Wayra Expediciones',
         'legal_name' => 'Wayra Expediciones S.A.C.',
-        'ruc' => '20698765432',
+        'ruc' => '20698765438',
         'fiscal_address' => 'Jr. Lima 120, Arequipa',
         'business_type' => 'Operador turístico',
         'subdomain' => 'wayra-'.$status,

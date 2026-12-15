@@ -27,7 +27,7 @@ export function PageHeader({ title, subtitle, actions, back, info, jump = true, 
           <div className="min-w-0">
             {!back && <SectionCrumb />}
             <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-              <h1 data-testid="page-title" className="title-gradient line-clamp-2 min-w-0 max-w-full pb-0.5 text-[24px] font-bold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-[30px]">{title}</h1>
+              <h1 data-testid="page-title" className="text-title line-clamp-2 min-w-0 max-w-full pb-0.5 text-[24px] font-bold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-[30px]">{title}</h1>
               {info}
               {jump && <ScreenJump />}
             </div>

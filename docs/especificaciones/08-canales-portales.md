@@ -96,6 +96,15 @@ Convenciones comunes (no se repiten en cada tabla): `id uuid PK` (UUID v7), `ten
 | status | varchar(30) | no | `CHECK (status IN ('activa','bloqueada','inactiva'))`. `vencido` es **derivado** (valid_to < hoy), no se persiste |
 | block_reason | varchar(30) | sí | `CHECK (block_reason IN ('manual','credito_excedido'))` |
 | lock_version | integer | no | default 0 (crédito concurrente) |
+| brand_name | varchar(120) | sí | Marca blanca: nombre que ve el pasajero; vacío = razón social |
+| brand_color | char(7) | sí | `CHECK (brand_color ~ '^#[0-9a-f]{6}$')` |
+| brand_phone | varchar(40) | sí | |
+| brand_email | varchar(150) | sí | |
+| brand_emergency_phone | varchar(40) | sí | Vacío = línea de asistencia del receptivo sin nombre |
+| brand_logo_path | varchar(255) | sí | PNG o JPG hasta 1 MB en el disco privado |
+| brand_logo_mime | varchar(40) | sí | |
+| brand_updated_at | timestamptz | sí | |
+| brand_updated_by | uuid | sí | FK iam_users |
 | deleted_at | timestamptz | sí | SoftDeletes |
 
 Índices: `(tenant_id, status)`, `(tenant_id, price_list_id)`, `(tenant_id, crm_client_id)`.
@@ -657,6 +666,57 @@ v2.5: el portal del cliente usa un solo prefijo, `/api/v1/portal/client/*`. El p
 |---|---|---|---|
 | GET | `/api/v1/passenger/reviews/eligibility` | passenger (reserva del token) | Productos calificables, reseñas propias y respuestas |
 | POST | `/api/v1/passenger/reviews` | passenger | Alta multipart (Idempotency-Key); 422 si no verificable, 409 si ya calificó, 403 `RULE_NOT_IN_PLAN` si la regla no aplica |
+
+### 6.9 v2.0 fase 4 — Marca blanca del portal B2B
+
+| Método | Endpoint | Permiso | Descripción | Idempotente / lock |
+|---|---|---|---|---|
+| GET | `/api/v1/b2b/brand` | rol b2b | Marca de la agencia del token (`name`, `color`, `phone`, `email`, `emergency_phone`, `logo` en data URI, `fallback_name`) y `enabled` según el ajuste `b2b_white_label`. | — |
+| POST | `/api/v1/b2b/brand` | reservations.create | Guarda la marca (multipart: `name`, `color` `#rrggbb`, `phone`, `email`, `emergency_phone`, `logo` PNG/JPG ≤1 MB, `remove_logo`). Auditado «Agencia aliada» `marca_blanca`. | — |
+| GET | `/api/v1/b2b/white-label/vouchers/{code}/pdf` | reservations.view | Voucher de una reserva de la agencia con su marca y sin los datos del receptivo (nombre, RUC, dirección, asesor). Ajuste apagado → 403 `B2B-BR-40`. Auditado `descargar_marca_blanca`. | — |
+| GET | `/api/v1/b2b/white-label/reservations/{code}/itinerary.pdf` | reservations.view | Itinerario de la reserva con la marca de la agencia. Mismas reglas que el voucher. | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/b2b/reservations/{code}/cancel-request` | `reservations.create` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| DELETE | `/api/v1/channels/b2b/agencies/{code}` | `channels.b2b.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| DELETE | `/api/v1/cms/contents/{code}/translations/{locale}` | `channels.cms.publish` | Quita la traducción; la dirección con `?lang` vuelve a mostrar el español. Audita `quitar_traduccion`. | — |
+| DELETE | `/api/v1/cms/contents/{code}` | (`channels.cms.publish` o `channels.cms.edit`) y `channels.cms.publish` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| GET | `/api/v1/b2b/agency` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/b2b/catalog-photos/{key}` | `catalog.products.view` | Sirve la foto visible en el portal de agencias aliadas. | — |
+| GET | `/api/v1/b2b/catalog/{code}` | `catalog.products.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/b2b/home` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/channels/b2b` | `channels.b2b.manage` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/channels/customer-portal` | `channels.b2b.manage` o `channels.cms.publish` o `crm.clients.manage` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/channels/ecommerce` | `channels.ecommerce.manage` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/channels/passenger-portal` | `channels.b2b.manage` o `channels.cms.publish` o `operations.assign` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/channels/review-invitations` | `channels.ecommerce.manage` o `crm.clients.manage` | Pestaña «Invitaciones postviaje»: reservas terminadas (120 días), su invitación, invitados y clics por enlace (propia, Google, TripAdvisor). | — |
+| GET | `/api/v1/channels/review-links` | `channels.ecommerce.manage` o `crm.clients.manage` | Reseñas › Conectores: enlaces públicos de Google y TripAdvisor (G7-27), en `sys_settings` › `notifications.review_links`. `channels.ecommerce.manage` o `crm.clients.manage`. | — |
+| GET | `/api/v1/cms/contents/{code}/translations` | `channels.cms.publish` | Tarjeta «Idiomas del artículo»: el español como idioma principal y cada idioma del sitio (hoy inglés) con su traducción. `channels.cms.publish`. | — |
+| GET | `/api/v1/portal/client/locale` | autenticado | Portal del pasajero: idioma con el que se muestra (`locale`), el elegido por el cliente (`preferred`) y los disponibles. Solo experiencia de portal (`portal.*`). | — |
+| GET | `/api/v1/portal/client/payment-gateway` | autenticado | Lectura de pantalla propia del producto (`portal.payment-gateway`, PortalController@paymentGateway). | — |
+| GET | `/api/v1/portal/client/profile` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/portal/client/session` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/portal/passenger/reviews` | autenticado | «Califica tu viaje» del portal del pasajero (prototipo): productos del viaje que ya se pueden calificar y las reseñas que el pasajero dejó. El contrato solo trae el alta por enlace de invitación (`POST /public/reviews/by-token`). | — |
+| PATCH | `/api/v1/portal/client/profile` | autenticado | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/b2b/reservations/{code}/cancel-request` | `reservations.create` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/channels/b2b/agencies/{code}/users` | `channels.b2b.manage` y `admin.users.manage` | Invita a una persona de la agencia aliada a su portal (rol `b2b`, `iam_users.agency_id`). La spec 08 no define cómo nacen esos usuarios; replica `POST /catalog/providers/{id}/users` del contrato. | — |
+| POST | `/api/v1/channels/passenger-portal/feedback/{code}/status` | `channels.b2b.manage` o `channels.cms.publish` o `operations.assign` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/channels/passenger-portal/preview` | `channels.b2b.manage` o `channels.cms.publish` o `operations.assign` | Acción propia del producto (`brechas-g7.passenger-portal.preview`, PortalController@previewPassenger). | — |
+| POST | `/api/v1/channels/review-links/test` | (`channels.ecommerce.manage` o `crm.clients.manage`) y `channels.ecommerce.manage` | «Probar»: valida formato `https`, dominio de la plataforma y que tenga la dirección del negocio, sin llamar a internet. Auditado. | — |
+| POST | `/api/v1/portal/client/receivables/{code}/payment-reports` | autenticado | «Informar pago» del cliente (transferencia o depósito ya hecho): crea un pago `pendiente` que valida Finanzas. El contrato reserva `POST /portal/client/receivables/{id}/payments` para el pago en línea (08 §6.5); se separa siguiendo el modelo del portal B2B (`POST /b2b/receivables/{id}/payment-reports`, 08:564). Agregada el 11/11/2026. | `Idempotency-Key` |
+| POST | `/api/v1/portal/client/receivables/{code}/payment-session` | autenticado | Acción propia del producto (`portal.billing.payment-session`, PortalController@paymentSession). | — |
+| POST | `/api/v1/portal/passenger/reviews` | autenticado | Alta de la reseña propia verificada desde el portal (spec 18, `source = portal`), con las reglas RVW-01 a RVW-06. | — |
+| PUT | `/api/v1/b2b/reservations/{code}/passengers/{seq}` | `reservations.create` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PUT | `/api/v1/channels/passenger-portal/feedback/{code}/reply` | `channels.b2b.manage` o `channels.cms.publish` o `operations.assign` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PUT | `/api/v1/channels/review-links` | (`channels.ecommerce.manage` o `crm.clients.manage`) y `channels.ecommerce.manage` | Guarda o quita los enlaces (validados por formato y dominio). `channels.ecommerce.manage`. Auditado. | — |
+| PUT | `/api/v1/cms/contents/{code}/translations/{locale}` | `channels.cms.publish` | Guarda `title`, `seo_title`, `seo_description` y `body` de la traducción. Idioma que no es del sitio → 422 `CMS-LANG-01`. Audita «Contenido CMS» `traducir` o `editar_traduccion`. | — |
+| PUT | `/api/v1/portal/client/locale` | autenticado | Selector ES/EN del portal: guarda `crm_clients.preferred_locale`, que también decide el idioma de sus correos. Sin cambios → 422 `CFG-BR-01`. 20 por minuto. Audita «Cliente» `cambiar_idioma`. | — |
+| PUT | `/api/v1/portal/client/profile/consents/{channel}` | autenticado | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
 
 ## 7. Permisos y comportamiento por rol
 

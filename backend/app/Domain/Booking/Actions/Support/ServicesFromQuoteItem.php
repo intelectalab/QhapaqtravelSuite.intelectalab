@@ -46,7 +46,7 @@ final class ServicesFromQuoteItem
                 'catalog_service_id' => null,
                 'provider_id' => $mainProviderId,
                 'name' => mb_substr("{$name} ({$pax} pax)", 0, 200),
-                'service_time' => null,
+                'service_time' => filled($item->service_time ?? null) ? substr((string) $item->service_time, 0, 5) : null,
                 'cost_amount' => (string) Decimal::round2($costTotal),
                 'price_amount' => (string) Decimal::round2($saleTotal),
                 'is_required' => true,
@@ -60,7 +60,7 @@ final class ServicesFromQuoteItem
             ->multipliedBy($component->unit === 'pax' ? $pax : 1))->all();
         $costs = Decimal::allocate($costTotal, $weights);
         $prices = Decimal::allocate($saleTotal, $weights);
-        $firstTime = $this->firstItineraryTime((string) $item->product_id);
+        $firstTime = filled($item->service_time ?? null) ? substr((string) $item->service_time, 0, 5) : $this->firstItineraryTime((string) $item->product_id);
         $rows = [];
 
         foreach ($components->values() as $index => $component) {

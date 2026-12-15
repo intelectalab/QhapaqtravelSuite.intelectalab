@@ -46,6 +46,7 @@ final class IntegrationCatalog
     public const PLATFORM = [
         'sales_ai' => ['label' => 'Asistente de ventas con IA', 'driver' => 'sales_ai', 'missing' => 'El asistente de ventas con IA estará disponible próximamente.'],
         'catalog_import' => ['label' => 'Importar catálogo con IA', 'driver' => 'sales_ai', 'missing' => 'Importar el catálogo con IA estará disponible próximamente.'],
+        'help_ai' => ['label' => 'Asistente de ayuda con IA', 'driver' => 'help_ai', 'missing' => 'El asistente de ayuda con IA estará disponible cuando {producto} conecte el proveedor de IA.'],
         'site_content_ai' => ['label' => 'Contenido con IA', 'driver' => 'site_content_ai', 'missing' => 'El contenido con IA estará disponible próximamente.'],
         'ruc' => ['label' => 'Validación del RUC', 'driver' => 'ruc', 'missing' => 'La consulta del RUC en SUNAT estará disponible próximamente.'],
         'fx' => ['label' => 'Tipo de cambio automático', 'driver' => 'fx', 'missing' => 'La actualización automática del tipo de cambio estará disponible próximamente. Mientras tanto, cárgalo a mano.'],

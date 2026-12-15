@@ -275,6 +275,27 @@ Contraparte en back-office (no existe en el prototipo; necesaria para cerrar los
 
 ---
 
+### 6.9 v2.0 fase 4 — Rooming list en Excel
+
+| Método | Endpoint | Permiso | Descripción | Idempotente / lock |
+|---|---|---|---|---|
+| GET | `/api/v1/supplier/rooming-lists/{id}/export` | supplier.portal.view | El hotel descarga en Excel la rooming list enviada a su establecimiento, con los nombres en tres campos. Otra agencia u otro hotel → 404. Auditado. | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/supplier/company/contacts/{id}` | `supplier.users.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| GET | `/api/v1/supplier/calendar` | `supplier.portal.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/supplier/company` | `supplier.portal.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/supplier/home` | `supplier.portal.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/supplier/session` | `supplier.portal.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| PATCH | `/api/v1/supplier/company/contacts/{id}` | `supplier.users.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/supplier/rate-requests/{code}` | `supplier.rates.request` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/supplier/company/contacts` | `supplier.users.manage` | Contactos de la empresa en la extranet del proveedor; el contrato no los tiene. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 v2.5: el rol `provider` tiene `operations.view` y los 9 permisos del grupo "Extranet" (00 §7.1); además, cada acción se protege por **pertenencia** (`guardOwn`, `providerId`). Los permisos se asignan por `provider_role`:

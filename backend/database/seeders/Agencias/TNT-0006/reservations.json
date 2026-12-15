@@ -1,0 +1,667 @@
+[
+  {
+    "id": "RES-2026-000027",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0005",
+    "title": "Walsh — Laguna 69, Chavín y Pastoruri",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-07-27",
+    "travelTo": "2026-07-29",
+    "currency": "PEN",
+    "total": 295,
+    "owner": "U02",
+    "createdAt": "2026-07-21 17:45",
+    "sede": "SED-01",
+    "notes": "Mochilero; servicios compartidos durante Fiestas Patrias.",
+    "passengers": [
+      {
+        "name": "Ethan Walsh",
+        "doc": "Pasaporte 584120377",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1999-08-25",
+        "phone": "+1 720 555 0148",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-2701",
+        "productId": "PRD-001",
+        "name": "Laguna 69 Full Day",
+        "date": "2026-07-27",
+        "time": "05:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 75,
+        "price": 120,
+        "confirmationCode": "CE-35077"
+      },
+      {
+        "id": "RS-2702",
+        "productId": "PRD-005",
+        "name": "Chavín de Huántar Full Day",
+        "date": "2026-07-28",
+        "time": "09:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 50,
+        "price": 85,
+        "confirmationCode": "CE-35102"
+      },
+      {
+        "id": "RS-2703",
+        "productId": "PRD-002",
+        "name": "Nevado Pastoruri Full Day",
+        "date": "2026-07-29",
+        "time": "08:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 55,
+        "price": 90,
+        "confirmationCode": "CE-35131"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000023",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0002",
+    "title": "Garnier — Trekking Santa Cruz 4D/3N (cancelada)",
+    "status": "cancelada",
+    "channel": "Directo",
+    "travelFrom": "2026-06-24",
+    "travelTo": "2026-06-27",
+    "currency": "USD",
+    "total": 780,
+    "owner": "U02",
+    "createdAt": "2026-06-02 10:10",
+    "sede": "SED-01",
+    "notes": "Cancelada 4 días antes por lesión de tobillo; adelanto devuelto como excepción comercial.",
+    "cancelledAt": "2026-06-20 09:30",
+    "cancelReason": "Lesión de tobillo de la pasajera",
+    "passengers": [
+      {
+        "name": "Chloé Garnier",
+        "doc": "Pasaporte 21FR40933",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1996-11-02",
+        "phone": "+33 6 48 21 90 17",
+        "diet": ""
+      },
+      {
+        "name": "Hugo Lefèvre",
+        "doc": "Pasaporte 20FR88214",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1995-02-16",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-2301",
+        "productId": "PRD-004",
+        "name": "Trekking Santa Cruz 4D/3N",
+        "date": "2026-06-24",
+        "time": "05:30",
+        "providerId": "PRV-006",
+        "status": "cancelado",
+        "cost": 500,
+        "price": 780,
+        "confirmationCode": "AGCB-0640"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000022",
+    "quoteId": "COT-2026-00024",
+    "quoteVersion": 1,
+    "clientId": "CLI-0003",
+    "title": "Club Cumbres — aclimatación Churup y Laguna 69",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-07-04",
+    "travelTo": "2026-07-05",
+    "currency": "PEN",
+    "total": 2160,
+    "owner": "U02",
+    "createdAt": "2026-06-01 12:30",
+    "sede": "SED-01",
+    "notes": "Salida de aclimatación previa al ascenso del Ishinca (por cuenta del club). Saldo a crédito del club.",
+    "passengers": [
+      {
+        "name": "Martín Arbulú Seminario",
+        "doc": "DNI 40712288",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-05-02",
+        "phone": "998 210 447",
+        "diet": ""
+      },
+      {
+        "name": "Claudia Reátegui Lam",
+        "doc": "DNI 44190375",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-10-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Gonzalo Pinillos Ugaz",
+        "doc": "DNI 41833027",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-01-25",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Andrea Zegarra Melgar",
+        "doc": "DNI 47025118",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-19",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Renzo Barrantes Olaya",
+        "doc": "DNI 45560291",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-03-07",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Patricia Llosa Vidal",
+        "doc": "DNI 10284476",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-12-30",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Iván Cornejo Saravia",
+        "doc": "DNI 46601832",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-06-14",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Lorena Quiroz Becerra",
+        "doc": "DNI 43378054",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-09-03",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-2201",
+        "productId": "PRD-003",
+        "name": "Laguna Churup Full Day",
+        "date": "2026-07-04",
+        "time": "07:00",
+        "providerId": "PRV-006",
+        "status": "completado",
+        "cost": 760,
+        "price": 1200,
+        "confirmationCode": "AGCB-0702"
+      },
+      {
+        "id": "RS-2202",
+        "productId": "PRD-001",
+        "name": "Laguna 69 Full Day",
+        "date": "2026-07-05",
+        "time": "05:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 600,
+        "price": 960,
+        "confirmationCode": "CE-34120"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000021",
+    "quoteId": "COT-2026-00022",
+    "quoteVersion": 1,
+    "clientId": "CLI-0001",
+    "title": "Brenner — Trekking Santa Cruz 4D/3N",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-06-08",
+    "travelTo": "2026-06-11",
+    "currency": "USD",
+    "total": 780,
+    "owner": "U02",
+    "createdAt": "2026-05-22 18:05",
+    "sede": "SED-01",
+    "notes": "Dos mochileros alemanes; ya aclimatados (Churup por su cuenta).",
+    "passengers": [
+      {
+        "name": "Lukas Brenner",
+        "doc": "Pasaporte C7K41208",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1994-03-17",
+        "phone": "+49 176 4418 2290",
+        "diet": ""
+      },
+      {
+        "name": "Jonas Weber",
+        "doc": "Pasaporte C9L22751",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1993-07-09",
+        "phone": "",
+        "diet": "Vegetariano"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-2101",
+        "productId": "PRD-004",
+        "name": "Trekking Santa Cruz 4D/3N",
+        "date": "2026-06-08",
+        "time": "05:30",
+        "providerId": "PRV-006",
+        "status": "completado",
+        "cost": 500,
+        "price": 780,
+        "confirmationCode": "AGCB-0611"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000014",
+    "quoteId": "COT-2026-00015",
+    "quoteVersion": 1,
+    "clientId": "CLI-0004",
+    "title": "Colegio Los Pinos — viaje de estudios Chavín y Llanganuco",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-04-23",
+    "travelTo": "2026-04-24",
+    "currency": "PEN",
+    "total": 3510,
+    "owner": "U02",
+    "createdAt": "2026-03-12 16:40",
+    "sede": "SED-01",
+    "notes": "24 alumnos de 5° de secundaria y 2 docentes. Bus Coaster exclusivo; dos alumnos vegetarianos.",
+    "passengers": [
+      {
+        "name": "Hilda Paredes Ríos",
+        "doc": "DNI 32904418",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-09-14",
+        "phone": "043 35 2190",
+        "diet": "",
+        "isLead": true
+      },
+      {
+        "name": "Julio Arteaga Mendoza",
+        "doc": "DNI 32771095",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-02-03",
+        "phone": "943 118 027",
+        "diet": ""
+      },
+      {
+        "name": "Diego Rodríguez Chávez",
+        "doc": "DNI 74210380",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-01-01",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Valeria Castillo Ramos",
+        "doc": "DNI 74211759",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-02-08",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Sebastián Vásquez Lázaro",
+        "doc": "DNI 74213138",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-03-15",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Camila Gonzales Ávila",
+        "doc": "DNI 74214517",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-04-22",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Mateo Rojas Moreno",
+        "doc": "DNI 74215896",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-05-02",
+        "phone": "",
+        "diet": "Vegetariano",
+        "age": 15
+      },
+      {
+        "name": "Luciana Paredes Alfaro",
+        "doc": "DNI 74217275",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-06-09",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Joaquín Sánchez Cueva",
+        "doc": "DNI 74218654",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-07-16",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Ximena Morales Pajuelo",
+        "doc": "DNI 74220033",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-08-23",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Thiago Díaz Infantes",
+        "doc": "DNI 74221412",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-09-03",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Fernanda Reyes Polo",
+        "doc": "DNI 74222791",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-10-10",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Adrián Cruz Carranza",
+        "doc": "DNI 74224170",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-11-17",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Daniela Flores Gamboa",
+        "doc": "DNI 74225549",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-12-24",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Gael Ruiz Bazán",
+        "doc": "DNI 74226928",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-01-04",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Antonella Mendoza Alva",
+        "doc": "DNI 74228307",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-02-11",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Rodrigo Torres Saldaña",
+        "doc": "DNI 74229686",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-03-18",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Mía Romero Huamán",
+        "doc": "DNI 74231065",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-04-25",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Leonardo Salazar Jara",
+        "doc": "DNI 74232444",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-05-05",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Alessandra Herrera Ríos",
+        "doc": "DNI 74233823",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-06-12",
+        "phone": "",
+        "diet": "Vegetariano",
+        "age": 15
+      },
+      {
+        "name": "Santiago Vega Llontop",
+        "doc": "DNI 74235202",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-07-19",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Brenda Aguilar Cerna",
+        "doc": "DNI 74236581",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-08-26",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Piero Ramírez Baca",
+        "doc": "DNI 74237960",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-09-06",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Nicole Campos Lucar",
+        "doc": "DNI 74239339",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-10-13",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Franco Medina Tello",
+        "doc": "DNI 74240718",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-11-20",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      },
+      {
+        "name": "Kiara Chávez Pinedo",
+        "doc": "DNI 74242097",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2010-12-27",
+        "phone": "",
+        "diet": "",
+        "age": 15
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1401",
+        "productId": "PRD-005",
+        "name": "Chavín de Huántar Full Day",
+        "date": "2026-04-23",
+        "time": "07:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 1170,
+        "price": 1820,
+        "confirmationCode": "CE-31988"
+      },
+      {
+        "id": "RS-1402",
+        "productId": "PRD-006",
+        "name": "Lagunas de Llanganuco y Callejón de Huaylas",
+        "date": "2026-04-24",
+        "time": "08:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 1092,
+        "price": 1690,
+        "confirmationCode": "CE-32010"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000008",
+    "quoteId": "COT-2026-00010",
+    "quoteVersion": 1,
+    "clientId": "CLI-0006",
+    "title": "Valverde — Pastoruri y Llanganuco (Carnaval)",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-02-14",
+    "travelTo": "2026-02-15",
+    "currency": "PEN",
+    "total": 510,
+    "owner": "U02",
+    "createdAt": "2026-01-26 11:20",
+    "sede": "SED-01",
+    "notes": "Familia de 3 adultos; recojo en Hotel El Patio de Monterrey.",
+    "passengers": [
+      {
+        "name": "Mariana Valverde Sotelo",
+        "doc": "DNI 46218835",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-06-08",
+        "phone": "987 330 614",
+        "diet": ""
+      },
+      {
+        "name": "Ricardo Sotelo Paz",
+        "doc": "DNI 45117302",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-12-21",
+        "phone": "",
+        "diet": "",
+        "relationship": "Cónyuge / pareja"
+      },
+      {
+        "name": "Elena Sotelo Paz",
+        "doc": "DNI 08455120",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1962-04-30",
+        "phone": "",
+        "diet": "Sin lactosa",
+        "relationship": "Padre / madre"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-0801",
+        "productId": "PRD-002",
+        "name": "Nevado Pastoruri Full Day",
+        "date": "2026-02-14",
+        "time": "08:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 165,
+        "price": 270,
+        "confirmationCode": "CE-31402"
+      },
+      {
+        "id": "RS-0802",
+        "productId": "PRD-006",
+        "name": "Lagunas de Llanganuco y Callejón de Huaylas",
+        "date": "2026-02-15",
+        "time": "09:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 144,
+        "price": 240,
+        "confirmationCode": "CE-31455"
+      }
+    ]
+  }
+]

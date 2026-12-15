@@ -17,7 +17,7 @@ function g4PettyCash(object $test): string
 
 function g4Expense(array $extra = []): array
 {
-    return ['amount' => 20, 'category' => 'Movilidad local', 'description' => 'Taxi a la oficina', 'receipt_type' => 'invoice', 'series_number' => 'F001-77', 'issuer_ruc' => '20123456789', 'supplier' => 'Taxi Seguro', ...$extra];
+    return ['amount' => 20, 'category' => 'Movilidad local', 'description' => 'Taxi a la oficina', 'receipt_type' => 'invoice', 'series_number' => 'F001-77', 'issuer_ruc' => '20123456786', 'supplier' => 'Taxi Seguro', ...$extra];
 }
 
 it('una caja cerrada hoy no se vuelve a abrir el mismo día y responde con un mensaje de negocio', function () {

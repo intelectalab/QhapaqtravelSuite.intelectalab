@@ -1,0 +1,45 @@
+[
+  {
+    "id": "CTA-01",
+    "kind": "banco",
+    "bank": "BCP",
+    "name": "BCP Cta. Cte. PEN",
+    "number": "570-2198834-0-62",
+    "cci": "002-570-002198834062-18",
+    "currency": "PEN",
+    "sede": "SED-01",
+    "opening": 18500,
+    "openingRate": null,
+    "openingDate": "2026-09-13",
+    "status": "activa"
+  },
+  {
+    "id": "CTA-02",
+    "kind": "banco",
+    "bank": "BCP",
+    "name": "BCP Cta. Cte. USD",
+    "number": "570-2198835-1-77",
+    "cci": "002-570-002198835177-14",
+    "currency": "USD",
+    "sede": "SED-01",
+    "opening": 1500,
+    "openingRate": 3.75,
+    "openingDate": "2026-09-13",
+    "status": "activa"
+  },
+  {
+    "id": "CTA-03",
+    "kind": "caja",
+    "bank": "",
+    "name": "Caja chica Trujillo",
+    "number": "",
+    "currency": "PEN",
+    "sede": "SED-01",
+    "fund": 800,
+    "custodian": "U04",
+    "opening": 800,
+    "openingRate": null,
+    "openingDate": "2026-09-13",
+    "status": "activa"
+  }
+]

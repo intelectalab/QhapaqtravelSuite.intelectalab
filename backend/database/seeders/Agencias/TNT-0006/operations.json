@@ -1,0 +1,210 @@
+[
+  {
+    "id": "OP-2026-0021",
+    "resId": "RES-2026-000027",
+    "title": "Walsh — Laguna 69, Chavín y Pastoruri",
+    "status": "completada",
+    "coordinator": "U03",
+    "createdAt": "2026-07-22",
+    "dateFrom": "2026-07-27",
+    "dateTo": "2026-07-29",
+    "tasks": [
+      {
+        "t": "Incluir al pasajero en las salidas compartidas",
+        "done": true
+      },
+      {
+        "t": "Emitir boletos del parque y del monumento",
+        "done": true
+      },
+      {
+        "t": "Encuesta de cierre",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-2701",
+        "date": "2026-07-27",
+        "time": "05:00",
+        "service": "Laguna 69 Full Day",
+        "guideId": "G02",
+        "driverId": "C01",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-07-27 04:58"
+      },
+      {
+        "serviceId": "RS-2702",
+        "date": "2026-07-28",
+        "time": "09:00",
+        "service": "Chavín de Huántar Full Day",
+        "guideId": "G03",
+        "driverId": "C01",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-07-28 08:55"
+      },
+      {
+        "serviceId": "RS-2703",
+        "date": "2026-07-29",
+        "time": "08:30",
+        "service": "Nevado Pastoruri Full Day",
+        "guideId": "G02",
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-07-29 08:31"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0017",
+    "resId": "RES-2026-000022",
+    "title": "Club Cumbres — aclimatación Churup y Laguna 69",
+    "status": "completada",
+    "coordinator": "U03",
+    "createdAt": "2026-06-20",
+    "dateFrom": "2026-07-04",
+    "dateTo": "2026-07-05",
+    "tasks": [
+      {
+        "t": "Confirmar guía de montaña para ambas jornadas",
+        "done": true
+      },
+      {
+        "t": "Reservar van privada de 9 pax",
+        "done": true
+      },
+      {
+        "t": "Llevar balón de oxígeno y oxímetro",
+        "done": true
+      },
+      {
+        "t": "Encuesta de cierre",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-2201",
+        "date": "2026-07-04",
+        "time": "07:00",
+        "service": "Laguna Churup Full Day",
+        "guideId": "G01",
+        "driverId": "C02",
+        "vehicleId": "V03",
+        "status": "completada",
+        "checkin": "2026-07-04 06:57"
+      },
+      {
+        "serviceId": "RS-2202",
+        "date": "2026-07-05",
+        "time": "05:00",
+        "service": "Laguna 69 Full Day",
+        "guideId": "G01",
+        "driverId": "C02",
+        "vehicleId": "V03",
+        "status": "completada",
+        "checkin": "2026-07-05 04:55"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0016",
+    "resId": "RES-2026-000021",
+    "title": "Brenner — Trekking Santa Cruz 4D/3N",
+    "status": "completada",
+    "coordinator": "U03",
+    "createdAt": "2026-05-29",
+    "dateFrom": "2026-06-08",
+    "dateTo": "2026-06-11",
+    "tasks": [
+      {
+        "t": "Confirmar arrieros y acémilas en Vaquería",
+        "done": true
+      },
+      {
+        "t": "Entregar equipo de campamento",
+        "done": true
+      },
+      {
+        "t": "Comprar boletos del parque (hasta 30 días)",
+        "done": true
+      },
+      {
+        "t": "Briefing de seguridad la noche previa",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-2101",
+        "date": "2026-06-08",
+        "time": "05:30",
+        "service": "Trekking Santa Cruz 4D/3N",
+        "guideId": "G03",
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-06-08 05:34"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0011",
+    "resId": "RES-2026-000014",
+    "title": "Colegio Los Pinos — viaje de estudios",
+    "status": "completada",
+    "coordinator": "U03",
+    "createdAt": "2026-04-10",
+    "dateFrom": "2026-04-23",
+    "dateTo": "2026-04-24",
+    "tasks": [
+      {
+        "t": "Reservar Coaster de 29 pax",
+        "done": true
+      },
+      {
+        "t": "Lista de alumnos y autorizaciones de padres",
+        "done": true
+      },
+      {
+        "t": "Boletos grupales del monumento y del parque",
+        "done": true
+      },
+      {
+        "t": "Almuerzo vegetariano para 2 alumnos",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1401",
+        "date": "2026-04-23",
+        "time": "07:00",
+        "service": "Chavín de Huántar Full Day",
+        "guideId": "G02",
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "completada",
+        "checkin": "2026-04-23 06:58"
+      },
+      {
+        "serviceId": "RS-1402",
+        "date": "2026-04-24",
+        "time": "08:00",
+        "service": "Lagunas de Llanganuco y Callejón de Huaylas",
+        "guideId": "G01",
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "completada",
+        "checkin": "2026-04-24 07:55"
+      }
+    ],
+    "evidence": []
+  }
+]

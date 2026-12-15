@@ -1,0 +1,4260 @@
+[
+  {
+    "id": "PRD-001",
+    "code": "PEM-TRF-APT",
+    "sku": "SV-TRF-001",
+    "name": "Traslado aeropuerto Puerto Maldonado (privado)",
+    "internalName": "Traslado APT privado",
+    "type": "TRASLADO",
+    "category": "Logística",
+    "subcategory": "Traslados",
+    "destId": "D21",
+    "secondary": [],
+    "status": "ACTIVE",
+    "short": "Recojo en el aeropuerto Padre Aldámiz y traslado privado al hotel o al puerto de embarque.",
+    "long": "Vehículo con aire acondicionado y conductor que espera con cartel. Incluye espera de hasta 60 minutos por retraso del vuelo.",
+    "durationValue": 1,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-004",
+    "minPax": 1,
+    "maxPax": 9,
+    "minAge": 0,
+    "maxAge": 99,
+    "advMin": 1,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "serviceId": "SRV-002",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Por tramo"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Aeropuerto — hotel o puerto",
+        "items": [
+          {
+            "time": "10:30",
+            "activity": "Recepción en el aeropuerto Padre Aldámiz",
+            "type": "Traslado",
+            "location": "Aeropuerto de Puerto Maldonado"
+          },
+          {
+            "time": "11:00",
+            "activity": "Llegada al hotel o al puerto Infierno",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Vehículo privado con aire acondicionado",
+      "Espera de hasta 60 min por retraso"
+    ],
+    "exclusions": [
+      "Propinas"
+    ],
+    "requirements": [
+      "Indicar número de vuelo"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 24 h antes. No-show 100%.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-011",
+        "type": "Venta",
+        "segment": "Pasajero",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 60,
+        "price": 118,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Precio por tramo y vehículo (hasta 4 pasajeros)"
+      },
+      {
+        "id": "TAR-012",
+        "type": "Venta",
+        "segment": "Pasajero",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 16,
+        "price": 30,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Tarifa en dólares por tramo"
+      }
+    ],
+    "availabilityModel": "POR_TRANSPORTE",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-002",
+        "relation": "Complementario"
+      },
+      {
+        "productId": "PRD-003",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-01-21",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Traslado aeropuerto Puerto Maldonado (privado)",
+          "type": "TRASLADO",
+          "category": "Logística",
+          "subcategory": "Traslados",
+          "destId": "D21",
+          "durationValue": 1,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-002",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Por tramo"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Aeropuerto — hotel o puerto",
+              "items": [
+                {
+                  "time": "10:30",
+                  "activity": "Recepción en el aeropuerto Padre Aldámiz",
+                  "type": "Traslado",
+                  "location": "Aeropuerto de Puerto Maldonado"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Llegada al hotel o al puerto Infierno",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-011",
+              "type": "Venta",
+              "segment": "Pasajero",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 60,
+              "price": 118,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Precio por tramo y vehículo (hasta 4 pasajeros)"
+            },
+            {
+              "id": "TAR-012",
+              "type": "Venta",
+              "segment": "Pasajero",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 16,
+              "price": 30,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Tarifa en dólares por tramo"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 24 h antes. No-show 100%.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Vehículo privado con aire acondicionado",
+            "Espera de hasta 60 min por retraso"
+          ],
+          "exclusions": [
+            "Propinas"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Traslado aeropuerto Puerto Maldonado",
+      "description": "Traslado privado del aeropuerto de Puerto Maldonado al hotel o puerto.",
+      "slug": "traslado-aeropuerto-puerto-maldonado"
+    },
+    "faqs": [],
+    "hue": 205,
+    "seasons": [],
+    "createdAt": "2026-01-21",
+    "updatedAt": "2026-01-21",
+    "gallery": [
+      {
+        "hue": 205,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 233,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 165,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 9,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-002",
+    "code": "TAM-PKG-3D2N",
+    "sku": "SV-PKG-3D2N",
+    "name": "Tambopata Clásico 3D/2N — Posada Amazonas",
+    "internalName": "Clásico Posada 3D",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Ecoturismo",
+    "destId": "D22",
+    "secondary": [
+      "D21"
+    ],
+    "status": "ACTIVE",
+    "short": "Dos noches en lodge sobre el río Tambopata con caminatas, cocha y torre de observación.",
+    "long": "Programa clásico de selva baja: navegación por el río Tambopata, caminata a la cocha Tres Chimbadas con lobos de río, torre de dosel de 30 m y caminata nocturna. Alojamiento en Posada Amazonas con pensión completa.",
+    "durationValue": 3,
+    "durationUnit": "días",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-002",
+    "minPax": 1,
+    "maxPax": 20,
+    "minAge": 3,
+    "maxAge": 80,
+    "advMin": 3,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 35,
+    "components": [
+      {
+        "serviceId": "SRV-001",
+        "qty": 2,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Llegada y salida"
+      },
+      {
+        "serviceId": "SRV-003",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-008",
+        "qty": 2,
+        "unit": "habitación",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": "2 noches, base doble"
+      },
+      {
+        "serviceId": "SRV-006",
+        "qty": 2,
+        "unit": "servicio",
+        "order": 5,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Puerto Maldonado — río Tambopata — Posada Amazonas",
+        "items": [
+          {
+            "time": "10:30",
+            "activity": "Recepción en el aeropuerto y traslado al puerto Infierno",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          },
+          {
+            "time": "12:00",
+            "activity": "Navegación por el río Tambopata con almuerzo a bordo",
+            "type": "Transporte",
+            "location": "Río Tambopata"
+          },
+          {
+            "time": "15:30",
+            "activity": "Llegada al lodge y caminata de interpretación",
+            "type": "Guía",
+            "location": "Posada Amazonas"
+          },
+          {
+            "time": "19:30",
+            "activity": "Cena",
+            "type": "Alimentación",
+            "location": "Posada Amazonas"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Cocha Tres Chimbadas y torre de dosel",
+        "items": [
+          {
+            "time": "05:00",
+            "activity": "Salida a la cocha Tres Chimbadas en catamarán",
+            "type": "Actividad",
+            "location": "Cocha Tres Chimbadas"
+          },
+          {
+            "time": "11:00",
+            "activity": "Torre de observación de 30 m",
+            "type": "Guía",
+            "location": "Posada Amazonas"
+          },
+          {
+            "time": "20:00",
+            "activity": "Caminata nocturna",
+            "type": "Guía",
+            "location": "Posada Amazonas"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Retorno a Puerto Maldonado",
+        "items": [
+          {
+            "time": "06:30",
+            "activity": "Desayuno y navegación de retorno",
+            "type": "Transporte",
+            "location": "Río Tambopata"
+          },
+          {
+            "time": "10:00",
+            "activity": "Traslado al aeropuerto",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Traslados aeropuerto ⇄ puerto",
+      "Bote por el río Tambopata",
+      "2 noches en Posada Amazonas con pensión completa",
+      "Guía naturalista bilingüe",
+      "Ingreso a la reserva"
+    ],
+    "exclusions": [
+      "Vuelos",
+      "Bebidas alcohólicas",
+      "Propinas",
+      "Seguro de viaje"
+    ],
+    "requirements": [
+      "Vacuna contra la fiebre amarilla recomendada",
+      "Repelente, linterna y botas de caña (el lodge presta botas)",
+      "Documento de identidad para el registro SERNANP"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-021",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 300,
+        "price": 420,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-022",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 225,
+        "price": 315,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-023",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 300,
+        "price": 360,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-024",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 980,
+        "price": 1475,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Tarifa nacional para residentes en Perú (incluye IGV)"
+      },
+      {
+        "id": "TAR-025",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 740,
+        "price": 1121,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Tarifa nacional para residentes en Perú (incluye IGV)"
+      },
+      {
+        "id": "TAR-026",
+        "type": "Grupal",
+        "segment": "Grupo",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 900,
+        "price": 1298,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Grupos escolares desde 20 pasajeros (incluye IGV)"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-003",
+        "relation": "Upgrade"
+      },
+      {
+        "productId": "PRD-004",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-01-22",
+        "user": "U02",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Tambopata Clásico 3D/2N — Posada Amazonas",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Ecoturismo",
+          "destId": "D22",
+          "durationValue": 3,
+          "durationUnit": "días",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-002",
+          "components": [
+            {
+              "serviceId": "SRV-001",
+              "qty": 2,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Llegada y salida"
+            },
+            {
+              "serviceId": "SRV-003",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-008",
+              "qty": 2,
+              "unit": "habitación",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": "2 noches, base doble"
+            },
+            {
+              "serviceId": "SRV-006",
+              "qty": 2,
+              "unit": "servicio",
+              "order": 5,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Puerto Maldonado — río Tambopata — Posada Amazonas",
+              "items": [
+                {
+                  "time": "10:30",
+                  "activity": "Recepción en el aeropuerto y traslado al puerto Infierno",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                },
+                {
+                  "time": "12:00",
+                  "activity": "Navegación por el río Tambopata con almuerzo a bordo",
+                  "type": "Transporte",
+                  "location": "Río Tambopata"
+                },
+                {
+                  "time": "15:30",
+                  "activity": "Llegada al lodge y caminata de interpretación",
+                  "type": "Guía",
+                  "location": "Posada Amazonas"
+                },
+                {
+                  "time": "19:30",
+                  "activity": "Cena",
+                  "type": "Alimentación",
+                  "location": "Posada Amazonas"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Cocha Tres Chimbadas y torre de dosel",
+              "items": [
+                {
+                  "time": "05:00",
+                  "activity": "Salida a la cocha Tres Chimbadas en catamarán",
+                  "type": "Actividad",
+                  "location": "Cocha Tres Chimbadas"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Torre de observación de 30 m",
+                  "type": "Guía",
+                  "location": "Posada Amazonas"
+                },
+                {
+                  "time": "20:00",
+                  "activity": "Caminata nocturna",
+                  "type": "Guía",
+                  "location": "Posada Amazonas"
+                }
+              ]
+            },
+            {
+              "day": 3,
+              "title": "Retorno a Puerto Maldonado",
+              "items": [
+                {
+                  "time": "06:30",
+                  "activity": "Desayuno y navegación de retorno",
+                  "type": "Transporte",
+                  "location": "Río Tambopata"
+                },
+                {
+                  "time": "10:00",
+                  "activity": "Traslado al aeropuerto",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-021",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 300,
+              "price": 420,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-022",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 225,
+              "price": 315,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-023",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 300,
+              "price": 360,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-024",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 980,
+              "price": 1475,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Tarifa nacional para residentes en Perú (incluye IGV)"
+            },
+            {
+              "id": "TAR-025",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 740,
+              "price": 1121,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Tarifa nacional para residentes en Perú (incluye IGV)"
+            },
+            {
+              "id": "TAR-026",
+              "type": "Grupal",
+              "segment": "Grupo",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 900,
+              "price": 1298,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Grupos escolares desde 20 pasajeros (incluye IGV)"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Traslados aeropuerto ⇄ puerto",
+            "Bote por el río Tambopata",
+            "2 noches en Posada Amazonas con pensión completa",
+            "Guía naturalista bilingüe",
+            "Ingreso a la reserva"
+          ],
+          "exclusions": [
+            "Vuelos",
+            "Bebidas alcohólicas",
+            "Propinas",
+            "Seguro de viaje"
+          ],
+          "markupPct": 35
+        }
+      }
+    ],
+    "promotions": [
+      {
+        "id": "PROMO-21",
+        "name": "Selva en temporada de lluvias",
+        "kind": "Descuento %",
+        "value": 7,
+        "from": "2026-12-16",
+        "to": "2027-03-31",
+        "channel": "E-commerce",
+        "code": "SELVAVERDE7",
+        "status": "activa"
+      }
+    ],
+    "b2b": [],
+    "seo": {
+      "title": "Tambopata 3D/2N en Posada Amazonas",
+      "description": "Paquete de 3 días y 2 noches en la Reserva Nacional Tambopata.",
+      "slug": "tambopata-3d2n-posada-amazonas"
+    },
+    "faqs": [
+      {
+        "q": "¿Hay electricidad en el lodge?",
+        "a": "Sí, en áreas comunes y por horario; lleva linterna para la noche."
+      },
+      {
+        "q": "¿Se necesita vacuna?",
+        "a": "Se recomienda la vacuna contra la fiebre amarilla al menos 10 días antes."
+      }
+    ],
+    "hue": 132,
+    "availability": {
+      "ranges": [
+        {
+          "id": "RG-0201",
+          "from": "2026-09-30",
+          "to": "2026-12-22",
+          "status": "disponible",
+          "capacityPerDay": 20,
+          "note": "Salidas diarias"
+        },
+        {
+          "id": "RG-0202",
+          "from": "2026-12-23",
+          "to": "2027-01-02",
+          "status": "agotado",
+          "capacityPerDay": 0,
+          "note": "Fiestas de fin de año: lodge completo"
+        }
+      ],
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cutoffHours": 72
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 75,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 2,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Infantes (0–2 años) comparten cama con un adulto; recomendamos consultar al pediatra por la vacuna contra la fiebre amarilla."
+    },
+    "addons": [
+      {
+        "id": "ADD-0201",
+        "name": "Noche adicional en Posada Amazonas",
+        "category": "Extensión",
+        "price": 140,
+        "currency": "USD",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-002"
+      },
+      {
+        "id": "ADD-0202",
+        "name": "Canopy y puentes colgantes",
+        "category": "Experiencia",
+        "price": 48,
+        "currency": "USD",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-009"
+      }
+    ],
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 30,
+      "balanceDueDays": 15,
+      "note": "El adelanto confirma las noches en el lodge."
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": true,
+      "points": [
+        "Aeropuerto de Puerto Maldonado (indique vuelo de llegada)",
+        "Hotel en Puerto Maldonado"
+      ]
+    },
+    "seasons": [],
+    "createdAt": "2026-01-22",
+    "updatedAt": "2026-08-04",
+    "gallery": [
+      {
+        "hue": 132,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 160,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 92,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 20,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-003",
+    "code": "TAM-PKG-4D3N",
+    "sku": "SV-PKG-4D3N",
+    "name": "Tambopata Expedición 4D/3N — Refugio Amazonas y collpa Chuncho",
+    "internalName": "Expedición Refugio 4D",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Fauna",
+    "destId": "D22",
+    "secondary": [
+      "D24",
+      "D21"
+    ],
+    "status": "ACTIVE",
+    "short": "Tres noches en Refugio Amazonas con salida al amanecer a la collpa de guacamayos Chuncho.",
+    "long": "Expedición río arriba hasta Refugio Amazonas. Incluye la collpa Chuncho al amanecer, la torre de dosel, caminata nocturna y la cocha Condenado. Pensión completa y guía naturalista exclusivo para el grupo.",
+    "durationValue": 4,
+    "durationUnit": "días",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-001",
+    "minPax": 1,
+    "maxPax": 16,
+    "minAge": 5,
+    "maxAge": 75,
+    "advMin": 5,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 38,
+    "components": [
+      {
+        "serviceId": "SRV-001",
+        "qty": 2,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Llegada y salida"
+      },
+      {
+        "serviceId": "SRV-003",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-007",
+        "qty": 3,
+        "unit": "habitación",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": "3 noches, base doble"
+      },
+      {
+        "serviceId": "SRV-012",
+        "qty": 1,
+        "unit": "pax",
+        "order": 5,
+        "required": true,
+        "included": true,
+        "notes": "Collpa Chuncho día 3"
+      },
+      {
+        "serviceId": "SRV-006",
+        "qty": 4,
+        "unit": "servicio",
+        "order": 6,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Puerto Maldonado — Refugio Amazonas",
+        "items": [
+          {
+            "time": "10:30",
+            "activity": "Recepción en el aeropuerto y traslado al puerto Infierno",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          },
+          {
+            "time": "12:00",
+            "activity": "Navegación de 3 h por el río Tambopata",
+            "type": "Transporte",
+            "location": "Río Tambopata"
+          },
+          {
+            "time": "16:00",
+            "activity": "Check-in y caminata de interpretación",
+            "type": "Hotel",
+            "location": "Refugio Amazonas"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Torre de dosel y cocha Condenado",
+        "items": [
+          {
+            "time": "05:30",
+            "activity": "Torre de observación de 25 m",
+            "type": "Guía",
+            "location": "Refugio Amazonas"
+          },
+          {
+            "time": "09:00",
+            "activity": "Cocha Condenado en catamarán",
+            "type": "Actividad",
+            "location": "Cocha Condenado"
+          },
+          {
+            "time": "20:00",
+            "activity": "Caminata nocturna",
+            "type": "Guía",
+            "location": "Refugio Amazonas"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Collpa de guacamayos Chuncho",
+        "items": [
+          {
+            "time": "04:30",
+            "activity": "Salida en bote a la collpa Chuncho",
+            "type": "Transporte",
+            "location": "Collpa Chuncho"
+          },
+          {
+            "time": "06:00",
+            "activity": "Observación de guacamayos y loros",
+            "type": "Actividad",
+            "location": "Collpa Chuncho"
+          },
+          {
+            "time": "13:00",
+            "activity": "Almuerzo y tarde libre en el lodge",
+            "type": "Libre",
+            "location": "Refugio Amazonas"
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Retorno",
+        "items": [
+          {
+            "time": "06:00",
+            "activity": "Navegación de retorno al puerto Infierno",
+            "type": "Transporte",
+            "location": "Río Tambopata"
+          },
+          {
+            "time": "10:30",
+            "activity": "Traslado al aeropuerto",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Traslados aeropuerto ⇄ puerto",
+      "Bote por el río Tambopata",
+      "3 noches en Refugio Amazonas con pensión completa",
+      "Salida a la collpa Chuncho",
+      "Guía naturalista bilingüe",
+      "Ingreso a la reserva"
+    ],
+    "exclusions": [
+      "Vuelos",
+      "Bebidas",
+      "Propinas",
+      "Seguro de viaje"
+    ],
+    "requirements": [
+      "Vacuna contra la fiebre amarilla recomendada",
+      "Condición física: moderada (salida 04:30 el día 3)",
+      "Documento de identidad para el registro SERNANP"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 20 días antes. 50% entre 19 y 8 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-031",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 495,
+        "price": 690,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-032",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 370,
+        "price": 520,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-033",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 495,
+        "price": 600,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-034",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 1420,
+        "price": 2124,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Tarifa nacional para residentes en Perú (incluye IGV)"
+      },
+      {
+        "id": "TAR-035",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 1420,
+        "price": 1947,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Empresas e instituciones con contrato (incluye IGV)"
+      },
+      {
+        "id": "TAR-036",
+        "type": "Promocional",
+        "segment": "Adulto",
+        "channel": "E-commerce",
+        "currency": "USD",
+        "cost": 495,
+        "price": 649,
+        "validFrom": "2026-10-01",
+        "validTo": "2026-11-30",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Precio web en temporada media"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-002",
+        "relation": "Alternativo"
+      },
+      {
+        "productId": "PRD-006",
+        "relation": "Cross-sell"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-01-22",
+        "user": "U02",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Tambopata Expedición 4D/3N — Refugio Amazonas y collpa Chuncho",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Fauna",
+          "destId": "D22",
+          "durationValue": 4,
+          "durationUnit": "días",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-001",
+          "components": [
+            {
+              "serviceId": "SRV-001",
+              "qty": 2,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Llegada y salida"
+            },
+            {
+              "serviceId": "SRV-003",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-007",
+              "qty": 3,
+              "unit": "habitación",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": "3 noches, base doble"
+            },
+            {
+              "serviceId": "SRV-012",
+              "qty": 1,
+              "unit": "pax",
+              "order": 5,
+              "required": true,
+              "included": true,
+              "notes": "Collpa Chuncho día 3"
+            },
+            {
+              "serviceId": "SRV-006",
+              "qty": 4,
+              "unit": "servicio",
+              "order": 6,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Puerto Maldonado — Refugio Amazonas",
+              "items": [
+                {
+                  "time": "10:30",
+                  "activity": "Recepción en el aeropuerto y traslado al puerto Infierno",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                },
+                {
+                  "time": "12:00",
+                  "activity": "Navegación de 3 h por el río Tambopata",
+                  "type": "Transporte",
+                  "location": "Río Tambopata"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Check-in y caminata de interpretación",
+                  "type": "Hotel",
+                  "location": "Refugio Amazonas"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Torre de dosel y cocha Condenado",
+              "items": [
+                {
+                  "time": "05:30",
+                  "activity": "Torre de observación de 25 m",
+                  "type": "Guía",
+                  "location": "Refugio Amazonas"
+                },
+                {
+                  "time": "09:00",
+                  "activity": "Cocha Condenado en catamarán",
+                  "type": "Actividad",
+                  "location": "Cocha Condenado"
+                },
+                {
+                  "time": "20:00",
+                  "activity": "Caminata nocturna",
+                  "type": "Guía",
+                  "location": "Refugio Amazonas"
+                }
+              ]
+            },
+            {
+              "day": 3,
+              "title": "Collpa de guacamayos Chuncho",
+              "items": [
+                {
+                  "time": "04:30",
+                  "activity": "Salida en bote a la collpa Chuncho",
+                  "type": "Transporte",
+                  "location": "Collpa Chuncho"
+                },
+                {
+                  "time": "06:00",
+                  "activity": "Observación de guacamayos y loros",
+                  "type": "Actividad",
+                  "location": "Collpa Chuncho"
+                },
+                {
+                  "time": "13:00",
+                  "activity": "Almuerzo y tarde libre en el lodge",
+                  "type": "Libre",
+                  "location": "Refugio Amazonas"
+                }
+              ]
+            },
+            {
+              "day": 4,
+              "title": "Retorno",
+              "items": [
+                {
+                  "time": "06:00",
+                  "activity": "Navegación de retorno al puerto Infierno",
+                  "type": "Transporte",
+                  "location": "Río Tambopata"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Traslado al aeropuerto",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-031",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 495,
+              "price": 690,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-032",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 370,
+              "price": 520,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-033",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 495,
+              "price": 600,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-034",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 1420,
+              "price": 2124,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Tarifa nacional para residentes en Perú (incluye IGV)"
+            },
+            {
+              "id": "TAR-035",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 1420,
+              "price": 1947,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Empresas e instituciones con contrato (incluye IGV)"
+            },
+            {
+              "id": "TAR-036",
+              "type": "Promocional",
+              "segment": "Adulto",
+              "channel": "E-commerce",
+              "currency": "USD",
+              "cost": 495,
+              "price": 649,
+              "validFrom": "2026-10-01",
+              "validTo": "2026-11-30",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Precio web en temporada media"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 20 días antes. 50% entre 19 y 8 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Traslados aeropuerto ⇄ puerto",
+            "Bote por el río Tambopata",
+            "3 noches en Refugio Amazonas con pensión completa",
+            "Salida a la collpa Chuncho",
+            "Guía naturalista bilingüe",
+            "Ingreso a la reserva"
+          ],
+          "exclusions": [
+            "Vuelos",
+            "Bebidas",
+            "Propinas",
+            "Seguro de viaje"
+          ],
+          "markupPct": 38
+        }
+      }
+    ],
+    "promotions": [
+      {
+        "id": "PROMO-31",
+        "name": "Grupo 4+",
+        "kind": "Descuento por cantidad",
+        "value": 8,
+        "from": "2026-01-20",
+        "to": "2026-12-31",
+        "channel": "Todos",
+        "code": "",
+        "status": "activa"
+      }
+    ],
+    "b2b": [],
+    "seo": {
+      "title": "Tambopata 4D/3N con collpa Chuncho",
+      "description": "Expedición de 4 días en Refugio Amazonas con visita a la collpa de guacamayos Chuncho.",
+      "slug": "tambopata-4d3n-collpa-chuncho"
+    },
+    "faqs": [
+      {
+        "q": "¿Cuándo se ven más guacamayos en la collpa?",
+        "a": "Entre julio y octubre la actividad es mayor; la salida es al amanecer."
+      },
+      {
+        "q": "¿Pueden viajar niños?",
+        "a": "Sí, desde 5 años; el día de la collpa implica levantarse a las 04:00."
+      }
+    ],
+    "hue": 96,
+    "availability": {
+      "ranges": [
+        {
+          "id": "RG-0301",
+          "from": "2026-09-30",
+          "to": "2026-12-20",
+          "status": "disponible",
+          "capacityPerDay": 16,
+          "note": ""
+        },
+        {
+          "id": "RG-0302",
+          "from": "2026-11-02",
+          "to": "2026-11-04",
+          "status": "cerrado",
+          "capacityPerDay": 0,
+          "note": "Lodge reservado para un grupo de investigación"
+        }
+      ],
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cutoffHours": 120
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 5,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 75,
+      "infantMaxAge": 4,
+      "infantPays": false,
+      "infantAllowed": false,
+      "maxChildrenPerAdult": 2,
+      "maxInfantsPerAdult": 0,
+      "minAdults": 1,
+      "note": "Salida a la collpa a las 04:30: no se aceptan menores de 5 años."
+    },
+    "addons": [
+      {
+        "id": "ADD-0301",
+        "name": "Cena privada a orillas del río",
+        "category": "Experiencia",
+        "price": 55,
+        "currency": "USD",
+        "per": "pax",
+        "appliesTo": [
+          "ADT"
+        ],
+        "optional": true,
+        "providerId": "PRV-001"
+      },
+      {
+        "id": "ADD-0302",
+        "name": "Guía especialista en aves (día completo)",
+        "category": "Servicio",
+        "price": 60,
+        "currency": "USD",
+        "per": "reserva",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-006"
+      }
+    ],
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 50,
+      "balanceDueDays": 10,
+      "note": "Las noches en el lodge se prepagan con el adelanto."
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": true,
+      "points": [
+        "Aeropuerto de Puerto Maldonado (indique vuelo de llegada)",
+        "Hotel en Puerto Maldonado"
+      ]
+    },
+    "seasons": [],
+    "createdAt": "2026-01-22",
+    "updatedAt": "2026-09-02",
+    "gallery": [
+      {
+        "hue": 96,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 124,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 56,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 16,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-004",
+    "code": "PEM-SAN-FD",
+    "sku": "SV-SAN-001",
+    "name": "Lago Sandoval Full Day",
+    "internalName": "Sandoval compartido",
+    "type": "EXCURSIÓN",
+    "category": "Naturaleza",
+    "subcategory": "Fauna",
+    "destId": "D23",
+    "secondary": [
+      "D25"
+    ],
+    "status": "ACTIVE",
+    "short": "Navegación por el río Madre de Dios, caminata de 3 km y paseo en canoa por el lago Sandoval.",
+    "long": "Salida desde el puerto Capitanía. Caminata por el bosque hasta el lago, paseo en canoa entre aguajales buscando lobos de río, guacamayos y shanshos. Almuerzo regional incluido.",
+    "durationValue": 9,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-005",
+    "minPax": 2,
+    "maxPax": 16,
+    "minAge": 4,
+    "maxAge": 80,
+    "advMin": 1,
+    "advMax": 180,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 45,
+    "components": [
+      {
+        "serviceId": "SRV-004",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 07:30"
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-011",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-006",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Puerto Maldonado — Lago Sandoval — Puerto Maldonado",
+        "items": [
+          {
+            "time": "07:30",
+            "activity": "Embarque en puerto Capitanía",
+            "type": "Transporte",
+            "location": "Puerto Maldonado"
+          },
+          {
+            "time": "08:15",
+            "activity": "Caminata de 3 km hasta el lago",
+            "type": "Guía",
+            "location": "Reserva Nacional Tambopata"
+          },
+          {
+            "time": "09:30",
+            "activity": "Paseo en canoa por el lago Sandoval",
+            "type": "Actividad",
+            "location": "Lago Sandoval"
+          },
+          {
+            "time": "13:00",
+            "activity": "Almuerzo regional",
+            "type": "Alimentación",
+            "location": "Puerto Maldonado"
+          },
+          {
+            "time": "16:30",
+            "activity": "Retorno al puerto",
+            "type": "Transporte",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Bote ida y vuelta",
+      "Canoa en el lago",
+      "Guía naturalista",
+      "Almuerzo regional",
+      "Ingreso a la reserva"
+    ],
+    "exclusions": [
+      "Recojo del hotel (opcional)",
+      "Propinas"
+    ],
+    "requirements": [
+      "Edad mínima 4 años",
+      "Ropa ligera de manga larga y repelente"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-041",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 140,
+        "price": 236,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Incluye IGV"
+      },
+      {
+        "id": "TAR-042",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "PEN",
+        "cost": 140,
+        "price": 200,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-043",
+        "type": "Promocional",
+        "segment": "Adulto",
+        "channel": "E-commerce",
+        "currency": "PEN",
+        "cost": 140,
+        "price": 219,
+        "validFrom": "2026-09-15",
+        "validTo": "2026-11-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-044",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 38,
+        "price": 65,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Tarifa en dólares para extranjeros"
+      }
+    ],
+    "availabilityModel": "POR_SALIDA",
+    "departures": [
+      {
+        "id": "SAL-0401",
+        "date": "2026-09-30",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 6,
+        "status": "abierta",
+        "guideId": "G05",
+        "vehicleId": "V02",
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0402",
+        "date": "2026-10-01",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 11,
+        "status": "abierta",
+        "guideId": "G01",
+        "vehicleId": "V02",
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0403",
+        "date": "2026-10-03",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 8,
+        "status": "abierta",
+        "guideId": "G05",
+        "vehicleId": "V01",
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0404",
+        "date": "2026-10-05",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 4,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0405",
+        "date": "2026-10-07",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 16,
+        "status": "completa",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0406",
+        "date": "2026-10-10",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 9,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0407",
+        "date": "2026-10-12",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 3,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0408",
+        "date": "2026-10-14",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 12,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0409",
+        "date": "2026-10-17",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 5,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0410",
+        "date": "2026-10-19",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 7,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0411",
+        "date": "2026-10-22",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 2,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0412",
+        "date": "2026-10-24",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 10,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0413",
+        "date": "2026-10-28",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 6,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0414",
+        "date": "2026-10-31",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 4,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0415",
+        "date": "2026-11-04",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 8,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0416",
+        "date": "2026-11-07",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 3,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0417",
+        "date": "2026-11-11",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 5,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0418",
+        "date": "2026-11-14",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 9,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0419",
+        "date": "2026-11-18",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 2,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0420",
+        "date": "2026-11-21",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 6,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0421",
+        "date": "2026-11-25",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 4,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0422",
+        "date": "2026-11-28",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 7,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0423",
+        "date": "2026-12-02",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 3,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0424",
+        "date": "2026-12-05",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 2,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0425",
+        "date": "2026-12-09",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 5,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      },
+      {
+        "id": "SAL-0426",
+        "date": "2026-12-12",
+        "time": "07:30",
+        "capacity": 16,
+        "sold": 1,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Puerto Capitanía (malecón del río Madre de Dios)",
+        "ret": "Puerto Capitanía"
+      }
+    ],
+    "related": [
+      {
+        "productId": "PRD-009",
+        "relation": "Upgrade"
+      },
+      {
+        "productId": "PRD-006",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-01-23",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Lago Sandoval Full Day",
+          "type": "EXCURSIÓN",
+          "category": "Naturaleza",
+          "subcategory": "Fauna",
+          "destId": "D23",
+          "durationValue": 9,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-005",
+          "components": [
+            {
+              "serviceId": "SRV-004",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 07:30"
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-011",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-006",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Puerto Maldonado — Lago Sandoval — Puerto Maldonado",
+              "items": [
+                {
+                  "time": "07:30",
+                  "activity": "Embarque en puerto Capitanía",
+                  "type": "Transporte",
+                  "location": "Puerto Maldonado"
+                },
+                {
+                  "time": "08:15",
+                  "activity": "Caminata de 3 km hasta el lago",
+                  "type": "Guía",
+                  "location": "Reserva Nacional Tambopata"
+                },
+                {
+                  "time": "09:30",
+                  "activity": "Paseo en canoa por el lago Sandoval",
+                  "type": "Actividad",
+                  "location": "Lago Sandoval"
+                },
+                {
+                  "time": "13:00",
+                  "activity": "Almuerzo regional",
+                  "type": "Alimentación",
+                  "location": "Puerto Maldonado"
+                },
+                {
+                  "time": "16:30",
+                  "activity": "Retorno al puerto",
+                  "type": "Transporte",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-041",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 140,
+              "price": 236,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Incluye IGV"
+            },
+            {
+              "id": "TAR-042",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "PEN",
+              "cost": 140,
+              "price": 200,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-043",
+              "type": "Promocional",
+              "segment": "Adulto",
+              "channel": "E-commerce",
+              "currency": "PEN",
+              "cost": 140,
+              "price": 219,
+              "validFrom": "2026-09-15",
+              "validTo": "2026-11-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-044",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 38,
+              "price": 65,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Tarifa en dólares para extranjeros"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Bote ida y vuelta",
+            "Canoa en el lago",
+            "Guía naturalista",
+            "Almuerzo regional",
+            "Ingreso a la reserva"
+          ],
+          "exclusions": [
+            "Recojo del hotel (opcional)",
+            "Propinas"
+          ],
+          "markupPct": 45
+        }
+      }
+    ],
+    "promotions": [
+      {
+        "id": "PROMO-41",
+        "name": "Primavera amazónica",
+        "kind": "Descuento %",
+        "value": 7,
+        "from": "2026-09-15",
+        "to": "2026-11-30",
+        "channel": "E-commerce",
+        "code": "SANDOVAL7",
+        "status": "activa"
+      }
+    ],
+    "b2b": [],
+    "seo": {
+      "title": "Lago Sandoval Full Day",
+      "description": "Excursión de día completo al lago Sandoval desde Puerto Maldonado.",
+      "slug": "lago-sandoval-full-day"
+    },
+    "faqs": [
+      {
+        "q": "¿Es seguro ver lobos de río?",
+        "a": "Sí, se observan desde la canoa a distancia; el guía conoce los horarios de la familia del lago."
+      }
+    ],
+    "hue": 168,
+    "availability": {
+      "ranges": [
+        {
+          "id": "RG-0401",
+          "from": "2026-09-30",
+          "to": "2026-12-15",
+          "status": "disponible",
+          "capacityPerDay": 16,
+          "note": "Salidas según calendario"
+        }
+      ],
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cutoffHours": 18
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 4,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 70,
+      "infantMaxAge": 3,
+      "infantPays": false,
+      "infantAllowed": false,
+      "maxChildrenPerAdult": 2,
+      "maxInfantsPerAdult": 0,
+      "minAdults": 1,
+      "note": "Caminata de 3 km por sendero con barro: no se aceptan infantes."
+    },
+    "addons": [
+      {
+        "id": "ADD-0401",
+        "name": "Recojo en hotel de Puerto Maldonado",
+        "category": "Transporte",
+        "price": 15,
+        "currency": "PEN",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-004"
+      },
+      {
+        "id": "ADD-0402",
+        "name": "Alquiler de botas de jebe",
+        "category": "Servicio",
+        "price": 10,
+        "currency": "PEN",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true
+      }
+    ],
+    "payment": {
+      "modes": [
+        "total"
+      ],
+      "depositPct": 100,
+      "balanceDueDays": 0
+    },
+    "pickup": {
+      "required": false,
+      "askFlight": false,
+      "points": [
+        "Puerto Capitanía (punto de encuentro)",
+        "Recojo en hotel de Puerto Maldonado"
+      ]
+    },
+    "seasons": [],
+    "createdAt": "2026-01-23",
+    "updatedAt": "2026-01-23",
+    "gallery": [
+      {
+        "hue": 168,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 196,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 128,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 16,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-005",
+    "code": "TAM-CHU-EXP",
+    "sku": "SV-CHU-001",
+    "name": "Collpa de guacamayos Chuncho al amanecer",
+    "internalName": "Collpa Chuncho",
+    "type": "EXPERIENCIA",
+    "category": "Naturaleza",
+    "subcategory": "Fauna",
+    "destId": "D24",
+    "secondary": [
+      "D22"
+    ],
+    "status": "ACTIVE",
+    "short": "Salida en bote a las 04:30 para ver cientos de guacamayos y loros en la collpa de arcilla.",
+    "long": "Experiencia para huéspedes de lodges del río Tambopata. Navegación río arriba y observación desde el escondite frente a la collpa; desayuno en el bote.",
+    "durationValue": 8,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-005",
+    "minPax": 2,
+    "maxPax": 12,
+    "minAge": 5,
+    "maxAge": 75,
+    "advMin": 2,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "serviceId": "SRV-012",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 04:30"
+      },
+      {
+        "serviceId": "SRV-006",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Lodge — collpa Chuncho — lodge",
+        "items": [
+          {
+            "time": "04:30",
+            "activity": "Salida en bote desde el lodge",
+            "type": "Transporte",
+            "location": "Río Tambopata"
+          },
+          {
+            "time": "06:00",
+            "activity": "Observación en la collpa Chuncho",
+            "type": "Actividad",
+            "location": "Collpa Chuncho"
+          },
+          {
+            "time": "08:00",
+            "activity": "Desayuno en el bote",
+            "type": "Alimentación",
+            "location": "Río Tambopata"
+          },
+          {
+            "time": "12:00",
+            "activity": "Retorno al lodge",
+            "type": "Transporte",
+            "location": "Refugio Amazonas"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Bote",
+      "Guía naturalista",
+      "Desayuno tipo box"
+    ],
+    "exclusions": [
+      "Alojamiento",
+      "Propinas"
+    ],
+    "requirements": [
+      "Estar alojado en un lodge del río Tambopata"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 72 h antes. Si la lluvia impide la salida se reprograma o se reembolsa el 100%.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-051",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 60,
+        "price": 85,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-052",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 60,
+        "price": 72,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-053",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 140,
+        "price": 236,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Incluye IGV"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-003",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-02-03",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Collpa de guacamayos Chuncho al amanecer",
+          "type": "EXPERIENCIA",
+          "category": "Naturaleza",
+          "subcategory": "Fauna",
+          "destId": "D24",
+          "durationValue": 8,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-005",
+          "components": [
+            {
+              "serviceId": "SRV-012",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 04:30"
+            },
+            {
+              "serviceId": "SRV-006",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Lodge — collpa Chuncho — lodge",
+              "items": [
+                {
+                  "time": "04:30",
+                  "activity": "Salida en bote desde el lodge",
+                  "type": "Transporte",
+                  "location": "Río Tambopata"
+                },
+                {
+                  "time": "06:00",
+                  "activity": "Observación en la collpa Chuncho",
+                  "type": "Actividad",
+                  "location": "Collpa Chuncho"
+                },
+                {
+                  "time": "08:00",
+                  "activity": "Desayuno en el bote",
+                  "type": "Alimentación",
+                  "location": "Río Tambopata"
+                },
+                {
+                  "time": "12:00",
+                  "activity": "Retorno al lodge",
+                  "type": "Transporte",
+                  "location": "Refugio Amazonas"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-051",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 60,
+              "price": 85,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-052",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 60,
+              "price": 72,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-053",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 140,
+              "price": 236,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Incluye IGV"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 72 h antes. Si la lluvia impide la salida se reprograma o se reembolsa el 100%.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Bote",
+            "Guía naturalista",
+            "Desayuno tipo box"
+          ],
+          "exclusions": [
+            "Alojamiento",
+            "Propinas"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Collpa Chuncho",
+      "description": "",
+      "slug": "collpa-chuncho"
+    },
+    "faqs": [],
+    "hue": 24,
+    "seasons": [],
+    "createdAt": "2026-02-03",
+    "updatedAt": "2026-02-03",
+    "gallery": [
+      {
+        "hue": 24,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 52,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 344,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 12,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-006",
+    "code": "TAM-CAN-EXP",
+    "sku": "SV-CAN-001",
+    "name": "Canopy y puentes colgantes en Tambopata",
+    "internalName": "Canopy",
+    "type": "EXPERIENCIA",
+    "category": "Aventura",
+    "subcategory": "Deportes extremos",
+    "destId": "D22",
+    "secondary": [
+      "D21"
+    ],
+    "status": "ACTIVE",
+    "short": "Circuito de tirolesas y puentes colgantes sobre el dosel del bosque amazónico.",
+    "long": "Siete plataformas, cinco tirolesas y dos puentes colgantes a 30 m de altura, a 40 minutos de Puerto Maldonado. Equipos certificados e instructores.",
+    "durationValue": 4,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-009",
+    "minPax": 1,
+    "maxPax": 10,
+    "minAge": 8,
+    "maxAge": 65,
+    "advMin": 1,
+    "advMax": 180,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 42,
+    "components": [
+      {
+        "serviceId": "SRV-010",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Canopy en el bosque",
+        "items": [
+          {
+            "time": "08:00",
+            "activity": "Recojo en Puerto Maldonado",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          },
+          {
+            "time": "09:00",
+            "activity": "Charla de seguridad y equipamiento",
+            "type": "Actividad",
+            "location": "Canopy Tambopata"
+          },
+          {
+            "time": "09:30",
+            "activity": "Circuito de tirolesas y puentes",
+            "type": "Actividad",
+            "location": "Canopy Tambopata"
+          },
+          {
+            "time": "12:00",
+            "activity": "Retorno",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Traslado ida y vuelta",
+      "Equipo certificado",
+      "Instructores"
+    ],
+    "exclusions": [
+      "Fotos y video",
+      "Propinas"
+    ],
+    "requirements": [
+      "Peso máximo 110 kg",
+      "Edad mínima 8 años",
+      "Zapatillas cerradas"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 24 h antes. Por lluvia intensa se reprograma sin costo.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-061",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 100,
+        "price": 177,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Incluye IGV"
+      },
+      {
+        "id": "TAR-062",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "PEN",
+        "cost": 100,
+        "price": 150,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-063",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 27,
+        "price": 48,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-004",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-02",
+        "user": "U06",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Canopy y puentes colgantes en Tambopata",
+          "type": "EXPERIENCIA",
+          "category": "Aventura",
+          "subcategory": "Deportes extremos",
+          "destId": "D22",
+          "durationValue": 4,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-009",
+          "components": [
+            {
+              "serviceId": "SRV-010",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Canopy en el bosque",
+              "items": [
+                {
+                  "time": "08:00",
+                  "activity": "Recojo en Puerto Maldonado",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                },
+                {
+                  "time": "09:00",
+                  "activity": "Charla de seguridad y equipamiento",
+                  "type": "Actividad",
+                  "location": "Canopy Tambopata"
+                },
+                {
+                  "time": "09:30",
+                  "activity": "Circuito de tirolesas y puentes",
+                  "type": "Actividad",
+                  "location": "Canopy Tambopata"
+                },
+                {
+                  "time": "12:00",
+                  "activity": "Retorno",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-061",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 100,
+              "price": 177,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Incluye IGV"
+            },
+            {
+              "id": "TAR-062",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "PEN",
+              "cost": 100,
+              "price": 150,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-063",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 27,
+              "price": 48,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 24 h antes. Por lluvia intensa se reprograma sin costo.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Traslado ida y vuelta",
+            "Equipo certificado",
+            "Instructores"
+          ],
+          "exclusions": [
+            "Fotos y video",
+            "Propinas"
+          ],
+          "markupPct": 42
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Canopy en Tambopata",
+      "description": "Tirolesas y puentes colgantes sobre el bosque amazónico.",
+      "slug": "canopy-tambopata"
+    },
+    "faqs": [],
+    "hue": 52,
+    "availability": {
+      "ranges": [
+        {
+          "id": "RG-0601",
+          "from": "2026-09-30",
+          "to": "2026-12-20",
+          "status": "disponible",
+          "capacityPerDay": 10,
+          "note": ""
+        }
+      ],
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cutoffHours": 12
+    },
+    "paxRules": {
+      "adultMinAge": 13,
+      "childMinAge": 8,
+      "childMaxAge": 12,
+      "childPays": true,
+      "childPricePct": 100,
+      "infantMaxAge": 7,
+      "infantPays": false,
+      "infantAllowed": false,
+      "maxChildrenPerAdult": 2,
+      "maxInfantsPerAdult": 0,
+      "minAdults": 1,
+      "note": "Edad mínima 8 años y peso máximo 110 kg."
+    },
+    "addons": [
+      {
+        "id": "ADD-0601",
+        "name": "Video del recorrido con cámara de casco",
+        "category": "Experiencia",
+        "price": 40,
+        "currency": "PEN",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-009"
+      }
+    ],
+    "payment": {
+      "modes": [
+        "total"
+      ],
+      "depositPct": 100,
+      "balanceDueDays": 0
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel de Puerto Maldonado",
+        "Plaza de Armas de Puerto Maldonado (punto de encuentro)"
+      ]
+    },
+    "seasons": [],
+    "createdAt": "2026-03-02",
+    "updatedAt": "2026-03-02",
+    "gallery": [
+      {
+        "hue": 52,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 80,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 12,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 10,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-007",
+    "code": "TAM-NOC-TOUR",
+    "sku": "SV-NOC-001",
+    "name": "Caminata nocturna en la selva",
+    "internalName": "Caminata nocturna",
+    "type": "TOUR",
+    "category": "Naturaleza",
+    "subcategory": "Ecoturismo",
+    "destId": "D22",
+    "secondary": [],
+    "status": "ACTIVE",
+    "short": "Recorrido guiado de noche para descubrir ranas, tarántulas, insectos y aves nocturnas.",
+    "long": "Caminata de dos horas por senderos cercanos a Puerto Maldonado con linternas y guía naturalista. Grupos pequeños.",
+    "durationValue": 3,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-006",
+    "minPax": 2,
+    "maxPax": 10,
+    "minAge": 6,
+    "maxAge": 75,
+    "advMin": 0,
+    "advMax": 120,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 50,
+    "components": [
+      {
+        "serviceId": "SRV-006",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Turno noche"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Caminata nocturna",
+        "items": [
+          {
+            "time": "18:30",
+            "activity": "Recojo en el hotel",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          },
+          {
+            "time": "19:00",
+            "activity": "Caminata guiada con linternas",
+            "type": "Guía",
+            "location": "Reserva Nacional Tambopata"
+          },
+          {
+            "time": "21:30",
+            "activity": "Retorno al hotel",
+            "type": "Traslado",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Guía naturalista",
+      "Linterna frontal",
+      "Traslado"
+    ],
+    "exclusions": [
+      "Botas (alquiler opcional)"
+    ],
+    "requirements": [
+      "Ropa de manga larga",
+      "Repelente"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 12 h antes.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-071",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 60,
+        "price": 118,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Incluye IGV"
+      },
+      {
+        "id": "TAR-072",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 16,
+        "price": 32,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-02-10",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Caminata nocturna en la selva",
+          "type": "TOUR",
+          "category": "Naturaleza",
+          "subcategory": "Ecoturismo",
+          "destId": "D22",
+          "durationValue": 3,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-006",
+          "components": [
+            {
+              "serviceId": "SRV-006",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Turno noche"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Caminata nocturna",
+              "items": [
+                {
+                  "time": "18:30",
+                  "activity": "Recojo en el hotel",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                },
+                {
+                  "time": "19:00",
+                  "activity": "Caminata guiada con linternas",
+                  "type": "Guía",
+                  "location": "Reserva Nacional Tambopata"
+                },
+                {
+                  "time": "21:30",
+                  "activity": "Retorno al hotel",
+                  "type": "Traslado",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-071",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 60,
+              "price": 118,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Incluye IGV"
+            },
+            {
+              "id": "TAR-072",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 16,
+              "price": 32,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 12 h antes.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Guía naturalista",
+            "Linterna frontal",
+            "Traslado"
+          ],
+          "exclusions": [
+            "Botas (alquiler opcional)"
+          ],
+          "markupPct": 50
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Caminata nocturna en Tambopata",
+      "description": "",
+      "slug": "caminata-nocturna-tambopata"
+    },
+    "faqs": [],
+    "hue": 250,
+    "seasons": [],
+    "createdAt": "2026-02-10",
+    "updatedAt": "2026-02-10",
+    "gallery": [
+      {
+        "hue": 250,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 278,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 210,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 10,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-008",
+    "code": "MDD-PES-TOUR",
+    "sku": "SV-PES-001",
+    "name": "Pesca artesanal y observación de aves en el río Madre de Dios",
+    "internalName": "Pesca y aves",
+    "type": "TOUR",
+    "category": "Naturaleza",
+    "subcategory": "Fauna",
+    "destId": "D25",
+    "secondary": [],
+    "status": "ACTIVE",
+    "short": "Medio día en bote con motorista local: pesca de paco y doncella, y avistamiento de aves ribereñas.",
+    "long": "Salida temprano por el río Madre de Dios con un pescador de la comunidad. Pesca con cordel y anzuelo, observación de martín pescador, garzas y guacamayos. Opción de preparar la pesca en el almuerzo.",
+    "durationValue": 6,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-005",
+    "minPax": 1,
+    "maxPax": 6,
+    "minAge": 6,
+    "maxAge": 75,
+    "advMin": 1,
+    "advMax": 120,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "serviceId": "SRV-016",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-013",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-011",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Río Madre de Dios",
+        "items": [
+          {
+            "time": "05:30",
+            "activity": "Embarque en puerto Capitanía",
+            "type": "Transporte",
+            "location": "Puerto Maldonado"
+          },
+          {
+            "time": "06:00",
+            "activity": "Observación de aves ribereñas",
+            "type": "Guía",
+            "location": "Río Madre de Dios"
+          },
+          {
+            "time": "08:00",
+            "activity": "Pesca artesanal",
+            "type": "Actividad",
+            "location": "Río Madre de Dios"
+          },
+          {
+            "time": "11:30",
+            "activity": "Almuerzo con la pesca del día",
+            "type": "Alimentación",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Bote privado con motorista",
+      "Guía de aves",
+      "Aparejos de pesca",
+      "Almuerzo"
+    ],
+    "exclusions": [
+      "Propinas"
+    ],
+    "requirements": [
+      "Sombrero y bloqueador"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-081",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 130,
+        "price": 236,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Incluye IGV, mínimo 2 pasajeros"
+      },
+      {
+        "id": "TAR-082",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 36,
+        "price": 65,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "POR_PROVEEDOR",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-04-14",
+        "user": "U06",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Pesca artesanal y observación de aves en el río Madre de Dios",
+          "type": "TOUR",
+          "category": "Naturaleza",
+          "subcategory": "Fauna",
+          "destId": "D25",
+          "durationValue": 6,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-005",
+          "components": [
+            {
+              "serviceId": "SRV-016",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-013",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-011",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Río Madre de Dios",
+              "items": [
+                {
+                  "time": "05:30",
+                  "activity": "Embarque en puerto Capitanía",
+                  "type": "Transporte",
+                  "location": "Puerto Maldonado"
+                },
+                {
+                  "time": "06:00",
+                  "activity": "Observación de aves ribereñas",
+                  "type": "Guía",
+                  "location": "Río Madre de Dios"
+                },
+                {
+                  "time": "08:00",
+                  "activity": "Pesca artesanal",
+                  "type": "Actividad",
+                  "location": "Río Madre de Dios"
+                },
+                {
+                  "time": "11:30",
+                  "activity": "Almuerzo con la pesca del día",
+                  "type": "Alimentación",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-081",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 130,
+              "price": 236,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Incluye IGV, mínimo 2 pasajeros"
+            },
+            {
+              "id": "TAR-082",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 36,
+              "price": 65,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Bote privado con motorista",
+            "Guía de aves",
+            "Aparejos de pesca",
+            "Almuerzo"
+          ],
+          "exclusions": [
+            "Propinas"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Pesca y aves en el río Madre de Dios",
+      "description": "",
+      "slug": "pesca-aves-madre-de-dios"
+    },
+    "faqs": [],
+    "hue": 190,
+    "seasons": [],
+    "createdAt": "2026-04-14",
+    "updatedAt": "2026-04-14",
+    "gallery": [
+      {
+        "hue": 190,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 218,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 150,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 6,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-009",
+    "code": "SAN-PKG-2D1N",
+    "sku": "SV-PKG-2D1N",
+    "name": "Lago Sandoval 2D/1N — Sandoval Lake Lodge",
+    "internalName": "Sandoval lodge 2D",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Ecoturismo",
+    "destId": "D23",
+    "secondary": [],
+    "status": "DRAFT",
+    "short": "Una noche frente al lago Sandoval con salidas al amanecer y al atardecer.",
+    "long": "",
+    "durationValue": 2,
+    "durationUnit": "días",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-003",
+    "minPax": 2,
+    "maxPax": 12,
+    "minAge": 4,
+    "maxAge": 80,
+    "advMin": 5,
+    "advMax": 365,
+    "flags": {
+      "bookable": false,
+      "quoteable": false,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 35,
+    "components": [
+      {
+        "serviceId": "SRV-004",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-009",
+        "qty": 1,
+        "unit": "habitación",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": "1 noche base doble"
+      }
+    ],
+    "itinerary": [],
+    "inclusions": [],
+    "exclusions": [],
+    "requirements": [
+      "Vacuna contra la fiebre amarilla recomendada"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-091",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 210,
+        "price": 290,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "borrador"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": false,
+      "quotes": false,
+      "b2b": false,
+      "portal": false,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": false,
+      "portalPax": false
+    },
+    "versions": [
+      {
+        "v": "0.1",
+        "date": "2026-09-21",
+        "user": "U02",
+        "reason": "Borrador",
+        "status": "borrador",
+        "snapshot": {
+          "name": "Lago Sandoval 2D/1N — Sandoval Lake Lodge",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Ecoturismo",
+          "destId": "D23",
+          "durationValue": 2,
+          "durationUnit": "días",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-003",
+          "components": [
+            {
+              "serviceId": "SRV-004",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-009",
+              "qty": 1,
+              "unit": "habitación",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": "1 noche base doble"
+            }
+          ],
+          "itinerary": [],
+          "rates": [
+            {
+              "id": "TAR-091",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 210,
+              "price": 290,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "borrador"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "markupPct": 35
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": ""
+    },
+    "faqs": [],
+    "hue": 150,
+    "seasons": [],
+    "createdAt": "2026-09-21",
+    "updatedAt": "2026-09-21",
+    "gallery": [
+      {
+        "hue": 150,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 178,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 110,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 12,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-010",
+    "code": "PEM-MON-TOUR",
+    "sku": "SV-MON-001",
+    "name": "Isla de los Monos y mirador de Puerto Maldonado",
+    "internalName": "Isla de los Monos",
+    "type": "TOUR",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D21",
+    "secondary": [
+      "D25"
+    ],
+    "status": "SUSPENDED",
+    "short": "Medio día en bote a la isla de los Monos y visita al mirador de la Biocruz.",
+    "long": "Tour suspendido mientras la isla está cerrada por trabajos de rescate de fauna; se reactivará cuando la administración local lo autorice.",
+    "durationValue": 4,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-005",
+    "minPax": 2,
+    "maxPax": 15,
+    "minAge": 3,
+    "maxAge": 80,
+    "advMin": 1,
+    "advMax": 90,
+    "flags": {
+      "bookable": false,
+      "quoteable": false,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 45,
+    "components": [
+      {
+        "serviceId": "SRV-004",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Isla de los Monos y Biocruz",
+        "items": [
+          {
+            "time": "08:30",
+            "activity": "Navegación a la isla de los Monos",
+            "type": "Transporte",
+            "location": "Río Madre de Dios"
+          },
+          {
+            "time": "10:30",
+            "activity": "Mirador de la Biocruz",
+            "type": "Guía",
+            "location": "Puerto Maldonado"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Bote",
+      "Guía"
+    ],
+    "exclusions": [
+      "Ingreso al mirador (S/ 10)"
+    ],
+    "requirements": [],
+    "policies": {
+      "cancel": "Sin penalidad hasta 24 h antes.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "48 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-101",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 70,
+        "price": 118,
+        "validFrom": "2026-01-20",
+        "validTo": "2026-12-31",
+        "season": "TMP-02",
+        "status": "vigente",
+        "conditions": "Incluye IGV"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-004",
+        "relation": "Alternativo"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": false,
+      "quotes": false,
+      "b2b": false,
+      "portal": false,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": false,
+      "portalPax": false
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-02-18",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Isla de los Monos y mirador de Puerto Maldonado",
+          "type": "TOUR",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D21",
+          "durationValue": 4,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-005",
+          "components": [
+            {
+              "serviceId": "SRV-004",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Isla de los Monos y Biocruz",
+              "items": [
+                {
+                  "time": "08:30",
+                  "activity": "Navegación a la isla de los Monos",
+                  "type": "Transporte",
+                  "location": "Río Madre de Dios"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Mirador de la Biocruz",
+                  "type": "Guía",
+                  "location": "Puerto Maldonado"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-101",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 70,
+              "price": 118,
+              "validFrom": "2026-01-20",
+              "validTo": "2026-12-31",
+              "season": "TMP-02",
+              "status": "vigente",
+              "conditions": "Incluye IGV"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 24 h antes.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad del lodge y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%. Los ingresos a la reserva y botes reservados no son reembolsables.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "48 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; ingresos SERNANP y noches de lodge prepagadas no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Bote",
+            "Guía"
+          ],
+          "exclusions": [
+            "Ingreso al mirador (S/ 10)"
+          ],
+          "markupPct": 45
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": ""
+    },
+    "faqs": [],
+    "hue": 75,
+    "seasons": [],
+    "createdAt": "2026-02-18",
+    "updatedAt": "2026-09-10",
+    "gallery": [
+      {
+        "hue": 75,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 103,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 35,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 15,
+      "source": "interna"
+    }
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "INC-0001",
+    "opId": null,
+    "resId": "RES-2026-000001",
+    "severity": "baja",
+    "type": "Horario",
+    "title": "Recojo con 20 minutos de retraso",
+    "desc": "La van llegó 20 minutos tarde al hotel por el tránsito en la Av. España; se recuperó el tiempo en la visita al museo.",
+    "status": "cerrada",
+    "assignee": "U04",
+    "reportedBy": "U04",
+    "createdAt": "2026-09-27 08:20",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-09-27 08:20",
+        "u": "U04",
+        "m": "Conductor reporta demora por tránsito"
+      },
+      {
+        "ts": "2026-09-27 12:40",
+        "u": "U04",
+        "m": "Cerrada: se cumplió el itinerario completo y la pareja quedó conforme"
+      }
+    ]
+  }
+]

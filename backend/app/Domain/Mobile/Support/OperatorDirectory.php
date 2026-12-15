@@ -6,6 +6,7 @@ namespace App\Domain\Mobile\Support;
 
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Booking\Support\PassengerDocument;
+use App\Domain\Operations\Support\CashAdvanceDirectory;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\SharedDepartureDirectory;
 use App\Domain\Operations\Support\SharedDepartures;
@@ -122,6 +123,7 @@ final class OperatorDirectory
             'incidents' => DB::table('ops_incidents')->where('order_id', $row->order_id)->whereIn('status', ['abierta', 'en_proceso'])->orderByDesc('created_at')->limit(10)
                 ->get(['code', 'type', 'severity', 'title', 'status'])->map(fn (object $incident): array => (array) $incident)->values(),
             'partner' => $partner,
+            'cash_advances' => $resource->type === 'guide' ? app(CashAdvanceDirectory::class)->forGuide($resource->id(), [(string) $row->order_id], $row->shared_departure_id !== null ? [(string) $row->shared_departure_id] : []) : [],
             'coordinator' => $row->coordinator_name ? ['name' => $row->coordinator_name, 'phone' => $row->coordinator_phone] : null,
             'confirmed_at' => $row->confirmed_at,
             'started_at' => $row->started_at,

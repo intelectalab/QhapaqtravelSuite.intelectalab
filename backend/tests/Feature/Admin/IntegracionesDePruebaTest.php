@@ -44,7 +44,7 @@ it('en desarrollo todo funciona con los fakes y la agencia ve lo que le falta co
 
     expect($data['enforced'])->toBeFalse()
         ->and(array_column($data['items'], 'key'))->toBe(['email', 'whatsapp', 'ose', 'payments'])
-        ->and(collect($data['items'])->firstWhere('key', 'email'))->toMatchArray(['status' => 'sin_configurar', 'usable' => true, 'detail' => 'Mientras no conectes el correo de tu agencia, los envíos salen con la cuenta de RutaMatriz.'])
+        ->and(collect($data['items'])->firstWhere('key', 'email'))->toMatchArray(['status' => 'sin_configurar', 'usable' => true, 'detail' => 'Mientras no conectes el correo de tu agencia, los envíos salen con la cuenta de KipuControl.'])
         ->and($data['pending'])->toBeGreaterThanOrEqual(1)
         ->and(collect($data['features'])->every(fn (array $feature) => $feature['available']))->toBeTrue()
         ->and($data['can_manage'])->toBeTrue();

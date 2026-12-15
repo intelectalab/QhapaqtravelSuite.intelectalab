@@ -223,6 +223,7 @@ export interface CmsContent {
   category?: { id: string; name: string; archived: boolean } | null;
   translations?: string[];
   next: string[];
+  approval?: { blocked: boolean; message: string } | null;
   log: CmsLogEntry[];
 }
 

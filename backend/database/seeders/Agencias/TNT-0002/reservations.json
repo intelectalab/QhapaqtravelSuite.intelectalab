@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "RES-2026-000130",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0011",
+    "title": "Salazar — Sandoval y canopy en Puerto Maldonado",
+    "status": "confirmada",
+    "channel": "Directo",
+    "travelFrom": "2026-10-09",
+    "travelTo": "2026-10-11",
+    "currency": "PEN",
+    "total": 2065,
+    "owner": "U04",
+    "createdAt": "2026-09-18 10:15",
+    "sede": "SED-01",
+    "notes": "Viajan desde Arequipa; llegan en el vuelo de la mañana.",
+    "passengers": [
+      {
+        "name": "Diego Salazar Ugarte",
+        "doc": "DNI 45390127",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-02-17",
+        "phone": "984 302 118",
+        "diet": ""
+      },
+      {
+        "name": "Sofía Ugarte Linares",
+        "doc": "DNI 46018832",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-30",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Martín Salazar Ugarte",
+        "doc": "DNI 48102265",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-04",
+        "phone": "",
+        "diet": "Vegetariano"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-13001",
+        "productId": "PRD-001",
+        "name": "Traslado aeropuerto → Hotel Cabaña Quinta",
+        "date": "2026-10-09",
+        "time": "09:40",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 60,
+        "price": 118,
+        "confirmationCode": "TAT-3391"
+      },
+      {
+        "id": "RS-13002",
+        "productId": null,
+        "name": "Hotel Cabaña Quinta — 1 hab. triple × 2 noches",
+        "date": "2026-10-09",
+        "time": "14:00",
+        "providerId": "PRV-010",
+        "status": "confirmado",
+        "cost": 480,
+        "price": 590,
+        "confirmationCode": "HCQ-7720",
+        "rooms": 1,
+        "nights": 2
+      },
+      {
+        "id": "RS-13003",
+        "productId": "PRD-004",
+        "name": "Lago Sandoval Full Day (SAL-0406) — 3 pax",
+        "date": "2026-10-10",
+        "time": "07:30",
+        "providerId": "PRV-005",
+        "status": "confirmado",
+        "cost": 420,
+        "price": 708,
+        "confirmationCode": "BME-5106"
+      },
+      {
+        "id": "RS-13004",
+        "productId": "PRD-006",
+        "name": "Canopy y puentes colgantes — 3 pax",
+        "date": "2026-10-11",
+        "time": "08:00",
+        "providerId": "PRV-009",
+        "status": "solicitado",
+        "cost": 300,
+        "price": 531,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-13005",
+        "productId": "PRD-001",
+        "name": "Traslado Hotel Cabaña Quinta → aeropuerto",
+        "date": "2026-10-11",
+        "time": "14:00",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 60,
+        "price": 118,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000129",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0010",
+    "title": "Giulia Romano — Tambopata 3D/2N",
+    "status": "borrador",
+    "channel": "Directo",
+    "travelFrom": "2026-11-05",
+    "travelTo": "2026-11-07",
+    "currency": "USD",
+    "total": 420,
+    "owner": "U03",
+    "createdAt": "2026-09-29 08:40",
+    "sede": "SED-02",
+    "notes": "Reserva en armado; espera confirmar vuelo Lima — Puerto Maldonado.",
+    "passengers": [
+      {
+        "name": "Giulia Romano",
+        "doc": "Pasaporte YA4417820",
+        "type": "ADT",
+        "nationality": "Italiana",
+        "birth": "1996-04-09",
+        "phone": "+39 333 555 0174",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12901",
+        "productId": "PRD-002",
+        "name": "Tambopata Clásico 3D/2N — 1 pax",
+        "date": "2026-11-05",
+        "time": "10:30",
+        "providerId": "PRV-002",
+        "status": "pendiente",
+        "cost": 300,
+        "price": 420,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000128",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0006",
+    "title": "Dubois — Lago Sandoval (cancelada)",
+    "status": "cancelada",
+    "channel": "E-commerce",
+    "travelFrom": "2026-09-20",
+    "travelTo": "2026-09-20",
+    "currency": "PEN",
+    "total": 236,
+    "owner": "U03",
+    "createdAt": "2026-09-02 10:00",
+    "sede": "SED-02",
+    "notes": "Cancelada por la clienta 17 días antes: sin penalidad.",
+    "cancelReason": "Cambio de itinerario de la clienta",
+    "passengers": [
+      {
+        "name": "Marie Dubois",
+        "doc": "Pasaporte 21FR40918",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1992-07-14",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12801",
+        "productId": "PRD-004",
+        "name": "Lago Sandoval Full Day",
+        "date": "2026-09-20",
+        "time": "07:30",
+        "providerId": "PRV-005",
+        "status": "cancelado",
+        "cost": 140,
+        "price": 236,
+        "confirmationCode": "BME-4920"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000127",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0005",
+    "title": "Luna de miel Torres — Tambopata 4D/3N",
+    "status": "pendiente_proveedor",
+    "channel": "Directo",
+    "travelFrom": "2026-10-22",
+    "travelTo": "2026-10-25",
+    "currency": "PEN",
+    "total": 4248,
+    "owner": "U09",
+    "createdAt": "2026-09-24 12:00",
+    "sede": "SED-02",
+    "notes": "Luna de miel: solicitar decoración de habitación y cena privada a orillas del río.",
+    "passengers": [
+      {
+        "name": "Camila Torres Benavides",
+        "doc": "DNI 72018845",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-22",
+        "phone": "956 410 772",
+        "diet": ""
+      },
+      {
+        "name": "Sebastián Ríos Calderón",
+        "doc": "DNI 71540290",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1993-03-08",
+        "phone": "",
+        "diet": "Sin mariscos"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12701",
+        "productId": "PRD-001",
+        "name": "Traslado aeropuerto → puerto Infierno",
+        "date": "2026-10-22",
+        "time": "10:30",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 120,
+        "price": 236,
+        "confirmationCode": "TAT-3460"
+      },
+      {
+        "id": "RS-12702",
+        "productId": "PRD-003",
+        "name": "Refugio Amazonas — suite matrimonial × 3 noches",
+        "date": "2026-10-22",
+        "time": "15:00",
+        "providerId": "PRV-001",
+        "status": "solicitado",
+        "cost": 2140,
+        "price": 2950,
+        "confirmationCode": "",
+        "rooms": 1,
+        "nights": 3,
+        "requestedAt": "2026-09-24 15:20",
+        "requestedBy": "U05"
+      },
+      {
+        "id": "RS-12703",
+        "productId": "PRD-003",
+        "name": "Bote río Tambopata (i/v) — 2 pax",
+        "date": "2026-10-22",
+        "time": "11:30",
+        "providerId": "PRV-005",
+        "status": "solicitado",
+        "cost": 90,
+        "price": 236,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-12704",
+        "productId": "PRD-003",
+        "name": "Entrada RN Tambopata (SERNANP) — 2 pax",
+        "date": "2026-10-22",
+        "time": "11:00",
+        "providerId": "PRV-008",
+        "status": "pendiente",
+        "cost": 60,
+        "price": 118,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-12705",
+        "productId": "PRD-005",
+        "name": "Collpa de guacamayos Chuncho — 2 pax",
+        "date": "2026-10-24",
+        "time": "04:30",
+        "providerId": "PRV-005",
+        "status": "solicitado",
+        "cost": 140,
+        "price": 236,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-12706",
+        "productId": "PRD-003",
+        "name": "Guía naturalista bilingüe — 4 jornadas",
+        "date": "2026-10-22",
+        "time": "12:00",
+        "providerId": "PRV-006",
+        "status": "confirmado",
+        "cost": 180,
+        "price": 236,
+        "confirmationCode": "AGN-1184"
+      },
+      {
+        "id": "RS-12707",
+        "productId": "PRD-001",
+        "name": "Traslado puerto Infierno → aeropuerto",
+        "date": "2026-10-25",
+        "time": "10:00",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 120,
+        "price": 236,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000126",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0004",
+    "title": "Amazonas Explorer — Lago Sandoval 8 pax (B2B)",
+    "status": "pendiente_pago",
+    "channel": "B2B",
+    "travelFrom": "2026-10-03",
+    "travelTo": "2026-10-03",
+    "currency": "PEN",
+    "total": 1600,
+    "owner": "U02",
+    "createdAt": "2026-09-26 16:10",
+    "sede": "SED-02",
+    "notes": "Grupo de la agencia mayorista en salida SAL-0403. Crédito 15 días.",
+    "passengers": [
+      {
+        "name": "Valentina Rojas Fuentes",
+        "doc": "Pasaporte P10482216",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1988-01-21",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Tomás Rojas Fuentes",
+        "doc": "Pasaporte P10482217",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1986-09-13",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Camila Andrade Soto",
+        "doc": "Pasaporte P11930542",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1990-06-02",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Ignacio Pérez Lagos",
+        "doc": "Pasaporte P09917830",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1985-11-27",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Martina Silva Rivas",
+        "doc": "Pasaporte P12204418",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1993-04-15",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Joaquín Muñoz Vera",
+        "doc": "Pasaporte P10777302",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1989-08-09",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Florencia Díaz Castro",
+        "doc": "Pasaporte P11508861",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1992-02-28",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Benjamín Torres Araya",
+        "doc": "Pasaporte P10039945",
+        "type": "ADT",
+        "nationality": "Chilena",
+        "birth": "1987-10-19",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12601",
+        "productId": "PRD-004",
+        "name": "Lago Sandoval Full Day (SAL-0403) — 8 pax",
+        "date": "2026-10-03",
+        "time": "07:30",
+        "providerId": "PRV-005",
+        "status": "confirmado",
+        "cost": 1120,
+        "price": 1600,
+        "confirmationCode": "BME-5041"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000125",
+    "quoteId": "COT-2026-00064",
+    "quoteVersion": 2,
+    "clientId": "CLI-0002",
+    "title": "Familia Paredes — Tambopata 3D/2N",
+    "status": "confirmada",
+    "channel": "Directo",
+    "travelFrom": "2026-10-16",
+    "travelTo": "2026-10-18",
+    "currency": "PEN",
+    "total": 5192,
+    "owner": "U04",
+    "createdAt": "2026-09-08 18:30",
+    "sede": "SED-01",
+    "notes": "Familia con dos niños (9 y 6 años). Habitación familiar contigua.",
+    "passengers": [
+      {
+        "name": "Alonso Paredes Lozada",
+        "doc": "DNI 41872263",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-03-19",
+        "phone": "987 220 415",
+        "diet": ""
+      },
+      {
+        "name": "Verónica Sánchez Ríos",
+        "doc": "DNI 42190376",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-10-05",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Mateo Paredes Sánchez",
+        "doc": "DNI 79120458",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2017-05-11",
+        "phone": "",
+        "diet": "",
+        "age": 9,
+        "relationship": "Hijo/a"
+      },
+      {
+        "name": "Valentina Paredes Sánchez",
+        "doc": "DNI 81034477",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2020-01-23",
+        "phone": "",
+        "diet": "Alergia a frutos secos",
+        "age": 6,
+        "relationship": "Hijo/a"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12501",
+        "productId": "PRD-001",
+        "name": "Traslado aeropuerto → puerto Infierno",
+        "date": "2026-10-16",
+        "time": "10:30",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 120,
+        "price": 236,
+        "confirmationCode": "TAT-3418"
+      },
+      {
+        "id": "RS-12502",
+        "productId": "PRD-002",
+        "name": "Posada Amazonas — 2 hab. dobles × 2 noches",
+        "date": "2026-10-16",
+        "time": "15:00",
+        "providerId": "PRV-002",
+        "status": "confirmado",
+        "cost": 2560,
+        "price": 3776,
+        "confirmationCode": "PA-60218",
+        "rooms": 2,
+        "nights": 2
+      },
+      {
+        "id": "RS-12503",
+        "productId": "PRD-002",
+        "name": "Bote río Tambopata (i/v) — 4 pax",
+        "date": "2026-10-16",
+        "time": "11:30",
+        "providerId": "PRV-005",
+        "status": "confirmado",
+        "cost": 180,
+        "price": 354,
+        "confirmationCode": "BME-5177"
+      },
+      {
+        "id": "RS-12504",
+        "productId": "PRD-002",
+        "name": "Entrada RN Tambopata (SERNANP) — 4 pax",
+        "date": "2026-10-16",
+        "time": "11:00",
+        "providerId": "PRV-008",
+        "status": "pendiente",
+        "cost": 120,
+        "price": 140,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-12505",
+        "productId": "PRD-002",
+        "name": "Guía naturalista bilingüe — 3 jornadas",
+        "date": "2026-10-16",
+        "time": "12:00",
+        "providerId": "PRV-006",
+        "status": "confirmado",
+        "cost": 360,
+        "price": 450,
+        "confirmationCode": "AGN-1172"
+      },
+      {
+        "id": "RS-12506",
+        "productId": "PRD-001",
+        "name": "Traslado puerto Infierno → aeropuerto",
+        "date": "2026-10-18",
+        "time": "10:00",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 120,
+        "price": 236,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000124",
+    "quoteId": "COT-2026-00063",
+    "quoteVersion": 2,
+    "clientId": "CLI-0008",
+    "title": "Biodiversa — salida de campo Tambopata 4D/3N",
+    "status": "confirmada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-10-06",
+    "travelTo": "2026-10-09",
+    "currency": "PEN",
+    "total": 11682,
+    "owner": "U02",
+    "createdAt": "2026-09-12 15:00",
+    "sede": "SED-01",
+    "notes": "Grupo corporativo de investigación. Factura a nombre de la empresa. Saldo a crédito 15 días.",
+    "passengers": [
+      {
+        "name": "Patricia Lozano Arce",
+        "doc": "DNI 40981125",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-07-02",
+        "phone": "998 410 225",
+        "diet": ""
+      },
+      {
+        "name": "Gonzalo Pizarro Meza",
+        "doc": "DNI 43317790",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-01-17",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Lucía Fernández Quispe",
+        "doc": "DNI 46620381",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-09-26",
+        "phone": "",
+        "diet": "Vegetariana"
+      },
+      {
+        "name": "Renzo Alcántara Díaz",
+        "doc": "DNI 47112093",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1993-05-08",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Mariana Cueto Salas",
+        "doc": "DNI 70451128",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1996-12-12",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Jorge Huertas Pinto",
+        "doc": "DNI 44208816",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-03-30",
+        "phone": "",
+        "diet": "Sin gluten"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12401",
+        "productId": "PRD-001",
+        "name": "Traslado aeropuerto → puerto Infierno (Sprinter)",
+        "date": "2026-10-06",
+        "time": "10:30",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 240,
+        "price": 354,
+        "confirmationCode": "TAT-3402"
+      },
+      {
+        "id": "RS-12402",
+        "productId": "PRD-003",
+        "name": "Refugio Amazonas — 3 hab. dobles × 3 noches",
+        "date": "2026-10-06",
+        "time": "15:00",
+        "providerId": "PRV-001",
+        "status": "confirmado",
+        "cost": 6400,
+        "price": 8496,
+        "confirmationCode": "RA-88412",
+        "rooms": 3,
+        "nights": 3
+      },
+      {
+        "id": "RS-12403",
+        "productId": "PRD-003",
+        "name": "Bote río Tambopata (i/v) — 6 pax",
+        "date": "2026-10-06",
+        "time": "11:30",
+        "providerId": "PRV-005",
+        "status": "confirmado",
+        "cost": 540,
+        "price": 708,
+        "confirmationCode": "BME-5089"
+      },
+      {
+        "id": "RS-12404",
+        "productId": "PRD-003",
+        "name": "Entrada RN Tambopata (SERNANP) — 6 pax",
+        "date": "2026-10-06",
+        "time": "11:00",
+        "providerId": "PRV-008",
+        "status": "confirmado",
+        "cost": 180,
+        "price": 236,
+        "confirmationCode": "SERNANP-26-04417"
+      },
+      {
+        "id": "RS-12405",
+        "productId": "PRD-005",
+        "name": "Collpa de guacamayos Chuncho — 6 pax",
+        "date": "2026-10-08",
+        "time": "04:30",
+        "providerId": "PRV-005",
+        "status": "solicitado",
+        "cost": 420,
+        "price": 708,
+        "confirmationCode": "",
+        "requestedAt": "2026-09-27 10:40",
+        "requestedBy": "U06"
+      },
+      {
+        "id": "RS-12406",
+        "productId": "PRD-003",
+        "name": "Guía naturalista bilingüe — 4 jornadas",
+        "date": "2026-10-06",
+        "time": "12:00",
+        "providerId": "PRV-006",
+        "status": "confirmado",
+        "cost": 720,
+        "price": 826,
+        "confirmationCode": "AGN-1166"
+      },
+      {
+        "id": "RS-12407",
+        "productId": "PRD-001",
+        "name": "Traslado puerto Infierno → aeropuerto (Sprinter)",
+        "date": "2026-10-09",
+        "time": "10:00",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 240,
+        "price": 354,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000123",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0009",
+    "title": "Thompson — Tambopata Expedición 4D/3N (web)",
+    "status": "en_operacion",
+    "channel": "E-commerce",
+    "travelFrom": "2026-09-27",
+    "travelTo": "2026-09-30",
+    "currency": "USD",
+    "total": 1380,
+    "owner": "U04",
+    "createdAt": "2026-08-20 21:40",
+    "sede": "SED-01",
+    "notes": "Pedido web pagado con tarjeta. Prefieren guía con inglés fluido.",
+    "passengers": [
+      {
+        "name": "Robert Thompson",
+        "doc": "Passport 581204977",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1968-02-11",
+        "phone": "+1 303 555 0122",
+        "diet": ""
+      },
+      {
+        "name": "Linda Thompson",
+        "doc": "Passport 581204978",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1970-06-25",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12301",
+        "productId": "PRD-001",
+        "name": "Traslado aeropuerto → puerto Infierno",
+        "date": "2026-09-27",
+        "time": "10:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "TAT-3355"
+      },
+      {
+        "id": "RS-12302",
+        "productId": "PRD-003",
+        "name": "Refugio Amazonas — 1 hab. doble × 3 noches",
+        "date": "2026-09-27",
+        "time": "15:00",
+        "providerId": "PRV-001",
+        "status": "confirmado",
+        "cost": 570,
+        "price": 870,
+        "confirmationCode": "RA-88160",
+        "rooms": 1,
+        "nights": 3
+      },
+      {
+        "id": "RS-12303",
+        "productId": "PRD-003",
+        "name": "Bote río Tambopata (i/v) — 2 pax",
+        "date": "2026-09-27",
+        "time": "11:30",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 24,
+        "price": 60,
+        "confirmationCode": "BME-4988"
+      },
+      {
+        "id": "RS-12304",
+        "productId": "PRD-003",
+        "name": "Entrada RN Tambopata (SERNANP) — 2 pax",
+        "date": "2026-09-27",
+        "time": "11:00",
+        "providerId": "PRV-008",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "SERNANP-26-04302"
+      },
+      {
+        "id": "RS-12305",
+        "productId": "PRD-005",
+        "name": "Collpa de guacamayos Chuncho — 2 pax",
+        "date": "2026-09-29",
+        "time": "04:30",
+        "providerId": "PRV-005",
+        "status": "confirmado",
+        "cost": 60,
+        "price": 170,
+        "confirmationCode": "BME-4991"
+      },
+      {
+        "id": "RS-12306",
+        "productId": "PRD-003",
+        "name": "Guía naturalista bilingüe — 4 jornadas",
+        "date": "2026-09-27",
+        "time": "12:00",
+        "providerId": "PRV-006",
+        "status": "confirmado",
+        "cost": 140,
+        "price": 190,
+        "confirmationCode": "AGN-1150"
+      },
+      {
+        "id": "RS-12307",
+        "productId": "PRD-001",
+        "name": "Traslado puerto Infierno → aeropuerto",
+        "date": "2026-09-30",
+        "time": "10:00",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "TAT-3356"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000122",
+    "quoteId": "COT-2026-00062",
+    "quoteVersion": 2,
+    "clientId": "CLI-0003",
+    "title": "Hoffmann — Tambopata 3D/2N + Lago Sandoval",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-09-14",
+    "travelTo": "2026-09-17",
+    "currency": "USD",
+    "total": 970,
+    "owner": "U03",
+    "createdAt": "2026-08-10 11:00",
+    "sede": "SED-02",
+    "notes": "Fotógrafo de naturaleza: pidió puesto en la proa del bote.",
+    "passengers": [
+      {
+        "name": "Lukas Hoffmann",
+        "doc": "Pasaporte C7K19248",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1985-09-30",
+        "phone": "+49 160 5550193",
+        "diet": ""
+      },
+      {
+        "name": "Lena Hoffmann",
+        "doc": "Pasaporte C7K19251",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1987-12-02",
+        "phone": "",
+        "diet": "Vegetariana"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12201",
+        "productId": "PRD-001",
+        "name": "Traslado aeropuerto → puerto Infierno",
+        "date": "2026-09-14",
+        "time": "10:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "TAT-3270"
+      },
+      {
+        "id": "RS-12202",
+        "productId": "PRD-002",
+        "name": "Posada Amazonas — 1 hab. doble × 2 noches",
+        "date": "2026-09-14",
+        "time": "15:00",
+        "providerId": "PRV-002",
+        "status": "completado",
+        "cost": 340,
+        "price": 560,
+        "confirmationCode": "PA-59877",
+        "rooms": 1,
+        "nights": 2
+      },
+      {
+        "id": "RS-12203",
+        "productId": "PRD-002",
+        "name": "Bote río Tambopata (i/v) — 2 pax",
+        "date": "2026-09-14",
+        "time": "11:30",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 24,
+        "price": 60,
+        "confirmationCode": "BME-4875"
+      },
+      {
+        "id": "RS-12204",
+        "productId": "PRD-002",
+        "name": "Entrada RN Tambopata (SERNANP) — 2 pax",
+        "date": "2026-09-14",
+        "time": "11:00",
+        "providerId": "PRV-008",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "SERNANP-26-04110"
+      },
+      {
+        "id": "RS-12205",
+        "productId": "PRD-002",
+        "name": "Guía naturalista bilingüe — 3 jornadas",
+        "date": "2026-09-14",
+        "time": "12:00",
+        "providerId": "PRV-006",
+        "status": "completado",
+        "cost": 90,
+        "price": 130,
+        "confirmationCode": "AGN-1121"
+      },
+      {
+        "id": "RS-12206",
+        "productId": "PRD-001",
+        "name": "Traslado puerto Infierno → Hotel Cabaña Quinta",
+        "date": "2026-09-16",
+        "time": "10:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "TAT-3271"
+      },
+      {
+        "id": "RS-12207",
+        "productId": "PRD-004",
+        "name": "Lago Sandoval Full Day — 2 pax",
+        "date": "2026-09-17",
+        "time": "07:30",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 76,
+        "price": 130,
+        "confirmationCode": "BME-4890"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000121",
+    "quoteId": "COT-2026-00061",
+    "quoteVersion": 1,
+    "clientId": "CLI-0001",
+    "title": "Collins — birding Tambopata 4D/3N",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-08-12",
+    "travelTo": "2026-08-15",
+    "currency": "USD",
+    "total": 1380,
+    "owner": "U03",
+    "createdAt": "2026-07-02 09:20",
+    "sede": "SED-02",
+    "notes": "Observadoras de aves: guía especialista y salida extra a la torre de dosel.",
+    "passengers": [
+      {
+        "name": "Jennifer Collins",
+        "doc": "Passport 548812734",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1979-05-03",
+        "phone": "+1 512 555 0148",
+        "diet": ""
+      },
+      {
+        "name": "Megan Collins",
+        "doc": "Passport 548812790",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1982-10-17",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-12101",
+        "productId": "PRD-001",
+        "name": "Traslado aeropuerto → puerto Infierno",
+        "date": "2026-08-12",
+        "time": "10:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "TAT-3011"
+      },
+      {
+        "id": "RS-12102",
+        "productId": "PRD-003",
+        "name": "Refugio Amazonas — 1 hab. doble × 3 noches",
+        "date": "2026-08-12",
+        "time": "15:00",
+        "providerId": "PRV-001",
+        "status": "completado",
+        "cost": 570,
+        "price": 870,
+        "confirmationCode": "RA-87204",
+        "rooms": 1,
+        "nights": 3
+      },
+      {
+        "id": "RS-12103",
+        "productId": "PRD-003",
+        "name": "Bote río Tambopata (i/v) — 2 pax",
+        "date": "2026-08-12",
+        "time": "11:30",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 24,
+        "price": 60,
+        "confirmationCode": "BME-4502"
+      },
+      {
+        "id": "RS-12104",
+        "productId": "PRD-003",
+        "name": "Entrada RN Tambopata (SERNANP) — 2 pax",
+        "date": "2026-08-12",
+        "time": "11:00",
+        "providerId": "PRV-008",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "SERNANP-26-03188"
+      },
+      {
+        "id": "RS-12105",
+        "productId": "PRD-005",
+        "name": "Collpa de guacamayos Chuncho — 2 pax",
+        "date": "2026-08-14",
+        "time": "04:30",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 60,
+        "price": 170,
+        "confirmationCode": "BME-4510"
+      },
+      {
+        "id": "RS-12106",
+        "productId": "PRD-003",
+        "name": "Guía especialista en aves — 4 jornadas",
+        "date": "2026-08-12",
+        "time": "12:00",
+        "providerId": "PRV-006",
+        "status": "completado",
+        "cost": 140,
+        "price": 190,
+        "confirmationCode": "AGN-1004"
+      },
+      {
+        "id": "RS-12107",
+        "productId": "PRD-001",
+        "name": "Traslado puerto Infierno → aeropuerto",
+        "date": "2026-08-15",
+        "time": "10:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 16,
+        "price": 30,
+        "confirmationCode": "TAT-3012"
+      }
+    ]
+  }
+]

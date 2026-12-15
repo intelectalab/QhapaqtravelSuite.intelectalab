@@ -1,0 +1,34 @@
+[
+  {
+    "id": "D21",
+    "name": "Arequipa (ciudad)",
+    "type": "Ciudad",
+    "parent": "D11",
+    "lat": -16.3989,
+    "lng": -71.535
+  },
+  {
+    "id": "D22",
+    "name": "Reserva Nacional Salinas y Aguada Blanca",
+    "type": "Atracción",
+    "parent": "D11",
+    "lat": -16.05,
+    "lng": -71.3
+  },
+  {
+    "id": "D23",
+    "name": "Campiña arequipeña",
+    "type": "Zona",
+    "parent": "D11",
+    "lat": -16.452,
+    "lng": -71.493
+  },
+  {
+    "id": "D24",
+    "name": "Puno (ciudad)",
+    "type": "Ciudad",
+    "parent": "D09",
+    "lat": -15.8402,
+    "lng": -70.0219
+  }
+]

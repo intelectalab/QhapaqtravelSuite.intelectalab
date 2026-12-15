@@ -62,7 +62,7 @@ export function WordPressPluginCard({ overview }: { overview: WebOverview }) {
   const steps = [
     { title: "Instala el plugin", text: "Descárgalo y súbelo en WordPress, en Plugins › Añadir nuevo › Subir plugin." },
     { title: "Pega la clave", text: "Genérala aquí y pégala en Ajustes › Widget de reservas. El dominio se verifica solo." },
-    { title: "Coloca el widget", text: "Usa el bloque «Widget de reservas» o el shortcode [rutamatriz] donde quieras." },
+    { title: "Coloca el widget", text: "Usa el bloque «Widget de reservas» o el shortcode [kipucontrol] donde quieras." },
   ];
   return (
     <article className="lift flex min-w-0 animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] flex-col gap-4 rounded-tile border border-line bg-surface p-4">

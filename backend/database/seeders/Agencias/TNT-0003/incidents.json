@@ -1,0 +1,105 @@
+[
+  {
+    "id": "INC-0022",
+    "opId": "OP-2026-0101",
+    "resId": "RES-2026-000101",
+    "severity": "baja",
+    "type": "Proveedor",
+    "title": "Hotel San Agustín pide rooming list del grupo",
+    "desc": "El hotel necesita la distribución de las 10 habitaciones antes del 03/10 para asignar vista al mar.",
+    "status": "abierta",
+    "assignee": "U06",
+    "reportedBy": "U05",
+    "createdAt": "2026-09-28 16:00",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-09-28 16:00",
+        "u": "U05",
+        "m": "Aviso recibido del hotel por correo"
+      }
+    ]
+  },
+  {
+    "id": "INC-0021",
+    "opId": "OP-2026-0102",
+    "resId": "RES-2026-000102",
+    "severity": "media",
+    "type": "Clima",
+    "title": "Capitanía cierra temporalmente el puerto El Chaco por oleaje",
+    "desc": "Oleaje anómalo desde las 06:00. El zarpe de las 08:00 se reprograma a las 10:00 si Capitanía reabre el puerto; si no, se invierte el orden del Full Day.",
+    "status": "en_proceso",
+    "assignee": "U05",
+    "reportedBy": "U09",
+    "createdAt": "2026-09-29 06:45",
+    "evidence": [
+      "aviso_capitania.jpg"
+    ],
+    "log": [
+      {
+        "ts": "2026-09-29 06:45",
+        "u": "U09",
+        "m": "Reporte desde app operador: puerto cerrado"
+      },
+      {
+        "ts": "2026-09-29 07:05",
+        "u": "U05",
+        "m": "Se adelanta la visita a la Reserva y se espera reapertura para las 10:00"
+      }
+    ]
+  },
+  {
+    "id": "INC-0020",
+    "opId": "OP-2026-0105",
+    "resId": "RES-2026-000105",
+    "severity": "baja",
+    "type": "Salud del pasajero",
+    "title": "Pasajera con mareo durante la navegación",
+    "desc": "Una pasajera se mareó en la lancha. El guía le dio agua y la acomodó en la parte trasera.",
+    "status": "cerrada",
+    "assignee": "U05",
+    "reportedBy": "U09",
+    "createdAt": "2026-09-20 08:50",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-09-20 08:50",
+        "u": "U09",
+        "m": "Reporte desde app operador"
+      },
+      {
+        "ts": "2026-09-20 10:30",
+        "u": "U05",
+        "m": "Cerrada: la pasajera se recuperó y continuó el tour"
+      }
+    ]
+  },
+  {
+    "id": "INC-0019",
+    "opId": "OP-2026-0103",
+    "resId": "RES-2026-000103",
+    "severity": "media",
+    "type": "Horario",
+    "title": "Sobrevuelo retrasado por neblina en Pisco",
+    "desc": "Neblina matinal en el aeródromo de Pisco. El vuelo se retrasa dos horas; se ajusta la hora de Huacachina.",
+    "status": "cerrada",
+    "assignee": "U06",
+    "reportedBy": "U06",
+    "createdAt": "2026-07-19 08:30",
+    "evidence": [
+      "parte_meteo.pdf"
+    ],
+    "log": [
+      {
+        "ts": "2026-07-19 08:30",
+        "u": "U06",
+        "m": "Operador aéreo informa retraso por visibilidad"
+      },
+      {
+        "ts": "2026-07-19 11:20",
+        "u": "U06",
+        "m": "Cerrada: vuelo realizado a las 11:00 y Huacachina reprogramada a las 16:00"
+      }
+    ]
+  }
+]

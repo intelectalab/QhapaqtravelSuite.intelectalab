@@ -1,8 +1,8 @@
 {
-  "name": "rutamatriz-make",
+  "name": "kipucontrol-make",
   "version": "1.0.0",
   "private": true,
-  "description": "Definición de la app de Make para la API de RutaMatriz.",
+  "description": "Definición de la app de Make para la API de KipuControl.",
   "scripts": {
     "test": "node --test test/*.test.js"
   }

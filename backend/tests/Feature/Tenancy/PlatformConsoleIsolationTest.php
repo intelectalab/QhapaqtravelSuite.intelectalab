@@ -25,7 +25,7 @@ function consoleIsolationAgency(): Tenant
         'plan' => 'enterprise',
         'status' => 'prueba',
         'legal_name' => 'Valle Sagrado Tours S.A.C.',
-        'ruc' => '20601112223',
+        'ruc' => '20601112222',
         'fiscal_address' => 'Jr. Grau 120, Urubamba',
         'business_type' => 'Operador turístico',
         'legal_rep' => 'Julia Mamani',

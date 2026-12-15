@@ -1,0 +1,156 @@
+[
+  {
+    "id": "CXC-00214",
+    "resId": "RES-2026-000112",
+    "clientId": "CLI-0012",
+    "concept": "Saldo 50 % — Gutiérrez Paracas y Huacachina",
+    "amount": 707.5,
+    "currency": "PEN",
+    "due": "2026-10-02",
+    "paid": 300,
+    "status": "parcial"
+  },
+  {
+    "id": "CXC-00213",
+    "resId": "RES-2026-000112",
+    "clientId": "CLI-0012",
+    "concept": "Adelanto 50 % — Gutiérrez Paracas y Huacachina",
+    "amount": 707.5,
+    "currency": "PEN",
+    "due": "2026-09-06",
+    "paid": 707.5,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00212",
+    "resId": "RES-2026-000111",
+    "clientId": "CLI-0005",
+    "concept": "Saldo 60 % — Agroexportadora visita de clientes (crédito 30 d)",
+    "amount": 1500,
+    "currency": "PEN",
+    "due": "2026-10-31",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00211",
+    "resId": "RES-2026-000111",
+    "clientId": "CLI-0005",
+    "concept": "Anticipo 40 % — Agroexportadora visita de clientes",
+    "amount": 1000,
+    "currency": "PEN",
+    "due": "2026-09-24",
+    "paid": 1000,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00210",
+    "resId": "RES-2026-000108",
+    "clientId": "CLI-0010",
+    "concept": "Pago total — Paredes Reserva de Paracas y bodegas",
+    "amount": 860,
+    "currency": "PEN",
+    "due": "2026-09-22",
+    "paid": 860,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00209",
+    "resId": "RES-2026-000107",
+    "clientId": "CLI-0008",
+    "concept": "Pago total — Schneider Paracas + Nazca",
+    "amount": 1040,
+    "currency": "USD",
+    "due": "2026-08-12",
+    "paid": 1040,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00208",
+    "resId": "RES-2026-000106",
+    "clientId": "CLI-0007",
+    "concept": "Saldo 50 % — Fernández Paracas en familia",
+    "amount": 555,
+    "currency": "PEN",
+    "due": "2026-10-07",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00207",
+    "resId": "RES-2026-000106",
+    "clientId": "CLI-0007",
+    "concept": "Adelanto 50 % — Fernández Paracas en familia",
+    "amount": 555,
+    "currency": "PEN",
+    "due": "2026-09-25",
+    "paid": 0,
+    "status": "vencida"
+  },
+  {
+    "id": "CXC-00206",
+    "resId": "RES-2026-000105",
+    "clientId": "CLI-0002",
+    "concept": "Pago total — Terra Inca Ballestas + Huacachina",
+    "amount": 1092,
+    "currency": "PEN",
+    "due": "2026-09-18",
+    "paid": 1092,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00205",
+    "resId": "RES-2026-000104",
+    "clientId": "CLI-0001",
+    "concept": "Reserva B2B Andean Discovery — crédito 15 d",
+    "amount": 1800,
+    "currency": "PEN",
+    "due": "2026-10-18",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00204",
+    "resId": "RES-2026-000103",
+    "clientId": "CLI-0006",
+    "concept": "Pago total — Pacific Coast FIT julio",
+    "amount": 4240,
+    "currency": "USD",
+    "due": "2026-07-05",
+    "paid": 4240,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00203",
+    "resId": "RES-2026-000102",
+    "clientId": "CLI-0003",
+    "concept": "Pago total — Südamerika Reisen grupo costa sur",
+    "amount": 2528,
+    "currency": "USD",
+    "due": "2026-09-15",
+    "paid": 2528,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00202",
+    "resId": "RES-2026-000101",
+    "clientId": "CLI-0004",
+    "concept": "Saldo 50 % — Voyages Altiplano grupo octubre (crédito 15 d)",
+    "amount": 4750,
+    "currency": "USD",
+    "due": "2026-10-06",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00201",
+    "resId": "RES-2026-000101",
+    "clientId": "CLI-0004",
+    "concept": "Adelanto 50 % — Voyages Altiplano grupo octubre",
+    "amount": 4750,
+    "currency": "USD",
+    "due": "2026-09-03",
+    "paid": 4750,
+    "status": "pagada"
+  }
+]

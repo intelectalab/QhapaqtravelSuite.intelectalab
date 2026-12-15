@@ -175,6 +175,7 @@ final class SettingsController
             'general' => [[
                 'email' => ['required', 'email', 'max:190'],
                 'phone' => ['nullable', 'string', 'max:30'],
+                'emergency_phone' => ['sometimes', 'nullable', 'string', 'max:30', 'regex:/^\+?[\d\s().-]*$/', 'regex:/^\D*(\d\D*){7,15}$/'],
                 'web' => ['nullable', 'string', 'max:190'],
                 'address' => ['required', 'string', 'max:250'],
                 'legal_rep' => ['nullable', 'string', 'max:150'],
@@ -185,6 +186,7 @@ final class SettingsController
                 'main_sede_id' => ['required', 'uuid', 'exists:iam_sedes,id'],
             ], [
                 'email.*' => 'Escribe un correo válido.',
+                'emergency_phone.*' => 'Escribe el teléfono de emergencias con 7 a 15 dígitos, por ejemplo +51 987 654 321.',
                 'address.*' => 'El domicilio es obligatorio.',
                 'lang.*' => 'Elige un idioma.',
                 'client_locale.*' => 'Elige el idioma del portal y de los correos al cliente.',
@@ -277,7 +279,17 @@ final class SettingsController
                 'shared_split_language' => ['sometimes', 'boolean'],
                 'docs_client_locale' => ['sometimes', 'boolean'],
                 'shared_cutoff_hours' => ['sometimes', 'required', 'integer', 'between:0,'.OperationsSettings::MAX_SHARED_CUTOFF_HOURS],
+                'schedule_warnings' => ['sometimes', 'boolean'],
+                'schedule_default_min' => ['sometimes', 'required', 'integer', 'between:5,'.OperationsSettings::MAX_SCHEDULE_DEFAULT_MIN],
+                'cash_advance_cap_pct' => ['sometimes', 'required', 'integer', 'between:0,'.OperationsSettings::MAX_CASH_ADVANCE_CAP_PCT],
+                'b2b_white_label' => ['sometimes', 'boolean'],
+                'cash_advance_in_profit' => ['sometimes', 'boolean'],
             ], [
+                'cash_advance_in_profit.*' => 'Indica si los gastos rendidos de los viáticos entran al costo de la reserva.',
+                'schedule_warnings.*' => 'Indica si se avisan los cruces de horario del itinerario.',
+                'schedule_default_min.*' => 'La duración supuesta de un servicio va de 5 a '.OperationsSettings::MAX_SCHEDULE_DEFAULT_MIN.' minutos.',
+                'cash_advance_cap_pct.*' => 'El tope del anticipo va de 0 a '.OperationsSettings::MAX_CASH_ADVANCE_CAP_PCT.' % del costo previsto.',
+                'b2b_white_label.*' => 'Indica si las agencias aliadas descargan documentos con su marca.',
                 'portal_doc_notify.*' => 'Elige a quién avisar cuando el cliente sube un documento.',
                 'portal_doc_replace.*' => 'Indica si el cliente puede reemplazar un documento aprobado.',
                 'qr_requires_in_progress.*' => 'Indica si el escáner QR exige el servicio en curso.',

@@ -16,6 +16,16 @@ export function siteHeaders(siteKey: string, tenantHost: string): Record<string,
   return {};
 }
 
+export const ADVANCE_CATEGORIES = ["Entradas y boletos", "Alimentación del grupo", "Movilidad local", "Estacionamiento y peajes", "Combustible", "Propinas", "Botiquín y oxígeno", "Imprevistos", "Otros"] as const;
+
+export const RECEIPT_TYPES = [
+  { value: "sales_receipt", label: "Boleta" },
+  { value: "invoice", label: "Factura" },
+  { value: "ticket", label: "Ticket" },
+  { value: "mobility_sheet", label: "Planilla de movilidad" },
+  { value: "sworn_statement", label: "Declaración jurada" },
+] as const;
+
 export const INCIDENT_TYPES = ["Transporte", "Proveedor", "Salud del pasajero", "Horario", "Clima", "Documentación", "Equipaje", "Seguridad", "Capacidad", "Pasajero", "Otro"] as const;
 
 export const SEVERITIES = [

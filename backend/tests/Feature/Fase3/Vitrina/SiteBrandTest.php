@@ -34,7 +34,7 @@ it('VT-11: un dominio sin DNS queda en error, un host pertenece a una sola agenc
 
     $failing = $this->postJson('/api/v1/cms/domains', ['host' => 'sin-dns.andeshorizonte.pe'])->assertOk()->json('data.id');
     $this->postJson("/api/v1/cms/domains/{$failing}/verify")->assertOk()->assertJsonPath('data.status', 'error');
-    expect(withinTenant(tenantA(), fn () => DB::table('cms_site_domains')->where('id', $failing)->value('last_error')))->toContain('rutamatriz-verify=');
+    expect(withinTenant(tenantA(), fn () => DB::table('cms_site_domains')->where('id', $failing)->value('last_error')))->toContain('kipucontrol-verify=');
 
     $this->deleteJson("/api/v1/cms/domains/{$failing}")->assertNoContent();
     expect($this->deleteJson("/api/v1/cms/domains/{$failing}"))->toBeApiError(409, 'VT-11');

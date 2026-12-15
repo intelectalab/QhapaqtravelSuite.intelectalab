@@ -97,7 +97,7 @@ it('el plugin se conecta, registra el dominio como WordPress y recibe la configu
     $data = wpConnect($code)->assertOk()->json('data');
 
     expect($data['public_key'])->toBe($publicKey)
-        ->and($data['product'])->toBe('RutaMatriz')
+        ->and($data['product'])->toBe('KipuControl')
         ->and($data['script'])->toEndWith('/kipucontrol-widget.js')
         ->and($data['button_script'])->toEndWith('/kipucontrol.js')
         ->and($data['products'])->not->toBeEmpty()
@@ -157,7 +157,7 @@ it('si el sitio no responde o publica otro token, el dominio sigue pendiente y e
 
     $silent = wpVerify($code)->assertOk()->json('data');
     expect($silent['status'])->toBe('pendiente')
-        ->and($silent['message'])->toContain('/?rest_route=/rutamatriz/v1/verificacion');
+        ->and($silent['message'])->toContain('/?rest_route=/kipucontrol/v1/verificacion');
 
     wpProbe()->put(WP_SITE, 'kipucontrol-verify=otro0000');
     expect(wpVerify($code)->assertOk()->json('data.message'))->toContain('otro token')
@@ -213,15 +213,15 @@ it('descarga el plugin empaquetado con su versión', function () {
 
     $response->assertOk();
     expect($response->headers->get('Content-Type'))->toBe('application/zip')
-        ->and((string) $response->headers->get('Content-Disposition'))->toContain("rutamatriz-{$manifest['version']}.zip")
+        ->and((string) $response->headers->get('Content-Disposition'))->toContain("kipucontrol-{$manifest['version']}.zip")
         ->and(hash('sha256', (string) $response->getContent()))->toBe($manifest['sha256']);
 
     $zip = new ZipArchive;
     $zip->open(WordPressPlugin::archive());
     $names = collect(range(0, $zip->numFiles - 1))->map(fn (int $index) => $zip->getNameIndex($index))->all();
-    $main = (string) $zip->getFromName('rutamatriz/rutamatriz.php');
+    $main = (string) $zip->getFromName('kipucontrol/kipucontrol.php');
     $zip->close();
 
-    expect($names)->toContain('rutamatriz/rutamatriz.php', 'rutamatriz/readme.txt', 'rutamatriz/blocks/widget/block.json', 'rutamatriz/assets/attribution.js')
+    expect($names)->toContain('kipucontrol/kipucontrol.php', 'kipucontrol/readme.txt', 'kipucontrol/blocks/widget/block.json', 'kipucontrol/assets/attribution.js')
         ->and($main)->toContain("Version:           {$manifest['version']}");
 });

@@ -3,5 +3,5 @@
   "label": "Oportunidad ganada",
   "description": "Se dispara cuando una oportunidad se gana.",
   "webhook": "opportunity_won_hook",
-  "connection": "rutamatriz"
+  "connection": "kipucontrol"
 }

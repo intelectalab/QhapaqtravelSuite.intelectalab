@@ -70,6 +70,12 @@ const SHARED_RULES: { key: string; label: string; hint: string }[] = [
   { key: "shared_split_language", label: "Separar las salidas por idioma", hint: "Un grupo en inglés y otro en español del mismo tour salen en salidas distintas, cada una con su guía. Apagado, todas las reservas de esa hora van juntas." },
 ];
 
+const FIELD_RULES: { key: string; label: string; hint: string }[] = [
+  { key: "schedule_warnings", label: "Avisar cruces de horario del itinerario", hint: "Al cotizar y en la reserva se avisa si dos servicios del mismo día se pisan, si un tour empieza antes de que llegue el vuelo o termina después del vuelo de regreso. Es un aviso que se marca como revisado, nunca un bloqueo." },
+  { key: "cash_advance_in_profit", label: "Viáticos rendidos en el costo de la reserva", hint: "Lo que el guía gastó de su viático (entradas, alimentación, movilidad) se suma al costo en Finanzas › Rentabilidad; en una salida compartida se reparte por pasajeros. Apágalo si esos pagos ya están en el costo de los servicios." },
+  { key: "b2b_white_label", label: "Documentos con la marca de la agencia aliada", hint: "En el portal B2B, el mayorista descarga el itinerario y los vouchers de sus reservas con su nombre, logo y color, sin los datos de tu agencia. Apagado, solo descarga los documentos con tu marca." },
+];
+
 const CANCEL_TOTAL_REASONS = [
   { value: "01", label: "01 · Anulación de la operación" },
   { value: "06", label: "06 · Devolución total" },
@@ -304,6 +310,17 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                 <TextField label="Teléfono" name="phone" defaultValue={general.phone} icon={<Phone size={17} />} />
                 <TextField label="Sitio web" name="web" defaultValue={general.web} />
               </div>
+              <TextField
+                label="Teléfono de emergencias 24/7"
+                name="emergency_phone"
+                type="tel"
+                inputMode="tel"
+                defaultValue={general.emergency_phone ?? ""}
+                placeholder={general.phone ? `Si lo dejas vacío se usa ${general.phone}` : "Si lo dejas vacío se usa el teléfono de la agencia"}
+                icon={<Phone size={17} />}
+                wrapperTestId="settings-emergency-phone"
+                tip="El número que tus pasajeros llaman cuando algo sale mal fuera de horario, por ejemplo el celular del coordinador de turno. Sale en el voucher, el portal y la app del pasajero, el portal del proveedor, el pie de tu sitio web y la variable {{telefono_emergencia}} de las plantillas. El teléfono de arriba es el de la oficina."
+              />
               <TextField label="Dirección de atención" name="address" required defaultValue={general.address} icon={<MapPin size={17} />} />
               <TextField label="Registro MINCETUR" name="mincetur_registry" defaultValue={general.mincetur_registry} />
               <div className="grid grid-cols-2 gap-3">
@@ -329,6 +346,17 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
           fields={[
             { label: "Correo", value: general.email ?? "—" },
             { label: "Teléfono", value: general.phone ?? "—" },
+            {
+              label: "Emergencias 24/7",
+              value: general.emergency_phone ? (
+                general.emergency_phone
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-fg-3">
+                  Usa el teléfono de la agencia
+                  <InfoTip>Mientras no definas un teléfono de emergencias, el voucher, el portal y la app del pasajero, el portal del proveedor y el pie del sitio muestran el teléfono de la agencia o, si no hay, el de la sede principal.</InfoTip>
+                </span>
+              ),
+            },
             { label: "Web", value: general.web ?? "—" },
             { label: "Sede principal", value: data.main_sede ?? "Sin definir" },
             { label: "Idioma y fecha", value: `${label(options.langs, general.lang)} · ${general.date_format ?? "—"}` },
@@ -585,6 +613,16 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
                 <TextField label="Hora de corte del mínimo (h antes)" name="shared_cutoff_hours" type="number" inputMode="numeric" min={0} max={240} required defaultValue={ops.shared_cutoff_hours ?? 48} hint="Cuántas horas antes de la salida se avisa a operaciones si todavía no llega al mínimo de pasajeros del producto." />
               </div>
               <div className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4">
+                <p className="text-[13px] font-semibold text-fg">Itinerario, viáticos y marca blanca</p>
+                {FIELD_RULES.map((rule) => (
+                  <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={Boolean(ops[rule.key] ?? true)} hint={rule.hint} />
+                ))}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <TextField label="Duración supuesta de un servicio (min)" name="schedule_default_min" type="number" inputMode="numeric" min={5} max={720} required defaultValue={ops.schedule_default_min ?? 60} hint="Para revisar cruces cuando el servicio no tiene duración en el catálogo." />
+                  <TextField label="Tope del viático (% del costo previsto)" name="cash_advance_cap_pct" type="number" inputMode="numeric" min={0} max={300} required defaultValue={ops.cash_advance_cap_pct ?? 100} hint="Si el efectivo entregado supera este porcentaje del costo previsto, se pide confirmar el aviso. 0 lo desactiva." />
+                </div>
+              </div>
+              <div className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-4">
                 <p className="text-[13px] font-semibold text-fg">Check-in con QR</p>
                 {CHECKIN_RULES.map((rule) => (
                   <ToggleField key={rule.key} label={rule.label} name={rule.key} defaultChecked={Boolean(ops[rule.key])} hint={rule.hint} />
@@ -622,6 +660,7 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
           { title: "Si un pasajero no se presenta", rules: NO_SHOW_RULES, info: null },
           { title: "Avisos y documentos", rules: NOTICE_RULES, info: "El idioma del cliente viene encendido: un pasajero extranjero recibe su voucher y su itinerario en su idioma, y una agencia que no configuró idioma sigue en español. Los demás vienen apagados: el aviso del convenio sale solo por la campana del portal B2B, las ofertas de aéreo y hotel quedan solo en la cotización interna y un documento aprobado ya no se puede reemplazar desde el portal." },
           { title: "Salidas compartidas", rules: SHARED_RULES, info: `Encendidos por defecto: la propuesta de salidas compartidas pide unir solas las reservas y separar los grupos por idioma. El aviso de mínimo sale ${ops.shared_cutoff_hours ?? 48} horas antes de la salida.` },
+          { title: "Itinerario, viáticos y marca blanca", rules: FIELD_RULES, info: `Los tres vienen encendidos. Un servicio sin duración en el catálogo se supone de ${ops.schedule_default_min ?? 60} minutos al revisar cruces, y un viático que supera el ${ops.cash_advance_cap_pct ?? 100} % del costo previsto pide confirmar el aviso.` },
           { title: "Check-in con QR", rules: CHECKIN_RULES, info: "El servicio en curso viene apagado por defecto: la especificación del escáner (19 §6) no lo exige; la regla OPS-BR-50 lo pide solo para el check-in manual de la app. El escaneo sin conexión viene encendido: usa el modo sin conexión de la app (05 PROC-058) y el servidor resuelve los duplicados al sincronizar. Con la regla R-QR-CHECKIN apagada por la agencia, el escáner y el manifiesto responden 403; si el plan ya no la incluye, los pases emitidos siguen sirviendo." },
         ].map((group) => (
           <div key={group.title}>

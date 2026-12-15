@@ -24,6 +24,7 @@ final class TreasuryDirectory
         'collection' => 'Cobro', 'collection_reversal' => 'Reversión de cobro', 'supplier_payment' => 'Pago a proveedor', 'transfer' => 'Transferencia',
         'petty_expense' => 'Gasto de caja', 'replenishment' => 'Reposición de caja', 'gateway_settlement' => 'Liquidación de pasarela', 'gateway_fee' => 'Comisión de pasarela',
         'count_adjustment' => 'Ajuste de arqueo', 'other_income' => 'Otro ingreso', 'other_expense' => 'Otro egreso',
+        'guide_advance' => 'Viático entregado', 'guide_advance_return' => 'Devolución de viático', 'guide_advance_reimbursement' => 'Reembolso de viático',
     ];
 
     public const CATEGORIES = [

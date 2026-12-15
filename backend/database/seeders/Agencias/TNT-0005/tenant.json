@@ -1,0 +1,17 @@
+{
+  "id": "TNT-0005",
+  "name": "Ruta Norte Turismo S.A.C.",
+  "short": "Ruta Norte",
+  "ruc": "20612223344",
+  "country": "Perú",
+  "currency": "PEN",
+  "altCurrency": "USD",
+  "fx": 3.74,
+  "tz": "America/Lima",
+  "plan": "Starter",
+  "status": "prueba",
+  "createdAt": "2026-09-12",
+  "taxPct": 18,
+  "rounding": "Redondeo a 0.10",
+  "logo": "RN"
+}

@@ -1,4 +1,4 @@
-import { CalendarCheck, Cloud, Gauge, HardDrive, KeyRound, Mail, MessageCircle, Sparkles, Store, Users, Webhook, type LucideIcon } from "lucide-react";
+import { CalendarCheck, CircleHelp, Cloud, Gauge, HardDrive, KeyRound, Mail, MessageCircle, Sparkles, Store, Users, Webhook, type LucideIcon } from "lucide-react";
 import { formatNumber } from "@/lib/format";
 import type { PlanMetric, PlanSummary } from "@/lib/platform";
 import type { Tone } from "@/lib/tone";
@@ -25,6 +25,7 @@ export const PLAN_LIMITS: PlanLimitInfo[] = [
   { metric: "webhooks", label: "Webhooks", hint: "Avisos automáticos a otros sistemas.", icon: Webhook, tone: "violet" },
   { metric: "api_keys", label: "Llaves de API", hint: "Accesos para conectar otros sistemas.", icon: KeyRound, tone: "sun" },
   { metric: "ai_requests", label: "Pedidos de IA al mes", hint: "Pedidos al asistente de ventas y al importador de productos. Al 80 % se avisa y al llegar al cupo se pausan hasta el mes siguiente.", icon: Sparkles, tone: "violet" },
+  { metric: "ai_help_month", label: "Preguntas al asistente de ayuda al mes", hint: "Créditos de tipo ayuda que la agencia recibe cada mes, aparte de los de contenido. Solo gasta la pregunta que la ayuda responde; vacío es sin límite. El asistente se enciende por agencia en Reglas.", icon: CircleHelp, tone: "info" },
 ];
 
 export const KEY_LIMITS = PLAN_LIMITS.filter((limit) => limit.key);

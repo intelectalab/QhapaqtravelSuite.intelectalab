@@ -186,10 +186,11 @@ UNIQUE (tenant_id, kind, reservation_id) y (tenant_id, kind, lead_id): una conve
 | key | varchar(30) | no | CHECK IN ('welcome','cart','pretrip','survey','birthday','reactivation'); UNIQUE (tenant_id, key) |
 | name | varchar(120) | no | |
 | trigger_desc | varchar(200) | no | |
-| delay_desc | varchar(80) | no | (en producción: `delay_minutes int` + `schedule_cron` según tipo) |
+| delay_desc | varchar(80) | no | texto de la espera, armado desde `delay_minutes` |
+| delay_minutes | int | sí | espera configurable por agencia: minutos (bienvenida, carrito) o días × 1440 (pre-viaje en negativo, encuesta, cumpleaños en negativo, reactivación) |
 | channel | varchar(20) | no | |
 | template_id | uuid | no | FK |
-| purpose | varchar(20) | no | CHECK IN ('comercial','servicio') |
+| purpose | varchar(20) | no | CHECK IN ('comercial','servicio'); fijado por `key`: CHECK `(key IN ('pretrip','survey')) = (purpose = 'servicio')` |
 | status | varchar(20) | no | CHECK IN ('activa','pausada') |
 | sent_total, suppressed_total, conversions_total | int | no | default 0 |
 
@@ -358,8 +359,10 @@ Estados derivados de visualización (no persistidos): `Por iniciar` (vigente, pe
 | GET | `/api/v1/public/unsubscribe/{token}` · POST | público (token firmado, sin login) | Página de baja en un clic y confirmación | idempotente |
 | GET | `/api/v1/marketing/automations` | idem | Con `queue` calculada | — |
 | POST | `/api/v1/marketing/automations/{code}/activate` · `/pause` | idem | Cambiar estado | lock_version |
-| PUT | `/api/v1/marketing/automations/{code}` | idem | Plantilla y espera | — |
-| POST | `/api/v1/marketing/automations/{code}/run` | idem | Ejecución manual de la cola | Idempotency-Key + enrollments únicos |
+| PUT | `/api/v1/marketing/automations/{code}` | idem | Plantilla y espera: `wait` en la unidad del tipo (`wait.unit`), dentro de `wait.min`–`wait.max`; fuera de rango → 422 `VALIDATION_ERROR`. Cada automatización devuelve `wait` (valor, unidad, dirección, evento, límites y valor de fábrica) y la lista suma `window` | lock_version |
+| POST | `/api/v1/marketing/automations/{code}/run` | idem | Ejecución manual de la cola; fuera de la ventana horaria → 409 `MKT-AUT-WINDOW` | Idempotency-Key + enrollments únicos |
+| GET | `/api/v1/marketing/automation-settings` | marketing.campaigns.manage | Ventana horaria de las automatizaciones: `quiet_hours` (sí), `send_from` (08:00), `send_until` (21:00), `window` con `open_now` y `next_opening` | — |
+| PUT | `/api/v1/marketing/automation-settings` | marketing.campaigns.manage | Guarda la ventana (HH:MM). Inicio igual al fin → 422 `MKT-AUT-WINDOW`; sin cambios → 422 `CFG-BR-01` | lock_version |
 | GET | `/api/v1/marketing/consents?filter[channel]&filter[status]` | idem | Registros y evidencia (export ARCO) | — |
 | POST | `/api/v1/marketing/consents` | idem | `{subject_type, subject_id, channel, source, evidence, policy_version}` | UNIQUE → upsert |
 | POST | `/api/v1/marketing/consents/{code}/revoke` | idem | `{source}` | idempotente |
@@ -375,6 +378,18 @@ Estados derivados de visualización (no persistidos): `Por iniciar` (vigente, pe
 | GET/PUT | `/api/v1/crm/sales-teams`, `/api/v1/crm/sales-target-policy` | manage (policy: admin.settings.manage) | Equipos y política de bonos | — |
 
 ---
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/marketing/email-blocks/{id}` | `marketing.campaigns.manage` | Desbloquea una dirección (204). Audita «Correo bloqueado» `desbloquear`. 404 si no está bloqueada. `marketing.campaigns.manage`. | — |
+| GET | `/api/v1/marketing/measurement` | `marketing.campaigns.manage` | Marketing › Campañas › Medición: `attribution_days` (30), `own_tracking` (`correo_agencia`), `automated_opens` (`separar`), `soft_bounce_limit` (3) y `cart_abandoned_minutes` (60), con valores de fábrica, opciones, `lock_version` y direcciones bloqueadas. `marketing.campaigns.manage`. | — |
+| PATCH | `/api/v1/crm/sales-targets/{code}` | (`crm.targets.view` o `crm.targets.manage`) y `crm.targets.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/marketing/campaigns/{code}` | `marketing.campaigns.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PUT | `/api/v1/marketing/measurement` | `marketing.campaigns.manage` | Guarda los ajustes (rangos 1–90, 1–10, 15–1440). Sin cambios → 422 `CFG-BR-01`; versión vieja → 409 `VERSION_CONFLICT`. Audita «Configuración» `marketing.<ajuste>` `actualizar`. `marketing.campaigns.manage`. | — |
 
 ## 7. Permisos y comportamiento por rol
 

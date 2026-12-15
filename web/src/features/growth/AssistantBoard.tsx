@@ -20,6 +20,7 @@ import { labelOptions, type AiApplyImpact, type AiRequest, type AiUsage } from "
 import type { StepResult } from "@/lib/server/resource";
 import { DraftBody, draftSummary } from "./AssistantDraft";
 import { AssistantPackOffer } from "./AssistantPackOffer";
+import { AssistantQuoteButton } from "./AssistantQuotePanel";
 import { KpiRow, PlanNotice, StatusPill } from "./GrowthUi";
 
 const initial: StepResult = { message: null, done: false };
@@ -178,7 +179,15 @@ export function RequestCard({ request: initialRequest, index, returnPath, onRepl
       Revisar en Catálogo
     </Button>
   ) : (
-    <RequestActions request={request} returnPath={returnPath} onReply={onReply} />
+    <div className="flex flex-wrap items-start gap-2">
+      {request.can_build_quote && <AssistantQuoteButton request={request} />}
+      {request.quote_code && (
+        <Button href={`/cotizaciones/${encodeURIComponent(request.quote_code)}`} size="sm" variant="secondary" icon={<FileText size={14} />}>
+          Ver cotización {request.quote_code}
+        </Button>
+      )}
+      <RequestActions request={request} returnPath={returnPath} onReply={onReply} />
+    </div>
   );
   return (
     <li style={{ animationDelay: `${index * 50}ms` }} className={cn("lift animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] rounded-tile border border-line bg-surface p-4", request.status === "discarded" && "opacity-70")}>

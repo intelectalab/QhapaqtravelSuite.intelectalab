@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Crm\Support;
 
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Fiscal\Ruc;
 
 final class ClientDocument
 {
     public const TYPES = ['DNI', 'RUC', 'PASAPORTE', 'CE'];
 
-    public static function normalize(string $kind, string $type, string $number, string $country): string
+    public static function normalize(string $kind, string $type, string $number, string $country, ?string $current = null): string
     {
         $number = preg_replace('/\s+/', '', $number) ?? '';
 
@@ -22,8 +23,10 @@ final class ClientDocument
             throw ApiException::unprocessable('CRM-BR-15', 'El DNI tiene 8 dígitos.');
         }
 
-        if ($type === 'RUC' && ! preg_match('/^(10|15|17|20)\d{9}$/', $number)) {
-            throw ApiException::unprocessable('CRM-BR-15', 'El RUC tiene 11 dígitos y empieza con 10, 15, 17 o 20.');
+        $rucError = $type === 'RUC' ? Ruc::error($number, $current) : null;
+
+        if ($rucError !== null) {
+            throw ApiException::unprocessable('CRM-BR-15', $rucError);
         }
 
         if ($kind === 'empresa' && $country === 'Perú' && $type !== 'RUC') {

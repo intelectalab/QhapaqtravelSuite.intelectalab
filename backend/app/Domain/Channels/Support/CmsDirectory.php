@@ -44,7 +44,8 @@ final class CmsDirectory
             ->whereNull('c.deleted_at')
             ->when($type !== null, fn ($query) => $query->where('c.type', $type))
             ->orderByDesc('c.updated_at')
-            ->get(['c.id', 'c.code', 'c.title', 'c.type', 'c.channel', 'c.slug', 'c.body', 'c.seo_title', 'c.seo_description', 'c.status', 'c.placement', 'c.valid_from', 'c.valid_to', 'c.published_at', 'c.unpublished_at', 'c.updated_at', 'c.lock_version', 'c.cover_image_id', 'c.cover_alt', 'c.category_id', 'cat.name as category_name', 'cat.archived_at as category_archived_at', 'u.name as author']);
+            ->get(['c.id', 'c.code', 'c.title', 'c.type', 'c.channel', 'c.slug', 'c.body', 'c.seo_title', 'c.seo_description', 'c.status', 'c.placement', 'c.valid_from', 'c.valid_to', 'c.published_at', 'c.unpublished_at', 'c.updated_at', 'c.lock_version', 'c.cover_image_id', 'c.cover_alt', 'c.category_id', 'c.author_id', 'cat.name as category_name', 'cat.archived_at as category_archived_at', 'u.name as author']);
+        $approvers = $this->approvers();
         $translated = app(CmsTranslations::class)->available($rows->pluck('id')->map(fn (mixed $id): string => (string) $id)->all());
 
         $events = DB::table('cms_content_events as e')
@@ -79,6 +80,7 @@ final class CmsDirectory
                 'category' => $row->category_name === null ? null : ['id' => (string) $row->category_id, 'name' => (string) $row->category_name, 'archived' => $row->category_archived_at !== null],
                 'translations' => $translated[(string) $row->id] ?? [],
                 'next' => self::TRANSITIONS[$row->status] ?? [],
+                'approval' => in_array('aprobado', self::TRANSITIONS[$row->status] ?? [], true) ? $this->approval((string) $row->author_id, $viewer, $approvers) : null,
                 'log' => $this->log($events->get($row->id, [])),
             ])->values(),
             'types' => $type === null ? self::TYPES : [$type],
@@ -88,6 +90,35 @@ final class CmsDirectory
             'can_publish' => $viewer->can('channels.cms.publish'),
             'can_edit' => $viewer->can('channels.cms.publish') || $viewer->can('channels.cms.edit'),
         ];
+    }
+
+    public function approvers(): array
+    {
+        return DB::table('iam_users as u')
+            ->join('model_has_roles as mr', 'mr.model_id', '=', 'u.id')
+            ->join('role_has_permissions as rp', 'rp.role_id', '=', 'mr.role_id')
+            ->join('permissions as p', 'p.id', '=', 'rp.permission_id')
+            ->whereNull('u.deleted_at')->where('u.status', 'activo')->whereNull('u.client_id')->whereNull('u.agency_id')->where('p.name', 'channels.cms.publish')
+            ->distinct()->orderBy('u.name')->get(['u.id', 'u.name'])
+            ->mapWithKeys(fn (object $user): array => [(string) $user->id => (string) $user->name])->all();
+    }
+
+    public function approval(string $authorId, User $actor, ?array $approvers = null): ?array
+    {
+        if ($authorId !== (string) $actor->getKey()) {
+            return null;
+        }
+
+        $others = array_values(array_diff_key($approvers ?? $this->approvers(), [$authorId => true]));
+
+        if ($others === []) {
+            return ['blocked' => false, 'message' => 'Escribiste este artículo y eres la única persona con permiso de aprobar: puedes hacerlo, y la bitácora registrará que lo aprobó su autor.'];
+        }
+
+        $shown = array_slice($others, 0, 3);
+        $names = count($shown) === 1 ? $shown[0] : implode(', ', array_slice($shown, 0, -1)).' o '.end($shown);
+
+        return ['blocked' => true, 'message' => "Escribiste este artículo: debe aprobarlo otra persona con permiso de publicar, como {$names}."];
     }
 
     public function show(string $code, User $viewer): array

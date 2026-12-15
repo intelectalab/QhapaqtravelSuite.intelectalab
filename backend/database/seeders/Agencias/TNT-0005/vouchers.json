@@ -1,0 +1,41 @@
+[
+  {
+    "id": "VOU-2026-00003",
+    "resId": "RES-2026-000002",
+    "serviceId": "RS-0023",
+    "service": "Hotel Las Arenas de Máncora — 2 hab. dobles × 3 noches",
+    "providerId": "PRV-001",
+    "date": "2026-10-22",
+    "pax": 4,
+    "status": "emitido",
+    "version": 1,
+    "issuedAt": "2026-09-21 11:05",
+    "issuedBy": "U04"
+  },
+  {
+    "id": "VOU-2026-00002",
+    "resId": "RES-2026-000002",
+    "serviceId": "RS-0022",
+    "service": "Bus cama Trujillo → Máncora → Trujillo, ida y vuelta (4 pax)",
+    "providerId": "PRV-003",
+    "date": "2026-10-22",
+    "pax": 4,
+    "status": "emitido",
+    "version": 1,
+    "issuedAt": "2026-09-21 10:40",
+    "issuedBy": "U04"
+  },
+  {
+    "id": "VOU-2026-00001",
+    "resId": "RES-2026-000001",
+    "serviceId": "RS-0013",
+    "service": "Complejo El Brujo y Señora de Cao Full Day",
+    "providerId": "PRV-004",
+    "date": "2026-09-27",
+    "pax": 2,
+    "status": "utilizado",
+    "version": 1,
+    "issuedAt": "2026-09-17 09:30",
+    "issuedBy": "U04"
+  }
+]

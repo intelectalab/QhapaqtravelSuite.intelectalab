@@ -10,6 +10,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { ConfirmAction, HiddenFields, STEP_INITIAL } from "@/features/catalog-shared/CatalogPanels";
+import { ToggleChips } from "@/features/operations/OpsStep";
 import { SUPPLY_STATE, type ServiceRow, type ServicesOverview } from "@/lib/catalog-services";
 import type { StepResult } from "@/lib/server/resource";
 
@@ -34,6 +35,12 @@ function ServiceFields({ overview, service }: { overview: ServiceFormContext; se
         <DateField label="Vigente desde" name="valid_from" required defaultValue={service?.valid_from ?? overview.today} />
         <DateField label="Hasta" name="valid_to" required defaultValue={service?.valid_to} />
       </div>
+      {(options.guide_specialties ?? []).length > 0 && (
+        <>
+          <input type="hidden" name="guide_specialties_sent" value="1" />
+          <ToggleChips label="Especialidad que exige al guía" name="guide_specialties" options={options.guide_specialties ?? []} defaultValue={service?.guide_specialties ?? []} max={20} hint="Al asignar el guía se avisa si no la tiene. Déjalo vacío si cualquier guía puede hacerlo." />
+        </>
+      )}
     </>
   );
 }

@@ -34,7 +34,7 @@ final class SubscriptionSeeder
     {
         $seed = KitSeeds::read('subscription');
 
-        if ($seed['tenantId'] !== $this->tenant->code) {
+        if (($seed['tenantId'] ?? null) !== $this->tenant->code) {
             return;
         }
 

@@ -16,12 +16,17 @@ async function run(path: string, method: "POST" | "PATCH", body: Record<string, 
   return result;
 }
 
+const values = (form: FormData) => ({
+  ...formValues(form, FIELDS),
+  ...(form.get("guide_specialties_sent") ? { guide_specialties: form.getAll("guide_specialties").filter((value): value is string => typeof value === "string" && value !== "") } : {}),
+});
+
 export async function createService(_state: StepResult, form: FormData): Promise<StepResult> {
-  return run("/catalog/services", "POST", formValues(form, FIELDS), "No pudimos crear el servicio.");
+  return run("/catalog/services", "POST", values(form), "No pudimos crear el servicio.");
 }
 
 export async function updateService(_state: StepResult, form: FormData): Promise<StepResult> {
-  return run(`/catalog/services/${ref(form)}`, "PATCH", formValues(form, FIELDS), "No pudimos guardar el servicio.");
+  return run(`/catalog/services/${ref(form)}`, "PATCH", values(form), "No pudimos guardar el servicio.");
 }
 
 export async function toggleService(_state: StepResult, form: FormData): Promise<StepResult> {

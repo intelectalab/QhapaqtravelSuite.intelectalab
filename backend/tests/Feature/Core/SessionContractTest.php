@@ -126,13 +126,14 @@ it('DELETE me/mfa: el rol que exige MFA no la desactiva; un rol opcional sí', f
     expect($this->deleteJson('/api/v1/me/mfa'))->toBeApiError(409, 'MFA_NOT_ENROLLED');
 });
 
-it('search exige 2 caracteres y limita a 12 resultados', function () {
+it('search exige 2 caracteres y limita a 12 registros y 5 artículos de ayuda', function () {
     actingAsSeed('U01');
 
     expect($this->getJson('/api/v1/search?q=c'))->toBeApiError(422);
-    $data = $this->getJson('/api/v1/search?q=COT')->assertOk()->json('data');
+    $data = collect($this->getJson('/api/v1/search?q=COT')->assertOk()->json('data'));
 
-    expect(count($data))->toBeLessThanOrEqual(12)->toBeGreaterThan(0);
+    expect($data->reject(fn (array $item): bool => $item['type'] === 'help')->count())->toBeLessThanOrEqual(12)->toBeGreaterThan(0)
+        ->and($data->where('type', 'help')->count())->toBeLessThanOrEqual(5);
 });
 
 it('access-requests registra la solicitud, notifica al Tenant Admin y no la duplica', function () {

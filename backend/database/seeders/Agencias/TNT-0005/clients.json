@@ -1,0 +1,106 @@
+[
+  {
+    "id": "CLI-0001",
+    "kind": "Persona",
+    "name": "Patricia Villanueva Castañeda",
+    "doc": "DNI 41872360",
+    "email": "pvillanueva.c@correo.pe",
+    "phone": "949 603 118",
+    "country": "Perú",
+    "city": "Trujillo",
+    "segment": "Retail",
+    "owner": "U02",
+    "createdAt": "2026-09-14",
+    "tags": [
+      "Familia",
+      "Playa"
+    ],
+    "nps": null,
+    "birth": "1984-06-11",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0002",
+    "kind": "Persona",
+    "name": "José Carlos Mendoza Ruiz",
+    "doc": "DNI 44518073",
+    "email": "jcmendoza.ruiz@correo.pe",
+    "phone": "987 245 610",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-09-15",
+    "tags": [
+      "Pareja",
+      "Arqueología"
+    ],
+    "nps": 10,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0003",
+    "kind": "Empresa",
+    "name": "Agroexportadora Valle de Virú S.A.C.",
+    "doc": "RUC 20481234570",
+    "email": "bienestar@agrovaleviru.pe",
+    "phone": "044 48 2215",
+    "country": "Perú",
+    "city": "Trujillo",
+    "segment": "Corporativo",
+    "owner": "U02",
+    "createdAt": "2026-09-22",
+    "tags": [
+      "Integración",
+      "Factura"
+    ],
+    "nps": null,
+    "contactName": "Diana Cárdenas Zavaleta (Bienestar social)",
+    "contacts": [
+      {
+        "name": "Diana Cárdenas Zavaleta (Bienestar social)",
+        "role": "Contacto principal",
+        "email": "bienestar@agrovaleviru.pe",
+        "phone": "044 48 2215",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0004",
+    "kind": "Persona",
+    "name": "Lucía Fernanda Paz Zavaleta",
+    "doc": "DNI 70234519",
+    "email": "luciapaz.z@correo.pe",
+    "phone": "958 140 732",
+    "country": "Perú",
+    "city": "Trujillo",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-09-14",
+    "tags": [
+      "Pareja"
+    ],
+    "nps": null,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0005",
+    "kind": "Persona",
+    "name": "Ricardo Alfonso Gálvez Tello",
+    "doc": "DNI 10458732",
+    "email": "rgalvez.tello@correo.pe",
+    "phone": "996 318 054",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-09-27",
+    "tags": [
+      "Familia",
+      "Feriado largo"
+    ],
+    "nps": null,
+    "contacts": []
+  }
+]

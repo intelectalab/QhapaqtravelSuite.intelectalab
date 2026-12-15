@@ -103,6 +103,7 @@ export const PROFIT_CSV: CsvExport<ProfitRow> = {
     { header: "Ingreso (S/)", value: (row) => row.income_pen },
     { header: "Costo (S/)", value: (row) => row.cost_pen },
     { header: "Costos adicionales (S/)", value: (row) => row.extra_cost_pen },
+    { header: "Viáticos rendidos (S/)", value: (row) => row.field_cost_pen ?? 0 },
     { header: "Comisiones (S/)", value: (row) => row.commissions_pen },
     { header: "Comisión de pasarela (S/)", value: (row) => row.gateway_fees_pen },
     { header: "Margen (S/)", value: (row) => row.margin_pen },

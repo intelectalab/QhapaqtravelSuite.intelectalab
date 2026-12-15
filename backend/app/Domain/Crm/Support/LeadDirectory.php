@@ -24,7 +24,9 @@ final class LeadDirectory
 
     public function list(User $viewer): Collection
     {
-        return $this->rows($viewer)->orderByDesc('l.created_at')->get()->map(fn (object $row) => $this->summary($row));
+        $intent = app(LeadIntent::class);
+
+        return $this->rows($viewer)->orderByDesc('l.created_at')->get()->map(fn (object $row) => $this->summary($row, $intent));
     }
 
     public function find(User $viewer, string $code): ?array
@@ -46,7 +48,7 @@ final class LeadDirectory
         $opportunity = $row->converted_opportunity_id ? DB::table('crm_opportunities')->where('id', $row->converted_opportunity_id)->first(['code', 'title', 'stage', 'amount', 'currency']) : null;
 
         return [
-            ...$this->summary($row),
+            ...$this->summary($row, app(LeadIntent::class)),
             'notes' => $row->notes,
             'attribution' => Attribution::present(DB::table('crm_leads')->where('id', $row->id)->value('attribution')),
             'product' => $this->interest->label($row->product_id),
@@ -96,7 +98,7 @@ final class LeadDirectory
         return $query;
     }
 
-    private function summary(object $row): array
+    private function summary(object $row, LeadIntent $intent): array
     {
         return [
             'code' => $row->code,
@@ -113,6 +115,8 @@ final class LeadDirectory
             'travel_date' => $row->travel_date,
             'pax' => (int) $row->pax,
             'score' => (int) $row->score,
+            'quality' => LeadIntent::quality((array) $row),
+            'intent' => $intent->of($row),
             'status' => $row->status,
             'lock_version' => (int) $row->lock_version,
             'codes' => ['source' => $row->source_code, 'channel' => $row->channel_code, 'interest' => $row->interest_code],

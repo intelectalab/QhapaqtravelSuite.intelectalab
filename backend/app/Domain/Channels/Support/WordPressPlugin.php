@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 final class WordPressPlugin
 {
-    public const SLUG = 'rutamatriz';
+    public const SLUG = 'kipucontrol';
 
     public const CODE_PREFIX = 'wpk1';
 

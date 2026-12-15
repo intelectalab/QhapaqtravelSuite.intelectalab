@@ -7,7 +7,7 @@ function chnAgencyBody(array $overrides = []): array
 {
     return [
         'legal_name' => 'Inka Rutas Operador E.I.R.L.',
-        'ruc' => '20611122233',
+        'ruc' => '20611122234',
         'contact_name' => 'Milagros Quispe',
         'booking_email' => 'reservas@inkarutas.pe',
         'price_list_id' => withinTenant(tenantA(), fn () => DB::table('channel_b2b_price_lists')->where('name', 'Mayorista 2026')->value('id')),
@@ -72,6 +72,7 @@ it('dar de alta una agencia aliada la deja activa, sin crédito usado y en el li
 it('B2B-BR-01 / B2B-BR-09: RUC único de 11 dígitos, comisión de 0 a 30 % y vigencia coherente', function () {
     actingAsSeed('U01');
 
+    withinTenant(tenantA(), fn () => DB::table('channel_b2b_agencies')->where('code', 'AGB-01')->update(['ruc' => '20100047218']));
     expect($this->postJson('/api/v1/channels/b2b/agencies', chnAgencyBody(['ruc' => rowOf('channel_b2b_agencies', 'AGB-01')->ruc])))->toBeApiError(409, 'B2B-BR-01');
     $this->postJson('/api/v1/channels/b2b/agencies', chnAgencyBody(['ruc' => '2061112223', 'commission_pct' => '35', 'valid_to' => '2026-08-01', 'legal_name' => '', 'price_list_id' => '00000000-0000-0000-0000-000000000000']))
         ->assertStatus(422)->assertJsonValidationErrors(['ruc', 'commission_pct', 'valid_to', 'legal_name', 'price_list_id']);
@@ -111,6 +112,7 @@ it('B2B-BR-03: la línea no baja del crédito ya utilizado, el RUC sigue siendo 
     actingAsSeed('U01');
 
     expect($this->patchJson('/api/v1/channels/b2b/agencies/AGB-01', chnAgencyEdit('AGB-01', ['credit_limit' => '100.00']), critical(chnAgencyLock('AGB-01'))))->toBeApiError(422, 'B2B-BR-03')
+        ->and(withinTenant(tenantA(), fn () => DB::table('channel_b2b_agencies')->where('code', 'AGB-02')->update(['ruc' => '20131312955'])))->toBe(1)
         ->and($this->patchJson('/api/v1/channels/b2b/agencies/AGB-01', chnAgencyEdit('AGB-01', ['ruc' => rowOf('channel_b2b_agencies', 'AGB-02')->ruc]), critical(chnAgencyLock('AGB-01'))))->toBeApiError(409, 'B2B-BR-01')
         ->and($this->patchJson('/api/v1/channels/b2b/agencies/AGB-01', chnAgencyEdit('AGB-01'), critical()))->toBeApiError(428, 'IF_MATCH_REQUIRED')
         ->and($this->patchJson('/api/v1/channels/b2b/agencies/AGB-01', chnAgencyEdit('AGB-01'), critical(chnAgencyLock('AGB-01') + 3)))->toBeApiError(409, 'STALE_VERSION')

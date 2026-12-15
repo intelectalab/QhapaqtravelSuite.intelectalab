@@ -158,7 +158,7 @@ export function ServicesSection({ section, kinds }: { section: SiteFreeSection; 
       <div className={cn("grid gap-4 sm:grid-cols-2", kinds.length >= 3 && "lg:grid-cols-3", kinds.length >= 4 && "xl:grid-cols-4")}>
         {kinds.map((kind, index) => (
           <Link key={kind.kind} href={href(SITE_PAGE_PATHS[KIND_PAGES[kind.kind] ?? "tours"])} className="lift group flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 70}ms` }}>
-            <Scenery seed={kind.kind} image={kind.image} className="aspect-[16/9]" />
+            <Scenery seed={kind.kind} image={kind.image} photoLabel={t.listing.kinds[kind.kind]?.title ?? kind.kind} className="aspect-[16/9]" />
             <span className="flex flex-1 flex-col gap-3 p-5">
               <span>
                 <b className="block text-[16px] font-semibold text-fg transition-colors group-hover:text-brand-ink">{t.listing.kinds[kind.kind]?.title ?? kind.kind}</b>

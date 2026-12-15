@@ -11,10 +11,10 @@ function adminBrandingAudit(string $entityId, string $action): ?object
 it('guarda los colores de la agencia en minúsculas y todo el equipo los recibe en /me', function () {
     actingAsSeed('U01');
 
-    $this->putJson('/api/v1/admin/branding', ['brand' => '#0F766E', 'accent' => '#1E40AF', 'menu' => '#141a33', 'tile_variant' => 'stacked'])
+    $this->putJson('/api/v1/admin/branding', ['brand' => '#0F766E', 'accent' => '#1E40AF', 'menu' => '#023577', 'tile_variant' => 'stacked'])
         ->assertOk()->assertJsonPath('data.changed', ['brand', 'accent', 'tile_variant']);
 
-    $expected = ['brand' => '#0f766e', 'accent' => '#1e40af', 'menu' => '#141a33', 'tile_variant' => 'stacked'];
+    $expected = ['brand' => '#0f766e', 'accent' => '#1e40af', 'menu' => '#023577', 'tile_variant' => 'stacked'];
 
     expect($this->getJson('/api/v1/admin/branding')->assertOk()->json('data.branding'))->toBe($expected)
         ->and(adminBrandingAudit('brand', 'actualizar')->after_value)->toBe('#0f766e')

@@ -27,6 +27,7 @@ export interface OpportunityItem {
   destination: string | null;
   pax: number;
   client: { code: string; name: string };
+  owner_id: string;
   owner: { name: string; color: string | null };
   quotes_count?: number;
   updated_at: string;
@@ -43,7 +44,6 @@ export interface OpportunityDetail extends OpportunityItem {
   notes: string | null;
   product: { id: string; code: string; name: string } | null;
   lock_version: number;
-  owner_id: string;
   origin: string | null;
   lost_reason: string | null;
   lost_detail: string | null;

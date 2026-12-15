@@ -62,7 +62,7 @@ final class SiteHosts
 
     public static function verifyRecord(): string
     {
-        return '_'.ltrim(trim((string) config('sites.verify_record')) ?: '_rutamatriz-verify', '_');
+        return '_'.ltrim(trim((string) config('sites.verify_record')) ?: '_kipucontrol-verify', '_');
     }
 
     public static function verifyName(string $host): string

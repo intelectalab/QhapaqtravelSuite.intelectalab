@@ -49,25 +49,18 @@ final class DemoSeeder extends Seeder
                 continue;
             }
             $tenant = $this->seedTenant($tenantSeed, $plans[$tenantSeed['plan']]);
-            $this->withinTenant($tenant, fn () => $this->seedTenantData($tenant, $tenantSeed, $permissions));
 
             if ($tenant->code === 'TNT-0001') {
                 $home = $tenant;
-                $this->withinTenant($tenant, fn () => (new CatalogDemoSeeder($tenant))->run());
-                $this->withinTenant($tenant, fn () => (new CrmDemoSeeder($tenant))->run());
-
-                foreach ($this->moduleSeeders(false) as $class) {
-                    $this->withinTenant($tenant, fn () => (new $class($tenant))->run());
-                }
-
-                $this->withinTenant($tenant, function () use ($tenant): void {
-                    $database = app(TenantDatabase::class);
-                    $tenantId = (string) $tenant->getKey();
-                    $reservations = $database->run($tenantId, fn (): array => DB::table('booking_reservations')->whereNull('deleted_at')->whereIn('status', SyncServicePayables::GENERATING)->orderBy('code')->pluck('id')->map(fn ($id): string => (string) $id)->all());
-                    foreach ($reservations as $reservationId) {
-                        $database->run($tenantId, fn (): array => app(SyncServicePayables::class)->handle($reservationId));
-                    }
+                $this->withinTenant($tenant, fn () => $this->seedTenantData($tenant, $tenantSeed, $permissions));
+                $this->seedOperations($tenant);
+            } elseif (KitSeeds::hasPack($tenant->code)) {
+                KitSeeds::within($tenant->code, function () use ($tenant, $tenantSeed, $permissions): void {
+                    $this->withinTenant($tenant, fn () => $this->seedTenantData($tenant, $tenantSeed, $permissions));
+                    $this->seedOperations($tenant);
                 });
+            } else {
+                $this->withinTenant($tenant, fn () => $this->seedTenantData($tenant, $tenantSeed, $permissions));
             }
 
             $this->withinTenant($tenant, fn () => app(DefaultSequences::class)->sync((string) $tenant->getKey(), Carbon::now($tenant->timezone ?: 'America/Lima')->year));
@@ -83,6 +76,25 @@ final class DemoSeeder extends Seeder
         app(DefaultScheduledJobs::class)->syncPlatform();
 
         app(TenantContext::class)->clear();
+    }
+
+    private function seedOperations(Tenant $tenant): void
+    {
+        $this->withinTenant($tenant, fn () => (new CatalogDemoSeeder($tenant))->run());
+        $this->withinTenant($tenant, fn () => (new CrmDemoSeeder($tenant))->run());
+
+        foreach ($this->moduleSeeders(false) as $class) {
+            $this->withinTenant($tenant, fn () => (new $class($tenant))->run());
+        }
+
+        $this->withinTenant($tenant, function () use ($tenant): void {
+            $database = app(TenantDatabase::class);
+            $tenantId = (string) $tenant->getKey();
+            $reservations = $database->run($tenantId, fn (): array => DB::table('booking_reservations')->whereNull('deleted_at')->whereIn('status', SyncServicePayables::GENERATING)->orderBy('code')->pluck('id')->map(fn ($id): string => (string) $id)->all());
+            foreach ($reservations as $reservationId) {
+                $database->run($tenantId, fn (): array => app(SyncServicePayables::class)->handle($reservationId));
+            }
+        });
     }
 
     private function seedPlatformUsers(): void
@@ -132,7 +144,7 @@ final class DemoSeeder extends Seeder
             'status' => $seed['status'],
             'trial_ends_at' => $seed['status'] === 'prueba' ? Carbon::parse($seed['createdAt'])->addDays($plan->trial_days ?: 14) : null,
             'suspend_reason' => $seed['status'] === 'suspendido' ? $extra['suspend_reason'] : null,
-            'suspended_at' => $seed['status'] === 'suspendido' ? Carbon::parse($seed['createdAt'])->addMonths(3) : null,
+            'suspended_at' => $seed['status'] === 'suspendido' ? Carbon::today('America/Lima')->subDays(45) : null,
             'mrr' => $seed['mrr'] ?? 0,
             'modules' => $seed['modules'] ?? 0,
             'storage_used_bytes' => $this->bytes($seed['storage'] ?? '0 GB'),
@@ -170,7 +182,7 @@ final class DemoSeeder extends Seeder
         $sedes = $this->seedSedes($tenant);
         (new CrmCatalogSeeder)->run($tenant);
         $roles = $this->seedRoles($tenant, $permissions);
-        $users = $tenant->code === 'TNT-0001'
+        $users = $tenant->code === 'TNT-0001' || KitSeeds::hasPack($tenant->code)
             ? array_filter(KitSeeds::read('users'), fn (array $user) => $user['role'] !== 'super_admin')
             : [['id' => 'U01', 'name' => 'Administrador '.self::DEMO_TENANTS[$tenant->code]['short'], 'email' => $tenantSeed['adminEmail'], 'role' => 'tenant_admin', 'sede' => 'SED-01', 'status' => 'activo', 'mfa' => false]];
 
@@ -183,7 +195,7 @@ final class DemoSeeder extends Seeder
 
     private function seedSedes(Tenant $tenant): array
     {
-        $seeds = $tenant->code === 'TNT-0001'
+        $seeds = $tenant->code === 'TNT-0001' || KitSeeds::hasPack($tenant->code)
             ? KitSeeds::read('sedes')
             : [['id' => 'SED-01', 'name' => self::DEMO_TENANTS[$tenant->code]['city'], 'address' => self::DEMO_TENANTS[$tenant->code]['address'], 'phone' => null, 'status' => 'activa']];
 

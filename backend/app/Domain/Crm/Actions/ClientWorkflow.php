@@ -151,7 +151,7 @@ final class ClientWorkflow
     {
         $kind = $data['kind'];
         $country = trim($data['country'] ?? '') ?: 'Perú';
-        $number = ClientDocument::normalize($kind, $data['doc_type'], (string) $data['doc_number'], $country);
+        $number = ClientDocument::normalize($kind, $data['doc_type'], (string) $data['doc_number'], $country, $current !== null && $current->doc_type === $data['doc_type'] ? (string) $current->doc_number : null);
         $segment = $this->segment($data['segment'] ?? null);
 
         $twin = $this->duplicates->hard($data['doc_type'], $number, $current?->id);

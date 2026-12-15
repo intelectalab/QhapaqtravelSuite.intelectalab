@@ -1,8 +1,9 @@
 import { headers } from "next/headers";
+import { SITE_PATH_HEADER, isPrivateSitePath, localizedSiteUrl, siteAlternates, sitePathWithin } from "@/lib/site-alternates";
 import { SITE_LOCALES } from "@/lib/site-i18n";
 import { siteBase } from "@/lib/server/site";
 
-export const SITE_PRIVATE_PATHS = ["/carrito", "/checkout", "/confirmacion", "/cuenta", "/mi-viaje", "/vista-previa", "/resena", "/boletin"];
+export { SITE_PRIVATE_PATHS } from "@/lib/site-alternates";
 
 export async function siteOrigin(agencia: string): Promise<string> {
   const store = await headers();
@@ -11,16 +12,16 @@ export async function siteOrigin(agencia: string): Promise<string> {
   return `${proto}://${host}${await siteBase(agencia)}`;
 }
 
-export function localizedUrl(url: string, locale: string): string {
-  return `${url}${url.includes("?") ? "&" : "?"}lang=${locale}`;
-}
-
 export function alternates(url: string, locales: readonly string[] = SITE_LOCALES): { locale: string; href: string }[] {
-  return [...locales.map((locale) => ({ locale, href: localizedUrl(url, locale) })), { locale: "x-default", href: url }];
+  return [...locales.map((locale) => ({ locale, href: localizedSiteUrl(url, locale) })), { locale: "x-default", href: url }];
 }
 
-export function alternateLanguages(url: string, locales: readonly string[]): Record<string, string> {
-  return Object.fromEntries(alternates(url, locales).map((alt) => [alt.locale, alt.href]));
+export async function pageAlternates(agencia: string, locale: string, locales: readonly string[] = SITE_LOCALES): Promise<{ canonical: string; languages: Record<string, string> } | undefined> {
+  const pathname = (await headers()).get(SITE_PATH_HEADER);
+  if (pathname === null) return undefined;
+  const path = sitePathWithin(pathname, agencia);
+  if (isPrivateSitePath(path)) return undefined;
+  return siteAlternates(`${await siteOrigin(agencia)}${path}`, locale, locales);
 }
 
 const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

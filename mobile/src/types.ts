@@ -74,6 +74,28 @@ export interface Assignment {
   evidences: Evidence[];
   can: { confirm: boolean; start: boolean; checkin: boolean; evidence: boolean; finish: boolean };
   departure?: SharedDeparture | null;
+  cash_advances?: CashAdvance[];
+}
+
+export interface CashAdvanceExpense {
+  id: string;
+  category: string;
+  description: string | null;
+  amount: number;
+  spent_on: string;
+  pending?: boolean;
+}
+
+export interface CashAdvance {
+  id: string;
+  code: string;
+  currency: "PEN" | "USD";
+  amount: number;
+  spent: number;
+  balance: number;
+  purpose: string;
+  date: string;
+  expenses: CashAdvanceExpense[];
 }
 
 export interface OperatorMe {

@@ -1,0 +1,376 @@
+[
+  {
+    "id": "OP-2026-0108",
+    "resId": "RES-2026-000109",
+    "title": "Minera Chachani — Incentivo supervisores Puno",
+    "status": "pendiente_asignacion",
+    "coordinator": "U05",
+    "createdAt": "2026-09-24",
+    "dateFrom": "2026-11-12",
+    "dateTo": "2026-11-14",
+    "tasks": [
+      {
+        "t": "Solicitar bloqueo de 5 habitaciones en Puno",
+        "done": true
+      },
+      {
+        "t": "Asignar guía bilingüe para Uros y Taquile",
+        "done": false
+      },
+      {
+        "t": "Confirmar cena de cierre con espectáculo",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1091",
+        "date": "2026-11-12",
+        "time": "07:00",
+        "service": "Bus turístico Arequipa → Puno y programa en Titicaca",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0107",
+    "resId": "RES-2026-000106",
+    "title": "Textil Alpaca Sur — Bienestar Colca",
+    "status": "pendiente_asignacion",
+    "coordinator": "U06",
+    "createdAt": "2026-09-09",
+    "dateFrom": "2026-10-17",
+    "dateTo": "2026-10-18",
+    "tasks": [
+      {
+        "t": "Bloquear 11 habitaciones en Colca Lodge",
+        "done": true
+      },
+      {
+        "t": "Comprar boletos turísticos del Colca",
+        "done": false
+      },
+      {
+        "t": "Asignar coaster y dos guías",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1061",
+        "date": "2026-10-17",
+        "time": "06:00",
+        "service": "Colca 2D/1N — 22 pax",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0106",
+    "resId": "RES-2026-000105",
+    "title": "Minera Los Volcanes — Visita de directorio",
+    "status": "asignada",
+    "coordinator": "U05",
+    "createdAt": "2026-09-13",
+    "dateFrom": "2026-10-06",
+    "dateTo": "2026-10-09",
+    "tasks": [
+      {
+        "t": "Reservar vans ejecutivas con conductor bilingüe",
+        "done": true
+      },
+      {
+        "t": "Enviar fichas de pasajeros al lodge",
+        "done": true
+      },
+      {
+        "t": "Confirmar mesa privada en picantería",
+        "done": true
+      },
+      {
+        "t": "Kit de bienvenida con logo del cliente",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1051",
+        "date": "2026-10-06",
+        "time": "09:15",
+        "service": "Traslado aeropuerto → hotel",
+        "guideId": null,
+        "driverId": "C01",
+        "vehicleId": "V05",
+        "status": "confirmada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-1052",
+        "date": "2026-10-06",
+        "time": "15:00",
+        "service": "City tour y Santa Catalina",
+        "guideId": "G02",
+        "driverId": "C01",
+        "vehicleId": "V02",
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-1053",
+        "date": "2026-10-07",
+        "time": "06:00",
+        "service": "Colca 2D/1N",
+        "guideId": "G03",
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-1055",
+        "date": "2026-10-09",
+        "time": "10:00",
+        "service": "Traslado hotel → aeropuerto",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V05",
+        "status": "pendiente",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0105",
+    "resId": "RES-2026-000104",
+    "title": "Cementos Pichu Pichu — Incentivo Puno",
+    "status": "en_ejecucion",
+    "coordinator": "U06",
+    "createdAt": "2026-09-04",
+    "dateFrom": "2026-09-28",
+    "dateTo": "2026-09-30",
+    "tasks": [
+      {
+        "t": "Entregar rooming list al hotel",
+        "done": true
+      },
+      {
+        "t": "Confirmar lancha privada",
+        "done": true
+      },
+      {
+        "t": "Llamada de bienvenida al grupo",
+        "done": true
+      },
+      {
+        "t": "Encuesta de cierre",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1041",
+        "date": "2026-09-28",
+        "time": "07:00",
+        "service": "Bus Arequipa → Puno y programa en Titicaca",
+        "guideId": "G05",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "en_curso",
+        "checkin": "2026-09-28 06:52"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0104",
+    "resId": "RES-2026-000111",
+    "title": "Andía — Colca ejecutivo",
+    "status": "completada",
+    "coordinator": "U06",
+    "createdAt": "2026-08-04",
+    "dateFrom": "2026-08-22",
+    "dateTo": "2026-08-23",
+    "tasks": [
+      {
+        "t": "Voucher del lodge",
+        "done": true
+      },
+      {
+        "t": "Encuesta",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1111",
+        "date": "2026-08-22",
+        "time": "06:00",
+        "service": "Colca 2D/1N privado",
+        "guideId": "G01",
+        "driverId": "C03",
+        "vehicleId": "V05",
+        "status": "completada",
+        "checkin": "2026-08-22 05:57"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0103",
+    "resId": "RES-2026-000103",
+    "title": "APIM — Convención Minera del Sur",
+    "status": "completada",
+    "coordinator": "U05",
+    "createdAt": "2026-08-07",
+    "dateFrom": "2026-09-09",
+    "dateTo": "2026-09-11",
+    "tasks": [
+      {
+        "t": "Rooming list al hotel",
+        "done": true
+      },
+      {
+        "t": "Prueba de audio y streaming",
+        "done": true
+      },
+      {
+        "t": "Credenciales para 48 participantes",
+        "done": true
+      },
+      {
+        "t": "Encuesta de cierre",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1031",
+        "date": "2026-09-09",
+        "time": "10:00",
+        "service": "Convención 3D/2N",
+        "guideId": "G02",
+        "driverId": "C01",
+        "vehicleId": "V03",
+        "status": "completada",
+        "checkin": "2026-09-09 09:48"
+      },
+      {
+        "serviceId": "RS-1032",
+        "date": "2026-09-11",
+        "time": "14:30",
+        "service": "Campiña arequipeña",
+        "guideId": "G01",
+        "driverId": "C02",
+        "vehicleId": "V03",
+        "status": "completada",
+        "checkin": "2026-09-11 14:22"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0102",
+    "resId": "RES-2026-000102",
+    "title": "Banco Interandino — Comité regional",
+    "status": "completada",
+    "coordinator": "U12",
+    "createdAt": "2026-07-29",
+    "dateFrom": "2026-08-13",
+    "dateTo": "2026-08-14",
+    "tasks": [
+      {
+        "t": "Cartel de recepción con logo",
+        "done": true
+      },
+      {
+        "t": "Confirmar cena",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1021",
+        "date": "2026-08-13",
+        "time": "09:40",
+        "service": "Traslado aeropuerto → hotel",
+        "guideId": null,
+        "driverId": "C01",
+        "vehicleId": "V04",
+        "status": "completada",
+        "checkin": "2026-08-13 09:31"
+      },
+      {
+        "serviceId": "RS-1022",
+        "date": "2026-08-13",
+        "time": "15:00",
+        "service": "City tour y Santa Catalina",
+        "guideId": "G03",
+        "driverId": "C01",
+        "vehicleId": "V04",
+        "status": "completada",
+        "checkin": "2026-08-13 14:55"
+      },
+      {
+        "serviceId": "RS-1024",
+        "date": "2026-08-14",
+        "time": "16:30",
+        "service": "Traslado hotel → aeropuerto",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V04",
+        "status": "completada",
+        "checkin": "2026-08-14 16:24"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "id": "OP-2026-0101",
+    "resId": "RES-2026-000101",
+    "title": "Minera Chachani — Capacitación SSO Colca",
+    "status": "completada",
+    "coordinator": "U05",
+    "createdAt": "2026-06-25",
+    "dateFrom": "2026-07-16",
+    "dateTo": "2026-07-17",
+    "tasks": [
+      {
+        "t": "Ficha médica de participantes (altura)",
+        "done": true
+      },
+      {
+        "t": "Oxígeno a bordo",
+        "done": true
+      },
+      {
+        "t": "Encuesta",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-1011",
+        "date": "2026-07-16",
+        "time": "06:00",
+        "service": "Colca 2D/1N",
+        "guideId": "G01",
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "completada",
+        "checkin": "2026-07-16 05:54"
+      }
+    ],
+    "evidence": []
+  }
+]

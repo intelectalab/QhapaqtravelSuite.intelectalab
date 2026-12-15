@@ -10,7 +10,7 @@ use Throwable;
 
 final class HttpSiteProbe implements SiteProbe
 {
-    public const ROUTE = '/rutamatriz/v1/verificacion';
+    public const ROUTE = '/kipucontrol/v1/verificacion';
 
     public function wordpressToken(string $homeUrl): ?string
     {
@@ -31,7 +31,7 @@ final class HttpSiteProbe implements SiteProbe
 
         try {
             $response = Http::timeout(8)->connectTimeout(4)->withoutRedirecting()->acceptJson()
-                ->withUserAgent('RutaMatrizDomainCheck/1.0')
+                ->withUserAgent('KipuControlDomainCheck/1.0')
                 ->withOptions(['curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]]])
                 ->get(rtrim($homeUrl, '/').'/', ['rest_route' => self::ROUTE]);
         } catch (Throwable) {

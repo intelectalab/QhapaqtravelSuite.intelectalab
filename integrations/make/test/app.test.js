@@ -15,14 +15,14 @@ test("todos los bloques son JSON válido", () => {
 });
 
 test("la conexión prueba la llave contra /integrations/connection y nunca deja la llave en los registros", () => {
-  const communication = read("connections/rutamatriz/communication.iml.json");
+  const communication = read("connections/kipucontrol/communication.iml.json");
   assert.equal(communication.url, "{{parameters.baseUrl}}/integrations/connection");
   assert.equal(communication.headers.Authorization, "Bearer {{parameters.apiKey}}");
   assert.deepEqual(communication.log.sanitize, ["request.headers.authorization"]);
   const base = read("base.iml.json");
   assert.equal(base.headers.Authorization, "Bearer {{connection.apiKey}}");
   assert.deepEqual(base.log.sanitize, ["request.headers.authorization"]);
-  const parameters = read("connections/rutamatriz/parameters.iml.json");
+  const parameters = read("connections/kipucontrol/parameters.iml.json");
   assert.deepEqual(parameters.map((parameter) => parameter.name), ["apiKey", "baseUrl"]);
 });
 

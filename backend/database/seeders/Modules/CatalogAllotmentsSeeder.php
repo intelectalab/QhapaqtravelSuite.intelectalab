@@ -24,6 +24,10 @@ final class CatalogAllotmentsSeeder
 
     public function run(): void
     {
+        if ($this->tenant->code !== 'TNT-0001') {
+            return;
+        }
+
         $actor = User::query()->whereKey($this->userId('U05'))->first();
 
         if ($actor !== null) {

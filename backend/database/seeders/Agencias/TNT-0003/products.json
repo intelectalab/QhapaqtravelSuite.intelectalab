@@ -1,0 +1,3999 @@
+[
+  {
+    "id": "PRD-001",
+    "code": "PAR-BAL-LAN",
+    "sku": "CS-BAL-001",
+    "name": "Islas Ballestas en lancha",
+    "internalName": "Ballestas lancha compartida 2 h",
+    "type": "TOUR",
+    "category": "Naturaleza",
+    "subcategory": "Fauna",
+    "destId": "D40",
+    "secondary": [
+      "D16"
+    ],
+    "status": "ACTIVE",
+    "short": "Navegación de dos horas a las Islas Ballestas para ver lobos marinos, pingüinos de Humboldt y el Candelabro.",
+    "long": "Salida desde el muelle turístico El Chaco en lancha compartida con guía a bordo. En el trayecto se observa el geoglifo del Candelabro y luego se rodean las Islas Ballestas, hogar de colonias de lobos marinos, pingüinos de Humboldt, piqueros y guanayes. No se desembarca en las islas: es zona protegida.",
+    "durationValue": 2,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-007",
+    "minPax": 1,
+    "maxPax": 40,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 0,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 32,
+    "components": [
+      {
+        "serviceId": "SRV-001",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salidas 08:00 y 10:00"
+      },
+      {
+        "serviceId": "SRV-002",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": "Se paga en el muelle"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Paracas — Islas Ballestas — Paracas",
+        "items": [
+          {
+            "time": "07:30",
+            "activity": "Presentación en el muelle El Chaco",
+            "type": "Otro",
+            "location": "Muelle El Chaco"
+          },
+          {
+            "time": "08:00",
+            "activity": "Zarpe en lancha y vista del Candelabro",
+            "type": "Actividad",
+            "location": "Bahía de Paracas"
+          },
+          {
+            "time": "08:40",
+            "activity": "Recorrido alrededor de las Islas Ballestas",
+            "type": "Actividad",
+            "location": "Islas Ballestas"
+          },
+          {
+            "time": "10:00",
+            "activity": "Retorno al muelle",
+            "type": "Otro",
+            "location": "Muelle El Chaco"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Lancha compartida con chalecos salvavidas",
+      "Guía a bordo en español e inglés",
+      "Tasa de embarque"
+    ],
+    "exclusions": [
+      "Traslado al muelle",
+      "Propinas",
+      "Alimentación"
+    ],
+    "requirements": [
+      "Llegar 30 minutos antes del zarpe",
+      "Llevar casaca cortaviento y gorro",
+      "Embarazadas a partir del sexto mes no pueden embarcar"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-001",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 51,
+        "price": 85,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-002",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 45,
+        "price": 65,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-003",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "PEN",
+        "cost": 51,
+        "price": 72,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-004",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 14,
+        "price": 20,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-005",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 14,
+        "price": 24,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "POR_SALIDA",
+    "departures": [
+      {
+        "id": "SAL-0101",
+        "date": "2026-09-27",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G02",
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0102",
+        "date": "2026-09-27",
+        "time": "10:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G03",
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0103",
+        "date": "2026-09-29",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G01",
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0104",
+        "date": "2026-09-29",
+        "time": "10:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G02",
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0105",
+        "date": "2026-09-30",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G03",
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0106",
+        "date": "2026-10-01",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0107",
+        "date": "2026-10-03",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G01",
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0108",
+        "date": "2026-10-03",
+        "time": "10:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0109",
+        "date": "2026-10-04",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0110",
+        "date": "2026-10-08",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G01",
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      },
+      {
+        "id": "SAL-0111",
+        "date": "2026-10-15",
+        "time": "08:00",
+        "capacity": 40,
+        "sold": 0,
+        "status": "cancelada",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Muelle turístico El Chaco",
+        "ret": "Muelle turístico El Chaco"
+      }
+    ],
+    "related": [
+      {
+        "productId": "PRD-002",
+        "relation": "Complementario"
+      },
+      {
+        "productId": "PRD-003",
+        "relation": "Upgrade"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-06",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Islas Ballestas en lancha",
+          "type": "TOUR",
+          "category": "Naturaleza",
+          "subcategory": "Fauna",
+          "destId": "D40",
+          "durationValue": 2,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-007",
+          "components": [
+            {
+              "serviceId": "SRV-001",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salidas 08:00 y 10:00"
+            },
+            {
+              "serviceId": "SRV-002",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": "Se paga en el muelle"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Paracas — Islas Ballestas — Paracas",
+              "items": [
+                {
+                  "time": "07:30",
+                  "activity": "Presentación en el muelle El Chaco",
+                  "type": "Otro",
+                  "location": "Muelle El Chaco"
+                },
+                {
+                  "time": "08:00",
+                  "activity": "Zarpe en lancha y vista del Candelabro",
+                  "type": "Actividad",
+                  "location": "Bahía de Paracas"
+                },
+                {
+                  "time": "08:40",
+                  "activity": "Recorrido alrededor de las Islas Ballestas",
+                  "type": "Actividad",
+                  "location": "Islas Ballestas"
+                },
+                {
+                  "time": "10:00",
+                  "activity": "Retorno al muelle",
+                  "type": "Otro",
+                  "location": "Muelle El Chaco"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-001",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 51,
+              "price": 85,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-002",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 45,
+              "price": 65,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-003",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "PEN",
+              "cost": 51,
+              "price": 72,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-004",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 14,
+              "price": 20,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-005",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 14,
+              "price": 24,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Lancha compartida con chalecos salvavidas",
+            "Guía a bordo en español e inglés",
+            "Tasa de embarque"
+          ],
+          "exclusions": [
+            "Traslado al muelle",
+            "Propinas",
+            "Alimentación"
+          ],
+          "markupPct": 32
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Islas Ballestas en lancha desde Paracas",
+      "description": "Tour de 2 horas a las Islas Ballestas con guía: lobos marinos, pingüinos y el Candelabro.",
+      "slug": "cs-bal-001"
+    },
+    "faqs": [
+      {
+        "q": "¿Se desembarca en las islas?",
+        "a": "No. Las Islas Ballestas son zona protegida; el recorrido se hace desde la lancha."
+      },
+      {
+        "q": "¿Qué pasa si cierran el puerto?",
+        "a": "Se reprograma el zarpe o se reembolsa el 100 %."
+      }
+    ],
+    "hue": 196,
+    "seasons": [],
+    "createdAt": "2026-03-06",
+    "updatedAt": "2026-09-10",
+    "gallery": [
+      {
+        "hue": 196,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 224,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 136,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 40,
+      "source": "interna"
+    },
+    "availability": {
+      "ranges": [
+        {
+          "id": "RG-0101",
+          "from": "2026-09-01",
+          "to": "2026-12-31",
+          "status": "disponible",
+          "capacityPerDay": 120,
+          "note": "Dos zarpes diarios"
+        },
+        {
+          "id": "RG-0102",
+          "from": "2026-10-15",
+          "to": "2026-10-15",
+          "status": "cerrado",
+          "capacityPerDay": 0,
+          "note": "Simulacro de Capitanía: puerto cerrado"
+        }
+      ],
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cutoffHours": 12
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 80,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 3,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Infantes viajan en brazos y con chaleco salvavidas infantil."
+    },
+    "addons": [
+      {
+        "id": "ADD-0101",
+        "name": "Almuerzo marino en El Chaco",
+        "category": "Alimentación",
+        "price": 45,
+        "currency": "PEN",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-012"
+      },
+      {
+        "id": "ADD-0102",
+        "name": "Recojo desde hotel en Paracas",
+        "category": "Transporte",
+        "price": 15,
+        "currency": "PEN",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true
+      }
+    ],
+    "payment": {
+      "modes": [
+        "total"
+      ],
+      "depositPct": 100,
+      "note": "Se paga al reservar."
+    },
+    "pickup": {
+      "required": false,
+      "askFlight": false,
+      "points": [
+        "Muelle turístico El Chaco (punto de encuentro)",
+        "Recojo en hotel de Paracas",
+        "Llego por mi cuenta al muelle"
+      ]
+    }
+  },
+  {
+    "id": "PRD-002",
+    "code": "PAR-RNP-MD",
+    "sku": "CS-RNP-001",
+    "name": "Reserva Nacional de Paracas — medio día",
+    "internalName": "Reserva Paracas HD tarde",
+    "type": "TOUR",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D41",
+    "secondary": [
+      "D16"
+    ],
+    "status": "ACTIVE",
+    "short": "Recorrido por el desierto costero: centro de interpretación, La Catedral, Playa Roja y Lagunillas.",
+    "long": "Tour en movilidad turística con guía oficial por la Reserva Nacional de Paracas. Visita al centro de interpretación, miradores de La Catedral y Playa Roja, y parada en la caleta de Lagunillas.",
+    "durationValue": 4,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 2,
+    "maxPax": 19,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 0,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "serviceId": "SRV-004",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-003",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Reserva Nacional de Paracas",
+        "items": [
+          {
+            "time": "13:00",
+            "activity": "Recojo del hotel en Paracas",
+            "type": "Transporte",
+            "location": "Paracas"
+          },
+          {
+            "time": "13:30",
+            "activity": "Centro de interpretación",
+            "type": "Entrada",
+            "location": "Reserva Nacional de Paracas"
+          },
+          {
+            "time": "14:30",
+            "activity": "Miradores de La Catedral y Playa Roja",
+            "type": "Guía",
+            "location": "Reserva Nacional de Paracas"
+          },
+          {
+            "time": "16:00",
+            "activity": "Caleta de Lagunillas",
+            "type": "Libre",
+            "location": "Lagunillas"
+          },
+          {
+            "time": "17:00",
+            "activity": "Retorno al hotel",
+            "type": "Transporte",
+            "location": "Paracas"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Movilidad turística",
+      "Guía oficial bilingüe",
+      "Ingreso a la Reserva"
+    ],
+    "exclusions": [
+      "Alimentación",
+      "Propinas"
+    ],
+    "requirements": [
+      "Bloqueador solar y agua"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-006",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 55,
+        "price": 95,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-007",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 45,
+        "price": 75,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-008",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 15,
+        "price": 24,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-001",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-06",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Reserva Nacional de Paracas — medio día",
+          "type": "TOUR",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D41",
+          "durationValue": 4,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-004",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-003",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Reserva Nacional de Paracas",
+              "items": [
+                {
+                  "time": "13:00",
+                  "activity": "Recojo del hotel en Paracas",
+                  "type": "Transporte",
+                  "location": "Paracas"
+                },
+                {
+                  "time": "13:30",
+                  "activity": "Centro de interpretación",
+                  "type": "Entrada",
+                  "location": "Reserva Nacional de Paracas"
+                },
+                {
+                  "time": "14:30",
+                  "activity": "Miradores de La Catedral y Playa Roja",
+                  "type": "Guía",
+                  "location": "Reserva Nacional de Paracas"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Caleta de Lagunillas",
+                  "type": "Libre",
+                  "location": "Lagunillas"
+                },
+                {
+                  "time": "17:00",
+                  "activity": "Retorno al hotel",
+                  "type": "Transporte",
+                  "location": "Paracas"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-006",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 55,
+              "price": 95,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-007",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 45,
+              "price": 75,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-008",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 15,
+              "price": 24,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Movilidad turística",
+            "Guía oficial bilingüe",
+            "Ingreso a la Reserva"
+          ],
+          "exclusions": [
+            "Alimentación",
+            "Propinas"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": "cs-rnp-001"
+    },
+    "faqs": [],
+    "hue": 32,
+    "seasons": [],
+    "createdAt": "2026-03-06",
+    "updatedAt": "2026-08-02",
+    "gallery": [
+      {
+        "hue": 32,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 60,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 332,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 19,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 80,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 3,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Infantes viajan en brazos y con chaleco salvavidas infantil."
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel de Paracas",
+        "Plaza de El Chaco (punto de encuentro)"
+      ]
+    },
+    "payment": {
+      "modes": [
+        "total"
+      ],
+      "depositPct": 100
+    }
+  },
+  {
+    "id": "PRD-003",
+    "code": "PAR-FD-BR",
+    "sku": "CS-FD-001",
+    "name": "Full Day Islas Ballestas + Reserva de Paracas",
+    "internalName": "FD Ballestas mañana + Reserva tarde",
+    "type": "EXCURSIÓN",
+    "category": "Naturaleza",
+    "subcategory": "Fauna",
+    "destId": "D16",
+    "secondary": [
+      "D40",
+      "D41"
+    ],
+    "status": "ACTIVE",
+    "short": "El día completo en Paracas: lancha a las Islas Ballestas por la mañana y Reserva Nacional por la tarde.",
+    "long": "Combina los dos imprescindibles de Paracas. Por la mañana, navegación a las Islas Ballestas; almuerzo libre en El Chaco o en Lagunillas; por la tarde, recorrido guiado por la Reserva Nacional de Paracas.",
+    "durationValue": 8,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-007",
+    "minPax": 2,
+    "maxPax": 19,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 1,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 35,
+    "components": [
+      {
+        "serviceId": "SRV-001",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-002",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-003",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-004",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 5,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-016",
+        "qty": 1,
+        "unit": "pax",
+        "order": 6,
+        "required": false,
+        "included": false,
+        "notes": "Opcional"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Islas Ballestas y Reserva de Paracas",
+        "items": [
+          {
+            "time": "07:30",
+            "activity": "Presentación en el muelle El Chaco",
+            "type": "Otro",
+            "location": "Muelle El Chaco"
+          },
+          {
+            "time": "08:00",
+            "activity": "Lancha a las Islas Ballestas",
+            "type": "Actividad",
+            "location": "Islas Ballestas"
+          },
+          {
+            "time": "10:30",
+            "activity": "Tiempo libre en El Chaco",
+            "type": "Libre",
+            "location": "El Chaco"
+          },
+          {
+            "time": "11:30",
+            "activity": "Reserva Nacional de Paracas con guía",
+            "type": "Guía",
+            "location": "Reserva Nacional de Paracas"
+          },
+          {
+            "time": "13:30",
+            "activity": "Almuerzo libre en Lagunillas",
+            "type": "Alimentación",
+            "location": "Lagunillas"
+          },
+          {
+            "time": "16:00",
+            "activity": "Retorno al hotel",
+            "type": "Transporte",
+            "location": "Paracas"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Lancha compartida",
+      "Tasa de embarque",
+      "Movilidad turística",
+      "Guía oficial bilingüe",
+      "Ingreso a la Reserva"
+    ],
+    "exclusions": [
+      "Almuerzo",
+      "Propinas"
+    ],
+    "requirements": [
+      "Casaca cortaviento, gorro y bloqueador"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-009",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 110,
+        "price": 175,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-010",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 90,
+        "price": 140,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-011",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "PEN",
+        "cost": 110,
+        "price": 150,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-012",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 30,
+        "price": 42,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-013",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 120,
+        "price": 195,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-03-31",
+        "season": "TMP-01",
+        "status": "vencida"
+      },
+      {
+        "id": "TAR-014",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 110,
+        "price": 160,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-005",
+        "relation": "Cross-sell"
+      },
+      {
+        "productId": "PRD-008",
+        "relation": "Upgrade"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-08",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Full Day Islas Ballestas + Reserva de Paracas",
+          "type": "EXCURSIÓN",
+          "category": "Naturaleza",
+          "subcategory": "Fauna",
+          "destId": "D16",
+          "durationValue": 8,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-007",
+          "components": [
+            {
+              "serviceId": "SRV-001",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-002",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-003",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-004",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 5,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-016",
+              "qty": 1,
+              "unit": "pax",
+              "order": 6,
+              "required": false,
+              "included": false,
+              "notes": "Opcional"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Islas Ballestas y Reserva de Paracas",
+              "items": [
+                {
+                  "time": "07:30",
+                  "activity": "Presentación en el muelle El Chaco",
+                  "type": "Otro",
+                  "location": "Muelle El Chaco"
+                },
+                {
+                  "time": "08:00",
+                  "activity": "Lancha a las Islas Ballestas",
+                  "type": "Actividad",
+                  "location": "Islas Ballestas"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Tiempo libre en El Chaco",
+                  "type": "Libre",
+                  "location": "El Chaco"
+                },
+                {
+                  "time": "11:30",
+                  "activity": "Reserva Nacional de Paracas con guía",
+                  "type": "Guía",
+                  "location": "Reserva Nacional de Paracas"
+                },
+                {
+                  "time": "13:30",
+                  "activity": "Almuerzo libre en Lagunillas",
+                  "type": "Alimentación",
+                  "location": "Lagunillas"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Retorno al hotel",
+                  "type": "Transporte",
+                  "location": "Paracas"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-009",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 110,
+              "price": 175,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-010",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 90,
+              "price": 140,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-011",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "PEN",
+              "cost": 110,
+              "price": 150,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-012",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 30,
+              "price": 42,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-013",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 120,
+              "price": 195,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-03-31",
+              "season": "TMP-01",
+              "status": "vencida"
+            },
+            {
+              "id": "TAR-014",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 110,
+              "price": 160,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Lancha compartida",
+            "Tasa de embarque",
+            "Movilidad turística",
+            "Guía oficial bilingüe",
+            "Ingreso a la Reserva"
+          ],
+          "exclusions": [
+            "Almuerzo",
+            "Propinas"
+          ],
+          "markupPct": 35
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": "cs-fd-001"
+    },
+    "faqs": [],
+    "hue": 210,
+    "seasons": [],
+    "createdAt": "2026-03-08",
+    "updatedAt": "2026-09-10",
+    "gallery": [
+      {
+        "hue": 210,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 238,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 150,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 19,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 80,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 3,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Infantes viajan en brazos y con chaleco salvavidas infantil."
+    },
+    "addons": [
+      {
+        "id": "ADD-0301",
+        "name": "Almuerzo marino en Lagunillas",
+        "category": "Alimentación",
+        "price": 45,
+        "currency": "PEN",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-012"
+      }
+    ],
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 50,
+      "balanceDueDays": 3
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel de Paracas",
+        "Muelle turístico El Chaco (punto de encuentro)"
+      ]
+    }
+  },
+  {
+    "id": "PRD-004",
+    "code": "NAZ-SOB-PIS",
+    "sku": "CS-NAZ-001",
+    "name": "Sobrevuelo Líneas de Nazca desde Pisco",
+    "internalName": "Sobrevuelo Nazca salida aeródromo Pisco",
+    "type": "ACTIVIDAD",
+    "category": "Cultural",
+    "subcategory": "Arqueología",
+    "destId": "D44",
+    "secondary": [
+      "D43",
+      "D16"
+    ],
+    "status": "ACTIVE",
+    "short": "Vuelo en avioneta desde Pisco sobre las Líneas de Nazca y Palpa: el colibrí, el mono, la araña y el astronauta.",
+    "long": "Salida desde el aeropuerto de Pisco en avioneta bimotor. El vuelo cruza el desierto de Ica y sobrevuela los geoglifos de Palpa y Nazca durante unos 35 minutos antes de regresar. Duración total aproximada: 2 h 30 min.",
+    "durationValue": 2.5,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-005",
+    "minPax": 2,
+    "maxPax": 12,
+    "minAge": 3,
+    "maxAge": 80,
+    "advMin": 3,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 28,
+    "components": [
+      {
+        "serviceId": "SRV-006",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Vuelo sujeto a visibilidad"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Pisco — Líneas de Nazca — Pisco",
+        "items": [
+          {
+            "time": "08:30",
+            "activity": "Presentación en el aeropuerto de Pisco",
+            "type": "Otro",
+            "location": "Aeropuerto de Pisco"
+          },
+          {
+            "time": "09:00",
+            "activity": "Despegue y sobrevuelo de Palpa y Nazca",
+            "type": "Actividad",
+            "location": "Líneas de Nazca"
+          },
+          {
+            "time": "11:00",
+            "activity": "Aterrizaje en Pisco",
+            "type": "Otro",
+            "location": "Aeropuerto de Pisco"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Vuelo en avioneta",
+      "Tasa de aeródromo",
+      "Certificado de vuelo"
+    ],
+    "exclusions": [
+      "Traslado al aeropuerto de Pisco",
+      "Propinas"
+    ],
+    "requirements": [
+      "Pasaporte o DNI original",
+      "Peso máximo 110 kg por pasajero",
+      "No desayunar en exceso"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 10 días antes. 50% entre 9 y 3 días. 100% dentro de 72 h o no-show.",
+      "modify": "Cambio de fecha u hora sin costo hasta 72 h antes; los vuelos dependen de la visibilidad del día.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Si el vuelo se cancela por clima y no puede reprogramarse, se reembolsa el 100%.",
+      "advanceMin": "72 horas",
+      "advanceMax": "365 días",
+      "penalties": "Peso máximo por pasajero 110 kg; exceso requiere asiento adicional.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-015",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 290,
+        "price": 380,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-016",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 260,
+        "price": 340,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-017",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 290,
+        "price": 345,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-10",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Sobrevuelo Líneas de Nazca desde Pisco",
+          "type": "ACTIVIDAD",
+          "category": "Cultural",
+          "subcategory": "Arqueología",
+          "destId": "D44",
+          "durationValue": 2.5,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-005",
+          "components": [
+            {
+              "serviceId": "SRV-006",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Vuelo sujeto a visibilidad"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Pisco — Líneas de Nazca — Pisco",
+              "items": [
+                {
+                  "time": "08:30",
+                  "activity": "Presentación en el aeropuerto de Pisco",
+                  "type": "Otro",
+                  "location": "Aeropuerto de Pisco"
+                },
+                {
+                  "time": "09:00",
+                  "activity": "Despegue y sobrevuelo de Palpa y Nazca",
+                  "type": "Actividad",
+                  "location": "Líneas de Nazca"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Aterrizaje en Pisco",
+                  "type": "Otro",
+                  "location": "Aeropuerto de Pisco"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-015",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 290,
+              "price": 380,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-016",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 260,
+              "price": 340,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-017",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 290,
+              "price": 345,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 10 días antes. 50% entre 9 y 3 días. 100% dentro de 72 h o no-show.",
+            "modify": "Cambio de fecha u hora sin costo hasta 72 h antes; los vuelos dependen de la visibilidad del día.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Si el vuelo se cancela por clima y no puede reprogramarse, se reembolsa el 100%.",
+            "advanceMin": "72 horas",
+            "advanceMax": "365 días",
+            "penalties": "Peso máximo por pasajero 110 kg; exceso requiere asiento adicional.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Vuelo en avioneta",
+            "Tasa de aeródromo",
+            "Certificado de vuelo"
+          ],
+          "exclusions": [
+            "Traslado al aeropuerto de Pisco",
+            "Propinas"
+          ],
+          "markupPct": 28
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Sobrevuelo de las Líneas de Nazca desde Pisco",
+      "description": "Vuelo en avioneta desde Pisco sobre las Líneas de Nazca y Palpa.",
+      "slug": "cs-naz-001"
+    },
+    "faqs": [
+      {
+        "q": "¿Qué pasa si hay neblina?",
+        "a": "Se espera a que mejore la visibilidad o se reprograma; si no es posible, se reembolsa el 100 %."
+      }
+    ],
+    "hue": 42,
+    "seasons": [],
+    "createdAt": "2026-03-10",
+    "updatedAt": "2026-09-01",
+    "gallery": [
+      {
+        "hue": 42,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 70,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 342,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 24,
+      "source": "interna"
+    },
+    "availability": {
+      "ranges": [
+        {
+          "id": "RG-0401",
+          "from": "2026-09-01",
+          "to": "2026-12-31",
+          "status": "disponible",
+          "capacityPerDay": 24,
+          "note": "Dos avionetas de 12 plazas"
+        },
+        {
+          "id": "RG-0402",
+          "from": "2026-11-02",
+          "to": "2026-11-03",
+          "status": "cerrado",
+          "capacityPerDay": 0,
+          "note": "Mantenimiento programado de avionetas"
+        }
+      ],
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cutoffHours": 72
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 90,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 3,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Todos los pasajeros ocupan asiento; no se admiten infantes.",
+      "infantAllowed": false
+    },
+    "payment": {
+      "modes": [
+        "total"
+      ],
+      "depositPct": 100,
+      "note": "El operador aéreo exige prepago."
+    },
+    "addons": [
+      {
+        "id": "ADD-0401",
+        "name": "Traslado Paracas — aeropuerto de Pisco",
+        "category": "Transporte",
+        "price": 10,
+        "currency": "USD",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-004"
+      }
+    ],
+    "pickup": {
+      "required": false,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel de Paracas",
+        "Aeropuerto de Pisco (llego por mi cuenta)"
+      ]
+    }
+  },
+  {
+    "id": "PRD-005",
+    "code": "ICA-HUA-TUB",
+    "sku": "CS-HUA-001",
+    "name": "Huacachina: tubulares y sandboard",
+    "internalName": "Huacachina tubular + sandboard con traslado desde Paracas",
+    "type": "ACTIVIDAD",
+    "category": "Aventura",
+    "subcategory": "Deportes extremos",
+    "destId": "D17",
+    "secondary": [
+      "D42"
+    ],
+    "status": "ACTIVE",
+    "short": "Paseo en tubular por las dunas del oasis de Huacachina y práctica de sandboard al atardecer.",
+    "long": "Traslado desde Paracas al oasis de Huacachina. Recorrido de dos horas en buggy tubular por las dunas, con paradas para practicar sandboard y ver la puesta de sol. Retorno a Paracas por la noche.",
+    "durationValue": 6,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-010",
+    "minPax": 2,
+    "maxPax": 27,
+    "minAge": 6,
+    "maxAge": 70,
+    "advMin": 1,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 34,
+    "components": [
+      {
+        "serviceId": "SRV-012",
+        "qty": 1,
+        "unit": "vehículo",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-008",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": "Salida 15:30"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Paracas — Huacachina — Paracas",
+        "items": [
+          {
+            "time": "13:30",
+            "activity": "Recojo del hotel en Paracas",
+            "type": "Traslado",
+            "location": "Paracas"
+          },
+          {
+            "time": "15:00",
+            "activity": "Llegada al oasis de Huacachina",
+            "type": "Libre",
+            "location": "Huacachina"
+          },
+          {
+            "time": "15:30",
+            "activity": "Tubulares y sandboard en las dunas",
+            "type": "Actividad",
+            "location": "Huacachina"
+          },
+          {
+            "time": "18:00",
+            "activity": "Atardecer en las dunas",
+            "type": "Actividad",
+            "location": "Huacachina"
+          },
+          {
+            "time": "20:00",
+            "activity": "Retorno al hotel",
+            "type": "Traslado",
+            "location": "Paracas"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Traslado Paracas — Huacachina — Paracas",
+      "Tubular 2 h",
+      "Tabla de sandboard",
+      "Ingreso a las dunas"
+    ],
+    "exclusions": [
+      "Alimentación",
+      "Propinas"
+    ],
+    "requirements": [
+      "No recomendado para personas con problemas de columna",
+      "Edad mínima 6 años"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-018",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 75,
+        "price": 130,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-019",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 65,
+        "price": 110,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-020",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "PEN",
+        "cost": 75,
+        "price": 110,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-021",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 20,
+        "price": 32,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-006",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-12",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Huacachina: tubulares y sandboard",
+          "type": "ACTIVIDAD",
+          "category": "Aventura",
+          "subcategory": "Deportes extremos",
+          "destId": "D17",
+          "durationValue": 6,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-010",
+          "components": [
+            {
+              "serviceId": "SRV-012",
+              "qty": 1,
+              "unit": "vehículo",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-008",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": "Salida 15:30"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Paracas — Huacachina — Paracas",
+              "items": [
+                {
+                  "time": "13:30",
+                  "activity": "Recojo del hotel en Paracas",
+                  "type": "Traslado",
+                  "location": "Paracas"
+                },
+                {
+                  "time": "15:00",
+                  "activity": "Llegada al oasis de Huacachina",
+                  "type": "Libre",
+                  "location": "Huacachina"
+                },
+                {
+                  "time": "15:30",
+                  "activity": "Tubulares y sandboard en las dunas",
+                  "type": "Actividad",
+                  "location": "Huacachina"
+                },
+                {
+                  "time": "18:00",
+                  "activity": "Atardecer en las dunas",
+                  "type": "Actividad",
+                  "location": "Huacachina"
+                },
+                {
+                  "time": "20:00",
+                  "activity": "Retorno al hotel",
+                  "type": "Traslado",
+                  "location": "Paracas"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-018",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 75,
+              "price": 130,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-019",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 65,
+              "price": 110,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-020",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "PEN",
+              "cost": 75,
+              "price": 110,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-021",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 20,
+              "price": 32,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Traslado Paracas — Huacachina — Paracas",
+            "Tubular 2 h",
+            "Tabla de sandboard",
+            "Ingreso a las dunas"
+          ],
+          "exclusions": [
+            "Alimentación",
+            "Propinas"
+          ],
+          "markupPct": 34
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": "cs-hua-001"
+    },
+    "faqs": [],
+    "hue": 28,
+    "seasons": [],
+    "createdAt": "2026-03-12",
+    "updatedAt": "2026-08-20",
+    "gallery": [
+      {
+        "hue": 28,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 56,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 328,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 27,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 6,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 80,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 3,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "No se admiten menores de 6 años en el tubular.",
+      "infantAllowed": false
+    },
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 50,
+      "balanceDueDays": 2
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel de Paracas",
+        "Recojo en hotel de Ica",
+        "Oasis de Huacachina (llego por mi cuenta)"
+      ]
+    }
+  },
+  {
+    "id": "PRD-006",
+    "code": "ICA-PIS-BOD",
+    "sku": "CS-PIS-001",
+    "name": "Ruta del pisco: bodegas de Ica",
+    "internalName": "Bodegas Ica medio día con cata",
+    "type": "EXPERIENCIA",
+    "category": "Gastronomía",
+    "subcategory": "Degustaciones",
+    "destId": "D45",
+    "secondary": [
+      "D42"
+    ],
+    "status": "ACTIVE",
+    "short": "Visita a una bodega artesanal y una tradicional del valle de Ica con cata de piscos y vinos.",
+    "long": "Recorrido guiado por dos bodegas del valle de Ica: lagares, falcas y alambiques. Cata de piscos puros, acholados y mostos verdes, y de vinos dulces de la zona.",
+    "durationValue": 5,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-008",
+    "minPax": 2,
+    "maxPax": 30,
+    "minAge": 18,
+    "maxAge": 85,
+    "advMin": 1,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "serviceId": "SRV-012",
+        "qty": 1,
+        "unit": "vehículo",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-009",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Valle de Ica — bodegas",
+        "items": [
+          {
+            "time": "09:00",
+            "activity": "Recojo del hotel",
+            "type": "Traslado",
+            "location": "Paracas"
+          },
+          {
+            "time": "10:30",
+            "activity": "Bodega artesanal: lagar y falca",
+            "type": "Actividad",
+            "location": "Valle de Ica"
+          },
+          {
+            "time": "12:00",
+            "activity": "Bodega tradicional con cata",
+            "type": "Actividad",
+            "location": "Valle de Ica"
+          },
+          {
+            "time": "14:00",
+            "activity": "Retorno al hotel",
+            "type": "Traslado",
+            "location": "Paracas"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Traslado",
+      "Guía",
+      "Ingreso a dos bodegas",
+      "Cata de piscos y vinos"
+    ],
+    "exclusions": [
+      "Almuerzo",
+      "Compras en bodega"
+    ],
+    "requirements": [
+      "Solo mayores de 18 años"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-022",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 70,
+        "price": 120,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-023",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 19,
+        "price": 29,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-024",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 70,
+        "price": 110,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": false,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-15",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Ruta del pisco: bodegas de Ica",
+          "type": "EXPERIENCIA",
+          "category": "Gastronomía",
+          "subcategory": "Degustaciones",
+          "destId": "D45",
+          "durationValue": 5,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-008",
+          "components": [
+            {
+              "serviceId": "SRV-012",
+              "qty": 1,
+              "unit": "vehículo",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-009",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Valle de Ica — bodegas",
+              "items": [
+                {
+                  "time": "09:00",
+                  "activity": "Recojo del hotel",
+                  "type": "Traslado",
+                  "location": "Paracas"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Bodega artesanal: lagar y falca",
+                  "type": "Actividad",
+                  "location": "Valle de Ica"
+                },
+                {
+                  "time": "12:00",
+                  "activity": "Bodega tradicional con cata",
+                  "type": "Actividad",
+                  "location": "Valle de Ica"
+                },
+                {
+                  "time": "14:00",
+                  "activity": "Retorno al hotel",
+                  "type": "Traslado",
+                  "location": "Paracas"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-022",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 70,
+              "price": 120,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-023",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 19,
+              "price": 29,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-024",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 70,
+              "price": 110,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Traslado",
+            "Guía",
+            "Ingreso a dos bodegas",
+            "Cata de piscos y vinos"
+          ],
+          "exclusions": [
+            "Almuerzo",
+            "Compras en bodega"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": "cs-pis-001"
+    },
+    "faqs": [],
+    "hue": 14,
+    "seasons": [],
+    "createdAt": "2026-03-15",
+    "updatedAt": "2026-07-30",
+    "gallery": [
+      {
+        "hue": 14,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 42,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 314,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 30,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 18,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": false,
+      "childPricePct": 80,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 0,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Actividad con degustación de alcohol: solo adultos.",
+      "infantAllowed": false
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel de Paracas",
+        "Recojo en hotel de Ica"
+      ]
+    }
+  },
+  {
+    "id": "PRD-007",
+    "code": "LIM-PAR-TRF",
+    "sku": "CS-TRF-001",
+    "name": "Traslado Lima — Paracas",
+    "internalName": "Traslado privado van Lima Miraflores — Paracas",
+    "type": "TRASLADO",
+    "category": "Logística",
+    "subcategory": "Traslados",
+    "destId": "D16",
+    "secondary": [
+      "D46"
+    ],
+    "status": "ACTIVE",
+    "short": "Traslado privado en van desde hoteles de Lima o el aeropuerto Jorge Chávez hasta Paracas.",
+    "long": "Servicio puerta a puerta en van con aire acondicionado desde Miraflores, San Isidro, Barranco o el aeropuerto Jorge Chávez hasta el hotel en Paracas. Duración aproximada de 3 h 30 min por la Panamericana Sur.",
+    "durationValue": 4,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-004",
+    "minPax": 2,
+    "maxPax": 9,
+    "minAge": 0,
+    "maxAge": 99,
+    "advMin": 1,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "serviceId": "SRV-010",
+        "qty": 1,
+        "unit": "vehículo",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Tarifa por persona en van privada"
+      }
+    ],
+    "itinerary": [],
+    "inclusions": [
+      "Van privada con conductor",
+      "Agua embotellada",
+      "Seguro de pasajeros"
+    ],
+    "exclusions": [
+      "Peajes de rutas alternas",
+      "Propinas"
+    ],
+    "requirements": [
+      "Indicar vuelo y hora de llegada si el recojo es en el aeropuerto"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-025",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 150,
+        "price": 220,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-026",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 40,
+        "price": 55,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-06",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Traslado Lima — Paracas",
+          "type": "TRASLADO",
+          "category": "Logística",
+          "subcategory": "Traslados",
+          "destId": "D16",
+          "durationValue": 4,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-010",
+              "qty": 1,
+              "unit": "vehículo",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Tarifa por persona en van privada"
+            }
+          ],
+          "itinerary": [],
+          "rates": [
+            {
+              "id": "TAR-025",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 150,
+              "price": 220,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-026",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 40,
+              "price": 55,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Van privada con conductor",
+            "Agua embotellada",
+            "Seguro de pasajeros"
+          ],
+          "exclusions": [
+            "Peajes de rutas alternas",
+            "Propinas"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": "cs-trf-001"
+    },
+    "faqs": [],
+    "hue": 220,
+    "seasons": [],
+    "createdAt": "2026-03-06",
+    "updatedAt": "2026-06-15",
+    "gallery": [
+      {
+        "hue": 220,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 248,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 160,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 9,
+      "source": "interna"
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": true,
+      "points": [
+        "Aeropuerto Jorge Chávez — Lima",
+        "Recojo en hotel de Miraflores, San Isidro o Barranco"
+      ]
+    }
+  },
+  {
+    "id": "PRD-008",
+    "code": "PAR-NAZ-2D1N",
+    "sku": "CS-PKG-2D1N",
+    "name": "Paracas + Nazca 2D/1N",
+    "internalName": "Paquete Paracas Nazca 2D1N hotel 4* + sobrevuelo Pisco",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D16",
+    "secondary": [
+      "D40",
+      "D41",
+      "D44",
+      "D17"
+    ],
+    "status": "ACTIVE",
+    "short": "Dos días en la costa sur: Islas Ballestas, Reserva de Paracas, noche en hotel 4*, sobrevuelo de Nazca y atardecer en Huacachina.",
+    "long": "Programa de dos días y una noche. Día 1: Islas Ballestas por la mañana, Reserva Nacional de Paracas por la tarde y noche en el Hotel San Agustín Paracas. Día 2: sobrevuelo de las Líneas de Nazca desde Pisco, traslado a Huacachina para tubulares y sandboard, y retorno a Lima.",
+    "durationValue": 2,
+    "durationUnit": "días",
+    "modality": "Grupal",
+    "mainProviderId": "PRV-002",
+    "minPax": 2,
+    "maxPax": 20,
+    "minAge": 2,
+    "maxAge": 80,
+    "advMin": 5,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 22,
+    "components": [
+      {
+        "serviceId": "SRV-001",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-002",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-003",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-004",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-014",
+        "qty": 1,
+        "unit": "noche",
+        "order": 5,
+        "required": true,
+        "included": true,
+        "notes": "Habitación doble"
+      },
+      {
+        "serviceId": "SRV-006",
+        "qty": 1,
+        "unit": "pax",
+        "order": 6,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-012",
+        "qty": 1,
+        "unit": "vehículo",
+        "order": 7,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-008",
+        "qty": 1,
+        "unit": "pax",
+        "order": 8,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Islas Ballestas y Reserva de Paracas",
+        "items": [
+          {
+            "time": "08:00",
+            "activity": "Lancha a las Islas Ballestas",
+            "type": "Actividad",
+            "location": "Islas Ballestas"
+          },
+          {
+            "time": "11:00",
+            "activity": "Reserva Nacional de Paracas con guía",
+            "type": "Guía",
+            "location": "Reserva Nacional de Paracas"
+          },
+          {
+            "time": "14:00",
+            "activity": "Check-in Hotel San Agustín Paracas",
+            "type": "Hotel",
+            "location": "Paracas"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Líneas de Nazca y Huacachina",
+        "items": [
+          {
+            "time": "07:30",
+            "activity": "Traslado al aeropuerto de Pisco",
+            "type": "Traslado",
+            "location": "Paracas"
+          },
+          {
+            "time": "09:00",
+            "activity": "Sobrevuelo de las Líneas de Nazca",
+            "type": "Actividad",
+            "location": "Líneas de Nazca"
+          },
+          {
+            "time": "13:00",
+            "activity": "Traslado a Huacachina",
+            "type": "Traslado",
+            "location": "Ica"
+          },
+          {
+            "time": "15:30",
+            "activity": "Tubulares y sandboard",
+            "type": "Actividad",
+            "location": "Huacachina"
+          },
+          {
+            "time": "18:30",
+            "activity": "Salida hacia Lima",
+            "type": "Traslado",
+            "location": "Huacachina"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "1 noche en hotel 4* con desayuno",
+      "Lancha a Islas Ballestas",
+      "Tour Reserva Nacional de Paracas",
+      "Sobrevuelo de Nazca desde Pisco",
+      "Tubular y sandboard",
+      "Traslados en el programa",
+      "Guía bilingüe"
+    ],
+    "exclusions": [
+      "Traslado Lima — Paracas",
+      "Almuerzos y cenas",
+      "Propinas"
+    ],
+    "requirements": [
+      "Pasaporte o DNI original para el sobrevuelo",
+      "Peso máximo 110 kg por pasajero"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 10 días antes. 50% entre 9 y 3 días. 100% dentro de 72 h o no-show.",
+      "modify": "Cambio de fecha u hora sin costo hasta 72 h antes; los vuelos dependen de la visibilidad del día.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Si el vuelo se cancela por clima y no puede reprogramarse, se reembolsa el 100%.",
+      "advanceMin": "72 horas",
+      "advanceMax": "365 días",
+      "penalties": "Peso máximo por pasajero 110 kg; exceso requiere asiento adicional.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-027",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 395,
+        "price": 520,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-028",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 330,
+        "price": 430,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-029",
+        "type": "B2B",
+        "segment": "Adulto",
+        "channel": "B2B",
+        "currency": "USD",
+        "cost": 395,
+        "price": 475,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-030",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 415,
+        "price": 560,
+        "validFrom": "2026-07-24",
+        "validTo": "2026-07-31",
+        "season": "TMP-04",
+        "status": "vencida"
+      }
+    ],
+    "availabilityModel": "POR_SALIDA",
+    "departures": [
+      {
+        "id": "SAL-0801",
+        "date": "2026-10-03",
+        "time": "07:30",
+        "capacity": 20,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G01",
+        "vehicleId": "V01",
+        "meeting": "Hotel en Paracas (recojo)",
+        "ret": "Lima — Miraflores"
+      },
+      {
+        "id": "SAL-0802",
+        "date": "2026-10-08",
+        "time": "07:30",
+        "capacity": 20,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": "G01",
+        "vehicleId": "V03",
+        "meeting": "Hotel en Paracas (recojo)",
+        "ret": "Lima — Miraflores"
+      },
+      {
+        "id": "SAL-0803",
+        "date": "2026-10-17",
+        "time": "07:30",
+        "capacity": 20,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Hotel en Paracas (recojo)",
+        "ret": "Lima — Miraflores"
+      },
+      {
+        "id": "SAL-0804",
+        "date": "2026-10-24",
+        "time": "07:30",
+        "capacity": 20,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Hotel en Paracas (recojo)",
+        "ret": "Lima — Miraflores"
+      },
+      {
+        "id": "SAL-0805",
+        "date": "2026-10-31",
+        "time": "07:30",
+        "capacity": 20,
+        "sold": 0,
+        "status": "abierta",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Hotel en Paracas (recojo)",
+        "ret": "Lima — Miraflores"
+      }
+    ],
+    "related": [
+      {
+        "productId": "PRD-007",
+        "relation": "Complementario"
+      },
+      {
+        "productId": "PRD-003",
+        "relation": "Cross-sell"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-03-20",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Paracas + Nazca 2D/1N",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D16",
+          "durationValue": 2,
+          "durationUnit": "días",
+          "modality": "Grupal",
+          "mainProviderId": "PRV-002",
+          "components": [
+            {
+              "serviceId": "SRV-001",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-002",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-003",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-004",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-014",
+              "qty": 1,
+              "unit": "noche",
+              "order": 5,
+              "required": true,
+              "included": true,
+              "notes": "Habitación doble"
+            },
+            {
+              "serviceId": "SRV-006",
+              "qty": 1,
+              "unit": "pax",
+              "order": 6,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-012",
+              "qty": 1,
+              "unit": "vehículo",
+              "order": 7,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-008",
+              "qty": 1,
+              "unit": "pax",
+              "order": 8,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Islas Ballestas y Reserva de Paracas",
+              "items": [
+                {
+                  "time": "08:00",
+                  "activity": "Lancha a las Islas Ballestas",
+                  "type": "Actividad",
+                  "location": "Islas Ballestas"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Reserva Nacional de Paracas con guía",
+                  "type": "Guía",
+                  "location": "Reserva Nacional de Paracas"
+                },
+                {
+                  "time": "14:00",
+                  "activity": "Check-in Hotel San Agustín Paracas",
+                  "type": "Hotel",
+                  "location": "Paracas"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Líneas de Nazca y Huacachina",
+              "items": [
+                {
+                  "time": "07:30",
+                  "activity": "Traslado al aeropuerto de Pisco",
+                  "type": "Traslado",
+                  "location": "Paracas"
+                },
+                {
+                  "time": "09:00",
+                  "activity": "Sobrevuelo de las Líneas de Nazca",
+                  "type": "Actividad",
+                  "location": "Líneas de Nazca"
+                },
+                {
+                  "time": "13:00",
+                  "activity": "Traslado a Huacachina",
+                  "type": "Traslado",
+                  "location": "Ica"
+                },
+                {
+                  "time": "15:30",
+                  "activity": "Tubulares y sandboard",
+                  "type": "Actividad",
+                  "location": "Huacachina"
+                },
+                {
+                  "time": "18:30",
+                  "activity": "Salida hacia Lima",
+                  "type": "Traslado",
+                  "location": "Huacachina"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-027",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 395,
+              "price": 520,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-028",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 330,
+              "price": 430,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-029",
+              "type": "B2B",
+              "segment": "Adulto",
+              "channel": "B2B",
+              "currency": "USD",
+              "cost": 395,
+              "price": 475,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-030",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 415,
+              "price": 560,
+              "validFrom": "2026-07-24",
+              "validTo": "2026-07-31",
+              "season": "TMP-04",
+              "status": "vencida"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 10 días antes. 50% entre 9 y 3 días. 100% dentro de 72 h o no-show.",
+            "modify": "Cambio de fecha u hora sin costo hasta 72 h antes; los vuelos dependen de la visibilidad del día.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Si el vuelo se cancela por clima y no puede reprogramarse, se reembolsa el 100%.",
+            "advanceMin": "72 horas",
+            "advanceMax": "365 días",
+            "penalties": "Peso máximo por pasajero 110 kg; exceso requiere asiento adicional.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "1 noche en hotel 4* con desayuno",
+            "Lancha a Islas Ballestas",
+            "Tour Reserva Nacional de Paracas",
+            "Sobrevuelo de Nazca desde Pisco",
+            "Tubular y sandboard",
+            "Traslados en el programa",
+            "Guía bilingüe"
+          ],
+          "exclusions": [
+            "Traslado Lima — Paracas",
+            "Almuerzos y cenas",
+            "Propinas"
+          ],
+          "markupPct": 22
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Paquete Paracas y Nazca 2 días 1 noche",
+      "description": "Islas Ballestas, Reserva de Paracas, sobrevuelo de Nazca y Huacachina en dos días.",
+      "slug": "cs-pkg-2d1n"
+    },
+    "faqs": [
+      {
+        "q": "¿Se puede hacer con niños?",
+        "a": "Sí, desde los 6 años; los menores pagan tarifa de niño."
+      }
+    ],
+    "hue": 188,
+    "seasons": [],
+    "createdAt": "2026-03-20",
+    "updatedAt": "2026-09-05",
+    "gallery": [
+      {
+        "hue": 188,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 216,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 128,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 20,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 6,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 80,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "maxChildrenPerAdult": 3,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Menores de 6 años no participan en el tubular ni en el sobrevuelo.",
+      "infantAllowed": false
+    },
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 50,
+      "balanceDueDays": 7,
+      "note": "El sobrevuelo se emite con el adelanto."
+    },
+    "addons": [
+      {
+        "id": "ADD-0801",
+        "name": "Suplemento habitación simple",
+        "category": "Servicio",
+        "price": 85,
+        "currency": "USD",
+        "per": "pax",
+        "appliesTo": [
+          "ADT"
+        ],
+        "optional": true,
+        "providerId": "PRV-002"
+      },
+      {
+        "id": "ADD-0802",
+        "name": "Traslado Lima — Paracas",
+        "category": "Transporte",
+        "price": 55,
+        "currency": "USD",
+        "per": "pax",
+        "appliesTo": [
+          "ADT",
+          "CHD"
+        ],
+        "optional": true,
+        "providerId": "PRV-004"
+      }
+    ],
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel de Paracas",
+        "Terminal de buses de Paracas"
+      ]
+    }
+  },
+  {
+    "id": "PRD-009",
+    "code": "LIM-BUS-PAR",
+    "sku": "CS-BUS-001",
+    "name": "Bus Lima — Paracas",
+    "internalName": "Bus turístico asiento ida",
+    "type": "TRANSPORTE",
+    "category": "Logística",
+    "subcategory": "Traslados",
+    "destId": "D16",
+    "secondary": [
+      "D46"
+    ],
+    "status": "REVIEW",
+    "short": "Asiento en bus turístico de Lima a Paracas con salidas diarias.",
+    "long": "",
+    "durationValue": 4,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-013",
+    "minPax": 1,
+    "maxPax": 50,
+    "minAge": 0,
+    "maxAge": 99,
+    "advMin": 1,
+    "advMax": 180,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 20,
+    "components": [
+      {
+        "serviceId": "SRV-011",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [],
+    "inclusions": [
+      "Asiento semicama",
+      "Snack a bordo"
+    ],
+    "exclusions": [
+      "Traslado al terminal"
+    ],
+    "requirements": [
+      "DNI o pasaporte para el embarque"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-031",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 75,
+        "price": 95,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": false,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-08-25",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Bus Lima — Paracas",
+          "type": "TRANSPORTE",
+          "category": "Logística",
+          "subcategory": "Traslados",
+          "destId": "D16",
+          "durationValue": 4,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-013",
+          "components": [
+            {
+              "serviceId": "SRV-011",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [],
+          "rates": [
+            {
+              "id": "TAR-031",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 75,
+              "price": 95,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Asiento semicama",
+            "Snack a bordo"
+          ],
+          "exclusions": [
+            "Traslado al terminal"
+          ],
+          "markupPct": 20
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": "cs-bus-001"
+    },
+    "faqs": [],
+    "hue": 250,
+    "seasons": [],
+    "createdAt": "2026-08-25",
+    "updatedAt": "2026-09-22",
+    "gallery": [
+      {
+        "hue": 250,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 278,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 190,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 50,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-010",
+    "code": "PAR-KAY-BAH",
+    "sku": "CS-KAY-001",
+    "name": "Kayak en la bahía de Paracas",
+    "internalName": "Kayak doble 2 h bahía",
+    "type": "ACTIVIDAD",
+    "category": "Aventura",
+    "subcategory": "Deportes extremos",
+    "destId": "D16",
+    "secondary": [
+      "D41"
+    ],
+    "status": "SUSPENDED",
+    "short": "Kayak doble por la bahía de Paracas con instructor, al amanecer.",
+    "long": "Actividad suspendida mientras duran los vientos Paracas de primavera; se reactiva en diciembre.",
+    "durationValue": 2,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-007",
+    "minPax": 2,
+    "maxPax": 12,
+    "minAge": 12,
+    "maxAge": 65,
+    "advMin": 1,
+    "advMax": 180,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": true,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [],
+    "itinerary": [],
+    "inclusions": [
+      "Kayak doble",
+      "Chaleco salvavidas",
+      "Instructor"
+    ],
+    "exclusions": [
+      "Traje de neopreno"
+    ],
+    "requirements": [
+      "Saber nadar"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+      "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+    },
+    "rates": [
+      {
+        "id": "TAR-032",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 60,
+        "price": 110,
+        "validFrom": "2026-03-05",
+        "validTo": "2026-12-31",
+        "season": "TMP-05",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": true,
+      "portal": false,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-04-10",
+        "user": "U02",
+        "reason": "Creación del producto",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Kayak en la bahía de Paracas",
+          "type": "ACTIVIDAD",
+          "category": "Aventura",
+          "subcategory": "Deportes extremos",
+          "destId": "D16",
+          "durationValue": 2,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-007",
+          "components": [],
+          "itinerary": [],
+          "rates": [
+            {
+              "id": "TAR-032",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 60,
+              "price": 110,
+              "validFrom": "2026-03-05",
+              "validTo": "2026-12-31",
+              "season": "TMP-05",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 2 días. 100% dentro de 48 h o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 72 h antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Si Capitanía cierra el puerto por oleaje, el servicio se reprograma o se reembolsa al 100%.",
+            "dateChange": "Un cambio de fecha sin costo con 72 h de anticipación."
+          },
+          "inclusions": [
+            "Kayak doble",
+            "Chaleco salvavidas",
+            "Instructor"
+          ],
+          "exclusions": [
+            "Traje de neopreno"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "",
+      "description": "",
+      "slug": "cs-kay-001"
+    },
+    "faqs": [],
+    "hue": 180,
+    "seasons": [],
+    "createdAt": "2026-04-10",
+    "updatedAt": "2026-09-01",
+    "gallery": [
+      {
+        "hue": 180,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 208,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 120,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 12,
+      "source": "interna"
+    }
+  }
+]

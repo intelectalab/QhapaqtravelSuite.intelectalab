@@ -250,6 +250,15 @@ Estado por pasajero y por reserva = peor estado de sus ítems aplicables: vencid
 
 ---
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/catalog/allotments/{code}` | (`catalog.allotments.manage` o `catalog.products.view_profitability`) y `catalog.allotments.manage` | Baja propia del producto (`catalog.allotments.destroy`, AllotmentController@destroy). | — |
+| GET | `/api/v1/reservations/{code}/travel-docs/{passenger}/{type}/file` | `operations.travel_docs` o `reservations.create` | Lectura de pantalla propia del producto (`ops.travel-docs.file`, TravelDocController@file). | — |
+
 ## 7. Permisos y comportamiento por rol
 
 | Rol | Cupos (`catalogo/cupos`) | Documentos de viaje |

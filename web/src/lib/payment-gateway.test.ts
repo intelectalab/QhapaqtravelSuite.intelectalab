@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { paymentTarget } from "./payment-csp";
 import { embedOf, parseGatewayInfo, testModeNote, visibleProviderRef } from "./payment-gateway";
 import { contentSecurityPolicy } from "./security-headers";
+
+beforeEach(() => vi.stubEnv("NEXT_PUBLIC_REVERB_APP_KEY", ""));
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("pasarela de la agencia", () => {
   it("lee la pasarela del API y descarta dominios que no son https", () => {

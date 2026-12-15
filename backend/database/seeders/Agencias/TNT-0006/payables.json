@@ -1,0 +1,122 @@
+[
+  {
+    "id": "CXP-00010",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000027",
+    "concept": "Nevado Pastoruri Full Day",
+    "amount": 55,
+    "currency": "PEN",
+    "due": "2026-08-05",
+    "paid": 0,
+    "status": "vencida",
+    "approved": false
+  },
+  {
+    "id": "CXP-00009",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000027",
+    "concept": "Chavín de Huántar Full Day",
+    "amount": 50,
+    "currency": "PEN",
+    "due": "2026-08-05",
+    "paid": 50,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00008",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000027",
+    "concept": "Laguna 69 Full Day",
+    "amount": 75,
+    "currency": "PEN",
+    "due": "2026-08-05",
+    "paid": 75,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00007",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000022",
+    "concept": "Laguna 69 Full Day",
+    "amount": 600,
+    "currency": "PEN",
+    "due": "2026-07-20",
+    "paid": 0,
+    "status": "vencida",
+    "approved": false
+  },
+  {
+    "id": "CXP-00006",
+    "providerId": "PRV-006",
+    "resId": "RES-2026-000022",
+    "concept": "Laguna Churup Full Day",
+    "amount": 760,
+    "currency": "PEN",
+    "due": "2026-07-11",
+    "paid": 760,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00005",
+    "providerId": "PRV-006",
+    "resId": "RES-2026-000021",
+    "concept": "Trekking Santa Cruz 4D/3N",
+    "amount": 500,
+    "currency": "USD",
+    "due": "2026-06-18",
+    "paid": 500,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00004",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000014",
+    "concept": "Lagunas de Llanganuco y Callejón de Huaylas",
+    "amount": 1092,
+    "currency": "PEN",
+    "due": "2026-05-08",
+    "paid": 1092,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00003",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000014",
+    "concept": "Chavín de Huántar Full Day",
+    "amount": 1170,
+    "currency": "PEN",
+    "due": "2026-05-08",
+    "paid": 1170,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00002",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000008",
+    "concept": "Lagunas de Llanganuco y Callejón de Huaylas",
+    "amount": 144,
+    "currency": "PEN",
+    "due": "2026-02-28",
+    "paid": 144,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00001",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000008",
+    "concept": "Nevado Pastoruri Full Day",
+    "amount": 165,
+    "currency": "PEN",
+    "due": "2026-02-28",
+    "paid": 165,
+    "status": "pagada",
+    "approved": true
+  }
+]

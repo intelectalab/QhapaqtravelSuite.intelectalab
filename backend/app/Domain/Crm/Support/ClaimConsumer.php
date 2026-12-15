@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Support;
 
+use App\Domain\Shared\Fiscal\RucRule;
 use Illuminate\Support\Str;
 
 final class ClaimConsumer
@@ -19,7 +20,7 @@ final class ClaimConsumer
         return match ($type) {
             'DNI' => ['regex:/^\d{8}$/'],
             'CE' => ['regex:/^[A-Za-z0-9]{9,12}$/'],
-            'RUC' => ['regex:/^(10|15|17|20)\d{9}$/'],
+            'RUC' => [new RucRule],
             default => ['regex:/^[A-Za-z0-9]{6,15}$/'],
         };
     }

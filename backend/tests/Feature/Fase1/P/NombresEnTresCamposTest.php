@@ -3,6 +3,7 @@
 use App\Domain\Booking\Rules\RuleResolver;
 use App\Domain\Crm\Support\LeadDuplicates;
 use App\Domain\Crm\Support\PersonName;
+use App\Domain\Shared\Fiscal\Ruc;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -135,11 +136,11 @@ it('el cliente persona guarda nombres y apellidos; la empresa conserva su razón
         ->and([$client->given_names, $client->paternal_surname, $client->maternal_surname])->toBe(['Ana Lucía', 'Torres', 'Quispe']);
     $this->getJson("/api/v1/crm/clients/{$code}")->assertOk()->assertJsonPath('data.name', 'Ana Lucía Torres Quispe')->assertJsonPath('data.paternal_surname', 'Torres');
 
-    $company = $this->postJson('/api/v1/crm/clients', [...$base, 'kind' => 'empresa', 'doc_type' => 'RUC', 'doc_number' => '20'.random_int(100000000, 999999999), 'email' => 'emp.'.Str::lower(Str::random(8)).'@prueba.pe', 'name' => 'Viajes del Sur S.A.C.'])->assertCreated()->json('data.code');
+    $company = $this->postJson('/api/v1/crm/clients', [...$base, 'kind' => 'empresa', 'doc_type' => 'RUC', 'doc_number' => Ruc::withCheckDigit('20'.random_int(10000000, 99999999)), 'email' => 'emp.'.Str::lower(Str::random(8)).'@prueba.pe', 'name' => 'Viajes del Sur S.A.C.'])->assertCreated()->json('data.code');
     $row = rowOf('crm_clients', $company);
 
     expect($row->name)->toBe('Viajes del Sur S.A.C.')->and($row->given_names)->toBeNull()->and($row->paternal_surname)->toBeNull();
-    $this->postJson('/api/v1/crm/clients', [...$base, 'kind' => 'empresa', 'doc_type' => 'RUC', 'doc_number' => '20'.random_int(100000000, 999999999)])->assertStatus(422)->assertJsonValidationErrors(['name']);
+    $this->postJson('/api/v1/crm/clients', [...$base, 'kind' => 'empresa', 'doc_type' => 'RUC', 'doc_number' => Ruc::withCheckDigit('20'.random_int(10000000, 99999999))])->assertStatus(422)->assertJsonValidationErrors(['name']);
 });
 
 it('el pasajero de la reserva guarda nombres y apellidos y las lecturas de nombre completo no cambian', function () {

@@ -90,7 +90,7 @@ final class WeeklyManagementReport
         $timezone = $this->context->timezone();
         [$start, $end] = $this->bounds($from, $from->addDays(6));
         $sales = $this->sold()->where('r.created_at', '>=', $start)->where('r.created_at', '<', $end)
-            ->selectRaw("to_char(r.created_at at time zone '{$timezone}', 'YYYY-MM-DD') as day, sum(r.total_amount * coalesce(r.fx_rate, 1)) as sales, count(*) as total")->groupBy('day')->get()->keyBy('day');
+            ->selectRaw("to_char(r.created_at at time zone ?, 'YYYY-MM-DD') as day, sum(r.total_amount * coalesce(r.fx_rate, 1)) as sales, count(*) as total", [$timezone])->groupBy('day')->get()->keyBy('day');
         $max = $sales->reduce(fn (BigDecimal $carry, object $row): BigDecimal => Decimal::of($row->sales)->isGreaterThan($carry) ? Decimal::of($row->sales) : $carry, BigDecimal::zero());
 
         return collect(range(0, 6))->map(function (int $offset) use ($from, $sales, $max): array {

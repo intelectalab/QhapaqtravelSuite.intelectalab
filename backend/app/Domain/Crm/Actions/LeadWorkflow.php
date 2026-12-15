@@ -12,6 +12,7 @@ use App\Domain\Crm\Support\CommercialWebhooks;
 use App\Domain\Crm\Support\CrmCatalog;
 use App\Domain\Crm\Support\CrmNotices;
 use App\Domain\Crm\Support\LeadDuplicates;
+use App\Domain\Crm\Support\LeadIntent;
 use App\Domain\Crm\Support\PersonName;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
@@ -83,7 +84,7 @@ final class LeadWorkflow
             'pax' => (int) ($data['pax'] ?? 0),
             'status' => $resolution === 'mark_duplicate' ? 'duplicado' : 'nuevo',
             'owner_id' => $resolution === 'mark_duplicate' ? null : $owner,
-            'score' => $this->initialScore($data),
+            'score' => LeadIntent::quality($data),
             'notes' => $notes ?: null,
             'duplicate_of_type' => $resolution === 'mark_duplicate' ? $first['type'] : null,
             'duplicate_of_id' => $resolution === 'mark_duplicate' ? $first['id'] : null,
@@ -152,6 +153,24 @@ final class LeadWorkflow
                 $this->assign($lead->code, (string) $owner, false, null, $actor);
             }
         });
+    }
+
+    public function updateField(string $code, string $field, mixed $value, int $version, User $actor): void
+    {
+        $lead = $this->lead($code, $actor);
+        $this->assertOpen($lead);
+        $label = ['travel_date' => 'Fecha de viaje', 'pax' => 'Pasajeros'][$field] ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'Ese dato se edita desde el panel del lead.');
+
+        if ((string) $lead->{$field} === (string) $value) {
+            return;
+        }
+
+        if ($field === 'travel_date' && $value !== null && $value < now($this->context->tenant()->timezone ?: 'America/Lima')->toDateString()) {
+            throw ApiException::unprocessable('CRM-BR-05', 'La fecha de viaje no puede ser anterior a hoy.');
+        }
+
+        $this->save($lead, $version, [$field => $value], $actor);
+        $this->audit->log('Lead', $lead->code, 'editar', $label.': '.(blank($lead->{$field}) ? 'sin dato' : $lead->{$field}), $label.': '.(blank($value) ? 'sin dato' : $value));
     }
 
     private function initialOwner(?string $requested, User $actor): ?string
@@ -724,19 +743,6 @@ final class LeadWorkflow
     private function duplicates(?string $email, ?string $phone, ?string $excludeId = null): array
     {
         return $this->matcher->find($email, $phone, $excludeId);
-    }
-
-    private function initialScore(array $data): int
-    {
-        $score = 25
-            + (! empty($data['email']) ? 8 : 0)
-            + (! empty($data['phone']) ? 8 : 0)
-            + (! empty($data['travel_date']) ? 10 : 0)
-            + ((int) ($data['pax'] ?? 0) > 0 ? 5 : 0)
-            + (! empty($data['company']) ? 4 : 0)
-            + (in_array($data['source'] ?? '', ['referido', 'llamada_entrante'], true) ? 6 : 0);
-
-        return min(70, $score);
     }
 
     private function convertedName(string $kind, array $data, object $lead): array

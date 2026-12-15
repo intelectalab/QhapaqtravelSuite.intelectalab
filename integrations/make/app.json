@@ -1,11 +1,11 @@
 {
-  "name": "rutamatriz",
-  "label": "RutaMatriz",
+  "name": "kipucontrol",
+  "label": "KipuControl",
   "description": "Recibe leads, oportunidades, reservas y pagos de tu agencia y crea leads y actividades en el CRM.",
   "version": "1.0.0",
   "language": "es",
   "theme": "#6d28d9",
-  "connection": "rutamatriz",
+  "connection": "kipucontrol",
   "webhooks": [
     {
       "name": "lead_created_hook",

@@ -28,6 +28,9 @@ import { getReceivablesOverview } from "@/lib/server/collections";
 import { getResource } from "@/lib/server/resource";
 import type { ReservationTripView } from "@/lib/trip";
 import { ReservationTripSection } from "@/features/reservations/ReservationTripSection";
+import { ScheduleCard } from "@/features/quotes/ScheduleWarnings";
+import type { ScheduleState } from "@/lib/schedule";
+import { ackReservationSchedule, saveFlightTimes } from "../horario-actions";
 import { ReservationReplacement, WebRecreationCard, type WebRecreationPreview } from "@/features/reservations/WebRecreation";
 import { statusTone } from "@/lib/tone";
 
@@ -141,8 +144,16 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
     switch (current) {
       case "pasajeros":
         return <PassengersSection reservation={reservation} editable={editable} />;
-      case "servicios":
-        return <ServicesSection reservation={reservation} />;
+      case "servicios": {
+        const schedule = await getResource<ScheduleState>(`/reservations/${encodeURIComponent(code)}/schedule`, "No pudimos revisar los horarios.");
+        const canModify = reservation.can.modify && !closed;
+        return (
+          <div className="flex flex-col gap-5">
+            {schedule && <ScheduleCard state={schedule} onAck={canModify ? ackReservationSchedule.bind(null, reservation.code) : undefined} times={canModify ? saveFlightTimes.bind(null, reservation.code) : undefined} />}
+            <ServicesSection reservation={reservation} />
+          </div>
+        );
+      }
       case "tramos": {
         if (!trip) return <SummarySection reservation={reservation} />;
         return <ReservationTripSection trip={trip} available={trip.available} />;

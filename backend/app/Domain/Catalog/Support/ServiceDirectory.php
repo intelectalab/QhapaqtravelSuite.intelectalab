@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Catalog\Support;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\GuideSpecialties;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -119,6 +120,7 @@ final class ServiceDirectory
             'cost' => $seesCost ? $service->cost : null,
             'currency' => trim($service->currency),
             'capacity' => $service->capacity === null ? null : (int) $service->capacity,
+            'guide_specialties' => GuideSpecialties::ids($service->guide_specialties ?? null),
             'valid_from' => $service->valid_from,
             'valid_to' => $service->valid_to,
             'status' => $service->status,
@@ -141,6 +143,7 @@ final class ServiceDirectory
             'types' => self::TYPES,
             'units' => self::UNITS,
             'currencies' => CatalogAccess::CURRENCIES,
+            'guide_specialties' => app(GuideSpecialties::class)->options(),
         ];
     }
 

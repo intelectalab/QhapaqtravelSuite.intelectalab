@@ -82,6 +82,24 @@ export async function reportPayment(receivable: string, reservation: string | nu
   return result;
 }
 
+export async function saveBrand(_state: StepResult, form: FormData): Promise<StepResult> {
+  const payload = new FormData();
+  for (const field of ["name", "color", "phone", "email", "emergency_phone"]) {
+    const value = form.get(field);
+    if (typeof value === "string" && value.trim() !== "") payload.set(field, value.trim());
+  }
+  if (form.get("remove_logo") === "on" || form.get("remove_logo") === "1" || form.get("remove_logo") === "true") payload.set("remove_logo", "1");
+  const logo = form.get("logo");
+  if (logo instanceof File && logo.size > 0) {
+    if (logo.size > 1024 * 1024) return { message: "El logo debe pesar como máximo 1 MB.", done: false };
+    payload.set("logo", logo, logo.name);
+  }
+  const result = await apiFetch("/b2b/brand", { method: "POST", form: payload });
+  if (!result.ok) return { message: firstError(result, "No pudimos guardar tu marca."), done: false };
+  refresh(`${AGENCY_HOME}/mi-agencia`);
+  return { message: null, done: true };
+}
+
 export async function requestSettlement(): Promise<StepResult> {
   const result = await sendStep("/b2b/settlement-requests", "POST", {}, "No pudimos enviar la solicitud de liquidación.");
   if (result.done) refresh(`${AGENCY_HOME}/cuenta`);

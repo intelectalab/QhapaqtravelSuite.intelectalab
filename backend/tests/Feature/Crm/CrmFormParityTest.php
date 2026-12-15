@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Inbox\Support\MessageCipher;
+use App\Domain\Shared\Fiscal\Ruc;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -117,7 +118,7 @@ it('convertir crea una empresa con su razón social y segmento, y exige el clien
 
     $this->postJson("/api/v1/crm/leads/{$code}/convert", [...$base, 'client_mode' => 'existing'], critical())->assertStatus(422)->assertJsonValidationErrors('client_code');
 
-    $client = $this->postJson("/api/v1/crm/leads/{$code}/convert", [...$base, 'kind' => 'empresa', 'name' => 'Minera Paridad SAC', 'segment' => 'Corporativo', 'doc_type' => 'RUC', 'doc_number' => '20'.random_int(100000000, 999999999)], critical())
+    $client = $this->postJson("/api/v1/crm/leads/{$code}/convert", [...$base, 'kind' => 'empresa', 'name' => 'Minera Paridad SAC', 'segment' => 'Corporativo', 'doc_type' => 'RUC', 'doc_number' => Ruc::withCheckDigit('20'.random_int(10000000, 99999999))], critical())
         ->assertOk()->json('data.client');
     $row = rowOf('crm_clients', $client);
 
@@ -174,7 +175,7 @@ it('reprogramar guarda el motivo en la auditoría y Ventas no crea actividades p
 
 it('una empresa se crea y edita con su contacto principal, y la lista trae reservas, saldo y última compra', function () {
     actingAsSeed('U02');
-    $ruc = '20'.random_int(100000000, 999999999);
+    $ruc = Ruc::withCheckDigit('20'.random_int(10000000, 99999999));
     $payload = ['kind' => 'empresa', 'name' => 'Textiles Paridad SAC', 'doc_type' => 'RUC', 'doc_number' => $ruc, 'email' => 'compras.'.Str::random(6).'@paridad.pe', 'segment' => 'Corporativo', 'contact_name' => 'Rosa Quispe', 'contact_role' => 'Compras', 'contact_email' => 'rosa@paridad.pe'];
 
     $code = $this->postJson('/api/v1/crm/clients', $payload)->assertCreated()->json('data.code');

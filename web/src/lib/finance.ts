@@ -252,6 +252,7 @@ export interface ProfitRow {
   income_pen: number;
   cost_pen: number;
   extra_cost_pen: number;
+  field_cost_pen?: number;
   commissions_pen: number;
   gateway_fees_pen: number;
   margin_pen: number;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bus, CalendarCheck, CircleCheck, Clock3, IdCard, Phone, Plus, ShieldAlert, Smartphone, Star, Truck, UserRound, UserRoundX } from "lucide-react";
+import { Award, Bus, CalendarCheck, CircleCheck, Clock3, IdCard, Phone, Plus, ShieldAlert, Smartphone, Star, Truck, UserRound, UserRoundX } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { DataTable } from "@/components/table/DataTable";
@@ -13,10 +13,11 @@ import { SelectField } from "@/components/ui/SelectField";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { Tabs } from "@/components/ui/Tabs";
 import { DateField } from "@/components/ui/DateField";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatDate, initials } from "@/lib/format";
-import { DOCUMENT_STATE, LICENSE_CLASSES, PERSON_STATUS, VEHICLE_STATUS, type Assignment, type Driver, type Guide, type LinkableUser, type LinkedUser, type ResourceAvailability, type ResourceDeparture, type ResourceOverview, type Vehicle } from "@/lib/operations";
+import { DOCUMENT_STATE, LICENSE_CLASSES, PERSON_STATUS, VEHICLE_STATUS, type Assignment, type Driver, type Guide, type GuideSpecialty, type LinkableUser, type LinkedUser, type ResourceAvailability, type ResourceDeparture, type ResourceOverview, type Vehicle } from "@/lib/operations";
 import { statusLabel, toneStyle, type Tone } from "@/lib/tone";
 import { AvailabilityMatrix } from "./AvailabilityMatrix";
 import { AssignAction, AssignmentQuickActions } from "./OrderActions";
@@ -127,11 +128,63 @@ function AppAccess({ user }: { user: LinkedUser | null }) {
   );
 }
 
-export function GuideForm({ guide, languages, users, trigger }: { guide?: Guide; languages: ResourceOverview["languages"]; users?: LinkableUser[]; trigger?: (open: () => void) => ReactNode }) {
+function SpecialtyForm({ specialty, trigger }: { specialty?: GuideSpecialty; trigger?: (open: () => void) => ReactNode }) {
+  return (
+    <OpsStep step="specialty_save" target={specialty?.id ?? ""} formKey={specialty?.id ?? "specialty-new"} label="Nueva especialidad" icon={<Plus size={15} strokeWidth={2.4} />} size="sm" title={specialty ? "Editar especialidad" : "Nueva especialidad"} description="Se marca en el guía y en los servicios del catálogo que la exigen." submitLabel={specialty ? "Guardar cambios" : "Crear especialidad"} trigger={trigger}>
+      <TextField label="Nombre" name="name" required minLength={3} maxLength={60} defaultValue={specialty?.name ?? ""} icon={<Award size={16} />} placeholder="Alta montaña" />
+      <TextField label="Descripción (opcional)" name="description" maxLength={200} defaultValue={specialty?.description ?? ""} placeholder="Rutas sobre 4 500 m con protocolo de aclimatación" />
+    </OpsStep>
+  );
+}
+
+function SpecialtyArchive({ specialty }: { specialty: GuideSpecialty }) {
+  const used = specialty.guides + specialty.services;
+  return (
+    <OpsStep step="specialty_delete" target={specialty.id} label="Dar de baja" title="Dar de baja la especialidad" description={specialty.name} submitLabel="Dar de baja" trigger={(open) => <RowIcon tone="delete" label="Dar de baja" onClick={open} />}>
+      <ConfirmNote tone={used > 0 ? "warn" : "neutral"}>{used > 0 ? `Se quita de ${specialty.guides} guía(s) y ${specialty.services} servicio(s) del catálogo. Las asignaciones hechas no cambian.` : "Nadie la usa todavía."}</ConfirmNote>
+    </OpsStep>
+  );
+}
+
+function SpecialtiesCard({ specialties, can }: { specialties: GuideSpecialty[]; can: boolean }) {
+  return (
+    <Card className="mb-4 p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-[13.5px] font-semibold">
+          Especialidades de tus guías
+          <InfoTip>Las especialidades las define tu agencia. Al asignar un guía se compara su lista con la que exige el servicio del catálogo; si falta alguna verás un aviso, nunca un bloqueo.</InfoTip>
+        </span>
+        {can && <SpecialtyForm />}
+      </div>
+      {specialties.length === 0 ? (
+        <p className="text-[12.5px] text-fg-3">Aún no hay especialidades. Crea las que distinguen a tus guías: alta montaña, observación de aves, arqueología, gastronomía.</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {specialties.map((specialty) => (
+            <span key={specialty.id} className="lift inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1.5" title={specialty.description ?? undefined}>
+              <Award size={14} className="text-accent" />
+              <span className="text-[12.5px] font-semibold">{specialty.name}</span>
+              <span className="text-[11.5px] text-fg-3">{specialty.guides} guías · {specialty.services} servicios</span>
+              {can && (
+                <span className="flex items-center">
+                  <SpecialtyForm specialty={specialty} trigger={(open) => <RowIcon tone="edit" label="Editar" onClick={open} />} />
+                  <SpecialtyArchive specialty={specialty} />
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function GuideForm({ guide, languages, specialties = [], users, trigger }: { guide?: Guide; languages: ResourceOverview["languages"]; specialties?: GuideSpecialty[]; users?: LinkableUser[]; trigger?: (open: () => void) => ReactNode }) {
   return (
     <OpsStep step="guide_save" target={guide?.id ?? ""} formKey={guide?.id ?? "guide-new"} label="Nuevo guía" icon={<Plus size={16} strokeWidth={2.4} />} variant="primary" title={guide ? "Editar guía" : "Nuevo guía"} description={guide ? `${guide.name} · ${guide.code}` : "Queda disponible para asignar desde hoy."} submitLabel={guide ? "Guardar cambios" : "Registrar guía"} trigger={trigger}>
       <TextField label="Nombre completo" name="full_name" required minLength={3} maxLength={150} defaultValue={guide?.name ?? ""} icon={<UserRound size={17} />} />
       <ToggleChips label="Idiomas" name="languages" options={languages} defaultValue={guide?.languages ?? ["ES"]} hint="Se comparan con la nacionalidad de los pasajeros al asignar." />
+      {specialties.length > 0 && <ToggleChips label="Especialidades" name="specialties" options={specialties.map((item) => ({ value: item.id, label: item.name, hint: item.description ?? undefined }))} defaultValue={guide?.specialties ?? []} max={20} hint="Se comparan con lo que exige el servicio del catálogo al asignar." />}
       <div className="grid grid-cols-[1.3fr_0.7fr] gap-3">
         <TextField label="Carné oficial" name="license_number" required maxLength={40} defaultValue={guide?.license ?? ""} icon={<IdCard size={17} />} placeholder="GOT-CUS-0000" />
         <TextField label="Calificación" name="rating" type="number" step="0.1" min="0" max="5" defaultValue={guide?.rating ?? ""} icon={<Star size={16} />} />
@@ -210,11 +263,12 @@ export function ResourcesBoard({ data, availability }: { data: ResourceOverview;
   const guideColumns: Column<Guide>[] = [
     { id: "name", header: "Guía", mobile: "title", cell: (row) => (<span className="group flex items-center gap-3"><Avatar name={row.name} tone="t1" /><span className="min-w-0"><b className="block truncate text-[13.5px] font-semibold">{row.name}</b><span className="text-xs text-fg-3">{row.code} · {row.license}</span></span></span>) },
     { id: "languages", header: "Idiomas", cell: (row) => <span className="flex flex-wrap gap-1">{row.languages.map((code) => <span key={code} className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-fg-2">{code}</span>)}</span> },
+    { id: "specialties", header: "Especialidades", wideOnly: true, cell: (row) => ((row.specialty_names ?? []).length === 0 ? <span className="text-[12.5px] text-fg-3">—</span> : <span className="flex flex-wrap gap-1">{(row.specialty_names ?? []).map((name) => <Badge key={name} tone="info">{name}</Badge>)}</span>) },
     { id: "app", header: "App del operador", wideOnly: true, cell: (row) => <AppAccess user={row.user} /> },
     { id: "rating", header: "Calificación", wideOnly: true, cell: (row) => (row.rating === null ? <span className="text-fg-3">—</span> : <span className="inline-flex items-center gap-1 text-[13px] font-semibold"><Star size={13} className="fill-current text-warn" />{row.rating.toFixed(1)}</span>) },
     { id: "next", header: "Próximo servicio", cell: (row) => <NextService next={row.next} upcoming={row.upcoming} /> },
     { id: "status", header: "Estado", cell: (row) => <StatusBadge status={row.status} /> },
-    { id: "actions", header: "", mobile: "hidden", align: "right", cell: (row) => (<RowActions><AgendaPanel title={row.name} subtitle={`Agenda desde hoy · ${row.phone ?? "sin teléfono"}`} assignments={agenda("guide", row.id)} departures={departuresOf("guide", row.id)} />{can && <GuideForm guide={row} languages={data.languages} users={data.users?.guide} trigger={(open) => <RowIcon tone="edit" label="Editar" onClick={open} />} />}{can && <ArchiveAction kind="guide" id={row.id} name={row.name} upcoming={row.upcoming} />}</RowActions>) },
+    { id: "actions", header: "", mobile: "hidden", align: "right", cell: (row) => (<RowActions><AgendaPanel title={row.name} subtitle={`Agenda desde hoy · ${row.phone ?? "sin teléfono"}`} assignments={agenda("guide", row.id)} departures={departuresOf("guide", row.id)} />{can && <GuideForm guide={row} languages={data.languages} specialties={data.specialties} users={data.users?.guide} trigger={(open) => <RowIcon tone="edit" label="Editar" onClick={open} />} />}{can && <ArchiveAction kind="guide" id={row.id} name={row.name} upcoming={row.upcoming} />}</RowActions>) },
   ];
 
   const driverColumns: Column<Driver>[] = [
@@ -310,8 +364,9 @@ export function ResourcesBoard({ data, availability }: { data: ResourceOverview;
               count: data.guides.length,
               content: (
                 <>
-                  {can && <div className={cn("mb-4 flex justify-end")}><GuideForm languages={data.languages} users={data.users?.guide} /></div>}
-                  <DataTable screen="operaciones-guias" rows={data.guides} columns={guideColumns} getKey={(row) => row.id} entityLabel="guías" searchText={(row) => `${row.name} ${row.code} ${row.license} ${row.languages.join(" ")}`} searchPlaceholder="Buscar guía o idioma" metrics={personMetrics<Guide>(data.guides, "Guías")} filters={[{ id: "language", label: "Idioma", options: data.languages, value: (row) => row.languages }, { id: "status", label: "Estado", options: PERSON_STATUS.map((value) => ({ value, label: statusLabel(value) })), value: (row) => row.status }] satisfies FilterConfig<Guide>[]} sorts={[{ id: "rating", label: "Calificación", type: "number", value: (row) => row.rating }, { id: "upcoming", label: "Servicios próximos", type: "number", value: (row) => row.upcoming }]} />
+                  {can && <div className={cn("mb-4 flex justify-end")}><GuideForm languages={data.languages} specialties={data.specialties} users={data.users?.guide} /></div>}
+                  <SpecialtiesCard specialties={data.specialties ?? []} can={can} />
+                  <DataTable screen="operaciones-guias" rows={data.guides} columns={guideColumns} getKey={(row) => row.id} entityLabel="guías" searchText={(row) => `${row.name} ${row.code} ${row.license} ${row.languages.join(" ")} ${(row.specialty_names ?? []).join(" ")}`} searchPlaceholder="Buscar guía, idioma o especialidad" metrics={personMetrics<Guide>(data.guides, "Guías")} filters={[{ id: "language", label: "Idioma", options: data.languages, value: (row) => row.languages }, { id: "specialty", label: "Especialidad", options: (data.specialties ?? []).map((item) => ({ value: item.id, label: item.name })), value: (row) => row.specialties ?? [] }, { id: "status", label: "Estado", options: PERSON_STATUS.map((value) => ({ value, label: statusLabel(value) })), value: (row) => row.status }] satisfies FilterConfig<Guide>[]} sorts={[{ id: "rating", label: "Calificación", type: "number", value: (row) => row.rating }, { id: "upcoming", label: "Servicios próximos", type: "number", value: (row) => row.upcoming }]} />
                 </>
               ),
             },

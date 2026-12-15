@@ -74,7 +74,7 @@ final class SiteProfile
 
     public function presentation(array $design): array
     {
-        $colors = $design['theme']['colors'] === 'propios' ? $design['theme'] : $this->branding->current();
+        $colors = $design['theme']['colors'] === 'propios' ? $design['theme'] : $this->branding->siteColors();
 
         return [
             'design' => $design,

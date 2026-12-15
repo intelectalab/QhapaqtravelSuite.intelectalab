@@ -9,6 +9,7 @@ use App\Domain\Admin\Support\SettingsDirectory;
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\B2bPortal\Support\B2bRuleDisclosure;
 use App\Domain\Catalog\Support\PricingPolicy;
+use App\Domain\Crm\Support\PhoneNumber;
 use App\Domain\Finance\Support\DebitNoteSettings;
 use App\Domain\Growth\Marketplace\Marketplace;
 use App\Domain\Growth\Marketplace\MarketplaceAgencySettings;
@@ -192,10 +193,11 @@ final class UpdateSettings
 
         return collect($data)->map(function (mixed $value, string $key): mixed {
             return match (true) {
-                in_array($key, self::INTEGERS, true), str_ends_with($key, '_min'), str_ends_with($key, '_hours'), str_ends_with($key, '_days'), str_ends_with($key, '_before'), $key === 'max_pax_per_guide' => (int) $value,
+                in_array($key, self::INTEGERS, true), $key === 'cash_advance_cap_pct', str_ends_with($key, '_min'), str_ends_with($key, '_hours'), str_ends_with($key, '_days'), str_ends_with($key, '_before'), $key === 'max_pax_per_guide' => (int) $value,
                 $key === 'price_with_tax', $key === 'charge_multi_currency', $key === 'foreign_zero_tax', $key === B2bRuleDisclosure::KEY, in_array($key, OperationsSettings::SWITCHES, true), in_array($key, [...DebitNoteSettings::SWITCHES, ...PricingPolicy::SWITCHES], true) => (bool) $value,
                 in_array($key, DebitNoteSettings::SERIES_KEYS, true) => is_string($value) && trim($value) !== '' ? mb_strtoupper(trim($value)) : null,
                 $key === 'debit_note_reasons' => DebitNoteSettings::codes((array) $value),
+                $key === 'emergency_phone' => PhoneNumber::e164(is_string($value) ? $value : null),
                 $key === ThirdPartyPricing::PROVIDER_KEY => is_string($value) && $value !== '' ? $value : null,
                 default => $value,
             };

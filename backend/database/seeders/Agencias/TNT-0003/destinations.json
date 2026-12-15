@@ -1,0 +1,62 @@
+[
+  {
+    "id": "D40",
+    "name": "Islas Ballestas",
+    "type": "Atracción",
+    "parent": "D16",
+    "lat": -13.7353,
+    "lng": -76.3989,
+    "desc": "Islotes guaneros frente a la bahía de Paracas con lobos marinos, pingüinos de Humboldt y aves guaneras."
+  },
+  {
+    "id": "D41",
+    "name": "Reserva Nacional de Paracas",
+    "type": "Atracción",
+    "parent": "D16",
+    "lat": -13.8667,
+    "lng": -76.2833,
+    "desc": "Área natural protegida de desierto y mar: Playa Roja, mirador de La Catedral y centro de interpretación."
+  },
+  {
+    "id": "D42",
+    "name": "Ica (ciudad)",
+    "type": "Ciudad",
+    "parent": "D15",
+    "lat": -14.0678,
+    "lng": -75.7286
+  },
+  {
+    "id": "D43",
+    "name": "Nazca",
+    "type": "Ciudad",
+    "parent": "D15",
+    "lat": -14.8309,
+    "lng": -74.9381
+  },
+  {
+    "id": "D44",
+    "name": "Líneas de Nazca",
+    "type": "Atracción",
+    "parent": "D43",
+    "lat": -14.739,
+    "lng": -75.13,
+    "desc": "Geoglifos de la cultura Nazca, Patrimonio de la Humanidad, visibles desde el aire."
+  },
+  {
+    "id": "D45",
+    "name": "Valle de Ica — ruta del pisco",
+    "type": "Zona",
+    "parent": "D15",
+    "lat": -14.1,
+    "lng": -75.71,
+    "desc": "Bodegas artesanales e industriales de pisco y vino en el valle de Ica."
+  },
+  {
+    "id": "D46",
+    "name": "Lima (ciudad)",
+    "type": "Ciudad",
+    "parent": "D14",
+    "lat": -12.0464,
+    "lng": -77.0428
+  }
+]

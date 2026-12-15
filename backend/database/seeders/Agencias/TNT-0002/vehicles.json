@@ -1,0 +1,47 @@
+[
+  {
+    "id": "V01",
+    "plate": "Y1A-204",
+    "type": "Sprinter 15 pax",
+    "capacity": 15,
+    "providerId": "PRV-004",
+    "status": "asignado",
+    "soat": "2027-02-14"
+  },
+  {
+    "id": "V02",
+    "plate": "Y2C-518",
+    "type": "Van H1 9 pax",
+    "capacity": 9,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2027-04-30"
+  },
+  {
+    "id": "V03",
+    "plate": "Y3F-771",
+    "type": "Hilux 4x4 doble cabina 4 pax",
+    "capacity": 4,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2026-12-10"
+  },
+  {
+    "id": "V04",
+    "plate": "Y1D-093",
+    "type": "Coaster 25 pax",
+    "capacity": 25,
+    "providerId": "PRV-004",
+    "status": "mantenimiento",
+    "soat": "2026-10-20"
+  },
+  {
+    "id": "V05",
+    "plate": "MD-12045-EM",
+    "type": "Bote fuera de borda 20 pax",
+    "capacity": 20,
+    "providerId": "PRV-005",
+    "status": "disponible",
+    "soat": "2027-03-31"
+  }
+]

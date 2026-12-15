@@ -1,0 +1,643 @@
+[
+  {
+    "id": "COT-2026-00070",
+    "clientId": "CLI-0006",
+    "oppId": "OPP-0057",
+    "title": "Dubois — Tambopata 4D/3N",
+    "status": "rechazada",
+    "currentVersion": 1,
+    "validUntil": "2026-09-12",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-08-29",
+    "travelFrom": "2026-10-14",
+    "travelTo": "2026-10-17",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-08-30 08:15",
+    "token": "sv-d7q2-dubois",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-29",
+        "user": "U03",
+        "status": "rechazada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-14",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 495,
+            "unitPrice": 690,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 39,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Propuesta estándar en Refugio Amazonas",
+        "snapshot": "PRD-003 v1.0"
+      }
+    ],
+    "rejectedReason": "Precio: eligió un lodge más económico en Iquitos"
+  },
+  {
+    "id": "COT-2026-00069",
+    "clientId": "CLI-0004",
+    "oppId": null,
+    "title": "Amazonas Explorer — cupo Sandoval agosto",
+    "status": "vencida",
+    "currentVersion": 1,
+    "validUntil": "2026-08-20",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-08-06",
+    "travelFrom": "2026-09-05",
+    "travelTo": "2026-09-05",
+    "pax": {
+      "adt": 12,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-08-07 12:00",
+    "token": "sv-k3m8-amazexp",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-06",
+        "user": "U02",
+        "status": "vencida",
+        "items": [
+          {
+            "productId": "PRD-004",
+            "date": "2026-09-05",
+            "qty": 1,
+            "pax": 12,
+            "unitCost": 140,
+            "unitPrice": 200,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 43,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Tarifa neta B2B, IGV a cargo de la agencia",
+        "snapshot": "PRD-004 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00068",
+    "clientId": "CLI-0011",
+    "oppId": "OPP-0058",
+    "title": "Salazar — Año Nuevo en la selva 4D/3N",
+    "status": "borrador",
+    "currentVersion": 1,
+    "validUntil": "2026-10-20",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-09-27",
+    "travelFrom": "2026-12-29",
+    "travelTo": "2027-01-01",
+    "pax": {
+      "adt": 4,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": null,
+    "token": "sv-p1x5-salazar",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-27",
+        "user": "U04",
+        "status": "borrador",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-12-29",
+            "qty": 1,
+            "pax": 4,
+            "unitCost": 1420,
+            "unitPrice": 1800,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-001",
+            "date": "2026-12-29",
+            "qty": 2,
+            "pax": 1,
+            "unitCost": 60,
+            "unitPrice": 100,
+            "segment": "Pasajero"
+          }
+        ],
+        "markupPct": 27,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Temporada fin de año (factor 1.25) pendiente de aplicar",
+        "snapshot": "PRD-003 v1.0 / PRD-001 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00067",
+    "clientId": "CLI-0010",
+    "oppId": null,
+    "title": "Giulia Romano — Tambopata 3D/2N",
+    "status": "vista",
+    "currentVersion": 1,
+    "validUntil": "2026-10-06",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-09-22",
+    "travelFrom": "2026-11-05",
+    "travelTo": "2026-11-07",
+    "pax": {
+      "adt": 1,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-28 22:10",
+    "token": "sv-g4r2-romano",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-22",
+        "user": "U03",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-11-05",
+            "qty": 1,
+            "pax": 1,
+            "unitCost": 300,
+            "unitPrice": 420,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-007",
+            "date": "2026-11-07",
+            "qty": 1,
+            "pax": 1,
+            "unitCost": 16,
+            "unitPrice": 32,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 37,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Habitación compartida con otra viajera; sin suplemento single",
+        "snapshot": "PRD-002 v1.0 / PRD-007 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00066",
+    "clientId": "CLI-0012",
+    "oppId": "OPP-0056",
+    "title": "Emma Wilson — Tambopata 4D/3N y collpa Chuncho",
+    "status": "enviada",
+    "currentVersion": 1,
+    "validUntil": "2026-10-05",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-09-21",
+    "travelFrom": "2026-11-10",
+    "travelTo": "2026-11-13",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-22 07:30",
+    "token": "sv-w9e1-wilson",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-21",
+        "user": "U03",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-11-10",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 495,
+            "unitPrice": 690,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-007",
+            "date": "2026-11-13",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 16,
+            "unitPrice": 30,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 38,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Incluye caminata nocturna en Puerto Maldonado la última noche",
+        "snapshot": "PRD-003 v1.0 / PRD-007 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00065",
+    "clientId": "CLI-0007",
+    "oppId": "OPP-0055",
+    "title": "Promoción Los Robles — Tambopata 3D/2N, 32 pax",
+    "status": "negociacion",
+    "currentVersion": 3,
+    "validUntil": "2026-10-12",
+    "currency": "PEN",
+    "owner": "U09",
+    "createdAt": "2026-07-10",
+    "travelFrom": "2026-11-19",
+    "travelTo": "2026-11-21",
+    "pax": {
+      "adt": 32,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-27 20:40",
+    "token": "sv-r6t3-robles",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-07-10",
+        "user": "U09",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-11-19",
+            "qty": 1,
+            "pax": 32,
+            "unitCost": 900,
+            "unitPrice": 1150,
+            "segment": "Grupo"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Propuesta inicial con Posada Amazonas",
+        "snapshot": "PRD-002 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-08-21",
+        "user": "U09",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-11-19",
+            "qty": 1,
+            "pax": 32,
+            "unitCost": 900,
+            "unitPrice": 1100,
+            "segment": "Grupo"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-11-21",
+            "qty": 1,
+            "pax": 32,
+            "unitCost": 100,
+            "unitPrice": 130,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 26,
+        "discountPct": 3,
+        "taxPct": 18,
+        "notes": "Se agrega canopy el último día",
+        "snapshot": "PRD-002 v1.0 / PRD-006 v1.0"
+      },
+      {
+        "v": 3,
+        "date": "2026-09-24",
+        "user": "U09",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-11-19",
+            "qty": 1,
+            "pax": 32,
+            "unitCost": 900,
+            "unitPrice": 1060,
+            "segment": "Grupo"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-11-21",
+            "qty": 1,
+            "pax": 32,
+            "unitCost": 100,
+            "unitPrice": 125,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 22,
+        "discountPct": 5,
+        "taxPct": 18,
+        "notes": "Descuento de 5% y 3 liberados para docentes aprobado por gerencia",
+        "snapshot": "PRD-002 v1.0 / PRD-006 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00064",
+    "clientId": "CLI-0002",
+    "oppId": "OPP-0054",
+    "title": "Familia Paredes — Tambopata 3D/2N",
+    "status": "convertida",
+    "currentVersion": 2,
+    "validUntil": "2026-09-15",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-08-26",
+    "travelFrom": "2026-10-16",
+    "travelTo": "2026-10-18",
+    "pax": {
+      "adt": 2,
+      "chd": 2,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-02 21:30",
+    "token": "sv-f2a7-paredes",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-26",
+        "user": "U04",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-16",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 1420,
+            "unitPrice": 1800,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-16",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 1060,
+            "unitPrice": 1350,
+            "segment": "Niño"
+          }
+        ],
+        "markupPct": 27,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Opción 4D/3N en Refugio Amazonas",
+        "snapshot": "PRD-003 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-09-02",
+        "user": "U04",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-10-16",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 980,
+            "unitPrice": 1250,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-002",
+            "date": "2026-10-16",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 740,
+            "unitPrice": 950,
+            "segment": "Niño"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Se ajusta a 3D/2N en Posada Amazonas por el colegio de los niños",
+        "snapshot": "PRD-002 v1.0"
+      }
+    ],
+    "approvedAt": "2026-09-08 18:10",
+    "approvedBy": "Alonso Paredes Lozada (cliente)"
+  },
+  {
+    "id": "COT-2026-00063",
+    "clientId": "CLI-0008",
+    "oppId": "OPP-0053",
+    "title": "Biodiversa — salida de campo Tambopata 4D/3N, 6 pax",
+    "status": "convertida",
+    "currentVersion": 2,
+    "validUntil": "2026-09-15",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-08-19",
+    "travelFrom": "2026-10-06",
+    "travelTo": "2026-10-09",
+    "pax": {
+      "adt": 6,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-10 11:20",
+    "token": "sv-b5c9-biodiversa",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-19",
+        "user": "U02",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-06",
+            "qty": 1,
+            "pax": 6,
+            "unitCost": 1420,
+            "unitPrice": 1700,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 20,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Tarifa corporativa estándar",
+        "snapshot": "PRD-003 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-09-09",
+        "user": "U02",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-06",
+            "qty": 1,
+            "pax": 6,
+            "unitCost": 1420,
+            "unitPrice": 1650,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 16,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Tarifa por contrato marco 2026; collpa Chuncho el día 3",
+        "snapshot": "PRD-003 v1.0"
+      }
+    ],
+    "approvedAt": "2026-09-12 14:40",
+    "approvedBy": "Patricia Lozano (cliente)"
+  },
+  {
+    "id": "COT-2026-00062",
+    "clientId": "CLI-0003",
+    "oppId": "OPP-0052",
+    "title": "Hoffmann — Tambopata 3D/2N + Lago Sandoval",
+    "status": "convertida",
+    "currentVersion": 2,
+    "validUntil": "2026-08-20",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-08-05",
+    "travelFrom": "2026-09-14",
+    "travelTo": "2026-09-17",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-08-06 07:45",
+    "token": "sv-h8l4-hoffmann",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-05",
+        "user": "U03",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-09-14",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 300,
+            "unitPrice": 420,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Solo lodge",
+        "snapshot": "PRD-002 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-08-07",
+        "user": "U03",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-09-14",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 300,
+            "unitPrice": 420,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-004",
+            "date": "2026-09-17",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 38,
+            "unitPrice": 65,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 39,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Se agrega Lago Sandoval el último día antes del vuelo",
+        "snapshot": "PRD-002 v1.0 / PRD-004 v1.0"
+      }
+    ],
+    "approvedAt": "2026-08-10 10:05",
+    "approvedBy": "Lukas Hoffmann"
+  },
+  {
+    "id": "COT-2026-00061",
+    "clientId": "CLI-0001",
+    "oppId": "OPP-0051",
+    "title": "Collins — birding Tambopata 4D/3N",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-07-10",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-06-24",
+    "travelFrom": "2026-08-12",
+    "travelTo": "2026-08-15",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-06-25 06:40",
+    "token": "sv-c1n6-collins",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-06-24",
+        "user": "U03",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-08-12",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 495,
+            "unitPrice": 690,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 39,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Guía especialista en aves solicitado",
+        "snapshot": "PRD-003 v1.0"
+      }
+    ],
+    "approvedAt": "2026-07-02 09:10",
+    "approvedBy": "Jennifer Collins"
+  }
+]

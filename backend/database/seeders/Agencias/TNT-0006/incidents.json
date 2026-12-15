@@ -1,0 +1,119 @@
+[
+  {
+    "id": "INC-0007",
+    "opId": "OP-2026-0021",
+    "resId": "RES-2026-000027",
+    "severity": "baja",
+    "type": "Proveedor",
+    "title": "Almuerzo en Chavín servido con 40 min de retraso",
+    "desc": "El restaurante tuvo sobreventa por Fiestas Patrias; el grupo compartido inició tarde la visita al museo.",
+    "status": "cerrada",
+    "assignee": "U03",
+    "reportedBy": "U03",
+    "createdAt": "2026-07-28 14:50",
+    "resolution": "Se reorganizó la visita al museo; sin impacto en el retorno.",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-07-28 14:50",
+        "u": "U03",
+        "m": "Guía reporta demora del restaurante"
+      },
+      {
+        "ts": "2026-07-28 16:10",
+        "u": "U03",
+        "m": "Cerrada: visita completa y retorno a la hora prevista"
+      }
+    ]
+  },
+  {
+    "id": "INC-0006",
+    "opId": "OP-2026-0017",
+    "resId": "RES-2026-000022",
+    "severity": "alta",
+    "type": "Salud del pasajero",
+    "title": "Integrante con mal de altura en Laguna 69",
+    "desc": "Claudia Reátegui presenta mareo y náuseas a 4 400 m s. n. m. El guía administra oxígeno y desciende con ella a Cebollapampa.",
+    "status": "cerrada",
+    "assignee": "U03",
+    "reportedBy": "U03",
+    "createdAt": "2026-07-05 11:20",
+    "resolution": "Pasajera estable tras el descenso; revisión médica en Huaraz sin hallazgos.",
+    "evidence": [
+      "oximetria_laguna69.jpg"
+    ],
+    "log": [
+      {
+        "ts": "2026-07-05 11:20",
+        "u": "U03",
+        "m": "Reporte del guía por radio"
+      },
+      {
+        "ts": "2026-07-05 13:05",
+        "u": "U03",
+        "m": "Pasajera en Cebollapampa, saturación 91 %"
+      },
+      {
+        "ts": "2026-07-05 20:30",
+        "u": "U01",
+        "m": "Cerrada: evaluación médica sin observaciones"
+      }
+    ]
+  },
+  {
+    "id": "INC-0005",
+    "opId": "OP-2026-0016",
+    "resId": "RES-2026-000021",
+    "severity": "media",
+    "type": "Proveedor",
+    "title": "Acémila con herradura suelta antes de Punta Unión",
+    "desc": "Una acémila perdió la herradura en el segundo día; el arriero la reemplazó y la carga se redistribuyó.",
+    "status": "cerrada",
+    "assignee": "U03",
+    "reportedBy": "U03",
+    "createdAt": "2026-06-09 07:40",
+    "resolution": "Retraso de 1 h; se llegó a Taullipampa antes de las 16:00.",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-06-09 07:40",
+        "u": "U03",
+        "m": "Guía informa por radio satelital"
+      },
+      {
+        "ts": "2026-06-09 16:00",
+        "u": "U03",
+        "m": "Cerrada: campamento instalado en Taullipampa"
+      }
+    ]
+  },
+  {
+    "id": "INC-0003",
+    "opId": "OP-2026-0011",
+    "resId": "RES-2026-000014",
+    "severity": "media",
+    "type": "Transporte",
+    "title": "Tránsito restringido en el túnel de Kahuish",
+    "desc": "Trabajos de mantenimiento en la vía Huaraz — Chavín con pase por turnos de 30 min.",
+    "status": "cerrada",
+    "assignee": "U03",
+    "reportedBy": "U03",
+    "createdAt": "2026-04-23 08:05",
+    "resolution": "Se adelantó el almuerzo y la visita al templo se hizo completa.",
+    "evidence": [
+      "aviso_provias.jpg"
+    ],
+    "log": [
+      {
+        "ts": "2026-04-23 08:05",
+        "u": "U03",
+        "m": "Conductor reporta cola en Querococha"
+      },
+      {
+        "ts": "2026-04-23 09:20",
+        "u": "U03",
+        "m": "Cerrada: bus cruzó el túnel; itinerario ajustado"
+      }
+    ]
+  }
+]

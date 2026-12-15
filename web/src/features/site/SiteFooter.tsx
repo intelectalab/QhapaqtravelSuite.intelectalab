@@ -24,7 +24,7 @@ export function SiteFooter({ profile, base }: { profile: SiteProfile; base: stri
   const explore = resolveSiteLinks(design?.footer.explore ?? DEFAULT_FOOTER_LINKS.explore, locale, pageLabels);
   const help = resolveSiteLinks(design?.footer.help ?? DEFAULT_FOOTER_LINKS.help, locale, pageLabels);
   return (
-    <footer className="relative mt-20 overflow-hidden bg-menu text-white">
+    <footer className="relative mt-20 overflow-hidden bg-menu pb-[calc(var(--site-consent-h,0px)+var(--site-bottom-bar-h,0px))] text-white">
       <div className="brand-band h-2" />
       <div className="relative mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
         <div>

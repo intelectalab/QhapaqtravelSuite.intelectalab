@@ -6,6 +6,7 @@ namespace App\Domain\Booking\Actions;
 
 use App\Domain\Booking\Events\ReservationRescheduled;
 use App\Domain\Booking\Support\LineRates;
+use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Iam\Models\User;
@@ -60,7 +61,7 @@ final class ReservationReschedule
             }
 
             foreach ($release as $departureId => $pax) {
-                DB::table('catalog_product_departures')->where('id', $departureId)->update(['sold' => DB::raw("greatest(0, sold - {$pax})"), 'status' => DB::raw("case when status = 'completa' and sold - {$pax} < capacity then 'abierta' else status end"), 'updated_by' => $actor->getKey()]);
+                DepartureSeats::release((string) $departureId, (int) $pax, (string) $actor->getKey());
             }
             DB::table('booking_inventory_holds')->whereIn('id', $holds->pluck('id')->all())->update(['status' => 'liberada', 'released_at' => $now, 'updated_by' => $actor->getKey()]);
 
@@ -72,7 +73,7 @@ final class ReservationReschedule
                 if ($line['departure_id'] && ! isset($held[$line['departure_id']])) {
                     $held[$line['departure_id']] = true;
                     $pax = (int) $line['pax'];
-                    DB::table('catalog_product_departures')->where('id', $line['departure_id'])->update(['sold' => DB::raw("sold + {$pax}"), 'status' => DB::raw("case when sold + {$pax} >= capacity then 'completa' else status end"), 'updated_by' => $actor->getKey()]);
+                    DepartureSeats::take((string) $line['departure_id'], $pax, (string) $actor->getKey());
                     DB::table('booking_inventory_holds')->insert(['departure_id' => $line['departure_id'], 'reservation_id' => $reservation->id, 'booking_service_id' => $line['id'], 'pax' => $pax, 'status' => 'confirmada', 'created_by' => $actor->getKey(), 'updated_by' => $actor->getKey()]);
                 }
             }
@@ -84,13 +85,11 @@ final class ReservationReschedule
             DB::table('ops_orders')->where('reservation_id', $reservation->id)->whereNotIn('status', ['completada', 'cancelada'])->update(['status' => 'pendiente_asignacion']);
 
             $diff = Decimal::of($plan['diff']);
-            DB::table('booking_reservations')->where('id', $reservation->id)->update([
+            DB::table('booking_reservations')->where('id', $reservation->id)->incrementEach(['total_amount' => (string) $diff, 'lock_version' => 1], [
                 'travel_from' => $plan['new_from'],
                 'travel_to' => $plan['new_to'],
-                'total_amount' => DB::raw('total_amount + ('.$diff.')'),
                 'status' => 'reprogramada',
                 'rescheduled_at' => $now,
-                'lock_version' => DB::raw('lock_version + 1'),
                 'updated_by' => $actor->getKey(),
                 'updated_at' => $now,
             ]);

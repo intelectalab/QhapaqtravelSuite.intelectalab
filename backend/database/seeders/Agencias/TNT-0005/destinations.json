@@ -1,0 +1,96 @@
+[
+  {
+    "id": "D51",
+    "name": "Costa Norte",
+    "type": "Región",
+    "parent": "D01"
+  },
+  {
+    "id": "D52",
+    "name": "La Libertad",
+    "type": "Departamento",
+    "parent": "D51",
+    "lat": -8.11,
+    "lng": -79.03
+  },
+  {
+    "id": "D53",
+    "name": "Trujillo",
+    "type": "Ciudad",
+    "parent": "D52",
+    "lat": -8.1116,
+    "lng": -79.0288
+  },
+  {
+    "id": "D54",
+    "name": "Chan Chan",
+    "type": "Atracción",
+    "parent": "D52",
+    "lat": -8.1059,
+    "lng": -79.0746
+  },
+  {
+    "id": "D55",
+    "name": "Huacas del Sol y de la Luna",
+    "type": "Atracción",
+    "parent": "D52",
+    "lat": -8.1347,
+    "lng": -78.9958
+  },
+  {
+    "id": "D56",
+    "name": "Huanchaco",
+    "type": "Lugar",
+    "parent": "D52",
+    "lat": -8.079,
+    "lng": -79.121
+  },
+  {
+    "id": "D57",
+    "name": "Complejo Arqueológico El Brujo",
+    "type": "Atracción",
+    "parent": "D52",
+    "lat": -7.9156,
+    "lng": -79.3036
+  },
+  {
+    "id": "D58",
+    "name": "Lambayeque",
+    "type": "Departamento",
+    "parent": "D51",
+    "lat": -6.7,
+    "lng": -79.9
+  },
+  {
+    "id": "D59",
+    "name": "Chiclayo",
+    "type": "Ciudad",
+    "parent": "D58",
+    "lat": -6.7714,
+    "lng": -79.8409
+  },
+  {
+    "id": "D60",
+    "name": "Museo Tumbas Reales de Sipán",
+    "type": "Atracción",
+    "parent": "D58",
+    "lat": -6.7036,
+    "lng": -79.9067
+  },
+  {
+    "id": "D61",
+    "name": "Piura",
+    "type": "Departamento",
+    "parent": "D51",
+    "lat": -5.19,
+    "lng": -80.63
+  },
+  {
+    "id": "D62",
+    "name": "Máncora",
+    "type": "Lugar",
+    "parent": "D61",
+    "lat": -4.1047,
+    "lng": -81.0475
+  }
+]

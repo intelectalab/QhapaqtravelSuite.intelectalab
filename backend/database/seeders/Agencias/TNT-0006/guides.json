@@ -1,0 +1,44 @@
+[
+  {
+    "id": "G01",
+    "userId": null,
+    "name": "Eber Jamanca Rurush",
+    "languages": [
+      "ES",
+      "EN",
+      "QU"
+    ],
+    "license": "AGMP-0214",
+    "rating": 4.9,
+    "status": "disponible",
+    "phone": "943 108 552"
+  },
+  {
+    "id": "G02",
+    "userId": null,
+    "name": "Nelly Huerta Milla",
+    "languages": [
+      "ES",
+      "EN",
+      "FR"
+    ],
+    "license": "GOT-ANC-0389",
+    "rating": 4.8,
+    "status": "disponible",
+    "phone": "943 226 410"
+  },
+  {
+    "id": "G03",
+    "userId": null,
+    "name": "Saúl Alvarado Cacha",
+    "languages": [
+      "ES",
+      "EN",
+      "DE"
+    ],
+    "license": "AGMP-0457",
+    "rating": 4.7,
+    "status": "disponible",
+    "phone": "944 017 336"
+  }
+]

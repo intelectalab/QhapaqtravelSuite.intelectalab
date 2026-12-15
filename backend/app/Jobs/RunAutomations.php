@@ -8,6 +8,7 @@ use App\Domain\Crm\Support\Advisors;
 use App\Domain\Iam\Models\User;
 use App\Domain\Marketing\Actions\AutomationWorkflow;
 use App\Domain\Marketing\Support\AutomationDirectory;
+use App\Domain\Marketing\Support\AutomationSettings;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,12 @@ final class RunAutomations extends TenantJob
 
     protected function run(): string
     {
+        $window = app(AutomationSettings::class);
+
+        if (! $window->allows()) {
+            return 'Fuera de la ventana horaria: los mensajes esperan hasta las '.$window->values()['send_from'];
+        }
+
         $automations = DB::table('mkt_automations')->where('status', 'activa')->orderBy('code')->get();
         $fallback = app(Advisors::class)->all(['tenant_admin', 'manager'])->first()['id'] ?? null;
         $sent = 0;

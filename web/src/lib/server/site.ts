@@ -9,6 +9,7 @@ import { REALMS } from "@/lib/realms";
 import { PREVIEW_COOKIE, withTextOverrides, type SitePreview } from "@/lib/site-design";
 import { parseSiteLocale, SITE_LOCALE_COOKIE, siteText, type SiteLocale, type SiteText } from "@/lib/site-i18n";
 import { TEMPLATE_PREVIEW_COOKIE, templatePreviewToken, type PublicSiteTheme } from "@/lib/templatePreview";
+import { SITE_AGENCY_HEADER } from "@/lib/site-host";
 import { apiFetch, tenantSlugFrom } from "./api";
 
 const SITES_DOMAIN = process.env.NEXT_PUBLIC_APP_DOMAIN ?? "localhost";
@@ -50,8 +51,8 @@ async function read<T>(agencia: string, path: string, extra: Record<string, stri
 }
 
 export const siteBase = cache(async (agencia: string): Promise<string> => {
-  const host = (await headers()).get("host");
-  return tenantSlugFrom(host) === agencia ? "" : `/sitio/${agencia}`;
+  const store = await headers();
+  return store.get(SITE_AGENCY_HEADER) === agencia || tenantSlugFrom(store.get("host")) === agencia ? "" : `/sitio/${agencia}`;
 });
 
 export const getSitePreview = cache(async (agencia: string): Promise<SitePreview | null> => {

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 final class Branding
 {
-    public const DEFAULTS = ['brand' => '#e8a33d', 'accent' => '#26357a', 'menu' => '#141a33', 'tile_variant' => 'bento'];
+    public const DEFAULTS = ['brand' => '#fe7502', 'accent' => '#023577', 'menu' => '#023577', 'tile_variant' => 'bento'];
 
     public const VARIANTS = [
         'bento' => 'Bento',
@@ -44,6 +44,13 @@ final class Branding
         $settings = $this->context->tenant()->settings ?? [];
 
         return [...self::DEFAULTS, ...array_intersect_key((array) ($settings['branding'] ?? []), self::DEFAULTS)];
+    }
+
+    public function siteColors(): array
+    {
+        $colors = array_intersect_key($this->current(), array_flip(['brand', 'accent', 'menu']));
+
+        return $colors === array_intersect_key(self::DEFAULTS, $colors) ? array_intersect_key(SiteDesign::defaults()['theme'], $colors) : $colors;
     }
 
     public function overview(User $viewer): array

@@ -15,6 +15,8 @@ export interface QuoteDraft {
   tax: string;
   notes: string;
   conditions: string;
+  arrivalTime: string;
+  departureTime: string;
   lines: QuoteLineInput[];
 }
 
@@ -41,11 +43,14 @@ export function initialDraft(options: QuoteFormOptions, quote?: QuoteDetail, opp
     tax: String(current?.tax_pct ?? options.defaults.tax_pct),
     notes: current?.notes ?? "",
     conditions: current?.conditions ?? "",
+    arrivalTime: quote?.arrival_time ?? "",
+    departureTime: quote?.departure_time ?? "",
     lines:
       current?.items.map((item) => ({
         key: lineKey(),
         product_code: item.product.code,
         date: item.date,
+        service_time: item.service_time ?? "",
         qty: item.qty,
         pax: item.pax,
         segment: item.segment,
@@ -72,9 +77,12 @@ export function quotePayload(draft: QuoteDraft, lockVersion?: number): QuotePayl
     tax_pct: draft.tax === "" ? undefined : Number(draft.tax),
     notes: draft.notes || undefined,
     conditions: draft.conditions || undefined,
+    arrival_time: draft.arrivalTime || null,
+    departure_time: draft.departureTime || null,
     items: draft.lines.filter(lineReady).map((line) => ({
       product_code: line.product_code,
       date: line.date,
+      service_time: line.service_time || null,
       qty: line.qty,
       pax: line.pax,
       segment: line.segment,

@@ -23,13 +23,22 @@ final class OperationsSettings
         'shared_split_language' => true,
         'shared_cutoff_hours' => 48,
         'docs_client_locale' => true,
+        'schedule_warnings' => true,
+        'schedule_default_min' => 60,
+        'cash_advance_cap_pct' => 100,
+        'b2b_white_label' => true,
+        'cash_advance_in_profit' => true,
     ];
+
+    public const MAX_SCHEDULE_DEFAULT_MIN = 720;
+
+    public const MAX_CASH_ADVANCE_CAP_PCT = 300;
 
     public const REST_GAP_MODES = ['avisar', 'bloquear'];
 
     public const PORTAL_DOC_NOTIFY = ['nadie', 'asesor', 'asesor_operaciones'];
 
-    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace', 'qr_requires_in_progress', 'qr_offline', 'shared_auto_join', 'shared_split_language', 'docs_client_locale'];
+    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace', 'qr_requires_in_progress', 'qr_offline', 'shared_auto_join', 'shared_split_language', 'docs_client_locale', 'schedule_warnings', 'b2b_white_label', 'cash_advance_in_profit'];
 
     public const MAX_SHARED_CUTOFF_HOURS = 240;
 
@@ -71,6 +80,20 @@ final class OperationsSettings
         $hours = $this->values()['shared_cutoff_hours'];
 
         return is_numeric($hours) ? max(0, min(self::MAX_SHARED_CUTOFF_HOURS, (int) $hours)) : self::DEFAULTS['shared_cutoff_hours'];
+    }
+
+    public function scheduleDefaultMinutes(): int
+    {
+        $minutes = $this->values()['schedule_default_min'];
+
+        return is_numeric($minutes) ? max(5, min(self::MAX_SCHEDULE_DEFAULT_MIN, (int) $minutes)) : self::DEFAULTS['schedule_default_min'];
+    }
+
+    public function cashAdvanceCapPct(): int
+    {
+        $pct = $this->values()['cash_advance_cap_pct'];
+
+        return is_numeric($pct) ? max(0, min(self::MAX_CASH_ADVANCE_CAP_PCT, (int) $pct)) : self::DEFAULTS['cash_advance_cap_pct'];
     }
 
     public function restGapBlocks(): bool

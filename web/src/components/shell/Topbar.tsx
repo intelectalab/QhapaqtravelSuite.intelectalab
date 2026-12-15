@@ -24,7 +24,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <Menu size={22} />
       </button>
       {fieldOnly ? null : agency ? (
-        <GlobalSearch hint={searchHint} screens={screens} />
+        <GlobalSearch hint={searchHint} screens={screens} helpCenter="/ayuda" />
       ) : (
         <GlobalSearch hint={searchHint} search={searchPlatform} screens={screens} title="Buscar en la plataforma" description="Busca agencias, facturas de la plataforma, planes, cupones y pantallas de la consola por código o nombre." placeholder="Agencia, RUC, factura, plan, cupón o pantalla" />
       )}

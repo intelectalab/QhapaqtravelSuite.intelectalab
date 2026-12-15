@@ -1,6 +1,6 @@
 import type { Db } from "../offline/db";
 import { enqueue } from "../offline/outbox";
-import type { Assignment } from "../types";
+import type { Assignment, CashAdvanceExpense } from "../types";
 import { updateAssignment } from "./repository";
 
 function now(): string {
@@ -77,6 +77,24 @@ export function checkinAll(id: string, online: boolean): Promise<string> {
 export function finish(id: string, online: boolean): Promise<string> {
   const at = now();
   return enqueue("finish", id, {}, online, local(id, (assignment) => applyFinish(assignment, at)));
+}
+
+export function applyAdvanceExpense(assignment: Assignment, advanceId: string, expense: CashAdvanceExpense): Assignment {
+  const cashAdvances = (assignment.cash_advances ?? []).map((advance) => {
+    if (advance.id !== advanceId) return advance;
+    const spent = Math.round((advance.spent + expense.amount) * 100) / 100;
+    return { ...advance, spent, balance: Math.round((advance.amount - spent) * 100) / 100, expenses: [...advance.expenses, expense] };
+  });
+  return { ...assignment, cash_advances: cashAdvances };
+}
+
+export function addAdvanceExpense(id: string, advanceId: string, expense: { category: string; amount: number; description: string; receipt_type: string | null; series_number: string; supplier_name: string }, online: boolean, attach?: (db: Db, actionId: string) => Promise<void>): Promise<string> {
+  const at = now();
+  const payload = { ...expense, advance_id: advanceId, description: expense.description || null, series_number: expense.series_number || null, supplier_name: expense.supplier_name || null, upload_ids: [] };
+  return enqueue("advance_expense", id, payload, online, async (db, actionId) => {
+    if (attach) await attach(db, actionId);
+    await updateAssignment(db, id, (assignment) => applyAdvanceExpense(assignment, advanceId, { id: actionId, category: expense.category, description: expense.description || null, amount: expense.amount, spent_on: at.slice(0, 10), pending: true }));
+  });
 }
 
 export function reportIncident(id: string, incident: { type: string; severity: string; title: string; description: string }, online: boolean, attach?: (db: Db, actionId: string) => Promise<void>): Promise<string> {

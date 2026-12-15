@@ -60,6 +60,7 @@ interface SectionState<T> {
 export interface GeneralSettings {
   email?: string;
   phone?: string;
+  emergency_phone?: string | null;
   web?: string;
   address?: string;
   mincetur_registry?: string;

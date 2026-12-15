@@ -8,6 +8,7 @@ use App\Domain\Booking\Support\ReservationIncidents;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Mobile\Support\OperatorDirectory;
 use App\Domain\Mobile\Support\OperatorResource;
+use App\Domain\Operations\Actions\CashAdvanceWorkflow;
 use App\Domain\Operations\Actions\EvidenceWorkflow;
 use App\Domain\Operations\Actions\NoShowRegistry;
 use App\Domain\Operations\Actions\OfflineCheckinScans;
@@ -22,7 +23,7 @@ use Illuminate\Support\Str;
 
 final class OperatorActions
 {
-    public const TYPES = ['confirm', 'start', 'checkin', 'checkin_all', 'evidence', 'incident', 'finish', OfflineCheckinScans::TYPE];
+    public const TYPES = ['confirm', 'start', 'checkin', 'checkin_all', 'evidence', 'incident', 'finish', OfflineCheckinScans::TYPE, 'advance_expense'];
 
     public const MAX_BATCH = 50;
 
@@ -118,6 +119,7 @@ final class OperatorActions
             'incident' => $this->incident($resource, $assignment, $action, $at, $payload),
             'finish' => $this->finish($resource, $assignment, $at, $offline),
             OfflineCheckinScans::TYPE => $this->scans->apply($resource, $assignment, $action, $at),
+            'advance_expense' => $this->advanceExpense($resource, $assignment, $action, $at, $payload),
             default => throw ApiException::unprocessable('MOB-BR-10', 'Acción no reconocida.'),
         };
     }
@@ -243,6 +245,15 @@ final class OperatorActions
         DB::table('ops_evidences')->where('id', $id)->update(['client_action_id' => $action['client_action_id'], 'captured_at' => $at, 'captured_offline' => (bool) ($action['offline'] ?? false), 'updated_at' => now()]);
 
         return ['result' => 'applied', 'data' => ['evidence_id' => $id]];
+    }
+
+    private function advanceExpense(OperatorResource $resource, object $assignment, array $action, CarbonImmutable $at, array $payload): array
+    {
+        if ($resource->type !== 'guide') {
+            throw ApiException::conflict('MOB-BR-10', 'Solo el guía rinde los gastos de su viático.');
+        }
+
+        return app(CashAdvanceWorkflow::class)->expenseFromApp($assignment, $action, $at, $payload, $resource->user, $resource->id());
     }
 
     private function incident(OperatorResource $resource, object $assignment, array $action, CarbonImmutable $at, array $payload): array

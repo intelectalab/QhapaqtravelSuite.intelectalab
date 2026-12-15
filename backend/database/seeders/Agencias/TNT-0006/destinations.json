@@ -1,0 +1,74 @@
+[
+  {
+    "id": "D21",
+    "name": "Áncash",
+    "type": "Departamento",
+    "parent": "D01",
+    "lat": -9.53,
+    "lng": -77.53
+  },
+  {
+    "id": "D22",
+    "name": "Huaraz",
+    "type": "Ciudad",
+    "parent": "D21",
+    "lat": -9.5278,
+    "lng": -77.5278
+  },
+  {
+    "id": "D23",
+    "name": "Cordillera Blanca",
+    "type": "Zona",
+    "parent": "D21",
+    "lat": -9.1,
+    "lng": -77.6
+  },
+  {
+    "id": "D24",
+    "name": "Laguna 69",
+    "type": "Atracción",
+    "parent": "D23",
+    "lat": -9.0105,
+    "lng": -77.6105
+  },
+  {
+    "id": "D25",
+    "name": "Nevado Pastoruri",
+    "type": "Atracción",
+    "parent": "D23",
+    "lat": -9.9306,
+    "lng": -77.1806
+  },
+  {
+    "id": "D26",
+    "name": "Laguna Churup",
+    "type": "Atracción",
+    "parent": "D23",
+    "lat": -9.4847,
+    "lng": -77.4175
+  },
+  {
+    "id": "D27",
+    "name": "Chavín de Huántar",
+    "type": "Atracción",
+    "parent": "D21",
+    "lat": -9.5933,
+    "lng": -77.1775
+  },
+  {
+    "id": "D28",
+    "name": "Lagunas de Llanganuco",
+    "type": "Atracción",
+    "parent": "D23",
+    "lat": -9.0739,
+    "lng": -77.6444
+  },
+  {
+    "id": "D29",
+    "name": "Quebrada Santa Cruz",
+    "type": "Zona",
+    "parent": "D23",
+    "lat": -8.9,
+    "lng": -77.65
+  }
+]

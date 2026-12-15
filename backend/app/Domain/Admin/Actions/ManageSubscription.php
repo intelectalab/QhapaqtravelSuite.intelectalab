@@ -507,13 +507,14 @@ final class ManageSubscription
         }
 
         $invoice = null;
+        $credit = [];
         $proration = $plan['proration'];
 
         if ($proration !== null) {
             $net = Decimal::money($proration['net']);
 
             if ($net->isNegative()) {
-                $values['credit_balance'] = DB::raw('credit_balance + '.$net->negated());
+                $credit = ['credit_balance' => (string) $net->negated()];
             } elseif ($net->isPositive()) {
                 $to = Carbon::parse($values['current_period_end'] ?? $subscription->current_period_end);
                 $invoice = $this->invoicer->charge($subscription, 'proration', $today, $to, [
@@ -523,7 +524,7 @@ final class ManageSubscription
             }
         }
 
-        $this->db()->table('subscriptions')->where('id', $subscription->id)->update($values);
+        $this->db()->table('subscriptions')->where('id', $subscription->id)->incrementEach($credit, $values);
         $this->db()->table('tenants')->where('id', $subscription->tenant_id)->update(['plan_id' => $target->id, 'mrr' => $target->price_month, 'updated_at' => now()]);
         Entitlements::flush();
 

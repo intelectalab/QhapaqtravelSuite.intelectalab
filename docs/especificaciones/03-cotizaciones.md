@@ -45,6 +45,8 @@ Todas las tablas: `tenant_id uuid not null references tenants(id)`, RLS `tenant_
 | current_version_id | uuid | sí | FK `quote_versions` (deferrable) |
 | travel_from | date | no | |
 | travel_to | date | no | `CHECK (travel_to >= travel_from)` |
+| arrival_time | time | sí | Hora de llegada del vuelo el primer día |
+| departure_time | time | sí | Hora del vuelo de regreso el último día |
 | valid_until | date | no | índice `(tenant_id, valid_until)` para el job de vencimiento |
 | currency | char(3) | no | `CHECK (currency IN ('PEN','USD'))` |
 | fx_rate | numeric(12,6) | no | TC vigente al crear/versionar (settings.fx 3.74) |
@@ -83,6 +85,7 @@ Todas las tablas: `tenant_id uuid not null references tenants(id)`, RLS `tenant_
 | markup_pct | numeric(7,2) | no | derivado: `(sale/cost − 1)×100` redondeado a 2 |
 | notes | text | sí | |
 | conditions | text | sí | default "Precios sujetos a disponibilidad… 40% de anticipo; saldo 15 días antes…" |
+| schedule_ack | jsonb | no | default `[]`. Claves de los avisos de horario revisados en esta versión |
 | snapshot_label | varchar(300) | no | `PRD-002 v1.1 / PRD-007 v1.0` |
 | catalog_snapshot | jsonb | no | producto+versión, componentes, tarifa aplicada, temporada, inclusiones/exclusiones por ítem (PRD-BR-009) |
 | policies_snapshot | jsonb | no | `{productId: {cancel, modify, noshow, refund, advanceMin, advanceMax, tiers?}}` clonado del producto al guardar/versionar |
@@ -107,6 +110,7 @@ Todas las tablas: `tenant_id uuid not null references tenants(id)`, RLS `tenant_
 | rate_id | uuid | sí | FK `catalog_rates`; null = precio manual |
 | segment | varchar(15) | no | `CHECK (segment IN ('Adulto','Niño','Infante','Grupo','Pasajero'))` |
 | service_date | date | no | |
+| service_time | time | sí | Hora del servicio; sin hora se usa la primera salida del producto para revisar cruces |
 | qty | integer | no | `CHECK (qty > 0)` |
 | pax | integer | no | `CHECK (pax > 0)` |
 | unit_cost | numeric(14,2) | no | `CHECK (unit_cost >= 0)` |
@@ -330,6 +334,26 @@ Diferencia a respetar: `quoteTotals` no aplica redondeo a 0.10 ni comisión (ver
 | GET | `/api/v1/quotes/{id}/activity` | quotes.view | Auditoría de la cotización | — |
 
 Errores de negocio: `409` con `code` (`QTE-BR-12`, `QTE-BR-16`, `RT-3`…) y mensaje en español igual al toast del prototipo; `422` para validación de campos.
+
+### 6.9 v2.0 fase 4 — Cruces de horario
+
+| Método | Endpoint | Permiso | Descripción | Idempotente / lock |
+|---|---|---|---|---|
+| POST | `/api/v1/quotes/{code}/schedule/ack` | quotes.create | Marca como revisados los avisos `{keys[]}` de la versión vigente (servicios que se pisan, antes de la llegada o después del vuelo de regreso). Devuelve `items` con `acknowledged` y `pending`. Auditado. El detalle de la cotización trae `arrival_time`, `departure_time` y `schedule`; la vista previa trae `schedule`. | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/quotes/{code}` | `quotes.view` y `quotes.create` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| GET | `/api/v1/quotes/form-options` | `quotes.view` y `quotes.create` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/quotes/{code}/follow-up` | `quotes.view` | Estado de la cadencia (`activa`, `pausada`, `detenida`, `completada`, `sin_iniciar`, `apagada`), situación (`no_vista` o `vista`), pasos hechos con su actividad y recordatorio, plan de los que faltan y motivo de corte. `quotes.view`. | — |
+| GET | `/api/v1/quotes/{code}/versions/{version}/pdf` | `quotes.view` | Descarga de la propuesta de una versión. El contrato solo tiene `POST` (encola con 202 en la cola `documents`); esta lectura devuelve el PDF ya generado, o lo genera en el momento, como JSON con URL firmada o como `application/pdf` si se pide con `Accept: application/pdf`. | — |
+| POST | `/api/v1/quotes/{code}/follow-up/pause` | `quotes.send` | Pausa la cadencia con nota opcional (≤ 300). Si no está activa → 409 `QTE-FU-01`. Audita «Cotización» `seguimiento_pausado`. `quotes.send`. | — |
+| POST | `/api/v1/quotes/{code}/follow-up/resume` | `quotes.send` | Reanuda una cadencia pausada (409 `QTE-FU-01` si no lo está). Audita `seguimiento_reanudado`. `quotes.send`. | — |
+| POST | `/api/v1/quotes/{code}/follow-up/stop` | `quotes.send` | Corta la cadencia con motivo «asesor» y nota opcional. Audita `seguimiento_detenido`. `quotes.send`. | — |
 
 ## 7. Permisos y comportamiento por rol
 

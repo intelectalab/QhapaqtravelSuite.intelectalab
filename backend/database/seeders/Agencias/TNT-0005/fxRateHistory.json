@@ -1,0 +1,29 @@
+[
+  {
+    "id": "FXH-EUR-2",
+    "code": "EUR",
+    "rate": 4.05,
+    "prev": 4.06,
+    "at": "2026-09-29 08:00",
+    "by": "U01",
+    "source": "Manual (Finanzas)"
+  },
+  {
+    "id": "FXH-EUR-1",
+    "code": "EUR",
+    "rate": 4.06,
+    "prev": 4.08,
+    "at": "2026-09-22 08:00",
+    "by": "Sistema",
+    "source": "SBS referencial"
+  },
+  {
+    "id": "FXH-EUR-0",
+    "code": "EUR",
+    "rate": 4.08,
+    "prev": null,
+    "at": "2026-09-15 08:00",
+    "by": "Sistema",
+    "source": "SBS referencial"
+  }
+]

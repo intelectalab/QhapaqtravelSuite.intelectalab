@@ -259,7 +259,8 @@ final class OtaSupplierApi
         $connection = DB::table('channel_ota_connections')->where('code', $code)->first() ?? throw OtaRefusal::of('AUTHORIZATION_FAILURE', 'La conexión no existe.');
         $mapping = DB::table('channel_ota_product_mappings')->where('connection_id', $connection->id)->where('ota_product_ref', $productRef)
             ->when($optionRef !== null && $optionRef !== '', fn ($query) => $query->where(fn ($scope) => $scope->whereNull('ota_option_ref')->orWhere('ota_option_ref', $optionRef)))
-            ->whereIn('status', ['activo', 'pausado'])->orderByRaw('ota_option_ref is null')->first();
+            ->whereIn('status', ['activo', 'pausado'])->orderByRaw('ota_option_ref is null')->first()
+            ?? ($optionRef === null || $optionRef === '' ? DB::table('channel_ota_product_mappings')->where('connection_id', $connection->id)->where('ota_option_ref', $productRef)->whereIn('status', ['activo', 'pausado'])->first() : null);
 
         if ($mapping === null) {
             throw OtaRefusal::of('INVALID_PRODUCT', 'El producto no está publicado en este canal.');

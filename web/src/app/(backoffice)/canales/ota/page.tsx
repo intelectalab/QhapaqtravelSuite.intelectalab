@@ -34,8 +34,8 @@ export default async function OtaPage() {
     <>
       <PageHeader
         title="OTAs"
-        subtitle="Conexiones con Viator, GetYourGuide, Expedia, Google Things to Do y Civitatis."
-        info={<InfoTip>La disponibilidad que ve la OTA es la real menos los bloqueos vigentes. Una reserva sin cupo o de un producto sin mapeo se rechaza y se informa a la OTA.</InfoTip>}
+        subtitle="Viator, GetYourGuide y Civitatis por su API de proveedor; otras OTAs por eventos firmados."
+        info={<InfoTip>La OTA consulta la disponibilidad real menos los bloqueos vigentes y reserva al momento. Cada venta o cancelación en cualquier canal se publica sola. Una reserva sin cupo o de un producto sin mapeo se rechaza y se informa a la OTA.</InfoTip>}
       />
       <OtaBoard overview={overview} bookings={bookings ?? []} mappings={mappings} />
     </>

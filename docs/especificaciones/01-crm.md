@@ -306,6 +306,28 @@ Restricciones: `CHECK (stage <> 'perdida' OR (lost_reason_code IS NOT NULL AND p
 
 ---
 
+### 3.13 `crm_saved_views` (vistas guardadas de las listas del CRM)
+| Columna | Tipo | Null | Notas |
+|---|---|---|---|
+| id | uuid | no | PK |
+| tenant_id | uuid | no | FK `tenants`; RLS estricta |
+| list | varchar(20) | no | CHECK IN (`leads`,`opportunities`,`activities`) |
+| name | varchar(60) | no | UNIQUE (tenant_id, list, owner_id, lower(name)) si es privada; UNIQUE (tenant_id, list, lower(name)) si es del equipo |
+| scope | varchar(10) | no | CHECK IN (`private`,`team`); `team` requiere `crm.records.reassign` |
+| owner_id | uuid | no | FK `iam_users`, quien la creó |
+| query | jsonb | no | búsqueda, tarjeta, filtros y orden; `__me` en un filtro de responsable significa «quien la abre» |
+| hidden_columns | jsonb | no | columnas ocultas |
+| lock_version | integer | no | default 0 |
+
+### 3.14 `crm_saved_view_defaults` (vista con la que abre cada lista)
+| Columna | Tipo | Null | Notas |
+|---|---|---|---|
+| id | uuid | no | PK |
+| tenant_id | uuid | no | RLS estricta |
+| user_id | uuid | no | FK `iam_users`; UNIQUE (tenant_id, user_id, list) |
+| list | varchar(20) | no | lista |
+| view_key | varchar(60) | no | id de una vista guardada o `fabrica:<clave>` para las vistas de fábrica |
+
 ## 4. Máquinas de estado
 
 ### 4.1 Lead (`STATUS`: nuevo·Nuevo, contactado·Contactado, calificado·Calificado, convertido·Convertido, duplicado·Duplicado, descartado·Descartado)
@@ -452,6 +474,7 @@ Prefijo `/api/v1`. `own` = aplica alcance de Ventas (CRM-BR-33/47). Respuestas d
 | POST | `/crm/leads/{code}/reopen` | idem | desde descartado/duplicado | `lock_version` |
 | POST | `/crm/leads/{code}/mark-duplicate` | idem | `{duplicate_of_type, duplicate_of_id}` (debe estar entre las coincidencias) | `lock_version` |
 | POST | `/crm/leads/{code}/merge` | idem | `{source_lead_id}` fusiona el otro lead dentro de este | transacción |
+| PATCH | `/crm/leads/{code}/inline` | `crm.leads.manage` + propietario | Edición en línea de un campo: `{field: owner_id\|status\|travel_date\|pax, value}`. Cambiar el responsable mueve sus actividades pendientes (`meta.moved_activities`). Si alguien cambió el lead → 409 `LEAD_FIELD_CHANGED` con `details.current` (valor y etiqueta actuales), `changed_by` y `lock_version`. Sin versión → 428 `LOCK_REQUIRED`. Las fichas y la lista de leads devuelven `quality` (completitud, 0–70) e `intent` (`score` 0–100, `level` alta\|media\|baja y `signals` con peso, valor y detalle: cercanía del viaje, tamaño del grupo, ya es cliente, ticket del destino y fuente que convierte; pesos en `crm/lead-settings` `intent_weights`) | `If-Match` o `lock_version` |
 | POST | `/crm/leads/{code}/convert` | `crm.leads.manage` + `crm.opportunities.manage` + propietario | `{client_mode: new\|existing, client:{kind,name,doc_type,doc_number,segment,city,country}\|client_id, opportunity:{title,stage,amount,currency,expected_close_date,owner_id}, schedule_discovery_meeting:bool}` → `{client, opportunity, activity?}` | **`Idempotency-Key` obligatorio**; transacción única; cola `critical` para eventos |
 
 ### 6.2 Oportunidades
@@ -518,6 +541,45 @@ La creación de la oportunidad de recompra usa `POST /crm/opportunities` con `or
 Las acciones "Hecha" y "Tomar" del panel usan **los mismos endpoints** `POST /crm/activities/{code}/complete` y `POST /crm/leads/{code}/take` (ver §11, unificación).
 
 ---
+
+### 6.7 Vistas guardadas
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| GET | `/crm/saved-views?list=leads\|opportunities\|activities` | `crm.leads.view` | Vistas de fábrica, del equipo y propias de la lista, con la predeterminada de quien consulta y `can.share` | — |
+| POST | `/crm/saved-views` | `crm.leads.view` | `{list, name, scope, query, hidden_columns, make_default}`. Nombre repetido → 409 `CRM-VIEW-NAME`; más de 30 propias → 422 `CRM-VIEW-LIMIT`; `team` sin `crm.records.reassign` → 403 `CRM-VIEW-SHARE` | — |
+| PATCH | `/crm/saved-views/{id}` | `crm.leads.view` + autora (o `crm.records.reassign` si es del equipo) | Renombrar, cambiar alcance, filtros o columnas | `lock_version` |
+| DELETE | `/crm/saved-views/{id}` | idem | Elimina la vista y la quita como predeterminada de quien la tenía | — |
+| PUT | `/crm/saved-views/default` | `crm.leads.view` | `{list, key}` (`key` vacío vuelve a la vista completa) | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/crm/activities/{code}` | `crm.activities.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| DELETE | `/api/v1/crm/clients/{code}/contacts/{contact}` | (`crm.clients.manage` o `finance.receivables`) y `crm.clients.manage` | Quitar un contacto del cliente; si era el principal, el siguiente pasa a serlo. Lo exige el criterio de CRUD completo. | — |
+| GET | `/api/v1/crm/advisors` | `crm.leads.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/crm/after-sales` | `crm.clients.manage` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/crm/catalogs` | `crm.leads.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/crm/client-lookup` | `crm.clients.manage` o `finance.receivables` | Busca clientes por `email` y/o `document` (con `doc_type` opcional), hasta 5. Sin ninguno → 422. `crm.clients.manage` o `finance.receivables`, alcance `crm:read`. | — |
+| GET | `/api/v1/crm/clients/form-options` | `crm.clients.manage` o `finance.receivables` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/crm/clients/{code}/data-exports` | `crm.clients.manage` | Paquetes ARCO de acceso del cliente (estado, tamaño, vence). Vence los disponibles pasados los 7 días. | — |
+| GET | `/api/v1/crm/data-exports/{id}/download` | `crm.clients.manage` | URL firmada de 5 minutos; vencido o sin archivo → 410 `ARCO-07`. Audita la descarga. | — |
+| GET | `/api/v1/crm/lead-response-times` | `crm.leads.view` | Mediana de la primera respuesta (asignación → primer contacto) y del despacho (registro → asignación) en 7, 30 o 90 días (`days`, 30 por defecto), por asesor y por canal; sin duplicados. Un asesor sin `crm.records.reassign` ve solo lo suyo. `crm.leads.view`. | — |
+| GET | `/api/v1/crm/lead-settings` | `crm.leads.view` | CRM › Leads › Ajustes: `capture_mode` (`minimo`), `sla_enabled` (sí), `dispatch_minutes` (60), `response_minutes` (120), `escalate` (sí) y `channel_minutes` por canal, con valores de fábrica, opciones, límites (5–2880), `lock_version` y `can.manage`. `crm.leads.view`. | — |
+| GET | `/api/v1/crm/opportunities/form-options` | `crm.opportunities.manage` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| PATCH | `/api/v1/crm/activities/{code}` | `crm.activities.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/crm/cases/{code}` | `crm.clients.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/crm/clients/{code}/contacts/{contact}` | (`crm.clients.manage` o `finance.receivables`) y `crm.clients.manage` | Editar un contacto del cliente. El contrato tiene alta (`POST contacts`) y «hacer principal», pero no edición; lo exige el criterio de CRUD completo. | — |
+| PATCH | `/api/v1/crm/surveys/{code}` | `crm.clients.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/crm/clients/{code}/anonymize` | `crm.clients.manage` | Supresión de datos personales (derecho de cancelación ARCO, Ley 29733). Anonimiza al cliente, sus contactos, pasajeros, leads, suscripciones y usuario del portal. También revoca sus consentimientos, conserva reservas y comprobantes y resuelve su solicitud ARCO si se indica. GUIA-TECNICA §14 pide «supresión (`deleted_at` + anonimización)», pero el contrato no tiene la ruta. Requiere `crm.clients.manage` y no la ejecuta Ventas (ARCO-03). La clave Idempotency-Key se respeta si llega. | `Idempotency-Key` |
+| POST | `/api/v1/crm/clients/{code}/archive` | (`crm.clients.manage` o `finance.receivables`) y `crm.clients.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/crm/clients/{code}/data-exports` | `crm.clients.manage` | Arma en la cola (`BuildClientDataExport`, cola `reports`) el ZIP con `datos.json`, `resumen.pdf`, `LEEME.txt` y documentos. `case` opcional (solicitud ARCO del cliente, si no 422 `ARCO-04`); uno a la vez (409 `ARCO-06`); asesores con cartera propia → 403 `ARCO-03`. 202. Audita «Datos del cliente». | — |
+| POST | `/api/v1/crm/clients/{code}/portal-access/resend` | `crm.clients.manage` | Reenviar la invitación al portal mientras el cliente no la acepta; equivale a `POST /iam/users/{id}/resend-invitation` con el permiso de clientes. | — |
+| POST | `/api/v1/crm/clients/{code}/portal-access/revoke` | `crm.clients.manage` | Revocar el acceso al portal: desactiva el usuario sin borrarlo, cierra sus sesiones y vence la invitación pendiente. El estado se lee en `GET /crm/clients/{code}` (`portal_access`). | — |
+| POST | `/api/v1/crm/clients/{code}/portal-access` | `crm.clients.manage` | Invitar al cliente a su portal: crea o reutiliza el usuario con rol `customer`, lo vincula por `iam_users.client_id` (spec 08 §3.15, PCL-BR-01) y le envía la invitación de `auth/invitations`. El contrato solo tiene la invitación del personal (`POST /iam/users`, `admin.users.manage`); esta va bajo el cliente con `crm.clients.manage` y respeta la cartera del asesor. Exige Idempotency-Key. | `Idempotency-Key` |
+| PUT | `/api/v1/crm/lead-settings` | `crm.leads.view` y `crm.records.reassign` | Guarda los ajustes. Canal que no existe → 422 `CRM-BR-01`; sin cambios → 422 `CFG-BR-01`; versión vieja → 409 `VERSION_CONFLICT`. Audita «Configuración» `crm_leads.<ajuste>` `actualizar`. `crm.records.reassign`. | — |
 
 ## 7. Permisos y comportamiento por rol
 

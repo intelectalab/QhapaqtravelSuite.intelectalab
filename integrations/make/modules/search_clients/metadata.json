@@ -2,5 +2,5 @@
   "type": "search",
   "label": "Buscar cliente",
   "description": "Busca un cliente por correo o por número de documento.",
-  "connection": "rutamatriz"
+  "connection": "kipucontrol"
 }

@@ -1,0 +1,3245 @@
+[
+  {
+    "id": "PRD-001",
+    "code": "AQP-CITY-HD",
+    "sku": "AC-AQP-CITY-HD",
+    "name": "Arequipa City Tour y Monasterio de Santa Catalina",
+    "internalName": "Arequipa City Tour y Monasterio de Santa Catalina",
+    "type": "TOUR",
+    "category": "Cultural",
+    "subcategory": "City Tours",
+    "destId": "D21",
+    "secondary": [
+      "D11"
+    ],
+    "status": "ACTIVE",
+    "short": "Centro histórico, Monasterio de Santa Catalina y miradores de Yanahuara con guía oficial.",
+    "long": "Recorrido a pie por la Plaza de Armas, la Catedral y la Compañía de Jesús; visita guiada al Monasterio de Santa Catalina y traslado al mirador de Yanahuara para ver el Misti, el Chachani y el Pichu Pichu.",
+    "durationValue": 4,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-006",
+    "minPax": 2,
+    "maxPax": 40,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 2,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "1 guía cada 20 pax",
+        "serviceId": "SRV-005",
+        "unit": "servicio",
+        "order": 1
+      },
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "Entrada de grupo",
+        "serviceId": "SRV-006",
+        "unit": "pax",
+        "order": 2
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Centro histórico de Arequipa",
+        "items": [
+          {
+            "time": "14:00",
+            "activity": "Recojo en el hotel",
+            "type": "Transporte",
+            "location": "Hoteles del centro"
+          },
+          {
+            "time": "14:20",
+            "activity": "Plaza de Armas y Catedral",
+            "type": "Guía",
+            "location": "Plaza de Armas"
+          },
+          {
+            "time": "15:30",
+            "activity": "Monasterio de Santa Catalina",
+            "type": "Entrada",
+            "location": "Calle Santa Catalina 301"
+          },
+          {
+            "time": "17:00",
+            "activity": "Mirador de Yanahuara",
+            "type": "Guía",
+            "location": "Yanahuara"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Guía oficial bilingüe",
+      "Entrada al Monasterio de Santa Catalina",
+      "Movilidad al mirador de Yanahuara"
+    ],
+    "exclusions": [
+      "Alimentación",
+      "Propinas"
+    ],
+    "requirements": [
+      "Calzado cómodo",
+      "Protector solar"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "72 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-001",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 85,
+        "price": 135,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-002",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 85,
+        "price": 120,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-003",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 23,
+        "price": 38,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-04-28",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Arequipa City Tour y Monasterio de Santa Catalina",
+          "type": "TOUR",
+          "category": "Cultural",
+          "subcategory": "City Tours",
+          "destId": "D21",
+          "durationValue": 4,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-006",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "1 guía cada 20 pax",
+              "serviceId": "SRV-005",
+              "unit": "servicio",
+              "order": 1
+            },
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "Entrada de grupo",
+              "serviceId": "SRV-006",
+              "unit": "pax",
+              "order": 2
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Centro histórico de Arequipa",
+              "items": [
+                {
+                  "time": "14:00",
+                  "activity": "Recojo en el hotel",
+                  "type": "Transporte",
+                  "location": "Hoteles del centro"
+                },
+                {
+                  "time": "14:20",
+                  "activity": "Plaza de Armas y Catedral",
+                  "type": "Guía",
+                  "location": "Plaza de Armas"
+                },
+                {
+                  "time": "15:30",
+                  "activity": "Monasterio de Santa Catalina",
+                  "type": "Entrada",
+                  "location": "Calle Santa Catalina 301"
+                },
+                {
+                  "time": "17:00",
+                  "activity": "Mirador de Yanahuara",
+                  "type": "Guía",
+                  "location": "Yanahuara"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-001",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 85,
+              "price": 135,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-002",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 85,
+              "price": 120,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-003",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 23,
+              "price": 38,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "72 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Guía oficial bilingüe",
+            "Entrada al Monasterio de Santa Catalina",
+            "Movilidad al mirador de Yanahuara"
+          ],
+          "exclusions": [
+            "Alimentación",
+            "Propinas"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Arequipa City Tour y Monasterio de Santa Catalina",
+      "description": "Centro histórico, Monasterio de Santa Catalina y miradores de Yanahuara con guía oficial.",
+      "slug": "aqp-city-hd"
+    },
+    "faqs": [],
+    "hue": 28,
+    "seasons": [],
+    "createdAt": "2026-04-28",
+    "updatedAt": "2026-04-28",
+    "gallery": [
+      {
+        "hue": 28,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 58,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 328,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 40,
+      "source": "interna"
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel del centro de Arequipa",
+        "Plaza de Armas (punto de encuentro)"
+      ]
+    }
+  },
+  {
+    "id": "PRD-002",
+    "code": "AQP-CAMP-HD",
+    "sku": "AC-AQP-CAMP-HD",
+    "name": "Campiña arequipeña y Mansión del Fundador",
+    "internalName": "Campiña arequipeña y Mansión del Fundador",
+    "type": "TOUR",
+    "category": "Cultural",
+    "subcategory": "City Tours",
+    "destId": "D23",
+    "secondary": [
+      "D21"
+    ],
+    "status": "ACTIVE",
+    "short": "Molino de Sabandía, Mansión del Fundador y miradores de la campiña con cierre en picantería.",
+    "long": "Ruta por los andenes de la campiña: mirador de Carmen Alto, Molino de Sabandía y la Mansión del Fundador en Huasacache. Ideal como actividad de cierre para grupos de convención.",
+    "durationValue": 5,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-004",
+    "minPax": 6,
+    "maxPax": 60,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 3,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-005",
+        "unit": "servicio",
+        "order": 1
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Campiña arequipeña",
+        "items": [
+          {
+            "time": "09:00",
+            "activity": "Salida desde el hotel",
+            "type": "Transporte",
+            "location": "Arequipa"
+          },
+          {
+            "time": "09:40",
+            "activity": "Mirador de Carmen Alto",
+            "type": "Guía",
+            "location": "Cayma"
+          },
+          {
+            "time": "10:40",
+            "activity": "Molino de Sabandía",
+            "type": "Guía",
+            "location": "Sabandía"
+          },
+          {
+            "time": "12:00",
+            "activity": "Mansión del Fundador",
+            "type": "Entrada",
+            "location": "Huasacache"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte privado",
+      "Guía oficial",
+      "Entradas a Sabandía y Mansión del Fundador"
+    ],
+    "exclusions": [
+      "Almuerzo",
+      "Propinas"
+    ],
+    "requirements": [
+      "Ropa ligera y sombrero"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "72 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-004",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 70,
+        "price": 115,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-005",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 70,
+        "price": 100,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-04-28",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Campiña arequipeña y Mansión del Fundador",
+          "type": "TOUR",
+          "category": "Cultural",
+          "subcategory": "City Tours",
+          "destId": "D23",
+          "durationValue": 5,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-005",
+              "unit": "servicio",
+              "order": 1
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Campiña arequipeña",
+              "items": [
+                {
+                  "time": "09:00",
+                  "activity": "Salida desde el hotel",
+                  "type": "Transporte",
+                  "location": "Arequipa"
+                },
+                {
+                  "time": "09:40",
+                  "activity": "Mirador de Carmen Alto",
+                  "type": "Guía",
+                  "location": "Cayma"
+                },
+                {
+                  "time": "10:40",
+                  "activity": "Molino de Sabandía",
+                  "type": "Guía",
+                  "location": "Sabandía"
+                },
+                {
+                  "time": "12:00",
+                  "activity": "Mansión del Fundador",
+                  "type": "Entrada",
+                  "location": "Huasacache"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-004",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 70,
+              "price": 115,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-005",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 70,
+              "price": 100,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "72 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Transporte privado",
+            "Guía oficial",
+            "Entradas a Sabandía y Mansión del Fundador"
+          ],
+          "exclusions": [
+            "Almuerzo",
+            "Propinas"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Campiña arequipeña y Mansión del Fundador",
+      "description": "Molino de Sabandía, Mansión del Fundador y miradores de la campiña con cierre en picantería.",
+      "slug": "aqp-camp-hd"
+    },
+    "faqs": [],
+    "hue": 96,
+    "seasons": [],
+    "createdAt": "2026-04-28",
+    "updatedAt": "2026-04-28",
+    "gallery": [
+      {
+        "hue": 96,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 126,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 36,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 60,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-003",
+    "code": "COL-2D1N-EJE",
+    "sku": "AC-COL-2D1N-EJE",
+    "name": "Cañón del Colca 2D/1N ejecutivo",
+    "internalName": "Cañón del Colca 2D/1N ejecutivo",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D12",
+    "secondary": [
+      "D22",
+      "D11"
+    ],
+    "status": "ACTIVE",
+    "short": "Dos días al Colca con noche en Colca Lodge, baños termales y Cruz del Cóndor.",
+    "long": "Salida temprano por la Reserva Nacional Salinas y Aguada Blanca y el mirador de los Volcanes en Patapampa. Noche en Colca Lodge con baños termales y, al día siguiente, la Cruz del Cóndor y los pueblos de Maca y Yanque antes del retorno a Arequipa.",
+    "durationValue": 2,
+    "durationUnit": "días",
+    "modality": "Privado",
+    "mainProviderId": "PRV-002",
+    "minPax": 4,
+    "maxPax": 40,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 7,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": true
+    },
+    "markupPct": 28,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-002",
+        "unit": "pax",
+        "order": 1
+      },
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "Base doble",
+        "serviceId": "SRV-003",
+        "unit": "habitación",
+        "order": 2
+      },
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-004",
+        "unit": "pax",
+        "order": 3
+      },
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-005",
+        "unit": "servicio",
+        "order": 4
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arequipa — Patapampa — Chivay",
+        "items": [
+          {
+            "time": "06:00",
+            "activity": "Recojo en el hotel",
+            "type": "Transporte",
+            "location": "Arequipa"
+          },
+          {
+            "time": "08:30",
+            "activity": "Vicuñas en Pampa Cañahuas",
+            "type": "Guía",
+            "location": "Reserva Salinas y Aguada Blanca"
+          },
+          {
+            "time": "10:30",
+            "activity": "Mirador de los Volcanes",
+            "type": "Guía",
+            "location": "Patapampa"
+          },
+          {
+            "time": "13:00",
+            "activity": "Almuerzo y registro en el lodge",
+            "type": "Hotel",
+            "location": "Yanque"
+          },
+          {
+            "time": "16:00",
+            "activity": "Baños termales",
+            "type": "Actividad",
+            "location": "Colca Lodge"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Cruz del Cóndor — Arequipa",
+        "items": [
+          {
+            "time": "06:30",
+            "activity": "Salida a la Cruz del Cóndor",
+            "type": "Transporte",
+            "location": "Yanque"
+          },
+          {
+            "time": "08:00",
+            "activity": "Avistamiento de cóndores",
+            "type": "Guía",
+            "location": "Cruz del Cóndor"
+          },
+          {
+            "time": "11:00",
+            "activity": "Pueblos de Maca y Yanque",
+            "type": "Guía",
+            "location": "Maca"
+          },
+          {
+            "time": "17:30",
+            "activity": "Llegada a Arequipa",
+            "type": "Transporte",
+            "location": "Arequipa"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte privado",
+      "1 noche en Colca Lodge con desayuno",
+      "Almuerzo del día 1",
+      "Boleto turístico del Colca",
+      "Guía oficial"
+    ],
+    "exclusions": [
+      "Almuerzo del día 2",
+      "Bebidas",
+      "Propinas"
+    ],
+    "requirements": [
+      "DNI o pasaporte",
+      "Abrigo: temperaturas bajo cero en Patapampa",
+      "Consultar al médico si tiene problemas cardíacos (4910 m s. n. m.)"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "15 días",
+      "advanceMax": "365 días",
+      "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-006",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 520,
+        "price": 790,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-007",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 520,
+        "price": 720,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-008",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 140,
+        "price": 215,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-009",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 560,
+        "price": 860,
+        "validFrom": "2026-06-01",
+        "validTo": "2026-08-31",
+        "season": "TMP-01",
+        "status": "vencida"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-04-29",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Cañón del Colca 2D/1N ejecutivo",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D12",
+          "durationValue": 2,
+          "durationUnit": "días",
+          "modality": "Privado",
+          "mainProviderId": "PRV-002",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-002",
+              "unit": "pax",
+              "order": 1
+            },
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "Base doble",
+              "serviceId": "SRV-003",
+              "unit": "habitación",
+              "order": 2
+            },
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-004",
+              "unit": "pax",
+              "order": 3
+            },
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-005",
+              "unit": "servicio",
+              "order": 4
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Arequipa — Patapampa — Chivay",
+              "items": [
+                {
+                  "time": "06:00",
+                  "activity": "Recojo en el hotel",
+                  "type": "Transporte",
+                  "location": "Arequipa"
+                },
+                {
+                  "time": "08:30",
+                  "activity": "Vicuñas en Pampa Cañahuas",
+                  "type": "Guía",
+                  "location": "Reserva Salinas y Aguada Blanca"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Mirador de los Volcanes",
+                  "type": "Guía",
+                  "location": "Patapampa"
+                },
+                {
+                  "time": "13:00",
+                  "activity": "Almuerzo y registro en el lodge",
+                  "type": "Hotel",
+                  "location": "Yanque"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Baños termales",
+                  "type": "Actividad",
+                  "location": "Colca Lodge"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Cruz del Cóndor — Arequipa",
+              "items": [
+                {
+                  "time": "06:30",
+                  "activity": "Salida a la Cruz del Cóndor",
+                  "type": "Transporte",
+                  "location": "Yanque"
+                },
+                {
+                  "time": "08:00",
+                  "activity": "Avistamiento de cóndores",
+                  "type": "Guía",
+                  "location": "Cruz del Cóndor"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Pueblos de Maca y Yanque",
+                  "type": "Guía",
+                  "location": "Maca"
+                },
+                {
+                  "time": "17:30",
+                  "activity": "Llegada a Arequipa",
+                  "type": "Transporte",
+                  "location": "Arequipa"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-006",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 520,
+              "price": 790,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-007",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 520,
+              "price": 720,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-008",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 140,
+              "price": 215,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-009",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 560,
+              "price": 860,
+              "validFrom": "2026-06-01",
+              "validTo": "2026-08-31",
+              "season": "TMP-01",
+              "status": "vencida"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "15 días",
+            "advanceMax": "365 días",
+            "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Transporte privado",
+            "1 noche en Colca Lodge con desayuno",
+            "Almuerzo del día 1",
+            "Boleto turístico del Colca",
+            "Guía oficial"
+          ],
+          "exclusions": [
+            "Almuerzo del día 2",
+            "Bebidas",
+            "Propinas"
+          ],
+          "markupPct": 28
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Cañón del Colca 2D/1N ejecutivo",
+      "description": "Dos días al Colca con noche en Colca Lodge, baños termales y Cruz del Cóndor.",
+      "slug": "col-2d1n-eje"
+    },
+    "faqs": [],
+    "hue": 24,
+    "seasons": [],
+    "createdAt": "2026-04-29",
+    "updatedAt": "2026-04-29",
+    "gallery": [
+      {
+        "hue": 24,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 54,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 324,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 40,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 18,
+      "childMinAge": 12,
+      "childMaxAge": 17,
+      "childPays": true,
+      "childPricePct": 100,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "infantAllowed": false,
+      "maxChildrenPerAdult": 1,
+      "maxInfantsPerAdult": 0,
+      "minAdults": 1,
+      "note": "Programa corporativo: participantes adultos."
+    },
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 30,
+      "balanceDueDays": 15
+    },
+    "availability": {
+      "ranges": [
+        {
+          "id": "RG-0301",
+          "from": "2026-09-01",
+          "to": "2026-12-15",
+          "status": "disponible",
+          "capacityPerDay": 40,
+          "note": ""
+        },
+        {
+          "id": "RG-0302",
+          "from": "2027-01-15",
+          "to": "2027-02-28",
+          "status": "agotado",
+          "capacityPerDay": 0,
+          "note": "Lluvias: vía Chivay con restricciones"
+        }
+      ],
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cutoffHours": 72
+    }
+  },
+  {
+    "id": "PRD-004",
+    "code": "AQP-SAB-FD",
+    "sku": "AC-AQP-SAB-FD",
+    "name": "Reserva Nacional Salinas y Aguada Blanca Full Day",
+    "internalName": "Reserva Nacional Salinas y Aguada Blanca Full Day",
+    "type": "EXCURSIÓN",
+    "category": "Naturaleza",
+    "subcategory": "Fauna",
+    "destId": "D22",
+    "secondary": [
+      "D11"
+    ],
+    "status": "ACTIVE",
+    "short": "Vicuñas, bofedales y la laguna de Salinas con flamencos andinos en un día.",
+    "long": "Excursión a la reserva por la ruta de Chiguata: bofedales, bosque de queñuales, laguna de Salinas con flamencos andinos y aguas termales de Lojen. Retorno a Arequipa por la tarde.",
+    "durationValue": 9,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-004",
+    "minPax": 4,
+    "maxPax": 30,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 3,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-015",
+        "unit": "pax",
+        "order": 1
+      },
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-005",
+        "unit": "servicio",
+        "order": 2
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arequipa — Laguna de Salinas — Arequipa",
+        "items": [
+          {
+            "time": "07:00",
+            "activity": "Recojo en el hotel",
+            "type": "Transporte",
+            "location": "Arequipa"
+          },
+          {
+            "time": "09:30",
+            "activity": "Laguna de Salinas",
+            "type": "Guía",
+            "location": "Salinas"
+          },
+          {
+            "time": "12:30",
+            "activity": "Box lunch",
+            "type": "Alimentación",
+            "location": "Lojen"
+          },
+          {
+            "time": "16:00",
+            "activity": "Retorno",
+            "type": "Transporte",
+            "location": "Arequipa"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte privado",
+      "Guía",
+      "Box lunch",
+      "Ingreso a la reserva"
+    ],
+    "exclusions": [
+      "Propinas"
+    ],
+    "requirements": [
+      "Abrigo y bloqueador",
+      "No recomendado con problemas cardíacos"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "72 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-010",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 110,
+        "price": 175,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-011",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 110,
+        "price": 160,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-05-06",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Reserva Nacional Salinas y Aguada Blanca Full Day",
+          "type": "EXCURSIÓN",
+          "category": "Naturaleza",
+          "subcategory": "Fauna",
+          "destId": "D22",
+          "durationValue": 9,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-015",
+              "unit": "pax",
+              "order": 1
+            },
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-005",
+              "unit": "servicio",
+              "order": 2
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Arequipa — Laguna de Salinas — Arequipa",
+              "items": [
+                {
+                  "time": "07:00",
+                  "activity": "Recojo en el hotel",
+                  "type": "Transporte",
+                  "location": "Arequipa"
+                },
+                {
+                  "time": "09:30",
+                  "activity": "Laguna de Salinas",
+                  "type": "Guía",
+                  "location": "Salinas"
+                },
+                {
+                  "time": "12:30",
+                  "activity": "Box lunch",
+                  "type": "Alimentación",
+                  "location": "Lojen"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Retorno",
+                  "type": "Transporte",
+                  "location": "Arequipa"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-010",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 110,
+              "price": 175,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-011",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 110,
+              "price": 160,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "72 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Transporte privado",
+            "Guía",
+            "Box lunch",
+            "Ingreso a la reserva"
+          ],
+          "exclusions": [
+            "Propinas"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Reserva Nacional Salinas y Aguada Blanca Full Day",
+      "description": "Vicuñas, bofedales y la laguna de Salinas con flamencos andinos en un día.",
+      "slug": "aqp-sab-fd"
+    },
+    "faqs": [],
+    "hue": 140,
+    "seasons": [],
+    "createdAt": "2026-05-06",
+    "updatedAt": "2026-05-06",
+    "gallery": [
+      {
+        "hue": 140,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 170,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 80,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 30,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-005",
+    "code": "AQP-TRF-EJE",
+    "sku": "AC-AQP-TRF-EJE",
+    "name": "Traslado ejecutivo aeropuerto Rodríguez Ballón",
+    "internalName": "Traslado ejecutivo aeropuerto Rodríguez Ballón",
+    "type": "TRASLADO",
+    "category": "Logística",
+    "subcategory": "Traslados",
+    "destId": "D21",
+    "secondary": [],
+    "status": "ACTIVE",
+    "short": "Van privada con conductor bilingüe entre el aeropuerto de Arequipa y el hotel.",
+    "long": "Servicio puerta a puerta con monitoreo de vuelo, cartel con el logo de la empresa y agua a bordo. Tarifa por vehículo (hasta 9 pasajeros).",
+    "durationValue": 1,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-004",
+    "minPax": 1,
+    "maxPax": 9,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 0,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-001",
+        "unit": "servicio",
+        "order": 1
+      }
+    ],
+    "itinerary": [],
+    "inclusions": [
+      "Van privada",
+      "Monitoreo de vuelo",
+      "Agua a bordo"
+    ],
+    "exclusions": [
+      "Propinas"
+    ],
+    "requirements": [],
+    "policies": {
+      "cancel": "Sin penalidad hasta 24 h antes.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "12 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-012",
+        "type": "Venta",
+        "segment": "Pasajero",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 85,
+        "price": 170,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente",
+        "basis": "Por unidad"
+      },
+      {
+        "id": "TAR-013",
+        "type": "Corporativa",
+        "segment": "Pasajero",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 85,
+        "price": 150,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente",
+        "basis": "Por unidad"
+      },
+      {
+        "id": "TAR-014",
+        "type": "Venta",
+        "segment": "Pasajero",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 23,
+        "price": 45,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente",
+        "basis": "Por unidad"
+      }
+    ],
+    "availabilityModel": "POR_TRANSPORTE",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-04-28",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Traslado ejecutivo aeropuerto Rodríguez Ballón",
+          "type": "TRASLADO",
+          "category": "Logística",
+          "subcategory": "Traslados",
+          "destId": "D21",
+          "durationValue": 1,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-001",
+              "unit": "servicio",
+              "order": 1
+            }
+          ],
+          "itinerary": [],
+          "rates": [
+            {
+              "id": "TAR-012",
+              "type": "Venta",
+              "segment": "Pasajero",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 85,
+              "price": 170,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente",
+              "basis": "Por unidad"
+            },
+            {
+              "id": "TAR-013",
+              "type": "Corporativa",
+              "segment": "Pasajero",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 85,
+              "price": 150,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente",
+              "basis": "Por unidad"
+            },
+            {
+              "id": "TAR-014",
+              "type": "Venta",
+              "segment": "Pasajero",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 23,
+              "price": 45,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente",
+              "basis": "Por unidad"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 24 h antes.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "12 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Van privada",
+            "Monitoreo de vuelo",
+            "Agua a bordo"
+          ],
+          "exclusions": [
+            "Propinas"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Traslado ejecutivo aeropuerto Rodríguez Ballón",
+      "description": "Van privada con conductor bilingüe entre el aeropuerto de Arequipa y el hotel.",
+      "slug": "aqp-trf-eje"
+    },
+    "faqs": [],
+    "hue": 205,
+    "seasons": [],
+    "createdAt": "2026-04-28",
+    "updatedAt": "2026-04-28",
+    "gallery": [
+      {
+        "hue": 205,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 235,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 145,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 9,
+      "source": "interna"
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": true,
+      "points": [
+        "Aeropuerto Rodríguez Ballón (indique vuelo)",
+        "Hotel en Arequipa"
+      ]
+    }
+  },
+  {
+    "id": "PRD-006",
+    "code": "PUN-INC-3D2N",
+    "sku": "AC-PUN-INC-3D2N",
+    "name": "Incentivo Puno y Lago Titicaca 3D/2N",
+    "internalName": "Incentivo Puno y Lago Titicaca 3D/2N",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D10",
+    "secondary": [
+      "D24",
+      "D09"
+    ],
+    "status": "ACTIVE",
+    "short": "Bus turístico desde Arequipa, dos noches en Puno y navegación privada a Uros y Taquile.",
+    "long": "Programa de incentivo: bus turístico con paradas en Lagunillas, dos noches en Sonesta Posadas del Inca frente al lago, día completo en lancha privada a los Uros y Taquile con almuerzo comunitario y cena de cierre con espectáculo folclórico.",
+    "durationValue": 3,
+    "durationUnit": "días",
+    "modality": "Privado",
+    "mainProviderId": "PRV-003",
+    "minPax": 8,
+    "maxPax": 40,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 15,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": true
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-014",
+        "unit": "pax",
+        "order": 1
+      },
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "2 noches base doble",
+        "serviceId": "SRV-012",
+        "unit": "habitación",
+        "order": 2
+      },
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-013",
+        "unit": "pax",
+        "order": 3
+      },
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-005",
+        "unit": "servicio",
+        "order": 4
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arequipa — Puno",
+        "items": [
+          {
+            "time": "07:00",
+            "activity": "Bus turístico desde Arequipa",
+            "type": "Transporte",
+            "location": "Terminal Arequipa"
+          },
+          {
+            "time": "15:30",
+            "activity": "Registro en el hotel",
+            "type": "Hotel",
+            "location": "Puno"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Uros y Taquile",
+        "items": [
+          {
+            "time": "07:30",
+            "activity": "Lancha privada a los Uros",
+            "type": "Actividad",
+            "location": "Puerto de Puno"
+          },
+          {
+            "time": "12:30",
+            "activity": "Almuerzo en Taquile",
+            "type": "Alimentación",
+            "location": "Taquile"
+          },
+          {
+            "time": "19:30",
+            "activity": "Cena de cierre con espectáculo",
+            "type": "Alimentación",
+            "location": "Puno"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Puno — Arequipa",
+        "items": [
+          {
+            "time": "08:00",
+            "activity": "Retorno en bus turístico",
+            "type": "Transporte",
+            "location": "Puno"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Bus turístico ida y vuelta",
+      "2 noches con desayuno",
+      "Lancha privada Uros y Taquile",
+      "Almuerzo en Taquile",
+      "Cena de cierre",
+      "Guía"
+    ],
+    "exclusions": [
+      "Bebidas alcohólicas",
+      "Propinas"
+    ],
+    "requirements": [
+      "DNI",
+      "Abrigo: noches bajo 0 °C"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "15 días",
+      "advanceMax": "365 días",
+      "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-015",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 980,
+        "price": 1450,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-016",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 980,
+        "price": 1350,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-05-12",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Incentivo Puno y Lago Titicaca 3D/2N",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D10",
+          "durationValue": 3,
+          "durationUnit": "días",
+          "modality": "Privado",
+          "mainProviderId": "PRV-003",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-014",
+              "unit": "pax",
+              "order": 1
+            },
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "2 noches base doble",
+              "serviceId": "SRV-012",
+              "unit": "habitación",
+              "order": 2
+            },
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-013",
+              "unit": "pax",
+              "order": 3
+            },
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-005",
+              "unit": "servicio",
+              "order": 4
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Arequipa — Puno",
+              "items": [
+                {
+                  "time": "07:00",
+                  "activity": "Bus turístico desde Arequipa",
+                  "type": "Transporte",
+                  "location": "Terminal Arequipa"
+                },
+                {
+                  "time": "15:30",
+                  "activity": "Registro en el hotel",
+                  "type": "Hotel",
+                  "location": "Puno"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Uros y Taquile",
+              "items": [
+                {
+                  "time": "07:30",
+                  "activity": "Lancha privada a los Uros",
+                  "type": "Actividad",
+                  "location": "Puerto de Puno"
+                },
+                {
+                  "time": "12:30",
+                  "activity": "Almuerzo en Taquile",
+                  "type": "Alimentación",
+                  "location": "Taquile"
+                },
+                {
+                  "time": "19:30",
+                  "activity": "Cena de cierre con espectáculo",
+                  "type": "Alimentación",
+                  "location": "Puno"
+                }
+              ]
+            },
+            {
+              "day": 3,
+              "title": "Puno — Arequipa",
+              "items": [
+                {
+                  "time": "08:00",
+                  "activity": "Retorno en bus turístico",
+                  "type": "Transporte",
+                  "location": "Puno"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-015",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 980,
+              "price": 1450,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-016",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 980,
+              "price": 1350,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "15 días",
+            "advanceMax": "365 días",
+            "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Bus turístico ida y vuelta",
+            "2 noches con desayuno",
+            "Lancha privada Uros y Taquile",
+            "Almuerzo en Taquile",
+            "Cena de cierre",
+            "Guía"
+          ],
+          "exclusions": [
+            "Bebidas alcohólicas",
+            "Propinas"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Incentivo Puno y Lago Titicaca 3D/2N",
+      "description": "Bus turístico desde Arequipa, dos noches en Puno y navegación privada a Uros y Taquile.",
+      "slug": "pun-inc-3d2n"
+    },
+    "faqs": [],
+    "hue": 200,
+    "seasons": [],
+    "createdAt": "2026-05-12",
+    "updatedAt": "2026-05-12",
+    "gallery": [
+      {
+        "hue": 200,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 230,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 140,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 40,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 18,
+      "childMinAge": 12,
+      "childMaxAge": 17,
+      "childPays": true,
+      "childPricePct": 100,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "infantAllowed": false,
+      "maxChildrenPerAdult": 1,
+      "maxInfantsPerAdult": 0,
+      "minAdults": 1,
+      "note": "Programa corporativo: participantes adultos."
+    },
+    "payment": {
+      "modes": [
+        "adelanto"
+      ],
+      "depositPct": 50,
+      "balanceDueDays": 30
+    }
+  },
+  {
+    "id": "PRD-007",
+    "code": "AQP-CONV-3D2N",
+    "sku": "AC-AQP-CONV-3D2N",
+    "name": "Convención ejecutiva Arequipa 3D/2N",
+    "internalName": "Convención ejecutiva Arequipa 3D/2N",
+    "type": "SERVICIO COMBINADO",
+    "category": "Logística",
+    "subcategory": "Alojamiento",
+    "destId": "D21",
+    "secondary": [
+      "D23"
+    ],
+    "status": "ACTIVE",
+    "short": "Hotel, salón de convenciones, coffee breaks, audiovisuales y cena de gala en una sola tarifa por participante.",
+    "long": "Paquete para convenciones y congresos: dos noches en hotel 4*, dos jornadas de salón con coffee breaks, producción audiovisual con transmisión en vivo, city tour de bienvenida y cena de gala en picantería tradicional.",
+    "durationValue": 3,
+    "durationUnit": "días",
+    "modality": "Privado",
+    "mainProviderId": "PRV-005",
+    "minPax": 20,
+    "maxPax": 150,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 30,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 28,
+    "components": [
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-009",
+        "unit": "unidad",
+        "order": 1
+      },
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-010",
+        "unit": "pax",
+        "order": 2
+      },
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-011",
+        "unit": "unidad",
+        "order": 3
+      },
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-008",
+        "unit": "habitación",
+        "order": 4
+      },
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-007",
+        "unit": "pax",
+        "order": 5
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Llegada y bienvenida",
+        "items": [
+          {
+            "time": "10:00",
+            "activity": "Recepción y registro",
+            "type": "Hotel",
+            "location": "Costa del Sol Wyndham"
+          },
+          {
+            "time": "16:00",
+            "activity": "City tour de bienvenida",
+            "type": "Guía",
+            "location": "Centro histórico"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Jornada de convención",
+        "items": [
+          {
+            "time": "08:30",
+            "activity": "Plenaria",
+            "type": "Otro",
+            "location": "Salón principal"
+          },
+          {
+            "time": "20:00",
+            "activity": "Cena de gala",
+            "type": "Alimentación",
+            "location": "Picantería La Nueva Palomino"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Jornada de cierre",
+        "items": [
+          {
+            "time": "08:30",
+            "activity": "Talleres y clausura",
+            "type": "Otro",
+            "location": "Salón principal"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "2 noches con desayuno",
+      "Salón 2 jornadas",
+      "4 coffee breaks",
+      "Audiovisuales y streaming",
+      "City tour",
+      "Cena de gala"
+    ],
+    "exclusions": [
+      "Pasajes aéreos",
+      "Bebidas en cena de gala",
+      "Material impreso"
+    ],
+    "requirements": [
+      "Lista de participantes 15 días antes"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "15 días",
+      "advanceMax": "365 días",
+      "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-017",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 1150,
+        "price": 1690,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-018",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 1150,
+        "price": 1590,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-05-15",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Convención ejecutiva Arequipa 3D/2N",
+          "type": "SERVICIO COMBINADO",
+          "category": "Logística",
+          "subcategory": "Alojamiento",
+          "destId": "D21",
+          "durationValue": 3,
+          "durationUnit": "días",
+          "modality": "Privado",
+          "mainProviderId": "PRV-005",
+          "components": [
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-009",
+              "unit": "unidad",
+              "order": 1
+            },
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-010",
+              "unit": "pax",
+              "order": 2
+            },
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-011",
+              "unit": "unidad",
+              "order": 3
+            },
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-008",
+              "unit": "habitación",
+              "order": 4
+            },
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-007",
+              "unit": "pax",
+              "order": 5
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Llegada y bienvenida",
+              "items": [
+                {
+                  "time": "10:00",
+                  "activity": "Recepción y registro",
+                  "type": "Hotel",
+                  "location": "Costa del Sol Wyndham"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "City tour de bienvenida",
+                  "type": "Guía",
+                  "location": "Centro histórico"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Jornada de convención",
+              "items": [
+                {
+                  "time": "08:30",
+                  "activity": "Plenaria",
+                  "type": "Otro",
+                  "location": "Salón principal"
+                },
+                {
+                  "time": "20:00",
+                  "activity": "Cena de gala",
+                  "type": "Alimentación",
+                  "location": "Picantería La Nueva Palomino"
+                }
+              ]
+            },
+            {
+              "day": 3,
+              "title": "Jornada de cierre",
+              "items": [
+                {
+                  "time": "08:30",
+                  "activity": "Talleres y clausura",
+                  "type": "Otro",
+                  "location": "Salón principal"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-017",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 1150,
+              "price": 1690,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-018",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 1150,
+              "price": 1590,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "15 días",
+            "advanceMax": "365 días",
+            "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "2 noches con desayuno",
+            "Salón 2 jornadas",
+            "4 coffee breaks",
+            "Audiovisuales y streaming",
+            "City tour",
+            "Cena de gala"
+          ],
+          "exclusions": [
+            "Pasajes aéreos",
+            "Bebidas en cena de gala",
+            "Material impreso"
+          ],
+          "markupPct": 28
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Convención ejecutiva Arequipa 3D/2N",
+      "description": "Hotel, salón de convenciones, coffee breaks, audiovisuales y cena de gala en una sola tarifa por participante.",
+      "slug": "aqp-conv-3d2n"
+    },
+    "faqs": [],
+    "hue": 316,
+    "seasons": [],
+    "createdAt": "2026-05-15",
+    "updatedAt": "2026-05-15",
+    "gallery": [
+      {
+        "hue": 316,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 346,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 256,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 150,
+      "source": "interna"
+    },
+    "payment": {
+      "modes": [
+        "adelanto"
+      ],
+      "depositPct": 50,
+      "balanceDueDays": 30
+    }
+  },
+  {
+    "id": "PRD-008",
+    "code": "AQP-PIC-GRP",
+    "sku": "AC-AQP-PIC-GRP",
+    "name": "Cena de picantería arequipeña para grupos",
+    "internalName": "Cena de picantería arequipeña para grupos",
+    "type": "EXPERIENCIA",
+    "category": "Gastronomía",
+    "subcategory": "Experiencias gastronómicas",
+    "destId": "D21",
+    "secondary": [],
+    "status": "ACTIVE",
+    "short": "Menú de degustación en picantería tradicional con chicha de jora y música en vivo.",
+    "long": "Cena privada en Yanahuara: rocoto relleno, chupe de camarones, adobo y queso helado, con explicación del picantero sobre la cocina arequipeña.",
+    "durationValue": 3,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-007",
+    "minPax": 8,
+    "maxPax": 120,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 3,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 35,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-007",
+        "unit": "pax",
+        "order": 1
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Cena en Yanahuara",
+        "items": [
+          {
+            "time": "19:30",
+            "activity": "Cena de picantería",
+            "type": "Alimentación",
+            "location": "Picantería La Nueva Palomino"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Menú de 4 tiempos",
+      "Chicha de jora y refrescos",
+      "Música en vivo"
+    ],
+    "exclusions": [
+      "Bebidas alcohólicas adicionales"
+    ],
+    "requirements": [
+      "Informar dietas especiales"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "72 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-019",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 95,
+        "price": 150,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-020",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 95,
+        "price": 140,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-05-15",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Cena de picantería arequipeña para grupos",
+          "type": "EXPERIENCIA",
+          "category": "Gastronomía",
+          "subcategory": "Experiencias gastronómicas",
+          "destId": "D21",
+          "durationValue": 3,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-007",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-007",
+              "unit": "pax",
+              "order": 1
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Cena en Yanahuara",
+              "items": [
+                {
+                  "time": "19:30",
+                  "activity": "Cena de picantería",
+                  "type": "Alimentación",
+                  "location": "Picantería La Nueva Palomino"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-019",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 95,
+              "price": 150,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-020",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 95,
+              "price": 140,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "72 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Menú de 4 tiempos",
+            "Chicha de jora y refrescos",
+            "Música en vivo"
+          ],
+          "exclusions": [
+            "Bebidas alcohólicas adicionales"
+          ],
+          "markupPct": 35
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Cena de picantería arequipeña para grupos",
+      "description": "Menú de degustación en picantería tradicional con chicha de jora y música en vivo.",
+      "slug": "aqp-pic-grp"
+    },
+    "faqs": [],
+    "hue": 12,
+    "seasons": [],
+    "createdAt": "2026-05-15",
+    "updatedAt": "2026-05-15",
+    "gallery": [
+      {
+        "hue": 12,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 42,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 312,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 120,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-009",
+    "code": "COL-PRM-2D1N",
+    "sku": "AC-COL-PRM-2D1N",
+    "name": "Colca privado premium con aguas termales 2D/1N",
+    "internalName": "Colca privado premium con aguas termales 2D/1N",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D12",
+    "secondary": [
+      "D22"
+    ],
+    "status": "REVIEW",
+    "short": "Versión premium del Colca con camioneta 4x4, chef a bordo y suite en lodge.",
+    "long": "Programa en revisión para directorios: camionetas 4x4, suite con piscina termal privada y cena maridaje.",
+    "durationValue": 2,
+    "durationUnit": "días",
+    "modality": "Privado",
+    "mainProviderId": "PRV-002",
+    "minPax": 2,
+    "maxPax": 12,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 10,
+    "advMax": 365,
+    "flags": {
+      "bookable": false,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 30,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-003",
+        "unit": "habitación",
+        "order": 1
+      },
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-004",
+        "unit": "pax",
+        "order": 2
+      },
+      {
+        "qty": 2,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-005",
+        "unit": "servicio",
+        "order": 3
+      }
+    ],
+    "itinerary": [],
+    "inclusions": [
+      "Camioneta 4x4",
+      "Suite con desayuno",
+      "Cena maridaje"
+    ],
+    "exclusions": [
+      "Propinas"
+    ],
+    "requirements": [
+      "DNI o pasaporte"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "15 días",
+      "advanceMax": "365 días",
+      "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-021",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 900,
+        "price": 1350,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-022",
+        "type": "Corporativa",
+        "segment": "Adulto",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 900,
+        "price": 1250,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-09-14",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Colca privado premium con aguas termales 2D/1N",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D12",
+          "durationValue": 2,
+          "durationUnit": "días",
+          "modality": "Privado",
+          "mainProviderId": "PRV-002",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-003",
+              "unit": "habitación",
+              "order": 1
+            },
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-004",
+              "unit": "pax",
+              "order": 2
+            },
+            {
+              "qty": 2,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-005",
+              "unit": "servicio",
+              "order": 3
+            }
+          ],
+          "itinerary": [],
+          "rates": [
+            {
+              "id": "TAR-021",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 900,
+              "price": 1350,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-022",
+              "type": "Corporativa",
+              "segment": "Adulto",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 900,
+              "price": 1250,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 30 días antes. 30% entre 29 y 15 días. 60% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "15 días",
+            "advanceMax": "365 días",
+            "penalties": "Grupos y eventos: el adelanto cubre bloqueo de habitaciones y salones; no reembolsable dentro de 15 días.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Camioneta 4x4",
+            "Suite con desayuno",
+            "Cena maridaje"
+          ],
+          "exclusions": [
+            "Propinas"
+          ],
+          "markupPct": 30
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Colca privado premium con aguas termales 2D/1N",
+      "description": "Versión premium del Colca con camioneta 4x4, chef a bordo y suite en lodge.",
+      "slug": "col-prm-2d1n"
+    },
+    "faqs": [],
+    "hue": 170,
+    "seasons": [],
+    "createdAt": "2026-09-14",
+    "updatedAt": "2026-09-14",
+    "gallery": [
+      {
+        "hue": 170,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 200,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 110,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 12,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-010",
+    "code": "LIM-TRF-EJE",
+    "sku": "AC-LIM-TRF-EJE",
+    "name": "Traslado ejecutivo aeropuerto Jorge Chávez",
+    "internalName": "Traslado ejecutivo aeropuerto Jorge Chávez",
+    "type": "TRASLADO",
+    "category": "Logística",
+    "subcategory": "Traslados",
+    "destId": "D14",
+    "secondary": [],
+    "status": "ACTIVE",
+    "short": "Sedán o SUV ejecutivo entre el aeropuerto de Lima y San Isidro o Miraflores.",
+    "long": "Traslado privado con conductor uniformado, monitoreo de vuelo y espera de 60 minutos. Tarifa por vehículo (hasta 3 pasajeros).",
+    "durationValue": 1,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-014",
+    "minPax": 1,
+    "maxPax": 3,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 0,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "qty": 1,
+        "required": true,
+        "included": true,
+        "notes": "",
+        "serviceId": "SRV-016",
+        "unit": "servicio",
+        "order": 1
+      }
+    ],
+    "itinerary": [],
+    "inclusions": [
+      "Vehículo ejecutivo",
+      "Espera de 60 min"
+    ],
+    "exclusions": [
+      "Peajes fuera de ruta"
+    ],
+    "requirements": [],
+    "policies": {
+      "cancel": "Sin penalidad hasta 24 h antes.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+      "advanceMin": "12 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-023",
+        "type": "Venta",
+        "segment": "Pasajero",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 120,
+        "price": 200,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente",
+        "basis": "Por unidad"
+      },
+      {
+        "id": "TAR-024",
+        "type": "Corporativa",
+        "segment": "Pasajero",
+        "channel": "Corporativo",
+        "currency": "PEN",
+        "cost": 120,
+        "price": 180,
+        "validFrom": "2026-05-01",
+        "validTo": "2027-04-30",
+        "season": "TMP-02",
+        "status": "vigente",
+        "basis": "Por unidad"
+      }
+    ],
+    "availabilityModel": "POR_TRANSPORTE",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-05-20",
+        "user": "U05",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Traslado ejecutivo aeropuerto Jorge Chávez",
+          "type": "TRASLADO",
+          "category": "Logística",
+          "subcategory": "Traslados",
+          "destId": "D14",
+          "durationValue": 1,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-014",
+          "components": [
+            {
+              "qty": 1,
+              "required": true,
+              "included": true,
+              "notes": "",
+              "serviceId": "SRV-016",
+              "unit": "servicio",
+              "order": 1
+            }
+          ],
+          "itinerary": [],
+          "rates": [
+            {
+              "id": "TAR-023",
+              "type": "Venta",
+              "segment": "Pasajero",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 120,
+              "price": 200,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente",
+              "basis": "Por unidad"
+            },
+            {
+              "id": "TAR-024",
+              "type": "Corporativa",
+              "segment": "Pasajero",
+              "channel": "Corporativo",
+              "currency": "PEN",
+              "cost": 120,
+              "price": 180,
+              "validFrom": "2026-05-01",
+              "validTo": "2027-04-30",
+              "season": "TMP-02",
+              "status": "vigente",
+              "basis": "Por unidad"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 24 h antes.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad y diferencia tarifaria.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por transferencia a la cuenta de la empresa.",
+            "advanceMin": "12 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; boletos y entradas emitidos no son reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo por reserva con 10 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Vehículo ejecutivo",
+            "Espera de 60 min"
+          ],
+          "exclusions": [
+            "Peajes fuera de ruta"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Traslado ejecutivo aeropuerto Jorge Chávez",
+      "description": "Sedán o SUV ejecutivo entre el aeropuerto de Lima y San Isidro o Miraflores.",
+      "slug": "lim-trf-eje"
+    },
+    "faqs": [],
+    "hue": 230,
+    "seasons": [],
+    "createdAt": "2026-05-20",
+    "updatedAt": "2026-05-20",
+    "gallery": [
+      {
+        "hue": 230,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 260,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 170,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 3,
+      "source": "interna"
+    }
+  }
+]

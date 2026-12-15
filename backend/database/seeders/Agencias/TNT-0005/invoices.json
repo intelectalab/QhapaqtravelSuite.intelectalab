@@ -1,0 +1,13 @@
+[
+  {
+    "id": "B001-00000001",
+    "type": "Boleta",
+    "clientId": "CLI-0002",
+    "resId": "RES-2026-000001",
+    "amount": 790,
+    "currency": "PEN",
+    "date": "2026-09-16",
+    "status": "aceptado",
+    "detail": "Servicios turísticos — tours Trujillo y El Brujo (2 pax)"
+  }
+]

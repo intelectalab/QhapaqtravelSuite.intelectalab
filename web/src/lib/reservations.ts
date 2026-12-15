@@ -310,6 +310,8 @@ export interface ReservationCancellation {
   reasons: string[];
   request: string | null;
   request_id: string | null;
+  external?: { service_id: string; summary: string; provider: string; pnr: string | null; penalty: string; currency: string; free_until: string | null }[];
+  external_note?: string | null;
 }
 
 export const CLOSED_RESERVATION = ["cancelada", "completada"];

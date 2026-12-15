@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { realtimeOrigin } from "./realtime-origin";
 
 type RealtimeConfig = { enabled: boolean; channel?: string; event?: string };
 
@@ -9,12 +10,10 @@ type Frame = { event?: string; channel?: string; data?: unknown };
 const RETRY_MS = [5_000, 15_000, 60_000];
 
 function socketUrl(): string | null {
+  const origin = realtimeOrigin();
   const key = process.env.NEXT_PUBLIC_REVERB_APP_KEY;
-  const host = process.env.NEXT_PUBLIC_REVERB_HOST;
-  if (!key || !host) return null;
-  const secure = (process.env.NEXT_PUBLIC_REVERB_SCHEME ?? "https") === "https";
-  const port = process.env.NEXT_PUBLIC_REVERB_PORT ?? (secure ? "443" : "80");
-  return `${secure ? "wss" : "ws"}://${host}:${port}/app/${encodeURIComponent(key)}?protocol=7&client=kipucontrol&version=1.0&flash=false`;
+  if (!origin || !key) return null;
+  return `${origin}/app/${encodeURIComponent(key)}?protocol=7&client=kipucontrol&version=1.0&flash=false`;
 }
 
 function parse(value: unknown): Record<string, unknown> {

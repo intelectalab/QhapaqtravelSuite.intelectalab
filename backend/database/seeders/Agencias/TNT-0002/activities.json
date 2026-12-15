@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ACT-0218",
+    "type": "Llamada",
+    "subject": "Primer contacto — Sandoval para 3 amigas",
+    "relType": "lead",
+    "relId": "LEAD-0139",
+    "owner": "U04",
+    "due": "2026-09-29 11:30",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0217",
+    "type": "Reunión",
+    "subject": "Presentar propuesta v3 a la APAFA del colegio Los Robles",
+    "relType": "opportunity",
+    "relId": "OPP-0055",
+    "owner": "U09",
+    "due": "2026-10-01 18:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0216",
+    "type": "Email",
+    "subject": "Seguimiento cotización COT-2026-00066 (Emma Wilson)",
+    "relType": "quote",
+    "relId": "COT-2026-00066",
+    "owner": "U03",
+    "due": "2026-09-28 10:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0215",
+    "type": "WhatsApp",
+    "subject": "Enviar opciones de fechas de Año Nuevo a Diego Salazar",
+    "relType": "opportunity",
+    "relId": "OPP-0058",
+    "owner": "U04",
+    "due": "2026-09-30 16:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0214",
+    "type": "Llamada",
+    "subject": "Calificación Instituto Amazónico de Investigación Aplicada",
+    "relType": "lead",
+    "relId": "LEAD-0138",
+    "owner": "U02",
+    "due": "2026-09-27 17:00",
+    "status": "completada",
+    "result": "Presupuesto aprox. S/ 26 000. Decide el coordinador de posgrado."
+  },
+  {
+    "id": "ACT-0213",
+    "type": "Postventa",
+    "subject": "Encuesta de satisfacción — Lukas Hoffmann",
+    "relType": "client",
+    "relId": "CLI-0003",
+    "owner": "U03",
+    "due": "2026-09-19 12:00",
+    "status": "completada",
+    "result": "NPS 9. Pide más tiempo en la torre de dosel."
+  },
+  {
+    "id": "ACT-0212",
+    "type": "Tarea",
+    "subject": "Confirmar cupos de Posada Amazonas para la promoción escolar",
+    "relType": "opportunity",
+    "relId": "OPP-0055",
+    "owner": "U05",
+    "due": "2026-10-02 09:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0211",
+    "type": "Postventa",
+    "subject": "Llamada de bienvenida a la familia Thompson",
+    "relType": "client",
+    "relId": "CLI-0009",
+    "owner": "U04",
+    "due": "2026-09-27 19:00",
+    "status": "completada",
+    "result": "Llegaron bien al lodge; piden guía con buen nivel de inglés para la collpa."
+  }
+]

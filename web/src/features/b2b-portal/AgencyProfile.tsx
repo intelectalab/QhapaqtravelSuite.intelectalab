@@ -3,7 +3,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { TintTile } from "@/components/ui/Tinted";
 import { EmptyLine, PortalTitle, RISE, rise, SectionCard } from "@/features/portal/PortalUi";
-import { conventionStatus, MOVEMENT_TYPES, type AgencyProfile } from "@/lib/b2b-portal";
+import { conventionStatus, MOVEMENT_TYPES, type AgencyBrand, type AgencyProfile } from "@/lib/b2b-portal";
+import { AgencyBrandCard } from "./AgencyBrand";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { CreditMeter } from "./AgencyUi";
@@ -17,7 +18,7 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-export function AgencyProfileView({ profile }: { profile: AgencyProfile }) {
+export function AgencyProfileView({ profile, brand = null }: { profile: AgencyProfile; brand?: AgencyBrand | null }) {
   const agency = profile.agency;
   const status = conventionStatus(agency.status);
   return (
@@ -66,6 +67,7 @@ export function AgencyProfileView({ profile }: { profile: AgencyProfile }) {
           </SectionCard>
         </div>
         <div className="flex flex-col gap-5">
+          <AgencyBrandCard brand={brand} />
           <SectionCard icon={CreditCard} title="Línea de crédito">
             <CreditMeter credit={profile.credit} />
           </SectionCard>

@@ -36,14 +36,18 @@ final class ResourceDirectory
         $users = DB::table('iam_users')->whereNull('deleted_at')->where(fn ($query) => $query->whereNotNull('guide_id')->orWhereNotNull('driver_id'))->get(['id', 'name', 'email', 'status'])->keyBy('id');
         $user = fn (?string $id): ?array => $id !== null && $users->has($id) ? ['id' => $id, 'name' => $users[$id]->name, 'email' => $users[$id]->email, 'status' => $users[$id]->status] : null;
 
-        $guides = DB::table('ops_guides')->whereNull('deleted_at')->orderBy('code')->get()->map(function (object $guide) use ($count, $providers, $user): array {
+        $specialtyNames = DB::table('ops_guide_specialties')->whereNull('deleted_at')->pluck('name', 'id');
+        $guides = DB::table('ops_guides')->whereNull('deleted_at')->orderBy('code')->get()->map(function (object $guide) use ($count, $providers, $user, $specialtyNames): array {
             $agenda = $count('guide', $guide->id);
+            $specialties = array_values(array_filter(GuideSpecialties::ids($guide->specialties), fn (string $id): bool => $specialtyNames->has($id)));
 
             return [
                 'id' => $guide->id,
                 'code' => $guide->code,
                 'name' => $guide->full_name,
                 'languages' => $this->languages($guide->languages),
+                'specialties' => $specialties,
+                'specialty_names' => array_map(fn (string $id): string => (string) $specialtyNames[$id], $specialties),
                 'license' => $guide->license_number,
                 'rating' => $guide->rating !== null ? (float) $guide->rating : null,
                 'status' => $guide->status,
@@ -105,6 +109,7 @@ final class ResourceDirectory
             'departures' => $this->occupations($today, $this->common->now()->addDays(self::AGENDA_DAYS)->toDateString())->where('source', 'departure')
                 ->sortBy(fn (array $item): string => $item['date'].($item['time'] ?? ''))->map(fn (array $item): array => collect($item)->except(['source', 'done'])->all())->values(),
             'languages' => collect(self::LANGUAGES)->map(fn (string $label, string $code) => ['value' => $code, 'label' => $label])->values(),
+            'specialties' => app(GuideSpecialties::class)->list()->values(),
             'carriers' => DB::table('catalog_providers')->whereNull('deleted_at')->where('type', 'Transporte')->orderBy('name')->get(['id', 'name']),
             'options' => $viewer->can('operations.assign') ? $this->options() : null,
             'users' => $viewer->can('operations.assign') ? ['guide' => ResourceCatalog::linkableUsers('guide'), 'driver' => ResourceCatalog::linkableUsers('driver')] : null,
@@ -333,8 +338,8 @@ final class ResourceDirectory
     public function options(): array
     {
         return [
-            'guides' => DB::table('ops_guides')->whereNull('deleted_at')->orderBy('full_name')->get(['id', 'code', 'full_name', 'status', 'languages'])
-                ->map(fn (object $row): array => ['value' => $row->id, 'code' => $row->code, 'label' => $row->full_name, 'hint' => implode(' · ', $this->languages($row->languages)).' · '.$row->status])->values(),
+            'guides' => DB::table('ops_guides')->whereNull('deleted_at')->orderBy('full_name')->get(['id', 'code', 'full_name', 'status', 'languages', 'specialties'])
+                ->map(fn (object $row): array => ['value' => $row->id, 'code' => $row->code, 'label' => $row->full_name, 'hint' => implode(' · ', $this->languages($row->languages)).' · '.$row->status, 'languages' => $this->languages($row->languages), 'specialties' => GuideSpecialties::ids($row->specialties)])->values(),
             'drivers' => DB::table('ops_drivers')->whereNull('deleted_at')->orderBy('full_name')->get(['id', 'code', 'full_name', 'status', 'license_class', 'license_expires_on'])
                 ->map(fn (object $row): array => ['value' => $row->id, 'code' => $row->code, 'label' => $row->full_name, 'hint' => trim(($row->license_class ?? '').' · '.$row->status, ' ·'), 'license_class' => $row->license_class, 'status' => $row->status, 'expires_on' => $row->license_expires_on])->values(),
             'vehicles' => DB::table('ops_vehicles')->whereNull('deleted_at')->orderBy('plate')->get(['id', 'plate', 'vehicle_type', 'capacity', 'status'])

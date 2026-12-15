@@ -1,0 +1,29 @@
+[
+  {
+    "id": "V01",
+    "plate": "H1R-482",
+    "type": "Coaster 29 pax",
+    "capacity": 29,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2026-07-31"
+  },
+  {
+    "id": "V02",
+    "plate": "H2D-307",
+    "type": "Sprinter 19 pax",
+    "capacity": 19,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2026-08-05"
+  },
+  {
+    "id": "V03",
+    "plate": "H3A-915",
+    "type": "Van H1 9 pax",
+    "capacity": 9,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2026-06-30"
+  }
+]

@@ -82,7 +82,7 @@ final class OtaPlatformController
         }
 
         $result = $ota === 'getyourguide'
-            ? $connector->verify($ota, '', '')
+            ? $connector->verify($ota, 'plataforma', "plataforma-{$ota}")
             : null;
         $test = [
             'ok' => $result === null ? true : $result->ok,

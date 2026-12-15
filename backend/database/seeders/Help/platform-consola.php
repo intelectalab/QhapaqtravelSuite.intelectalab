@@ -365,6 +365,24 @@ return [
         'roles' => [],
     ],
     [
+        'slug' => 'plataforma-integraciones-otas',
+        'audience' => 'platform',
+        'module' => 'Operación',
+        'screen' => '/plataforma/integraciones/otas',
+        'title' => 'OTAs',
+        'summary' => 'Activa Viator, GetYourGuide y Civitatis para las agencias y guarda las credenciales de plataforma que cada OTA exige.',
+        'steps' => [
+            ['title' => 'Activar una OTA', 'text' => 'Pulsa editar en la tarjeta de la OTA, enciende «Ofrecer a las agencias» y elige el ambiente. Mientras esté apagada, las agencias la ven «Sin configurar».'],
+            ['title' => 'Credenciales', 'text' => 'GetYourGuide usa una sola cuenta de la plataforma: escribe el usuario y la contraseña que GetYourGuide usará para llamarnos y los de su API. Viator y Civitatis no necesitan credenciales aquí: cada agencia pone su clave o emite su token.'],
+            ['title' => 'Probar', 'text' => 'En GetYourGuide pulsa «Probar» para llamar a su API con la cuenta guardada. El resultado queda en la tarjeta y en la auditoría.'],
+        ],
+        'faqs' => [
+            ['question' => '¿Qué falta para salir a producción?', 'answer' => 'Viator certifica cada conexión antes de abrirla; GetYourGuide entrega la cuenta de integrador tras revisar las pruebas; Civitatis activa la conexión OCTO desde el Destination Manager de cada agencia.'],
+        ],
+        'keywords' => ['ota', 'viator', 'getyourguide', 'civitatis', 'credenciales', 'integracion'],
+        'roles' => [],
+    ],
+    [
         'slug' => 'plataforma-usuarios',
         'audience' => 'platform',
         'module' => 'Administración',
@@ -471,7 +489,7 @@ return [
         'summary' => 'El nombre y el logo de {producto}, los colores y el diseño de tarjetas de la consola de plataforma. Cada agencia personaliza su back-office por separado.',
         'steps' => [
             ['title' => 'Cambiar el nombre del producto', 'text' => 'En Nombre del producto escribe el nombre comercial, la razón social y el nombre del asistente de la landing. La vista previa muestra el menú, la pestaña y el saludo del asistente; «Guardar nombre» lo aplica al momento en la consola, el back-office de las agencias, la landing, los correos y los PDF, y cada campo cambiado queda en el historial. Con la razón social vacía se usa la del emisor de facturación.'],
-            ['title' => 'Elegir el logo de {producto}', 'text' => 'En Logo de {producto} pulsa Tocapu o Marca del kit 2.13. El cambio se aplica al momento en el menú, el inicio de sesión, la landing y el ícono de la pestaña, y queda en el historial.'],
+            ['title' => 'Elegir el logo de {producto}', 'text' => 'En Logo de {producto} elige el logotipo oficial, Montañas y sol o Marca del kit 2.13. El cambio se aplica al momento en el menú, el inicio de sesión, la landing y el ícono de la pestaña, y queda en el historial.'],
             ['title' => 'Elegir los colores de la consola', 'text' => 'Define el color principal, el de acento y el del menú con las muestras o un código hexadecimal. Si el contraste no alcanza 4.5 : 1, aparece una sugerencia que puedes aplicar con «Usar».'],
             ['title' => 'Elegir el diseño de tarjetas', 'text' => 'Selecciona el estilo en Diseño de las tarjetas y revisa la vista previa, que muestra cómo lo verá el equipo de la plataforma.'],
             ['title' => 'Guardar o volver al original', 'text' => '«Guardar apariencia» aplica los cambios y «Descartar cambios» los deshace. «Restablecer» recupera la apariencia predeterminada y pide un motivo.'],
@@ -479,7 +497,7 @@ return [
         'faqs' => [
             ['question' => '¿Cambia también la apariencia de las agencias?', 'answer' => 'Los colores y las tarjetas no: solo cambian la consola, y cada agencia elige los suyos en su propia Personalización. El logo de {producto} sí se ve en todo el sistema; el sitio de cada agencia sigue con su propio logo.'],
             ['question' => '¿Dónde veo quién cambió la apariencia?', 'answer' => 'En el historial al pie de la página y en Auditoría.'],
-            ['question' => '¿Por qué no se activa «Guardar apariencia»?', 'answer' => 'Solo se activa cuando hay cambios y los tres colores tienen un código hexadecimal válido de seis dígitos, como #26357a.'],
+            ['question' => '¿Por qué no se activa «Guardar apariencia»?', 'answer' => 'Solo se activa cuando hay cambios y los tres colores tienen un código hexadecimal válido de seis dígitos, como #023577.'],
         ],
         'keywords' => ['colores', 'tema', 'apariencia', 'consola', 'marca', 'logo'],
         'roles' => [],

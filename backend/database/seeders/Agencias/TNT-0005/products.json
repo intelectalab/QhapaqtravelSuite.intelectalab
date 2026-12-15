@@ -1,0 +1,1794 @@
+[
+  {
+    "id": "PRD-101",
+    "code": "TRU-CHA-HD",
+    "sku": "RN-TRU-001",
+    "name": "Chan Chan, Huaca Esmeralda y Huanchaco",
+    "internalName": "Chan Chan HD",
+    "type": "TOUR",
+    "category": "Cultural",
+    "subcategory": "Arqueología",
+    "destId": "D54",
+    "secondary": [
+      "D56",
+      "D53"
+    ],
+    "status": "ACTIVE",
+    "short": "La ciudadela de barro más grande de América y los caballitos de totora de Huanchaco en una mañana.",
+    "long": "Recorrido guiado por el Palacio Nik An de Chan Chan, la Huaca Esmeralda y la Huaca Arco Iris. Terminamos en el balneario de Huanchaco para ver a los pescadores con sus caballitos de totora.",
+    "durationValue": 5,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 2,
+    "maxPax": 15,
+    "minAge": 0,
+    "maxAge": 90,
+    "advMin": 1,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": true
+    },
+    "markupPct": 37,
+    "components": [
+      {
+        "serviceId": "SRV-101",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 09:00"
+      },
+      {
+        "serviceId": "SRV-102",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-103",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-105",
+        "qty": 1,
+        "unit": "pax",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": "Opcional según oleaje"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Chan Chan y Huanchaco",
+        "items": [
+          {
+            "time": "09:00",
+            "activity": "Recojo en hoteles del Centro Histórico de Trujillo",
+            "type": "Transporte",
+            "location": "Trujillo"
+          },
+          {
+            "time": "09:30",
+            "activity": "Visita guiada a la Huaca Esmeralda",
+            "type": "Guía",
+            "location": "La Esperanza"
+          },
+          {
+            "time": "10:15",
+            "activity": "Palacio Nik An y museo de sitio de Chan Chan",
+            "type": "Guía",
+            "location": "Chan Chan"
+          },
+          {
+            "time": "12:15",
+            "activity": "Caballitos de totora y muelle de Huanchaco",
+            "type": "Actividad",
+            "location": "Huanchaco"
+          },
+          {
+            "time": "14:00",
+            "activity": "Retorno a Trujillo",
+            "type": "Transporte",
+            "location": "Trujillo"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte turístico",
+      "Guía oficial",
+      "Entradas a Chan Chan, Huaca Esmeralda y Huaca Arco Iris"
+    ],
+    "exclusions": [
+      "Almuerzo",
+      "Paseo en caballito de totora (opcional)",
+      "Propinas"
+    ],
+    "requirements": [
+      "Documento de identidad para la entrada",
+      "Bloqueador y gorra"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+      "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-001",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 75,
+        "price": 120,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-01",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-002",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 55,
+        "price": 90,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-01",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-102",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-09-13",
+        "user": "U01",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Chan Chan, Huaca Esmeralda y Huanchaco",
+          "type": "TOUR",
+          "category": "Cultural",
+          "subcategory": "Arqueología",
+          "destId": "D54",
+          "durationValue": 5,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-101",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 09:00"
+            },
+            {
+              "serviceId": "SRV-102",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-103",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-105",
+              "qty": 1,
+              "unit": "pax",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": "Opcional según oleaje"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Chan Chan y Huanchaco",
+              "items": [
+                {
+                  "time": "09:00",
+                  "activity": "Recojo en hoteles del Centro Histórico de Trujillo",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                },
+                {
+                  "time": "09:30",
+                  "activity": "Visita guiada a la Huaca Esmeralda",
+                  "type": "Guía",
+                  "location": "La Esperanza"
+                },
+                {
+                  "time": "10:15",
+                  "activity": "Palacio Nik An y museo de sitio de Chan Chan",
+                  "type": "Guía",
+                  "location": "Chan Chan"
+                },
+                {
+                  "time": "12:15",
+                  "activity": "Caballitos de totora y muelle de Huanchaco",
+                  "type": "Actividad",
+                  "location": "Huanchaco"
+                },
+                {
+                  "time": "14:00",
+                  "activity": "Retorno a Trujillo",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-001",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 75,
+              "price": 120,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-01",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-002",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 55,
+              "price": 90,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-01",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+            "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Transporte turístico",
+            "Guía oficial",
+            "Entradas a Chan Chan, Huaca Esmeralda y Huaca Arco Iris"
+          ],
+          "exclusions": [
+            "Almuerzo",
+            "Paseo en caballito de totora (opcional)",
+            "Propinas"
+          ],
+          "markupPct": 37
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Chan Chan, Huaca Esmeralda y Huanchaco",
+      "description": "La ciudadela de barro más grande de América y los caballitos de totora de Huanchaco en una mañana.",
+      "slug": "tru-cha-hd"
+    },
+    "faqs": [
+      {
+        "q": "¿El paseo en caballito de totora está incluido?",
+        "a": "Es opcional y se paga en el muelle; depende del estado del mar."
+      }
+    ],
+    "hue": 32,
+    "seasons": [],
+    "createdAt": "2026-09-13",
+    "updatedAt": "2026-09-13",
+    "gallery": [
+      {
+        "hue": 32,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 62,
+        "label": "Recorrido"
+      }
+    ],
+    "availCfg": {
+      "capacity": 15,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 75,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "infantAllowed": true,
+      "maxChildrenPerAdult": 3,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Infantes hasta 2 años sin costo, viajan en brazos."
+    },
+    "payment": {
+      "modes": [
+        "total"
+      ],
+      "depositPct": 100,
+      "balanceDueDays": 0
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en hotel del Centro Histórico de Trujillo",
+        "Plaza de Armas de Trujillo (punto de encuentro)"
+      ]
+    }
+  },
+  {
+    "id": "PRD-102",
+    "code": "TRU-HSL-HD",
+    "sku": "RN-TRU-002",
+    "name": "Huacas del Sol y de la Luna y Trujillo colonial",
+    "internalName": "Huacas + City",
+    "type": "TOUR",
+    "category": "Cultural",
+    "subcategory": "City Tours",
+    "destId": "D55",
+    "secondary": [
+      "D53"
+    ],
+    "status": "ACTIVE",
+    "short": "Los murales policromos de la Huaca de la Luna y las casonas del centro de Trujillo.",
+    "long": "Visita al templo mochica de la Huaca de la Luna y al Museo Huacas de Moche, con vista a la Huaca del Sol. Por la tarde, Plaza de Armas, Casa de la Emancipación y Catedral de Trujillo.",
+    "durationValue": 4,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 2,
+    "maxPax": 15,
+    "minAge": 0,
+    "maxAge": 90,
+    "advMin": 1,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 37,
+    "components": [
+      {
+        "serviceId": "SRV-101",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 14:30"
+      },
+      {
+        "serviceId": "SRV-102",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-104",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Huacas de Moche y centro histórico",
+        "items": [
+          {
+            "time": "14:30",
+            "activity": "Recojo en hotel",
+            "type": "Transporte",
+            "location": "Trujillo"
+          },
+          {
+            "time": "15:00",
+            "activity": "Huaca de la Luna y Museo Huacas de Moche",
+            "type": "Guía",
+            "location": "Campiña de Moche"
+          },
+          {
+            "time": "17:00",
+            "activity": "Plaza de Armas, Catedral y Casa de la Emancipación",
+            "type": "Guía",
+            "location": "Trujillo"
+          },
+          {
+            "time": "18:30",
+            "activity": "Fin del servicio en el hotel",
+            "type": "Transporte",
+            "location": "Trujillo"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte turístico",
+      "Guía oficial",
+      "Entrada a Huaca de la Luna y museo"
+    ],
+    "exclusions": [
+      "Alimentación",
+      "Propinas"
+    ],
+    "requirements": [
+      "Documento de identidad"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+      "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-011",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 60,
+        "price": 95,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-01",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-101",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-09-13",
+        "user": "U01",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Huacas del Sol y de la Luna y Trujillo colonial",
+          "type": "TOUR",
+          "category": "Cultural",
+          "subcategory": "City Tours",
+          "destId": "D55",
+          "durationValue": 4,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-101",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 14:30"
+            },
+            {
+              "serviceId": "SRV-102",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-104",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Huacas de Moche y centro histórico",
+              "items": [
+                {
+                  "time": "14:30",
+                  "activity": "Recojo en hotel",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                },
+                {
+                  "time": "15:00",
+                  "activity": "Huaca de la Luna y Museo Huacas de Moche",
+                  "type": "Guía",
+                  "location": "Campiña de Moche"
+                },
+                {
+                  "time": "17:00",
+                  "activity": "Plaza de Armas, Catedral y Casa de la Emancipación",
+                  "type": "Guía",
+                  "location": "Trujillo"
+                },
+                {
+                  "time": "18:30",
+                  "activity": "Fin del servicio en el hotel",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-011",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 60,
+              "price": 95,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-01",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+            "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Transporte turístico",
+            "Guía oficial",
+            "Entrada a Huaca de la Luna y museo"
+          ],
+          "exclusions": [
+            "Alimentación",
+            "Propinas"
+          ],
+          "markupPct": 37
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Huacas del Sol y de la Luna y Trujillo colonial",
+      "description": "Los murales policromos de la Huaca de la Luna y las casonas del centro de Trujillo.",
+      "slug": "tru-hsl-hd"
+    },
+    "faqs": [],
+    "hue": 18,
+    "seasons": [],
+    "createdAt": "2026-09-13",
+    "updatedAt": "2026-09-13",
+    "gallery": [
+      {
+        "hue": 18,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 48,
+        "label": "Recorrido"
+      }
+    ],
+    "availCfg": {
+      "capacity": 15,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-103",
+    "code": "TRU-BRU-FD",
+    "sku": "RN-TRU-003",
+    "name": "Complejo El Brujo y Señora de Cao Full Day",
+    "internalName": "El Brujo FD",
+    "type": "EXCURSIÓN",
+    "category": "Cultural",
+    "subcategory": "Arqueología",
+    "destId": "D57",
+    "secondary": [
+      "D53"
+    ],
+    "status": "ACTIVE",
+    "short": "La Huaca Cao Viejo y la momia de la Señora de Cao, gobernante mochica, en el valle de Chicama.",
+    "long": "Excursión al Complejo Arqueológico El Brujo, en Magdalena de Cao: frisos de la Huaca Cao Viejo y el Museo Cao, donde se exhibe el ajuar de la Señora de Cao. Almuerzo marino de regreso en Huanchaco.",
+    "durationValue": 8,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 2,
+    "maxPax": 9,
+    "minAge": 0,
+    "maxAge": 85,
+    "advMin": 2,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 36,
+    "components": [
+      {
+        "serviceId": "SRV-108",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 08:00"
+      },
+      {
+        "serviceId": "SRV-115",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-107",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-106",
+        "qty": 1,
+        "unit": "pax",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Trujillo — El Brujo — Huanchaco",
+        "items": [
+          {
+            "time": "08:00",
+            "activity": "Salida desde Trujillo por la Panamericana Norte",
+            "type": "Transporte",
+            "location": "Trujillo"
+          },
+          {
+            "time": "09:30",
+            "activity": "Huaca Cao Viejo y frisos mochicas",
+            "type": "Guía",
+            "location": "Magdalena de Cao"
+          },
+          {
+            "time": "11:00",
+            "activity": "Museo Cao y la Señora de Cao",
+            "type": "Entrada",
+            "location": "Magdalena de Cao"
+          },
+          {
+            "time": "13:30",
+            "activity": "Almuerzo marino",
+            "type": "Alimentación",
+            "location": "Huanchaco"
+          },
+          {
+            "time": "16:00",
+            "activity": "Retorno al hotel",
+            "type": "Transporte",
+            "location": "Trujillo"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte privado en van",
+      "Guía oficial",
+      "Entrada al complejo y museo",
+      "Almuerzo marino"
+    ],
+    "exclusions": [
+      "Bebidas",
+      "Propinas"
+    ],
+    "requirements": [
+      "Documento de identidad",
+      "Ropa ligera y bloqueador"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+      "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-021",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 115,
+        "price": 180,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-01",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-09-14",
+        "user": "U01",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Complejo El Brujo y Señora de Cao Full Day",
+          "type": "EXCURSIÓN",
+          "category": "Cultural",
+          "subcategory": "Arqueología",
+          "destId": "D57",
+          "durationValue": 8,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-108",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 08:00"
+            },
+            {
+              "serviceId": "SRV-115",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-107",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-106",
+              "qty": 1,
+              "unit": "pax",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Trujillo — El Brujo — Huanchaco",
+              "items": [
+                {
+                  "time": "08:00",
+                  "activity": "Salida desde Trujillo por la Panamericana Norte",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                },
+                {
+                  "time": "09:30",
+                  "activity": "Huaca Cao Viejo y frisos mochicas",
+                  "type": "Guía",
+                  "location": "Magdalena de Cao"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Museo Cao y la Señora de Cao",
+                  "type": "Entrada",
+                  "location": "Magdalena de Cao"
+                },
+                {
+                  "time": "13:30",
+                  "activity": "Almuerzo marino",
+                  "type": "Alimentación",
+                  "location": "Huanchaco"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Retorno al hotel",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-021",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 115,
+              "price": 180,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-01",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+            "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Transporte privado en van",
+            "Guía oficial",
+            "Entrada al complejo y museo",
+            "Almuerzo marino"
+          ],
+          "exclusions": [
+            "Bebidas",
+            "Propinas"
+          ],
+          "markupPct": 36
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Complejo El Brujo y Señora de Cao Full Day",
+      "description": "La Huaca Cao Viejo y la momia de la Señora de Cao, gobernante mochica, en el valle de Chicama.",
+      "slug": "tru-bru-fd"
+    },
+    "faqs": [],
+    "hue": 40,
+    "seasons": [],
+    "createdAt": "2026-09-14",
+    "updatedAt": "2026-09-14",
+    "gallery": [
+      {
+        "hue": 40,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 70,
+        "label": "Recorrido"
+      }
+    ],
+    "availCfg": {
+      "capacity": 9,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-104",
+    "code": "PIU-MAN-4D",
+    "sku": "RN-PIU-001",
+    "name": "Máncora 4D/3N — sol y playa con bus cama",
+    "internalName": "Máncora 4D3N",
+    "type": "PAQUETE",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D62",
+    "secondary": [
+      "D61"
+    ],
+    "status": "ACTIVE",
+    "short": "Tres noches frente al mar en Máncora con bus cama desde Trujillo y traslados incluidos.",
+    "long": "Paquete familiar a Máncora: bus cama ida y vuelta desde el terminal de Trujillo, tres noches en el Hotel Las Arenas de Máncora con desayuno y traslados entre su domicilio y el terminal.",
+    "durationValue": 4,
+    "durationUnit": "días",
+    "modality": "Privado",
+    "mainProviderId": "PRV-001",
+    "minPax": 1,
+    "maxPax": 8,
+    "minAge": 0,
+    "maxAge": 90,
+    "advMin": 3,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": true
+    },
+    "markupPct": 33,
+    "components": [
+      {
+        "serviceId": "SRV-114",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-109",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-110",
+        "qty": 1,
+        "unit": "noche",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": "3 noches, habitación doble"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Trujillo — Máncora",
+        "items": [
+          {
+            "time": "07:00",
+            "activity": "Recojo en domicilio y traslado al terminal terrestre",
+            "type": "Traslado",
+            "location": "Trujillo"
+          },
+          {
+            "time": "08:00",
+            "activity": "Bus cama Trujillo — Máncora",
+            "type": "Transporte",
+            "location": "Panamericana Norte"
+          },
+          {
+            "time": "17:30",
+            "activity": "Llegada y check-in en el hotel",
+            "type": "Hotel",
+            "location": "Máncora"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Día libre en Máncora",
+        "items": [
+          {
+            "time": "08:00",
+            "activity": "Desayuno en el hotel",
+            "type": "Alimentación",
+            "location": "Máncora"
+          },
+          {
+            "time": "10:00",
+            "activity": "Día libre de playa",
+            "type": "Libre",
+            "location": "Máncora"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Día libre — opcional Los Órganos y nado con tortugas en El Ñuro",
+        "items": [
+          {
+            "time": "08:00",
+            "activity": "Desayuno en el hotel",
+            "type": "Alimentación",
+            "location": "Máncora"
+          },
+          {
+            "time": "09:30",
+            "activity": "Día libre o excursión opcional",
+            "type": "Libre",
+            "location": "El Ñuro"
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Máncora — Trujillo",
+        "items": [
+          {
+            "time": "10:00",
+            "activity": "Check-out y salida al terminal",
+            "type": "Hotel",
+            "location": "Máncora"
+          },
+          {
+            "time": "10:30",
+            "activity": "Bus cama Máncora — Trujillo",
+            "type": "Transporte",
+            "location": "Panamericana Norte"
+          },
+          {
+            "time": "19:30",
+            "activity": "Traslado del terminal a su domicilio",
+            "type": "Traslado",
+            "location": "Trujillo"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Bus cama ida y vuelta",
+      "3 noches de hotel con desayuno",
+      "Traslados en Trujillo"
+    ],
+    "exclusions": [
+      "Almuerzos y cenas",
+      "Excursiones opcionales",
+      "Seguro de viaje"
+    ],
+    "requirements": [
+      "DNI de todos los pasajeros",
+      "Menores de edad viajan con sus padres o con permiso notarial"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad de bus y hotel.",
+      "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+      "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+      "advanceMin": "72 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-031",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 860,
+        "price": 1290,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-01",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-032",
+        "type": "Venta",
+        "segment": "Niño",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 705,
+        "price": 990,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-01",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-033",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 1080,
+        "price": 1490,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-04",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "POR_HABITACION",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-09-14",
+        "user": "U01",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Máncora 4D/3N — sol y playa con bus cama",
+          "type": "PAQUETE",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D62",
+          "durationValue": 4,
+          "durationUnit": "días",
+          "modality": "Privado",
+          "mainProviderId": "PRV-001",
+          "components": [
+            {
+              "serviceId": "SRV-114",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-109",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-110",
+              "qty": 1,
+              "unit": "noche",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": "3 noches, habitación doble"
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Trujillo — Máncora",
+              "items": [
+                {
+                  "time": "07:00",
+                  "activity": "Recojo en domicilio y traslado al terminal terrestre",
+                  "type": "Traslado",
+                  "location": "Trujillo"
+                },
+                {
+                  "time": "08:00",
+                  "activity": "Bus cama Trujillo — Máncora",
+                  "type": "Transporte",
+                  "location": "Panamericana Norte"
+                },
+                {
+                  "time": "17:30",
+                  "activity": "Llegada y check-in en el hotel",
+                  "type": "Hotel",
+                  "location": "Máncora"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Día libre en Máncora",
+              "items": [
+                {
+                  "time": "08:00",
+                  "activity": "Desayuno en el hotel",
+                  "type": "Alimentación",
+                  "location": "Máncora"
+                },
+                {
+                  "time": "10:00",
+                  "activity": "Día libre de playa",
+                  "type": "Libre",
+                  "location": "Máncora"
+                }
+              ]
+            },
+            {
+              "day": 3,
+              "title": "Día libre — opcional Los Órganos y nado con tortugas en El Ñuro",
+              "items": [
+                {
+                  "time": "08:00",
+                  "activity": "Desayuno en el hotel",
+                  "type": "Alimentación",
+                  "location": "Máncora"
+                },
+                {
+                  "time": "09:30",
+                  "activity": "Día libre o excursión opcional",
+                  "type": "Libre",
+                  "location": "El Ñuro"
+                }
+              ]
+            },
+            {
+              "day": 4,
+              "title": "Máncora — Trujillo",
+              "items": [
+                {
+                  "time": "10:00",
+                  "activity": "Check-out y salida al terminal",
+                  "type": "Hotel",
+                  "location": "Máncora"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Bus cama Máncora — Trujillo",
+                  "type": "Transporte",
+                  "location": "Panamericana Norte"
+                },
+                {
+                  "time": "19:30",
+                  "activity": "Traslado del terminal a su domicilio",
+                  "type": "Traslado",
+                  "location": "Trujillo"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-031",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 860,
+              "price": 1290,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-01",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-032",
+              "type": "Venta",
+              "segment": "Niño",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 705,
+              "price": 990,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-01",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-033",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 1080,
+              "price": 1490,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-04",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 15 días antes. 50% entre 14 y 7 días. 100% dentro de 7 días o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 10 días antes, sujetos a disponibilidad de bus y hotel.",
+            "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+            "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+            "advanceMin": "72 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Bus cama ida y vuelta",
+            "3 noches de hotel con desayuno",
+            "Traslados en Trujillo"
+          ],
+          "exclusions": [
+            "Almuerzos y cenas",
+            "Excursiones opcionales",
+            "Seguro de viaje"
+          ],
+          "markupPct": 33
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Máncora 4D/3N — sol y playa con bus cama",
+      "description": "Tres noches frente al mar en Máncora con bus cama desde Trujillo y traslados incluidos.",
+      "slug": "piu-man-4d"
+    },
+    "faqs": [],
+    "hue": 195,
+    "seasons": [],
+    "createdAt": "2026-09-14",
+    "updatedAt": "2026-09-14",
+    "gallery": [
+      {
+        "hue": 195,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 225,
+        "label": "Recorrido"
+      }
+    ],
+    "availCfg": {
+      "capacity": 8,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 3,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 77,
+      "infantMaxAge": 2,
+      "infantPays": false,
+      "infantAllowed": true,
+      "maxChildrenPerAdult": 2,
+      "maxInfantsPerAdult": 1,
+      "minAdults": 1,
+      "note": "Niños de 3 a 11 años comparten habitación con sus padres."
+    },
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 50,
+      "balanceDueDays": 10
+    },
+    "pickup": {
+      "required": true,
+      "askFlight": false,
+      "points": [
+        "Recojo en domicilio dentro de Trujillo",
+        "Terminal terrestre de Trujillo"
+      ]
+    }
+  },
+  {
+    "id": "PRD-105",
+    "code": "LAM-SIP-FD",
+    "sku": "RN-LAM-001",
+    "name": "Chiclayo y Señor de Sipán Full Day desde Trujillo",
+    "internalName": "Sipán FD",
+    "type": "EXCURSIÓN",
+    "category": "Cultural",
+    "subcategory": "Museos",
+    "destId": "D60",
+    "secondary": [
+      "D59"
+    ],
+    "status": "ACTIVE",
+    "short": "El Museo Tumbas Reales de Sipán y el centro de Chiclayo en un día desde Trujillo.",
+    "long": "Salida temprano hacia Lambayeque para visitar el Museo Tumbas Reales de Sipán, con el ajuar del Señor de Sipán. Almuerzo libre en Chiclayo, paseo por el Mercado Modelo y retorno a Trujillo por la noche.",
+    "durationValue": 14,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 2,
+    "maxPax": 9,
+    "minAge": 5,
+    "maxAge": 80,
+    "advMin": 3,
+    "advMax": 365,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 35,
+    "components": [
+      {
+        "serviceId": "SRV-111",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 05:30"
+      },
+      {
+        "serviceId": "SRV-115",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-113",
+        "qty": 1,
+        "unit": "pax",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Trujillo — Lambayeque — Chiclayo — Trujillo",
+        "items": [
+          {
+            "time": "05:30",
+            "activity": "Salida desde Trujillo",
+            "type": "Transporte",
+            "location": "Trujillo"
+          },
+          {
+            "time": "09:30",
+            "activity": "Museo Tumbas Reales de Sipán",
+            "type": "Entrada",
+            "location": "Lambayeque"
+          },
+          {
+            "time": "12:30",
+            "activity": "Almuerzo libre en Chiclayo",
+            "type": "Libre",
+            "location": "Chiclayo"
+          },
+          {
+            "time": "14:30",
+            "activity": "Plaza de Armas y Mercado Modelo",
+            "type": "Guía",
+            "location": "Chiclayo"
+          },
+          {
+            "time": "16:30",
+            "activity": "Retorno a Trujillo",
+            "type": "Transporte",
+            "location": "Trujillo"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte en van",
+      "Guía oficial",
+      "Entrada al Museo Tumbas Reales de Sipán"
+    ],
+    "exclusions": [
+      "Desayuno y almuerzo",
+      "Propinas"
+    ],
+    "requirements": [
+      "Documento de identidad"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+      "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+      "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+      "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+      "advanceMin": "24 horas",
+      "advanceMax": "365 días",
+      "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+      "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+    },
+    "rates": [
+      {
+        "id": "TAR-041",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 170,
+        "price": 260,
+        "validFrom": "2026-09-13",
+        "validTo": "2027-09-12",
+        "season": "TMP-01",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CUPOS",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-09-15",
+        "user": "U01",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Chiclayo y Señor de Sipán Full Day desde Trujillo",
+          "type": "EXCURSIÓN",
+          "category": "Cultural",
+          "subcategory": "Museos",
+          "destId": "D60",
+          "durationValue": 14,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-111",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 05:30"
+            },
+            {
+              "serviceId": "SRV-115",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-113",
+              "qty": 1,
+              "unit": "pax",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Trujillo — Lambayeque — Chiclayo — Trujillo",
+              "items": [
+                {
+                  "time": "05:30",
+                  "activity": "Salida desde Trujillo",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                },
+                {
+                  "time": "09:30",
+                  "activity": "Museo Tumbas Reales de Sipán",
+                  "type": "Entrada",
+                  "location": "Lambayeque"
+                },
+                {
+                  "time": "12:30",
+                  "activity": "Almuerzo libre en Chiclayo",
+                  "type": "Libre",
+                  "location": "Chiclayo"
+                },
+                {
+                  "time": "14:30",
+                  "activity": "Plaza de Armas y Mercado Modelo",
+                  "type": "Guía",
+                  "location": "Chiclayo"
+                },
+                {
+                  "time": "16:30",
+                  "activity": "Retorno a Trujillo",
+                  "type": "Transporte",
+                  "location": "Trujillo"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-041",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 170,
+              "price": 260,
+              "validFrom": "2026-09-13",
+              "validTo": "2027-09-12",
+              "season": "TMP-01",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 7 días antes. 50% entre 6 y 3 días. 100% dentro de 72 horas o no-show.",
+            "modify": "Cambios de fecha sin costo hasta 5 días antes, sujetos a disponibilidad.",
+            "noshow": "No-show se factura al 100%. Las entradas emitidas no son reembolsables.",
+            "refund": "Reembolsos en 7 días hábiles por el mismo medio de pago.",
+            "advanceMin": "24 horas",
+            "advanceMax": "365 días",
+            "penalties": "Según cronograma de cancelación; entradas y boletos emitidos no reembolsables.",
+            "dateChange": "Un cambio de fecha sin costo con 5 días de anticipación; luego aplica diferencia tarifaria."
+          },
+          "inclusions": [
+            "Transporte en van",
+            "Guía oficial",
+            "Entrada al Museo Tumbas Reales de Sipán"
+          ],
+          "exclusions": [
+            "Desayuno y almuerzo",
+            "Propinas"
+          ],
+          "markupPct": 35
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Chiclayo y Señor de Sipán Full Day desde Trujillo",
+      "description": "El Museo Tumbas Reales de Sipán y el centro de Chiclayo en un día desde Trujillo.",
+      "slug": "lam-sip-fd"
+    },
+    "faqs": [],
+    "hue": 28,
+    "seasons": [],
+    "createdAt": "2026-09-15",
+    "updatedAt": "2026-09-15",
+    "gallery": [
+      {
+        "hue": 28,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 58,
+        "label": "Recorrido"
+      }
+    ],
+    "availCfg": {
+      "capacity": 9,
+      "source": "interna"
+    }
+  }
+]

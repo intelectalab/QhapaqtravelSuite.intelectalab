@@ -122,7 +122,7 @@ final class RoomingWorkflow
         $this->audit->log('Rooming list', $list->reservation_code, 'confirmar', $list->status, 'confirmada');
     }
 
-    public function send(string $listId, User $actor): void
+    public function send(string $listId, User $actor, array $data = []): void
     {
         $list = $this->list($listId);
 
@@ -131,9 +131,30 @@ final class RoomingWorkflow
         }
 
         $this->ensureConsistent($list);
-        DB::table('ops_rooming_lists')->where('id', $list->id)->update(['status' => 'enviada', 'sent_at' => now(), 'sent_by' => $actor->getKey(), 'sent_version' => (int) $list->sent_version + 1, 'hotel_ack_at' => null, 'hotel_ack_by' => null, 'hotel_confirmed_at' => null, 'hotel_confirmed_by' => null, 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
-        $this->audit->log('Rooming list', $list->reservation_code, 'enviar_hotel', $list->status, 'enviada v'.((int) $list->sent_version + 1));
-        app(OpsMail::class)->rooming((string) $list->id);
+        $channel = ($data['channel'] ?? 'correo') === 'manual' ? 'manual' : 'correo';
+        $recipient = filled($data['recipient_email'] ?? null) ? mb_strtolower(trim((string) $data['recipient_email'])) : DB::table('catalog_providers')->where('id', $list->hotel_provider_id)->value('email');
+
+        if ($channel === 'correo' && ! filled($recipient)) {
+            throw ApiException::unprocessable('OPS-BR-34', 'El hotel no tiene correo registrado: escribe a quién se envía o registra un envío manual.', ['recipient_email' => ['Escribe el correo del hotel.']]);
+        }
+
+        $version = (int) $list->sent_version + 1;
+        DB::table('ops_rooming_lists')->where('id', $list->id)->update(['status' => 'enviada', 'sent_at' => now(), 'sent_by' => $actor->getKey(), 'sent_version' => $version, 'hotel_ack_at' => null, 'hotel_ack_by' => null, 'hotel_confirmed_at' => null, 'hotel_confirmed_by' => null, 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+        $this->audit->log('Rooming list', $list->reservation_code, $channel === 'manual' ? 'registrar_envio_manual' : 'enviar_hotel', $list->status, "enviada v{$version}", filled($recipient) ? ['destinatario' => $recipient] : null);
+        $message = $channel === 'correo' ? app(OpsMail::class)->rooming((string) $list->id, (string) $recipient) : null;
+        $counts = DB::table('ops_rooming_rooms as r')->leftJoin('ops_rooming_guests as g', 'g.room_id', '=', 'r.id')->where('r.rooming_list_id', $list->id)->selectRaw('count(distinct r.id) as rooms, count(g.id) as guests')->first();
+        DB::table('ops_rooming_sends')->insert([
+            'rooming_list_id' => $list->id,
+            'version' => $version,
+            'channel' => $channel,
+            'recipient_name' => filled($data['recipient_name'] ?? null) ? mb_substr(trim((string) $data['recipient_name']), 0, 150) : null,
+            'recipient_email' => filled($recipient) ? mb_substr((string) $recipient, 0, 190) : null,
+            'note' => filled($data['note'] ?? null) ? mb_substr(trim((string) $data['note']), 0, 300) : null,
+            'rooms' => (int) ($counts->rooms ?? 0),
+            'guests' => (int) ($counts->guests ?? 0),
+            'message_id' => $message,
+            'sent_by' => $actor->getKey(),
+        ]);
     }
 
     public function archive(string $listId, User $actor): void

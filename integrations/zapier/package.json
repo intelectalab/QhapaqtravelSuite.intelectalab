@@ -1,7 +1,7 @@
 {
-  "name": "rutamatriz-zapier",
+  "name": "kipucontrol-zapier",
   "version": "1.0.0",
-  "description": "Aplicación de Zapier de RutaMatriz: disparadores por webhooks REST hooks y acciones sobre la API.",
+  "description": "Aplicación de Zapier de KipuControl: disparadores por webhooks REST hooks y acciones sobre la API.",
   "main": "index.js",
   "private": true,
   "engines": {

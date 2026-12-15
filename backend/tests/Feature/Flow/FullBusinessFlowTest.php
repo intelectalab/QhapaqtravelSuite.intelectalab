@@ -610,7 +610,7 @@ function flujoPlataforma(): array
     $code = (string) test()->postJson('/api/v1/platform/tenants', [
         'commercial_name' => 'Sumaq Rutas',
         'legal_name' => 'Sumaq Rutas Viajes S.A.C.',
-        'ruc' => '20612345678',
+        'ruc' => '20612345679',
         'fiscal_address' => 'Av. El Sol 455, Cusco',
         'business_type' => 'Operador turístico',
         'subdomain' => 'sumaq-rutas',

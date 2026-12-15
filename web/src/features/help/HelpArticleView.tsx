@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/format";
 import { HelpArticleBody } from "./HelpArticleBody";
 import { HelpEditAction, HelpStatusActions, type HelpActionSet } from "./HelpArticleForms";
 import { HelpLinkList } from "./HelpButton";
+import { HelpReading } from "./helpSignals";
 
 export function HelpArticleView({ article, realm, actions, editing = false }: { article: HelpArticle; realm: HelpRealm; actions: HelpActionSet; editing?: boolean }) {
   const roles = article.roles.map((role) => article.options?.roles.find((option) => option.value === role)?.label ?? role);
@@ -32,6 +33,7 @@ export function HelpArticleView({ article, realm, actions, editing = false }: { 
         }
         actions={article.can_manage && article.status === "published" ? <HelpEditAction article={article} actions={actions} defaultOpen={editing} /> : undefined}
       />
+      <HelpReading realm={realm} slug={article.slug} enabled={!editing && article.status === "published"} />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="p-6">
           <HelpArticleBody summary={article.summary} steps={article.steps} faqs={article.faqs} />

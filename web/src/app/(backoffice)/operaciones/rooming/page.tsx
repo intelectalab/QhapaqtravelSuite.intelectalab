@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { TintTile } from "@/components/ui/Tinted";
-import { RoomingBoard, RoomingCreateAction, RoomingPrefillNotice } from "@/features/operations/Rooming";
+import { RoomingBoard, RoomingCreateAction, RoomingDayExport, RoomingPrefillNotice } from "@/features/operations/Rooming";
 import type { RoomingOverview } from "@/lib/operations";
 import { getResource } from "@/lib/server/resource";
 
@@ -24,7 +24,12 @@ export default async function RoomingPage() {
         title="Rooming list"
         subtitle="Quién duerme en cada habitación, lista por lista y hotel por hotel."
         info={<InfoTip>Un pasajero no puede ocupar dos habitaciones en fechas que se cruzan, y una habitación no se asigna a dos reservas a la vez en el mismo hotel.</InfoTip>}
-        actions={data.can.modify && data.candidates.length > 0 ? <RoomingCreateAction candidates={data.candidates} hotels={data.hotels} /> : undefined}
+        actions={
+          <>
+            {data.items.length > 0 && <RoomingDayExport today={data.today} />}
+            {data.can.modify && data.candidates.length > 0 && <RoomingCreateAction candidates={data.candidates} hotels={data.hotels} />}
+          </>
+        }
       />
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <TintTile icon={Hotel} label="Rooming lists" value={data.items.length} note={`${rooms} habitaciones`} info="Listas de habitaciones vigentes de todas las reservas, una por hotel o ciudad." />

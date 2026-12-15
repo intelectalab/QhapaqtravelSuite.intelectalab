@@ -66,7 +66,7 @@ SQL: `kit/database/40_fase3.sql`, bloque «v2.6». Todas las tablas de tenant ti
 | source_type, source_id | varchar(40), uuid | sí | Lead, cotización, conversación, importación |
 | user_id | uuid | sí | FK `iam_users` |
 | prompt | text | no | Texto del pedido (sin datos de tarjeta; ver SC-04) |
-| input_ref, output | jsonb | no / sí | Contexto enviado (ids, no datos completos) y respuesta estructurada |
+| input_ref, output | jsonb | no / sí | Contexto enviado (ids, no datos completos) y respuesta estructurada; al armar la cotización (SC-18) la salida guarda `quote_code` |
 | provider, model | varchar | no / sí | `fake` por defecto |
 | tokens_in, tokens_out, cost_usd | integer, integer, numeric(10,4) | no | Base del cupo mensual |
 | status | varchar(12) | no | CHECK IN ('pending','completed','failed','applied','discarded') |
@@ -189,6 +189,7 @@ Oferta de un `provider` ('amadeus','sabre','travelport','hotelbeds','otro') y `k
 | SC-15 | La exportación contable solo incluye períodos con comprobantes `aceptado` u `observado` y exige el plan de cuentas completo para los conceptos del alcance; si falta una cuenta → 422 `ACCOUNT_MAPPING_MISSING` | Service |
 | SC-16 | Una oferta externa vencida no se puede convertir. Al convertir la cotización, las ofertas `retenida` pasan a emitirse en el GDS o banco de camas y su costo entra como servicio de la reserva | Action |
 | SC-17 | Las alertas IA solo muestran datos que el rol ya puede ver: Ventas no recibe márgenes ni costos (SEC-BR-13) | Policy |
+| SC-18 | La cotización armada desde un borrador del asistente usa solo productos activos del catálogo y los precios del motor de tarifas (`QuoteBuilder`, `BigDecimal`): para los mismos servicios, fechas, pasajeros, cliente y moneda, los montos son idénticos a los del armado manual. El modelo nunca produce un precio y la cotización nace en borrador para que el vendedor la revise | Action |
 
 ## 6. API REST
 
@@ -198,6 +199,8 @@ Oferta de un `provider` ('amadeus','sabre','travelport','hotelbeds','otro') y `k
 | GET | `/api/v1/ai/requests/{id}` | ai.assistant.use | Estado y salida del pedido | — |
 | POST | `/api/v1/ai/requests/{id}/apply` | ai.assistant.use | Aplica el borrador (crea versión de cotización o mensaje en borrador) | Idempotency-Key |
 | POST | `/api/v1/ai/requests/{id}/discard` | ai.assistant.use | Descarta | — |
+| POST | `/api/v1/ai/requests/{id}/quote/preview` | ai.assistant.use (+ quotes.create) | Servicios del itinerario o del borrador con tarifa para `travel_from`, `pax` y `currency`, los que quedan fuera y los montos del motor de tarifas; no escribe | — |
+| POST | `/api/v1/ai/requests/{id}/quote` | ai.assistant.use (+ quotes.create) | Crea la cotización en borrador con esos servicios y los montos del armado manual (SC-18) | — |
 | GET | `/api/v1/ai/usage` | ai.assistant.use | Consumo del mes y cupo del plan | — |
 | GET | `/api/v1/reports/insights` | ai.insights.view | Alertas filtradas por estado y tipo | — |
 | POST | `/api/v1/reports/insights/{id}/resolve` | ai.insights.view | Marcar resuelta o descartada (`{status}`) | — |
@@ -259,6 +262,25 @@ Oferta de un `provider` ('amadeus','sabre','travelport','hotelbeds','otro') y `k
 | POST | `/api/v1/quotes/{id}/external-offers/search` | quotes.external_offers | Buscar aéreo, hotel, auto o seguro | — |
 | POST | `/api/v1/quotes/{id}/external-offers` | quotes.external_offers | Añadir una oferta a la cotización | Idempotency-Key |
 | DELETE | `/api/v1/quotes/{id}/external-offers/{offerId}` | quotes.external_offers | Quitar oferta | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| GET | `/api/v1/ai/context` | `ai.assistant.use` | Lectura de pantalla propia del producto (`crecimiento-b.ai.context`, AssistantController@context). | — |
+| GET | `/api/v1/catalog/imports` | `catalog.products.import` | Lectura de pantalla propia del producto (`crecimiento-b.catalog.imports.index`, CatalogImportController@index). | — |
+| GET | `/api/v1/marketplace/settlements` | `channels.marketplace.manage` | Canales › Marketplace B2B › Ventas y liquidaciones: liquidaciones donde la agencia vende o revende, con sus ventas, su reserva en la agencia, el saldo de las cuentas por cobrar (vendedor) o por pagar (revendedor) y, solo al vendedor, la tarifa de plataforma y su estado. Trae el periodo vigente y la fecha del próximo cierre. `channels.marketplace.manage`. | — |
+| GET | `/api/v1/quotes/{id}/external-offers` | `quotes.external_offers` | Lectura de pantalla propia del producto (`crecimiento-a.quotes.external-offers.index`, ExternalOfferController@index). | — |
+| POST | `/api/v1/ai/request-packs/purchase` | `admin.billing.manage` | Compra el paquete activo del plan (`admin.billing.manage`, `Idempotency-Key`). Lo suma a la suscripción (`ai_request_pack`) y amplía el cupo del mes. Sin paquete a la venta → 422 `AI_PACK_INACTIVE`. | `Idempotency-Key` |
+| POST | `/api/v1/channels/ota/bookings/{id}/cancelled-in-ota` | `channels.ota.manage` | Marca como hecha la cancelación pendiente en la OTA (`pendiente` → `hecha`). Otro estado → 409 `OTA_CANCEL_STATUS`. Audita `cancelar_en_ota`. `channels.ota.manage`. | — |
+| POST | `/api/v1/channels/ota/bookings/{id}/convert` | `channels.ota.manage` | Acción propia del producto (`crecimiento-b.channels.ota.bookings.convert`, OtaChannelController@convert). | `Idempotency-Key` |
+| POST | `/api/v1/help/assistant` | autenticado back-office | Pregunta al asistente de ayuda (fase 4, épica 43): `question` (3 a 500) y `path` opcional. Responde `answered`, `answer`, `sources` (artículos citados), `message`, `support_path` y `remaining_today`. Solo usa artículos publicados que el rol, la pantalla y el plan alcanzan. Regla `R-AI-HELP` apagada → 403 `RULE_NOT_IN_PLAN` (`required_permissions: [admin.settings.manage]`); tope diario por persona → 429 `AI_HELP_DAILY_LIMIT`; cupo mensual de tipo `ayuda` agotado → 429 `AI_CREDITS_EXHAUSTED`; fallo del proveedor → 502 `AI_HELP_FAILED`. | rate limit |
+| POST | `/api/v1/inbox/whatsapp-templates/team` | `inbox.whatsapp.manage` | Agrega en borrador las plantillas de avisos al equipo que falten (`servicio_asignado`, `servicio_reasignado`, `servicio_liberado`, `incidencia_critica`) en la cuenta de WhatsApp conectada; responde 201 con `added` y el resumen de plantillas. Audita «Plantilla WhatsApp». `inbox.whatsapp.manage`. | — |
+| POST | `/api/v1/public/gift-cards/payment-session` | Público | Acción propia del producto (`public.crecimiento-a.gift-cards.session`, PublicPayController@giftCardSession). | — |
+| POST | `/api/v1/public/pay/{token}/payment-session` | Público | Acción propia del producto (`public.crecimiento-a.pay.session`, PublicPayController@linkSession). | — |
+| POST | `/api/v1/quotes/{id}/external-offers/{offerId}/hold` | `quotes.external_offers` | Acción propia del producto (`crecimiento-a.quotes.external-offers.hold`, ExternalOfferController@hold). | — |
 
 ## 7. Permisos y comportamiento por rol
 
@@ -346,6 +368,7 @@ Playwright: Ventas pide un itinerario de 4 días a Cusco y aplica el borrador; F
   - Los planes y el cupo usan `plan_rule_entitlements` y `usage_counters` (spec 13).
 - El marketplace se modela en plataforma porque cruza tenants: ninguna tabla de tenant referencia datos de otro tenant.
 - El prototipo navegable no tiene aún las pantallas de este módulo. Las rutas Next.js de §2 son la referencia para construirlas.
+- **Fase 4 (épica 16, armado de itinerario sobre el inventario propio).** Un itinerario o borrador de cotización terminado, sin cotización de origen, se convierte en una cotización en borrador (`POST /ai/requests/{id}/quote`). SC-18: el modelo solo elige y ordena productos del catálogo; los montos salen de `QuoteBuilder` con `BigDecimal`, igual que el armado manual, y un servicio sin tarifa para su fecha queda fuera y anotado. El pedido pasa a `applied` y su salida guarda `quote_code`.
 
 ## 12. Supuestos y puntos a validar con negocio
 

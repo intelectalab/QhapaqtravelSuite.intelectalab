@@ -15,6 +15,7 @@ use App\Domain\Platform\Support\PublicPlans;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Concurrency\IfMatch;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Fiscal\RucRule;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ final class SubscriptionController
         }
 
         $data = $request->validate([
-            'ruc' => ['required', 'regex:/^(10|15|17|20)[0-9]{9}$/'],
+            'ruc' => ['required', RucRule::unless($directory->currentBillingRuc())],
             'name' => ['required', 'string', 'max:200'],
             'address' => ['required', 'string', 'max:200'],
             'ubigeo' => ['nullable', 'digits:6'],
@@ -58,7 +59,7 @@ final class SubscriptionController
             'contact' => ['nullable', 'string', 'max:150'],
             'doc_type' => ['nullable', 'in:Factura,Boleta'],
         ], [
-            'ruc.*' => 'El RUC debe tener 11 dígitos y empezar con 10, 15, 17 o 20 (SUB-BR-09).',
+            'ruc.required' => 'Escribe el RUC de facturación (SUB-BR-09).',
             'name.*' => 'Escribe la razón social.',
             'address.*' => 'Escribe la dirección fiscal.',
             'ubigeo.*' => 'El ubigeo tiene 6 dígitos.',

@@ -22,11 +22,19 @@ dataset('recursos_de_negocio', [
     'conversación' => ['collab_conversations', '/api/v1/inbox/conversations', null],
 ]);
 
-const PLATFORM_TABLES_WITHOUT_RLS = ['platform_access_passes', 'platform_showcase_agencies', 'platform_funnel_events'];
+const PLATFORM_TABLES_WITHOUT_RLS = ['platform_access_passes', 'platform_showcase_agencies', 'platform_funnel_events', 'platform_ota_routes'];
 
 function isolationCode(string $table, ?string $code, string $column): string
 {
-    return $code ?? (string) withinTenant(tenantA(), fn () => DB::table($table)->orderBy($column)->value($column));
+    $inB = withinTenant(tenantB(), fn () => DB::table($table)->pluck($column)->map(fn ($value) => (string) $value)->all());
+    $candidates = withinTenant(tenantA(), fn () => DB::table($table)->orderBy($column)->pluck($column)->map(fn ($value) => (string) $value)->all());
+
+    return collect([$code, ...$candidates])->filter()->first(fn (string $value) => ! in_array($value, $inB, true)) ?? (string) $code;
+}
+
+function idsOfTenantA(string $table): array
+{
+    return withinTenant(tenantA(), fn () => DB::table($table)->pluck('id')->map(fn ($id) => (string) $id)->all());
 }
 
 it('X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pedir un recurso de A y queda auditado', function (string $table, string $route, ?string $code, string $column = 'code') {
@@ -43,6 +51,7 @@ it('X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pedir un recur
 
 it('X-01 / T-01: los listados de B no contienen filas de A', function (string $table, string $route, ?string $code = null, string $column = 'code') {
     $rowsA = withinTenant(tenantA(), fn () => DB::table($table)->pluck($column, 'id')->all());
+    $codesB = withinTenant(tenantB(), fn () => DB::table($table)->pluck($column)->map(fn ($value) => (string) $value)->all());
     expect($rowsA)->not->toBeEmpty();
     actingAsTenantBAdmin();
 
@@ -50,7 +59,10 @@ it('X-01 / T-01: los listados de B no contienen filas de A', function (string $t
 
     foreach ($rowsA as $id => $code) {
         expect($json)->not->toContain((string) $id);
-        expect($json)->not->toContain('"'.$code.'"');
+
+        if (! in_array((string) $code, $codesB, true)) {
+            expect($json)->not->toContain('"'.$code.'"');
+        }
     }
 })->with('recursos_de_negocio');
 
@@ -116,10 +128,14 @@ it('X-03: con kipucontrol_app y sin app.tenant_id un INSERT viola la política',
 });
 
 it('X-01: RLS aísla por sí sola aunque la consulta SQL directa no filtre por tenant', function () {
-    withinTenant(tenantB(), function () {
-        expect(DB::table('booking_reservations')->where('code', 'RES-2026-000348')->exists())->toBeFalse()
-            ->and(DB::table('quote_quotes')->count())->toBe(0)
-            ->and(DB::table('crm_clients')->whereIn('code', ['CLI-0001', 'CLI-0002'])->count())->toBe(0);
+    $ids = ['booking_reservations' => idsOfTenantA('booking_reservations'), 'quote_quotes' => idsOfTenantA('quote_quotes'), 'crm_clients' => idsOfTenantA('crm_clients')];
+    expect($ids['quote_quotes'])->not->toBeEmpty();
+
+    withinTenant(tenantB(), function () use ($ids) {
+        foreach ($ids as $table => $idsA) {
+            expect(DB::table($table)->whereIn('id', $idsA)->count())->toBe(0)
+                ->and(DB::table($table)->where('tenant_id', '<>', tenantB()->getKey())->count())->toBe(0);
+        }
     });
 });
 
@@ -164,10 +180,11 @@ it('X-04: un job con tenant serializado corre con app.tenant_id de su tenant y l
         public ?string $tenantId = null;
     };
     $job->tenantId = tenantB()->getKey();
+    $quotesA = idsOfTenantA('quote_quotes');
 
     $seen = (new RestoreTenantContext)->handle($job, fn () => [
         DB::selectOne("select current_setting('app.tenant_id', true) as tenant")->tenant,
-        DB::table('quote_quotes')->count(),
+        DB::table('quote_quotes')->whereIn('id', $quotesA)->count(),
     ]);
 
     expect($seen)->toBe([tenantB()->getKey(), 0])

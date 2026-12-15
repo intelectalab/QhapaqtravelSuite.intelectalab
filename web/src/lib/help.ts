@@ -79,18 +79,73 @@ export interface HelpScreen {
   more: HelpArticleSummary[];
   related: HelpArticleSummary[];
   can_manage: boolean;
+  assistant?: HelpAssistantStatus;
 }
+
+export interface HelpAssistantStatus {
+  enabled: boolean;
+  daily_limit?: number;
+  remaining_today?: number;
+  balance?: number | null;
+}
+
+export interface HelpAnswer {
+  answered: boolean;
+  answer: string;
+  sources: HelpArticleSummary[];
+  message: string | null;
+  support_path: string;
+  remaining_today: number;
+}
+
+export const HELP_ASK_URL = "/ayuda/preguntar";
 
 export interface HelpRealm {
   centerHref: string;
   screenUrl: string;
   articleUrl: string;
+  signalUrl: string | null;
   platform: boolean;
 }
 
-export const AGENCY_HELP: HelpRealm = { centerHref: "/ayuda", screenUrl: "/ayuda/pantalla", articleUrl: "/ayuda/articulo", platform: false };
+export const AGENCY_HELP: HelpRealm = { centerHref: "/ayuda", screenUrl: "/ayuda/pantalla", articleUrl: "/ayuda/articulo", signalUrl: "/ayuda/senal", platform: false };
 
-export const PLATFORM_HELP: HelpRealm = { centerHref: "/plataforma/ayuda", screenUrl: "/plataforma/ayuda/pantalla", articleUrl: "/plataforma/ayuda/articulo", platform: true };
+export const PLATFORM_HELP: HelpRealm = { centerHref: "/plataforma/ayuda", screenUrl: "/plataforma/ayuda/pantalla", articleUrl: "/plataforma/ayuda/articulo", signalUrl: null, platform: true };
+
+export type HelpSignal = { kind: "panel"; path: string } | { kind: "article"; slug: string; seconds: number };
+
+export interface FirstStep {
+  key: string;
+  title: string;
+  hint: string;
+  href: string;
+  help: { slug: string; title: string } | null;
+  done: boolean;
+}
+
+export interface FirstStepsList {
+  steps: FirstStep[];
+  done: number;
+  total: number;
+}
+
+export interface HelpInsights {
+  period: { days: number; since: string; options: number[] };
+  role: string | null;
+  roles: { value: string; label: string }[];
+  quick_exit_seconds: number;
+  totals: { panel: number; zero_search: number; resolved: number; article_open: number; article_quick_exit: number };
+  screens: { path: string; title: string | null; hits: number }[];
+  searches: { query: string; hits: number; last_day: string; roles: string[]; sources: string[] }[];
+  articles: { slug: string; title: string | null; opens: number; quick: number; rate: number }[];
+}
+
+export function isHelpSignal(value: unknown): value is HelpSignal {
+  if (value === null || typeof value !== "object") return false;
+  const signal = value as Record<string, unknown>;
+  if (signal.kind === "panel") return typeof signal.path === "string" && signal.path.startsWith("/") && signal.path.length <= 300;
+  return signal.kind === "article" && typeof signal.slug === "string" && /^[a-z0-9-]{1,80}$/.test(signal.slug) && typeof signal.seconds === "number" && Number.isInteger(signal.seconds) && signal.seconds >= 0 && signal.seconds <= 86400;
+}
 
 export type ErrorHelp = Schema<"ErrorHelp">;
 

@@ -1,0 +1,17 @@
+{
+  "id": "TNT-0003",
+  "name": "Costa Sur DMC S.A.C.",
+  "short": "Costa Sur DMC",
+  "ruc": "20605551234",
+  "country": "Perú",
+  "currency": "PEN",
+  "altCurrency": "USD",
+  "fx": 3.74,
+  "tz": "America/Lima",
+  "plan": "Professional",
+  "status": "activo",
+  "createdAt": "2026-03-02",
+  "taxPct": 18,
+  "rounding": "Redondeo a 0.10",
+  "logo": "CS"
+}

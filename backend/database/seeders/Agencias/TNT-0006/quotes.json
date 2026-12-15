@@ -1,0 +1,411 @@
+[
+  {
+    "id": "COT-2026-00031",
+    "clientId": "CLI-0003",
+    "oppId": null,
+    "title": "Club Cumbres — aclimatación agosto (6 pax)",
+    "status": "borrador",
+    "currentVersion": 1,
+    "validUntil": "2026-08-06",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-08-03",
+    "travelFrom": "2026-08-08",
+    "travelTo": "2026-08-09",
+    "pax": {
+      "adt": 6,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": null,
+    "token": "nt-q031",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-03",
+        "user": "U02",
+        "status": "borrador",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-08-08",
+            "qty": 1,
+            "pax": 6,
+            "unitCost": 95,
+            "unitPrice": 150,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-001",
+            "date": "2026-08-09",
+            "qty": 1,
+            "pax": 6,
+            "unitCost": 75,
+            "unitPrice": 120,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Borrador sin enviar: el club pidió esperar la confirmación de fechas.",
+        "snapshot": "PRD-001 v1.0 / PRD-003 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00029",
+    "clientId": "CLI-0008",
+    "oppId": "OPP-0004",
+    "title": "Lindqvist — Trekking Santa Cruz agosto",
+    "status": "vencida",
+    "currentVersion": 1,
+    "validUntil": "2026-07-20",
+    "currency": "USD",
+    "owner": "U02",
+    "createdAt": "2026-07-05",
+    "travelFrom": "2026-08-05",
+    "travelTo": "2026-08-08",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-07-06 08:12",
+    "token": "nt-q029",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-07-05",
+        "user": "U02",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-004",
+            "date": "2026-08-05",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 250,
+            "unitPrice": 390,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Salida compartida sujeta a mínimo de 2 pax.",
+        "snapshot": "PRD-004 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00024",
+    "clientId": "CLI-0003",
+    "oppId": "OPP-0003",
+    "title": "Club Cumbres — aclimatación Churup y Laguna 69",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-06-05",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-05-25",
+    "travelFrom": "2026-07-04",
+    "travelTo": "2026-07-05",
+    "pax": {
+      "adt": 8,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-05-26 09:40",
+    "token": "nt-q024",
+    "approvedAt": "2026-05-31 20:15",
+    "approvedBy": "Martín Arbulú (cliente)",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-05-25",
+        "user": "U02",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-07-04",
+            "qty": 1,
+            "pax": 8,
+            "unitCost": 95,
+            "unitPrice": 150,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-001",
+            "date": "2026-07-05",
+            "qty": 1,
+            "pax": 8,
+            "unitCost": 75,
+            "unitPrice": 120,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios con IGV incluido. Saldo a 30 días.",
+        "snapshot": "PRD-001 v1.0 / PRD-003 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00022",
+    "clientId": "CLI-0001",
+    "oppId": null,
+    "title": "Brenner — Trekking Santa Cruz 4D/3N",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-05-29",
+    "currency": "USD",
+    "owner": "U02",
+    "createdAt": "2026-05-15",
+    "travelFrom": "2026-06-08",
+    "travelTo": "2026-06-11",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-05-15 21:03",
+    "token": "nt-q022",
+    "approvedAt": "2026-05-22 17:50",
+    "approvedBy": "Lukas Brenner (cliente)",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-05-15",
+        "user": "U02",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-004",
+            "date": "2026-06-08",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 250,
+            "unitPrice": 390,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Exportación de servicios: no afecta IGV.",
+        "snapshot": "PRD-004 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00018",
+    "clientId": "CLI-0007",
+    "oppId": "OPP-0002",
+    "title": "Colegio Andino — promoción Callejón de Huaylas",
+    "status": "rechazada",
+    "currentVersion": 1,
+    "validUntil": "2026-05-05",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-04-20",
+    "travelFrom": "2026-06-15",
+    "travelTo": "2026-06-17",
+    "pax": {
+      "adt": 48,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-04-21 10:30",
+    "token": "nt-q018",
+    "rejectedReason": "Eligieron una agencia de Trujillo con bus propio desde el colegio.",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-04-20",
+        "user": "U02",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-005",
+            "date": "2026-06-15",
+            "qty": 1,
+            "pax": 48,
+            "unitCost": 45,
+            "unitPrice": 70,
+            "segment": "Grupo"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-06-16",
+            "qty": 1,
+            "pax": 48,
+            "unitCost": 42,
+            "unitPrice": 65,
+            "segment": "Grupo"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Transporte Trujillo — Huaraz no incluido.",
+        "snapshot": "PRD-005 v1.0 / PRD-006 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00015",
+    "clientId": "CLI-0004",
+    "oppId": "OPP-0001",
+    "title": "Colegio Los Pinos — viaje de estudios",
+    "status": "convertida",
+    "currentVersion": 2,
+    "validUntil": "2026-03-20",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-03-05",
+    "travelFrom": "2026-04-23",
+    "travelTo": "2026-04-24",
+    "pax": {
+      "adt": 26,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-03-05 19:22",
+    "token": "nt-q015",
+    "approvedAt": "2026-03-11 20:05",
+    "approvedBy": "Hilda Paredes (cliente)",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-03-05",
+        "user": "U02",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-005",
+            "date": "2026-04-23",
+            "qty": 1,
+            "pax": 26,
+            "unitCost": 45,
+            "unitPrice": 70,
+            "segment": "Grupo"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-04-24",
+            "qty": 1,
+            "pax": 26,
+            "unitCost": 42,
+            "unitPrice": 65,
+            "segment": "Grupo"
+          },
+          {
+            "productId": "PRD-002",
+            "date": "2026-04-24",
+            "qty": 1,
+            "pax": 26,
+            "unitCost": 50,
+            "unitPrice": 75,
+            "segment": "Grupo"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Propuesta inicial de 3 excursiones.",
+        "snapshot": "PRD-002 v1.0 / PRD-005 v1.0 / PRD-006 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-03-10",
+        "user": "U02",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-005",
+            "date": "2026-04-23",
+            "qty": 1,
+            "pax": 26,
+            "unitCost": 45,
+            "unitPrice": 70,
+            "segment": "Grupo"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-04-24",
+            "qty": 1,
+            "pax": 26,
+            "unitCost": 42,
+            "unitPrice": 65,
+            "segment": "Grupo"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "El comité de padres retiró Pastoruri por la altitud.",
+        "snapshot": "PRD-005 v1.0 / PRD-006 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00010",
+    "clientId": "CLI-0006",
+    "oppId": null,
+    "title": "Valverde — Pastoruri y Llanganuco",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-01-30",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-01-20",
+    "travelFrom": "2026-02-14",
+    "travelTo": "2026-02-15",
+    "pax": {
+      "adt": 3,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-01-20 21:48",
+    "token": "nt-q010",
+    "approvedAt": "2026-01-25 22:10",
+    "approvedBy": "Mariana Valverde (cliente)",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-01-20",
+        "user": "U02",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-02-14",
+            "qty": 1,
+            "pax": 3,
+            "unitCost": 55,
+            "unitPrice": 90,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-02-15",
+            "qty": 1,
+            "pax": 3,
+            "unitCost": 48,
+            "unitPrice": 80,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 40,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios con IGV incluido.",
+        "snapshot": "PRD-002 v1.0 / PRD-006 v1.0"
+      }
+    ]
+  }
+]

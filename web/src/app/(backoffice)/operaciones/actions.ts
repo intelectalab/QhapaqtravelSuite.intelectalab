@@ -51,7 +51,9 @@ const STEPS: Record<string, Step> = {
   assign_release: { path: (assignment) => `/ops/assignments/${id(assignment)}/release`, method: "POST", failure: "No pudimos liberar los recursos." },
   alternative_accept: { path: (response) => `/ops/supplier-responses/${id(response)}/accept`, method: "POST", fields: ["confirmation_code", "note"], failure: "No pudimos aceptar la alternativa." },
   alternative_reject: { path: (response) => `/ops/supplier-responses/${id(response)}/reject`, method: "POST", fields: ["note"], failure: "No pudimos registrar la respuesta." },
-  guide_save: { path: (resource) => (resource ? `/ops/resources/guide/${id(resource)}` : "/ops/resources/guide"), method: "POST", fields: ["full_name", "license_number", "rating", "phone", "status", "user_id"], lists: ["languages"], failure: "No pudimos guardar el guía." },
+  guide_save: { path: (resource) => (resource ? `/ops/resources/guide/${id(resource)}` : "/ops/resources/guide"), method: "POST", fields: ["full_name", "license_number", "rating", "phone", "status", "user_id"], lists: ["languages", "specialties"], failure: "No pudimos guardar el guía." },
+  specialty_save: { path: (specialty) => (specialty ? `/ops/guide-specialties/${id(specialty)}` : "/ops/guide-specialties"), method: "POST", fields: ["name", "description"], failure: "No pudimos guardar la especialidad." },
+  specialty_delete: { path: (specialty) => `/ops/guide-specialties/${id(specialty)}`, method: "DELETE", failure: "No pudimos dar de baja la especialidad." },
   driver_save: { path: (resource) => (resource ? `/ops/resources/driver/${id(resource)}` : "/ops/resources/driver"), method: "POST", fields: ["full_name", "license_number", "license_class", "license_expires_on", "phone", "status", "user_id"], failure: "No pudimos guardar el conductor." },
   vehicle_save: { path: (resource) => (resource ? `/ops/resources/vehicle/${id(resource)}` : "/ops/resources/vehicle"), method: "POST", fields: ["plate", "vehicle_type", "capacity", "provider_id", "soat_expires_on", "status"], failure: "No pudimos guardar el vehículo." },
   resource_archive: { path: (target) => `/ops/resources/${target}`, method: "DELETE", failure: "No pudimos dar de baja el recurso." },
@@ -60,7 +62,7 @@ const STEPS: Record<string, Step> = {
   room_save: { path: (target) => `/ops/rooming-lists/${target}`, method: "POST", fields: ["room_number", "room_type", "status"], lists: ["passenger_ids"], failure: "No pudimos guardar la habitación." },
   room_delete: { path: (target) => `/ops/rooming-lists/${target}`, method: "DELETE", failure: "No pudimos eliminar la habitación." },
   rooming_confirm: { path: (list) => `/ops/rooming-lists/${id(list)}/confirm`, method: "POST", failure: "No pudimos confirmar la rooming list." },
-  rooming_send: { path: (list) => `/ops/rooming-lists/${id(list)}/send`, method: "POST", failure: "No pudimos enviarla al hotel." },
+  rooming_send: { path: (list) => `/ops/rooming-lists/${id(list)}/send`, method: "POST", fields: ["channel", "recipient_email", "recipient_name", "note"], failure: "No pudimos enviarla al hotel." },
   voucher_issue: { path: () => "/ops/vouchers", method: "POST", fields: ["service_code", "provider_id", "note"], failure: "No pudimos emitir el voucher." },
   voucher_version: { path: (code) => `/ops/vouchers/${id(code)}/versions`, method: "POST", fields: ["reason"], failure: "No pudimos emitir la nueva versión." },
   voucher_redeem: { path: (code) => `/ops/vouchers/${id(code)}/redeem`, method: "POST", failure: "No pudimos marcarlo como utilizado." },
@@ -109,7 +111,7 @@ export async function uploadEvidence(scope: string, target: string, form: FormDa
   return { message: null, done: true };
 }
 
-const UPDATE_STEPS = new Set(["guide_save", "driver_save", "vehicle_save"]);
+const UPDATE_STEPS = new Set(["guide_save", "driver_save", "vehicle_save", "specialty_save"]);
 
 export async function opsStep(_state: OpsState, form: FormData): Promise<OpsState> {
   const name = String(form.get("step") ?? "");

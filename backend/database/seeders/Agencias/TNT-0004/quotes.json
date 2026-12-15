@@ -1,0 +1,786 @@
+[
+  {
+    "id": "COT-2026-00072",
+    "clientId": "CLI-0008",
+    "title": "Reunión anual de agentes — Colca 2D/1N (30 pax)",
+    "status": "vencida",
+    "currentVersion": 1,
+    "validUntil": "2026-07-31",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-07-06",
+    "travelFrom": "2026-08-20",
+    "travelTo": "2026-08-21",
+    "pax": {
+      "adt": 30,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-07-08 09:12",
+    "token": "ac-q00072",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-07-06",
+        "user": "U04",
+        "status": "vencida",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-08-20",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 520,
+            "unitPrice": 720,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-08-20",
+            "qty": 4,
+            "pax": 1,
+            "unitCost": 85,
+            "unitPrice": 150,
+            "segment": "Pasajero"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Sin respuesta del cliente antes del vencimiento.",
+        "snapshot": "PRD-003 v1.0 / PRD-005 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00071",
+    "clientId": "CLI-0005",
+    "title": "Incentivo Puno y Titicaca (20 pax)",
+    "status": "rechazada",
+    "currentVersion": 1,
+    "validUntil": "2026-07-15",
+    "currency": "PEN",
+    "owner": "U10",
+    "createdAt": "2026-06-22",
+    "travelFrom": "2026-08-06",
+    "travelTo": "2026-08-08",
+    "pax": {
+      "adt": 20,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-06-24 18:40",
+    "token": "ac-q00071",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-06-22",
+        "user": "U10",
+        "status": "rechazada",
+        "items": [
+          {
+            "productId": "PRD-006",
+            "date": "2026-08-06",
+            "qty": 1,
+            "pax": 20,
+            "unitCost": 980,
+            "unitPrice": 1350,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido.",
+        "snapshot": "PRD-006 v1.0"
+      }
+    ],
+    "oppId": "OPP-0048",
+    "rejectedReason": "Eligió otra agencia con tarifa aérea incluida"
+  },
+  {
+    "id": "COT-2026-00061",
+    "clientId": "CLI-0001",
+    "title": "Capacitación SSO — Colca 2D/1N (14 pax)",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-06-30",
+    "currency": "PEN",
+    "owner": "U03",
+    "createdAt": "2026-06-08",
+    "travelFrom": "2026-07-16",
+    "travelTo": "2026-07-17",
+    "pax": {
+      "adt": 14,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-06-09 10:02",
+    "token": "ac-q00061",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-06-08",
+        "user": "U03",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-07-16",
+            "qty": 1,
+            "pax": 14,
+            "unitCost": 520,
+            "unitPrice": 720,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-008",
+            "date": "2026-07-17",
+            "qty": 1,
+            "pax": 14,
+            "unitCost": 95,
+            "unitPrice": 140,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Crédito 30 días.",
+        "snapshot": "PRD-003 v1.0 / PRD-008 v1.0"
+      }
+    ],
+    "oppId": "OPP-0041",
+    "approvedAt": "2026-06-23 16:40",
+    "approvedBy": "Gisela Ponce Valdivia (cliente)"
+  },
+  {
+    "id": "COT-2026-00062",
+    "clientId": "CLI-0007",
+    "title": "Convención Minera del Sur — Arequipa 3D/2N (48 pax)",
+    "status": "convertida",
+    "currentVersion": 2,
+    "validUntil": "2026-08-10",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-06-01",
+    "travelFrom": "2026-09-09",
+    "travelTo": "2026-09-11",
+    "pax": {
+      "adt": 48,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-07-21 11:30",
+    "token": "ac-q00062",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-06-01",
+        "user": "U02",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-09-09",
+            "qty": 1,
+            "pax": 55,
+            "unitCost": 1150,
+            "unitPrice": 1590,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-002",
+            "date": "2026-09-11",
+            "qty": 1,
+            "pax": 55,
+            "unitCost": 70,
+            "unitPrice": 100,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Propuesta inicial para 55 participantes.",
+        "snapshot": "PRD-002 v1.0 / PRD-007 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-07-20",
+        "user": "U02",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-09-09",
+            "qty": 1,
+            "pax": 48,
+            "unitCost": 1150,
+            "unitPrice": 1590,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-002",
+            "date": "2026-09-11",
+            "qty": 1,
+            "pax": 48,
+            "unitCost": 70,
+            "unitPrice": 100,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Ajuste a 48 participantes confirmados.",
+        "snapshot": "PRD-002 v1.0 / PRD-007 v1.0"
+      }
+    ],
+    "oppId": "OPP-0042",
+    "approvedAt": "2026-08-05 12:10",
+    "approvedBy": "Martín Ugarte Bellido (cliente)"
+  },
+  {
+    "id": "COT-2026-00063",
+    "clientId": "CLI-0003",
+    "title": "Incentivo fuerza de ventas — Puno y Titicaca (16 pax)",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-09-05",
+    "currency": "PEN",
+    "owner": "U09",
+    "createdAt": "2026-08-10",
+    "travelFrom": "2026-09-28",
+    "travelTo": "2026-09-30",
+    "pax": {
+      "adt": 16,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-08-11 08:55",
+    "token": "ac-q00063",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-10",
+        "user": "U09",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-006",
+            "date": "2026-09-28",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 980,
+            "unitPrice": 1350,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido.",
+        "snapshot": "PRD-006 v1.0"
+      }
+    ],
+    "oppId": "OPP-0043",
+    "approvedAt": "2026-09-02 15:20",
+    "approvedBy": "Ricardo Salas Mostajo (cliente)"
+  },
+  {
+    "id": "COT-2026-00064",
+    "clientId": "CLI-0005",
+    "title": "Visita de directorio — Arequipa y Colca (8 pax)",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-09-20",
+    "currency": "PEN",
+    "owner": "U10",
+    "createdAt": "2026-08-28",
+    "travelFrom": "2026-10-06",
+    "travelTo": "2026-10-09",
+    "pax": {
+      "adt": 8,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-08-29 09:40",
+    "token": "ac-q00064",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-28",
+        "user": "U10",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-005",
+            "date": "2026-10-06",
+            "qty": 2,
+            "pax": 1,
+            "unitCost": 85,
+            "unitPrice": 150,
+            "segment": "Pasajero"
+          },
+          {
+            "productId": "PRD-001",
+            "date": "2026-10-06",
+            "qty": 1,
+            "pax": 8,
+            "unitCost": 85,
+            "unitPrice": 120,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-07",
+            "qty": 1,
+            "pax": 8,
+            "unitCost": 520,
+            "unitPrice": 720,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-008",
+            "date": "2026-10-08",
+            "qty": 1,
+            "pax": 8,
+            "unitCost": 95,
+            "unitPrice": 140,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-10-09",
+            "qty": 2,
+            "pax": 1,
+            "unitCost": 85,
+            "unitPrice": 150,
+            "segment": "Pasajero"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Vans exclusivas para directores.",
+        "snapshot": "PRD-001 v1.0 / PRD-003 v1.0 / PRD-005 v1.0 / PRD-008 v1.0"
+      }
+    ],
+    "approvedAt": "2026-09-11 17:05",
+    "approvedBy": "Beatriz Olaechea Prado (cliente)"
+  },
+  {
+    "id": "COT-2026-00065",
+    "clientId": "CLI-0001",
+    "title": "Incentivo supervisores destacados — Puno y Titicaca (10 pax)",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-10-10",
+    "currency": "PEN",
+    "owner": "U03",
+    "createdAt": "2026-09-10",
+    "travelFrom": "2026-11-12",
+    "travelTo": "2026-11-14",
+    "pax": {
+      "adt": 10,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-11 10:18",
+    "token": "ac-q00065",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-10",
+        "user": "U03",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-006",
+            "date": "2026-11-12",
+            "qty": 1,
+            "pax": 10,
+            "unitCost": 980,
+            "unitPrice": 1350,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido.",
+        "snapshot": "PRD-006 v1.0"
+      }
+    ],
+    "approvedAt": "2026-09-22 12:30",
+    "approvedBy": "Gisela Ponce Valdivia (cliente)"
+  },
+  {
+    "id": "COT-2026-00066",
+    "clientId": "CLI-0002",
+    "title": "Convención nacional de agencias — Arequipa 3D/2N (120 pax)",
+    "status": "negociacion",
+    "currentVersion": 3,
+    "validUntil": "2026-10-15",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-08-18",
+    "travelFrom": "2026-11-25",
+    "travelTo": "2026-11-27",
+    "pax": {
+      "adt": 120,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-26 18:22",
+    "token": "ac-q00066",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-18",
+        "user": "U04",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-11-25",
+            "qty": 1,
+            "pax": 120,
+            "unitCost": 1150,
+            "unitPrice": 1590,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-11-25",
+            "qty": 14,
+            "pax": 1,
+            "unitCost": 85,
+            "unitPrice": 150,
+            "segment": "Pasajero"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Propuesta inicial.",
+        "snapshot": "PRD-005 v1.0 / PRD-007 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-09-04",
+        "user": "U04",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-11-25",
+            "qty": 1,
+            "pax": 120,
+            "unitCost": 1150,
+            "unitPrice": 1590,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-11-25",
+            "qty": 14,
+            "pax": 1,
+            "unitCost": 85,
+            "unitPrice": 150,
+            "segment": "Pasajero"
+          },
+          {
+            "productId": "PRD-002",
+            "date": "2026-11-27",
+            "qty": 1,
+            "pax": 120,
+            "unitCost": 70,
+            "unitPrice": 100,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 3,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Se agrega campiña de cierre.",
+        "snapshot": "PRD-002 v1.0 / PRD-005 v1.0 / PRD-007 v1.0"
+      },
+      {
+        "v": 3,
+        "date": "2026-09-24",
+        "user": "U04",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-11-25",
+            "qty": 1,
+            "pax": 120,
+            "unitCost": 1150,
+            "unitPrice": 1590,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-11-25",
+            "qty": 14,
+            "pax": 1,
+            "unitCost": 85,
+            "unitPrice": 150,
+            "segment": "Pasajero"
+          },
+          {
+            "productId": "PRD-002",
+            "date": "2026-11-27",
+            "qty": 1,
+            "pax": 120,
+            "unitCost": 70,
+            "unitPrice": 100,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 5,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Descuento por volumen 5 % aprobado por gerencia.",
+        "snapshot": "PRD-002 v1.0 / PRD-005 v1.0 / PRD-007 v1.0"
+      }
+    ],
+    "oppId": "OPP-0045"
+  },
+  {
+    "id": "COT-2026-00067",
+    "clientId": "CLI-0009",
+    "title": "Integración reprogramada — campiña y picantería (25 pax)",
+    "status": "vista",
+    "currentVersion": 2,
+    "validUntil": "2026-10-08",
+    "currency": "PEN",
+    "owner": "U09",
+    "createdAt": "2026-09-21",
+    "travelFrom": "2026-10-24",
+    "travelTo": "2026-10-24",
+    "pax": {
+      "adt": 25,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-28 12:47",
+    "token": "ac-q00067",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-21",
+        "user": "U09",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-24",
+            "qty": 1,
+            "pax": 25,
+            "unitCost": 520,
+            "unitPrice": 720,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Opción Colca descartada por presupuesto.",
+        "snapshot": "PRD-003 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-09-25",
+        "user": "U09",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-002",
+            "date": "2026-10-24",
+            "qty": 1,
+            "pax": 25,
+            "unitCost": 70,
+            "unitPrice": 100,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-008",
+            "date": "2026-10-24",
+            "qty": 1,
+            "pax": 25,
+            "unitCost": 95,
+            "unitPrice": 140,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios por participante con IGV incluido. Programa de un día en Arequipa.",
+        "snapshot": "PRD-002 v1.0 / PRD-008 v1.0"
+      }
+    ],
+    "oppId": "OPP-0046"
+  },
+  {
+    "id": "COT-2026-00068",
+    "clientId": "CLI-0011",
+    "title": "Schulz — Arequipa ejecutivo y Colca (1 pax)",
+    "status": "enviada",
+    "currentVersion": 1,
+    "validUntil": "2026-10-10",
+    "currency": "USD",
+    "owner": "U09",
+    "createdAt": "2026-09-26",
+    "travelFrom": "2026-10-25",
+    "travelTo": "2026-10-27",
+    "pax": {
+      "adt": 1,
+      "chd": 0,
+      "inf": 0
+    },
+    "token": "ac-q00068",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-26",
+        "user": "U09",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-005",
+            "date": "2026-10-25",
+            "qty": 1,
+            "pax": 1,
+            "unitCost": 23,
+            "unitPrice": 45,
+            "segment": "Pasajero"
+          },
+          {
+            "productId": "PRD-001",
+            "date": "2026-10-25",
+            "qty": 1,
+            "pax": 1,
+            "unitCost": 23,
+            "unitPrice": 38,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-26",
+            "qty": 1,
+            "pax": 1,
+            "unitCost": 140,
+            "unitPrice": 215,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Precios en USD; exportación de servicios a no domiciliada, sin IGV.",
+        "snapshot": "PRD-001 v1.0 / PRD-003 v1.0 / PRD-005 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00069",
+    "clientId": "CLI-0006",
+    "title": "Convención de visitadores médicos 2027 (70 pax)",
+    "status": "borrador",
+    "currentVersion": 1,
+    "validUntil": "2026-10-27",
+    "currency": "PEN",
+    "owner": "U09",
+    "createdAt": "2026-09-27",
+    "travelFrom": "2027-03-10",
+    "travelTo": "2027-03-12",
+    "pax": {
+      "adt": 70,
+      "chd": 0,
+      "inf": 0
+    },
+    "token": "ac-q00069",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-27",
+        "user": "U09",
+        "status": "borrador",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2027-03-10",
+            "qty": 1,
+            "pax": 70,
+            "unitCost": 1150,
+            "unitPrice": 1590,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-004",
+            "date": "2027-03-12",
+            "qty": 1,
+            "pax": 70,
+            "unitCost": 110,
+            "unitPrice": 160,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Borrador: confirmar fechas con el área médica.",
+        "snapshot": "PRD-004 v1.0 / PRD-007 v1.0"
+      }
+    ],
+    "oppId": "OPP-0044"
+  },
+  {
+    "id": "COT-2026-00070",
+    "clientId": "CLI-0012",
+    "title": "Medina — Colca en familia 2D/1N (4 pax)",
+    "status": "borrador",
+    "currentVersion": 1,
+    "validUntil": "2026-10-20",
+    "currency": "PEN",
+    "owner": "U10",
+    "createdAt": "2026-09-28",
+    "travelFrom": "2026-11-07",
+    "travelTo": "2026-11-08",
+    "pax": {
+      "adt": 4,
+      "chd": 0,
+      "inf": 0
+    },
+    "token": "ac-q00070",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-28",
+        "user": "U10",
+        "status": "borrador",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-11-07",
+            "qty": 1,
+            "pax": 4,
+            "unitCost": 520,
+            "unitPrice": 790,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Feriado largo de noviembre.",
+        "snapshot": "PRD-003 v1.0"
+      }
+    ]
+  }
+]

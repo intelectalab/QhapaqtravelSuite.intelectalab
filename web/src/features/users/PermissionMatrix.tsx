@@ -110,7 +110,7 @@ function ModuleRows({ name, permissions, roles, matrix, canEdit, busy, onApply }
                     aria-label={`${PERMISSION_LABEL[permission] ?? permission} para ${role.name}`}
                     disabled={!canEdit || busy !== null}
                     onClick={() => onApply(role.code, [permission], !on, key)}
-                    className={cn("mx-auto grid h-5 w-5 place-items-center rounded-md border transition disabled:cursor-default", on ? "border-transparent bg-brand text-brand-fg" : "border-line bg-surface text-transparent", canEdit && "hover:scale-110")}
+                    className={cn("mx-auto grid h-5 w-5 place-items-center rounded-md border transition disabled:cursor-default", on ? "border-transparent bg-action text-white" : "border-line bg-surface text-transparent", canEdit && "hover:scale-110")}
                   >
                     <Check size={13} strokeWidth={3} />
                   </button>

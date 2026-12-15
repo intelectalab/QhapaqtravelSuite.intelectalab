@@ -15,6 +15,14 @@ final class PlanFeatureRules
             'min_plan' => 'Starter',
             'scope' => ['Cotizaciones', 'CRM', 'Bandeja'],
         ],
+        'R-AI-HELP' => [
+            'name' => 'Asistente de ayuda con IA',
+            'description' => 'Responde preguntas sobre cómo usar el sistema solo con los artículos de ayuda que el rol de cada persona puede ver, y cita el artículo. Se abre desde el botón de ayuda y nunca aparece solo. Usa su propio cupo mensual de preguntas, fijado por plan en la consola.',
+            'min_plan' => 'Starter',
+            'scope' => ['Ayuda'],
+            'default_enabled' => false,
+            'params' => ['dailyPerUser' => 20],
+        ],
         'R-PAY-LINKS' => [
             'name' => 'Links de pago',
             'description' => 'Crea y envía links para cobrar con Yape, Plin, Mercado Pago, PagoEfectivo o tarjeta en cuotas. Fuera del plan, los links ya enviados se pueden pagar hasta su vencimiento.',

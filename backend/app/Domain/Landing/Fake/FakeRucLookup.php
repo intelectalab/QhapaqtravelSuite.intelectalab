@@ -6,6 +6,7 @@ namespace App\Domain\Landing\Fake;
 
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Landing\Contracts\RucLookup;
+use App\Domain\Shared\Fiscal\Ruc;
 use Illuminate\Support\Facades\DB;
 
 final class FakeRucLookup implements RucLookup
@@ -41,20 +42,11 @@ final class FakeRucLookup implements RucLookup
 
     public static function checkDigit(string $first10): int
     {
-        $weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
-        $sum = 0;
-
-        foreach ($weights as $index => $weight) {
-            $sum += (int) $first10[$index] * $weight;
-        }
-
-        $digit = 11 - ($sum % 11);
-
-        return $digit === 10 ? 0 : ($digit === 11 ? 1 : $digit);
+        return Ruc::checkDigit($first10);
     }
 
     private function checksum(string $ruc): bool
     {
-        return (int) $ruc[10] === self::checkDigit(substr($ruc, 0, 10));
+        return Ruc::hasValidCheckDigit($ruc);
     }
 }

@@ -126,6 +126,7 @@ Restricción de ciclo y de nivel (hijo.level > padre.level): en `DestinationServ
 | valid_from | date | no | |
 | valid_to | date | no | `CHECK (valid_to >= valid_from)` |
 | status | varchar(20) | no | `CHECK (status IN ('activo','inactivo','vencido'))`; efectivo `vencido` si `valid_to < today` |
+| guide_specialties | uuid[] | no | default `{}`. Especialidades que el servicio exige al guía (`ops_guide_specialties.id`); la asignación avisa si el guía no las tiene |
 | deleted_at | timestamptz | sí | |
 Índices: `(tenant_id, provider_id)`, `(tenant_id, status)`, `(tenant_id, valid_to)`.
 
@@ -529,6 +530,49 @@ Permisos abreviados: `view`=`catalog.products.view`, `create`, `update`, `activa
 “Ruta proveedores” = `prov ∨ finance.payables ∨ update` (igual que `ACCESS`).
 
 ---
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/catalog/price-rules/{ref}` | (`catalog.products.manage_rates` o `catalog.products.view_profitability`) y `catalog.products.manage_rates` | Baja propia del producto (`catalog.price-rules.destroy`, PriceRuleController@destroy). | — |
+| DELETE | `/api/v1/catalog/products/{code}/route-stops/{stop}` | `catalog.products.view` y `catalog.products.update` | Quita la parada y renumera. `catalog.products.update`. | — |
+| DELETE | `/api/v1/catalog/products/{code}/translations/{locale}` | `catalog.products.view` y `catalog.products.update` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| DELETE | `/api/v1/catalog/products/{product}/rates/{ref}` | `catalog.products.view` y `catalog.products.manage_rates` | Quita una tarifa sin uso; 409 `CAT-RATE-IN-USE` si ya se cotizó o vendió. | — |
+| GET | `/api/v1/catalog/availability` | `catalog.allotments.manage` o `catalog.products.view_profitability` | Vista de disponibilidad de todos los productos en una pantalla; el contrato la da producto por producto. | — |
+| GET | `/api/v1/catalog/carousels/{id}` | `catalog.products.view` | Carrusel de un producto para el panel del módulo y la sección «Carrusel» de la ficha. | — |
+| GET | `/api/v1/catalog/carousels` | `catalog.products.view` | Módulo Catálogo › Carruseles: productos con fotos totales y visibles, portada y subdominio del sitio. | — |
+| GET | `/api/v1/catalog/products/form-options` | `catalog.products.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/catalog/products/{code}/editor` | `catalog.products.view` | Estado completo del asistente de edición (ficha, componentes, itinerario, tarifas, temporadas, disponibilidad, contenido, políticas, canales, resumen y checklist) en una sola llamada. | — |
+| GET | `/api/v1/catalog/products/{code}/overview` | `catalog.products.view` | Datos de las secciones de la ficha del producto (salidas, proveedores, relacionados, B2B, promociones, rentabilidad, personalización, versiones, historial y uso en ventas) en una sola llamada. Oculta costos, B2B e historial según el rol. | — |
+| GET | `/api/v1/catalog/products/{code}/route-stops` | `catalog.products.view` | Ficha del producto › Operación › Recorrido: paradas en orden (nombre, latitud y longitud opcionales) y el máximo (30). `catalog.products.view`. | — |
+| GET | `/api/v1/catalog/products/{code}/translations` | `catalog.products.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/catalog/products/{id}/media/{key}/file` | `catalog.products.view` | Sirve la foto subida en el back-office, también si está oculta. | — |
+| PATCH | `/api/v1/catalog/categories/{ref}/subcategories/{subId}` | `catalog.products.view` y `catalog.products.update` | Renombrar una subcategoría. Lo exige el criterio de CRUD completo. | — |
+| PATCH | `/api/v1/catalog/categories/{ref}` | `catalog.products.view` y `catalog.products.update` | Renombrar una categoría. Lo exige el criterio de CRUD completo. | — |
+| PATCH | `/api/v1/catalog/departures/{ref}` | `catalog.products.view` y `catalog.products.manage_availability` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/catalog/price-rules/{ref}` | (`catalog.products.manage_rates` o `catalog.products.view_profitability`) y `catalog.products.manage_rates` | Edición propia del producto (`catalog.price-rules.update`, PriceRuleController@update). | — |
+| PATCH | `/api/v1/catalog/product-types/{id}` | `catalog.products.view` y `catalog.products.update` | Renombrar un tipo y cambiar si requiere itinerario o componentes. El contrato solo permite crear y borrar; lo exige el criterio de CRUD completo. | — |
+| PATCH | `/api/v1/catalog/products/{code}/minimum-passengers` | `catalog.products.view` y `catalog.products.update` | Atajo desde la tarjeta «Costo por persona según el grupo»: cambia solo el mínimo de pasajeros (1 al máximo del producto) sin reenviar la ficha completa. Exige `lock_version` y audita el valor anterior y el nuevo. | — |
+| PATCH | `/api/v1/catalog/products/{code}/promotions/{ref}` | `channels.ecommerce.manage` o `catalog.products.update` | Editar una promoción (nombre, tipo, valor, canal, código, mínimo de pasajeros, vigencia). El contrato solo permite crear, pausar, activar y borrar; lo exige el criterio de CRUD completo. | — |
+| PATCH | `/api/v1/catalog/products/{code}/route-stops/{stop}` | `catalog.products.view` y `catalog.products.update` | Cambia nombre y coordenadas (las dos o ninguna). `catalog.products.update`. | — |
+| PATCH | `/api/v1/catalog/products/{id}/config-groups/{groupId}` | `catalog.products.update` | Renombra el grupo y reemplaza sus opciones (2 a 20, `label` y `price_delta`), con la misma validación que el `POST` del contrato. Nombre repetido → 422 `CAT-BR-30`. | — |
+| PATCH | `/api/v1/catalog/products/{id}/related/{relId}` | `catalog.products.update` | Cambia `relation` (Complementario, Alternativo, Upgrade, Cross-sell, Upsell). `relId` es el id de la relación o el código del producto relacionado, igual que el `DELETE` del contrato. | — |
+| POST | `/api/v1/catalog/departures/{ref}/cancel` | `catalog.products.view` y `catalog.products.manage_availability` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/catalog/departures/{ref}/close` | `catalog.products.view` y `catalog.products.manage_availability` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/catalog/products/preview` | `catalog.products.view` y (`catalog.products.create` o `catalog.products.update`) | Validación por paso del asistente PROC-014 («validación por paso», spec 02 §2): valida el payload de `POST /catalog/products` hasta el paso indicado, lo ejecuta dentro de una transacción que se revierte y devuelve el resumen y el checklist §42. No guarda nada. | — |
+| POST | `/api/v1/catalog/products/{code}/route-stops/reorder` | `catalog.products.view` y `catalog.products.update` | Recibe `ids` con todas las paradas en el nuevo orden; lista incompleta → 422 `CAT-RT-02`. `catalog.products.update`. | — |
+| POST | `/api/v1/catalog/products/{code}/route-stops` | `catalog.products.view` y `catalog.products.update` | Agrega una parada al final. Más de 30 → 422 `CAT-RT-01`; producto archivado → 409. Sube `lock_version` del producto y audita «Producto» `modificar`. `catalog.products.update`. | — |
+| POST | `/api/v1/catalog/products/{id}/media/reorder` | `catalog.products.update` | Recibe `ids` con todas las fotos del producto en el nuevo orden (cada una una sola vez) y guarda `sort_order`. Arrastrar y soltar en la ficha y en Catálogo › Carruseles. La portada sigue primero. Falta o sobra una foto → 422. | — |
+| POST | `/api/v1/catalog/seasons/{ref}/activate` | `catalog.products.view` y `catalog.products.manage_rates` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/catalog/seasons/{ref}/deactivate` | `catalog.products.view` y `catalog.products.manage_rates` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PUT | `/api/v1/catalog/products/{code}/channels` | `catalog.products.view` y `catalog.products.update` | Atajo de la pantalla para elegir los canales del producto (`is_published`; los canales públicos exigen además producto ACTIVE). La ruta del contrato `PUT /catalog/products/{id}/channels/{channel}` `{published}` ya existe: publica solo con el producto activo (422 `PRD-BR-002`) y nunca despublica ERP. | — |
+| PUT | `/api/v1/catalog/products/{code}/components` | `catalog.products.view` y `catalog.products.update` | Atajo de la pantalla: el asistente guarda todos los componentes en un envío. Las rutas del contrato `POST /catalog/products/{id}/components` y `PATCH/DELETE …/components/{componentId}` ya existen y usan la misma lógica (`ProductSections`). Conserva los ids y audita cada cambio. | — |
+| PUT | `/api/v1/catalog/products/{code}/itinerary` | `catalog.products.view` y `catalog.products.update` | Atajo de la pantalla para guardar días y actividades en un envío. Las rutas del contrato de días y actividades (`POST/PATCH/DELETE …/itineraries/{itId}/days[/{dayId}[/items[/{itemId}]]]`) ya existen; `{itId}` acepta el id del itinerario principal o `principal`. | — |
+| PUT | `/api/v1/catalog/products/{code}/seasons` | `catalog.products.view` y `catalog.products.update` | Atajo de la pantalla para las temporadas asociadas (conserva las que usan sus tarifas). Las rutas del contrato `POST /catalog/products/{id}/seasons` y `DELETE …/seasons/{seasonId}` ya existen; quitar una temporada usada por una tarifa responde 422 `CAT-BR-13`. | — |
+| PUT | `/api/v1/catalog/products/{code}/translations/{locale}` | `catalog.products.view` y `catalog.products.update` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
 
 ## 7. Permisos y comportamiento por rol
 

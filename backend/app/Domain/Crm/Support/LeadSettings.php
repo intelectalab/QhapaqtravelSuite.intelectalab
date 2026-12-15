@@ -27,6 +27,7 @@ final class LeadSettings
         'response_minutes' => 120,
         'escalate' => true,
         'channel_minutes' => [],
+        'intent_weights' => LeadIntent::WEIGHTS,
     ];
 
     public const LABELS = [
@@ -36,6 +37,7 @@ final class LeadSettings
         'response_minutes' => 'Plazo para el primer contacto (minutos)',
         'escalate' => 'Avisar al jefe al doble del plazo',
         'channel_minutes' => 'Plazos por canal',
+        'intent_weights' => 'Pesos del puntaje de intención',
     ];
 
     private ?array $cache = null;
@@ -50,7 +52,12 @@ final class LeadSettings
 
         $stored = array_intersect_key($this->settings->section(self::SECTION), self::DEFAULTS);
 
-        return $this->cache = [...self::DEFAULTS, ...$stored, 'channel_minutes' => self::channelMap($stored['channel_minutes'] ?? [])];
+        return $this->cache = [...self::DEFAULTS, ...$stored, 'channel_minutes' => self::channelMap($stored['channel_minutes'] ?? []), 'intent_weights' => self::weights($stored['intent_weights'] ?? [])];
+    }
+
+    public function intentWeights(): array
+    {
+        return $this->values()['intent_weights'];
     }
 
     public function requiresClassification(): bool
@@ -88,8 +95,9 @@ final class LeadSettings
             'options' => [
                 'capture_mode' => collect(self::CAPTURE)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values()->all(),
                 'channels' => $this->channels(),
+                'intent_signals' => collect(LeadIntent::SIGNALS)->map(fn (string $label, string $key): array => ['key' => $key, 'label' => $label])->values()->all(),
             ],
-            'limits' => ['min' => self::MIN_MINUTES, 'max' => self::MAX_MINUTES],
+            'limits' => ['min' => self::MIN_MINUTES, 'max' => self::MAX_MINUTES, 'max_weight' => LeadIntent::MAX_WEIGHT],
             'lock_version' => $meta['lock_version'],
             'updated_at' => $meta['updated_at'],
             'updated_by' => $meta['updated_by'],
@@ -108,6 +116,14 @@ final class LeadSettings
             }
 
             $data['channel_minutes'] = self::channelMap((array) $data['channel_minutes']);
+        }
+
+        if (array_key_exists('intent_weights', $data)) {
+            if (array_diff(array_keys((array) $data['intent_weights']), array_keys(LeadIntent::WEIGHTS)) !== []) {
+                throw ApiException::unprocessable('CRM-BR-01', 'Elige las señales del puntaje de la lista.');
+            }
+
+            $data['intent_weights'] = self::weights([...$this->intentWeights(), ...(array) $data['intent_weights']]);
         }
 
         return DB::transaction(function () use ($data, $lockVersion, $actor): array {
@@ -157,6 +173,13 @@ final class LeadSettings
             ->map(fn (array $item): array => ['code' => $item['code'], 'label' => $item['label']])->values()->all();
     }
 
+    private static function weights(mixed $map): array
+    {
+        $given = is_array($map) ? $map : [];
+
+        return collect(LeadIntent::WEIGHTS)->map(fn (int $default, string $key): int => is_numeric($given[$key] ?? null) ? max(0, min(LeadIntent::MAX_WEIGHT, (int) $given[$key])) : $default)->all();
+    }
+
     private static function channelMap(mixed $map): array
     {
         return collect(is_array($map) ? $map : [])->filter(fn (mixed $minutes): bool => is_numeric($minutes))
@@ -173,6 +196,10 @@ final class LeadSettings
             $labels = collect($this->channels())->pluck('label', 'code');
 
             return collect((array) $value)->map(fn (mixed $minutes, string $code): string => ($labels[$code] ?? $code).' '.$minutes.' min')->implode(', ') ?: 'Sin plazos por canal';
+        }
+
+        if ($key === 'intent_weights') {
+            return collect((array) $value)->map(fn (mixed $weight, string $signal): string => (LeadIntent::SIGNALS[$signal] ?? $signal).' '.$weight)->implode(', ');
         }
 
         return TenantSettings::text($value);

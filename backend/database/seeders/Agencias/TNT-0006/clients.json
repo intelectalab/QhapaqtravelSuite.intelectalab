@@ -1,0 +1,185 @@
+[
+  {
+    "id": "CLI-0001",
+    "kind": "Persona",
+    "name": "Lukas Brenner",
+    "doc": "Pasaporte C7K41208",
+    "email": "lukas.brenner@mail.de",
+    "phone": "+49 176 4418 2290",
+    "country": "Alemania",
+    "city": "Berlín",
+    "segment": "Retail",
+    "owner": "U02",
+    "createdAt": "2026-05-14",
+    "tags": [
+      "Extranjero",
+      "Mochilero"
+    ],
+    "nps": 9,
+    "birth": "1994-03-17",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0002",
+    "kind": "Persona",
+    "name": "Chloé Garnier",
+    "doc": "Pasaporte 21FR40933",
+    "email": "chloe.garnier@mail.fr",
+    "phone": "+33 6 48 21 90 17",
+    "country": "Francia",
+    "city": "Lyon",
+    "segment": "Retail",
+    "owner": "U02",
+    "createdAt": "2026-05-30",
+    "tags": [
+      "Extranjero",
+      "Trekking"
+    ],
+    "nps": null,
+    "birth": "1996-11-02",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0003",
+    "kind": "Empresa",
+    "name": "Club Andino Cumbres Lima",
+    "doc": "RUC 20604518832",
+    "email": "salidas@clubcumbres.pe",
+    "phone": "01 471 2208",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Grupos",
+    "owner": "U02",
+    "createdAt": "2026-02-10",
+    "tags": [
+      "Andinismo",
+      "Grupo"
+    ],
+    "nps": 7,
+    "contactName": "Martín Arbulú (tesorero)",
+    "contacts": [
+      {
+        "name": "Martín Arbulú (tesorero)",
+        "role": "Contacto principal",
+        "email": "salidas@clubcumbres.pe",
+        "phone": "01 471 2208",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0004",
+    "kind": "Empresa",
+    "name": "Colegio Los Pinos de Chimbote",
+    "doc": "RUC 20531287745",
+    "email": "direccion@lospinoschimbote.edu.pe",
+    "phone": "043 35 2190",
+    "country": "Perú",
+    "city": "Chimbote",
+    "segment": "Grupos",
+    "owner": "U02",
+    "createdAt": "2026-03-02",
+    "tags": [
+      "Colegio",
+      "Viaje de estudios"
+    ],
+    "nps": 9,
+    "contactName": "Prof. Hilda Paredes Ríos",
+    "contacts": [
+      {
+        "name": "Prof. Hilda Paredes Ríos",
+        "role": "Contacto principal",
+        "email": "direccion@lospinoschimbote.edu.pe",
+        "phone": "043 35 2190",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0005",
+    "kind": "Persona",
+    "name": "Ethan Walsh",
+    "doc": "Pasaporte 584120377",
+    "email": "ethan.walsh@correo.pe",
+    "phone": "+1 720 555 0148",
+    "country": "Estados Unidos",
+    "city": "Denver",
+    "segment": "Retail",
+    "owner": "U02",
+    "createdAt": "2026-07-18",
+    "tags": [
+      "Extranjero",
+      "Mochilero"
+    ],
+    "nps": 8,
+    "birth": "1999-08-25",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0006",
+    "kind": "Persona",
+    "name": "Mariana Valverde Sotelo",
+    "doc": "DNI 46218835",
+    "email": "mariana.valverde@correo.pe",
+    "phone": "987 330 614",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Retail",
+    "owner": "U02",
+    "createdAt": "2026-01-19",
+    "tags": [
+      "Familia"
+    ],
+    "nps": 9,
+    "birth": "1990-06-08",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0007",
+    "kind": "Empresa",
+    "name": "Colegio Andino Bilingüe de Trujillo",
+    "doc": "RUC 20481930027",
+    "email": "promocion@andinobilingue.edu.pe",
+    "phone": "044 29 6031",
+    "country": "Perú",
+    "city": "Trujillo",
+    "segment": "Grupos",
+    "owner": "U02",
+    "createdAt": "2026-04-15",
+    "tags": [
+      "Colegio",
+      "Viaje de promoción"
+    ],
+    "nps": null,
+    "contactName": "Lic. Óscar Benites Cruz",
+    "contacts": [
+      {
+        "name": "Lic. Óscar Benites Cruz",
+        "role": "Contacto principal",
+        "email": "promocion@andinobilingue.edu.pe",
+        "phone": "044 29 6031",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0008",
+    "kind": "Persona",
+    "name": "Sofía Lindqvist",
+    "doc": "Pasaporte 91204477",
+    "email": "sofia.lindqvist@correo.pe",
+    "phone": "+46 70 182 4473",
+    "country": "Suecia",
+    "city": "Estocolmo",
+    "segment": "Retail",
+    "owner": "U02",
+    "createdAt": "2026-07-02",
+    "tags": [
+      "Extranjero",
+      "Trekking"
+    ],
+    "nps": null,
+    "birth": "1997-01-29",
+    "contacts": []
+  }
+]

@@ -21,6 +21,8 @@ import { QuoteCompare } from "./QuoteCompare";
 import { QuoteItinerary } from "./QuoteItinerary";
 import { QuoteVersionView } from "./QuoteVersionView";
 import { QuoteVersions } from "./QuoteVersions";
+import { ScheduleCard } from "./ScheduleWarnings";
+import { ackQuoteSchedule } from "@/app/(backoffice)/cotizaciones/actions";
 
 const ACTIVITY_LABEL: Record<string, string> = { llamada: "Llamada", reunion: "Reunión", email: "Correo", whatsapp: "WhatsApp", tarea: "Tarea", visita: "Visita" };
 
@@ -41,6 +43,7 @@ export function DetailSection({ quote }: { quote: QuoteDetail }) {
         />
         <QuoteVersions code={quote.code} versions={quote.versions} currency={quote.currency} seeMargin={quote.see_margin} />
       </Card>
+      {quote.schedule && (quote.schedule.items.length > 0 || quote.arrival_time || quote.departure_time) && <ScheduleCard state={{ ...quote.schedule, code: quote.code, arrival_time: quote.arrival_time, departure_time: quote.departure_time }} onAck={quote.can.edit ? ackQuoteSchedule.bind(null, quote.code) : undefined} />}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
           <TintCardTitle icon={FileText} title="Condiciones de la versión vigente" />

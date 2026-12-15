@@ -9,6 +9,7 @@ use App\Domain\Admin\Support\PriceTax;
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Booking\Support\ConversionPlan;
 use App\Domain\Booking\Support\LineRates;
+use App\Domain\Booking\Support\ScheduleConflicts;
 use App\Domain\Booking\Support\TenantBookingEngine;
 use App\Domain\Catalog\Support\PricingPolicy;
 use App\Domain\Catalog\Support\RateDirectory;
@@ -183,6 +184,7 @@ final class QuoteBuilder
             ],
             'tax_default' => $this->defaultTax($client?->country),
             'itinerary' => QuoteSections::itineraryFor($items->map(fn (array $item): object => (object) ['id' => $item['product_id'], 'code' => $item['product_code'], 'name' => $item['product_name'], 'service_date' => $item['date']])),
+            'schedule' => app(ScheduleConflicts::class)->forQuoteLines($items, $data['arrival_time'] ?? null, $data['departure_time'] ?? null),
             'needs_internal_approval' => QuoteLifecycle::needsInternalApproval($discount, $totals['margin_pct'], QuoteLifecycle::currentLimits()),
         ];
     }
@@ -293,6 +295,7 @@ final class QuoteBuilder
                 'product_version' => '1.0',
                 'segment' => $item['segment'],
                 'service_date' => $item['date'],
+                'service_time' => $item['service_time'],
                 'qty' => $item['qty'],
                 'pax' => $item['pax'],
                 'rate_id' => $item['rate_id'],
@@ -371,6 +374,7 @@ final class QuoteBuilder
                 'product_code' => $product->code,
                 'product_name' => $product->name,
                 'date' => $date,
+                'service_time' => filled($row['service_time'] ?? null) ? (string) $row['service_time'] : null,
                 'qty' => (int) $row['qty'],
                 'pax' => (int) $row['pax'],
                 'segment' => $segment,
@@ -417,6 +421,8 @@ final class QuoteBuilder
             'pax_adt' => (int) ($data['pax_adt'] ?? 0),
             'pax_chd' => (int) ($data['pax_chd'] ?? 0),
             'pax_inf' => (int) ($data['pax_inf'] ?? 0),
+            'arrival_time' => filled($data['arrival_time'] ?? null) ? $data['arrival_time'] : null,
+            'departure_time' => filled($data['departure_time'] ?? null) ? $data['departure_time'] : null,
         ];
     }
 

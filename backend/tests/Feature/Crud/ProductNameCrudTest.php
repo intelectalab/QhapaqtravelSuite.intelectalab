@@ -4,15 +4,15 @@ use App\Domain\Platform\Support\PlatformSettings;
 use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Facades\DB;
 
-it('el nombre del producto empieza en RutaMatriz, se cambia desde la consola, se publica y queda auditado', function () {
+it('el nombre del producto empieza en KipuControl, se cambia desde la consola, se publica y queda auditado', function () {
     $brand = $this->getJson('/api/v1/public/software/brand')->assertOk()->json('data');
 
-    expect($brand)->toMatchArray(['name' => 'RutaMatriz', 'initials' => 'RM', 'assistant' => 'Kipu']);
+    expect($brand)->toMatchArray(['name' => 'KipuControl', 'initials' => 'KC', 'assistant' => 'Kipu']);
 
     actingAsPlatform();
 
-    expect($this->getJson('/api/v1/platform/branding')->json('data.product.name'))->toBe('RutaMatriz')
-        ->and($this->getJson('/api/v1/platform/branding')->json('data.agency.initials'))->toBe('RM');
+    expect($this->getJson('/api/v1/platform/branding')->json('data.product.name'))->toBe('KipuControl')
+        ->and($this->getJson('/api/v1/platform/branding')->json('data.agency.initials'))->toBe('KC');
 
     $this->putJson('/api/v1/platform/branding/product', ['name' => 'Ruta Norte', 'legal_name' => 'Ruta Norte Software S.A.C.', 'assistant' => 'Nina'])
         ->assertOk()
@@ -36,5 +36,5 @@ it('los textos de la plataforma toman el nombre configurado y la razón social c
     expect(ProductName::text('Bienvenido a {producto}, soy {asistente}'))->toBe('Bienvenido a Viajora, soy Kipu')
         ->and(ProductName::current()->legalName())->toBe(trim((string) app(PlatformSettings::class)->issuer()['name']) ?: 'Viajora S.A.C.')
         ->and(ProductName::initialsOf('Viajora'))->toBe('VI')
-        ->and(ProductName::initialsOf('RutaMatriz'))->toBe('RM');
+        ->and(ProductName::initialsOf('KipuControl'))->toBe('KC');
 });

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Platform\Http\Requests;
 
 use App\Domain\Admin\Support\SettingsCatalog;
+use App\Domain\Platform\Support\TenantDirectory;
+use App\Domain\Shared\Fiscal\RucRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class TenantProvisionRequest extends FormRequest
@@ -43,7 +45,7 @@ final class TenantProvisionRequest extends FormRequest
         $rules = [
             'commercial_name' => [$required, 'string', 'max:120'],
             'legal_name' => [$required, 'string', 'max:200'],
-            'ruc' => [$required, 'regex:/^(10|15|17|20)\d{9}$/'],
+            'ruc' => [$required, RucRule::unless($updating ? app(TenantDirectory::class)->locate((string) $this->route('id'))?->ruc : null)],
             'fiscal_address' => [$required, 'string', 'max:250'],
             'business_type' => [$required, 'in:'.implode(',', self::BUSINESS_TYPES)],
             'subdomain' => [$required, 'regex:/^[a-z0-9-]{3,30}$/'],
@@ -114,7 +116,6 @@ final class TenantProvisionRequest extends FormRequest
             'commercial_name.required' => 'Escribe el nombre comercial.',
             'legal_name.required' => 'Escribe la razón social.',
             'ruc.required' => 'Escribe el RUC.',
-            'ruc.regex' => 'El RUC tiene 11 dígitos y empieza con 10, 15, 17 o 20.',
             'fiscal_address.required' => 'Escribe el domicilio fiscal.',
             'business_type.*' => 'Elige el tipo de negocio.',
             'subdomain.required' => 'Escribe el subdominio.',

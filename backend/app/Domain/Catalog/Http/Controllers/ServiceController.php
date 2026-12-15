@@ -63,6 +63,8 @@ final class ServiceController
             'cost' => ['required', 'numeric', 'min:0', 'max:999999'],
             'currency' => ['required', Rule::in(CatalogAccess::CURRENCIES)],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'guide_specialties' => ['sometimes', 'nullable', 'array', 'max:20'],
+            'guide_specialties.*' => ['uuid'],
             'valid_from' => ['required', 'date'],
             'valid_to' => ['required', 'date', 'after_or_equal:valid_from'],
         ], [
@@ -73,6 +75,7 @@ final class ServiceController
             'cost.*' => 'El costo debe ser cero o mayor.',
             'currency.*' => 'Elige la moneda.',
             'capacity.*' => 'La capacidad debe ser un número mayor que cero.',
+            'guide_specialties.*' => 'Elige especialidades de la lista de la agencia.',
             'valid_from.*' => 'Indica desde cuándo rige.',
             'valid_to.after_or_equal' => 'La vigencia debe terminar después de empezar.',
             'valid_to.*' => 'Indica hasta cuándo rige.',

@@ -209,7 +209,7 @@ it('qué incluye el plan y permisos: solo quien gestiona la facturación cambia 
 it('datos de facturación: contacto y tipo de comprobante; una empresa con RUC 20 no recibe boleta', function () {
     subSetPlan('professional');
     actingAsSeed('U01');
-    $body = ['ruc' => '20612345671', 'name' => 'Andes Horizonte Viajes S.A.C.', 'address' => 'Av. El Sol 820, Cusco', 'ubigeo' => '080101', 'email' => 'facturas@andeshorizonte.pe'];
+    $body = ['ruc' => '20612345679', 'name' => 'Andes Horizonte Viajes S.A.C.', 'address' => 'Av. El Sol 820, Cusco', 'ubigeo' => '080101', 'email' => 'facturas@andeshorizonte.pe'];
 
     expect($this->patchJson('/api/v1/billing/subscription', [...$body, 'doc_type' => 'Boleta']))->toBeApiError(422, 'SUB-BR-09');
     $this->patchJson('/api/v1/billing/subscription', [...$body, 'contact' => 'Mariela Quispe Rojas', 'doc_type' => 'Factura'])->assertOk();

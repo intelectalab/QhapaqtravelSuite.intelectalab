@@ -116,6 +116,7 @@ final class PlanCatalogSeeder
             DB::table('plan_limits')->insert(['plan_id' => $plan->getKey(), 'metric' => $metric, 'value' => $limits[$source] ?? null, 'hard' => true]);
         }
         DB::table('plan_limits')->insert(['plan_id' => $plan->getKey(), 'metric' => 'ai_requests', 'value' => $limits['aiRequests'] ?? PlanCatalog::AI_REQUESTS[$plan->name] ?? null, 'hard' => true]);
+        DB::table('plan_limits')->insert(['plan_id' => $plan->getKey(), 'metric' => 'ai_help_month', 'value' => PlanCatalog::AI_HELP[$plan->name] ?? null, 'hard' => true]);
     }
 
     private function features(array $plans): void

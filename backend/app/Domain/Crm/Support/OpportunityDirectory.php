@@ -143,6 +143,7 @@ final class OpportunityDirectory
             'destination' => $row->destination_label,
             'pax' => (int) $row->pax,
             'client' => ['code' => $row->client_code, 'name' => $row->client_name],
+            'owner_id' => $row->owner_id,
             'owner' => ['name' => $row->owner_name, 'color' => $row->owner_color],
             'updated_at' => Carbon::parse($row->updated_at)->toIso8601String(),
         ];

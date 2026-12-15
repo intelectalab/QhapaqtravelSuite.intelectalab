@@ -23,6 +23,8 @@ export interface AiRequest {
   applied_at: string | null;
   apply_impact?: AiApplyImpact | null;
   draft?: AiDraft | null;
+  quote_code?: string | null;
+  can_build_quote?: boolean;
 }
 
 export interface AiDraftProduct {
@@ -251,12 +253,18 @@ export interface OtaConnection {
   name: string;
   account_ref: string | null;
   has_credentials: boolean;
+  public_token: string;
+  client: { code: string; name: string } | null;
   commission_pct: string;
   markup_pct: string;
+  settlement_tolerance: string;
   sync_availability: boolean;
   status: "borrador" | "conectado" | "pausado" | "error" | "desconectado";
   status_label: string;
+  ready: boolean;
+  guide: { protocol: string; endpoint: string; steps: string[] };
   last_sync_at: string | null;
+  last_inbound_at: string | null;
   last_error: string | null;
   lock_version: number;
   mappings: { total: number; active: number };
@@ -265,10 +273,26 @@ export interface OtaConnection {
 
 export interface OtaOverview {
   enabled: boolean;
-  kpis: { connected: number; mapped: number; bookings_30: number; errors: number };
+  kpis: { connected: number; mapped: number; bookings_30: number; errors: number; pending_cancellations: number };
   connections: OtaConnection[];
+  otas: OtaAvailableChannel[];
   clients?: Option[];
-  catalogs: { otas: Labels; statuses: Labels; price_modes: Labels; mapping_statuses: Labels; booking_statuses: Labels };
+  catalogs: { otas: Labels; statuses: Labels; price_modes: Labels; mapping_statuses: Labels; booking_statuses: Labels; cancel_statuses: Labels };
+}
+
+export interface OtaAvailableChannel {
+  value: string;
+  label: string;
+  real: boolean;
+  ready: boolean;
+  state_label: string;
+  protocol: string | null;
+  needs_key: boolean;
+  needs_account: boolean;
+  issues_token: boolean;
+  account_label: string;
+  key_label: string;
+  activation: string | null;
 }
 
 export interface OtaMapping {
@@ -278,14 +302,18 @@ export interface OtaMapping {
   price_mode: string;
   price_mode_label: string;
   fixed_price: string | null;
+  allotment: number | null;
+  stop_sale: boolean;
   status: string;
   status_label: string;
   last_sync_at: string | null;
+  last_error: string | null;
 }
 
 export interface OtaBooking {
   id: string;
   ota_booking_ref: string;
+  ota_alt_ref: string | null;
   connection: { code: string; name: string; ota: string; ota_label: string };
   product: { code: string; name: string } | null;
   reservation: string | null;
@@ -300,8 +328,12 @@ export interface OtaBooking {
   currency: string | null;
   customer: OtaCustomer | null;
   convertible: boolean;
+  source: "webhook" | "api" | null;
   status: string;
   status_label: string;
+  ota_cancel_status: "pendiente" | "hecha" | "confirmada" | null;
+  ota_cancel_label: string | null;
+  ota_cancel_note: string | null;
   error: string | null;
   received_at: string;
 }

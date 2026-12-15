@@ -1,0 +1,17 @@
+{
+  "id": "TNT-0004",
+  "name": "Altiplano Corporate Travel S.A.",
+  "short": "Altiplano Corporate",
+  "ruc": "20603337788",
+  "country": "Perú",
+  "currency": "PEN",
+  "altCurrency": "USD",
+  "fx": 3.74,
+  "tz": "America/Lima",
+  "plan": "Enterprise",
+  "status": "activo",
+  "createdAt": "2026-04-20",
+  "taxPct": 18,
+  "rounding": "Redondeo a 0.10",
+  "logo": "AC"
+}

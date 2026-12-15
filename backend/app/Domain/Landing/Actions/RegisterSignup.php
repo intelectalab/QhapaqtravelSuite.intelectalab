@@ -6,7 +6,6 @@ namespace App\Domain\Landing\Actions;
 
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Landing\Contracts\RucLookup;
-use App\Domain\Landing\Fake\FakeRucLookup;
 use App\Domain\Landing\Support\GoogleSignupFlow;
 use App\Domain\Landing\Support\SignupQuote;
 use App\Domain\Landing\Support\SignupState;
@@ -15,6 +14,7 @@ use App\Domain\Platform\Actions\ProvisionTenant;
 use App\Domain\Platform\Http\Requests\TenantProvisionRequest;
 use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Fiscal\Ruc;
 use App\Domain\Showcase\Support\SiteHosts;
 use App\Domain\Tracking\Actions\ConversionWorkflow;
 use App\Domain\Tracking\Support\TagScope;
@@ -30,7 +30,7 @@ use Illuminate\Validation\Rule;
 
 final class RegisterSignup
 {
-    private const COMMON_PASSWORDS = ['1234567890', '0123456789', 'contraseña', 'contrasena', 'password12', 'password123', 'qwertyuiop', '1q2w3e4r5t', 'kipucontrol', 'rutamatriz', 'admin12345', 'peru123456', 'iloveyou12', '11111111111', 'abcdefghij', 'turismo123'];
+    private const COMMON_PASSWORDS = ['1234567890', '0123456789', 'contraseña', 'contrasena', 'password12', 'password123', 'qwertyuiop', '1q2w3e4r5t', 'kipucontrol', 'admin12345', 'peru123456', 'iloveyou12', '11111111111', 'abcdefghij', 'turismo123'];
 
     public const FREE_MAIL = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'yahoo.es', 'live.com', 'icloud.com', 'proton.me', 'protonmail.com'];
 
@@ -142,7 +142,7 @@ final class RegisterSignup
 
     private function declared(string $ruc, array $data): ?array
     {
-        if (preg_match('/^(10|20)\d{9}$/', $ruc) !== 1 || (int) $ruc[10] !== FakeRucLookup::checkDigit(substr($ruc, 0, 10))) {
+        if (preg_match('/^(10|20)\d{9}$/', $ruc) !== 1 || ! Ruc::hasValidCheckDigit($ruc)) {
             return null;
         }
 

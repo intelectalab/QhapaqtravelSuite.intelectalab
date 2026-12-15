@@ -26,7 +26,7 @@ export function SetupChecklist({ readiness }: { readiness: IntegrationReadiness 
           }
         />
         <div className="mb-3.5 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Avance de la configuración">
-          <div className="h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${Math.round((done / total) * 100)}%` }} />
+          <div className="h-full rounded-full bg-action transition-[width] duration-700" style={{ width: `${Math.round((done / total) * 100)}%` }} />
         </div>
         <div className="grid gap-2.5 lg:grid-cols-2">
           {pending.map((item) => (

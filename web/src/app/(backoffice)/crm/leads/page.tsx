@@ -15,6 +15,7 @@ import { leadConversion } from "@/lib/reports";
 import { ReportChartView } from "@/features/reports/ReportCharts";
 import { formatMinutes, type LeadRow, type ResponseFigure } from "@/lib/leads";
 import { getAdvisors, getCatalogs, getLeadSettings, getResponseTimes, listLeads } from "@/lib/server/leads";
+import { getSavedViews } from "@/lib/server/savedViews";
 import { statusLabel } from "@/lib/tone";
 
 export const metadata: Metadata = { title: "Leads" };
@@ -26,7 +27,7 @@ const medianSeries = (rows: ({ label?: string; name?: string } & ResponseFigure)
   rows.filter((row) => row.median_minutes !== null).map((row) => ({ label: row.label ?? row.name ?? "", value: row.median_minutes ?? 0 }));
 
 export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads">) {
-  const [leads, catalogs, advisors, settings, times, { nuevo }] = await Promise.all([listLeads(), getCatalogs(), getAdvisors(), getLeadSettings(), getResponseTimes(), searchParams]);
+  const [leads, catalogs, advisors, settings, times, savedViews, { nuevo }] = await Promise.all([listLeads(), getCatalogs(), getAdvisors(), getLeadSettings(), getResponseTimes(), getSavedViews("leads"), searchParams]);
   const conversion = leadConversion(leads.map((lead) => lead.status));
 
   return (
@@ -78,7 +79,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
       />
       <ConsultModeNotice permissions={["crm.leads.manage"]} what="registrar ni gestionar leads" />
       <LeadJourney leads={leads} />
-      <LeadsTable leads={leads} catalogs={catalogs} />
+      <LeadsTable leads={leads} catalogs={catalogs} savedViews={savedViews} />
     </>
   );
 }

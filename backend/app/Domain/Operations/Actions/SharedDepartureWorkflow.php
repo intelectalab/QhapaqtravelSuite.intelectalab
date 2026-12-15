@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Operations\Actions;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\GuideSpecialties;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\OpsNotices;
 use App\Domain\Operations\Support\ResourceDirectory;
@@ -38,10 +39,12 @@ final class SharedDepartureWorkflow
             ...$result,
             'ready' => array_filter($resources) !== [] && $members->isNotEmpty() && $result['blocks'] === [],
             'offers' => $this->offers($departure, $resources),
+            'candidates' => app(GuideSpecialties::class)->candidates($this->languages($departure, $members), $this->specialties($departure)),
             'context' => [
                 'passengers' => (int) $departure->seats_taken,
                 'reservations' => $this->departures->members((string) $departure->id)->where('status', '<>', 'cancelada')->count(),
                 'languages' => array_map(fn (string $language) => ResourceDirectory::LANGUAGES[$language] ?? $language, $this->languages($departure, $members)),
+                'specialties' => app(GuideSpecialties::class)->names($this->specialties($departure)),
                 'recipients' => $this->recipients($resources)->count(),
             ],
         ];
@@ -263,7 +266,13 @@ final class SharedDepartureWorkflow
             'ids' => $this->departures->members((string) $departure->id)->pluck('id')->map(fn (mixed $id): string => (string) $id)->all(),
             'pax' => (int) $departure->seats_taken,
             'languages' => $this->languages($departure, $members),
+            'specialties' => $this->specialties($departure),
         ]);
+    }
+
+    private function specialties(object $departure): array
+    {
+        return app(GuideSpecialties::class)->requiredFor(DB::table('ops_assignments')->where('shared_departure_id', $departure->id)->pluck('reservation_service_id')->map(fn (mixed $id): string => (string) $id)->all());
     }
 
     private function languages(object $departure, Collection $members): array

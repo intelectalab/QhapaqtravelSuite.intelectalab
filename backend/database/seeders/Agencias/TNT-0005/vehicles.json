@@ -1,0 +1,29 @@
+[
+  {
+    "id": "V01",
+    "plate": "T3K-418",
+    "type": "Sprinter 15 pax",
+    "capacity": 15,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2027-04-18"
+  },
+  {
+    "id": "V02",
+    "plate": "T2Q-905",
+    "type": "Van H1 9 pax",
+    "capacity": 9,
+    "providerId": "PRV-004",
+    "status": "asignado",
+    "soat": "2027-01-30"
+  },
+  {
+    "id": "V03",
+    "plate": "T1M-233",
+    "type": "SUV 4 pax",
+    "capacity": 4,
+    "providerId": "PRV-004",
+    "status": "mantenimiento",
+    "soat": "2026-10-20"
+  }
+]

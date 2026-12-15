@@ -426,6 +426,32 @@ Producto `ACTIVE` y `bookable` (deshabilitados con motivo en el selector); tarif
 | POST | `/api/v1/pax-feedback/{code}/incident` | operations.incidents | `{title, type, severity, description}` → crea `ops_incidents` y marca `derivado` | `Idempotency-Key` |
 | GET | `/api/v1/reservations/{code}/pax-messages` | reservations.view | Mensajes al pasajero (plantillas y respuestas) | — |
 
+### v2.0 fase 4 — Cruces de horario
+
+`booking_reservations` suma `arrival_time time null`, `departure_time time null` (copiadas de la cotización al convertir) y `schedule_ack jsonb not null default '[]'`.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente / lock |
+|---|---|---|---|---|
+| GET | `/api/v1/reservations/{code}/schedule` | reservations.view | Avisos de horario de los servicios vigentes: `items` (`key`, `type` cruce, antes_de_llegada o despues_del_vuelo, `date`, `text`, `acknowledged`), `pending`, `arrival_time` y `departure_time`. Vacío si el ajuste `schedule_warnings` está apagado. | — |
+| PUT | `/api/v1/reservations/{code}/flight-times` | reservations.modify | Guarda `arrival_time` y `departure_time` (`HH:MM`). Auditado `horas_de_vuelo`. | — |
+| POST | `/api/v1/reservations/{code}/schedule/ack` | reservations.modify | Marca como revisados los avisos `{keys[]}`. Auditado `revisar_cruces`. | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| GET | `/api/v1/reservations/form-options` | `reservations.view` y `reservations.create` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/reservations/{code}/changes/options` | `reservations.view` y `reservations.modify` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/reservations/{code}/confirm-preview` | `reservations.modify` | Vista previa de disponibilidad por servicio antes de confirmar, con salidas alternativas y «Reprogramar» si hay bloqueo (04 §4.1). Pide `reservations.modify`. | — |
+| GET | `/api/v1/reservations/{code}/operation-order/preview` | `operations.view` | Vista previa de la orden operativa antes de generarla: tareas por defecto y una asignación por cada tour o traslado, sin escribir nada. Pide `operations.view`, como la generación. | — |
+| GET | `/api/v1/reservations/{code}/web-recreation` | `finance.payments.register` | Reemplaza a `web-reactivation` desde el 16 nov (ver «Tanda 16 · operaciones y sitio»). | — |
+| PATCH | `/api/v1/reservations/{code}` | `reservations.view` y `reservations.modify` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/reservations/{code}/services/cancel/preview` | `reservations.view` y `reservations.cancel` | Vista previa de la cancelación parcial con la penalidad por servicio, el nuevo total y el reembolso. | — |
+| POST | `/api/v1/reservations/{code}/services/cancel` | `reservations.view` y `reservations.cancel` | Cancela parte de los servicios de una reserva (estado «parcial», spec 04 §4 v2.5 y §4.6 por servicio): penalidad por servicio, CxC recalculadas, reembolso si lo pagado supera el nuevo total, cupos, vouchers y asignaciones de esos servicios. El contrato define la transición pero no trae la ruta. | `Idempotency-Key` |
+| POST | `/api/v1/reservations/{code}/web-recreation` | `finance.payments.register` | Reemplaza a `web-reactivation` desde el 16 nov (ver «Tanda 16 · operaciones y sitio»). | `Idempotency-Key` |
+
 ## 7. Permisos y comportamiento por rol
 
 Variables del prototipo: `seeMargin` (rentabilidad o Ventas en lo propio), `opsView = operations.view ∧ ¬seeMargin`, `acc = ¬seeMargin ∧ ¬opsView`, `seeCost = seeMargin ∨ operations.view`, `seePrice = seeMargin ∨ ¬operations.view`. Botones sin permiso: visibles deshabilitados con candado y tooltip; al pulsar, toast y sin cambios.

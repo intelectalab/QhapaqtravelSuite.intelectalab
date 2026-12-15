@@ -1,0 +1,112 @@
+[
+  {
+    "id": "F001-00000038",
+    "type": "Factura",
+    "clientId": "CLI-0006",
+    "resId": "RES-2026-000103",
+    "amount": 4240,
+    "currency": "USD",
+    "date": "2026-07-05",
+    "status": "aceptado",
+    "detail": "Exportación de servicios turísticos — Paracas + Nazca FIT julio"
+  },
+  {
+    "id": "B001-00000412",
+    "type": "Boleta",
+    "clientId": "CLI-0008",
+    "resId": "RES-2026-000107",
+    "amount": 1040,
+    "currency": "USD",
+    "date": "2026-08-12",
+    "status": "aceptado",
+    "detail": "Exportación de servicios turísticos"
+  },
+  {
+    "id": "B001-00000418",
+    "type": "Boleta",
+    "clientId": "CLI-0009",
+    "resId": "RES-2026-000110",
+    "amount": 170,
+    "currency": "PEN",
+    "date": "2026-08-12",
+    "status": "aceptado",
+    "detail": "Tour Islas Ballestas — 2 pax"
+  },
+  {
+    "id": "BC01-00000003",
+    "type": "Nota de crédito",
+    "clientId": "CLI-0009",
+    "resId": "RES-2026-000110",
+    "amount": 170,
+    "currency": "PEN",
+    "date": "2026-08-14",
+    "status": "aceptado",
+    "detail": "Anulación por cancelación de la reserva"
+  },
+  {
+    "id": "F001-00000052",
+    "type": "Factura",
+    "clientId": "CLI-0004",
+    "resId": "RES-2026-000101",
+    "amount": 4750,
+    "currency": "USD",
+    "date": "2026-09-03",
+    "status": "aceptado",
+    "detail": "Adelanto 50 % — exportación de servicios turísticos"
+  },
+  {
+    "id": "B001-00000431",
+    "type": "Boleta",
+    "clientId": "CLI-0012",
+    "resId": "RES-2026-000112",
+    "amount": 707.5,
+    "currency": "PEN",
+    "date": "2026-09-06",
+    "status": "aceptado",
+    "detail": "Adelanto 50 % servicios turísticos"
+  },
+  {
+    "id": "F001-00000055",
+    "type": "Factura",
+    "clientId": "CLI-0003",
+    "resId": "RES-2026-000102",
+    "amount": 2528,
+    "currency": "USD",
+    "date": "2026-09-15",
+    "status": "aceptado",
+    "detail": "Exportación de servicios turísticos — grupo costa sur"
+  },
+  {
+    "id": "F001-00000056",
+    "type": "Factura",
+    "clientId": "CLI-0002",
+    "resId": "RES-2026-000105",
+    "amount": 1092,
+    "currency": "PEN",
+    "date": "2026-09-18",
+    "status": "aceptado",
+    "detail": "Servicios turísticos Paracas y Huacachina — 6 pax"
+  },
+  {
+    "id": "B001-00000436",
+    "type": "Boleta",
+    "clientId": "CLI-0010",
+    "resId": "RES-2026-000108",
+    "amount": 860,
+    "currency": "PEN",
+    "date": "2026-09-22",
+    "status": "aceptado",
+    "detail": "Servicios turísticos Paracas e Ica — 4 pax"
+  },
+  {
+    "id": "F001-00000058",
+    "type": "Factura",
+    "clientId": "CLI-0005",
+    "resId": "RES-2026-000111",
+    "amount": 1000,
+    "currency": "PEN",
+    "date": "2026-09-24",
+    "status": "aceptado",
+    "detail": "Anticipo 40 % servicios turísticos"
+  }
+]

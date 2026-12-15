@@ -227,6 +227,19 @@ Append-only (trigger + REVOKE). `kind` visita/reserva/registro_agencia/pase_inic
 | POST | `/api/v1/platform/showcase/posts` | super_admin | Crear artículo | — |
 | PATCH | `/api/v1/platform/showcase/posts/{id}` | super_admin | Editar o publicar (VT-13) | — |
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/cms/stories/{id}` | `cms.seo.manage` o `channels.cms.publish` | Eliminar una historia que no está publicada (borrador, esperando consentimiento o despublicada). La auditoría conserva el registro. Mismos permisos. | — |
+| GET | `/api/v1/platform/showcase/billing-policy` | autenticado | Consola › Vitrina › «Cobro»: qué pasa con las reservas por asistente sin marcar al cierre del mes (`cobrar` por defecto o `esperar`). `admin.tenant.manage`. | — |
+| GET | `/api/v1/showcase/overview` | Público | Resumen público para la web de Rutas Libres en una sola llamada: ciudades con número de tours, temas, cifras del mes del embudo, reglas de cupo y comisión, beneficios, planes y add-ons para la página «Para agencias». Sin datos de agencias ni viajeros. | — |
+| PATCH | `/api/v1/cms/stories/{id}` | `cms.seo.manage` o `channels.cms.publish` | Editar título, ciudad, frase, relato, fotos y tour enlazado de una historia de aventura. El contrato solo crea, pide consentimiento, publica y despublica; lo exige el criterio de CRUD completo. Si la historia está publicada y el cliente no autorizó fotos, no admite fotos (VT-12). `cms.seo.manage` o `channels.cms.publish`. | — |
+| POST | `/api/v1/finance/gateways/{id}/test` | `finance.gateways.manage` | Acción propia del producto (`vitrina.gateways.test`, GatewayController@test). | — |
+| PUT | `/api/v1/platform/showcase/billing-policy` | autenticado | Guarda `unmarked`. Sin cambios → 422 `CFG-BR-01`. Audita «Cobro de la vitrina». `admin.tenant.manage`. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 Permisos nuevos (3), módulo «Marca y vitrina»: `channels.showcase.manage`, `cms.seo.manage` y `finance.gateways.manage`. Total del catálogo: 89.

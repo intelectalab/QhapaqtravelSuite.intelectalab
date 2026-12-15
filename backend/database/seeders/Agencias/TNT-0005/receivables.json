@@ -1,0 +1,47 @@
+[
+  {
+    "id": "CXC-00004",
+    "resId": "RES-2026-000003",
+    "clientId": "CLI-0005",
+    "concept": "Total — Gálvez Trujillo arqueológico y Sipán",
+    "amount": 1425,
+    "currency": "PEN",
+    "due": "2026-10-02",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00003",
+    "resId": "RES-2026-000002",
+    "clientId": "CLI-0001",
+    "concept": "Saldo 50 % — Villanueva Máncora 4D/3N",
+    "amount": 2280,
+    "currency": "PEN",
+    "due": "2026-10-12",
+    "paid": 0,
+    "status": "abierta"
+  },
+  {
+    "id": "CXC-00002",
+    "resId": "RES-2026-000002",
+    "clientId": "CLI-0001",
+    "concept": "Adelanto 50 % — Villanueva Máncora 4D/3N",
+    "amount": 2280,
+    "currency": "PEN",
+    "due": "2026-09-19",
+    "paid": 2280,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00001",
+    "resId": "RES-2026-000001",
+    "clientId": "CLI-0002",
+    "concept": "Total — Mendoza Trujillo arqueológico y El Brujo",
+    "amount": 790,
+    "currency": "PEN",
+    "due": "2026-09-18",
+    "paid": 790,
+    "status": "pagada",
+    "kind": "total"
+  }
+]

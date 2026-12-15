@@ -1,0 +1,1504 @@
+[
+  {
+    "id": "RES-2026-000112",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0012",
+    "title": "Gutiérrez — Ballestas, Reserva y Huacachina",
+    "status": "confirmada",
+    "channel": "Directo",
+    "travelFrom": "2026-10-04",
+    "travelTo": "2026-10-05",
+    "currency": "PEN",
+    "owner": "U10",
+    "createdAt": "2026-09-05 20:30",
+    "sede": "SED-02",
+    "notes": "Familia arequipeña; llegan en bus el 3 por la noche.",
+    "passengers": [
+      {
+        "name": "Eduardo Gutiérrez Salazar",
+        "doc": "DNI 40877126",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-01-25",
+        "phone": "959 330 712",
+        "diet": ""
+      },
+      {
+        "name": "Carmen Delgado de Gutiérrez",
+        "doc": "DNI 40912358",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-06-12",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Rosa Salazar Vda. de Gutiérrez",
+        "doc": "DNI 29270114",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1952-09-30",
+        "phone": "",
+        "diet": "Sin sal"
+      },
+      {
+        "name": "Sofía Gutiérrez Delgado",
+        "doc": "DNI 78123304",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2015-03-18",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Mateo Gutiérrez Delgado",
+        "doc": "DNI 79550211",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2018-11-02",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-11201",
+        "productId": "PRD-003",
+        "name": "Full Day Islas Ballestas + Reserva de Paracas (3 adt + 2 chd)",
+        "date": "2026-10-04",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "confirmado",
+        "cost": 510,
+        "price": 805,
+        "confirmationCode": "NBP-2240"
+      },
+      {
+        "id": "RS-11202",
+        "productId": "PRD-005",
+        "name": "Huacachina: tubulares y sandboard (3 adt + 2 chd)",
+        "date": "2026-10-05",
+        "time": "15:30",
+        "providerId": "PRV-010",
+        "status": "confirmado",
+        "cost": 355,
+        "price": 610,
+        "confirmationCode": "HDR-7750"
+      }
+    ],
+    "total": 1415
+  },
+  {
+    "id": "RES-2026-000111",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0005",
+    "title": "Agroexportadora — Visita de clientes: bodegas y Huacachina",
+    "status": "confirmada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-10-01",
+    "travelTo": "2026-10-01",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-09-16 16:10",
+    "sede": "SED-01",
+    "notes": "Clientes importadores de la empresa. Factura a nombre de la empresa, crédito 30 días.",
+    "passengers": [
+      {
+        "name": "Mónica Uribe Saravia",
+        "doc": "DNI 21440980",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1968-01-01",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Ernesto Lévano Muñante",
+        "doc": "DNI 21440987",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1971-02-06",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Gloria Ormeño Peña",
+        "doc": "DNI 21440994",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Héctor Pisconte Mejía",
+        "doc": "DNI 21441001",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-04-16",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Susana Bendezú Quispe",
+        "doc": "DNI 21441008",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-05-21",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Ricardo Anchante Uchuya",
+        "doc": "DNI 21441015",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-06-26",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Teresa Hernández Ramos",
+        "doc": "DNI 21441022",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-07-04",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Alberto Cabrera Matta",
+        "doc": "DNI 21441029",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-08-09",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Nelly Donayre Tello",
+        "doc": "DNI 21441036",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-14",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "César Chacaltana Vera",
+        "doc": "DNI 21441043",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1970-10-19",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-11101",
+        "productId": "PRD-006",
+        "name": "Ruta del pisco: bodegas de Ica (10 pax)",
+        "date": "2026-10-01",
+        "time": "09:00",
+        "providerId": "PRV-008",
+        "status": "confirmado",
+        "cost": 700,
+        "price": 1200,
+        "confirmationCode": "BSR-0940"
+      },
+      {
+        "id": "RS-11102",
+        "productId": "PRD-005",
+        "name": "Huacachina: tubulares y sandboard (10 pax)",
+        "date": "2026-10-01",
+        "time": "15:30",
+        "providerId": "PRV-010",
+        "status": "confirmado",
+        "cost": 750,
+        "price": 1300,
+        "confirmationCode": "HDR-7744"
+      }
+    ],
+    "total": 2500
+  },
+  {
+    "id": "RES-2026-000110",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0009",
+    "title": "Rossi — Islas Ballestas (cancelada)",
+    "status": "cancelada",
+    "channel": "E-commerce",
+    "travelFrom": "2026-08-22",
+    "travelTo": "2026-08-22",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-08-12 18:45",
+    "sede": "SED-01",
+    "notes": "Cancelada 8 días antes: sin penalidad, reembolso total.",
+    "cancelReason": "Cambio de itinerario del cliente",
+    "cancelledAt": "2026-08-14 09:20",
+    "passengers": [
+      {
+        "name": "Valentina Rossi",
+        "doc": "Pasaporte YA4418203",
+        "type": "ADT",
+        "nationality": "Italiana",
+        "birth": "1994-12-01",
+        "phone": "+39 340 555 2817",
+        "diet": ""
+      },
+      {
+        "name": "Luca Bianchi",
+        "doc": "Pasaporte YA5520117",
+        "type": "ADT",
+        "nationality": "Italiana",
+        "birth": "1992-07-19",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-11001",
+        "productId": "PRD-001",
+        "name": "Islas Ballestas en lancha (2 pax)",
+        "date": "2026-08-22",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "cancelado",
+        "cost": 102,
+        "price": 170,
+        "confirmationCode": "NBP-1890"
+      }
+    ],
+    "total": 170
+  },
+  {
+    "id": "RES-2026-000109",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0011",
+    "title": "Clarke — Sobrevuelo Nazca + Islas Ballestas",
+    "status": "borrador",
+    "channel": "Directo",
+    "travelFrom": "2026-10-14",
+    "travelTo": "2026-10-15",
+    "currency": "USD",
+    "owner": "U04",
+    "createdAt": "2026-09-28 15:00",
+    "sede": "SED-01",
+    "notes": "Borrador armado desde COT-2026-00106 aprobada; faltan pasaportes del acompañante.",
+    "passengers": [
+      {
+        "name": "Hannah Clarke",
+        "doc": "Passport 548812306",
+        "type": "ADT",
+        "nationality": "Británica",
+        "birth": "1993-03-09",
+        "phone": "+44 7700 900418",
+        "diet": ""
+      },
+      {
+        "name": "Oliver Clarke",
+        "doc": "",
+        "type": "ADT",
+        "nationality": "Británica",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10901",
+        "productId": "PRD-001",
+        "name": "Islas Ballestas en lancha (2 pax)",
+        "date": "2026-10-14",
+        "time": "10:00",
+        "providerId": "PRV-007",
+        "status": "pendiente",
+        "cost": 28,
+        "price": 48,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-10902",
+        "productId": "PRD-004",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (2 pax)",
+        "date": "2026-10-15",
+        "time": "09:00",
+        "providerId": "PRV-005",
+        "status": "pendiente",
+        "cost": 580,
+        "price": 760,
+        "confirmationCode": ""
+      }
+    ],
+    "total": 808
+  },
+  {
+    "id": "RES-2026-000108",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0010",
+    "title": "Paredes — Reserva de Paracas y bodegas (4 pax)",
+    "status": "pendiente_proveedor",
+    "channel": "Directo",
+    "travelFrom": "2026-10-17",
+    "travelTo": "2026-10-18",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-09-21 12:00",
+    "sede": "SED-01",
+    "notes": "Cliente VIP: pide bodega artesanal con almuerzo campestre.",
+    "passengers": [
+      {
+        "name": "Jorge Luis Paredes Chacaltana",
+        "doc": "DNI 21564870",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1972-11-03",
+        "phone": "956 118 402",
+        "diet": ""
+      },
+      {
+        "name": "Elena Muñante de Paredes",
+        "doc": "DNI 21590433",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-22",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Andrés Paredes Muñante",
+        "doc": "DNI 72214508",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2001-09-14",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Valeria Paredes Muñante",
+        "doc": "DNI 73350912",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "2004-02-27",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10801",
+        "productId": "PRD-002",
+        "name": "Reserva Nacional de Paracas — medio día (4 pax)",
+        "date": "2026-10-17",
+        "time": "13:00",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 220,
+        "price": 380,
+        "confirmationCode": "CSE-5533"
+      },
+      {
+        "id": "RS-10802",
+        "productId": "PRD-006",
+        "name": "Ruta del pisco: bodegas de Ica (4 pax)",
+        "date": "2026-10-18",
+        "time": "10:00",
+        "providerId": "PRV-008",
+        "status": "solicitado",
+        "cost": 280,
+        "price": 480,
+        "confirmationCode": "",
+        "requestedAt": "2026-09-21 12:30",
+        "requestedBy": "U06"
+      }
+    ],
+    "total": 860
+  },
+  {
+    "id": "RES-2026-000107",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0008",
+    "title": "Schneider — Paracas + Nazca 2D/1N",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-09-24",
+    "travelTo": "2026-09-25",
+    "currency": "USD",
+    "owner": "U04",
+    "createdAt": "2026-08-12 09:30",
+    "sede": "SED-01",
+    "notes": "Pago total con tarjeta.",
+    "passengers": [
+      {
+        "name": "Martin Schneider",
+        "doc": "Pasaporte C9KX27715",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1979-06-02",
+        "phone": "+49 30 5550 7712",
+        "diet": ""
+      },
+      {
+        "name": "Julia Schneider",
+        "doc": "Pasaporte C9KX27716",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1981-01-17",
+        "phone": "",
+        "diet": "Vegetariana"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10701",
+        "productId": "PRD-008",
+        "name": "Islas Ballestas en lancha (2 pax)",
+        "date": "2026-09-24",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "completado",
+        "cost": 28,
+        "price": 44,
+        "confirmationCode": "NBP-2170"
+      },
+      {
+        "id": "RS-10702",
+        "productId": "PRD-008",
+        "name": "Reserva Nacional de Paracas con guía",
+        "date": "2026-09-24",
+        "time": "11:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 30,
+        "price": 52,
+        "confirmationCode": "CSE-5480"
+      },
+      {
+        "id": "RS-10703",
+        "productId": "PRD-008",
+        "name": "Hotel San Agustín Paracas — 1 hab. doble × 1 noche",
+        "date": "2026-09-24",
+        "time": "14:00",
+        "providerId": "PRV-002",
+        "status": "completado",
+        "cost": 95,
+        "price": 140,
+        "confirmationCode": "HSA-88290",
+        "nights": 1,
+        "rooms": 1
+      },
+      {
+        "id": "RS-10704",
+        "productId": "PRD-008",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (2 pax)",
+        "date": "2026-09-25",
+        "time": "09:00",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 580,
+        "price": 724,
+        "confirmationCode": "ANZ-30770"
+      },
+      {
+        "id": "RS-10705",
+        "productId": "PRD-008",
+        "name": "Traslado y tubulares en Huacachina (2 pax)",
+        "date": "2026-09-25",
+        "time": "14:00",
+        "providerId": "PRV-010",
+        "status": "completado",
+        "cost": 57,
+        "price": 80,
+        "confirmationCode": "HDR-7655"
+      }
+    ],
+    "total": 1040
+  },
+  {
+    "id": "RES-2026-000106",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0007",
+    "title": "Fernández — Paracas en familia",
+    "status": "pendiente_pago",
+    "channel": "Directo",
+    "travelFrom": "2026-10-10",
+    "travelTo": "2026-10-11",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-09-18 19:10",
+    "sede": "SED-01",
+    "notes": "Adelanto reportado por transferencia, por validar.",
+    "passengers": [
+      {
+        "name": "Lucía Fernández Ugarte",
+        "doc": "DNI 45218833",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-08-19",
+        "phone": "998 214 506",
+        "diet": ""
+      },
+      {
+        "name": "Gustavo Rengifo Salas",
+        "doc": "DNI 44370215",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Camila Rengifo Fernández",
+        "doc": "DNI 79410332",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2016-05-30",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Tomás Rengifo Fernández",
+        "doc": "DNI 80127745",
+        "type": "CHD",
+        "nationality": "Peruana",
+        "birth": "2019-10-08",
+        "phone": "",
+        "diet": "Alergia a mariscos"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10601",
+        "productId": "PRD-003",
+        "name": "Full Day Islas Ballestas + Reserva de Paracas (2 adt + 2 chd)",
+        "date": "2026-10-10",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "pendiente",
+        "cost": 400,
+        "price": 630,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-10602",
+        "productId": "PRD-005",
+        "name": "Huacachina: tubulares y sandboard (2 adt + 2 chd)",
+        "date": "2026-10-11",
+        "time": "15:30",
+        "providerId": "PRV-010",
+        "status": "pendiente",
+        "cost": 280,
+        "price": 480,
+        "confirmationCode": ""
+      }
+    ],
+    "total": 1110
+  },
+  {
+    "id": "RES-2026-000105",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0002",
+    "title": "Terra Inca — Ballestas + Huacachina (6 pax)",
+    "status": "completada",
+    "channel": "B2B",
+    "travelFrom": "2026-09-20",
+    "travelTo": "2026-09-20",
+    "currency": "PEN",
+    "owner": "U10",
+    "createdAt": "2026-09-14 10:20",
+    "sede": "SED-02",
+    "notes": "Pasajeros de Terra Inca llegan en bus desde Lima.",
+    "passengers": [
+      {
+        "name": "Jorge Huerta Anaya",
+        "doc": "DNI 43218876",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-01-01",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Rocío Salinas Tapia",
+        "doc": "DNI 43218883",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-02-06",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Manuel Oré Guzmán",
+        "doc": "DNI 43218890",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-03-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Silvia Rivas Olaya",
+        "doc": "DNI 43218897",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-04-16",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Gonzalo Mena Cabrera",
+        "doc": "DNI 43218904",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-05-21",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Karen Bravo Lazo",
+        "doc": "DNI 43218911",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-06-26",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10501",
+        "productId": "PRD-001",
+        "name": "Islas Ballestas en lancha (6 pax)",
+        "date": "2026-09-20",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "completado",
+        "cost": 306,
+        "price": 432,
+        "confirmationCode": "NBP-2150"
+      },
+      {
+        "id": "RS-10502",
+        "productId": "PRD-005",
+        "name": "Huacachina: tubulares y sandboard (6 pax)",
+        "date": "2026-09-20",
+        "time": "15:30",
+        "providerId": "PRV-010",
+        "status": "completado",
+        "cost": 450,
+        "price": 660,
+        "confirmationCode": "HDR-7610"
+      }
+    ],
+    "total": 1092
+  },
+  {
+    "id": "RES-2026-000104",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0001",
+    "title": "Andean Discovery — Full Day Paracas (12 pax)",
+    "status": "confirmada",
+    "channel": "B2B",
+    "travelFrom": "2026-10-03",
+    "travelTo": "2026-10-03",
+    "currency": "PEN",
+    "owner": "U03",
+    "createdAt": "2026-09-21 17:30",
+    "sede": "SED-02",
+    "notes": "Reserva por correo de la agencia. Crédito 15 días.",
+    "passengers": [
+      {
+        "name": "Renato Valdivia Ríos",
+        "doc": "DNI 41022310",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1970-01-01",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Carla Ugaz Soto",
+        "doc": "DNI 41022317",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-06",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Miguel Linares Paz",
+        "doc": "DNI 41022324",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-03-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Andrea Farfán Quiroz",
+        "doc": "DNI 41022331",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-04-16",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Luis Espinoza Llerena",
+        "doc": "DNI 41022338",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-05-21",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Patricia Chávez Molina",
+        "doc": "DNI 41022345",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-06-26",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Jorge Huerta Anaya",
+        "doc": "DNI 41022352",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-07-04",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Rocío Salinas Tapia",
+        "doc": "DNI 41022359",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-09",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Manuel Oré Guzmán",
+        "doc": "DNI 41022366",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-09-14",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Silvia Rivas Olaya",
+        "doc": "DNI 41022373",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1972-10-19",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Gonzalo Mena Cabrera",
+        "doc": "DNI 41022380",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-11-24",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Karen Bravo Lazo",
+        "doc": "DNI 41022387",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-12-02",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10401",
+        "productId": "PRD-003",
+        "name": "Full Day Islas Ballestas + Reserva de Paracas (12 pax)",
+        "date": "2026-10-03",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "confirmado",
+        "cost": 1320,
+        "price": 1800,
+        "confirmationCode": "NBP-2234"
+      }
+    ],
+    "total": 1800
+  },
+  {
+    "id": "RES-2026-000103",
+    "quoteId": "COT-2026-00103",
+    "quoteVersion": 1,
+    "clientId": "CLI-0006",
+    "title": "Pacific Coast — Paracas + Nazca FIT julio",
+    "status": "completada",
+    "channel": "B2B",
+    "travelFrom": "2026-07-18",
+    "travelTo": "2026-07-19",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-06-18 15:40",
+    "sede": "SED-02",
+    "notes": "Clientes del operador en Miami. Pago total por transferencia.",
+    "passengers": [
+      {
+        "name": "Brian Mitchell",
+        "doc": "Passport 5612000",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1966-01-01",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Ashley Turner",
+        "doc": "Passport 5612001",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1969-02-06",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Kevin Brooks",
+        "doc": "Passport 5612002",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1972-03-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Megan Reed",
+        "doc": "Passport 5612003",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1975-04-16",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Ryan Coleman",
+        "doc": "Passport 5612004",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1978-05-21",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Laura Hayes",
+        "doc": "Passport 5612005",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1981-06-26",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Daniel Price",
+        "doc": "Passport 5612006",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1984-07-04",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Emily Foster",
+        "doc": "Passport 5612007",
+        "type": "ADT",
+        "nationality": "Estadounidense",
+        "birth": "1987-08-09",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10301",
+        "productId": "PRD-007",
+        "name": "Traslado Lima — Paracas (8 pax)",
+        "date": "2026-07-18",
+        "time": "05:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 320,
+        "price": 440,
+        "confirmationCode": "CSE-4102"
+      },
+      {
+        "id": "RS-10302",
+        "productId": "PRD-008",
+        "name": "Islas Ballestas en lancha (8 pax)",
+        "date": "2026-07-18",
+        "time": "10:00",
+        "providerId": "PRV-007",
+        "status": "completado",
+        "cost": 112,
+        "price": 160,
+        "confirmationCode": "NBP-1544"
+      },
+      {
+        "id": "RS-10303",
+        "productId": "PRD-008",
+        "name": "Reserva Nacional de Paracas con guía",
+        "date": "2026-07-18",
+        "time": "13:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 120,
+        "price": 192,
+        "confirmationCode": "CSE-4103"
+      },
+      {
+        "id": "RS-10304",
+        "productId": "PRD-008",
+        "name": "Hotel San Agustín Paracas — 4 hab. dobles × 1 noche",
+        "date": "2026-07-18",
+        "time": "16:00",
+        "providerId": "PRV-002",
+        "status": "completado",
+        "cost": 380,
+        "price": 520,
+        "confirmationCode": "HSA-80117",
+        "nights": 1,
+        "rooms": 4
+      },
+      {
+        "id": "RS-10305",
+        "productId": "PRD-008",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (8 pax)",
+        "date": "2026-07-19",
+        "time": "09:00",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 2320,
+        "price": 2640,
+        "confirmationCode": "ANZ-27755"
+      },
+      {
+        "id": "RS-10306",
+        "productId": "PRD-008",
+        "name": "Traslado y tubulares en Huacachina (8 pax)",
+        "date": "2026-07-19",
+        "time": "14:00",
+        "providerId": "PRV-010",
+        "status": "completado",
+        "cost": 228,
+        "price": 288,
+        "confirmationCode": "HDR-6620"
+      }
+    ],
+    "total": 4240
+  },
+  {
+    "id": "RES-2026-000102",
+    "quoteId": "COT-2026-00102",
+    "quoteVersion": 2,
+    "clientId": "CLI-0003",
+    "title": "Südamerika Reisen — Gruppe Küste Süd",
+    "status": "en_operacion",
+    "channel": "B2B",
+    "travelFrom": "2026-09-28",
+    "travelTo": "2026-09-30",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-09-12 11:05",
+    "sede": "SED-02",
+    "notes": "Grupo alemán con guía de habla alemana. Prepago 100 %.",
+    "passengers": [
+      {
+        "name": "Katrin Vogel",
+        "doc": "Pasaporte C7DE5000",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1955-01-01",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Jürgen Weber",
+        "doc": "Pasaporte C7DE5001",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1958-02-06",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Monika Schulz",
+        "doc": "Pasaporte C7DE5002",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1961-03-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Stefan Becker",
+        "doc": "Pasaporte C7DE5003",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1964-04-16",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Andrea Hoffmann",
+        "doc": "Pasaporte C7DE5004",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1967-05-21",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Klaus Wagner",
+        "doc": "Pasaporte C7DE5005",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1970-06-26",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Sabine Koch",
+        "doc": "Pasaporte C7DE5006",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1973-07-04",
+        "phone": "",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Uwe Richter",
+        "doc": "Pasaporte C7DE5007",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1976-08-09",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Petra Klein",
+        "doc": "Pasaporte C7DE5008",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1979-09-14",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Frank Wolf",
+        "doc": "Pasaporte C7DE5009",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1957-10-19",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Birgit Neumann",
+        "doc": "Pasaporte C7DE5010",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1960-11-24",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Ralf Schwarz",
+        "doc": "Pasaporte C7DE5011",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1963-12-02",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Heike Zimmermann",
+        "doc": "Pasaporte C7DE5012",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1966-01-07",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Dieter Braun",
+        "doc": "Pasaporte C7DE5013",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1969-02-12",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Ute Krüger",
+        "doc": "Pasaporte C7DE5014",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1972-03-17",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Holger Hartmann",
+        "doc": "Pasaporte C7DE5015",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1975-04-22",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10201",
+        "productId": "PRD-007",
+        "name": "Traslado Lima — Paracas (16 pax)",
+        "date": "2026-09-28",
+        "time": "06:00",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 640,
+        "price": 880,
+        "confirmationCode": "CSE-5490"
+      },
+      {
+        "id": "RS-10202",
+        "productId": "PRD-003",
+        "name": "Full Day Islas Ballestas + Reserva de Paracas (16 pax)",
+        "date": "2026-09-29",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "confirmado",
+        "cost": 480,
+        "price": 672,
+        "confirmationCode": "NBP-2198"
+      },
+      {
+        "id": "RS-10203",
+        "productId": "PRD-006",
+        "name": "Ruta del pisco: bodegas de Ica (16 pax)",
+        "date": "2026-09-30",
+        "time": "10:00",
+        "providerId": "PRV-008",
+        "status": "confirmado",
+        "cost": 304,
+        "price": 464,
+        "confirmationCode": "BSR-0931"
+      },
+      {
+        "id": "RS-10204",
+        "productId": "PRD-005",
+        "name": "Huacachina: tubulares y sandboard (16 pax)",
+        "date": "2026-09-30",
+        "time": "15:30",
+        "providerId": "PRV-010",
+        "status": "confirmado",
+        "cost": 320,
+        "price": 512,
+        "confirmationCode": "HDR-7731"
+      }
+    ],
+    "total": 2528
+  },
+  {
+    "id": "RES-2026-000101",
+    "quoteId": "COT-2026-00101",
+    "quoteVersion": 1,
+    "clientId": "CLI-0004",
+    "title": "Voyages Altiplano — Groupe Paracas + Nazca octobre",
+    "status": "confirmada",
+    "channel": "B2B",
+    "travelFrom": "2026-10-08",
+    "travelTo": "2026-10-09",
+    "currency": "USD",
+    "owner": "U10",
+    "createdAt": "2026-08-30 11:40",
+    "sede": "SED-02",
+    "notes": "Grupo de 20 pax con guía francófono. Saldo a crédito 15 días.",
+    "passengers": [
+      {
+        "name": "Claire Dubois",
+        "doc": "Pasaporte 21FR4000",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1958-01-01",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Julien Martin",
+        "doc": "Pasaporte 21FR4001",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1961-02-06",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Élodie Bernard",
+        "doc": "Pasaporte 21FR4002",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1964-03-11",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Thomas Petit",
+        "doc": "Pasaporte 21FR4003",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1967-04-16",
+        "phone": "",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Camille Robert",
+        "doc": "Pasaporte 21FR4004",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1970-05-21",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Nicolas Richard",
+        "doc": "Pasaporte 21FR4005",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1973-06-26",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Sophie Durand",
+        "doc": "Pasaporte 21FR4006",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1976-07-04",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Antoine Leroy",
+        "doc": "Pasaporte 21FR4007",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1979-08-09",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Manon Moreau",
+        "doc": "Pasaporte 21FR4008",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1982-09-14",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Hugo Simon",
+        "doc": "Pasaporte 21FR4009",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1960-10-19",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Léa Laurent",
+        "doc": "Pasaporte 21FR4010",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1963-11-24",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Louis Lefèvre",
+        "doc": "Pasaporte 21FR4011",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1966-12-02",
+        "phone": "",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Chloé Michel",
+        "doc": "Pasaporte 21FR4012",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1969-01-07",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Mathieu Garcia",
+        "doc": "Pasaporte 21FR4013",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1972-02-12",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Inès David",
+        "doc": "Pasaporte 21FR4014",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1975-03-17",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Pierre Bertrand",
+        "doc": "Pasaporte 21FR4015",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1978-04-22",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Juliette Roux",
+        "doc": "Pasaporte 21FR4016",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1981-05-27",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Paul Vincent",
+        "doc": "Pasaporte 21FR4017",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1959-06-05",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Anaïs Fournier",
+        "doc": "Pasaporte 21FR4018",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1962-07-10",
+        "phone": "",
+        "diet": ""
+      },
+      {
+        "name": "Marc Morel",
+        "doc": "Pasaporte 21FR4019",
+        "type": "ADT",
+        "nationality": "Francesa",
+        "birth": "1965-08-15",
+        "phone": "",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-10101",
+        "productId": "PRD-008",
+        "name": "Islas Ballestas en lancha (20 pax)",
+        "date": "2026-10-08",
+        "time": "08:00",
+        "providerId": "PRV-007",
+        "status": "confirmado",
+        "cost": 280,
+        "price": 400,
+        "confirmationCode": "NBP-2210"
+      },
+      {
+        "id": "RS-10102",
+        "productId": "PRD-008",
+        "name": "Reserva Nacional de Paracas con guía",
+        "date": "2026-10-08",
+        "time": "11:00",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 300,
+        "price": 480,
+        "confirmationCode": "CSE-5521"
+      },
+      {
+        "id": "RS-10103",
+        "productId": "PRD-008",
+        "name": "Hotel San Agustín Paracas — 10 hab. dobles × 1 noche",
+        "date": "2026-10-08",
+        "time": "14:00",
+        "providerId": "PRV-002",
+        "status": "confirmado",
+        "cost": 950,
+        "price": 1300,
+        "confirmationCode": "HSA-88412",
+        "nights": 1,
+        "rooms": 10
+      },
+      {
+        "id": "RS-10104",
+        "productId": "PRD-008",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (20 pax)",
+        "date": "2026-10-09",
+        "time": "09:00",
+        "providerId": "PRV-005",
+        "status": "confirmado",
+        "cost": 5800,
+        "price": 6600,
+        "confirmationCode": "ANZ-30981"
+      },
+      {
+        "id": "RS-10105",
+        "productId": "PRD-008",
+        "name": "Traslado Paracas — Huacachina — Lima",
+        "date": "2026-10-09",
+        "time": "13:00",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 330,
+        "price": 400,
+        "confirmationCode": "CSE-5522"
+      },
+      {
+        "id": "RS-10106",
+        "productId": "PRD-008",
+        "name": "Tubulares y sandboard en Huacachina (20 pax)",
+        "date": "2026-10-09",
+        "time": "15:30",
+        "providerId": "PRV-010",
+        "status": "solicitado",
+        "cost": 240,
+        "price": 320,
+        "confirmationCode": "",
+        "requestedAt": "2026-09-28 10:15",
+        "requestedBy": "U05"
+      }
+    ],
+    "total": 9500
+  }
+]

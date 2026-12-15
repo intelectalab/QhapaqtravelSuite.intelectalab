@@ -1,0 +1,86 @@
+[
+  {
+    "id": "PAG-00027",
+    "receivableId": "CXC-00027",
+    "resId": "RES-2026-000027",
+    "method": "Efectivo",
+    "amount": 295,
+    "currency": "PEN",
+    "date": "2026-07-26",
+    "status": "aplicado",
+    "ref": "Recibo de caja 000412",
+    "by": "U02"
+  },
+  {
+    "id": "PAG-00023",
+    "receivableId": null,
+    "resId": "RES-2026-000023",
+    "method": "Tarjeta (pasarela)",
+    "amount": 234,
+    "currency": "USD",
+    "date": "2026-06-02",
+    "status": "revertido",
+    "ref": "Reembolso TXN 5521-GF07",
+    "by": "U02"
+  },
+  {
+    "id": "PAG-00022",
+    "receivableId": "CXC-00022",
+    "resId": "RES-2026-000022",
+    "method": "Transferencia Interbank",
+    "amount": 1296,
+    "currency": "PEN",
+    "date": "2026-06-08",
+    "status": "aplicado",
+    "ref": "OP 07731902",
+    "by": "U01"
+  },
+  {
+    "id": "PAG-00021",
+    "receivableId": "CXC-00021",
+    "resId": "RES-2026-000021",
+    "method": "Tarjeta (pasarela)",
+    "amount": 780,
+    "currency": "USD",
+    "date": "2026-05-28",
+    "status": "aplicado",
+    "ref": "TXN 5480-KB21",
+    "by": "U02"
+  },
+  {
+    "id": "PAG-00015",
+    "receivableId": "CXC-00015",
+    "resId": "RES-2026-000014",
+    "method": "Transferencia BCP",
+    "amount": 2106,
+    "currency": "PEN",
+    "date": "2026-04-17",
+    "status": "aplicado",
+    "ref": "OP 00611827",
+    "by": "U01"
+  },
+  {
+    "id": "PAG-00014",
+    "receivableId": "CXC-00014",
+    "resId": "RES-2026-000014",
+    "method": "Transferencia BCP",
+    "amount": 1404,
+    "currency": "PEN",
+    "date": "2026-03-18",
+    "status": "aplicado",
+    "ref": "OP 00598114",
+    "by": "U01"
+  },
+  {
+    "id": "PAG-00008",
+    "receivableId": "CXC-00008",
+    "resId": "RES-2026-000008",
+    "method": "Yape",
+    "amount": 510,
+    "currency": "PEN",
+    "date": "2026-02-09",
+    "status": "aplicado",
+    "ref": "YP 30218845",
+    "by": "U02"
+  }
+]

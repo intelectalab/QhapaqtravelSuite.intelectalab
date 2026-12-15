@@ -9,8 +9,10 @@ import { Select } from "@/components/ui/Select";
 import { cn } from "@/lib/cn";
 import type { CsvExport } from "@/lib/csv";
 import { titleFromSlug } from "@/lib/export";
+import { defaultView as startingView, type SavedView, type SavedViewQuery, type SavedViewsOverview } from "@/lib/saved-views";
 import { useStoredValue } from "@/lib/useStoredValue";
 import { ExportMenu } from "./ExportMenu";
+import { SavedViewsMenu } from "./SavedViewsMenu";
 import { Pager } from "./Pager";
 import { openRow, ROWS_OPEN } from "./rowOpen";
 import { applyQuery, countActiveFilters, LONG_PAGE, parseRows, SORT_DIRECTIONS, type TableQuery } from "./query";
@@ -38,6 +40,7 @@ interface DataTableProps<T> {
   footer?: Record<string, ReactNode> | ((rows: T[]) => Record<string, ReactNode>);
   views?: TableView<T>[];
   defaultView?: string;
+  savedViews?: SavedViewsOverview | null;
 }
 
 export interface TableView<T> {
@@ -52,6 +55,8 @@ const DEFAULT_VIEW = "predeterminada";
 const parseView = (raw: string | null): string => raw ?? DEFAULT_VIEW;
 
 const EMPTY_QUERY: TableQuery = { search: "", metric: "", filters: {}, sortId: "", sortDir: "asc" };
+
+const queryOf = (saved: SavedViewQuery): TableQuery => ({ search: saved.search ?? "", metric: saved.metric ?? "", filters: saved.filters ?? {}, sortId: saved.sortId ?? "", sortDir: saved.sortDir ?? "asc" });
 
 export function DataTable<T>({
   screen,
@@ -74,11 +79,15 @@ export function DataTable<T>({
   footer,
   views = [],
   defaultView = "",
+  savedViews = null,
 }: DataTableProps<T>) {
   const me = useOptionalMe();
   const [storedView, setView] = useStoredValue(`table-view:${screen}`, parseView, String);
   const view = views.find((option) => option.id === (storedView === DEFAULT_VIEW ? defaultView : storedView)) ?? null;
-  const [query, setQuery] = useState<TableQuery>(() => ({ ...EMPTY_QUERY, search: initialSearch ?? "", filters: initialFilters ?? {} }));
+  const opening = initialSearch || initialFilters ? null : startingView(savedViews);
+  const [savedView, setSavedView] = useState<SavedView | null>(opening);
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>(opening?.hidden_columns ?? []);
+  const [query, setQuery] = useState<TableQuery>(() => (opening ? queryOf(opening.query) : { ...EMPTY_QUERY, search: initialSearch ?? "", filters: initialFilters ?? {} }));
   const [open, setOpen] = useState<"filters" | "sort" | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useStoredValue(`table-rows:${screen}`, parseRows, String);
@@ -122,8 +131,16 @@ export function DataTable<T>({
     const option = sorts.find((sort) => sort.id === id);
     update({ sortId: id, sortDir: option ? SORT_DIRECTIONS[option.type ?? "text"].first : "asc" });
   };
-  const titleColumn = columns.find((column) => column.mobile === "title") ?? columns[0];
-  const detailColumns = columns.filter((column) => column !== titleColumn && column.mobile !== "hidden");
+  const applySaved = (next: SavedView | null) => {
+    setSavedView(next);
+    setQuery(next ? queryOf(next.query) : EMPTY_QUERY);
+    setHiddenColumns(next?.hidden_columns ?? []);
+    setPage(1);
+  };
+  const allColumns = columns;
+  const titleColumn = allColumns.find((column) => column.mobile === "title") ?? allColumns[0];
+  const shown = allColumns.filter((column) => column === titleColumn || !hiddenColumns.includes(column.id));
+  const detailColumns = shown.filter((column) => column !== titleColumn && column.mobile !== "hidden");
   const selectable = Boolean(selectionActions);
   const describeFilters = (): string[] => {
     const metric = metrics.find((item) => item.id === query.metric);
@@ -162,6 +179,16 @@ export function DataTable<T>({
 
       <div ref={card} className="relative scroll-mt-20 rounded-card border border-line bg-surface shadow-card max-md:border-0 max-md:bg-transparent max-md:shadow-none">
         <div data-table-toolbar className="sticky top-16 z-20 flex flex-wrap items-center gap-2 rounded-t-card border-b border-line bg-surface/95 px-3.5 py-3 backdrop-blur-md max-md:border-0 max-md:bg-bg/95 max-md:px-0">
+          {savedViews && (
+            <SavedViewsMenu
+              overview={savedViews}
+              active={savedView}
+              current={{ search: query.search, metric: query.metric, filters: query.filters, sortId: query.sortId, sortDir: query.sortDir }}
+              hidden={hiddenColumns}
+              columns={allColumns.filter((column) => column !== titleColumn && column.header !== "").map((column) => ({ id: column.id, label: column.header }))}
+              onApply={applySaved}
+            />
+          )}
           <SearchBox value={query.search} onChange={(search) => update({ search })} placeholder={searchPlaceholder} />
           {visible.length > 0 && !view && <Pager placement="top" page={currentPage} pages={pages} total={visible.length} rows={pageSize} onPage={goPage} onRows={chooseRows} entityLabel={entityLabel} />}
           <div className="ml-auto flex flex-none items-center gap-2">
@@ -278,7 +305,7 @@ export function DataTable<T>({
                         <CheckBox state={allSelected ? "on" : selectedRows.length ? "some" : "off"} onClick={toggleAll} label="Seleccionar todo" />
                       </th>
                     )}
-                    {columns.map((column) => (
+                    {shown.map((column) => (
                       <th key={column.id} className={cn("whitespace-nowrap border-b border-line px-2.5 py-2.5 text-left text-xs font-medium text-fg-3", column.align === "right" && "text-right", column.wideOnly && "max-[1600px]:hidden")}>
                         {column.header}
                       </th>
@@ -296,7 +323,7 @@ export function DataTable<T>({
                             <CheckBox state={isSelected ? "on" : "off"} onClick={() => toggleRow(key)} label="Seleccionar fila" />
                           </td>
                         )}
-                        {columns.map((column) => (
+                        {shown.map((column) => (
                           <td key={column.id} data-row-title={column === titleColumn ? "" : undefined} className={cn("px-2.5 py-2.5 align-middle", column === titleColumn || column.wrap ? "min-w-36 whitespace-normal" : "whitespace-nowrap", column.align === "right" && "text-right", column.wideOnly && "max-[1600px]:hidden", column.className)}>
                             {column.cell(row)}
                           </td>
@@ -309,7 +336,7 @@ export function DataTable<T>({
                   <tfoot>
                     <tr className="border-t-2 border-line bg-surface-2">
                       {selectable && <td />}
-                      {columns.map((column) => (
+                      {shown.map((column) => (
                         <td key={column.id} className={cn("whitespace-nowrap px-2.5 py-2.5 text-[13px] font-semibold", column.align === "right" && "text-right", column.wideOnly && "max-[1600px]:hidden")}>
                           {footerCells[column.id] ?? null}
                         </td>

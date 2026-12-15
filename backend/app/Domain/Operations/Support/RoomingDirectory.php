@@ -132,8 +132,11 @@ final class RoomingDirectory
             ->get(['g.room_id', 'g.rooming_list_id', 'p.id', 'p.full_name', 'p.pax_type'])->groupBy('room_id');
         $passengers = DB::table('booking_passengers')->whereIn('reservation_id', $lists->pluck('reservation_id')->unique())->orderBy('seq')->get(['id', 'reservation_id', 'full_name', 'pax_type'])->groupBy('reservation_id');
         $names = $this->common->userNames();
+        $sends = DB::table('ops_rooming_sends')->whereIn('rooming_list_id', $lists->pluck('id'))->orderByDesc('sent_at')->get()->groupBy('rooming_list_id');
+        $contacts = DB::table('catalog_provider_contacts')->whereIn('provider_id', $lists->pluck('hotel_provider_id')->filter()->unique()->values())->whereNotNull('email')->orderBy('name')->get(['provider_id', 'name', 'role', 'email'])->groupBy('provider_id');
+        $hotelEmails = DB::table('catalog_providers')->whereIn('id', $lists->pluck('hotel_provider_id')->filter()->unique()->values())->pluck('email', 'id');
 
-        return $lists->map(function ($list) use ($rooms, $guests, $passengers, $names): array {
+        return $lists->map(function ($list) use ($rooms, $guests, $passengers, $names, $sends, $contacts, $hotelEmails): array {
             $listRooms = collect($rooms[$list->id] ?? [])->map(fn ($room) => [
                 'id' => $room->id,
                 'number' => $room->room_number,
@@ -163,8 +166,34 @@ final class RoomingDirectory
                 'rooms' => $listRooms,
                 'passengers' => $roster->map(fn ($passenger) => ['id' => $passenger->id, 'name' => $passenger->full_name, 'infant' => $passenger->pax_type === 'INF'])->values(),
                 'warnings' => $this->warnings($listRooms, $roster),
+                'sends' => $this->sendRows($sends->get($list->id), $names),
+                'recipients' => $this->recipientRows($hotelEmails->get($list->hotel_provider_id), $contacts->get($list->hotel_provider_id)),
             ];
         })->values();
+    }
+
+    private function sendRows(mixed $sends, Collection $names): array
+    {
+        $rows = [];
+        foreach ($sends ?? [] as $send) {
+            $rows[] = ['version' => (int) $send->version, 'channel' => $send->channel, 'recipient_name' => $send->recipient_name, 'recipient_email' => $send->recipient_email, 'note' => $send->note, 'rooms' => (int) $send->rooms, 'guests' => (int) $send->guests, 'sent_at' => $send->sent_at, 'sent_by' => $send->sent_by ? ($names->get($send->sent_by)) : null];
+        }
+
+        return $rows;
+    }
+
+    private function recipientRows(mixed $hotelEmail, mixed $contacts): array
+    {
+        $rows = [];
+        if (filled($hotelEmail)) {
+            $rows[(string) $hotelEmail] = ['value' => (string) $hotelEmail, 'label' => (string) $hotelEmail, 'hint' => 'Correo del hotel'];
+        }
+        foreach ($contacts ?? [] as $contact) {
+            $email = (string) $contact->email;
+            $rows[$email] ??= ['value' => $email, 'label' => (string) $contact->name, 'hint' => trim(($contact->role ? $contact->role.' · ' : '').$email)];
+        }
+
+        return array_values($rows);
     }
 
     public function warnings(Collection $rooms, Collection $roster): array

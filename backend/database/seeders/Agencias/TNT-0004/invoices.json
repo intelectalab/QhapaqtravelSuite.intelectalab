@@ -1,0 +1,79 @@
+[
+  {
+    "id": "F001-00000270",
+    "type": "Factura",
+    "clientId": "CLI-0004",
+    "resId": "RES-2026-000106",
+    "amount": 4752,
+    "currency": "PEN",
+    "date": "2026-09-14",
+    "status": "observado",
+    "detail": "Adelanto 30 % servicios turísticos — revisar dirección fiscal"
+  },
+  {
+    "id": "F001-00000267",
+    "type": "Factura",
+    "clientId": "CLI-0006",
+    "resId": "RES-2026-000108",
+    "amount": 3900,
+    "currency": "PEN",
+    "date": "2026-09-12",
+    "status": "aceptado",
+    "detail": "Adelanto 50 % servicios turísticos — lanzamiento"
+  },
+  {
+    "id": "F001-00000266",
+    "type": "Factura",
+    "clientId": "CLI-0003",
+    "resId": "RES-2026-000104",
+    "amount": 10800,
+    "currency": "PEN",
+    "date": "2026-09-12",
+    "status": "aceptado",
+    "detail": "Anticipo 50 % programa de incentivo Puno"
+  },
+  {
+    "id": "F001-00000252",
+    "type": "Factura",
+    "clientId": "CLI-0002",
+    "resId": "RES-2026-000102",
+    "amount": 2940,
+    "currency": "PEN",
+    "date": "2026-08-26",
+    "status": "aceptado",
+    "detail": "Servicios turísticos — comité regional sur"
+  },
+  {
+    "id": "F001-00000248",
+    "type": "Factura",
+    "clientId": "CLI-0007",
+    "resId": "RES-2026-000103",
+    "amount": 40560,
+    "currency": "PEN",
+    "date": "2026-08-19",
+    "status": "aceptado",
+    "detail": "Adelanto 50 % convención 3D/2N"
+  },
+  {
+    "id": "B001-00000412",
+    "type": "Boleta",
+    "clientId": "CLI-0010",
+    "resId": "RES-2026-000111",
+    "amount": 1580,
+    "currency": "PEN",
+    "date": "2026-08-03",
+    "status": "aceptado",
+    "detail": "Servicios turísticos — Colca 2D/1N"
+  },
+  {
+    "id": "F001-00000231",
+    "type": "Factura",
+    "clientId": "CLI-0001",
+    "resId": "RES-2026-000101",
+    "amount": 12040,
+    "currency": "PEN",
+    "date": "2026-07-22",
+    "status": "aceptado",
+    "detail": "Servicios turísticos — capacitación SSO Colca"
+  }
+]

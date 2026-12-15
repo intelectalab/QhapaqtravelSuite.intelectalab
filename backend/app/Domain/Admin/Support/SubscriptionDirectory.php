@@ -189,6 +189,13 @@ final class SubscriptionDirectory
         ];
     }
 
+    public function currentBillingRuc(): ?string
+    {
+        $ruc = $this->platform()->table('subscriptions')->where('tenant_id', $this->context->idOrFail())->where('status', '<>', 'canceled')->value('billing_ruc');
+
+        return is_string($ruc) ? $ruc : null;
+    }
+
     public function updateBilling(array $data): array
     {
         $platform = $this->platform();

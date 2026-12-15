@@ -53,10 +53,10 @@ final class ChannelsEcommerceSeeder
     {
         $subscribers = collect(KitSeeds::read('subscribers'));
         $claims = collect(KitSeeds::read('claims'))->pluck('consumer')->filter()->keyBy('name');
-        $template = DB::table('crm_clients')->where('code', 'CLI-0010')->first(['owner_id', 'segment_code']);
+        $template = DB::table('crm_clients')->where('tenant_id', $this->tenant->getKey())->where('code', 'CLI-0010')->first(['owner_id', 'segment_code']);
 
         foreach (KitSeeds::read('ecomOrders') as $seed) {
-            $client = DB::table('crm_clients')->where('name', 'ilike', $seed['customer'].'%')->first(['id', 'email', 'country']);
+            $client = DB::table('crm_clients')->where('tenant_id', $this->tenant->getKey())->where('name', 'ilike', $seed['customer'].'%')->first(['id', 'email', 'country']);
 
             if ($client === null) {
                 $subscriber = $subscribers->first(fn (array $row): bool => str_starts_with($row['name'], $seed['customer']));
@@ -67,7 +67,7 @@ final class ChannelsEcommerceSeeder
                 }
 
                 $peruvian = ($subscriber['country'] ?? '') === 'Perú';
-                $code = sprintf('CLI-%04d', (int) DB::table('crm_clients')->selectRaw("max(substring(code from '[0-9]+$')::int) as n")->value('n') + 1);
+                $code = sprintf('CLI-%04d', (int) DB::table('crm_clients')->where('tenant_id', $this->tenant->getKey())->selectRaw("max(substring(code from '[0-9]+$')::int) as n")->value('n') + 1);
                 $id = $this->upsert('crm_clients', ['email' => $subscriber['email']], [
                     'code' => $code,
                     'kind' => 'persona',
@@ -108,7 +108,7 @@ final class ChannelsEcommerceSeeder
     private function attempt(array $seed): void
     {
         $result = ['confirmado' => 'aprobado', 'pago_rechazado' => 'rechazado', 'pago_por_validar' => 'por_validar'][$seed['status']] ?? null;
-        $order = DB::table('channel_ecom_orders')->where('code', $seed['id'])->first(['id', 'ordered_at']);
+        $order = DB::table('channel_ecom_orders')->where('tenant_id', $this->tenant->getKey())->where('code', $seed['id'])->first(['id', 'ordered_at']);
 
         if ($result === null || $order === null || DB::table('channel_ecom_payment_attempts')->where('order_id', $order->id)->exists()) {
             return;

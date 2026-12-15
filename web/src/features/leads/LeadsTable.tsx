@@ -4,13 +4,14 @@ import { CalendarPlus, Mail, Phone, PhoneCall, Tags, Target, TimerOff } from "lu
 import Link from "next/link";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
-import { useCan } from "@/components/shell/SessionProvider";
+import { useCan, useOptionalMe } from "@/components/shell/SessionProvider";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { formatDate, shortName, TIME_ZONE } from "@/lib/format";
 import type { CsvExport } from "@/lib/csv";
-import { missingText, scoreTone, type CrmCatalogs, type LeadRow } from "@/lib/leads";
+import { INTENT_LEVEL, missingText, scoreTone, type CrmCatalogs, type LeadRow } from "@/lib/leads";
+import { ME, type SavedViewsOverview } from "@/lib/saved-views";
 import { LeadDiscardAction } from "./LeadEditActions";
 import { ResponseClockBadge } from "./ResponseClock";
 
@@ -21,9 +22,9 @@ const leadHref = (lead: LeadRow) => `/crm/leads/${lead.code}`;
 
 const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, "es")).map((value) => ({ value, label: value }));
 
-export function ScoreMeter({ score }: { score: number }) {
+export function ScoreMeter({ score, tone, title }: { score: number; tone?: "ok" | "sun" | "mute"; title?: string }) {
   return (
-    <span style={toneStyle(scoreTone(score))} className="flex items-center gap-2">
+    <span style={toneStyle(tone ?? scoreTone(score))} className="flex items-center gap-2" title={title}>
       <span className="h-1.5 w-12 overflow-hidden rounded-full bg-surface-2">
         <span className="block h-full rounded-full bg-[var(--tint)]" style={{ width: `${score}%` }} />
       </span>
@@ -108,7 +109,17 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
       </span>
     ),
   },
-  { id: "score", header: "Puntaje", cell: (lead) => <ScoreMeter score={lead.score} /> },
+  {
+    id: "intent",
+    header: "Intención",
+    cell: (lead) => (
+      <ScoreMeter
+        score={lead.intent.score}
+        tone={INTENT_LEVEL[lead.intent.level].tone}
+        title={`${INTENT_LEVEL[lead.intent.level].label}: ${lead.intent.signals.filter((signal) => signal.points > 0).map((signal) => `${signal.detail} (+${signal.points})`).join(", ") || "ninguna señal suma todavía"}`}
+      />
+    ),
+  },
   {
     id: "owner",
     header: "Responsable",
@@ -195,6 +206,8 @@ const csv: CsvExport<LeadRow> = {
     { header: "Destino", value: (lead) => lead.destination },
     { header: "Fecha de viaje", value: (lead) => lead.travel_date, type: "date" },
     { header: "Pasajeros", value: (lead) => lead.pax, type: "number" },
+    { header: "Intención de compra", value: (lead) => lead.intent.score, type: "number" },
+    { header: "Calidad del dato", value: (lead) => lead.quality, type: "number" },
     { header: "Puntaje", value: (lead) => lead.score, type: "number" },
     { header: "Responsable", value: (lead) => lead.owner?.name ?? "Sin asignar" },
     { header: "Estado", value: (lead) => statusLabel(lead.status) },
@@ -204,17 +217,25 @@ const csv: CsvExport<LeadRow> = {
 
 const sorts: SortOption<LeadRow>[] = [
   { id: "received", label: "Fecha de ingreso", type: "date", value: (lead) => lead.created_at },
-  { id: "score", label: "Puntaje", type: "number", value: (lead) => lead.score },
+  { id: "intent", label: "Intención de compra", type: "number", value: (lead) => lead.intent.score },
+  { id: "quality", label: "Calidad del dato", type: "number", value: (lead) => lead.quality },
   { id: "travel", label: "Fecha de viaje", type: "date", value: (lead) => lead.travel_date },
   { id: "name", label: "Nombre", type: "text", value: (lead) => lead.name },
 ];
 
-export function LeadsTable({ leads, catalogs }: { leads: LeadRow[]; catalogs: CrmCatalogs | null }) {
+export function LeadsTable({ leads, catalogs, savedViews }: { leads: LeadRow[]; catalogs: CrmCatalogs | null; savedViews?: SavedViewsOverview | null }) {
   const canManage = useCan("crm.leads.manage");
+  const me = useOptionalMe();
   const filters: FilterConfig<LeadRow>[] = [
+    { id: "open", label: "Situación", options: [{ value: "abierto", label: "Abiertos" }, { value: "cerrado", label: "Cerrados" }], value: (lead) => (OPEN.includes(lead.status) ? "abierto" : "cerrado") },
     { id: "status", label: "Estado", options: unique(leads.map((lead) => lead.status)).map((option) => ({ ...option, label: statusLabel(option.value) })), value: (lead) => lead.status },
     { id: "source", label: "Fuente", options: unique(leads.map((lead) => lead.source)), value: (lead) => lead.source },
-    { id: "owner", label: "Responsable", options: [{ value: "__none", label: "Sin asignar" }, ...unique(leads.flatMap((lead) => (lead.owner ? [lead.owner.name] : [])))], value: (lead) => lead.owner?.name ?? "__none" },
+    {
+      id: "owner",
+      label: "Responsable",
+      options: [{ value: ME, label: "Míos" }, { value: "__none", label: "Sin asignar" }, ...unique(leads.flatMap((lead) => (lead.owner ? [lead.owner.name] : [])))],
+      value: (lead) => (lead.owner ? [lead.owner.name, ...(me && lead.owner_id === me.id ? [ME] : [])] : "__none"),
+    },
   ];
 
   return (
@@ -230,6 +251,7 @@ export function LeadsTable({ leads, catalogs }: { leads: LeadRow[]; catalogs: Cr
       csv={csv}
       filters={filters}
       sorts={sorts}
+      savedViews={savedViews}
     />
   );
 }

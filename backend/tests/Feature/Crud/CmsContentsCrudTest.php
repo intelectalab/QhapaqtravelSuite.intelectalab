@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Channels\Support\CmsDirectory;
+use App\Domain\Iam\Models\User;
 use Illuminate\Support\Facades\DB;
 
 function cmsBody(array $overrides = []): array
@@ -57,6 +59,18 @@ function cmsSiteBanner(): ?array
 function cmsListed(): array
 {
     return collect(test()->getJson('/api/v1/cms/contents')->assertOk()->json('data.items'))->pluck('code')->all();
+}
+
+function cmsOtherApprover(User $author): User
+{
+    $id = withinTenant(tenantA(), fn () => array_key_first(array_diff_key(app(CmsDirectory::class)->approvers(), [(string) $author->getKey() => true])));
+
+    return actingAsUser(withinTenant(tenantA(), fn () => User::query()->findOrFail($id)), tenantA());
+}
+
+function cmsSoleApprover(User $author): void
+{
+    withinTenant(tenantA(), fn () => DB::table('iam_users')->whereIn('id', array_keys(array_diff_key(app(CmsDirectory::class)->approvers(), [(string) $author->getKey() => true])))->update(['status' => 'inactivo']));
 }
 
 it('crear un contenido lo deja en borrador con su URL generada del título y el evento de creación', function () {
@@ -161,6 +175,42 @@ it('aprobar un contenido en revisión lo deja listo para publicar', function () 
         ->and(rowOf('cms_contents', 'CMS-03')->published_at)->not->toBeNull();
 });
 
+it('CMS-BR-08: el autor no aprueba su propio artículo si otra persona puede aprobarlo', function () {
+    $author = actingAsSeed('U01');
+    $code = $this->postJson('/api/v1/cms/contents', cmsBody(['title' => 'Ruta del café en Quillabamba']))->assertCreated()->json('data.code');
+    $this->postJson("/api/v1/cms/contents/{$code}/submit", [], critical(cmsLock($code)))->assertOk();
+
+    $item = collect($this->getJson('/api/v1/cms/contents')->assertOk()->json('data.items'))->firstWhere('code', $code);
+    expect($item['approval']['blocked'])->toBeTrue()
+        ->and($item['approval']['message'])->toStartWith('Escribiste este artículo: debe aprobarlo otra persona');
+
+    expect($this->postJson("/api/v1/cms/contents/{$code}/approve", [], critical(cmsLock($code))))->toBeApiError(403, 'CMS-BR-08')
+        ->and(rowOf('cms_contents', $code)->status)->toBe('en_revision');
+
+    cmsOtherApprover($author);
+    $item = collect($this->getJson('/api/v1/cms/contents')->assertOk()->json('data.items'))->firstWhere('code', $code);
+    expect($item['approval'])->toBeNull();
+
+    $this->postJson("/api/v1/cms/contents/{$code}/approve", [], critical(cmsLock($code)))->assertOk();
+    expect(rowOf('cms_contents', $code)->status)->toBe('aprobado')
+        ->and(cmsEvents($code))->toContain('Aprobado');
+});
+
+it('CMS-BR-08: si el autor es la única persona con permiso, aprueba y la bitácora lo registra', function () {
+    $author = actingAsSeed('U01');
+    $code = $this->postJson('/api/v1/cms/contents', cmsBody(['title' => 'Ruta del café en Quillabamba']))->assertCreated()->json('data.code');
+    $this->postJson("/api/v1/cms/contents/{$code}/submit", [], critical(cmsLock($code)))->assertOk();
+    cmsSoleApprover($author);
+
+    $item = collect($this->getJson('/api/v1/cms/contents')->assertOk()->json('data.items'))->firstWhere('code', $code);
+    expect($item['approval']['blocked'])->toBeFalse();
+
+    $this->postJson("/api/v1/cms/contents/{$code}/approve", [], critical(cmsLock($code)))->assertOk();
+    expect(rowOf('cms_contents', $code)->status)->toBe('aprobado')
+        ->and(cmsEvents($code))->toContain('Aprobado por su autor, única persona con permiso de aprobar')
+        ->and(withinTenant(tenantA(), fn () => DB::table('audit_events')->where(['entity' => 'Contenido CMS', 'entity_id' => $code, 'action' => 'aprobado'])->value('after_value')))->toContain('por su autor');
+});
+
 it('CMS-BR-06: solo se aprueba lo que está en revisión', function (string $code) {
     actingAsSeed('U01');
     $status = rowOf('cms_contents', $code)->status;
@@ -192,11 +242,13 @@ it('CMS-BR-05 / CMS-BR-06: despublicar exige motivo y solo aplica a contenido pu
 });
 
 it('CMS-BR-07: un banner publicado con vigencia futura todavía no se muestra en el sitio', function () {
-    actingAsSeed('U01');
+    $author = actingAsSeed('U01');
     $this->postJson('/api/v1/cms/contents/CMS-02/unpublish', ['reason' => 'Cambio de campaña'], critical(cmsLock('CMS-02')))->assertOk();
     $code = $this->postJson('/api/v1/cms/contents', cmsBody(['title' => 'Banner: Navidad en los Andes', 'type' => 'Banner', 'valid_from' => '2026-12-01', 'valid_to' => '2026-12-31']))->assertCreated()->json('data.code');
 
-    foreach (['submit', 'approve', 'publish'] as $action) {
+    $this->postJson("/api/v1/cms/contents/{$code}/submit", [], critical(cmsLock($code)))->assertOk();
+    cmsOtherApprover($author);
+    foreach (['approve', 'publish'] as $action) {
         $this->postJson("/api/v1/cms/contents/{$code}/{$action}", [], critical(cmsLock($code)))->assertOk();
     }
 

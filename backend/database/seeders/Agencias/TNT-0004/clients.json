@@ -1,0 +1,323 @@
+[
+  {
+    "id": "CLI-0001",
+    "kind": "Empresa",
+    "name": "Minera Chachani del Sur S.A.A.",
+    "doc": "RUC 20455318807",
+    "email": "viajes@chachanisur.com.pe",
+    "phone": "054 38 2200",
+    "country": "Perú",
+    "city": "Arequipa",
+    "segment": "Corporativo",
+    "owner": "U03",
+    "createdAt": "2026-05-04",
+    "tags": [
+      "Minería",
+      "Crédito 30d",
+      "Cuenta corporativa"
+    ],
+    "nps": 9,
+    "contactName": "Gisela Ponce Valdivia (RR. HH.)",
+    "contacts": [
+      {
+        "name": "Gisela Ponce Valdivia (RR. HH.)",
+        "role": "Contacto principal",
+        "email": "gponce@chachanisur.com.pe",
+        "phone": "054 38 2215",
+        "primary": true
+      },
+      {
+        "name": "Héctor Linares Bedoya",
+        "role": "Gerente de operaciones",
+        "email": "hlinares@chachanisur.com.pe",
+        "phone": "959 400 812",
+        "primary": false
+      }
+    ]
+  },
+  {
+    "id": "CLI-0002",
+    "kind": "Empresa",
+    "name": "Banco Interandino S.A.",
+    "doc": "RUC 20100457732",
+    "email": "eventos@interandino.com.pe",
+    "phone": "01 611 4400",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Corporativo",
+    "owner": "U04",
+    "createdAt": "2026-05-12",
+    "tags": [
+      "Banca",
+      "Crédito 15d",
+      "Cuenta corporativa"
+    ],
+    "nps": 8,
+    "contactName": "Natalia Céspedes Arbulú (Marketing)",
+    "contacts": [
+      {
+        "name": "Natalia Céspedes Arbulú (Marketing)",
+        "role": "Contacto principal",
+        "email": "ncespedes@interandino.com.pe",
+        "phone": "01 611 4428",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0003",
+    "kind": "Empresa",
+    "name": "Cementos Pichu Pichu S.A.",
+    "doc": "RUC 20455770219",
+    "email": "compras@pichupichu.com.pe",
+    "phone": "054 49 5100",
+    "country": "Perú",
+    "city": "Arequipa",
+    "segment": "Corporativo",
+    "owner": "U09",
+    "createdAt": "2026-05-20",
+    "tags": [
+      "Industria",
+      "Incentivos",
+      "Cuenta corporativa"
+    ],
+    "nps": 9,
+    "contactName": "Ricardo Salas Mostajo (Gerencia comercial)",
+    "contacts": [
+      {
+        "name": "Ricardo Salas Mostajo (Gerencia comercial)",
+        "role": "Contacto principal",
+        "email": "rsalas@pichupichu.com.pe",
+        "phone": "959 882 440",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0004",
+    "kind": "Empresa",
+    "name": "Textil Alpaca Sur S.A.C.",
+    "doc": "RUC 20601884312",
+    "email": "bienestar@alpacasur.pe",
+    "phone": "054 44 3120",
+    "country": "Perú",
+    "city": "Arequipa",
+    "segment": "Grupos",
+    "owner": "U03",
+    "createdAt": "2026-06-03",
+    "tags": [
+      "Industria",
+      "Bienestar"
+    ],
+    "nps": null,
+    "contactName": "Lucía Tejada Carpio (Bienestar social)",
+    "contacts": [
+      {
+        "name": "Lucía Tejada Carpio (Bienestar social)",
+        "role": "Contacto principal",
+        "email": "ltejada@alpacasur.pe",
+        "phone": "958 330 902",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0005",
+    "kind": "Empresa",
+    "name": "Minera Los Volcanes S.A.",
+    "doc": "RUC 20512096648",
+    "email": "secretaria.directorio@losvolcanes.pe",
+    "phone": "01 705 8800",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Corporativo",
+    "owner": "U10",
+    "createdAt": "2026-06-15",
+    "tags": [
+      "Minería",
+      "Directorio"
+    ],
+    "nps": 7,
+    "contactName": "Beatriz Olaechea Prado (Secretaría de directorio)",
+    "contacts": [
+      {
+        "name": "Beatriz Olaechea Prado (Secretaría de directorio)",
+        "role": "Contacto principal",
+        "email": "bolaechea@losvolcanes.pe",
+        "phone": "01 705 8812",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0006",
+    "kind": "Empresa",
+    "name": "Farmacéutica Sillar S.A.C.",
+    "doc": "RUC 20604127793",
+    "email": "marketing@farmasillar.pe",
+    "phone": "054 27 6610",
+    "country": "Perú",
+    "city": "Arequipa",
+    "segment": "Corporativo",
+    "owner": "U09",
+    "createdAt": "2026-08-25",
+    "tags": [
+      "Salud",
+      "Eventos"
+    ],
+    "nps": null,
+    "contactName": "Jimena Arenas Villanueva (Marketing)",
+    "contacts": [
+      {
+        "name": "Jimena Arenas Villanueva (Marketing)",
+        "role": "Contacto principal",
+        "email": "jarenas@farmasillar.pe",
+        "phone": "959 210 377",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0007",
+    "kind": "Empresa",
+    "name": "Asociación Peruana de Ingeniería de Minas",
+    "doc": "RUC 20509981440",
+    "email": "convencion.apim@correo.pe",
+    "phone": "01 441 7020",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Grupos",
+    "owner": "U02",
+    "createdAt": "2026-05-27",
+    "tags": [
+      "Convención",
+      "Gremio"
+    ],
+    "nps": 8,
+    "contactName": "Ing. Martín Ugarte Bellido (Comité organizador)",
+    "contacts": [
+      {
+        "name": "Ing. Martín Ugarte Bellido (Comité organizador)",
+        "role": "Contacto principal",
+        "email": "mugarte.apim@correo.pe",
+        "phone": "987 552 610",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0008",
+    "kind": "Empresa",
+    "name": "Seguros Pacífico Sur S.A.",
+    "doc": "RUC 20517440021",
+    "email": "gerencia.comercial@pacificosur.pe",
+    "phone": "01 513 9000",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Corporativo",
+    "owner": "U04",
+    "createdAt": "2026-07-02",
+    "tags": [
+      "Seguros",
+      "Reuniones"
+    ],
+    "nps": null,
+    "contactName": "Paola Vizcarra Montes (Gerencia comercial)",
+    "contacts": [
+      {
+        "name": "Paola Vizcarra Montes (Gerencia comercial)",
+        "role": "Contacto principal",
+        "email": "pvizcarra@pacificosur.pe",
+        "phone": "01 513 9041",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0009",
+    "kind": "Empresa",
+    "name": "Agroindustrias Majes S.A.C.",
+    "doc": "RUC 20539112287",
+    "email": "rrhh@agromajes.pe",
+    "phone": "054 58 6300",
+    "country": "Perú",
+    "city": "Majes",
+    "segment": "Grupos",
+    "owner": "U11",
+    "createdAt": "2026-07-20",
+    "tags": [
+      "Agroindustria",
+      "Integración"
+    ],
+    "nps": null,
+    "contactName": "Raúl Delgado Zúñiga (RR. HH.)",
+    "contacts": [
+      {
+        "name": "Raúl Delgado Zúñiga (RR. HH.)",
+        "role": "Contacto principal",
+        "email": "rdelgado@agromajes.pe",
+        "phone": "959 671 204",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0010",
+    "kind": "Persona",
+    "name": "Roberto Andía Valencia",
+    "doc": "DNI 29634518",
+    "email": "roberto.andia@correo.pe",
+    "phone": "959 280 117",
+    "country": "Perú",
+    "city": "Arequipa",
+    "segment": "VIP",
+    "owner": "U03",
+    "createdAt": "2026-07-30",
+    "tags": [
+      "Ejecutivo",
+      "Recurrente"
+    ],
+    "nps": 10,
+    "birth": "1974-02-19",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0011",
+    "kind": "Persona",
+    "name": "Hannah Schulz",
+    "doc": "Pasaporte C7K33L901",
+    "email": "h.schulz@bergtechnik.de",
+    "phone": "+49 89 5550 1724",
+    "country": "Alemania",
+    "city": "Múnich",
+    "segment": "VIP",
+    "owner": "U09",
+    "createdAt": "2026-09-15",
+    "tags": [
+      "Extranjero",
+      "Ejecutivo"
+    ],
+    "nps": null,
+    "birth": "1983-11-04",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0012",
+    "kind": "Persona",
+    "name": "Carlos Eduardo Medina Ríos",
+    "doc": "DNI 41877320",
+    "email": "cemedina@correo.pe",
+    "phone": "987 301 556",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Retail",
+    "owner": "U10",
+    "createdAt": "2026-09-24",
+    "tags": [
+      "Familia"
+    ],
+    "nps": null,
+    "birth": "1981-06-27",
+    "contacts": []
+  }
+]

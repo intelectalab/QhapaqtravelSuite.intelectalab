@@ -21,9 +21,11 @@ final class AutomationController
     {
         $data = $request->validate([
             'template' => ['required', 'string', 'max:20'],
-            'delay' => ['required', 'string', 'min:3', 'max:80'],
+            'wait' => ['nullable', 'integer', 'min:0', 'max:10080'],
+            'delay' => ['nullable', 'string', 'min:3', 'max:80'],
         ], [
             'template.*' => 'Elige una plantilla.',
+            'wait.*' => 'Escribe la espera como un número entero.',
             'delay.*' => 'Describe la espera o la programación (de 3 a 80 caracteres).',
         ]);
         $workflow->configure($code, $data, $this->user($request));

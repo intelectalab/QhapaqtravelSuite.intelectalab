@@ -16,7 +16,7 @@ use stdClass;
 
 final class AiCredits
 {
-    public const KINDS = ['contenido' => 'Contenido', 'imagenes' => 'Imágenes'];
+    public const KINDS = ['contenido' => 'Contenido', 'imagenes' => 'Imágenes', 'ayuda' => 'Ayuda'];
 
     public const COSTS = ['meta_seo' => 1, 'mejorar_texto' => 2, 'traducir' => 3, 'relato_aventura' => 4, 'articulo' => 8, 'imagen' => 1, 'imagen_hd' => 2];
 

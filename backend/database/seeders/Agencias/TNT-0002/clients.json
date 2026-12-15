@@ -1,0 +1,256 @@
+[
+  {
+    "id": "CLI-0001",
+    "kind": "Persona",
+    "name": "Jennifer Collins",
+    "doc": "Passport 548812734",
+    "email": "jennifer.collins@mail.com",
+    "phone": "+1 512 555 0148",
+    "country": "Estados Unidos",
+    "city": "Austin",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-06-20",
+    "tags": [
+      "Extranjero",
+      "Observación de aves"
+    ],
+    "nps": 10,
+    "birth": "1979-05-03",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0002",
+    "kind": "Persona",
+    "name": "Alonso Paredes Lozada",
+    "doc": "DNI 41872263",
+    "email": "aparedes@correo.pe",
+    "phone": "987 220 415",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "VIP",
+    "owner": "U04",
+    "createdAt": "2026-02-11",
+    "tags": [
+      "Familia",
+      "Recurrente"
+    ],
+    "nps": 9,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0003",
+    "kind": "Persona",
+    "name": "Lukas Hoffmann",
+    "doc": "Pasaporte C7K19248",
+    "email": "l.hoffmann@mail.de",
+    "phone": "+49 160 5550193",
+    "country": "Alemania",
+    "city": "Hamburgo",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-08-04",
+    "tags": [
+      "Extranjero",
+      "Fotografía"
+    ],
+    "nps": 9,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0004",
+    "kind": "Empresa",
+    "name": "Amazonas Explorer Viajes S.A.C. (agencia B2B)",
+    "doc": "RUC 20607731254",
+    "email": "reservas@amazonasexplorer.pe",
+    "phone": "01 421 7780",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "B2B",
+    "owner": "U02",
+    "createdAt": "2026-02-02",
+    "tags": [
+      "Mayorista",
+      "Crédito 15d"
+    ],
+    "nps": 8,
+    "contactName": "Rocío Meléndez",
+    "contacts": [
+      {
+        "name": "Rocío Meléndez",
+        "role": "Contacto principal",
+        "email": "reservas@amazonasexplorer.pe",
+        "phone": "01 421 7780",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0005",
+    "kind": "Persona",
+    "name": "Camila Torres Benavides",
+    "doc": "DNI 72018845",
+    "email": "camila.torresb@correo.pe",
+    "phone": "956 410 772",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Retail",
+    "owner": "U09",
+    "createdAt": "2026-09-15",
+    "tags": [
+      "Luna de miel"
+    ],
+    "nps": null,
+    "birth": "1994-11-22",
+    "contacts": []
+  },
+  {
+    "id": "CLI-0006",
+    "kind": "Persona",
+    "name": "Marie Dubois",
+    "doc": "Pasaporte 21FR40918",
+    "email": "marie.dubois@mail.fr",
+    "phone": "+33 6 45 78 12 09",
+    "country": "Francia",
+    "city": "Burdeos",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-08-28",
+    "tags": [
+      "Extranjero",
+      "Web"
+    ],
+    "nps": null,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0007",
+    "kind": "Empresa",
+    "name": "Colegio Los Robles de La Molina",
+    "doc": "RUC 20512908831",
+    "email": "promocion@colegiolosrobles.edu.pe",
+    "phone": "01 368 2290",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Grupos",
+    "owner": "U09",
+    "createdAt": "2026-07-08",
+    "tags": [
+      "Viaje de promoción"
+    ],
+    "nps": null,
+    "contactName": "Prof. Ricardo Gamarra",
+    "contacts": [
+      {
+        "name": "Prof. Ricardo Gamarra",
+        "role": "Contacto principal",
+        "email": "promocion@colegiolosrobles.edu.pe",
+        "phone": "01 368 2290",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0008",
+    "kind": "Empresa",
+    "name": "Biodiversa Consultores Ambientales S.A.C.",
+    "doc": "RUC 20600415527",
+    "email": "proyectos@biodiversa.com.pe",
+    "phone": "01 712 4400",
+    "country": "Perú",
+    "city": "Lima",
+    "segment": "Corporativo",
+    "owner": "U02",
+    "createdAt": "2026-03-16",
+    "tags": [
+      "Investigación",
+      "Crédito 15d"
+    ],
+    "nps": 8,
+    "contactName": "Patricia Lozano (Proyectos)",
+    "contacts": [
+      {
+        "name": "Patricia Lozano (Proyectos)",
+        "role": "Contacto principal",
+        "email": "proyectos@biodiversa.com.pe",
+        "phone": "01 712 4400",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "CLI-0009",
+    "kind": "Persona",
+    "name": "Robert Thompson",
+    "doc": "Passport 581204977",
+    "email": "rthompson@mail.com",
+    "phone": "+1 303 555 0122",
+    "country": "Estados Unidos",
+    "city": "Denver",
+    "segment": "Retail",
+    "owner": "U04",
+    "createdAt": "2026-08-20",
+    "tags": [
+      "Extranjero",
+      "Web"
+    ],
+    "nps": null,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0010",
+    "kind": "Persona",
+    "name": "Giulia Romano",
+    "doc": "Pasaporte YA4417820",
+    "email": "giulia.romano@mail.it",
+    "phone": "+39 333 555 0174",
+    "country": "Italia",
+    "city": "Milán",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-09-22",
+    "tags": [
+      "Extranjero",
+      "Viaja sola"
+    ],
+    "nps": null,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0011",
+    "kind": "Persona",
+    "name": "Diego Salazar Ugarte",
+    "doc": "DNI 45390127",
+    "email": "dsalazar@correo.pe",
+    "phone": "984 302 118",
+    "country": "Perú",
+    "city": "Arequipa",
+    "segment": "Retail",
+    "owner": "U04",
+    "createdAt": "2026-09-17",
+    "tags": [
+      "Aventura"
+    ],
+    "nps": null,
+    "contacts": []
+  },
+  {
+    "id": "CLI-0012",
+    "kind": "Persona",
+    "name": "Emma Wilson",
+    "doc": "Pasaporte 552190386",
+    "email": "emma.wilson@mail.co.uk",
+    "phone": "+44 7700 900418",
+    "country": "Reino Unido",
+    "city": "Londres",
+    "segment": "Retail",
+    "owner": "U03",
+    "createdAt": "2026-09-21",
+    "tags": [
+      "Extranjero",
+      "Web"
+    ],
+    "nps": null,
+    "contacts": []
+  }
+]

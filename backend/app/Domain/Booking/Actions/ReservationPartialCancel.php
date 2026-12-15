@@ -8,6 +8,7 @@ use App\Domain\Booking\Enums\ReservationStatus;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\StateMachines\ReservationStateMachine;
 use App\Domain\Booking\Support\ExternalBookingCancellation;
+use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Actions\SyncServicePayables;
 use App\Domain\Iam\Models\User;
@@ -159,11 +160,7 @@ final class ReservationPartialCancel
             }
             $pax = (int) $items->max('pax');
             DB::table('catalog_product_departures')->where('id', $departureId)->lock('for no key update')->first(['id']);
-            DB::table('catalog_product_departures')->where('id', $departureId)->update([
-                'sold' => DB::raw("greatest(0, sold - {$pax})"),
-                'status' => DB::raw("case when status = 'completa' and sold - {$pax} < capacity then 'abierta' else status end"),
-                'updated_by' => $actor->getKey(),
-            ]);
+            DepartureSeats::release((string) $departureId, $pax, (string) $actor->getKey());
             $this->audit->log('Disponibilidad', (string) $departureId, 'liberar', null, "{$pax} cupos");
         }
 

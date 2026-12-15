@@ -1,6 +1,13 @@
+import { realtimeOrigin } from "./realtime-origin";
+
 export const NONCE_HEADER = "x-nonce";
 
 const isProduction = process.env.NODE_ENV === "production";
+
+function realtimeSources(): string[] {
+  const origin = realtimeOrigin();
+  return origin ? [origin] : [];
+}
 
 export function createNonce(): string {
   return btoa(crypto.randomUUID());
@@ -38,7 +45,7 @@ export function contentSecurityPolicy(nonce: string, frameable = false, ancestor
     `style-src ${withSources([`'self'`, `'unsafe-inline'`], payment.style)}`,
     `img-src 'self' data: blob: https:${isProduction ? "" : " http://localhost:*"}`,
     `font-src ${withSources([`'self'`, "data:"], payment.style)}`,
-    `connect-src ${withSources([`'self'`], payment.connect)}`,
+    `connect-src ${withSources([`'self'`, ...realtimeSources()], payment.connect)}`,
     `frame-src ${withSources([`'self'`, "https://challenges.cloudflare.com"], payment.frame)}`,
     `object-src 'none'`,
     `base-uri 'self'`,

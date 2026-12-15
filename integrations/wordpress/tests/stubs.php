@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 define('ABSPATH', __DIR__.'/');
-define('RUTAMATRIZ_VERSION', '1.0.0');
+define('KIPUCONTROL_VERSION', '1.0.0');
 
 final class WP_Error
 {

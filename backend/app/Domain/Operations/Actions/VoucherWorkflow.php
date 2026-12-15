@@ -47,7 +47,7 @@ final class VoucherWorkflow
                 'issued_by' => $actor->getKey(),
                 'note' => $note,
                 'origin' => 'operaciones',
-                'qr_token' => VoucherToken::make($code, $service->reservation_code, 1),
+                'qr_token' => VoucherToken::make((string) $actor->tenant_id, $code, $service->reservation_code, 1),
                 'created_by' => $actor->getKey(),
             ]);
             $this->snapshot($voucherId, 1, 'Emisión inicial', $service, $provider->name, $pax, $actor);
@@ -162,7 +162,7 @@ final class VoucherWorkflow
                 'pax' => max(1, $pax),
                 'issued_at' => now(),
                 'issued_by' => $actor->getKey(),
-                'qr_token' => VoucherToken::make($voucher->code, $reservation, $version),
+                'qr_token' => VoucherToken::make((string) $actor->tenant_id, $voucher->code, $reservation, $version),
                 'updated_by' => $actor->getKey(),
                 'updated_at' => now(),
             ]);

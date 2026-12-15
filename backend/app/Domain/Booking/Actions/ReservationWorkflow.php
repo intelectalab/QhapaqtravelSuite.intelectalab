@@ -13,6 +13,7 @@ use App\Domain\Booking\Support\PassengerAgeCheck;
 use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Booking\Support\ReservationNotices;
 use App\Domain\Catalog\Support\CancellationTiers;
+use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Channels\Support\B2bCredit;
 use App\Domain\Crm\Support\PersonName;
 use App\Domain\Crm\Support\Portfolio;
@@ -348,11 +349,7 @@ final class ReservationWorkflow
         }
 
         foreach ($byDeparture as $departureId => $pax) {
-            DB::table('catalog_product_departures')->where('id', $departureId)->update([
-                'sold' => DB::raw("greatest(0, sold - {$pax})"),
-                'status' => DB::raw("case when status = 'completa' and sold - {$pax} < capacity then 'abierta' else status end"),
-                'updated_by' => $actor->getKey(),
-            ]);
+            DepartureSeats::release((string) $departureId, (int) $pax, (string) $actor->getKey());
             $this->audit->log('Disponibilidad', (string) $departureId, 'liberar', null, "{$pax} cupos");
         }
 

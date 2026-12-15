@@ -54,7 +54,7 @@ function TrialCapture({ popup, onConvert }: { popup: PublicPopup; onConvert: () 
           Correo electrónico
         </label>
         <input id={`popup-${popup.code}`} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="tu@agencia.pe" className="h-10 min-w-0 flex-1 bg-transparent px-1.5 text-[14px] text-fg outline-none placeholder:text-fg-3" />
-        <button type="submit" className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[10px] bg-brand px-3.5 text-[13.5px] font-semibold text-brand-fg transition hover:brightness-110">
+        <button type="submit" className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[10px] bg-action px-3.5 text-[13.5px] font-semibold text-white transition hover:brightness-110">
           {popup.cta_label}
           <ArrowRight size={15} />
         </button>
@@ -78,7 +78,7 @@ function PopupBody({ popup, onConvert, onClose }: { popup: PublicPopup; onConver
         onConvert();
         onClose();
       }}
-      className="inline-flex h-11 w-fit items-center gap-2 rounded-[12px] bg-brand px-5 text-[14px] font-semibold text-brand-fg transition hover:gap-3 hover:brightness-110"
+      className="inline-flex h-11 w-fit items-center gap-2 rounded-[12px] bg-action px-5 text-[14px] font-semibold text-white transition hover:gap-3 hover:brightness-110"
     >
       {popup.cta_label}
       <ArrowRight size={16} />

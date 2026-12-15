@@ -237,6 +237,18 @@ Errores nuevos:
 - 422 `TRACKING_PLAN_REQUIRED`, cuando el proveedor o el envío del lado del servidor no están en el plan;
 - 401 `WEBHOOK_SIGNATURE`.
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/platform/blog/{site}/posts/{id}/translations/{locale}` | autenticado | Quita la traducción. Audita `quitar_traduccion`. | — |
+| GET | `/api/v1/platform/blog/{site}/posts/{id}/translations` | autenticado | Las dos traducciones (traducida o no, título, resumen, texto, palabras, fecha) y el título y palabras del original. | — |
+| POST | `/api/v1/platform/blog/images` | autenticado | Sube una imagen JPG, PNG o WebP de hasta 5 MB para un blog de la plataforma (`site`: `kipucontrol` o `rutaslibres`). Pasa por el antivirus de adjuntos; responde 201 con `id`, `width` y `height`. Error 422 `BLOG-IMG-01`. Audita en la consola. `platform.blog.manage`. | — |
+| POST | `/api/v1/platform/blog/{site}/posts/{id}/preview` | autenticado | Firma (HMAC con la clave de la app) un enlace de vista previa de 30 minutos para el artículo en cualquier estado. 201 con `token`, `expires_at`, `minutes`, `locales`. Audita `vista_previa`. `platform.blog.manage`, 30/min. | — |
+| PUT | `/api/v1/platform/blog/{site}/posts/{id}/translations/{locale}` | autenticado | `title` 10–200, `excerpt` 20–320, `body` opcional (vacío = se muestra el texto en español). Idioma distinto de `en`/`pt` → 422 `BLOG-LANG-01`; sin cambios → 422 `CFG-BR-01`. Audita `traducir` o `editar_traduccion`. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 Hay 3 permisos nuevos en el módulo «Seguimiento y visitas»: `marketing.tracking.manage`, `marketing.tracking.approve` y `analytics.web.view`. El catálogo queda en 94.

@@ -74,10 +74,21 @@ export async function automationStep(_state: StepResult, form: FormData): Promis
   const code = encodeURIComponent(text(form, "code"));
   const step = text(form, "intent") || text(form, "step");
   const failure = "No pudimos actualizar la automatización.";
-  if (step === "configure") return refresh(await sendStep(`/marketing/automations/${code}`, "PUT", formValues(form, ["template", "delay", "lock_version"]), failure));
+  if (step === "configure") return refresh(await sendStep(`/marketing/automations/${code}`, "PUT", formValues(form, ["template", "wait", "lock_version"]), failure));
   if (step === "activate" || step === "pause") return refresh(await sendStep(`/marketing/automations/${code}/${step}`, "POST", formValues(form, ["lock_version"]), failure));
   if (step === "run") return refresh(await sendStep(`/marketing/automations/${code}/run`, "POST", {}, failure));
   return { message: null, done: true };
+}
+
+export async function saveAutomationWindow(_state: StepResult, form: FormData): Promise<StepResult> {
+  return refresh(
+    await sendStep(
+      "/marketing/automation-settings",
+      "PUT",
+      { quiet_hours: form.get("quiet_hours") === "on", send_from: text(form, "send_from"), send_until: text(form, "send_until"), lock_version: Number(text(form, "lock_version") || 0) },
+      "No pudimos guardar la ventana horaria.",
+    ),
+  );
 }
 
 export async function consentStep(_state: StepResult, form: FormData): Promise<StepResult> {

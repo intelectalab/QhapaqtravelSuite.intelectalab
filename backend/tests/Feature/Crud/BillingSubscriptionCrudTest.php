@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 function billBody(array $overrides = []): array
 {
     return [
-        'ruc' => '20612345671',
+        'ruc' => '20612345679',
         'name' => 'Andes Horizonte Viajes S.A.C.',
         'address' => 'Av. El Sol 820, Cusco',
         'ubigeo' => '080101',
@@ -23,13 +23,13 @@ it('actualizar los datos de facturación los guarda en la suscripción y la pant
 
     expect($changed)->toContain('billing_ruc', 'billing_email');
     $this->getJson('/api/v1/billing/subscription')->assertOk()
-        ->assertJsonPath('data.subscription.billing.ruc', '20612345671')
+        ->assertJsonPath('data.subscription.billing.ruc', '20612345679')
         ->assertJsonPath('data.subscription.billing.name', 'Andes Horizonte Viajes S.A.C.')
         ->assertJsonPath('data.subscription.billing.address', 'Av. El Sol 820, Cusco')
         ->assertJsonPath('data.subscription.billing.ubigeo', '080101')
         ->assertJsonPath('data.subscription.billing.email', 'facturas@andeshorizonte.pe');
 
-    expect(withinTenant(tenantA(), fn () => DB::table('audit_events')->where(['entity' => 'Suscripción', 'entity_id' => 'facturacion.ruc', 'action' => 'actualizar', 'after_value' => '20612345671'])->exists()))->toBeTrue();
+    expect(withinTenant(tenantA(), fn () => DB::table('audit_events')->where(['entity' => 'Suscripción', 'entity_id' => 'facturacion.ruc', 'action' => 'actualizar', 'after_value' => '20612345679'])->exists()))->toBeTrue();
 });
 
 it('solo audita los campos que cambian y rechaza guardar sin cambios', function () {

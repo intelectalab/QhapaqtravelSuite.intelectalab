@@ -6,6 +6,7 @@ namespace App\Domain\Quotes\Support;
 
 use App\Domain\Admin\Support\PriceTax;
 use App\Domain\Booking\Support\LineRates;
+use App\Domain\Booking\Support\ScheduleConflicts;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Mail\AgencyMailbox;
@@ -262,8 +263,10 @@ final class QuoteDirectory
         $versions = DB::table('quote_versions as v')->join('iam_users as u', 'u.id', '=', 'v.author_id')->where('v.quote_id', $row->id)->orderByDesc('v.version_no')
             ->get(['v.id', 'v.version_no', 'v.status', 'v.issued_on', 'v.discount_pct', 'v.tax_pct', 'v.notes', 'v.snapshot_label', 'v.sale_total', 'v.discount_total', 'v.net_total', 'v.tax_total', 'v.grand_total', 'v.cost_total', 'v.profit_total', 'v.margin_pct', 'u.name as author']);
         $items = DB::table('quote_items as i')->join('catalog_products as p', 'p.id', '=', 'i.product_id')->whereIn('i.quote_version_id', $versions->pluck('id'))->orderBy('i.line_no')
-            ->get(['i.quote_version_id', 'i.line_no', 'i.service_date', 'i.qty', 'i.pax', 'i.segment', 'i.unit_cost', 'i.unit_price', 'i.cost_total', 'i.sale_total', 'i.rate_id', 'i.price_source', 'i.rate_snapshot', 'p.code as product_code', 'p.name as product_name'])
+            ->get(['i.quote_version_id', 'i.line_no', 'i.service_date', 'i.service_time', 'i.product_id', 'i.qty', 'i.pax', 'i.segment', 'i.unit_cost', 'i.unit_price', 'i.cost_total', 'i.sale_total', 'i.rate_id', 'i.price_source', 'i.rate_snapshot', 'p.code as product_code', 'p.name as product_name'])
             ->groupBy('quote_version_id');
+        $arrival = DB::table('quote_quotes')->where('id', $row->id)->first(['arrival_time', 'departure_time']);
+        $scheduleLines = collect($items->get($row->current_version_id, []))->map(fn (object $item): array => ['product_id' => (string) $item->product_id, 'date' => (string) $item->service_date, 'service_time' => $item->service_time === null ? null : substr((string) $item->service_time, 0, 5)]);
         $sections = app(QuoteSections::class);
         $extras = $sections->versionExtras($versions);
         $seasons = DB::table('quote_items')->whereIn('quote_version_id', $versions->pluck('id'))->get(['quote_version_id', 'line_no', 'season_factor'])
@@ -280,6 +283,9 @@ final class QuoteDirectory
             'see_margin' => $seeMargin,
             'lock_version' => (int) $row->lock_version,
             'internal' => $current ? app(QuoteLifecycle::class)->internalState($current) : null,
+            'arrival_time' => $arrival?->arrival_time === null ? null : substr((string) $arrival->arrival_time, 0, 5),
+            'departure_time' => $arrival?->departure_time === null ? null : substr((string) $arrival->departure_time, 0, 5),
+            'schedule' => ScheduleConflicts::withAck(app(ScheduleConflicts::class)->forQuoteLines($scheduleLines, $arrival?->arrival_time === null ? null : (string) $arrival->arrival_time, $arrival?->departure_time === null ? null : (string) $arrival->departure_time), $current->schedule_ack ?? '[]'),
             'can' => [
                 'reassign' => $viewer->can('quotes.reassign'),
                 'duplicate' => $viewer->can('quotes.create'),
@@ -341,6 +347,7 @@ final class QuoteDirectory
             'line' => (int) $item->line_no,
             'product' => ['code' => $item->product_code, 'name' => $item->product_name],
             'date' => $item->service_date,
+            'service_time' => isset($item->service_time) ? substr((string) $item->service_time, 0, 5) : null,
             'qty' => (int) $item->qty,
             'pax' => (int) $item->pax,
             'segment' => $item->segment,

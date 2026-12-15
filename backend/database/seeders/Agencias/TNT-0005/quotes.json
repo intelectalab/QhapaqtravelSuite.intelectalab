@@ -1,0 +1,202 @@
+[
+  {
+    "id": "COT-2026-00004",
+    "clientId": "CLI-0005",
+    "oppId": null,
+    "title": "Máncora fin de año — Familia Gálvez (3 pax)",
+    "status": "borrador",
+    "currentVersion": 1,
+    "validUntil": "2026-10-12",
+    "currency": "PEN",
+    "owner": "U03",
+    "createdAt": "2026-09-28",
+    "travelFrom": "2026-12-28",
+    "travelTo": "2026-12-31",
+    "pax": {
+      "adt": 3,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": null,
+    "token": "g4l3-galvez",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-28",
+        "user": "U03",
+        "status": "borrador",
+        "items": [
+          {
+            "productId": "PRD-104",
+            "date": "2026-12-28",
+            "qty": 1,
+            "pax": 3,
+            "unitCost": 1080,
+            "unitPrice": 1490,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Tarifa de fiestas de fin de año; falta confirmar cupo de bus.",
+        "snapshot": "PRD-104 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00003",
+    "clientId": "CLI-0004",
+    "oppId": "OPP-0003",
+    "title": "Chiclayo y Señor de Sipán — 2 pax",
+    "status": "vencida",
+    "currentVersion": 1,
+    "validUntil": "2026-09-21",
+    "currency": "PEN",
+    "owner": "U03",
+    "createdAt": "2026-09-14",
+    "travelFrom": "2026-10-03",
+    "travelTo": "2026-10-03",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-15 08:47",
+    "token": "l2p9-paz",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-14",
+        "user": "U03",
+        "status": "vencida",
+        "items": [
+          {
+            "productId": "PRD-105",
+            "date": "2026-10-03",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 170,
+            "unitPrice": 260,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 35,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "",
+        "snapshot": "PRD-105 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00002",
+    "clientId": "CLI-0003",
+    "oppId": "OPP-0002",
+    "title": "Integración de fin de año — El Brujo y Huanchaco (30 pax)",
+    "status": "enviada",
+    "currentVersion": 1,
+    "validUntil": "2026-10-10",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-09-25",
+    "travelFrom": "2026-12-12",
+    "travelTo": "2026-12-12",
+    "pax": {
+      "adt": 30,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-26 09:15",
+    "token": "v8r2-agroviru",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-25",
+        "user": "U02",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-103",
+            "date": "2026-12-12",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 115,
+            "unitPrice": 170,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-101",
+            "date": "2026-12-12",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 75,
+            "unitPrice": 110,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 30,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Tarifa corporativa para grupo de 30; requiere factura.",
+        "snapshot": "PRD-103 v1.0 / PRD-101 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00001",
+    "clientId": "CLI-0001",
+    "oppId": "OPP-0001",
+    "title": "Máncora 4D/3N — Familia Villanueva",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-09-30",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-09-16",
+    "travelFrom": "2026-10-22",
+    "travelTo": "2026-10-25",
+    "pax": {
+      "adt": 2,
+      "chd": 2,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-16 21:10",
+    "token": "m4n7-villanueva",
+    "approvedAt": "2026-09-19 16:30",
+    "approvedBy": "Patricia Villanueva Castañeda",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-16",
+        "user": "U02",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-104",
+            "date": "2026-10-22",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 860,
+            "unitPrice": 1290,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-104",
+            "date": "2026-10-22",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 705,
+            "unitPrice": 990,
+            "segment": "Niño"
+          }
+        ],
+        "markupPct": 33,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "",
+        "snapshot": "PRD-104 v1.0"
+      }
+    ]
+  }
+]

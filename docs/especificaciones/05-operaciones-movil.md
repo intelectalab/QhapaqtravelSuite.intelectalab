@@ -217,6 +217,7 @@ UNIQUE parcial `(assignment_id, passenger_id) WHERE undone_at IS NULL` → idemp
 | provider_id | uuid | sí | FK catalog_providers (p. ej. asociación de guías) |
 | full_name | varchar(150) | no | |
 | languages | char(2)[] | no | ISO 639-1 (`ES`,`EN`,`QU`,`DE`,`FR`,`PT`); índice GIN |
+| specialties | uuid[] | no | default `{}`. Especialidades del guía (`ops_guide_specialties.id`), además del idioma; índice GIN |
 | license_number | varchar(40) | no | Carné oficial |
 | rating | numeric(2,1) | sí | 0–5 |
 | status | varchar(20) | no | CHECK IN (`disponible`,`asignado`,`descanso`,`vacaciones`) |
@@ -441,6 +442,89 @@ EXCLUDE USING gist `(tenant_id WITH =, passenger_id WITH =, stay WITH &&)` → u
 
 ### 3.14b v2.1 — Rooming por ciudad
 `ops_rooming_lists`: nuevas columnas `leg_id varchar(20) null`, `city varchar(80) null`, `hotel_name varchar(150) null` (cuando el hotel del circuito no existe como proveedor, `hotel_provider_id` es null), `source varchar(30) CHECK IN ('manual','booking.lodging')`. Unicidad `UNIQUE (tenant_id, reservation_id, COALESCE(leg_id, hotel_provider_id::text))`. La validación de conflictos compara `COALESCE(hotel_provider_id, hotel_name)`. `ops_rooming_guests` no cuenta a los infantes (pax_type INF) en la capacidad de la habitación.
+
+### 3.16 v2.0 fase 4 — Especialidades, viáticos y envíos de rooming
+
+### `ops_guide_specialties`
+
+| Columna | Tipo | Null | Notas |
+|---|---|---|---|
+| id | uuid | no | PK |
+| tenant_id | uuid | no | RLS estricto |
+| name | varchar(80) | no | `Alta montaña`, `Arqueología`, `Aves`… UNIQUE (tenant_id, lower(name)) entre vigentes |
+| description | varchar(200) | sí | |
+| deleted_at | timestamptz | sí | Archivar la quita de los guías y de los servicios |
+
+### `ops_cash_advances`
+
+| Columna | Tipo | Null | Notas |
+|---|---|---|---|
+| id | uuid | no | PK |
+| tenant_id | uuid | no | RLS estricto |
+| code | varchar(20) | no | `VIA-00001`. UNIQUE (tenant_id, code) |
+| guide_id | uuid | no | FK ops_guides |
+| order_id | uuid | sí | FK ops_orders; uno de `order_id` o `shared_departure_id` |
+| shared_departure_id | uuid | sí | FK ops_shared_departures |
+| service_date | date | no | |
+| account_id | uuid | no | FK fin_treasury_accounts (caja chica o banco, nunca pasarela) |
+| currency | char(3) | no | `PEN` o `USD`, la de la cuenta (OPS-BR-102) |
+| amount | numeric(14,2) | no | Entregado, `CHECK (amount > 0)` |
+| expected_amount | numeric(14,2) | sí | Costo previsto en efectivo; tope `cash_advance_cap_pct` |
+| purpose | varchar(200) | no | |
+| status | varchar(20) | no | CHECK IN (`entregado`,`rendido_parcial`,`rendido`,`saldo_devuelto`,`anulado`) |
+| delivery_movement_id | uuid | no | FK fin_treasury_movements (`guide_advance`) |
+| settlement_movement_id | uuid | sí | FK fin_treasury_movements (`guide_advance_return` o `guide_advance_reimbursement`) |
+| spent_amount | numeric(14,2) | no | default 0; suma de gastos vigentes |
+| returned_amount | numeric(14,2) | no | default 0; vuelto devuelto al cerrar |
+| reimbursed_amount | numeric(14,2) | no | default 0; reembolso al guía al cerrar |
+| warnings_ack | jsonb | sí | Avisos aceptados al entregar (`warnings`, `at`, `by`) |
+| note | varchar(300) | sí | |
+| settled_at | timestamptz | sí | |
+| voided_at | timestamptz | sí | |
+| void_reason | varchar(300) | sí | |
+| lock_version | integer | no | default 0 |
+
+### `ops_cash_advance_expenses`
+
+| Columna | Tipo | Null | Notas |
+|---|---|---|---|
+| id | uuid | no | PK |
+| tenant_id | uuid | no | RLS estricto |
+| advance_id | uuid | no | FK ops_cash_advances |
+| category | varchar(40) | no | Entradas y boletos, Alimentación del grupo, Movilidad local, Estacionamiento y peajes, Combustible, Propinas, Botiquín y oxígeno, Imprevistos, Otros |
+| description | varchar(200) | sí | |
+| amount | numeric(14,2) | no | `CHECK (amount > 0)` |
+| spent_on | date | no | No futura |
+| receipt_type | varchar(20) | sí | Tipos de comprobante de Tesorería |
+| series_number | varchar(40) | sí | |
+| supplier_name | varchar(150) | sí | |
+| evidence_id | uuid | sí | FK ops_evidences (foto del comprobante, evidencia de la orden) |
+| source | varchar(10) | no | `web` o `app` |
+| captured_at | timestamptz | sí | Hora del teléfono |
+| captured_offline | boolean | no | default false |
+| latitude / longitude | numeric(9,6) | sí | |
+| client_action_id | uuid | sí | UNIQUE; idempotencia de la app (MOB-BR-09) |
+| removed_at | timestamptz | sí | Retirado con motivo; deja de sumar |
+| remove_reason | varchar(300) | sí | |
+
+### `ops_rooming_sends`
+
+| Columna | Tipo | Null | Notas |
+|---|---|---|---|
+| id | uuid | no | PK |
+| tenant_id | uuid | no | RLS estricto |
+| rooming_list_id | uuid | no | FK ops_rooming_lists |
+| version | integer | no | `sent_version` de la lista en ese envío |
+| channel | varchar(10) | no | `correo` o `manual` |
+| recipient_name | varchar(150) | sí | |
+| recipient_email | varchar(190) | sí | Obligatorio con `correo` |
+| note | varchar(300) | sí | |
+| rooms | integer | no | Habitaciones al enviar |
+| guests | integer | no | Huéspedes al enviar |
+| sent_at | timestamptz | no | |
+| sent_by | uuid | sí | FK iam_users |
+
+`fin_treasury_movements`: tipos `guide_advance` (salida al entregar), `guide_advance_return` (entrada del vuelto) y `guide_advance_reimbursement` (salida del reembolso), con `source_type = cash_advance`. Los gastos del viático no son movimientos de Tesorería. `ops_sync_actions.action_type` suma `advance_expense`.
 
 ### 3.15 Restricciones clave (resumen)
 
@@ -783,6 +867,70 @@ Acciones (`type`): `confirm`, `start`, `checkin {passenger_id, undo}`, `checkin_
 | GET | `/mobile/operator/assignments/{id}` | guía/conductor | Incluye recojo del cliente y comentarios | — |
 | GET | `/mobile/passenger/messages` · POST `/mobile/passenger/messages/{id}/read` | passenger | Bandeja del pasajero (R-PAX-MESSAGES) | — |
 | POST | `/mobile/passenger/feedback` | passenger | Crea comentario (R-PAX-FEEDBACK); reclamo/incidencia abre conversación | `Idempotency-Key` |
+
+### 6.10 v2.0 fase 4 — Especialidades, viáticos y rooming para el hotel
+
+| Método | Endpoint | Permiso | Descripción | Idempotente / lock |
+|---|---|---|---|---|
+| GET | `/api/v1/ops/guide-specialties` | operations.view | Especialidades vigentes de la agencia con cuántos guías y servicios las usan. | — |
+| POST | `/api/v1/ops/guide-specialties` | operations.view y operations.assign | Crea `{name, description}`. Nombre repetido → 422. Auditado. | — |
+| PATCH | `/api/v1/ops/guide-specialties/{id}` | operations.view y operations.assign | Edita nombre y descripción. Auditado. | — |
+| DELETE | `/api/v1/ops/guide-specialties/{id}` | operations.view y operations.assign | Archiva la especialidad y la quita de guías y servicios. Auditado. | — |
+| GET | `/api/v1/ops/cash-advances` | operations.view o finance.treasury | Viáticos con `status` (o `abiertos`), `guide` y `q`: filas, `metrics` (abiertos, por rendir en PEN, servicio pasado, cerrados del mes), `pending_by_guide` y `can`. | — |
+| GET | `/api/v1/ops/cash-advances/options` | operations.view o finance.treasury | Categorías, comprobantes, guías, cuentas (sin pasarelas), órdenes y salidas con sus guías, `cap_pct`. | — |
+| GET | `/api/v1/ops/cash-advances/{id}` | operations.view o finance.treasury | Detalle con gastos (evidencia, origen web o app, sin conexión), movimientos de caja y avisos aceptados. | — |
+| POST | `/api/v1/ops/cash-advances` | finance.treasury | Entrega `{guide_id, order|shared_departure, service_date, account, currency, amount, expected_amount, purpose, note, acknowledge}`. Avisos (vacaciones, guía no asignado, tope del costo previsto, viáticos sin rendir) → 422 `OPS-BR-100` con `details.warnings` si no se acepta; moneda distinta de la cuenta → 422 `OPS-BR-102`; saldo insuficiente → 422 `TES-BR-02`. Egreso `guide_advance`. 201. Auditado. | — |
+| PATCH | `/api/v1/ops/cash-advances/{id}` | operations.assign o finance.treasury | Edita `purpose`, `note`, `expected_amount`, `service_date`; el monto no cambia. Cerrado → 409 `OPS-BR-101`. | lock_version |
+| POST | `/api/v1/ops/cash-advances/{id}/expenses` | operations.assign o finance.treasury | Gasto `{category, description, amount, spent_on, receipt_type, series_number, supplier_name}` y `file` opcional (imagen o PDF, queda como evidencia de la orden). 201. Cerrado → 409 `OPS-BR-101`. | — |
+| DELETE | `/api/v1/ops/cash-advance-expenses/{expense}` | operations.assign o finance.treasury | Retira un gasto con `reason`; deja de sumar y queda en el historial. | — |
+| POST | `/api/v1/ops/cash-advances/{id}/settle` | finance.treasury | Cierra la rendición `{account, note}`: vuelto → entrada `guide_advance_return` (`saldo_devuelto`), gasto mayor → salida `guide_advance_reimbursement`, cuadrado → `rendido`. | — |
+| POST | `/api/v1/ops/cash-advances/{id}/void` | finance.treasury | Anula con `reason` si no tiene gastos; anula el egreso de entrega. | — |
+| GET | `/api/v1/ops/rooming-lists/{id}/export` | operations.view | Excel (xlsx) de la rooming list para el hotel: habitación, tipo, nombres, primer y segundo apellido, documento, nacionalidad, fechas y notas. Auditado `exportar_xlsx`. | — |
+| GET | `/api/v1/ops/rooming-export` | operations.view | Excel de todas las listas con ingreso en `date` (opcional `hotel`). Sin listas → 404 `OPS-BR-34`. | — |
+| GET | `/mobile/operator/assignments/{id}` | guía/conductor | Incluye `cash_advances` del guía para la orden o salida, con sus gastos. La app registra gastos con la acción `advance_expense` del outbox (`advance_id`, categoría, monto, comprobante, `upload_ids`), idempotente por `client_action_id`. | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/ops/no-shows/{id}` | `operations.view` y `operations.assign` | Anula el registro con un motivo. `operations.assign`, auditado. | — |
+| DELETE | `/api/v1/ops/resources/{type}/{id}` | `operations.view` y `operations.assign` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| DELETE | `/api/v1/ops/rooming-lists/{list}/rooms/{room}` | `operations.view` y `reservations.modify` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| DELETE | `/api/v1/ops/rooming-lists/{list}` | `operations.view` y `reservations.modify` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| GET | `/api/v1/mobile/operator/scan-manifest` | `operations.view` y `operations.checkin` | App del operador: pases de los servicios del día del guía o conductor (huella SHA-256 del token, pasajero, estado, hora de ingreso y deslinde), `valid_until` al cierre del día y `enabled` según el ajuste `qr_offline` de la agencia (apagado: lista vacía). Nunca devuelve el token. R-QR-CHECKIN apagada → 403 `RULE_NOT_IN_PLAN`. `operations.view` y `operations.checkin`, solo experiencia móvil. 30 por minuto. | — |
+| GET | `/api/v1/mobile/operator/today` | `operations.view` | Lectura de pantalla propia del producto (`mobile.operator.today`, OperatorController@today). | — |
+| GET | `/api/v1/mobile/operator` | `operations.assign` | Vista previa de la app del operador desde el back-office, para elegir a quién ver; las rutas del contrato son las de la app con la sesión del propio operador. | — |
+| GET | `/api/v1/mobile/passenger/feedback` | autenticado | Tipos, servicios e historial de comentarios del pasajero para la pantalla «Comentar» de la app. El contrato solo tiene el alta (`POST /mobile/passenger/feedback`); es la misma lectura que `GET /portal/passenger/feedback`, bajo el canal de la app. | — |
+| GET | `/api/v1/mobile/passenger` | `operations.assign` | Vista previa de la app del pasajero desde el back-office; la ruta del contrato es la de la app con la sesión del propio pasajero. | — |
+| GET | `/api/v1/ops/assignments/{assignment}/route-sheet` | `operations.view` | Hoja de ruta de un servicio privado; si la asignación pertenece a una salida compartida, devuelve la de la salida. `operations.view`. | — |
+| GET | `/api/v1/ops/evidences/{evidence}/file` | `operations.view` | Entrega el archivo de una evidencia (`operations.view`) sin exponer el bucket privado. Una URL temporal de S3 apunta al host interno del almacenamiento (`storage:9000` en Docker) y el navegador no la alcanza; la web la sirve a través de su propia ruta con la sesión del usuario. | — |
+| GET | `/api/v1/ops/no-shows` | `operations.view` | Listado paginado de no-show por pasajero (`ops_no_shows`), con filtros por reserva, origen y fechas; los anulados solo con `filter[voided]=1`. `operations.view`. Decisión G3-28. | — |
+| GET | `/api/v1/ops/orders/{code}/evidences` | `operations.view` | Lista las evidencias vigentes de la orden (servicio, incidencia, autor y fecha). El contrato solo las trae dentro de la orden 360 (`include=evidences`), que también las devuelve en `evidence_files`. | — |
+| GET | `/api/v1/ops/reservation-services/{service}/no-shows` | `operations.view` | No-show registrados de un servicio, con su efecto (aviso al asesor, incidencia). `operations.view`. | — |
+| GET | `/api/v1/ops/shared-departures/{code}/route-sheet` | `operations.view` | Hoja de ruta de la salida compartida (PDF con `Accept: application/pdf`; si no, datos del documento con URL temporal): cabecera operativa y lista de recojo agrupada por hotel y ordenada por hora. Audita «Hoja de ruta» `generar` cuando se crea una versión nueva. 404 si no existe o es de otra agencia. `operations.view`. | — |
+| GET | `/api/v1/ops/shared-departures/{code}` | `operations.view` | Detalle: miembros (reserva, servicio, orden, pax, estado y `cost_share` con `finance.profitability`), lista única de pasajeros con su reserva y check-in, salidas destino para mover, opciones de recursos e idiomas. 404 si no existe o es de otra agencia. `operations.view`. | — |
+| GET | `/api/v1/ops/shared-departures` | `operations.view` | Operaciones › Salidas compartidas: salidas de los últimos 30 días y futuras (sin canceladas) con producto, fecha, hora, idioma, pasajeros, aforo, mínimo, reservas, recursos y estado de recursos; `kpis` (hoy, sin recursos, sobre el aforo, bajo el mínimo, pasajeros) y `can`. `shared_cost` solo con `finance.profitability`. `operations.view`. | — |
+| PATCH | `/api/v1/ops/incidents/{code}` | `operations.view` y `operations.incidents` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/ops/no-shows/{id}` | `operations.view` y `operations.assign` | Corrige la nota del registro. `operations.assign`, auditado. | — |
+| PATCH | `/api/v1/ops/orders/{code}` | `operations.view` y `operations.assign` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/ops/resources/{type}/{id}` | `operations.view` y `operations.assign` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/ops/shared-departures/{code}` | `operations.view` y `operations.assign` | Edita estado (`abierta` o `cerrada`), `min_pax` (1–200), idioma, punto de encuentro, `shared_cost` y moneda, notas. Audita «Salida compartida» `editar`, `cerrar` o `reabrir` por campo. Salida en curso, completada o cancelada → 409 `OPS-BR-29`. `operations.assign`. | — |
+| POST | `/api/v1/ops/incidents/{code}/evidences/upload` | `operations.view` y `operations.incidents` | Igual que la anterior para una incidencia (`operations.incidents`); deja la entrada «evidencia» en la bitácora de la incidencia. | — |
+| POST | `/api/v1/ops/mobile-devices/{id}/revoke` | `operations.assign` | Operaciones desactiva el teléfono de un guía o conductor (`operations.assign`, auditado). El contrato solo tiene el cierre de sesión del propio dispositivo (`DELETE /mobile/devices/{id}`); la app borra sus datos al recibir `403 DEVICE_REVOKED` (spec 05 §3.13, `revoked_at`). | — |
+| POST | `/api/v1/ops/orders/{code}/evidences/upload` | `operations.view` y `operations.assign` | Carga directa multipart de una evidencia de la orden (`operations.assign`, imagen o PDF, hasta 10 MB). El flujo del contrato (`/ops/evidences/presign`, PUT al bucket y `/ops/orders/{}/evidences`) es para la app del operador; desde el panel el archivo pasa por una server action de Next, y el PUT a una URL prefirmada exigiría que el navegador vea el almacenamiento. Misma validación, deduplicación por SHA-256 (OPS-BR-71) y auditoría que la ruta del contrato. | — |
+| POST | `/api/v1/ops/reservation-services/{service}/no-shows` | `operations.view` y `operations.assign` | Registra a los pasajeros que no se presentaron (sin check-in, desde el día del servicio) y aplica lo que diga Configuración › Operaciones: aviso al asesor, incidencia. Sin cargo automático desde el 16 nov. `operations.assign`, auditado. | — |
+| POST | `/api/v1/ops/resources/{type}` | `operations.view` y `operations.assign` | Alta de guía, conductor o vehículo desde Operaciones; el contrato solo lista recursos y cambia su estado. | — |
+| POST | `/api/v1/ops/shared-departures/{code}/confirm` | `operations.view` y `operations.assign` | Registra la confirmación de los recursos para todas las asignaciones asignadas; devuelve cuántas. Audita `confirmar_recurso`. `operations.assign`. | — |
+| POST | `/api/v1/ops/shared-departures/{code}/release` | `operations.view` y `operations.assign` | Libera los recursos de la salida y de sus asignaciones. Audita `liberar`. `operations.assign`. | — |
+| POST | `/api/v1/ops/shared-departures/{code}/split` | `operations.view` y `operations.assign` | Divide la salida: las asignaciones elegidas pasan a una salida nueva del mismo producto, fecha y hora, sin recursos (201 con el código nuevo). Elegirlas todas → 422 `OPS-BR-30`. Audita `dividir`. `operations.assign`. | — |
+| POST | `/api/v1/ops/shared-departures/{code}/validate` | `operations.view` y `operations.assign` | Vista previa de la asignación de recursos a toda la salida: `blocks`, `warnings`, `ready`, `offers` (dividir y hasta 3 vehículos con asientos suficientes) y `context`. `operations.assign`. | — |
+| PUT | `/api/v1/ops/assignments/{assignment}/checkins` | `operations.view` y `operations.assign` | Check-in por pasajero desde la ficha de la orden (origen web). El contrato solo lo prevé por la sincronización de la app móvil. | — |
+| PUT | `/api/v1/ops/assignments/{assignment}/pickup` | `operations.view` y `operations.assign` | Fija `pickup_point` (hasta 200), `pickup_address` (hasta 200) y `pickup_time` (`HH:MM`) de la reserva en esa asignación; vacíos vuelven a la regla automática (sitio, hotel de esa noche, punto de encuentro). Asignación completada o cancelada → 409 `ASSIGNMENT_STATE`. Audita «Asignación» `editar_recojo`. `operations.assign`. | — |
+| PUT | `/api/v1/ops/assignments/{assignment}/shared-departure` | `operations.view` y `operations.assign` | Mueve una asignación a otra salida viva del mismo producto, fecha y tipo (`departure`), o la deja como servicio privado (`departure: null`, ya no se vuelve a unir sola). Destino con aforo lleno, otra hora u otro idioma → 422 `OPS-BR-28` sin `ack_warnings`. Audita `mover` o `desenganchar`. `operations.assign`. | — |
+| PUT | `/api/v1/ops/rooming-lists/{list}/rooms/{room}` | `operations.view` y `reservations.modify` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PUT | `/api/v1/ops/shared-departures/{code}/resources` | `operations.view` y `operations.assign` | Asigna guía, conductor y vehículo una vez a la salida y los copia a sus asignaciones. Choque de horario → 409 `OPS-BR-21`; aforo, idioma o pasajeros por guía son avisos (422 `OPS-BR-28` sin `ack_warnings`). Audita «Salida compartida» `asignar` y avisa una vez a cada recurso. `operations.assign`. | — |
 
 ## 7. Permisos y comportamiento por rol
 

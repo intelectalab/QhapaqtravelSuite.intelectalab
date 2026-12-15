@@ -12,6 +12,7 @@ import { TintCardTitle, TintTile } from "@/components/ui/Tinted";
 import { FormError } from "@/features/auth/AuthForms";
 import { ADMIN_INITIAL, type AdminActionState, type BrandingOverview, type BrandingValues, type TileVariantName } from "@/lib/admin";
 import { cn } from "@/lib/cn";
+import { textOn } from "@/lib/contrast";
 import { RISE } from "./AdminParts";
 
 export type ColorRoleKey = "brand" | "accent" | "menu";
@@ -25,9 +26,9 @@ export interface ColorRoleSpec<K extends string = ColorRoleKey> {
 }
 
 const ROLES: ColorRoleSpec[] = [
-  { key: "brand", label: "Color principal", hint: "Botones principales, menú y pestaña activos, interruptores, banda de correos y cabecera de PDF.", presets: ["#e8a33d", "#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
-  { key: "accent", label: "Color de acento", hint: "Enlaces, iconos y etiquetas. Los fondos suaves se calculan solos.", presets: ["#26357a", "#1e40af", "#0e7490", "#2c7a66", "#7a5af8", "#b45309", "#be185d"] },
-  { key: "menu", label: "Color del menú", hint: "Fondo del menú lateral. El texto se ajusta claro u oscuro.", presets: ["#141a33", "#0f172a", "#1c1917", "#14281f", "#2a1430", "#f4f5f8", "#ffffff"] },
+  { key: "brand", label: "Color principal", hint: "Avatar de la agencia, contadores, barra de la sección abierta, banda de correos y cabecera de PDF. Los botones de acción van en turquesa.", presets: ["#fe7502", "#b3263e", "#9f1d4f", "#c2410c", "#0f766e", "#1d4ed8", "#6d28d9", "#1f2937"] },
+  { key: "accent", label: "Color de acento", hint: "Enlaces, iconos y etiquetas. Los fondos suaves se calculan solos.", presets: ["#023577", "#1e40af", "#0e7490", "#2c7a66", "#7a5af8", "#b45309", "#be185d"] },
+  { key: "menu", label: "Color del menú", hint: "Fondo del menú lateral. El texto se ajusta claro u oscuro.", presets: ["#023577", "#141a33", "#0f172a", "#1c1917", "#14281f", "#2a1430", "#f4f5f8", "#ffffff"] },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -36,9 +37,9 @@ export type PaletteColors = Record<ColorRoleKey, string>;
 
 export const PROTOTYPE_PALETTE: PaletteColors = { brand: "#0a3a73", accent: "#1f6fb8", menu: "#0a3a73" };
 
-export function PalettePicker({ current, actual, onPick, disabled = false }: { current: PaletteColors; actual: PaletteColors; onPick: (colors: PaletteColors) => void; disabled?: boolean }) {
+export function PalettePicker({ current, actual, actualHint = "Amarillo dorado con azul índigo.", onPick, disabled = false }: { current: PaletteColors; actual: PaletteColors; actualHint?: string; onPick: (colors: PaletteColors) => void; disabled?: boolean }) {
   const palettes = [
-    { key: "actual", label: "Actual", hint: "Amarillo dorado con azul índigo.", colors: actual },
+    { key: "actual", label: "Actual", hint: actualHint, colors: actual },
     { key: "prototipo", label: "Prototipo", hint: "Azul marino con dorado, como el prototipo.", colors: PROTOTYPE_PALETTE },
   ];
   const same = (colors: PaletteColors) => (Object.keys(colors) as ColorRoleKey[]).every((key) => colors[key].toLowerCase() === current[key].toLowerCase());
@@ -110,7 +111,7 @@ function suggestion(hex: string, ink = "#ffffff"): string | null {
 
 export function ColorRole({ role, value, onChange, disabled }: { role: ColorRoleSpec<string>; value: string; onChange: (value: string) => void; disabled: boolean }) {
   const valid = HEX.test(value);
-  const ink = role.ink ?? "#ffffff";
+  const ink = role.ink ?? (role.key === "brand" && valid ? textOn(value) : "#ffffff");
   const fix = role.key === "menu" && !role.ink ? null : suggestion(value, ink);
   const ratio = valid ? contrast(value, role.key === "menu" && !role.ink ? (luminance(value) > 0.45 ? "#141a33" : "#ffffff") : ink) : 0;
   return (
@@ -164,7 +165,7 @@ function Preview({ values, agency }: { values: BrandingValues; agency: BrandingO
       <div className="grid grid-cols-[150px_minmax(0,1fr)]">
         <aside className={cn("flex flex-col gap-1 bg-[var(--menu)] p-3 text-[12px]", menuLight ? "text-[#141a33]" : "text-white")}>
           <div className="mb-2 flex items-center gap-2">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--brand)] text-[11px] font-bold text-white">{agency.initials}</span>
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--brand)] text-[11px] font-bold" style={{ color: textOn(values.brand) }}>{agency.initials}</span>
             <b className="truncate text-[12.5px]">{agency.name}</b>
           </div>
           {[
@@ -173,7 +174,7 @@ function Preview({ values, agency }: { values: BrandingValues; agency: BrandingO
             { icon: CalendarCheck, label: "Reservas" },
             { icon: CircleDollarSign, label: "Finanzas" },
           ].map((item) => (
-            <span key={item.label} className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors", item.active ? "bg-[var(--brand)] font-semibold text-white" : menuLight ? "opacity-75 hover:bg-black/5" : "opacity-75 hover:bg-white/10")}>
+            <span key={item.label} className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors", item.active ? (menuLight ? "bg-black/5 font-semibold" : "bg-white/10 font-semibold") : menuLight ? "opacity-75 hover:bg-black/5" : "opacity-75 hover:bg-white/10")}>
               <item.icon size={14} />
               {item.label}
             </span>
@@ -192,7 +193,7 @@ function Preview({ values, agency }: { values: BrandingValues; agency: BrandingO
             <TintTile icon={CalendarCheck} label="Reservas activas" value="37" note="9 salen esta semana" variant={values.tile_variant} />
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-            <span className="inline-flex h-8 items-center rounded-[10px] bg-[var(--brand)] px-3 font-semibold text-white shadow-[0_6px_16px_-8px_var(--brand)]">Nueva cotización</span>
+            <span className="inline-flex h-8 items-center rounded-[10px] bg-action px-3 font-semibold text-white">Nueva cotización</span>
             <span className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline">Ver reservas</span>
             <span className="rounded-[7px] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] px-2 py-1 font-semibold text-[var(--accent)]">Confirmada</span>
           </div>
@@ -224,6 +225,7 @@ export function BrandingStudio({ data, save = saveBranding, reset = resetBrandin
           <PalettePicker
             current={values}
             actual={{ brand: data.defaults.brand, accent: data.defaults.accent, menu: data.defaults.menu }}
+            actualHint="Azul y naranja de KipuControl."
             disabled={!manage}
             onPick={(colors) => setValues((current) => ({ ...current, ...colors }))}
           />

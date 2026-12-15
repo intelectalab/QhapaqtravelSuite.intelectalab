@@ -1,0 +1,18 @@
+[
+  {
+    "id": "SED-01",
+    "name": "Paracas — El Chaco",
+    "address": "Calle Bolognesi 310, Paracas, Ica",
+    "phone": "056 53 2140",
+    "manager": "U02",
+    "status": "activa"
+  },
+  {
+    "id": "SED-02",
+    "name": "Lima — Miraflores",
+    "address": "Av. Benavides 1555, Of. 402, Miraflores, Lima",
+    "phone": "01 712 4580",
+    "manager": "U03",
+    "status": "activa"
+  }
+]

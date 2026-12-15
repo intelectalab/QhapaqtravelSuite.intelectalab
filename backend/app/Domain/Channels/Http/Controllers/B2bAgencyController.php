@@ -9,8 +9,10 @@ use App\Domain\Channels\Actions\B2bPortalPreview;
 use App\Domain\Channels\Actions\ManageB2bAgency;
 use App\Domain\Channels\Support\B2bDirectory;
 use App\Domain\Iam\Models\User;
+use App\Domain\Shared\Fiscal\RucRule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 final class B2bAgencyController
 {
@@ -69,7 +71,7 @@ final class B2bAgencyController
 
     public function update(Request $request, string $code, ManageB2bAgency $manage): JsonResponse
     {
-        $manage->update($code, $this->validated($request), $this->user($request));
+        $manage->update($code, $this->validated($request, DB::table('channel_b2b_agencies')->where('code', $code)->value('ruc')), $this->user($request));
 
         return response()->json(['data' => ['code' => $code]]);
     }
@@ -108,11 +110,11 @@ final class B2bAgencyController
         return response()->json(['data' => ['code' => $code]]);
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, mixed $currentRuc = null): array
     {
         return $request->validate([
             'legal_name' => ['required', 'string', 'max:200'],
-            'ruc' => ['required', 'regex:/^\d{11}$/'],
+            'ruc' => ['required', RucRule::anyPrefix($currentRuc)],
             'contact_name' => ['required', 'string', 'max:150'],
             'booking_email' => ['nullable', 'email', 'max:190'],
             'client' => ['nullable', 'string', 'exists:crm_clients,code'],
@@ -124,7 +126,7 @@ final class B2bAgencyController
             'valid_to' => ['required', 'date', 'after_or_equal:valid_from'],
         ], [
             'legal_name.*' => 'Indica la razón social.',
-            'ruc.*' => 'El RUC debe tener 11 dígitos.',
+            'ruc.required' => 'Escribe el RUC de la agencia.',
             'contact_name.*' => 'Indica la persona de contacto.',
             'booking_email.*' => 'Revisa el correo de reservas.',
             'client.*' => 'Elige un cliente válido.',

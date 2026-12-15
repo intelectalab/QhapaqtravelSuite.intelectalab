@@ -8,7 +8,7 @@ const RIDGES = [
   "M0 165 L70 140 L140 160 L210 132 L280 158 L340 142 L400 160 L400 200 L0 200 Z",
 ];
 
-export function Scenery({ seed, className, label, image, children, placeholder = "ilustracion", logo = null }: { seed: string; className?: string; label?: string; image?: SiteImage | null; children?: React.ReactNode; placeholder?: CardPlaceholder; logo?: string | null }) {
+export function Scenery({ seed, className, label, photoLabel, image, children, placeholder = "ilustracion", logo = null }: { seed: string; className?: string; label?: string; photoLabel?: string; image?: SiteImage | null; children?: React.ReactNode; placeholder?: CardPlaceholder; logo?: string | null }) {
   const hue = hueFor(seed);
   const sky = `linear-gradient(160deg, hsl(${hue} 62% 30%), hsl(${(hue + 28) % 360} 58% 46%) 55%, hsl(${(hue + 50) % 360} 70% 70%))`;
   const sunX = 18 + (hue % 60);
@@ -32,7 +32,7 @@ export function Scenery({ seed, className, label, image, children, placeholder =
         </svg>
       )}
       {image && (
-        <div role="img" aria-label={image.alt || label} data-testid="site-photo" className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-[1.06]" style={{ backgroundImage: `url(${JSON.stringify(image.url)})` }} />
+        <div role="img" aria-label={image.alt?.trim() || label || photoLabel} data-testid="site-photo" className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-[1.06]" style={{ backgroundImage: `url(${JSON.stringify(image.url)})` }} />
       )}
       {children}
     </div>

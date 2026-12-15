@@ -63,7 +63,7 @@ El saldo no se persiste como verdad: se deriva de `opening_balance + Σ movimien
 | account_id | uuid | no | FK `fin_treasury_accounts`; índice `(tenant_id, account_id, movement_date)` |
 | movement_date | date | no | `CHECK (movement_date <= current_date)` en FormRequest |
 | direction | char(3) | no | `CHECK (direction IN ('in','out'))` |
-| type | varchar(30) | no | `CHECK (type IN ('collection','collection_reversal','supplier_payment','transfer','petty_expense','replenishment','gateway_settlement','gateway_fee','count_adjustment','other_income','other_expense'))` |
+| type | varchar(30) | no | `CHECK (type IN ('collection','collection_reversal','supplier_payment','transfer','petty_expense','replenishment','gateway_settlement','gateway_fee','count_adjustment','other_income','other_expense'))` | `guide_advance`, `guide_advance_return` y `guide_advance_reimbursement` (viáticos de guías, spec 05 §3.16) desde v2.0 fase 4.
 | amount | numeric(14,2) | no | `CHECK (amount > 0)`, en moneda de la cuenta |
 | currency | char(3) | no | igual a la moneda de la cuenta (validado en Service) |
 | fx_rate | numeric(12,6) | sí | TC de la operación (cuentas USD) |
@@ -300,6 +300,25 @@ Estado de plazo (derivado): `en_plazo`, `por_vencer` (≤ `alert_days` hábiles)
 | GET | `/api/v1/crm/claim-book/{id}/certificate` | crm.claims.manage / dueño | Constancia PDF (URL firmada) | — |
 | GET | `/api/v1/crm/claim-book/reports?group=type|sede|month` · POST `/exports` | crm.claims.manage (+ reports.export) | Reportes y relación anual | job `reports` |
 | GET/PUT | `/api/v1/crm/claim-book/settings` | ver crm.claims.manage / editar admin.settings.manage | Parámetros | — |
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/treasury/payment-methods/{code}` | `finance.treasury` y `admin.settings.manage` | Elimina un medio sin pagos (FIN-PM-04 si tiene). Auditado. | — |
+| GET | `/api/v1/crm/claim-book/{code}/audit` | `crm.claims.manage` | Lectura de pantalla propia del producto (`brechas-g8.claims.audit`, ClaimBookController@audit). | — |
+| GET | `/api/v1/treasury/counts/{code}/pdf` | `finance.treasury` | Acta imprimible del arqueo. | — |
+| GET | `/api/v1/treasury/movements/{code}/receipt` | `finance.treasury` | Archivo del comprobante del gasto de caja chica. | — |
+| GET | `/api/v1/treasury/payment-methods` | `finance.treasury` | Catálogo de medios de cobro de la agencia (`fin_payment_methods`, spec 07 §3.9) con sus pagos y la cuenta que los recibe. Agregado el 24 nov. | — |
+| GET | `/api/v1/treasury/settings` | `finance.treasury` | Parámetros de tesorería por agencia (spec 12 §3.9): tolerancia del arqueo, máximo por gasto, tope de declaración jurada, % de reposición, comisión de pasarela, meta y mínimo de margen, egresos fijos. | — |
+| PATCH | `/api/v1/crm/claim-book/{code}` | `crm.claims.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/treasury/payment-methods/{code}` | `finance.treasury` y `admin.settings.manage` | Renombra, cambia si pide número de operación o lo activa y desactiva. El crédito B2B no se desactiva (FIN-PM-02) y queda al menos un medio activo (FIN-PM-03). | — |
+| PATCH | `/api/v1/treasury/settings` | `finance.treasury` y `admin.settings.manage` | Guarda los parámetros de tesorería, con `lock_version` y auditoría. | — |
+| POST | `/api/v1/crm/claim-book/deadline-alerts` | `crm.claims.manage` | Acción propia del producto (`brechas-g8.claims.alerts`, ClaimBookController@alerts). | — |
+| POST | `/api/v1/crm/claim-book/{code}/notes` | `crm.claims.manage` | Acción propia del producto (`brechas-g8.claims.note`, ClaimBookController@note). | — |
+| POST | `/api/v1/treasury/payment-methods` | `finance.treasury` y `admin.settings.manage` | Crea un medio de cobro; el código sale del nombre (`PaymentMethods::code`). Pide `admin.settings.manage`, auditado. | — |
 
 ## 7. Permisos y comportamiento por rol
 

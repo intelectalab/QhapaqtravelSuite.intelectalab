@@ -290,7 +290,7 @@ final class AssistantWorkflow
         ];
     }
 
-    private function find(string $id, User $actor, bool $lock = false): object
+    public function find(string $id, User $actor, bool $lock = false): object
     {
         if (! Str::isUuid($id)) {
             throw ApiException::notFound('El pedido de IA no existe.');
@@ -332,6 +332,8 @@ final class AssistantWorkflow
             'completed_at' => $row->completed_at,
             'applied_at' => $row->applied_at,
             'apply_impact' => $row->status === 'completed' && $this->appliesToQuote($row) ? $this->impactFor((string) $row->source_id) : null,
+            'quote_code' => $output['quote_code'] ?? null,
+            'can_build_quote' => AssistantQuote::buildable($row),
         ];
     }
 

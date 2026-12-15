@@ -1,0 +1,47 @@
+[
+  {
+    "id": "D21",
+    "name": "Puerto Maldonado",
+    "type": "Ciudad",
+    "parent": "D20",
+    "lat": -12.5933,
+    "lng": -69.1891,
+    "desc": "Capital de Madre de Dios y puerta de entrada a la Reserva Nacional Tambopata."
+  },
+  {
+    "id": "D22",
+    "name": "Reserva Nacional Tambopata",
+    "type": "Zona",
+    "parent": "D20",
+    "lat": -12.85,
+    "lng": -69.31,
+    "desc": "Área natural protegida de bosque tropical, ríos y collpas de guacamayos."
+  },
+  {
+    "id": "D23",
+    "name": "Lago Sandoval",
+    "type": "Atracción",
+    "parent": "D22",
+    "lat": -12.6075,
+    "lng": -69.0385,
+    "desc": "Cocha de aguas tranquilas con lobos de río, guacamayos y aguajales."
+  },
+  {
+    "id": "D24",
+    "name": "Collpa Chuncho",
+    "type": "Atracción",
+    "parent": "D22",
+    "lat": -13.0886,
+    "lng": -69.6205,
+    "desc": "Collpa de arcilla en la ribera del río Tambopata donde se congregan guacamayos y loros."
+  },
+  {
+    "id": "D25",
+    "name": "Río Madre de Dios",
+    "type": "Lugar",
+    "parent": "D20",
+    "lat": -12.58,
+    "lng": -69.12,
+    "desc": "Río principal de la región, base de excursiones de pesca y observación de aves."
+  }
+]

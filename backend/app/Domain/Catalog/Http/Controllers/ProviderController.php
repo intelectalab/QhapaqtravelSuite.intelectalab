@@ -9,8 +9,10 @@ use App\Domain\Catalog\Http\Controllers\Concerns\ResolvesActor;
 use App\Domain\Catalog\Support\CatalogAccess;
 use App\Domain\Catalog\Support\ProviderDirectory;
 use App\Domain\Operations\Support\OperationsSettings;
+use App\Domain\Shared\Fiscal\RucRule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 final class ProviderController
@@ -31,7 +33,7 @@ final class ProviderController
 
     public function update(Request $request, string $ref): JsonResponse
     {
-        return response()->json(['data' => ['ref' => $this->registry->update($ref, $this->validated($request), $this->actor($request))]]);
+        return response()->json(['data' => ['ref' => $this->registry->update($ref, $this->validated($request, DB::table('catalog_providers')->where('ref', $ref)->value('ruc')), $this->actor($request))]]);
     }
 
     public function activate(Request $request, string $ref): JsonResponse
@@ -102,12 +104,12 @@ final class ProviderController
         return response()->json(['data' => ['ref' => $ref]]);
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, mixed $currentRuc = null): array
     {
         return $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:160'],
             'type' => ['required', Rule::in(ProviderDirectory::TYPES)],
-            'ruc' => ['required', 'regex:/^(10|15|17|20)\d{9}$/'],
+            'ruc' => ['required', RucRule::unless($currentRuc)],
             'city' => ['nullable', 'string', 'max:80'],
             'stars' => ['nullable', 'integer', 'between:0,5'],
             'contact_name' => ['required', 'string', 'min:3', 'max:120'],
@@ -124,7 +126,7 @@ final class ProviderController
             'name.*' => 'Escribe la razón social.',
             'response_sla_hours.*' => 'El plazo de respuesta va de 1 a '.OperationsSettings::MAX_RESPONSE_HOURS.' horas. Déjalo vacío para usar el de la agencia.',
             'type.*' => 'Elige el tipo de proveedor.',
-            'ruc.*' => 'El RUC tiene 11 dígitos y empieza en 10, 15, 17 o 20.',
+            'ruc.required' => 'Escribe el RUC del proveedor.',
             'city.*' => 'La ciudad admite hasta 80 caracteres.',
             'stars.*' => 'Las estrellas van de 0 a 5.',
             'contact_name.*' => 'Escribe el nombre del contacto principal.',

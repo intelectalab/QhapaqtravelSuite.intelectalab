@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { helpHref, ORIGIN_TONES, type HelpArticleSummary, type HelpRealm, type HelpScreen } from "@/lib/help";
 import { HelpArticleBody } from "./HelpArticleBody";
+import { HelpAssistantTab, HelpPanelTabs, type HelpPanelTab } from "./HelpAssistantTab";
+import { sendHelpSignal } from "./helpSignals";
 
 type ScreenResult = { kind: "ok"; screen: HelpScreen } | { kind: "expired" } | { kind: "unavailable" };
 
@@ -116,6 +118,7 @@ export function HelpButton({ realm, path, label = "Ayuda de esta pantalla" }: { 
   const [screen, setScreen] = useState<HelpScreen | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [tab, setTab] = useState<HelpPanelTab>("pantalla");
 
   const prefetch = useCallback(() => void screenFor(realm.screenUrl, pathname), [realm.screenUrl, pathname]);
 
@@ -148,6 +151,8 @@ export function HelpButton({ realm, path, label = "Ayuda de esta pantalla" }: { 
 
   const close = () => setOpen(false);
   const article = screen?.article ?? null;
+  const assistant = !realm.platform && screen?.assistant?.enabled ? screen.assistant : null;
+  const content = <PanelContent screen={screen} pending={pending} failed={failed} realm={realm} close={close} />;
 
   return (
     <>
@@ -156,7 +161,9 @@ export function HelpButton({ realm, path, label = "Ayuda de esta pantalla" }: { 
         onClick={() => {
           setOpenedAt(pathname);
           setOpen(true);
+          setTab("pantalla");
           load();
+          sendHelpSignal(realm, { kind: "panel", path: pathname });
         }}
         onPointerEnter={prefetch}
         onFocus={prefetch}
@@ -185,7 +192,14 @@ export function HelpButton({ realm, path, label = "Ayuda de esta pantalla" }: { 
           </>
         }
       >
-        <PanelContent screen={screen} pending={pending} failed={failed} realm={realm} close={close} />
+        {assistant ? (
+          <>
+            <HelpPanelTabs active={tab} onChange={setTab} />
+            {tab === "preguntar" ? <HelpAssistantTab key={pathname} status={assistant} path={pathname} realm={realm} close={close} /> : content}
+          </>
+        ) : (
+          content
+        )}
       </SidePanel>
     </>
   );

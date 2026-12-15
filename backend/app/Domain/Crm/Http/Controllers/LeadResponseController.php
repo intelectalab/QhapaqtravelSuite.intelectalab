@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Http\Controllers;
 
+use App\Domain\Crm\Support\LeadIntent;
 use App\Domain\Crm\Support\LeadResponseClock;
 use App\Domain\Crm\Support\LeadSettings;
 use App\Domain\Iam\Models\User;
@@ -35,6 +36,8 @@ final class LeadResponseController
             'escalate' => ['sometimes', 'boolean'],
             'channel_minutes' => ['sometimes', 'array'],
             'channel_minutes.*' => ['nullable', 'integer', 'between:'.LeadSettings::MIN_MINUTES.','.LeadSettings::MAX_MINUTES],
+            'intent_weights' => ['sometimes', 'array'],
+            'intent_weights.*' => ['required', 'integer', 'between:0,'.LeadIntent::MAX_WEIGHT],
             'lock_version' => ['nullable', 'integer'],
         ], [
             'capture_mode.*' => 'Elige qué datos pedir al registrar un lead.',
@@ -43,6 +46,7 @@ final class LeadResponseController
             'response_minutes.*' => 'El plazo para el primer contacto va de '.LeadSettings::MIN_MINUTES.' a '.LeadSettings::MAX_MINUTES.' minutos.',
             'escalate.*' => 'Indica si se avisa al jefe al doble del plazo.',
             'channel_minutes.*' => 'Cada plazo por canal va de '.LeadSettings::MIN_MINUTES.' a '.LeadSettings::MAX_MINUTES.' minutos.',
+            'intent_weights.*' => 'Cada peso del puntaje de intención va de 0 a '.LeadIntent::MAX_WEIGHT.'.',
         ]);
         $lock = $data['lock_version'] ?? null;
         unset($data['lock_version']);

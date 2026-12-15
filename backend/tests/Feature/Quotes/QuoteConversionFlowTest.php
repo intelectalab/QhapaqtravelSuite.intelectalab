@@ -153,7 +153,7 @@ it('M9: al convertir, el pasajero titular toma los datos del cliente persona', f
 
 it('M9: si el cliente es empresa, el titular sigue por completar', function () {
     $quote = approvedQuote('COT-2026-00188');
-    withinTenant(tenantA(), fn () => DB::table('crm_clients')->where('id', DB::table('quote_quotes')->where('code', $quote->code)->value('client_id'))->update(['kind' => 'empresa', 'doc_type' => 'RUC', 'doc_number' => '20601234567']));
+    withinTenant(tenantA(), fn () => DB::table('crm_clients')->where('id', DB::table('quote_quotes')->where('code', $quote->code)->value('client_id'))->update(['kind' => 'empresa', 'doc_type' => 'RUC', 'doc_number' => '20601234565']));
     actingAsSeed('U03');
 
     $code = $this->postJson("/api/v1/quotes/{$quote->code}/convert", [], critical((int) $quote->lock_version, idem('empresa')))->assertCreated()->json('data.code');

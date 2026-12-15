@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowRight, Ban, CircleAlert, FileSearch, Globe, Link2, Lock, MousePointerClick, Plus, RefreshCw, Route, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Ban, Check, CircleAlert, Clock, Copy, FileSearch, Globe, Link2, Lock, MousePointerClick, Plus, RefreshCw, Route, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { addDomain, addRedirect, disableRedirect, retireDomain, runAudit, savePage, verifyDomain } from "@/app/(backoffice)/canales/seo/actions";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions } from "@/components/table/RowActions";
 import type { Column, MetricFilter, SortOption } from "@/components/table/types";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
 import { SwitchField } from "@/components/ui/SwitchField";
@@ -45,8 +47,51 @@ function AddDomainAction({ purposes }: { purposes: string[] }) {
   );
 }
 
-function DomainCard({ domain }: { domain: SiteDomain }) {
+const DNS_ROLES: Record<string, string> = {
+  verificar: "Demuestra que el dominio es tuyo. Puedes borrarlo después de verificar.",
+  apuntar: "Hace que el dominio muestre tu sitio. Déjalo creado mientras lo uses.",
+};
+
+function CopyValue({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(value);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="text-[10.5px] font-semibold text-fg-3">{label}</span>
+      <button type="button" onClick={copy} aria-label={`Copiar ${label.toLowerCase()}`} className="group flex min-w-0 items-center justify-between gap-2 rounded-md bg-surface-2 px-2 py-1 text-left font-mono text-[12px] transition-colors hover:bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface-2))]">
+        <span className="min-w-0 break-all">{value}</span>
+        <span className="flex-none text-fg-3 group-hover:text-accent">{copied ? <Check size={12} /> : <Copy size={12} />}</span>
+      </button>
+    </span>
+  );
+}
+
+function DnsRecord({ record }: { record: SiteDomain["dns"][number] }) {
+  return (
+    <div className="flex flex-col gap-1.5 rounded-lg border border-line p-2.5">
+      <p className="text-[12px] text-fg-2">{DNS_ROLES[record.role] ?? ""}</p>
+      <div className="grid grid-cols-[70px_1fr] gap-2">
+        <CopyValue label="Tipo" value={record.type} />
+        <CopyValue label="Nombre" value={record.name} />
+      </div>
+      <CopyValue label="Valor" value={record.value} />
+    </div>
+  );
+}
+
+function hoursLeft(deadline: string | null): number | null {
+  if (!deadline) return null;
+  return Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / 3_600_000));
+}
+
+function DomainCard({ domain, overview }: { domain: SiteDomain; overview: DomainsOverview }) {
   const live = domain.status !== "retirado";
+  const left = hoursLeft(domain.dns_deadline);
+  const retrySsl = domain.status === "verificado" && domain.ssl_status === "error";
   return (
     <article className={`lift flex flex-col gap-3 rounded-tile border border-line bg-surface p-4 ${live ? "" : "opacity-60"}`}>
       <header className="flex items-start justify-between gap-3">
@@ -56,28 +101,25 @@ function DomainCard({ domain }: { domain: SiteDomain }) {
         </span>
         <VitrinaBadge status={domain.status} />
       </header>
-      <div className="flex items-center gap-2 text-[12.5px]">
+      <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
         <Lock size={14} className={domain.ssl_status === "emitido" ? "text-ok" : "text-fg-3"} />
-        <span>SSL <VitrinaBadge status={domain.ssl_status} /></span>
-        {domain.ssl_expires_at && <span className="text-fg-3">hasta {formatDate(domain.ssl_expires_at)} · renueva {domain.ssl_renews_on ? formatDate(domain.ssl_renews_on) : "—"}</span>}
+        <span>Certificado <VitrinaBadge status={domain.ssl_status} /></span>
+        {domain.ssl_expires_at && <span className="text-fg-3">vence {formatDate(domain.ssl_expires_at)} · se renueva {domain.ssl_renews_on ? formatDate(domain.ssl_renews_on) : "—"}</span>}
       </div>
-      {domain.status !== "verificado" && live && (
-        <div className="flex flex-col gap-1.5">
-          {domain.dns.map((record) => (
-            <div key={record.type} className="grid grid-cols-[58px_1fr] items-start gap-2 text-[12px]">
-              <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-center font-mono font-semibold">{record.type}</span>
-              <span className="min-w-0 break-all font-mono text-fg-2">{record.name} <ArrowRight size={11} className="inline" /> {record.value}</span>
-            </div>
-          ))}
-        </div>
+      {domain.status === "pendiente_dns" && left !== null && (
+        <p className="flex items-center gap-1.5 text-[12px] text-fg-2">
+          <Clock size={13} className="flex-none text-fg-3" />
+          Los cambios de DNS pueden tardar hasta {overview.dns_wait_hours} h. Lo revisamos cada {overview.check_every_minutes} min; quedan {left} h.
+        </p>
       )}
-      {domain.last_error && domain.status === "error" && <p className="flex gap-1.5 rounded-lg bg-[color-mix(in_srgb,var(--bad)_8%,var(--surface))] px-2.5 py-2 text-[12px] text-bad"><CircleAlert size={14} className="mt-px flex-none" />{domain.last_error}</p>}
+      {domain.status !== "verificado" && live && <div className="flex flex-col gap-2">{domain.dns.map((record) => <DnsRecord key={`${record.type}-${record.name}`} record={record} />)}</div>}
+      {domain.last_error && (domain.status === "error" || retrySsl) && <p className="flex gap-1.5 rounded-lg bg-[color-mix(in_srgb,var(--bad)_8%,var(--surface))] px-2.5 py-2 text-[12px] text-bad"><CircleAlert size={14} className="mt-px flex-none" />{domain.last_error}</p>}
       {live && (
         <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           <span className="text-[11.5px] text-fg-3">{domain.last_check_at ? `Revisado ${formatDateTime(domain.last_check_at)}` : "Sin revisar"}</span>
           <span className="flex gap-1.5">
-            {domain.status !== "verificado" && <QuickAction id={`seo-verify-${domain.id}`} label="Verificar" title="Verificar DNS y emitir SSL" description={`${domain.host}. Revisamos el TXT y el CNAME; si están bien, emitimos el certificado.`} submitLabel="Verificar ahora" action={verifyDomain} fields={{ id: domain.id }} icon={<RefreshCw size={13} />} />}
-            <QuickAction id={`seo-retire-${domain.id}`} label="Retirar" title="Retirar dominio" description={`${domain.host} deja de servir el sitio y queda libre para registrarse de nuevo.`} submitLabel="Retirar" action={retireDomain} fields={{ id: domain.id }} icon={<Ban size={13} />} tone="bad" />
+            {(domain.status !== "verificado" || retrySsl) && <QuickAction id={`seo-verify-${domain.id}`} label={retrySsl ? "Reintentar certificado" : "Revisar ahora"} title={retrySsl ? "Reintentar el certificado" : "Revisar DNS y emitir el certificado"} description={retrySsl ? `${domain.host}. Pedimos de nuevo el certificado; el dominio ya está verificado.` : `${domain.host}. Revisamos los registros sin esperar la próxima revisión automática; si están bien, emitimos el certificado.`} submitLabel="Revisar ahora" action={verifyDomain} fields={{ id: domain.id }} icon={<RefreshCw size={13} />} />}
+            <QuickAction id={`seo-retire-${domain.id}`} label="Retirar" title="Retirar dominio" description={`${domain.host} deja de mostrar tu sitio y queda libre para registrarse de nuevo. Tu sitio sigue en ${overview.platform_host}.`} submitLabel="Retirar" action={retireDomain} fields={{ id: domain.id }} icon={<Ban size={13} />} tone="bad" />
           </span>
         </footer>
       )}
@@ -85,18 +127,49 @@ function DomainCard({ domain }: { domain: SiteDomain }) {
   );
 }
 
+function useAutoRefresh(active: boolean, minutes: number) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => router.refresh(), Math.max(1, Math.min(minutes, 2)) * 60_000);
+    return () => window.clearInterval(timer);
+  }, [active, minutes, router]);
+}
+
+function PlatformHostCard({ overview }: { overview: DomainsOverview }) {
+  return (
+    <article className="lift flex flex-col gap-2 rounded-tile border border-line bg-surface p-4">
+      <header className="flex items-start justify-between gap-3">
+        <span className="min-w-0">
+          <b className="block truncate font-mono text-[14px]">{overview.platform_host}</b>
+          <span className="text-[12px] text-fg-3">Subdominio incluido</span>
+        </span>
+        <VitrinaBadge status="verificado" label="Activo" />
+      </header>
+      <p className="flex items-center gap-1.5 text-[12.5px] text-fg-2"><ShieldCheck size={14} className="flex-none text-ok" />Siempre activo y con certificado. Sigue funcionando aunque agregues un dominio propio.</p>
+    </article>
+  );
+}
+
 export function DomainsPanel({ domains }: { domains: DomainsOverview }) {
+  const waiting = domains.items.some((item) => item.status === "pendiente_dns" || ["pendiente", "renovando"].includes(item.ssl_status));
+  useAutoRefresh(waiting, domains.check_every_minutes);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[70ch] text-[13px] text-fg-2">1) Crea el registro TXT de verificación, 2) apunta el CNAME a sites.kipucontrol.com y 3) pulsa Verificar. El certificado se renueva solo 30 días antes de vencer.</p>
+        <p className="flex max-w-[72ch] items-start gap-1.5 text-[13px] text-fg-2">
+          Agrega tu dominio, crea los dos registros que te mostramos en tu proveedor de dominio y nosotros lo verificamos y emitimos el certificado. Se renueva solo {domains.renew_days} días antes de vencer.
+          <InfoTip label="Cómo funciona">
+            <p>El registro TXT prueba que el dominio es tuyo; el segundo registro hace que muestre tu sitio. Revisamos el DNS cada {domains.check_every_minutes} minutos durante {domains.dns_wait_hours} horas; pasado ese plazo queda en error y puedes revisarlo a mano.</p>
+          </InfoTip>
+        </p>
         <AddDomainAction purposes={domains.purposes} />
       </div>
-      {domains.items.length === 0 ? (
-        <p className="rounded-tile border border-dashed border-line px-5 py-10 text-center text-[13.5px] text-fg-2">Aún no hay dominios propios. Tu sitio funciona en {domains.fallback_host}.</p>
-      ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{domains.items.map((domain) => <DomainCard key={domain.id} domain={domain} />)}</div>
-      )}
+      {!domains.provider_ready && <p className="flex gap-1.5 rounded-lg bg-[color-mix(in_srgb,var(--warn)_10%,var(--surface))] px-3 py-2 text-[12.5px] text-fg-2"><CircleAlert size={14} className="mt-px flex-none text-warn" />Los dominios propios aún no están habilitados en la plataforma. Puedes registrarlos; los verificaremos cuando se active el servicio.</p>}
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <PlatformHostCard overview={domains} />
+        {domains.items.map((domain) => <DomainCard key={domain.id} domain={domain} overview={domains} />)}
+      </div>
     </div>
   );
 }

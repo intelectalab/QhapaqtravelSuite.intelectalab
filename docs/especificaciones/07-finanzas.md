@@ -675,6 +675,40 @@ Exportación CSV de todas las tablas: endpoint genérico de exportación (PROC-0
 
 ---
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/finance/ota-settlements/{code}` | (`finance.payments.register` o `finance.profitability`) y `finance.payments.register` | Elimina la liquidación y reabre las reservas no liquidadas que había cerrado. 204. | — |
+| GET | `/api/v1/finance/bank-lines/{code}/candidates` | (`finance.payments.register` o `finance.profitability`) y `finance.payments.register` | Pagos u obligaciones disponibles para asignar una excepción de conciliación (FIN-BR-54: asignar requiere candidato), ordenados por diferencia y referencia. | — |
+| GET | `/api/v1/finance/ose` | `finance.invoicing` o `admin.settings.manage` | Estado de la facturación electrónica de la agencia: OSE elegido, modo simulado o conectado, paso pendiente y OSE homologados. | — |
+| GET | `/api/v1/finance/ota-settlements/differences` | `finance.payments.register` o `finance.profitability` | Lectura de pantalla propia del producto (`fase3-o.ota-settlements.differences`, OtaSettlementController@differences). | — |
+| GET | `/api/v1/finance/ota-settlements/overview` | `finance.payments.register` o `finance.profitability` | Diferencias abiertas y su monto, liquidaciones, % conciliado, conteo por motivo, conexiones con su tolerancia y catálogos. | — |
+| GET | `/api/v1/finance/ota-settlements/{code}/lines` | `finance.payments.register` o `finance.profitability` | Lectura de pantalla propia del producto (`fase3-o.ota-settlements.lines`, OtaSettlementController@lines). | — |
+| GET | `/api/v1/finance/ota-settlements/{code}` | `finance.payments.register` o `finance.profitability` | Lectura de pantalla propia del producto (`fase3-o.ota-settlements.show`, OtaSettlementController@show). | — |
+| GET | `/api/v1/finance/ota-settlements` | `finance.payments.register` o `finance.profitability` | Liquidaciones (con `total_gap`), diferencias abiertas de todas, una liquidación con `open_by_reason` y sus líneas. Paginados por cursor. `finance.payments.register` o `finance.profitability`. | — |
+| GET | `/api/v1/finance/payments/{code}/transfer-proof` | `finance.receivables` o `finance.payments.register` | Descarga la última constancia del pago. `finance.receivables` o `finance.payments.register`. | — |
+| GET | `/api/v1/finance/third-party-bookings` | `finance.payables` | Reservas emitidas con un proveedor externo (hasta 500, `?status=` opcional): costo neto, venta y margen, tipo de cambio, cuenta por pagar, penalidad, estado y nota de conciliación, `can_accept`; KPIs por estado, `provider_linked` y `available`. `finance.payables`. | — |
+| PATCH | `/api/v1/finance/commission-rules/{id}` | `finance.commissions` y `finance.payments.register` | Editar, cambiar vigencia o desactivar una regla de comisión, sin superposición. | — |
+| PATCH | `/api/v1/finance/ota-settlements/{code}` | (`finance.payments.register` o `finance.profitability`) y `finance.payments.register` | `payout_ref`, `payout_date`, `declared_total`. | — |
+| PATCH | `/api/v1/finance/payables/{code}` | `finance.payables` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/finance/commission-rules` | `finance.commissions` y `finance.payments.register` | Alta de una regla de comisión (criterio de CRUD completo). | — |
+| POST | `/api/v1/finance/commissions/{code}/annul` | `finance.commissions` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | `Idempotency-Key` |
+| POST | `/api/v1/finance/ota-settlement-lines/{id}/resolve` | (`finance.payments.register` o `finance.profitability`) y `finance.payments.register` | `resolution` (`aceptada`, `ajustada`, `descartada`) y `note` (5 a 500). Línea sin diferencia abierta → 409 `OTA-LIQ-03`. Audita `resolver_diferencia`. | — |
+| POST | `/api/v1/finance/ota-settlements/{code}/rematch` | (`finance.payments.register` o `finance.profitability`) y `finance.payments.register` | Vuelve a cruzar; conserva lo resuelto a mano. | — |
+| POST | `/api/v1/finance/ota-settlements` | (`finance.payments.register` o `finance.profitability`) y `finance.payments.register` | Importa el archivo (CSV, TXT o XLSX, 4 MB) y lo cruza: `connection`, `file`, opcionales `currency`, `period_from`, `period_to`, `payout_ref`, `payout_date`, `declared_total`. Pago repetido → 409 `OTA-LIQ-02`. 20/min. `finance.payments.register`. | — |
+| POST | `/api/v1/finance/payables/{code}/cancel` | `finance.payables` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | `Idempotency-Key` |
+| POST | `/api/v1/finance/payables` | `finance.payables` | Registro de un costo adicional del proveedor sobre una reserva (FIN-BR-23). | `Idempotency-Key` |
+| POST | `/api/v1/finance/payments/{code}/confirm` | (`finance.receivables` o `finance.payments.register`) y `finance.payments.register` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | `Idempotency-Key` |
+| POST | `/api/v1/finance/payments/{code}/gateway-refund` | (`finance.receivables` o `finance.payments.register`) y `finance.payments.register` | Acción propia del producto (`finance.payments.gateway-refund`, PaymentController@gatewayRefund). | — |
+| POST | `/api/v1/finance/receivables/{code}/cancel` | `finance.receivables` y `finance.payments.register` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | `Idempotency-Key` |
+| POST | `/api/v1/finance/third-party-bookings/reconcile` | `finance.payables` | Consulta al proveedor cada reserva emitida no conciliada y la deja `conciliada`, `diferencia` (con `provider_confirmed_net`) o `sin_proveedor`. Devuelve la vista y `summary` (`checked`, `conciliada`, `diferencia`, `sin_proveedor`, `errores`). Audita «Oferta externa» `conciliar_oferta` por cada cambio de estado. 6/min. `finance.payables`. | — |
+| POST | `/api/v1/finance/third-party-bookings/{id}/accept-provider-amount` | `finance.payables` | Acepta el monto del proveedor: actualiza el costo del servicio y su cuenta por pagar y deja la oferta conciliada. Sin diferencia → 409 `RECONCILIATION_NOT_PENDING`; cuenta por pagar con pagos o programada → 409 `PAYABLE_LOCKED`. Audita `aceptar_monto_proveedor`. `finance.payables`. | — |
+| PUT | `/api/v1/finance/fx-provider` | `admin.settings.manage` | La agencia elige en Monedas el proveedor de tipo de cambio entre los validados por la plataforma (`code: null` = solo carga manual). G4-29. | — |
+| PUT | `/api/v1/finance/ose` | `admin.settings.manage` | La agencia elige uno de los OSE homologados (`code: null` = sin OSE, modo simulado). Borra las credenciales cargadas. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 Alcance de datos: **todo el tenant** para los roles con acceso (Finanzas no aplica `Scope` de Ventas). Ventas, Operaciones, Guía, Conductor, Proveedor, B2B, Cliente, Pasajero y Super Admin **no ven** el grupo Finanzas (menú filtrado; URL → 403 auditado `acceso_denegado`). Los externos ven sus propios pagos/comprobantes solo en sus portales (otras specs).

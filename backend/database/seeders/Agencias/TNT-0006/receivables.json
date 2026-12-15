@@ -1,0 +1,82 @@
+[
+  {
+    "id": "CXC-00027",
+    "resId": "RES-2026-000027",
+    "clientId": "CLI-0005",
+    "concept": "Pago total — Walsh Cordillera Blanca",
+    "amount": 295,
+    "currency": "PEN",
+    "due": "2026-07-26",
+    "paid": 295,
+    "status": "pagada",
+    "kind": "total"
+  },
+  {
+    "id": "CXC-00023",
+    "resId": "RES-2026-000022",
+    "clientId": "CLI-0003",
+    "concept": "Saldo 40 % — Club Cumbres aclimatación (crédito 30 d)",
+    "amount": 864,
+    "currency": "PEN",
+    "due": "2026-07-10",
+    "paid": 0,
+    "status": "vencida"
+  },
+  {
+    "id": "CXC-00022",
+    "resId": "RES-2026-000022",
+    "clientId": "CLI-0003",
+    "concept": "Adelanto 60 % — Club Cumbres aclimatación",
+    "amount": 1296,
+    "currency": "PEN",
+    "due": "2026-06-10",
+    "paid": 1296,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00021",
+    "resId": "RES-2026-000021",
+    "clientId": "CLI-0001",
+    "concept": "Pago total — Brenner Santa Cruz",
+    "amount": 780,
+    "currency": "USD",
+    "due": "2026-05-29",
+    "paid": 780,
+    "status": "pagada",
+    "kind": "total"
+  },
+  {
+    "id": "CXC-00015",
+    "resId": "RES-2026-000014",
+    "clientId": "CLI-0004",
+    "concept": "Saldo 60 % — Colegio Los Pinos viaje de estudios",
+    "amount": 2106,
+    "currency": "PEN",
+    "due": "2026-04-20",
+    "paid": 2106,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00014",
+    "resId": "RES-2026-000014",
+    "clientId": "CLI-0004",
+    "concept": "Adelanto 40 % — Colegio Los Pinos viaje de estudios",
+    "amount": 1404,
+    "currency": "PEN",
+    "due": "2026-03-20",
+    "paid": 1404,
+    "status": "pagada"
+  },
+  {
+    "id": "CXC-00008",
+    "resId": "RES-2026-000008",
+    "clientId": "CLI-0006",
+    "concept": "Pago total — Valverde Pastoruri y Llanganuco",
+    "amount": 510,
+    "currency": "PEN",
+    "due": "2026-02-10",
+    "paid": 510,
+    "status": "pagada",
+    "kind": "total"
+  }
+]

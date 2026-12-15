@@ -22,8 +22,17 @@ export interface QuotePayload {
   tax_pct?: number;
   notes?: string;
   conditions?: string;
-  items: { product_code: string; date: string; qty: number; pax: number; segment: string; rate_id?: string | null; unit_price?: number; unit_cost?: number }[];
+  arrival_time?: string | null;
+  departure_time?: string | null;
+  items: { product_code: string; date: string; service_time?: string | null; qty: number; pax: number; segment: string; rate_id?: string | null; unit_price?: number; unit_cost?: number }[];
   lock_version?: number;
+}
+
+export async function ackQuoteSchedule(code: string, keys: string[]): Promise<{ message: string | null }> {
+  const result = await apiFetch(`/quotes/${encodeURIComponent(code)}/schedule/ack`, { method: "POST", body: { keys } });
+  if (!result.ok) return { message: result.error?.message ?? "No pudimos marcar los avisos como revisados." };
+  revalidatePath(`/cotizaciones/${code}`);
+  return { message: null };
 }
 
 export async function previewQuote(payload: QuotePayload): Promise<{ preview: QuotePreview | null; message: string | null }> {

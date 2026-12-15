@@ -94,7 +94,7 @@ jobs:
         run: |
           pip install pyyaml
           php -d memory_limit=2G artisan scramble:export --path=storage/openapi.generated.json
-          python3 ../docs/kit/api/compare_contract.py storage/openapi.generated.json --phase "${{ vars.KIPUCONTROL_PHASE || '0' }}"
+          python3 ../docs/kit/api/compare_contract.py storage/openapi.generated.json --phase "${{ vars.KIPUCONTROL_PHASE || '0' }}" --strict-extra
 
   database-kit:
     runs-on: ubuntu-latest

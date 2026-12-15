@@ -65,6 +65,12 @@ final class ManageSiteBrand
     {
         $domain = $this->domain($id);
 
+        if ($domain->status === 'verificado' && $domain->ssl_status === 'error') {
+            $issued = $this->certify($domain, 'reintentar_ssl');
+
+            return ['id' => $domain->id, 'status' => 'verificado', 'ssl_status' => $issued ? 'emitido' : 'error', 'error' => $issued ? null : DB::table('cms_site_domains')->where('id', $domain->id)->value('last_error')];
+        }
+
         if (in_array($domain->status, ['verificado', 'retirado'], true)) {
             throw ApiException::conflict('VT-11', $domain->status === 'retirado' ? 'El dominio fue retirado. Agrégalo de nuevo si lo necesitas.' : 'El dominio ya está verificado.');
         }

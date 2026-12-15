@@ -49,9 +49,11 @@ return [
         ['Aplicar o descartar', 'Revisa el borrador y aplícalo o descártalo. Los datos sensibles del cliente no se envían al asistente.'],
         ['Si se acaba el cupo', 'Al agotar los pedidos del mes, el cupo se renueva el 1 del mes siguiente. Si la plataforma ofrece un paquete extra para tu plan, quien administra la suscripción lo compra desde el aviso del asistente y vale para ese mes.'],
         ['Aplicar a una cotización ya enviada', 'Si la cotización está en borrador, el texto se agrega a la versión vigente. Si ya la enviaste, aplicar crea una versión nueva en borrador y pide confirmar: el cliente sigue viendo la versión anterior hasta que envíes la nueva. Si el cliente ya la aprobó o hay una aprobación interna pendiente, el aviso sale en rojo y pide un segundo clic porque esa aprobación se anula. Una cotización convertida en reserva no cambia.'],
+        ['Armar la cotización desde el itinerario', 'En un itinerario o un borrador de cotización que no salió de una cotización, pulsa «Armar cotización». Elige el cliente, la fecha de inicio, los pasajeros y la moneda. «Ver montos» calcula el total y el margen con las tarifas vigentes; «Crear cotización» la crea en borrador y te lleva a ella para revisarla y enviarla. Cada servicio del itinerario cae en su día. Los que no tienen tarifa para esa fecha quedan fuera y anotados en las notas de la cotización.'],
     ], [
         ['¿Tiene límite?', 'Sí, un cupo mensual según tu plan. Lo ves en la misma pantalla.'],
-    ], ['ia', 'asistente', 'borrador', 'cupo', 'panel', 'bandeja', 'responder']),
+        ['¿El asistente pone los precios?', 'No. El asistente solo elige y ordena los servicios del catálogo. Los montos, el IGV y el margen los calcula el motor de tarifas de la cotización, igual que si la armaras a mano con los mismos servicios y fechas.'],
+    ], ['ia', 'asistente', 'borrador', 'cupo', 'panel', 'bandeja', 'responder', 'armar cotización', 'itinerario']),
     $article('marketing-recuperacion', 'Marketing', '/marketing/recuperacion', 'Recuperación de ventas', 'Flujos que escriben al cliente que dejó un carrito o una cotización sin cerrar, para retomar la venta.', [
         ['Crear un flujo', 'Elige qué se recupera, cuánto esperar y qué mensaje enviar.'],
         ['Cómo sale', 'Cada 15 minutos el sistema busca carritos sin actividad y cotizaciones enviadas sin respuesta que ya cumplieron la espera, y escribe al cliente. Entre un intento y el siguiente deja la misma espera, hasta el máximo de intentos del flujo.'],
@@ -62,16 +64,19 @@ return [
         ['¿Se escribe a quien no dio permiso?', 'No. Solo a quien aceptó recibir comunicaciones por ese canal; si no, el intento queda «Descartado».'],
         ['¿Qué enlace recibe el cliente?', 'En una cotización, el enlace de su propuesta para revisarla y aprobarla; en un carrito, el carrito del sitio de la agencia.'],
     ], ['recuperacion', 'carrito', 'abandono', 'marketing']),
-    $article('canales-ota', 'Canales', '/canales/ota', 'Conexión con OTAs', 'Conecta tu catálogo con agencias en línea, relaciona tus productos con los suyos y recibe sus reservas.', [
-        ['Conectar', 'Pulsa «Conectar OTA», elige la OTA y escribe su clave. Se guarda cifrada.'],
-        ['Relacionar productos', 'En «Mapeos» indica qué producto tuyo corresponde a cada uno de la OTA.'],
-        ['Reservas recibidas', 'En «Reservas recibidas» revisa lo que llegó desde cada OTA. Si tiene cupo y datos del viajero, se convierte sola en una reserva confirmada.'],
-        ['Convertir a mano', 'Si una reserva quedó «Recibida» porque faltaba el cliente, pulsa «Convertir», elige el cliente de tu cartera y confirma.'],
+    $article('canales-ota', 'Canales', '/canales/ota', 'Conexión con OTAs', 'Conecta tu catálogo con Viator, GetYourGuide y Civitatis por su API de proveedor: la OTA consulta tu disponibilidad real, reserva al momento y cada venta en cualquier canal le baja el cupo.', [
+        ['Conectar', 'Pulsa «Conectar OTA» y elige la OTA. Viator pide tu clave de operador; GetYourGuide usa la cuenta de la plataforma; Civitatis recibe un token que se muestra una sola vez para que se lo entregues. Si una OTA dice «Sin configurar», la plataforma aún no la activa.'],
+        ['Registrar la conexión en la OTA', 'En la tarjeta de la conexión pulsa «Cómo conectar»: verás la dirección que registras en la extranet de la OTA y los pasos de cada una.'],
+        ['Relacionar productos', 'En «Mapeos» indica qué producto tuyo corresponde a cada uno de la OTA. Puedes fijar un cupo máximo por salida o cerrar la venta solo en esa OTA.'],
+        ['Reservas recibidas', 'La OTA reserva al momento si hay cupo. Si la conexión tiene un cliente por defecto, se crea sola la reserva confirmada con sus pasajeros y su canal de origen; si no, queda «Recibida» y pulsas «Convertir».'],
+        ['Cancelar en la OTA', 'Si cancelas en el sistema una reserva que vino de una OTA, el cupo se libera y la reserva aparece en «Cancelar en la OTA». Ninguna de estas OTAs permite cancelar por API: cancélala en su extranet y pulsa «Ya la cancelé».'],
     ], [
+        ['¿Cómo se entera la OTA de una venta en otro canal?', 'Al confirmar, cancelar o reprogramar cualquier reserva se publica la disponibilidad nueva en las OTAs conectadas, y cada 30 minutos se republica todo por si algo cambió sin una venta, como un bloqueo.'],
         ['¿Qué pasa si un producto no está relacionado?', 'La reserva que llega se rechaza y queda registrada para que la revises.'],
         ['¿Por cuánto se registra la reserva?', 'Por el neto que te paga la OTA: la venta menos su comisión. Los tres montos se ven al convertirla y quedan en la reserva.'],
-        ['¿Y si ya no hay cupo?', 'La reserva queda «Rechazada» con el motivo y no se crea nada. Si la OTA la cancela después de confirmada, la reserva se cancela con su política.'],
-    ], ['ota', 'canal', 'mapeo', 'reservas externas', 'convertir']),
+        ['¿Y si ya no hay cupo?', 'La OTA recibe «sin disponibilidad» y no se crea nada. Si la OTA la cancela después de confirmada, la reserva se cancela con su política.'],
+        ['¿Perdí el token de Civitatis?', 'Pulsa «Nuevo token» en la conexión. El anterior deja de funcionar al instante; entrégale el nuevo a Civitatis.'],
+    ], ['ota', 'canal', 'mapeo', 'reservas externas', 'convertir', 'viator', 'getyourguide', 'civitatis', 'cupo', 'disponibilidad']),
     $article('canales-marketplace', 'Canales', '/canales/marketplace', 'Marketplace B2B', 'Publica tus tours para que otros operadores los revendan y vende los de tus aliados, con comisión acordada.', [
         ['Publicar', 'En «Mis publicaciones» elige qué productos ofreces y con qué comisión.'],
         ['Alianzas', 'Acepta o rechaza las solicitudes de otros operadores.'],
@@ -143,12 +148,17 @@ return [
         ['¿Tiene costo?', 'Hay un número de reservas gratuitas al mes; las siguientes se cobran según tu plan.'],
         ['¿Qué pasa si marco no-show después de la factura?', 'El cargo ya facturado se mantiene. Marca la asistencia antes de fin de mes para que un no-show no se cobre.'],
     ], ['vitrina', 'free tour', 'rutas libres', 'factura', 'comisión']),
-    $article('canales-seo', 'Canales', '/canales/seo', 'Dominio y SEO', 'Conecta tu propio dominio con SSL y mejora cómo aparece tu sitio en Google.', [
-        ['Dominio propio', 'Agrega el dominio y copia en tu proveedor los registros TXT y CNAME que se indican. Luego pulsa «Verificar».'],
+    $article('canales-seo', 'Canales', '/canales/seo', 'Dominio y SEO', 'Tu sitio funciona en tu subdominio de {producto} y, si quieres, también en tu propio dominio con certificado; además mejora cómo aparece en Google.', [
+        ['Tu subdominio', 'La primera tarjeta muestra tu subdominio incluido. Siempre está activo y con certificado, aunque agregues un dominio propio.'],
+        ['Dominio propio', 'Pulsa «Agregar dominio», escribe el dominio y elige su uso (sitio principal, reservas, blog o aventuras). Cada registro muestra su tipo, nombre y valor: haz clic en cada uno para copiarlo y créalo en tu proveedor de dominio. El TXT prueba que el dominio es tuyo; el CNAME (o A si es un dominio raíz) hace que muestre tu sitio.'],
+        ['Verificación y certificado', 'Revisamos el DNS cada 10 minutos durante 72 horas y la pantalla se actualiza sola. Si ya creaste los registros, pulsa «Revisar ahora». Al verificarse emitimos el certificado, que se renueva solo 30 días antes de vencer. Si el certificado falla, el motivo aparece en la tarjeta y puedes pulsar «Reintentar certificado».'],
+        ['Retirar', '«Retirar» deja de mostrar tu sitio en ese dominio y lo libera; tu subdominio sigue funcionando.'],
         ['Auditoría y redirecciones', 'Revisa la auditoría de cada página y crea redirecciones cuando cambies una dirección.'],
     ], [
+        ['¿Cuánto tarda en verificarse?', 'Depende de tu proveedor de dominio: a veces minutos, a veces horas. Pasadas 72 horas sin los registros, el dominio queda en error y puedes revisarlo a mano cuando los corrijas.'],
+        ['¿Por qué no puedo agregar un dominio de {producto}?', 'Porque los dominios de la plataforma no se registran como dominio propio: tu subdominio ya está activo.'],
         ['¿Por qué rechaza una redirección?', 'Porque formaría una cadena de redirecciones. Apunta directo a la dirección final.'],
-    ], ['dominio', 'ssl', 'seo', 'redireccion', 'sitemap']),
+    ], ['dominio', 'subdominio', 'ssl', 'certificado', 'dns', 'cname', 'txt', 'seo', 'redireccion', 'sitemap']),
     $article('canales-seguimiento', 'Canales', '/canales/seguimiento', 'Seguimiento y píxeles', 'Conecta Google Analytics, Meta y otros proveedores para medir tus campañas, respetando el consentimiento de cookies.', [
         ['Agregar una etiqueta', 'Elige el proveedor y escribe su identificador. Las estándar se activan al guardar.'],
         ['Conversiones', 'Indica qué eventos se envían a cada proveedor: compra, pedido de viaje, contacto.'],
@@ -195,4 +205,15 @@ return [
         ['¿Cada cuánto se actualizan las cifras?', 'Cada hora para el día de hoy, y a las 03:00 se cierra el día anterior. Las visitas en vivo muestran los últimos 30 minutos al instante.'],
         ['¿Cuánto historial veo?', 'En Starter, los últimos 30 días sin exportación. En Professional, Enterprise o con Marketing Pro, 13 meses con exportación en CSV.'],
     ], ['visitas', 'analitica', 'trafico', 'paginas', 'marketing pro']),
+    $article('finanzas-liquidaciones-ota', 'Finanzas', '/finanzas/liquidaciones-ota', 'Liquidaciones de OTAs', 'Importa el archivo de pago de cada OTA: cada línea se cruza sola con su reserva y solo quedan por resolver las diferencias reales.', [
+        ['Importar', 'Pulsa «Importar liquidación», elige la conexión y sube el archivo que descargas de la extranet de la OTA en CSV, TXT o XLSX. Se reconocen la referencia de la reserva y el neto, o el bruto y la comisión.'],
+        ['Cruce automático', 'Cada línea se compara con el neto esperado de su reserva (venta menos comisión) con la tolerancia de la conexión. También aparecen las reservas confirmadas del periodo que la OTA no pagó.'],
+        ['Resolver una diferencia', 'En «Diferencias por resolver» pulsa «Resolver», elige si aceptas el monto de la OTA, si acordaste un ajuste o si la línea no corresponde, y escribe el motivo. Queda en la auditoría.'],
+        ['Volver a cruzar', 'Si una reserva llegó después del archivo, abre la liquidación y pulsa «Volver a cruzar». Las diferencias cerradas por una persona se conservan.'],
+    ], [
+        ['¿Qué motivos de diferencia hay?', 'Monto distinto, comisión distinta, moneda distinta, reserva no encontrada, reserva cancelada, línea repetida y reserva no liquidada.'],
+        ['¿Qué pasa con una reserva que la OTA no pagó?', 'Queda como «No liquidada». Si la OTA la paga en una liquidación posterior, se cierra sola indicando en cuál.'],
+        ['¿Dónde cambio la tolerancia?', 'En Canales › OTAs, al editar la conexión: «Tolerancia al conciliar la liquidación», 0,50 por defecto.'],
+        ['¿Por qué no hay importación automática?', 'Viator, GetYourGuide y Civitatis no ofrecen una API pública de liquidaciones: el archivo se descarga de su extranet.'],
+    ], ['liquidacion', 'ota', 'pago', 'comision', 'conciliar', 'diferencia', 'viator', 'getyourguide', 'civitatis']),
 ];

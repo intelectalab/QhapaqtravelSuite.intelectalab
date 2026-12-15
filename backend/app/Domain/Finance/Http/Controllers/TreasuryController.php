@@ -15,6 +15,7 @@ use App\Domain\Finance\Support\TreasuryDirectory;
 use App\Domain\Finance\Support\TreasuryRouting;
 use App\Domain\Finance\Support\TreasurySettings;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Fiscal\RucRule;
 use App\Domain\Shared\Http\CursorPage;
 use App\Domain\Shared\Http\Includes;
 use Illuminate\Http\JsonResponse;
@@ -180,11 +181,11 @@ final class TreasuryController
             'description' => ['required', 'string', 'min:3', 'max:255'],
             'receipt_type' => ['required', 'in:invoice,sales_receipt,ticket,fee_receipt,mobility_sheet,sworn_statement'],
             'series_number' => ['required_unless:receipt_type,mobility_sheet,sworn_statement', 'nullable', 'string', 'max:30'],
-            'issuer_ruc' => ['required_if:receipt_type,invoice,fee_receipt', 'nullable', 'digits:11'],
+            'issuer_ruc' => ['required_if:receipt_type,invoice,fee_receipt', 'nullable', new RucRule],
             'supplier' => ['required', 'string', 'max:160'],
             'reservation' => ['nullable', 'string', 'max:30'],
             'file' => ['nullable', 'file', 'max:'.ExpenseReceiptFiles::MAX_KB],
-        ], ['amount.*' => 'El importe debe ser mayor que cero.', 'series_number.*' => 'Escribe la serie y el número del comprobante.', 'issuer_ruc.*' => 'El RUC del emisor debe tener 11 dígitos.', 'supplier.*' => 'Escribe a quién se le pagó.', 'description.*' => 'Describe el gasto.', 'category.*' => 'Elige la categoría.', 'file.*' => 'Adjunta el comprobante en PDF o imagen de hasta 10 MB.']);
+        ], ['amount.*' => 'El importe debe ser mayor que cero.', 'series_number.*' => 'Escribe la serie y el número del comprobante.', 'issuer_ruc.required_if' => 'Escribe el RUC del emisor del comprobante.', 'supplier.*' => 'Escribe a quién se le pagó.', 'description.*' => 'Describe el gasto.', 'category.*' => 'Elige la categoría.', 'file.*' => 'Adjunta el comprobante en PDF o imagen de hasta 10 MB.']);
 
         return response()->json(['data' => ['code' => $operations->expense($account, $data, $this->actor($request), $request->file('file'))]], 201);
     }

@@ -102,9 +102,9 @@ export function SiteChat() {
     });
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 max-sm:bottom-20">
+    <div className="fixed bottom-[calc(var(--site-consent-h,0px)+var(--site-bottom-bar-h,0px)+1.25rem)] right-5 z-50 flex flex-col items-end gap-3 transition-[bottom] duration-300">
       {open && (
-        <section aria-label={c.title} className="flex max-h-[min(560px,calc(100dvh-140px))] w-[min(360px,calc(100vw-40px))] animate-[rise-in_260ms_cubic-bezier(0.22,1,0.36,1)_backwards] flex-col overflow-hidden rounded-card border border-line bg-surface shadow-[0_24px_60px_-28px_rgb(14_17_32/0.55)]">
+        <section aria-label={c.title} className="flex max-h-[min(560px,calc(100dvh-140px-var(--site-consent-h,0px)-var(--site-bottom-bar-h,0px)))] w-[min(360px,calc(100vw-40px))] animate-[rise-in_260ms_cubic-bezier(0.22,1,0.36,1)_backwards] flex-col overflow-hidden rounded-card border border-line bg-surface shadow-[0_24px_60px_-28px_rgb(14_17_32/0.55)]">
           <header className="flex items-center justify-between gap-3 bg-brand px-4 py-3 text-brand-fg">
             <b className="text-[14.5px] font-semibold">{c.title}</b>
             <button type="button" onClick={() => setOpen(false)} aria-label={c.close} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/15">

@@ -88,7 +88,18 @@ final class RoomingController
 
     public function send(Request $request, string $list): JsonResponse
     {
-        $this->workflow->send($list, $this->user($request));
+        $data = $request->validate([
+            'channel' => ['nullable', 'in:correo,manual'],
+            'recipient_email' => ['nullable', 'email:rfc', 'max:190'],
+            'recipient_name' => ['nullable', 'string', 'max:150'],
+            'note' => ['nullable', 'string', 'max:300'],
+        ], [
+            'channel.*' => 'Elige si se envía por correo o se registra un envío manual.',
+            'recipient_email.*' => 'Escribe un correo válido para el hotel.',
+            'recipient_name.*' => 'El nombre del contacto admite hasta 150 caracteres.',
+            'note.*' => 'La nota admite hasta 300 caracteres.',
+        ]);
+        $this->workflow->send($list, $this->user($request), $data);
 
         return response()->json(['data' => ['id' => $list]]);
     }

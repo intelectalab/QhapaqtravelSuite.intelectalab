@@ -2,5 +2,5 @@
   "type": "action",
   "label": "Registrar actividad",
   "description": "Registra en el CRM una actividad que ya ocurrió, como un correo o una llamada, ligada a un lead, cliente, oportunidad o cotización.",
-  "connection": "rutamatriz"
+  "connection": "kipucontrol"
 }

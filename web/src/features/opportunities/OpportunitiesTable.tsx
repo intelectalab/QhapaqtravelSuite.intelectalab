@@ -3,6 +3,7 @@
 import { CalendarX, Columns3, Percent, Target, Trophy } from "lucide-react";
 import Link from "next/link";
 import { DataTable } from "@/components/table/DataTable";
+import { useOptionalMe } from "@/components/shell/SessionProvider";
 import { PipelineBoard } from "./PipelineBoard";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney, shortName } from "@/lib/format";
 import { OPEN_STAGES, STAGE_TONE, type OpportunityBoard, type OpportunityItem } from "@/lib/opportunities";
+import { ME, type SavedViewsOverview } from "@/lib/saved-views";
 
 const href = (item: OpportunityItem) => `/crm/oportunidades/${item.code}`;
 
@@ -24,7 +26,28 @@ const SITUATIONS = [
   { value: "perdida", label: "Perdidas" },
 ];
 
-export function OpportunitiesTable({ board, today }: { board: OpportunityBoard; today: string }) {
+const CLOSING = [
+  { value: "vencida", label: "Cierre vencido" },
+  { value: "semana", label: "Esta semana" },
+  { value: "mes", label: "Este mes" },
+];
+
+const addDays = (day: string, days: number) => {
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+const closing = (item: OpportunityItem, today: string): string[] => {
+  if (!OPEN_STAGES.includes(item.stage)) return [];
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+  const weekEnd = addDays(today, weekday === 0 ? 0 : 7 - weekday);
+  const close = item.expected_close_date;
+  return [...(close < today ? ["vencida"] : []), ...(close >= today && close <= weekEnd ? ["semana"] : []), ...(close >= today && close.slice(0, 7) === today.slice(0, 7) ? ["mes"] : [])];
+};
+
+export function OpportunitiesTable({ board, today, savedViews }: { board: OpportunityBoard; today: string; savedViews?: SavedViewsOverview | null }) {
+  const me = useOptionalMe();
   const stageName = (code: string) => board.stages.find((stage) => stage.code === code)?.name ?? code;
   const columns: Column<OpportunityItem>[] = [
     {
@@ -112,7 +135,8 @@ export function OpportunitiesTable({ board, today }: { board: OpportunityBoard; 
   const filters: FilterConfig<OpportunityItem>[] = [
     { id: "situation", label: "Situación", options: SITUATIONS, value: situation },
     { id: "stage", label: "Etapa", options: board.stages.map((stage) => ({ value: stage.code, label: stage.name })), value: (item) => item.stage },
-    { id: "owner", label: "Responsable", options: unique(board.items.map((item) => item.owner.name)), value: (item) => item.owner.name },
+    { id: "closing", label: "Cierre", options: CLOSING, value: (item) => closing(item, today) },
+    { id: "owner", label: "Responsable", options: [{ value: ME, label: "Mías" }, ...unique(board.items.map((item) => item.owner.name))], value: (item) => [item.owner.name, ...(me && item.owner_id === me.id ? [ME] : [])] },
   ];
   const sorts: SortOption<OpportunityItem>[] = [
     { id: "close", label: "Fecha de cierre", type: "date", value: (item) => item.expected_close_date },
@@ -171,6 +195,7 @@ export function OpportunitiesTable({ board, today }: { board: OpportunityBoard; 
       filters={filters}
       sorts={sorts}
       defaultView="kanban"
+      savedViews={savedViews}
       views={[{ id: "kanban", label: "Kanban", icon: Columns3, render: (rows) => <PipelineBoard items={rows} stages={board.stages} today={today} /> }]}
       csv={{
         title: "Oportunidades",

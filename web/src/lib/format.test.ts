@@ -7,7 +7,7 @@ describe("lowerFirst", () => {
   });
 
   it("respeta los nombres propios con mayúsculas internas", () => {
-    expect(lowerFirst("RutaMatriz la factura en la suscripción del vendedor")).toBe("RutaMatriz la factura en la suscripción del vendedor");
+    expect(lowerFirst("KipuControl la factura en la suscripción del vendedor")).toBe("KipuControl la factura en la suscripción del vendedor");
   });
 });
 

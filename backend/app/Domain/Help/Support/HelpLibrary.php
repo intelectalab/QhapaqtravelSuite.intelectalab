@@ -94,6 +94,24 @@ final class HelpLibrary
         ];
     }
 
+    public function search(User $user, string $query, ?string $path = null, int $limit = 5): array
+    {
+        if (HelpArticleShape::normalize($query) === '') {
+            return [];
+        }
+
+        $path = $path === null ? null : '/'.trim((string) parse_url($path, PHP_URL_PATH), '/');
+
+        return $this->visible($user, false)
+            ->filter(fn (array $item): bool => HelpArticleShape::matches($item['row'], $query))
+            ->map(fn (array $item): array => [...$item, 'here' => $path !== null && HelpArticleShape::covers($item['row']->screen, $path)])
+            ->sortBy(fn (array $item): array => [$item['here'] ? -strlen($item['row']->screen) : 0, -HelpArticleShape::rank($item['row'], $query), (int) $item['row']->sort_order])
+            ->take(max(1, $limit))
+            ->map(fn (array $item): array => [...HelpArticleShape::summary($item['row'], $item['origin']), 'here' => $item['here']])
+            ->values()
+            ->all();
+    }
+
     public function versions(string $slug): array
     {
         $rows = DB::table('help_articles')->where('audience', 'agency')->where('slug', $slug)->get(HelpArticleShape::COLUMNS);
@@ -102,6 +120,13 @@ final class HelpLibrary
             'own' => $rows->first(fn (object $row): bool => $row->tenant_id !== null),
             'global' => $rows->first(fn (object $row): bool => $row->tenant_id === null),
         ];
+    }
+
+    public function reachable(User $user, array $paths): array
+    {
+        $map = $this->access->for($user);
+
+        return array_values(array_filter($paths, fn (string $path): bool => $this->reaches($path, $map)));
     }
 
     private function visible(User $user, bool $withArchived): Collection
@@ -113,7 +138,7 @@ final class HelpLibrary
         return $this->effective()
             ->filter(fn (array $item): bool => $withArchived || $item['row']->status === 'published')
             ->filter(fn (array $item): bool => $manage || $this->forRoles($item['row'], $roles))
-            ->filter(fn (array $item): bool => $this->reachable($item['row']->screen, $map))
+            ->filter(fn (array $item): bool => $this->reaches($item['row']->screen, $map))
             ->values();
     }
 
@@ -139,7 +164,7 @@ final class HelpLibrary
         return $targets === [] || array_intersect($targets, $roles) !== [];
     }
 
-    private function reachable(string $screen, array $map): bool
+    private function reaches(string $screen, array $map): bool
     {
         $screens = collect($map['screens'])->all();
         $match = collect(array_keys($screens))

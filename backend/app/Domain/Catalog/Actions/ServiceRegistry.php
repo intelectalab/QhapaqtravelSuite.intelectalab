@@ -8,6 +8,7 @@ use App\Domain\Catalog\Support\CatalogAccess;
 use App\Domain\Catalog\Support\ServiceDirectory;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\GuideSpecialties;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\DB;
@@ -92,6 +93,7 @@ final class ServiceRegistry
             'capacity' => isset($data['capacity']) ? (int) $data['capacity'] : null,
             'valid_from' => $data['valid_from'],
             'valid_to' => $data['valid_to'],
+            ...(array_key_exists('guide_specialties', $data) ? ['guide_specialties' => GuideSpecialties::literal(app(GuideSpecialties::class)->valid((array) ($data['guide_specialties'] ?? [])))] : []),
         ];
     }
 }

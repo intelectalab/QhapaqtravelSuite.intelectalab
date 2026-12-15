@@ -11,6 +11,7 @@ use App\Domain\Booking\Support\ReservationConfirmation;
 use App\Domain\Booking\Support\ReservationNotices;
 use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Catalog\Listeners\ConsumeAllotmentOnServiceChange;
+use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Crm\Support\Advisors;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Actions\SyncServicePayables;
@@ -303,11 +304,7 @@ final class ReservationLifecycle
                 'created_by' => $actor->getKey(),
                 'updated_by' => $actor->getKey(),
             ]);
-            DB::table('catalog_product_departures')->where('id', $departureId)->update([
-                'sold' => DB::raw("sold + {$pax}"),
-                'status' => DB::raw("case when sold + {$pax} >= capacity then 'completa' else status end"),
-                'updated_by' => $actor->getKey(),
-            ]);
+            DepartureSeats::take((string) $departureId, (int) $pax, (string) $actor->getKey());
             $this->audit->log('Disponibilidad', (string) $departureId, 'retener', null, "{$pax} cupos · {$reservation->code}", actor: $actor);
         }
     }

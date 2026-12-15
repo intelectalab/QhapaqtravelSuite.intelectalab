@@ -196,6 +196,15 @@ Reparto de una reserva: `reservation_id`, `account_id`, `cost_center_id`, `trave
 | POST | `/api/v1/portal/client/corporate/exports` | customer (cuenta corporativa) | Pedir exportación (`report_type`, `format`, `filters`) → 202 | Idempotency-Key |
 | GET | `/api/v1/portal/client/corporate/exports/{code}` | customer (cuenta corporativa) | Estado y enlace firmado de descarga | — |
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| GET | `/api/v1/crm/corporate-accounts/form-options` | `crm.corporate.manage` | Empresas del CRM sin cuenta corporativa (según la cartera), roles del portal, períodos de presupuesto y tipos de documento para los formularios. Pide `crm.corporate.manage`. | — |
+| GET | `/api/v1/finance/corporate-statements/{code}/pdf` | `finance.corporate_statements` | PDF del estado de cuenta para Finanzas (el contrato solo lo tiene en el portal). Pide `finance.corporate_statements`. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 Permisos nuevos (2), módulo «Corporativo»: `crm.corporate.manage` y `finance.corporate_statements`. El total del catálogo pasa a 86 permisos.

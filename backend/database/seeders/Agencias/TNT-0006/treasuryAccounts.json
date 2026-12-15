@@ -1,0 +1,73 @@
+[
+  {
+    "id": "CTA-01",
+    "kind": "banco",
+    "bank": "BCP",
+    "name": "BCP Cta. Cte. PEN",
+    "number": "375-2091844-0-62",
+    "cci": "002-375-002091844062-18",
+    "currency": "PEN",
+    "sede": "SED-01",
+    "opening": 9800,
+    "openingRate": null,
+    "openingDate": "2025-12-15",
+    "status": "activa"
+  },
+  {
+    "id": "CTA-02",
+    "kind": "banco",
+    "bank": "BCP",
+    "name": "BCP Cta. Cte. USD",
+    "number": "375-2091851-1-07",
+    "cci": "002-375-002091851107-14",
+    "currency": "USD",
+    "sede": "SED-01",
+    "opening": 1150,
+    "openingRate": 3.38,
+    "openingDate": "2025-12-15",
+    "status": "activa"
+  },
+  {
+    "id": "CTA-03",
+    "kind": "banco",
+    "bank": "Interbank",
+    "name": "Interbank Cta. Cte. PEN",
+    "number": "620-3002417765",
+    "cci": "003-620-003002417765-52",
+    "currency": "PEN",
+    "sede": "SED-01",
+    "opening": 3200,
+    "openingRate": null,
+    "openingDate": "2025-12-15",
+    "status": "activa"
+  },
+  {
+    "id": "CTA-04",
+    "kind": "caja",
+    "bank": "",
+    "name": "Caja chica Huaraz",
+    "number": "",
+    "currency": "PEN",
+    "sede": "SED-01",
+    "fund": 500,
+    "custodian": "U03",
+    "opening": 500,
+    "openingRate": null,
+    "openingDate": "2025-12-15",
+    "status": "activa"
+  },
+  {
+    "id": "CTA-05",
+    "kind": "pasarela",
+    "bank": "",
+    "name": "Pasarela de pagos USD",
+    "number": "Comercio 6620-1184",
+    "currency": "USD",
+    "sede": "SED-01",
+    "settleTo": "CTA-02",
+    "opening": 0,
+    "openingRate": 3.38,
+    "openingDate": "2025-12-15",
+    "status": "activa"
+  }
+]

@@ -126,7 +126,7 @@ describe("clave privada", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Ya la guardé fuera de RutaMatriz" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ya la guardé fuera de KipuControl" }));
     fireEvent.click(close);
     expect(onClose).toHaveBeenCalledOnce();
   });

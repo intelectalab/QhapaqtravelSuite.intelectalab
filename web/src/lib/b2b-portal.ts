@@ -281,6 +281,18 @@ export interface AgencyStatement {
   methods: PaymentMethodOption[];
 }
 
+export interface AgencyBrand {
+  enabled: boolean;
+  name: string | null;
+  color: string | null;
+  phone: string | null;
+  email: string | null;
+  emergency_phone: string | null;
+  logo: string | null;
+  fallback_name: string;
+  updated_at: string | null;
+}
+
 export interface AgencyProfile {
   agency: AgencyCard & { ruc: string; contact: string; email: string | null; price_list: string | null; commission_pct: number; valid_from: string; client: { code: string; name: string } | null };
   credit: AgencyCredit;

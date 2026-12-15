@@ -22,7 +22,7 @@ final class ManageCmsContent
         'despublicado' => 'Despublicado',
     ];
 
-    public function __construct(private readonly AuditLogger $audit, private readonly ChannelKit $kit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly ChannelKit $kit, private readonly CmsDirectory $directory) {}
 
     public function create(array $data, User $actor): string
     {
@@ -87,6 +87,12 @@ final class ManageCmsContent
             throw ApiException::unprocessable('CMS-BR-04', 'Completa el título SEO antes de publicar.');
         }
 
+        $approval = $to === 'aprobado' ? $this->directory->approval((string) $row->author_id, $actor) : null;
+
+        if ($approval !== null && $approval['blocked']) {
+            throw ApiException::forbidden('CMS-BR-08', $approval['message']);
+        }
+
         DB::table('cms_contents')->where('id', $row->id)->update([
             'status' => $to,
             'published_at' => $to === 'publicado' ? now() : $row->published_at,
@@ -95,8 +101,9 @@ final class ManageCmsContent
             'updated_by' => $actor->getKey(),
             'updated_at' => now(),
         ]);
-        $this->event($row->id, $actor, $row->status, $to, self::MESSAGES[$to], $reason);
-        $this->audit->log('Contenido CMS', $code, $to, $row->status, trim($to.($reason ? " · {$reason}" : '')));
+        $self = $approval !== null;
+        $this->event($row->id, $actor, $row->status, $to, $self ? 'Aprobado por su autor, única persona con permiso de aprobar' : self::MESSAGES[$to], $reason);
+        $this->audit->log('Contenido CMS', $code, $to, $row->status, trim($to.($self ? ' · por su autor' : '').($reason ? " · {$reason}" : '')));
     }
 
     public function archive(string $code, User $actor): void

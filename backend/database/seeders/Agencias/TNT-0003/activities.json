@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ACT-0308",
+    "type": "Llamada",
+    "subject": "Primer contacto — paquete Paracas + Nazca de noviembre",
+    "relType": "lead",
+    "relId": "LEAD-0109",
+    "owner": "U04",
+    "due": "2026-09-29 11:30",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0307",
+    "type": "Reunión",
+    "subject": "Videollamada con Katrin Vogel: tarifa de serie 2027",
+    "relType": "opportunity",
+    "relId": "OPP-0208",
+    "owner": "U03",
+    "due": "2026-09-30 10:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0306",
+    "type": "Email",
+    "subject": "Seguimiento COT-2026-00105 (Agroexportadora)",
+    "relType": "quote",
+    "relId": "COT-2026-00105",
+    "owner": "U02",
+    "due": "2026-09-28 09:00",
+    "status": "vencida",
+    "result": ""
+  },
+  {
+    "id": "ACT-0305",
+    "type": "WhatsApp",
+    "subject": "Enviar ficha del Full Day a Andean Discovery",
+    "relType": "opportunity",
+    "relId": "OPP-0205",
+    "owner": "U03",
+    "due": "2026-09-29 16:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0304",
+    "type": "Llamada",
+    "subject": "Calificación Constructora Pisco Norte",
+    "relType": "lead",
+    "relId": "LEAD-0107",
+    "owner": "U10",
+    "due": "2026-09-25 10:00",
+    "status": "completada",
+    "result": "Presupuesto S/ 6 500 aprobado. Decide el gerente de operaciones."
+  },
+  {
+    "id": "ACT-0303",
+    "type": "Tarea",
+    "subject": "Convertir COT-2026-00106 en reserva y pedir pasaportes",
+    "relType": "quote",
+    "relId": "COT-2026-00106",
+    "owner": "U04",
+    "due": "2026-09-30 12:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0302",
+    "type": "Postventa",
+    "subject": "Encuesta de satisfacción — Martin Schneider",
+    "relType": "client",
+    "relId": "CLI-0008",
+    "owner": "U04",
+    "due": "2026-09-27 11:00",
+    "status": "completada",
+    "result": "NPS 9. Pide más tiempo en la Reserva de Paracas."
+  },
+  {
+    "id": "ACT-0301",
+    "type": "Reunión",
+    "subject": "Visita a Agroexportadora para presentar programa de incentivo",
+    "relType": "opportunity",
+    "relId": "OPP-0207",
+    "owner": "U02",
+    "due": "2026-10-02 15:00",
+    "status": "pendiente",
+    "result": ""
+  }
+]

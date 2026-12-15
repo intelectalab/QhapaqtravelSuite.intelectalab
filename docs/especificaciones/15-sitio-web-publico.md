@@ -414,6 +414,64 @@ Namespace público `/api/v1/public/*`: sin Sanctum de usuario; tenant por `Host`
 | GET | `/api/v1/public/reviews?product=&stars=&lang=&page[cursor]=` | Reseñas propias publicadas + agregado (promedio, conteo, distribución, subcalificaciones); cache Redis 10 min invalidada al moderar |
 | POST | `/api/v1/public/reviews/by-token` | Alta desde el enlace firmado de la invitación (Idempotency-Key) |
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| GET | `/api/v1/public/blog-preview/{token}` | Público | pt`. `Cache-Control: no-store` y `X-Robots-Tag: noindex, nofollow`. Firma alterada → 404; vencido → 422 `BLOG-PREVIEW-01`. 60/min. | — |
+| GET | `/api/v1/public/blog/images/{id}` | Público | Devuelve el archivo de una imagen de los blogs de la plataforma, con caché inmutable. | — |
+| GET | `/api/v1/public/campaigns/click/{token}` | Público | Lectura de pantalla propia del producto (`public.campaigns.tracking.click`, PublicCampaignTrackingController@click). | — |
+| GET | `/api/v1/public/campaigns/open/{token}` | Público | Lectura de pantalla propia del producto (`public.campaigns.tracking.open`, PublicCampaignTrackingController@open). | — |
+| GET | `/api/v1/public/captcha` | Público | Clave pública de Turnstile para dibujar el widget en los formularios públicos. Se lee de la configuración de la plataforma (`null` si está apagada), así cambiarla no exige recompilar la web. | — |
+| GET | `/api/v1/public/chat/sessions/{session}` | Público | Lectura de pantalla propia del producto (`public.brechas-g7.chat.show`, SiteEngagementController@chatSession). | — |
+| GET | `/api/v1/public/form-options` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/public/home` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/public/landing/blog/{slug}` | Público | Lectura de pantalla propia del producto (`public.landing.blog.show`, PublicLandingContentController@post). | — |
+| GET | `/api/v1/public/landing/blog` | Público | Lectura de pantalla propia del producto (`public.landing.blog.index`, PublicLandingContentController@posts). | — |
+| GET | `/api/v1/public/landing/chat` | Público | Configuración pública del widget: `available` (falso si está apagado o sin IA), bienvenida, límites y paso a persona (`open_now` de lunes a viernes de 9:00 a 19:00 de Lima y el WhatsApp de ventas solo dentro de ese horario). 60/min. | — |
+| GET | `/api/v1/public/landing/google/tickets/{ticket}` | Público | Nombre y correo del ticket para rellenar el formulario. Vencido → 404. 30/min. | — |
+| GET | `/api/v1/public/landing/google` | Público | `available`: verdadero solo con la conexión encendida y las dos claves. Sin eso el botón no se muestra. 60/min. | — |
+| GET | `/api/v1/public/landing/popups` | Público | Lectura de pantalla propia del producto (`public.landing.popups.index`, PublicLandingContentController@popups). | — |
+| GET | `/api/v1/public/landing/robots` | Público | Lo lee `web/src/app/robots.ts`: `allow_ai_training` (falso por defecto) y las listas de rastreadores de entrenamiento y de asistentes que responden. 60/min. | — |
+| GET | `/api/v1/public/me/vouchers/{code}.pdf` | autenticado | PDF del voucher desde Mi cuenta; el contrato solo lista los vouchers (`GET /public/me/vouchers`). Verifica que el voucher sea de una reserva del cliente. | — |
+| GET | `/api/v1/public/messages/click/{token}` | Público | Clic firmado: anota el clic y redirige solo a un enlace guardado del mensaje (http/https). Token o índice inválido → 404. | — |
+| GET | `/api/v1/public/messages/open/{token}` | Público | Píxel de apertura de automatizaciones (`a.`) y recuperación (`r.`), token HMAC con la agencia y el mensaje. Siempre responde el GIF; las aperturas automáticas (Apple Mail, filtros) se anotan aparte. | — |
+| GET | `/api/v1/public/payment-gateway` | Público | Lectura de pantalla propia del producto (`public.crecimiento-a.payment-gateway`, PublicPayController@gateway). | — |
+| GET | `/api/v1/public/post-categories` | Público | Sitio público: categorías activas con artículos publicados (nombre en el idioma del visitante), para los filtros del blog. | — |
+| GET | `/api/v1/public/reviews/by-token/{code}` | Público | Lectura de pantalla propia del producto (`public.site.reviews.by-token.show`, SiteReviewController@show). | — |
+| GET | `/api/v1/public/site-host` | Público | Resuelve `?host=` a la agencia: `host`, `subdomain`, `purpose` y `kind` (`subdominio` o `propio`). Solo dominios propios verificados; host de la plataforma, reservado o desconocido → 404. 600/min. Lo usa el proxy de la web. | — |
+| GET | `/api/v1/public/site/images/{id}` | Público | Sirve la imagen en el sitio público de la agencia. | — |
+| GET | `/api/v1/public/site/product-photos/{key}` | Público | Sirve la foto subida en el sitio público; si está oculta, responde 404. | — |
+| GET | `/api/v1/public/software/brand` | Público | Marca de la plataforma para la web: nombre comercial, razón social y nombre del asistente configurados en Consola › Personalización. | — |
+| GET | `/api/v1/public/software/demo-requests/options` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/public/software/overview` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/public/software/plans` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/public/stories/{slug}` | Público | Detalle de una historia publicada para `/aventuras/{slug}`; suma una lectura. 404 si el cliente retiró el consentimiento. | — |
+| GET | `/api/v1/public/stories` | Público | Historias publicadas con consentimiento vigente para la página `/aventuras` del sitio de la agencia (spec 22 §2, `(sitio)/aventuras`). El nombre del viajero se muestra según `consent_name_mode`. | — |
+| GET | `/api/v1/public/widget/config` | Público | Lectura de pantalla propia del producto (`public.site.widget.config`, SiteWidgetController@config). | — |
+| POST | `/api/v1/public/auth/email/resend` | autenticado | Reenvía el enlace de verificación del correo (SIT-BR-21) desde Mi cuenta; límite de 3 por minuto. | — |
+| POST | `/api/v1/public/landing/blog/{slug}/comments` | Público | Acción propia del producto (`public.landing.blog.comments.store`, PublicLandingContentController@comment). | — |
+| POST | `/api/v1/public/landing/blog/{slug}/rating` | Público | Acción propia del producto (`public.landing.blog.rating`, PublicLandingContentController@rate). | — |
+| POST | `/api/v1/public/landing/blog/{slug}/read` | Público | Acción propia del producto (`public.landing.blog.read`, PublicLandingContentController@read). | — |
+| POST | `/api/v1/public/landing/chat/handoff` | Público | Paso a persona (LND-16): marca la conversación y encola `ChatHandoff` una sola vez, que envía el resumen por el correo de la plataforma al correo comercial configurado o a los Super Admin activos. 10/min; conversación desconocida → 404. | — |
+| POST | `/api/v1/public/landing/chat` | Público | Recibe `session` (UUID del navegador), `text` y `page`. Arma la conversación con lo guardado en el servidor, responde con los planes de `GET /public/plans`, los artículos y las preguntas frecuentes publicadas (LND-15), oculta números de tarjeta antes de enviar y de guardar, y registra tokens y costo. Devuelve `answer`, `intent` (`informacion`, `precios`, `demo`, `ventas`, `persona`, `fuera_de_tema`), `handoff` y `remaining`. 20/min por la ruta y el límite por hora por IP de la consola (429 `LND-15`); más preguntas que el máximo por conversación o un mensaje de más de 600 caracteres → 422 `LND-15`; apagado o sin IA → 409 `LANDING_CHAT_UNAVAILABLE`. Campo trampa `website`. | — |
+| POST | `/api/v1/public/landing/comments/{id}/useful` | Público | Acción propia del producto (`public.landing.comments.useful`, PublicLandingContentController@useful). | — |
+| POST | `/api/v1/public/landing/google/callback` | Público | La llama `web/src/app/(software)/software/alta-con-google/route.ts` con `code` y `state`. Canjea el código con el adaptador `GoogleIdentity` (real `GoogleOAuthIdentity`, falso `FakeGoogleIdentity` fuera de producción), exige correo verificado y devuelve un `ticket` de 30 minutos con `plan` y `cycle`. Estado vencido o reusado → 422 `GOOGLE_SIGNUP_EXPIRED`; correo sin verificar → 422 `GOOGLE_EMAIL_UNVERIFIED`; Google rechaza → 422 `GOOGLE_SIGNUP_FAILED`. 10/min. | — |
+| POST | `/api/v1/public/landing/google/start` | Público | Recibe `plan` y `cycle`, guarda `state` y `nonce` 10 minutos y devuelve la `url` de Google (`openid email profile`). Sin claves → 409 `GOOGLE_SIGNUP_UNAVAILABLE`. 10/min. | — |
+| POST | `/api/v1/public/landing/newsletter/confirm/{token}` | Público | Acción propia del producto (`public.landing.newsletter.confirm`, PublicLandingContentController@confirm). | — |
+| POST | `/api/v1/public/landing/newsletter/unsubscribe` | Público | Acción propia del producto (`public.landing.newsletter.unsubscribe`, PublicLandingContentController@unsubscribe). | — |
+| POST | `/api/v1/public/landing/newsletter` | Público | Acción propia del producto (`public.landing.newsletter.store`, PublicLandingContentController@subscribe). | — |
+| POST | `/api/v1/public/landing/popups/{code}/events` | Público | Acción propia del producto (`public.landing.popups.events`, PublicLandingContentController@popupEvent). | — |
+| POST | `/api/v1/public/me/payments/{code}/transfer-proof` | autenticado | Lo mismo desde Mi cuenta del sitio, sobre un pago pendiente de la cuenta. Nombre `public.me.sitio.payments.transfer-proof` (el prefijo `public.me.` lo exige el acceso de cuentas del sitio). | — |
+| POST | `/api/v1/public/me/receivables/{id}/payment-session` | autenticado | Acción propia del producto (`public.me.receivables.payment-session`, SiteAccountController@paymentSession). | — |
+| POST | `/api/v1/public/orders/{code}/transfer-proof` | Público | «Subir constancia» desde el enlace del correo con datos bancarios (multipart `file`, foto o PDF de hasta 10 MB, antivirus). Exige `X-Order-Token`. El pedido queda «Constancia recibida» y se pausa la cancelación automática; campana y correo a Finanzas. | — |
+| POST | `/api/v1/public/reviews/by-token/{code}/external-click` | Público | tripadvisor}`. | — |
+| POST | `/api/v1/public/software/demo-requests` | Público | Solicitud de demo desde la página comercial de la plataforma; usa la tabla propia `platform_demo_requests`. | — |
+| POST | `/api/v1/public/wordpress/connect` | Público | La llama el plugin con `Authorization: Bearer <clave>`, `site_url` y `plugin_version`. Registra el dominio (`cms` WordPress, pendiente, token TXT) o actualiza su último contacto, y responde la configuración del widget: nombre del producto, agencia, clave pública, scripts, host, valores predeterminados, productos publicados, categorías, estado y token del dominio y última versión del plugin. Clave inválida o revocada, o agencia suspendida → 401 `WP_KEY_INVALID`; plan sin e-commerce → 403 `FEATURE_NOT_IN_PLAN`; IP, localhost o URL inválida → 422 `WP_SITE_URL_INVALID`; dominio verificado por otra agencia → 409 `WP_DOMAIN_TAKEN`. 30/min. | — |
+| POST | `/api/v1/public/wordpress/verify` | Público | Lee `<site_url>/?rest_route=/kipucontrol/v1/verificacion` y, si el token coincide, deja el dominio verificado con `verify_method = plugin` (audita «Dominio del widget» `verificar` con origen `plugin`). Si no responde o publica otro token, sigue pendiente y `message` dice por qué. Sitio no conectado → 409 `WP_NOT_CONNECTED`. 10/min. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 | Actor | Qué ve y hace |

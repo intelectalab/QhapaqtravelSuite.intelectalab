@@ -1,0 +1,50 @@
+[
+  {
+    "id": "U01",
+    "name": "Carmen Rosa Alvarado Mendoza",
+    "email": "contacto@rutanorte.pe",
+    "role": "tenant_admin",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 08:20",
+    "mfa": false,
+    "phone": "949 210 334",
+    "color": "#023577"
+  },
+  {
+    "id": "U02",
+    "name": "Luis Alberto Rodríguez Plasencia",
+    "email": "lrodriguez@rutanorte.pe",
+    "role": "sales",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 09:05",
+    "mfa": false,
+    "phone": "948 512 077",
+    "color": "#0E9AAB"
+  },
+  {
+    "id": "U03",
+    "name": "Milagros Cueva Sánchez",
+    "email": "mcueva@rutanorte.pe",
+    "role": "sales",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-28 18:42",
+    "mfa": false,
+    "phone": "976 330 158",
+    "color": "#6A4FB3"
+  },
+  {
+    "id": "U04",
+    "name": "Jhonatan Ríos Gutiérrez",
+    "email": "jrios@rutanorte.pe",
+    "role": "operations",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-09-29 07:35",
+    "mfa": false,
+    "phone": "965 804 221",
+    "color": "#1E8A55"
+  }
+]

@@ -317,7 +317,7 @@ export function TemplateGallery({ gallery, theme, applyCode }: { gallery: Galler
         <h2 className="text-[17px] font-semibold tracking-tight">Galería</h2>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por tipo">
           {[{ value: "", label: "Todas" }, ...categories.map((value) => ({ value, label: theme.catalog.categories[value] }))].map((option) => (
-            <button key={option.value || "todas"} type="button" aria-pressed={category === option.value} onClick={() => setCategory(option.value)} className={cn("rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition hover:-translate-y-0.5", category === option.value ? "border-brand bg-brand text-brand-fg" : "border-line bg-surface text-fg-2")}>
+            <button key={option.value || "todas"} type="button" aria-pressed={category === option.value} onClick={() => setCategory(option.value)} className={cn("rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition hover:-translate-y-0.5", category === option.value ? "border-action bg-action text-white" : "border-line bg-surface text-fg-2")}>
               {option.label}
             </button>
           ))}
@@ -330,7 +330,7 @@ export function TemplateGallery({ gallery, theme, applyCode }: { gallery: Galler
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((template) => (
-            <article key={template.code} className={cn("lift group flex flex-col gap-3 rounded-card border bg-surface p-3.5 shadow-card", template.is_active ? "border-brand ring-1 ring-brand" : "border-line")}>
+            <article key={template.code} className={cn("lift group flex flex-col gap-3 rounded-card border bg-surface p-3.5 shadow-card", template.is_active ? "border-action ring-1 ring-action" : "border-line")}>
               <div className={cn(!template.available && "opacity-70 grayscale-[35%]")}>
                 <TemplateMock tokens={template.tokens} />
               </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useProduct } from "@/components/shell/BrandMark";
-import { Bot, FileUp, Image as ImageIcon, KeyRound, PenLine, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
+import { Bot, FileUp, Image as ImageIcon, KeyRound, LifeBuoy, PenLine, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import { saveOpenAi, testOpenAi } from "@/app/plataforma/(consola)/integraciones/inteligencia-artificial/actions";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -25,6 +25,7 @@ const STATUS: Record<OpenAiSummary["status"], { label: string; tone: Tone }> = {
 
 const FEATURES: { icon: LucideIcon; label: string; text: string; model: "text_model" | "image_model" }[] = [
   { icon: Bot, label: "Asistente de ventas", text: "Itinerarios, borradores de cotización, respuestas y resúmenes.", model: "text_model" },
+  { icon: LifeBuoy, label: "Asistente de ayuda", text: "Responde con la ayuda de cada agencia y cita los artículos.", model: "text_model" },
   { icon: FileUp, label: "Importar catálogo", text: "Lee planillas, PDF y páginas web y propone los productos.", model: "text_model" },
   { icon: PenLine, label: "Contenido del sitio", text: "Descripciones, SEO, traducciones, relatos y artículos.", model: "text_model" },
   { icon: ImageIcon, label: "Imágenes", text: "Banners e imágenes para tours, blog e historias.", model: "image_model" },

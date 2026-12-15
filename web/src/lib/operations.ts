@@ -94,7 +94,30 @@ export interface AssignmentPreview {
   blocks: string[];
   warnings: string[];
   ready: boolean;
-  context: { passengers: number; languages: string[]; provider: string | null; recipients: number };
+  context: { passengers: number; languages: string[]; specialties?: string[]; provider: string | null; recipients: number };
+  candidates?: GuideCandidate[];
+}
+
+export interface GuideCandidate {
+  value: string;
+  code: string;
+  label: string;
+  status: string;
+  languages: string[];
+  specialties: string[];
+  missing_languages: string[];
+  missing_specialties: string[];
+  score: number;
+  match: boolean;
+  rating: number | null;
+}
+
+export interface GuideSpecialty {
+  id: string;
+  name: string;
+  description: string | null;
+  guides: number;
+  services: number;
 }
 
 export interface DriverOption extends SelectOption {
@@ -340,6 +363,8 @@ export interface Guide extends ResourceBase {
   code: string;
   name: string;
   languages: string[];
+  specialties?: string[];
+  specialty_names?: string[];
   license: string;
   rating: number | null;
   phone: string | null;
@@ -388,6 +413,7 @@ export interface ResourceOverview {
   assignments: Assignment[];
   departures?: ResourceDeparture[];
   languages: SelectOption[];
+  specialties?: GuideSpecialty[];
   carriers: { id: string; name: string }[];
   options: ResourceOptions | null;
   users: { guide: LinkableUser[]; driver: LinkableUser[] } | null;
@@ -421,6 +447,20 @@ export interface RoomingList {
   rooms: RoomingRoom[];
   passengers: { id: string; name: string; infant: boolean }[];
   warnings: { level: "bad" | "warn" | "info"; text: string }[];
+  sends?: RoomingSend[];
+  recipients?: (SelectOption & { hint?: string })[];
+}
+
+export interface RoomingSend {
+  version: number;
+  channel: "correo" | "manual";
+  recipient_name: string | null;
+  recipient_email: string | null;
+  note: string | null;
+  rooms: number;
+  guests: number;
+  sent_at: string;
+  sent_by: string | null;
 }
 
 export interface RoomingOverview {

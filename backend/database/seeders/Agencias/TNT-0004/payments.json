@@ -1,0 +1,110 @@
+[
+  {
+    "id": "PAG-00509",
+    "receivableId": "CXC-00213",
+    "resId": "RES-2026-000109",
+    "method": "Transferencia BCP",
+    "amount": 4050,
+    "currency": "PEN",
+    "date": "2026-09-29",
+    "status": "pendiente",
+    "ref": "Voucher por validar",
+    "by": "U03"
+  },
+  {
+    "id": "PAG-00508",
+    "receivableId": "CXC-00204",
+    "resId": "RES-2026-000103",
+    "method": "Transferencia Interbank",
+    "amount": 20000,
+    "currency": "PEN",
+    "date": "2026-09-25",
+    "status": "aplicado",
+    "ref": "OP 30214577",
+    "by": "U07"
+  },
+  {
+    "id": "PAG-00507",
+    "receivableId": "CXC-00208",
+    "resId": "RES-2026-000106",
+    "method": "Transferencia BBVA",
+    "amount": 4752,
+    "currency": "PEN",
+    "date": "2026-09-14",
+    "status": "aplicado",
+    "ref": "OP 77120934",
+    "by": "U07"
+  },
+  {
+    "id": "PAG-00506",
+    "receivableId": "CXC-00211",
+    "resId": "RES-2026-000108",
+    "method": "Transferencia BCP",
+    "amount": 3900,
+    "currency": "PEN",
+    "date": "2026-09-12",
+    "status": "aplicado",
+    "ref": "OP 01188420",
+    "by": "U07"
+  },
+  {
+    "id": "PAG-00505",
+    "receivableId": "CXC-00205",
+    "resId": "RES-2026-000104",
+    "method": "Transferencia BCP",
+    "amount": 10800,
+    "currency": "PEN",
+    "date": "2026-09-12",
+    "status": "aplicado",
+    "ref": "OP 01187733",
+    "by": "U07"
+  },
+  {
+    "id": "PAG-00504",
+    "receivableId": "CXC-00202",
+    "resId": "RES-2026-000102",
+    "method": "Transferencia BBVA",
+    "amount": 2940,
+    "currency": "PEN",
+    "date": "2026-08-26",
+    "status": "aplicado",
+    "ref": "OP 76540018",
+    "by": "U13"
+  },
+  {
+    "id": "PAG-00503",
+    "receivableId": "CXC-00203",
+    "resId": "RES-2026-000103",
+    "method": "Transferencia BCP",
+    "amount": 40560,
+    "currency": "PEN",
+    "date": "2026-08-19",
+    "status": "aplicado",
+    "ref": "OP 00994512",
+    "by": "U07"
+  },
+  {
+    "id": "PAG-00502",
+    "receivableId": "CXC-00215",
+    "resId": "RES-2026-000111",
+    "method": "Tarjeta (pasarela)",
+    "amount": 1580,
+    "currency": "PEN",
+    "date": "2026-08-03",
+    "status": "aplicado",
+    "ref": "TXN 5521-AQ07",
+    "by": "U07"
+  },
+  {
+    "id": "PAG-00501",
+    "receivableId": "CXC-00201",
+    "resId": "RES-2026-000101",
+    "method": "Transferencia BCP",
+    "amount": 12040,
+    "currency": "PEN",
+    "date": "2026-07-22",
+    "status": "aplicado",
+    "ref": "OP 00871206",
+    "by": "U07"
+  }
+]

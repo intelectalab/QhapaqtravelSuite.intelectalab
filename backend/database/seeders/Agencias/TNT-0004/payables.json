@@ -1,0 +1,62 @@
+[
+  {
+    "id": "CXP-00105",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000102",
+    "concept": "Traslados ejecutivos (4 vans)",
+    "amount": 340,
+    "currency": "PEN",
+    "due": "2026-09-12",
+    "paid": 340,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00104",
+    "providerId": "PRV-004",
+    "resId": "RES-2026-000103",
+    "concept": "Campiña arequipeña 48 pax",
+    "amount": 3360,
+    "currency": "PEN",
+    "due": "2026-10-11",
+    "paid": 0,
+    "status": "aprobada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00103",
+    "providerId": "PRV-005",
+    "resId": "RES-2026-000103",
+    "concept": "Convención 3D/2N 48 pax — hotel, salón y coffee",
+    "amount": 55200,
+    "currency": "PEN",
+    "due": "2026-09-25",
+    "paid": 55200,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00102",
+    "providerId": "PRV-007",
+    "resId": "RES-2026-000101",
+    "concept": "Cena de picantería 14 pax",
+    "amount": 1330,
+    "currency": "PEN",
+    "due": "2026-07-24",
+    "paid": 1330,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00101",
+    "providerId": "PRV-002",
+    "resId": "RES-2026-000101",
+    "concept": "Colca 2D/1N 14 pax — lodge, transporte y boletos",
+    "amount": 7280,
+    "currency": "PEN",
+    "due": "2026-07-14",
+    "paid": 7280,
+    "status": "pagada",
+    "approved": true
+  }
+]

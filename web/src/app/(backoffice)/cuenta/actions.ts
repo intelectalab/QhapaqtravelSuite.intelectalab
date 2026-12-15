@@ -9,10 +9,11 @@ export async function readAllNotifications(): Promise<number | null> {
   return result.ok && result.data ? result.data.marked : null;
 }
 
-export async function searchEverything(query: string): Promise<SearchResult> {
+export async function searchEverything(query: string, path?: string): Promise<SearchResult> {
   const term = query.trim();
   if (term.length < SEARCH_MIN) return { items: [], scope: "tenant", message: null };
-  const result = await apiFetch<{ data: SearchHit[]; meta: { scope: "own" | "tenant" } }>(`/search?q=${encodeURIComponent(term)}`, { raw: true });
+  const from = typeof path === "string" && path.startsWith("/") ? `&path=${encodeURIComponent(path.slice(0, 300))}` : "";
+  const result = await apiFetch<{ data: SearchHit[]; meta: { scope: "own" | "tenant" } }>(`/search?q=${encodeURIComponent(term)}${from}`, { raw: true });
   if (!result.ok || !result.data) {
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { items: [], scope: "tenant", message: firstError ?? result.error?.message ?? "No pudimos buscar en este momento." };

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ACT-0006",
+    "type": "Llamada",
+    "subject": "Seguimiento de propuesta de integración con Bienestar social",
+    "relType": "opportunity",
+    "relId": "OPP-0002",
+    "owner": "U02",
+    "due": "2026-09-30 10:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0005",
+    "type": "Tarea",
+    "subject": "Validar el Yape del adelanto de la familia Gálvez",
+    "relType": "client",
+    "relId": "CLI-0005",
+    "owner": "U03",
+    "due": "2026-09-29 17:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0004",
+    "type": "Postventa",
+    "subject": "Encuesta de satisfacción tras el viaje a Trujillo",
+    "relType": "client",
+    "relId": "CLI-0002",
+    "owner": "U03",
+    "due": "2026-09-28 18:00",
+    "status": "completada",
+    "result": "NPS 10; recomendará la agencia."
+  },
+  {
+    "id": "ACT-0003",
+    "type": "Email",
+    "subject": "Enviar cotización corporativa El Brujo + Huanchaco",
+    "relType": "quote",
+    "relId": "COT-2026-00002",
+    "owner": "U02",
+    "due": "2026-09-25 17:00",
+    "status": "completada",
+    "result": "Enviada a Diana Cárdenas."
+  },
+  {
+    "id": "ACT-0002",
+    "type": "WhatsApp",
+    "subject": "Primer contacto — Sipán y El Brujo para grupo de Lima",
+    "relType": "lead",
+    "relId": "LEAD-0002",
+    "owner": "U03",
+    "due": "2026-09-24 17:30",
+    "status": "completada",
+    "result": "Pidió precios para 4 personas."
+  },
+  {
+    "id": "ACT-0001",
+    "type": "Llamada",
+    "subject": "Proponer fecha alternativa para Sipán",
+    "relType": "opportunity",
+    "relId": "OPP-0003",
+    "owner": "U03",
+    "due": "2026-09-22 11:00",
+    "status": "completada",
+    "result": "Posterga el viaje; cerrar como perdida."
+  }
+]

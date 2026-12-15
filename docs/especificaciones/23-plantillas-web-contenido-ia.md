@@ -189,6 +189,23 @@ Libro **append-only** (trigger + REVOKE) de créditos por tenant y tipo: `moveme
 | GET | `/api/v1/platform/ai/packs` | super_admin | Paquetes y planes de IA | — |
 | PATCH | `/api/v1/platform/ai/packs/{code}` | super_admin | Precio, créditos y estado | — |
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/cms/categories/{id}` | `channels.cms.publish` | Archiva: deja de verse como filtro y no se elige en artículos nuevos; los artículos la conservan. Ya archivada → 409 `CMS-CAT-02`. Audita `archivar`. | — |
+| GET | `/api/v1/cms/ai/images/{id}/file` | `ai.content.use` | Lectura de pantalla propia del producto (`plantillas.ai.images.file`, AiContentController@imageFile). | — |
+| GET | `/api/v1/cms/categories` | `channels.cms.publish` | Canales › Blog › Categorías: categorías activas y archivadas con sus artículos y publicados. `channels.cms.publish`. | — |
+| GET | `/api/v1/cms/images/{id}` | `channels.cms.publish` o `channels.cms.edit` | Devuelve una imagen de la galería de la agencia para el editor del blog. `channels.cms.publish` o `channels.cms.edit`. | — |
+| GET | `/api/v1/platform/ai/request-packs` | autenticado | Paquete extra de pedidos del asistente por plan (`requests`, `price`, `active`, `monthly_quota`). Apagados de fábrica. También para el rol Facturación. | — |
+| PATCH | `/api/v1/cms/categories/{id}` | `channels.cms.publish` | Mismos campos y `lock_version` (otra versión → 409 `VERSION_CONFLICT`). Sin cambios → 422 `CFG-BR-01`. Audita `editar`. | — |
+| POST | `/api/v1/cms/categories/{id}/restore` | `channels.cms.publish` | Restaura una categoría archivada (no archivada → 409 `CMS-CAT-03`). Audita `restaurar`. | — |
+| POST | `/api/v1/cms/categories` | `channels.cms.publish` | `name`, `name_en`, `slug` (se arma del nombre si viene vacío), `description`, `sort_order`. Dirección repetida → 409 `CMS-CAT-01`; sin letras ni números → 422 `CMS-CAT-04`. Audita «Categoría del blog» `crear`. `channels.cms.publish`. | — |
+| POST | `/api/v1/cms/images` | `channels.cms.publish` o `channels.cms.edit` | Sube una imagen a la galería del sitio de la agencia (la misma de Administración › Personalización) para usarla como portada o dentro de un artículo. `channels.cms.publish` o `channels.cms.edit`. | — |
+| PUT | `/api/v1/platform/ai/request-packs/{plan}` | autenticado | `requests` 10–10000, `price`, `active`. Audita «Paquete de pedidos del asistente». | — |
+
 ## 7. Permisos y comportamiento por rol
 
 Permisos nuevos (2), módulo «Plantillas e IA»: `cms.templates.manage` y `ai.content.use`. Total del catálogo: 91.

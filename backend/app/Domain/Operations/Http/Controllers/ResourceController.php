@@ -61,6 +61,8 @@ final class ResourceController
                 'full_name' => ['required', 'string', 'min:3', 'max:150'],
                 'languages' => ['required', 'array', 'min:1'],
                 'languages.*' => ['in:'.implode(',', array_keys(ResourceDirectory::LANGUAGES))],
+                'specialties' => ['sometimes', 'nullable', 'array', 'max:20'],
+                'specialties.*' => ['uuid'],
                 'license_number' => ['required', 'string', 'max:40'],
                 'rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
                 'phone' => ['nullable', 'string', 'max:30'],
@@ -92,6 +94,7 @@ final class ResourceController
         return [
             'full_name.*' => 'Escribe el nombre completo.',
             'languages.*' => 'Marca al menos un idioma.',
+            'specialties.*' => 'Elige especialidades de la lista de la agencia.',
             'license_number.*' => 'Escribe el número de carné o licencia.',
             'license_class.*' => 'Elige la categoría de la licencia.',
             'license_expires_on.*' => 'Indica el vencimiento de la licencia.',

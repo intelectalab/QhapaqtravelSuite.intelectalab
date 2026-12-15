@@ -40,4 +40,16 @@ describe("logo y tarjetas del sitio", () => {
     expect(screen.getByTestId("site-photo")).toBeInTheDocument();
     expect(container.querySelector("svg")).not.toBeNull();
   });
+
+  it("la foto de una tarjeta siempre tiene nombre y la ilustración de reemplazo queda como decoración", () => {
+    const { container, rerender } = render(<Scenery seed="inca" photoLabel="Camino Inca" image={{ url: "/foto.jpg", alt: "" }} />);
+    expect(screen.getByRole("img")).toHaveAccessibleName("Camino Inca");
+
+    rerender(<Scenery seed="inca" photoLabel="Camino Inca" image={{ url: "/foto.jpg", alt: "Llegada a Machu Picchu al amanecer" }} />);
+    expect(screen.getByRole("img")).toHaveAccessibleName("Llegada a Machu Picchu al amanecer");
+
+    rerender(<Scenery seed="inca" photoLabel="Camino Inca" />);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden");
+  });
 });

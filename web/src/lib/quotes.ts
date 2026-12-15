@@ -1,6 +1,7 @@
 import { formatDate } from "@/lib/format";
 import type { PricingApplied } from "@/lib/pricing-applied";
 import type { QuoteQuote } from "@/lib/api/types";
+import type { ScheduleState, ScheduleWarning } from "@/lib/schedule";
 
 type QuoteContractFields = Pick<QuoteQuote, "id" | "code" | "client_id" | "owner_id" | "title" | "current_version_no" | "travel_from" | "travel_to" | "valid_until" | "currency" | "lock_version">;
 
@@ -35,6 +36,7 @@ export interface QuoteItem {
   line: number;
   product: { code: string; name: string };
   date: string;
+  service_time?: string | null;
   qty: number;
   pax: number;
   segment: string;
@@ -120,6 +122,9 @@ export interface QuoteAuditEvent {
 }
 
 export interface QuoteDetail extends QuoteRow {
+  arrival_time?: string | null;
+  departure_time?: string | null;
+  schedule?: ScheduleState;
   approval: { at: string; by: string | null; channel: string | null; reference: string | null; version: number | null } | null;
   rejected_at: string | null;
   internal_detail: QuoteInternalDetail | null;
@@ -194,6 +199,7 @@ export interface QuoteLineInput {
   key: string;
   product_code: string;
   date: string;
+  service_time: string;
   qty: number;
   pax: number;
   segment: string;
@@ -238,6 +244,7 @@ export interface QuotePreview {
   totals: { sale_total: string; discount_total: string; net_total: string; tax_total: string; grand_total: string; cost_total: string | null; profit_total: string | null; margin_pct: string | null; tax_pct: string; tax_included?: boolean; grand_total_pen: string; per_pax: string | null };
   tax_default: string;
   itinerary?: QuoteItineraryBlock[];
+  schedule?: ScheduleWarning[];
   needs_internal_approval: boolean;
 }
 

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "TMP-01",
+    "name": "Temporada alta — verano 2026",
+    "type": "Alta",
+    "from": "2026-03-05",
+    "to": "2026-03-31",
+    "priority": 1,
+    "factor": 1.15,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-02",
+    "name": "Semana Santa 2026",
+    "type": "Feriado",
+    "from": "2026-03-29",
+    "to": "2026-04-05",
+    "priority": 0,
+    "factor": 1.3,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-03",
+    "name": "Temporada baja — invierno costero",
+    "type": "Baja",
+    "from": "2026-05-01",
+    "to": "2026-06-30",
+    "priority": 3,
+    "factor": 0.9,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-04",
+    "name": "Fiestas Patrias en Paracas",
+    "type": "Feriado",
+    "from": "2026-07-24",
+    "to": "2026-07-31",
+    "priority": 0,
+    "factor": 1.3,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-05",
+    "name": "Temporada media — primavera",
+    "type": "Media",
+    "from": "2026-09-01",
+    "to": "2026-11-30",
+    "priority": 2,
+    "factor": 1,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-06",
+    "name": "Fin de año en la costa sur",
+    "type": "Fecha especial",
+    "from": "2026-12-20",
+    "to": "2027-01-03",
+    "priority": 0,
+    "factor": 1.25,
+    "status": "activa"
+  }
+]

@@ -8,16 +8,17 @@ import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { StructuredData, breadcrumbNode, postNode } from "@/features/site/StructuredData";
 import { formatDate } from "@/lib/format";
 import { getSitePost, getSiteProfile, getSiteText, siteBase, siteLocale } from "@/lib/server/site";
-import { alternateLanguages, siteOrigin } from "@/lib/server/site-seo";
+import { siteOrigin } from "@/lib/server/site-seo";
+import { siteAlternates } from "@/lib/site-alternates";
 import { siteHref } from "@/lib/site";
 import { siteImageHref } from "@/lib/site-design";
 import { DATE_LOCALE } from "@/lib/site-i18n";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/blog/[slug]">): Promise<Metadata> {
   const { agencia, slug } = await params;
-  const [post, origin] = await Promise.all([getSitePost(agencia, slug), siteOrigin(agencia)]);
+  const [post, origin, locale] = await Promise.all([getSitePost(agencia, slug), siteOrigin(agencia), siteLocale()]);
   const url = `${origin}/blog/${post.slug}`;
-  return { title: post.seo.title ?? post.title, description: post.seo.description ?? post.excerpt, alternates: { canonical: url, languages: alternateLanguages(url, post.locales ?? ["es"]) } };
+  return { title: post.seo.title ?? post.title, description: post.seo.description ?? post.excerpt, alternates: siteAlternates(url, locale, post.locales ?? ["es"]) };
 }
 
 export default async function BlogPostPage({ params }: PageProps<"/sitio/[agencia]/blog/[slug]">) {

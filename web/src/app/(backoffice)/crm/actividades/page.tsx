@@ -9,6 +9,7 @@ import { ActivityAgenda } from "@/features/activities/ActivityAgenda";
 import { weekStart } from "@/features/activities/ActivityWeek";
 import { TIME_ZONE } from "@/lib/format";
 import { getAgenda, getRelatedOptions } from "@/lib/server/activities";
+import { getSavedViews } from "@/lib/server/savedViews";
 
 export const metadata: Metadata = { title: "Actividades" };
 
@@ -16,7 +17,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export default async function ActividadesPage({ searchParams }: PageProps<"/crm/actividades">) {
   const { vista, semana } = await searchParams;
-  const [agenda, options] = await Promise.all([getAgenda(), getRelatedOptions()]);
+  const [agenda, options, savedViews] = await Promise.all([getAgenda(), getRelatedOptions(), getSavedViews("activities")]);
   if (!agenda) return null;
   const { kpis } = agenda;
   const weekMode = vista === "semana";
@@ -41,7 +42,7 @@ export default async function ActividadesPage({ searchParams }: PageProps<"/crm/
           { href: "/crm/actividades?vista=semana", label: "Semana", active: weekMode },
         ]}
       />
-      <ActivityAgenda items={agenda.items} options={options} week={weekMode ? { start, today, basePath: "/crm/actividades?vista=semana" } : null} />
+      <ActivityAgenda items={agenda.items} options={options} week={weekMode ? { start, today, basePath: "/crm/actividades?vista=semana" } : null} savedViews={savedViews} />
     </>
   );
 }

@@ -31,7 +31,7 @@ final class OperationsResourcesSeeder
         foreach (KitSeeds::read('guides') as $seed) {
             $this->upsert('ops_guides', ['code' => $seed['id']], [
                 'user_id' => $seed['userId'] ? $this->userId($seed['userId']) : null,
-                'provider_id' => $this->idByCode('catalog_providers', 'PRV-006', 'ref'),
+                'provider_id' => $this->idByCode('catalog_providers', $seed['providerId'] ?? 'PRV-006', 'ref'),
                 'full_name' => $seed['name'],
                 'languages' => '{'.implode(',', $seed['languages']).'}',
                 'license_number' => $seed['license'],
@@ -46,7 +46,7 @@ final class OperationsResourcesSeeder
             [$class, $number] = array_pad(explode(' ', $seed['license'], 2), 2, null);
             $this->upsert('ops_drivers', ['code' => $seed['id']], [
                 'user_id' => $seed['userId'] ? $this->userId($seed['userId']) : null,
-                'provider_id' => $this->idByCode('catalog_providers', 'PRV-004', 'ref'),
+                'provider_id' => $this->idByCode('catalog_providers', $seed['providerId'] ?? 'PRV-004', 'ref'),
                 'full_name' => $seed['name'],
                 'license_number' => $number ?? $seed['license'],
                 'license_class' => $number ? $class : null,

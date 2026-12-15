@@ -21,6 +21,8 @@ export interface LeadRow {
   travel_date: string | null;
   pax: number;
   score: number;
+  quality: number;
+  intent: LeadIntent;
   status: LeadStatus;
   lock_version: number;
   codes: { source: string; channel: string; interest: string };
@@ -75,11 +77,33 @@ export interface ResponseClock {
   escalated: boolean;
 }
 
+export type IntentSignalKey = "travel" | "group" | "returning" | "ticket" | "source";
+
+export interface IntentSignal {
+  key: IntentSignalKey;
+  label: string;
+  points: number;
+  max: number;
+  detail: string;
+}
+
+export interface LeadIntent {
+  score: number;
+  level: "alta" | "media" | "baja";
+  signals: IntentSignal[];
+}
+
+export const INTENT_LEVEL: Record<LeadIntent["level"], { label: string; tone: "ok" | "sun" | "mute" }> = {
+  alta: { label: "Intención alta", tone: "ok" },
+  media: { label: "Intención media", tone: "sun" },
+  baja: { label: "Intención baja", tone: "mute" },
+};
+
 export interface LeadSettings {
-  values: { capture_mode: "minimo" | "completo"; sla_enabled: boolean; dispatch_minutes: number; response_minutes: number; escalate: boolean; channel_minutes: Record<string, number> };
+  values: { capture_mode: "minimo" | "completo"; sla_enabled: boolean; dispatch_minutes: number; response_minutes: number; escalate: boolean; channel_minutes: Record<string, number>; intent_weights: Record<IntentSignalKey, number> };
   defaults: LeadSettings["values"];
-  options: { capture_mode: { value: string; label: string }[]; channels: { code: string; label: string }[] };
-  limits: { min: number; max: number };
+  options: { capture_mode: { value: string; label: string }[]; channels: { code: string; label: string }[]; intent_signals: { key: IntentSignalKey; label: string }[] };
+  limits: { min: number; max: number; max_weight: number };
   lock_version: number;
   updated_at: string | null;
   updated_by: string | null;

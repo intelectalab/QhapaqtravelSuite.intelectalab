@@ -34,7 +34,7 @@ it('el correo de una agencia sin SMTP propio sale como «Agencia vía KipuContro
 
     $sent = tandaDSendThroughPlatform();
 
-    expect($sent->getFrom()[0]->getName())->toBe('Andes Horizonte vía RutaMatriz')
+    expect($sent->getFrom()[0]->getName())->toBe('Andes Horizonte vía KipuControl')
         ->and($sent->getFrom()[0]->getAddress())->toBe('no-reply@kipucontrol.com')
         ->and($sent->getReplyTo()[0]->getAddress())->toBe('ventas@andeshorizonte.pe')
         ->and($sent->getHeaders()->has(MailSenderName::HEADER))->toBeFalse();
@@ -48,7 +48,7 @@ it('el Super Admin elige mostrar solo «KipuControl» y el cambio queda auditado
         ->and($this->putJson('/api/v1/platform/settings/mail-sender', ['mode' => 'otro']))->toBeApiError(422)
         ->and(tandaDPlatformAudit('Configuración de plataforma', 'actualizar', 'Nombre del remitente'))->toBeTrue();
 
-    expect(tandaDSendThroughPlatform()->getFrom()[0]->getName())->toBe('RutaMatriz');
+    expect(tandaDSendThroughPlatform()->getFrom()[0]->getName())->toBe('KipuControl');
 });
 
 it('el bloqueo por intentos fallidos de la plataforma se configura dentro de sus límites y queda auditado', function () {

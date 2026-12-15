@@ -84,7 +84,7 @@ it('Dudas 2 y 8: el alta de una agencia copia las reglas del catálogo', functio
     lockPlatformBilling();
     Queue::fake();
     actingAsPlatform();
-    $body = ['commercial_name' => 'Kallpa Viajes', 'subdomain' => 'kallpaviajes', 'plan' => 'starter', 'status' => 'prueba', 'legal_name' => 'Kallpa Viajes S.A.C.', 'ruc' => '20555111222', 'fiscal_address' => 'Jr. Lima 120, Arequipa', 'business_type' => 'Operador turístico', 'sede_name' => 'Arequipa', 'sede_city' => 'Arequipa', 'sede_address' => 'Jr. Lima 120', 'admin_name' => 'Elena Mamani', 'admin_email' => 'elena@kallpaviajes.pe', 'admin_mfa' => false, 'roles' => ['tenant_admin', 'sales'], 'permission_template' => 'minimal', 'channels' => ['portal_cliente']];
+    $body = ['commercial_name' => 'Kallpa Viajes', 'subdomain' => 'kallpaviajes', 'plan' => 'starter', 'status' => 'prueba', 'legal_name' => 'Kallpa Viajes S.A.C.', 'ruc' => '20555111224', 'fiscal_address' => 'Jr. Lima 120, Arequipa', 'business_type' => 'Operador turístico', 'sede_name' => 'Arequipa', 'sede_city' => 'Arequipa', 'sede_address' => 'Jr. Lima 120', 'admin_name' => 'Elena Mamani', 'admin_email' => 'elena@kallpaviajes.pe', 'admin_mfa' => false, 'roles' => ['tenant_admin', 'sales'], 'permission_template' => 'minimal', 'channels' => ['portal_cliente']];
 
     $code = $this->postJson('/api/v1/platform/tenants', $body, critical())->assertCreated()->json('data.code');
 

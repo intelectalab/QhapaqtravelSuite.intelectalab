@@ -17,6 +17,7 @@ export interface ServiceRow {
   expires_in: number;
   provider: { id: string; ref: string; name: string; state: SupplyState };
   products: { code: string; name: string }[];
+  guide_specialties?: string[];
 }
 
 export interface ServicesOverview {
@@ -27,6 +28,7 @@ export interface ServicesOverview {
     types: string[];
     units: string[];
     currencies: string[];
+    guide_specialties?: { value: string; label: string }[];
   };
   can: { manage: boolean; see_cost: boolean };
 }

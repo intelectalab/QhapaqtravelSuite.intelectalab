@@ -293,6 +293,28 @@ Flujo visible: `Solicitud → Nivel 1 → [Nivel 2] → Efecto en origen`.
 
 Crear cotización desde el inbox no tiene endpoint propio: el frontend navega a `/cotizaciones/nueva/[oppCode]` (o sin oportunidad) y registra el evento en la conversación.
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/inbox/whatsapp/connection` | `admin.settings.manage` | Desconecta el número: estado inactivo y borra las credenciales. | — |
+| GET | `/api/v1/inbox/channel-accounts` | `admin.settings.manage` | Cuentas de WhatsApp y correo de la bandeja (ID del número, buzón, plazo, estado y si el secreto del webhook está configurado, sin mostrarlo). Panel «Canales e integración» de la bandeja. | — |
+| GET | `/api/v1/inbox/conversations/{code}/attachments/{attachment}` | `inbox.view` | Lectura de pantalla propia del producto (`brechas-g8.inbox.attachment`, ConversationController@download). | — |
+| GET | `/api/v1/inbox/conversations/{code}/audit` | `inbox.view` | Lectura de pantalla propia del producto (`brechas-g8.inbox.audit`, ConversationController@audit). | — |
+| GET | `/api/v1/inbox/conversations/{code}/link-options` | `inbox.view` y `inbox.manage` | Lectura de pantalla propia del producto (`inbox.conversations.link-options`, ConversationController@linkOptions). | — |
+| GET | `/api/v1/inbox/response-times` | `admin.settings.manage` | Canales e integración: plazos de primera respuesta del chat web, formularios y portal (G8-11), en `sys_settings` › `notifications.inbox_sla`. `admin.settings.manage`. | — |
+| GET | `/api/v1/inbox/whatsapp/connection` | `admin.settings.manage` | Estado de «Conectar WhatsApp»: número, modo (registro guiado o app propia), WABA enmascarada, URL de aviso propia y si la app de la plataforma está lista. `admin.settings.manage`. | — |
+| GET | `/api/v1/integrations/whatsapp/webhook/{agency}` | Público | Verificación de Meta para la app propia de la agencia (token de verificación de su cuenta de canal). | — |
+| PATCH | `/api/v1/approvals/{code}` | `approvals.view` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/inbox/conversations/{code}/unlink` | `inbox.view` y `inbox.manage` | Acción propia del producto (`inbox.conversations.unlink`, ConversationController@unlink). | — |
+| POST | `/api/v1/inbox/whatsapp/connection` | `admin.settings.manage` | Registro guiado: canjea el código de Meta, guarda el ID del número, la WABA cifrada con su hash y el token cifrado. Exige R-WHATSAPP-OFFICIAL. | — |
+| POST | `/api/v1/integrations/whatsapp/webhook/{agency}` | Público | Avisos de la app propia de la agencia, firmados con su secreto; se reparten igual que el URL único (mensajes, estados y plantillas). | — |
+| PUT | `/api/v1/inbox/channel-accounts/{channel}` | `admin.settings.manage` | Crea o edita la cuenta de canal (`collab_channel_accounts`): ID del número o buzón, secreto del webhook cifrado, plazo de primera respuesta y estado (desconectar = `inactivo`). Audita cada campo; el secreto nunca se devuelve. | — |
+| PUT | `/api/v1/inbox/response-times` | `admin.settings.manage` | Guarda `webchat`, `form`, `portal` (15, 30, 60, 120, 240 o 480 min; por defecto 15, 120 y 240). Auditado por canal. | — |
+| PUT | `/api/v1/inbox/whatsapp/connection/own-app` | `admin.settings.manage` | «Usar mi propia app de Meta»: ID de app, secreto (`webhook_secret`, spec 10), token permanente e ID del número, cifrados; genera el token de verificación de su URL propia. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 | Rol | Aprobaciones | Inbox |

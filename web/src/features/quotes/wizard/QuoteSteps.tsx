@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarDays, CircleAlert, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { CalendarDays, CircleAlert, PlaneLanding, PlaneTakeoff, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { TimeField } from "@/components/ui/TimeField";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
@@ -15,6 +16,7 @@ import { formatDate, formatMargin, formatMoney } from "@/lib/format";
 import { pricingText } from "@/lib/pricing-applied";
 import { MANUAL_RATE, availabilityWarning, paxLabel, rateValidOn, type QuoteFormOptions, type QuoteLineInput, type QuotePreview, type QuoteRateOption, type QuoteSegmentOption } from "@/lib/quotes";
 import { QuoteItinerary } from "../QuoteItinerary";
+import { ScheduleList } from "../ScheduleWarnings";
 import { lineKey, lineReady, type QuoteDraft, type QuotePatch } from "./draft";
 
 const SEGMENTS = ["Adulto", "Niño", "Infante", "Grupo", "Pasajero"];
@@ -113,6 +115,8 @@ export function TripStep({ draft, set, errors }: QuoteStepProps) {
         <div className="grid gap-4 md:grid-cols-2">
           <DateField label="Viaje desde" name="travel_from" hiddenInput={false} value={draft.travelFrom} onChange={(next) => changeTravelFrom(next ?? "")} icon={<CalendarDays size={17} />} error={errors.travel_from} />
           <DateField label="Viaje hasta" name="travel_to" hiddenInput={false} value={draft.travelTo} min={draft.travelFrom || undefined} onChange={(next) => set({ travelTo: next ?? "" })} icon={<CalendarDays size={17} />} error={errors.travel_to} />
+          <TimeField label="Llegada del vuelo (opcional)" name="arrival_time" step={5} value={draft.arrivalTime || null} onChange={(next) => set({ arrivalTime: next ?? "" })} icon={<PlaneLanding size={17} />} error={errors.arrival_time} tip="Hora en que aterriza el primer día. Se avisa si algún servicio empieza antes." />
+          <TimeField label="Vuelo de regreso (opcional)" name="departure_time" step={5} value={draft.departureTime || null} onChange={(next) => set({ departureTime: next ?? "" })} icon={<PlaneTakeoff size={17} />} error={errors.departure_time} tip="Hora del vuelo del último día. Se avisa si un servicio termina después o el traslado sale demasiado justo." />
         </div>
       </Section>
       <Section title="Pasajeros" hint="Al agregar ítems, los pasajeros de cada línea se completan según el tipo elegido.">
@@ -208,7 +212,7 @@ export function ItemsStep({ draft, set, options, errors, preview }: QuoteStepPro
       }),
     );
   };
-  const addLine = () => setLines((all) => [...all, { key: lineKey(), product_code: "", date: travelFrom, qty: 1, pax: pax.adt > 0 ? pax.adt : totalPax || 1, segment: "Adulto", rate_id: "", unit_price: "", unit_cost: "" }]);
+  const addLine = () => setLines((all) => [...all, { key: lineKey(), product_code: "", date: travelFrom, service_time: "", qty: 1, pax: pax.adt > 0 ? pax.adt : totalPax || 1, segment: "Adulto", rate_id: "", unit_price: "", unit_cost: "" }]);
   const changeDate = (line: QuoteLineInput, date: string) => {
     const rate = options.products.find((item) => item.code === line.product_code)?.rates.find((item) => item.id === line.rate_id);
     updateLine(line.key, { date, ...(rate && !rateValidOn(rate, date) ? { rate_id: "", unit_price: "" } : {}) });
@@ -251,8 +255,9 @@ export function ItemsStep({ draft, set, options, errors, preview }: QuoteStepPro
                     <Trash2 size={17} />
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,0.75fr)_minmax(0,0.75fr)_minmax(0,0.85fr)_minmax(0,0.95fr)]">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,0.8fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,0.85fr)_minmax(0,0.95fr)]">
                   <DateField className="min-w-0" label="Fecha" name={`items.${position}.service_date`} hiddenInput={false} value={line.date} min={travelFrom || undefined} max={travelTo || undefined} onChange={(next) => changeDate(line, next ?? "")} />
+                  <TimeField className="min-w-0" label="Hora" name={`items.${position}.service_time`} step={5} value={line.service_time || null} onChange={(next) => updateLine(line.key, { service_time: next ?? "" })} error={readyIndex >= 0 ? errors[`items.${readyIndex}.service_time`] : undefined} tip="Opcional. Sin hora se usa la primera salida del producto; sirve para avisar cruces con otros servicios del mismo día." />
                   <TextField className="min-w-0" label="Pasajeros" tip="Cuántos pasajeros del tipo elegido toman este producto. Al cambiar el tipo se completa con los adultos, niños o infantes de la cotización." type="number" min={1} value={line.pax} onChange={(event) => updateLine(line.key, { pax: Number(event.target.value) })} />
                   <TextField className="min-w-0" label="Cantidad" tip="Cuántas veces se toma el producto para esos pasajeros, por ejemplo 2 traslados (llegada y salida) o la misma excursión en dos fechas seguidas. El total de la línea es precio × pasajeros × cantidad; lo normal es 1." type="number" min={1} value={line.qty} onChange={(event) => updateLine(line.key, { qty: Number(event.target.value) })} />
                   <div className="min-w-0">
@@ -379,6 +384,11 @@ export function SummaryStep({ draft, set, options, errors, preview }: QuoteStepP
             </div>
           </dl>
         </Section>
+        {(shown?.schedule?.length ?? 0) > 0 && (
+          <Section title="Cruces de horario" hint="Revísalos antes de enviar; puedes guardar igual y marcarlos como revisados en la cotización.">
+            <ScheduleList items={shown?.schedule ?? []} compact />
+          </Section>
+        )}
         <Section title="Itinerario resumido" hint="Se arma con el itinerario de cada producto, en el orden de sus fechas.">
           <QuoteItinerary blocks={shown?.itinerary ?? []} empty={ready.length > 0 ? "Los productos elegidos no tienen itinerario cargado." : "Agrega ítems para ver el itinerario."} linked={false} />
         </Section>

@@ -115,7 +115,7 @@ export function OwnReviewSettingsForm({ settings, canEdit }: { settings: OwnRevi
           {settings.options.subratings.map((option) => {
             const on = values.active_subratings.includes(option.value);
             return (
-              <button key={option.value} type="button" disabled={!canEdit} aria-pressed={on} onClick={() => toggleSubrating(option.value)} className={cn("h-9 rounded-full border px-4 text-[13px] font-semibold transition", on ? "border-transparent bg-brand text-brand-fg" : "border-line text-fg-2 hover:text-fg")}>
+              <button key={option.value} type="button" disabled={!canEdit} aria-pressed={on} onClick={() => toggleSubrating(option.value)} className={cn("h-9 rounded-full border px-4 text-[13px] font-semibold transition", on ? "border-transparent bg-action text-white" : "border-line text-fg-2 hover:text-fg")}>
                 {option.label}
               </button>
             );
@@ -148,7 +148,7 @@ export function OwnReviewSettingsForm({ settings, canEdit }: { settings: OwnRevi
                 setResult({ ok: response.done, message: response.done ? "Guardamos los ajustes." : (response.message ?? "No pudimos guardar.") });
               })
             }
-            className="inline-flex h-10 items-center gap-2 rounded-control bg-brand px-4 text-[13.5px] font-semibold text-brand-fg transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 rounded-control bg-action px-4 text-[13.5px] font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60"
           >
             {pending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
             Guardar ajustes

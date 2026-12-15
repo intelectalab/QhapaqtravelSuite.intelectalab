@@ -22,7 +22,7 @@ type ButtonProps = CommonProps & Omit<ComponentProps<"button">, "children"> & { 
 type LinkProps = CommonProps & { href: string; target?: string };
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand text-brand-fg shadow-[0_6px_16px_-8px_var(--brand)] hover:brightness-110",
+  primary: "bg-action text-white hover:brightness-125",
   secondary: "bg-surface border-[color-mix(in_srgb,var(--fg-3)_28%,transparent)] text-fg hover:bg-surface-2",
   ghost: "text-fg-2 hover:bg-surface-2 hover:text-fg",
   dark: "bg-fg text-surface hover:opacity-90",

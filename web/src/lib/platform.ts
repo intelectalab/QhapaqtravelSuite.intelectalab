@@ -253,7 +253,7 @@ export interface TenantSubscription {
 
 export const CYCLE_LABEL: Record<BillingCycle, string> = { monthly: "Mensual", annual: "Anual" };
 
-export type PlanMetric = "users" | "sedes" | "storage_gb" | "reservations_month" | "whatsapp_month" | "email_month" | "api_calls_month" | "api_rate_per_min" | "webhooks" | "api_keys" | "ai_requests";
+export type PlanMetric = "users" | "sedes" | "storage_gb" | "reservations_month" | "whatsapp_month" | "email_month" | "api_calls_month" | "api_rate_per_min" | "webhooks" | "api_keys" | "ai_requests" | "ai_help_month";
 
 export interface PlanSummary {
   id: string;

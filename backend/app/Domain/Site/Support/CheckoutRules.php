@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Site\Support;
 
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Fiscal\RucRule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
@@ -29,7 +30,7 @@ final class CheckoutRules
             'nationality' => ['nullable', 'string', 'max:60'],
             'diet' => ['nullable', 'string', 'max:120'],
             'billing_type' => ['required', 'in:Boleta,Factura'],
-            'ruc' => [$factura ? 'required' : 'nullable', 'regex:/^(10|15|17|20)\d{9}$/'],
+            'ruc' => [$factura ? 'required' : 'nullable', new RucRule],
             'business_name' => [$factura ? 'required' : 'nullable', 'string', 'max:200'],
             'fiscal_address' => [$factura ? 'required' : 'nullable', 'string', 'max:250'],
         ], [
@@ -40,7 +41,7 @@ final class CheckoutRules
             'doc_type.*' => 'Elige el tipo de documento.',
             'doc_number.*' => 'El número de documento no es válido para el tipo elegido.',
             'birth_date.*' => 'La fecha de nacimiento no es válida.',
-            'ruc.*' => 'El RUC debe tener 11 dígitos y empezar en 10, 15, 17 o 20.',
+            'ruc.required' => 'Escribe el RUC para emitir la factura.',
             'business_name.*' => 'Escribe la razón social.',
             'fiscal_address.*' => 'Escribe la dirección fiscal.',
         ])->validate();

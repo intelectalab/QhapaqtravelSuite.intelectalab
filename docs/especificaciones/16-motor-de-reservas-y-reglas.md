@@ -301,6 +301,15 @@ Errores de negocio: `422 {code:'CAT-AV-01', message, conflicts:[…]}`; `409` pa
 
 ---
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/catalog/products/{product}/pax-rules` | `catalog.products.view` y `catalog.products.update` | Vuelve a las reglas de pasajeros de la agencia (spec 16 §6.2). | — |
+| DELETE | `/api/v1/catalog/products/{product}/payment-policy` | `catalog.products.view` y `catalog.products.manage_rates` | Vuelve a la política de pago de la agencia. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 | Rol (usuario demo) | Ve | Edita |

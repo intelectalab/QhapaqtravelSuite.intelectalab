@@ -1,0 +1,58 @@
+[
+  {
+    "id": "G01",
+    "userId": "U09",
+    "name": "Marco Antonio Uchuya Ramos",
+    "languages": [
+      "ES",
+      "EN",
+      "FR"
+    ],
+    "license": "GOT-ICA-0215",
+    "rating": 4.9,
+    "status": "asignado",
+    "phone": "956 885 431"
+  },
+  {
+    "id": "G02",
+    "userId": null,
+    "name": "Katherine Pisconte Medina",
+    "languages": [
+      "ES",
+      "EN",
+      "DE"
+    ],
+    "license": "GOT-ICA-0287",
+    "rating": 4.8,
+    "status": "disponible",
+    "phone": "956 512 330"
+  },
+  {
+    "id": "G03",
+    "userId": null,
+    "name": "Luis Felipe Anchante Loayza",
+    "languages": [
+      "ES",
+      "EN",
+      "IT"
+    ],
+    "license": "GOT-ICA-0341",
+    "rating": 4.6,
+    "status": "disponible",
+    "phone": "956 620 415"
+  },
+  {
+    "id": "G04",
+    "userId": null,
+    "name": "Sonia Hernández Cabrera",
+    "languages": [
+      "ES",
+      "EN",
+      "PT"
+    ],
+    "license": "GOT-LIM-1120",
+    "rating": 4.7,
+    "status": "vacaciones",
+    "phone": "987 401 255"
+  }
+]

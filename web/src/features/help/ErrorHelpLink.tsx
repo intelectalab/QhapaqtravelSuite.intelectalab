@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { helpHref, helpRealmOf, type ErrorHelp, type HelpArticle } from "@/lib/help";
 import { HelpArticleBody } from "./HelpArticleBody";
+import { HelpReading } from "./helpSignals";
 
 type ArticleResult = { kind: "ok"; article: HelpArticle } | { kind: "unavailable" };
 
@@ -76,6 +77,7 @@ export function ErrorHelpLink({ help }: { help: ErrorHelp | null | undefined }) 
           )}
           {article ? (
             <>
+              <HelpReading realm={realm} slug={article.slug} enabled={open} />
               <Badge tone="t1" dot={false}>
                 {article.module}
               </Badge>

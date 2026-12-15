@@ -89,7 +89,7 @@ final class OtaChannel
         $this->ensureReady($ota);
         $key = $this->secret($ota, $data['api_key'] ?? null);
         $token = OtaCatalog::issuesToken($ota) ? Str::random(40) : null;
-        $check = $this->connector->verify($ota, (string) ($data['account_ref'] ?? ''), (string) ($token ?? $key ?? ''));
+        $check = $this->connector->verify($ota, (string) ($data['account_ref'] ?? ''), $token ?? $key ?? "plataforma-{$ota}");
         $clientId = $this->client($data['client_id'] ?? null);
 
         $result = DB::transaction(function () use ($data, $ota, $key, $token, $check, $clientId, $actor): array {

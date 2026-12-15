@@ -221,6 +221,42 @@ Regla de oro: cada comportamiento consulta `BE.on('<regla>', producto)` y **desa
 | POST | `/api/v1/public/carts` · `/public/widget-handoffs` | idem | Traspaso al checkout → `checkout_url` | Idempotency-Key |
 | GET | `/api/v1/public/reviews?sources=&min_rating=&count=` | idem | Widget de reseñas (con atribución) | cache 10 min |
 
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/site-design/images/{id}` | `admin.settings.manage` | Borra una imagen que no está en uso. | — |
+| DELETE | `/api/v1/channels/widget/wordpress/key` | (`channels.ecommerce.manage` o `admin.api.manage`) y `channels.ecommerce.manage` | Revoca la clave. Sin clave activa → 409 `WEB-BR-05`. Audita `revocar_clave`. Los dominios ya verificados siguen. `channels.ecommerce.manage`. | — |
+| GET | `/api/v1/admin/api` | `admin.api.manage` | Agregado de la pantalla API y webhooks: entregas, apps OAuth, límites del plan, consumo, catálogos de permisos y eventos. Las listas del contrato (`/integrations/api-keys` y `/integrations/webhooks`) ya existen. | — |
+| GET | `/api/v1/admin/backups/{code}/download` | `admin.backups.manage` | Descarga el ZIP mientras no venza (7 días); vencido responde 410 `BACKUP_EXPIRED` y el de otra agencia 404. Audita `respaldo_descargado` (SEC-BR-23). | — |
+| GET | `/api/v1/admin/backups` | `admin.backups.manage` | Pestaña Copias de Administración › Respaldos: historial de respaldos (estado, quién lo pidió o «Automático», tamaño, registros y vencimiento), programación y resumen (último listo, próximo programado, uno en curso). | — |
+| GET | `/api/v1/admin/booking-rules/simulator` | `admin.settings.manage` | Opciones del simulador de reglas (productos, planes, monedas y formas de pago); el contrato solo define `POST /admin/booking-rules/simulate`. | — |
+| GET | `/api/v1/admin/branding` | `admin.settings.manage` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/admin/site-design/preview` | `admin.settings.manage` | Diseño del borrador ya resuelto (colores y aviso) para la vista previa. | — |
+| GET | `/api/v1/admin/site-design` | `admin.settings.manage` | Borrador, versión publicada, cambios pendientes, imágenes, versiones e historial. | — |
+| GET | `/api/v1/admin/trash/{table}/{id}` | `admin.backups.manage` | Vista de solo lectura del registro borrado (campos sin secretos ni ids, padres resueltos). Exige `admin.backups.manage`. | — |
+| GET | `/api/v1/admin/trash` | `admin.backups.manage` | Papelera de la agencia: registros con `deleted_at` de las 22 tablas del catálogo, con filtros `filter[module]`, `filter[user]`, `filter[from]` y `filter[to]`, quién lo borró y si el usuario puede restaurarlo. | — |
+| GET | `/api/v1/channels/widget/wordpress/plugin` | `channels.ecommerce.manage` o `admin.api.manage` | Descarga `kipucontrol-<versión>.zip`. Sin paquete en el servidor → 404. `channels.ecommerce.manage` o `admin.api.manage`. | — |
+| POST | `/api/v1/admin/backups` | `admin.backups.manage` | Pide un respaldo descargable (ZIP con `datos.xlsx`, los archivos de la agencia y `LEEME.txt`). Responde 202 y lo arma el job `BuildTenantBackup` en la cola `reports`. Una sola copia en curso por agencia: 409 `BACKUP_IN_PROGRESS`. Audita `respaldo_solicitado`. Exige Idempotency-Key. GUIA-TECNICA §17 pide la «exportación de datos del tenant», sin ruta en el contrato. | `Idempotency-Key` |
+| POST | `/api/v1/admin/booking-rules/{code}/automation-requests` | `admin.settings.manage` | «Pedir automatización» de una regla personalizada (G5-27): qué debe pasar, cuándo y un ejemplo. Llega a la consola en «Pedidos de reglas». Un solo pedido abierto por regla (409 `CR-05`); las reglas estándar responden 422. `admin.settings.manage`. Auditado. | — |
+| POST | `/api/v1/admin/branding/reset` | `admin.settings.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| POST | `/api/v1/admin/site-design/discard` | `admin.settings.manage` | Vuelve el borrador a lo publicado. | — |
+| POST | `/api/v1/admin/site-design/images` | `admin.settings.manage` | Sube una imagen para la portada, un banner, el logo o el favicon (antivirus, JPG, PNG o WebP, hasta 4 MB). El favicon debe ser cuadrado y de 48 px o más (422 SITE-BR-07 al guardar el borrador). | — |
+| POST | `/api/v1/admin/site-design/publish` | `admin.settings.manage` | Publica el borrador, guarda la versión y lo audita. | — |
+| POST | `/api/v1/admin/site-design/versions/{version}/restore` | `admin.settings.manage` | Copia una versión publicada al borrador. | — |
+| POST | `/api/v1/admin/trash/{table}/{id}/restore` | `admin.backups.manage` | Restaurar un registro: quita `deleted_at`, sube `lock_version` donde exista y audita `restaurar`. Responde 409 `TRASH_CONFLICT` si choca con un registro vigente y 409 `TRASH_PARENT_DELETED` si el registro del que depende sigue borrado. Exige Idempotency-Key. | `Idempotency-Key` |
+| POST | `/api/v1/channels/widget/wordpress/key` | (`channels.ecommerce.manage` o `admin.api.manage`) y `channels.ecommerce.manage` | Genera o regenera la clave de conexión del plugin (`wpk1.<API en base64url>.<secreto de 40>`); la devuelve completa una sola vez en `code` y guarda solo su huella y los últimos 4 caracteres. La anterior deja de servir al instante. Audita «Widget web» `crear_clave` o `regenerar_clave`. Sin widget configurado → 409 `WEB-BR-01`. `channels.ecommerce.manage`. | — |
+| POST | `/api/v1/finance/fx-rates` | (`admin.settings.manage` o `finance.treasury` o `finance.receivables`) y (`admin.settings.manage` o `finance.treasury`) | Registro manual del tipo de cambio del día desde Finanzas; el contrato solo lo lee. | — |
+| POST | `/api/v1/notifications/pax-templates/{code}/duplicate` | `admin.settings.manage` | Acción propia del producto (`brechas-g5.pax-templates.duplicate`, PaxTemplateDuplicateController). | — |
+| PUT | `/api/v1/admin/backups/schedule` | `admin.backups.manage` | Programación del respaldo automático en `sys_settings` (sección nueva `backups`): desactivada, semanal (día y hora) o mensual (día 1 a 28 y hora). La dispara JOB-40 cada 15 minutos; JOB-41 vence los archivos cada día. | — |
+| PUT | `/api/v1/admin/branding` | `admin.settings.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PUT | `/api/v1/admin/site-design/draft` | `admin.settings.manage` | Guarda el borrador (guardado automático con `lock_version`; 409 SITE-BR-01 si otra persona lo cambió). | — |
+| PUT | `/api/v1/admin/site-design/logo-usage` | `admin.settings.manage` | `use_in_documents` (booleano, encendido de fábrica, sección `site_logo`). Exige `admin.settings.manage`; audita «Sitio web» › «Logo en documentos y portales» (decisión 4). | — |
+| PUT | `/api/v1/channels/external-reviews/widget` | (`channels.ecommerce.manage` o `crm.clients.manage`) y `channels.ecommerce.manage` | Guarda la configuración del widget de reseñas para el sitio: plataformas (solo las conectadas), nota mínima, cantidad y diseño. Pide `channels.ecommerce.manage` y queda auditado. | — |
+| PUT | `/api/v1/channels/external-reviews/{id}/reply` | `channels.ecommerce.manage` o `crm.clients.manage` | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+
 ## 7. Permisos y comportamiento por rol
 
 | Rol | admin/reglas | admin/comunicaciones | admin/monedas | canales/resenas | canales/integracion-web |

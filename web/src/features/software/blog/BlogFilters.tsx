@@ -27,7 +27,7 @@ export function BlogSearch({ list }: { list: BlogList }) {
         <input id="blog-q" name="q" defaultValue={filters.q ?? ""} placeholder="Busca guías de SUNAT, ventas por WhatsApp, SEO local…" className="h-11 min-w-0 flex-1 bg-transparent px-1 text-[15px] text-fg outline-none placeholder:text-fg-3" />
         {filters.site && <input type="hidden" name="sitio" value={filters.site} />}
         {filters.order !== "recientes" && <input type="hidden" name="orden" value={filters.order} />}
-        <button type="submit" className="h-11 rounded-[12px] bg-brand px-5 text-[14px] font-semibold text-brand-fg transition hover:brightness-110">
+        <button type="submit" className="h-11 rounded-[12px] bg-action px-5 text-[14px] font-semibold text-white transition hover:brightness-110">
           Buscar
         </button>
       </form>

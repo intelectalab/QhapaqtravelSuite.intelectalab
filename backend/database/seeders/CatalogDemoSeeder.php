@@ -327,7 +327,7 @@ final class CatalogDemoSeeder
                 'charge_per' => ($addon['per'] ?? 'pax') === 'reserva' ? 'reserva' : 'pax',
                 'applies_to' => '{'.implode(',', (array) ($addon['appliesTo'] ?? ['ADT'])).'}',
                 'stock_note' => $addon['stock'] ?? $addon['stockNote'] ?? null,
-                'provider_id' => isset($addon['providerId']) ? $db->table('catalog_providers')->where('ref', $addon['providerId'])->value('id') : null,
+                'provider_id' => isset($addon['providerId']) ? $db->table('catalog_providers')->where('tenant_id', $tenantId)->where('ref', $addon['providerId'])->value('id') : null,
                 'is_optional' => (bool) ($addon['optional'] ?? true),
             ]);
         }
@@ -352,7 +352,7 @@ final class CatalogDemoSeeder
                 'code' => $leg['id'],
                 'sequence' => $index + 1,
                 'city' => $leg['city'],
-                'destination_id' => isset($leg['destId']) ? $db->table('catalog_destinations')->where('ref', $leg['destId'])->value('id') : null,
+                'destination_id' => isset($leg['destId']) ? $db->table('catalog_destinations')->where('tenant_id', $tenantId)->where('ref', $leg['destId'])->value('id') : null,
                 'nights' => (int) $leg['nights'],
             ]);
             foreach ((array) ($leg['hotels'] ?? []) as $hotel) {
@@ -364,7 +364,7 @@ final class CatalogDemoSeeder
                     'code' => $hotel['id'],
                     'name' => $hotel['name'],
                     'category' => $hotel['category'],
-                    'provider_id' => isset($hotel['providerId']) ? $db->table('catalog_providers')->where('ref', $hotel['providerId'])->where('type', 'Hotel')->value('id') : null,
+                    'provider_id' => isset($hotel['providerId']) ? $db->table('catalog_providers')->where('tenant_id', $tenantId)->where('ref', $hotel['providerId'])->where('type', 'Hotel')->value('id') : null,
                 ]);
                 foreach ((array) ($hotel['rooms'] ?? []) as $room) {
                     $db->table('catalog_accommodation_room_types')->insert([

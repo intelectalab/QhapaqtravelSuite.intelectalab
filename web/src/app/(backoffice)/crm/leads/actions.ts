@@ -154,6 +154,28 @@ export async function mergeLead(_state: LeadActionState, form: FormData): Promis
   return send(`/crm/leads/${encodeURIComponent(text(form, "code") ?? "")}/merge`, { source_lead_id: text(form, "source_lead_id") });
 }
 
+export interface InlineFieldResult {
+  ok: boolean;
+  message: string | null;
+  lockVersion?: number;
+  moved?: number;
+  conflict?: { value: string | number | null; label: string | null; lockVersion: number };
+}
+
+export async function saveLeadInline(code: string, field: "owner_id" | "status" | "travel_date" | "pax", value: string | number | null, lockVersion: number): Promise<InlineFieldResult> {
+  const result = await apiFetch<{ data: { lock_version: number }; meta: { moved_activities: number } }>(`/crm/leads/${encodeURIComponent(code)}/inline`, { method: "PATCH", body: { field, value, lock_version: lockVersion }, raw: true });
+  if (!result.ok) {
+    const details = result.error?.details as { current?: { value: string | number | null; label: string | null }; lock_version?: number } | undefined;
+    const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
+    if (result.status === 409 && result.error?.code === "LEAD_FIELD_CHANGED" && details?.current && typeof details.lock_version === "number") {
+      return { ok: false, message: result.error.message, conflict: { value: details.current.value, label: details.current.label, lockVersion: details.lock_version } };
+    }
+    return { ok: false, message: firstError ?? result.error?.message ?? "No pudimos guardar el cambio." };
+  }
+  revalidatePath("/crm/leads", "layout");
+  return { ok: true, message: null, lockVersion: result.data?.data.lock_version, moved: result.data?.meta.moved_activities ?? 0 };
+}
+
 export async function saveLeadSettings(_state: StepResult, form: FormData): Promise<StepResult> {
   const channels = Object.fromEntries(
     [...form.keys()].filter((key) => key.startsWith("channel_minutes.")).map((key) => [key.slice("channel_minutes.".length), text(form, key) === undefined ? null : Number(text(form, key))]),
@@ -168,6 +190,7 @@ export async function saveLeadSettings(_state: StepResult, form: FormData): Prom
       response_minutes: number(form, "response_minutes"),
       escalate: form.get("escalate") === "on",
       channel_minutes: channels,
+      intent_weights: Object.fromEntries([...form.keys()].filter((key) => key.startsWith("intent_weights.")).map((key) => [key.slice("intent_weights.".length), number(form, key) ?? 0])),
       lock_version: number(form, "lock_version"),
     },
     "No pudimos guardar los ajustes de leads.",

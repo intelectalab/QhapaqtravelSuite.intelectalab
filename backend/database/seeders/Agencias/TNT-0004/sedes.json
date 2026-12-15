@@ -1,0 +1,18 @@
+[
+  {
+    "id": "SED-01",
+    "name": "Arequipa — Yanahuara",
+    "address": "Av. Ejército 702, Yanahuara, Arequipa",
+    "phone": "054 25 8840",
+    "manager": "U02",
+    "status": "activa"
+  },
+  {
+    "id": "SED-02",
+    "name": "Lima — San Isidro",
+    "address": "Av. Javier Prado Este 492, Of. 1104, San Isidro, Lima",
+    "phone": "01 422 6710",
+    "manager": "U04",
+    "status": "activa"
+  }
+]

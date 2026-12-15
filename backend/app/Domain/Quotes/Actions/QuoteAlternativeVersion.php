@@ -52,7 +52,7 @@ final class QuoteAlternativeVersion
             $client = DB::table('crm_clients')->where('id', $quote->client_id)->value('code');
             $opportunity = $quote->opportunity_id === null ? null : DB::table('crm_opportunities')->where('id', $quote->opportunity_id)->whereNotIn('stage', ['ganada', 'perdida'])->value('code');
             $items = DB::table('quote_items as i')->join('catalog_products as p', 'p.id', '=', 'i.product_id')->where('i.quote_version_id', $version->id)->orderBy('i.line_no')
-                ->get(['i.line_no', 'i.service_date', 'i.qty', 'i.pax', 'i.segment', 'i.rate_id', 'i.unit_price', 'i.unit_cost', 'i.price_source', 'p.code as product_code']);
+                ->get(['i.line_no', 'i.service_date', 'i.service_time', 'i.qty', 'i.pax', 'i.segment', 'i.rate_id', 'i.unit_price', 'i.unit_cost', 'i.price_source', 'p.code as product_code']);
             $rows = $items->map(fn (object $item): array => $this->row($item, $moves[(int) $item->line_no] ?? null))->all();
             $serviceDates = array_column($rows, 'date');
             $shift = (int) Carbon::parse((string) $items->min('service_date'))->diffInDays(Carbon::parse(min($serviceDates)), false);
@@ -70,6 +70,8 @@ final class QuoteAlternativeVersion
                 'pax_adt' => (int) $quote->pax_adt,
                 'pax_chd' => (int) $quote->pax_chd,
                 'pax_inf' => (int) $quote->pax_inf,
+                'arrival_time' => $quote->arrival_time === null ? null : substr((string) $quote->arrival_time, 0, 5),
+                'departure_time' => $quote->departure_time === null ? null : substr((string) $quote->departure_time, 0, 5),
                 'discount_pct' => (string) $version->discount_pct,
                 'tax_pct' => (string) $version->tax_pct,
                 'notes' => $version->notes,
@@ -91,7 +93,7 @@ final class QuoteAlternativeVersion
     {
         $date = $moved ?? (string) $item->service_date;
         $manual = $item->price_source === 'manual';
-        $row = ['product_code' => $item->product_code, 'date' => $date, 'qty' => (int) $item->qty, 'pax' => (int) $item->pax, 'segment' => $item->segment];
+        $row = ['product_code' => $item->product_code, 'date' => $date, 'service_time' => $item->service_time === null ? null : substr((string) $item->service_time, 0, 5), 'qty' => (int) $item->qty, 'pax' => (int) $item->pax, 'segment' => $item->segment];
 
         if ($item->rate_id === null) {
             return [...$row, 'rate_id' => null, 'unit_price' => (string) $item->unit_price, 'unit_cost' => (string) $item->unit_cost];

@@ -1,5 +1,5 @@
 import { ConsultModeNotice } from "@/components/ui/ConsultMode";
-import { ArrowRight, CalendarDays, Check, CircleSlash, Gauge, Mail, MapPin, Merge, MessageSquareText, Package, Phone, Route, Tags, Target, Timer, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, CircleSlash, Compass, Gauge, Mail, MapPin, Merge, MessageSquareText, Package, Phone, Route, Tags, Target, Timer, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScopeDenied } from "@/components/shell/ScopeDenied";
@@ -10,13 +10,15 @@ import { FieldList } from "@/components/ui/Details";
 import { HeroBand, HeroChip, HeroPanel, Journey, SOFT_TINT, TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, initials, shortName } from "@/lib/format";
-import { formatMinutes, missingText, type LeadDetail } from "@/lib/leads";
+import { formatMinutes, INTENT_LEVEL, missingText, type LeadDetail } from "@/lib/leads";
 import { ActivityCreateAction } from "@/features/activities/ActivityForms";
 import { RelatedActivities } from "@/features/activities/ActivityRow";
 import { RecordHistory } from "@/features/crm/RecordHistory";
 import { AssistantSideAction } from "@/features/growth/AssistantSideAction";
 import { LeadActions } from "@/features/leads/LeadActions";
 import { LeadDuplicates } from "@/features/leads/LeadDuplicates";
+import { LeadInlineFields } from "@/features/leads/LeadInlineFields";
+import { LeadIntentCard } from "@/features/leads/LeadIntentCard";
 import { LeadQuickLog } from "@/features/leads/LeadQuickLog";
 import { clockStageLabel, clockSummary } from "@/features/leads/ResponseClock";
 import { AttributionCard } from "@/features/marketing/AttributionCard";
@@ -143,6 +145,8 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
 
       <LeadDuplicates lead={lead} canAct={mine} />
 
+      {!closed && lead.status !== "convertido" && <LeadInlineFields lead={lead} advisors={advisors} editable={mine} />}
+
       {!closed && lead.unclassified.length > 0 && (
         <p className="mb-5 flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-fg-2" data-testid="lead-unclassified">
           <Tags size={15} className="text-fg-3" />
@@ -151,8 +155,24 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
       )}
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <TintTile icon={Target} label={lead.bant ? "Puntaje BANT" : "Puntaje"} value={`${lead.score} / 100`} note={lead.score >= 70 ? "Muy probable" : lead.score >= 40 ? "Interés medio" : "Interés bajo"} info={<p>Al registrarlo se calcula según los datos que dejó; al calificarlo pasa a ser la suma de las cuatro respuestas BANT. Una fusión conserva el puntaje más alto.</p>} />
-        <TintTile icon={Users} label="Responsable" value={<span className="text-[16px]">{lead.owner ? shortName(lead.owner.name) : "Sin asignar"}</span>} note={lead.owner ? undefined : "En la cola comercial"} info={<p>Asesor dueño del lead. Lo fija quien lo toma de la cola o la gerencia al asignarlo.</p>} />
+        <TintTile
+          icon={Compass}
+          label="Intención de compra"
+          value={`${lead.intent.score} / 100`}
+          note={INTENT_LEVEL[lead.intent.level].label}
+          info={<p>Qué tan cerca está de comprar: cuándo viaja, cuántos son, si ya es cliente, el ticket típico del destino y la fuente. Ordena la cola comercial; el detalle está en «Por qué tiene esta intención».</p>}
+        />
+        {lead.bant ? (
+          <TintTile icon={Target} label="Puntaje BANT" value={`${lead.score} / 100`} note={lead.score >= 50 ? "Alcanza para calificar" : "No alcanza para calificar"} info={<p>Suma de las cuatro respuestas BANT de la última calificación. Desde 50 el lead puede pasar a calificado. Una fusión conserva el puntaje más alto.</p>} />
+        ) : (
+          <TintTile
+            icon={Target}
+            label="Calidad del dato"
+            value={`${lead.quality} / 70`}
+            note={lead.quality >= 55 ? "Registro completo" : lead.quality >= 40 ? "Faltan algunos datos" : "Difícil de trabajar"}
+            info={<p>Qué tan completo está el registro: correo, teléfono, fecha, pasajeros y empresa. No dice si comprará: eso lo mide la intención. Antes de la calificación BANT es también el puntaje con el que se puede marcar calificado (50 o más).</p>}
+          />
+        )}
         <TintTile
           icon={Timer}
           label="Primera respuesta"
@@ -182,6 +202,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
             )}
           </div>
         </Card>
+        <LeadIntentCard intent={lead.intent} />
         <AttributionCard attribution={lead.attribution} note="La oportunidad y la reserva que nazcan de este lead lo heredan, y Reportes › Campañas suma su ingreso." />
 
         <Card>

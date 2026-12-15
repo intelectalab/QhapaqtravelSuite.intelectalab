@@ -1,0 +1,38 @@
+[
+  {
+    "id": "C01",
+    "userId": null,
+    "name": "Wilfredo Nina Ccori",
+    "license": "A-IIIb V29481103",
+    "expires": "2027-06-18",
+    "status": "asignado",
+    "phone": "959 220 415"
+  },
+  {
+    "id": "C02",
+    "userId": null,
+    "name": "Percy Choque Torres",
+    "license": "A-IIIb V30117284",
+    "expires": "2026-11-20",
+    "status": "disponible",
+    "phone": "959 337 120"
+  },
+  {
+    "id": "C03",
+    "userId": null,
+    "name": "Elmer Cutipa Huarca",
+    "license": "A-IIb V31002976",
+    "expires": "2026-10-12",
+    "status": "disponible",
+    "phone": "958 501 388"
+  },
+  {
+    "id": "C04",
+    "userId": null,
+    "name": "Juan Carlos Pari Condori",
+    "license": "A-IIIb V28876510",
+    "expires": "2027-03-04",
+    "status": "descanso",
+    "phone": "951 662 047"
+  }
+]

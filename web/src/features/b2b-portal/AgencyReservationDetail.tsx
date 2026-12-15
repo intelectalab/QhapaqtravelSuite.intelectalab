@@ -100,7 +100,7 @@ function WithdrawButton({ code }: { code: string }) {
   );
 }
 
-export function AgencyReservationDetail({ reservation, created, openCancel }: { reservation: AgencyReservation; created: boolean; openCancel: boolean }) {
+export function AgencyReservationDetail({ reservation, created, openCancel, whiteLabel = false }: { reservation: AgencyReservation; created: boolean; openCancel: boolean; whiteLabel?: boolean }) {
   const request = reservation.cancel.request;
   const missing = reservation.passengers.filter((row) => row.missing).length;
   return (
@@ -124,6 +124,7 @@ export function AgencyReservationDetail({ reservation, created, openCancel }: { 
           <>
             <AgencyBadge status={reservation.status} scope="trip" />
             {reservation.pay_mode && <Badge tone={reservation.pay_mode === "credito" ? "t1" : "warn"}>{PAY_MODES[reservation.pay_mode].label}</Badge>}
+            {whiteLabel && <DownloadButton href={`/agencia/marca-blanca/itinerario/${reservation.code}`} label="Itinerario con tu marca" pendingLabel="Preparando…" testId="b2b-white-itinerary" />}
             {reservation.cancel.allowed && <CancelPanel reservation={reservation} open={openCancel} />}
           </>
         }
@@ -239,6 +240,7 @@ export function AgencyReservationDetail({ reservation, created, openCancel }: { 
                     <span className="flex flex-none items-center gap-2">
                       <AgencyBadge status={row.status} />
                       <DownloadButton href={`/agencia/vouchers/${row.code}/pdf`} label={`Descargar voucher ${row.code}`} size="sm" variant="ghost" iconOnly />
+                      {whiteLabel && <DownloadButton href={`/agencia/marca-blanca/vouchers/${row.code}`} label={`Voucher ${row.code} con tu marca`} size="sm" variant="secondary" iconOnly />}
                     </span>
                   </li>
                 ))}

@@ -11,7 +11,7 @@ it('la consola lee la configuración de Kipu apagada por defecto', function () {
     $data = $this->getJson('/api/v1/platform/landing/chat')->assertOk()->json('data');
 
     expect($data)->toMatchArray(['enabled' => false, 'status' => 'apagado', 'ai_ready' => true, 'max_messages' => 12, 'per_ip_hour' => 40, 'whatsapp' => null, 'sales_email' => null, 'retention_days' => 90])
-        ->and($data['welcome'])->toBe(ProductName::text(LandingChatSettings::DEFAULTS['welcome']))->and($data['welcome'])->toContain('RutaMatriz');
+        ->and($data['welcome'])->toBe(ProductName::text(LandingChatSettings::DEFAULTS['welcome']))->and($data['welcome'])->toContain('KipuControl');
 });
 
 it('la consola enciende a Kipu, guarda sus límites y audita cada cambio', function () {

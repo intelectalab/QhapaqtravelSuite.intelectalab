@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contentSecurityPolicy } from "./security-headers";
 import { consentSignals, consentWithdrawn, cspSources, googleBoot, googleConfig, parseConsent, tagAllowed, tagAssets, type SiteTag } from "./site-tags";
 import { tagDirectives, tagTarget } from "./tag-csp";
+
+beforeEach(() => vi.stubEnv("NEXT_PUBLIC_REVERB_APP_KEY", ""));
+
+afterEach(() => vi.unstubAllEnvs());
 
 const tag = (overrides: Partial<SiteTag>): SiteTag => ({ code: "TAG-0001", provider: "ga4", name: "GA4", measurement_id: "G-AB12CD34", consent_category: "analiticas", placement: "head", config: {}, script_src: null, integrity: null, script_body: null, csp_domains: [], ...overrides });
 

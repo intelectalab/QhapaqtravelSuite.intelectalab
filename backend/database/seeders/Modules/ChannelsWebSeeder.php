@@ -24,6 +24,15 @@ final class ChannelsWebSeeder
     {
         $config = KitSeeds::read('widgetConfig');
 
+        if ($config !== []) {
+            $this->widget($config);
+        }
+
+        $this->events();
+    }
+
+    private function widget(array $config): void
+    {
         $this->upsert('channel_widget_config', [], [
             'tenant_slug' => $config['tenantSlug'],
             'public_key' => $config['publicKey'],
@@ -44,7 +53,10 @@ final class ChannelsWebSeeder
                 'created_at' => $this->moment($domain['addedAt']),
             ]);
         }
+    }
 
+    private function events(): void
+    {
         foreach (KitSeeds::read('webEvents') as $event) {
             $at = $this->moment($event['ts']);
             $exists = DB::table('channel_web_events')->where('session_id', $event['session'])->where('event', $event['event'])->where('occurred_at', $at)->exists();

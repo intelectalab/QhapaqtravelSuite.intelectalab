@@ -15,6 +15,6 @@ final class CatalogPriceRulesSeeder
 
     public function run(): void
     {
-        (new PricingSamples)->seed((string) $this->tenant->getKey());
+        (new PricingSamples)->seed((string) $this->tenant->getKey(), $this->tenant->code === 'TNT-0001');
     }
 }

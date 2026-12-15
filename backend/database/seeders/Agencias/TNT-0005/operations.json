@@ -1,0 +1,55 @@
+[
+  {
+    "id": "OP-2026-0001",
+    "resId": "RES-2026-000002",
+    "title": "Familia Villanueva — Máncora 4D/3N",
+    "status": "asignada",
+    "coordinator": "U04",
+    "createdAt": "2026-09-20",
+    "dateFrom": "2026-10-22",
+    "dateTo": "2026-10-25",
+    "tasks": [
+      {
+        "t": "Emitir vouchers de bus y hotel",
+        "done": true
+      },
+      {
+        "t": "Reservar asientos del primer piso en el bus cama",
+        "done": true
+      },
+      {
+        "t": "Confirmar dirección de recojo con la familia",
+        "done": false
+      },
+      {
+        "t": "Enviar itinerario final y vouchers por WhatsApp",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-0021",
+        "date": "2026-10-22",
+        "time": "07:00",
+        "service": "Traslado domicilio → terminal terrestre (Trujillo)",
+        "guideId": null,
+        "driverId": "C01",
+        "vehicleId": "V02",
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-0024",
+        "date": "2026-10-25",
+        "time": "19:30",
+        "service": "Traslado terminal terrestre → domicilio (Trujillo)",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "asignada",
+        "checkin": null
+      }
+    ],
+    "evidence": []
+  }
+]

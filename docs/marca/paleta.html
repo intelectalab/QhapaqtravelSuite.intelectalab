@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Paleta de KipuControl</title>
+<style>
+  :root{
+    --navy:#023577; --orange:#fe7502; --steel:#4a5f7a;
+    --wine:#8c2a42; --teal:#0e7f76;
+    --ok:#12875c; --warn:#96640f; --bad:#d1324f; --info:#1b6fc4;
+    --ink:#16182a; --ink2:#4a4e63; --ink3:#7b8095; --line:#eceef2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       color:var(--ink);background:#fff;padding:40px 44px 46px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .mark{width:44px;height:44px;border-radius:11px;background:#fff;border:1px solid var(--line);
+        display:grid;place-items:center;overflow:hidden}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+  .sub{color:var(--ink3);font-size:13.5px;margin:0 0 26px 58px}
+  .band{height:8px;border-radius:99px;margin-bottom:30px;background:var(--navy)}
+  h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+     color:var(--ink3);margin:26px 0 12px}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .sw{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .chip{height:78px;display:flex;align-items:flex-end;padding:9px 11px}
+  .chip b{color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em}
+  .chip.dark b{color:#1b1a14}
+  .meta{padding:10px 12px 12px}
+  .meta .n{font-size:13.5px;font-weight:700;display:block}
+  .meta .h{font-size:12px;color:var(--ink3);font-family:ui-monospace,Menlo,monospace}
+  .meta .u{font-size:12px;color:var(--ink2);margin-top:5px;display:block;line-height:1.45}
+  .note{margin-top:30px;border-left:3px solid var(--orange);padding:2px 0 2px 14px;
+        font-size:13px;color:var(--ink2);line-height:1.6}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="40" height="40" role="img" aria-label="KipuControl">
+  <rect width="24" height="24" rx="6" fill="#ffffff"/>
+  <g transform="translate(2.4 2.4) scale(0.8)">
+    <path fill="#023577" d="M 2.928 21.612 C 2.918 21.600 2.867 21.582 2.815 21.572 C 2.762 21.561 2.715 21.546 2.710 21.537 C 2.705 21.529 2.688 21.522 2.673 21.522 C 2.658 21.521 2.607 21.501 2.558 21.477 C 2.127 21.261 1.811 20.924 1.658 20.518 C 1.601 20.365 1.579 20.264 1.548 19.999 C 1.518 19.742 1.517 19.537 1.516 12.469 C 1.515 8.473 1.517 5.198 1.522 5.190 C 1.527 5.183 1.538 5.098 1.548 5.002 C 1.579 4.699 1.646 4.490 1.798 4.221 C 1.962 3.932 2.159 3.695 2.371 3.531 C 2.598 3.357 2.777 3.265 3.071 3.170 C 3.418 3.059 3.310 3.065 5.323 3.059 C 7.112 3.054 7.153 3.055 7.271 3.086 C 7.337 3.104 7.419 3.133 7.454 3.150 C 7.545 3.197 7.683 3.311 7.726 3.376 C 7.802 3.491 7.817 3.522 7.856 3.641 L 7.896 3.764 L 7.896 6.663 C 7.896 8.832 7.901 9.564 7.915 9.573 C 7.925 9.579 7.946 9.567 7.963 9.543 C 7.980 9.520 8.025 9.470 8.063 9.432 C 8.129 9.365 8.329 9.142 8.442 9.008 C 8.589 8.834 8.891 8.488 8.993 8.379 C 9.055 8.311 9.161 8.192 9.227 8.114 C 9.293 8.036 9.440 7.866 9.553 7.737 C 9.667 7.609 9.829 7.425 9.914 7.329 C 10.260 6.936 10.477 6.693 10.629 6.525 C 10.717 6.428 10.829 6.302 10.878 6.245 C 10.926 6.188 11.031 6.069 11.110 5.981 C 11.190 5.893 11.276 5.795 11.303 5.765 C 11.390 5.664 11.493 5.550 11.672 5.355 C 11.866 5.144 12.038 4.952 12.136 4.835 C 12.172 4.793 12.316 4.631 12.457 4.474 C 12.598 4.317 12.745 4.152 12.785 4.107 C 12.824 4.062 12.896 3.981 12.945 3.927 C 12.994 3.874 13.092 3.762 13.162 3.679 C 13.477 3.307 13.788 3.038 14.125 2.845 C 14.489 2.637 14.892 2.489 15.294 2.415 C 15.340 2.407 16.458 2.399 17.883 2.396 L 20.392 2.392 L 20.536 2.427 C 20.765 2.483 20.896 2.529 21.025 2.596 C 21.156 2.664 21.337 2.803 21.410 2.892 C 21.519 3.024 21.587 3.206 21.610 3.425 C 21.624 3.558 21.582 3.726 21.486 3.916 C 21.401 4.085 21.278 4.223 20.552 4.963 C 19.088 6.453 18.630 6.923 18.481 7.087 C 18.392 7.184 18.270 7.310 18.210 7.367 C 18.114 7.458 17.536 8.045 15.895 9.716 C 15.662 9.954 15.251 10.372 14.982 10.646 C 14.056 11.587 13.593 12.059 13.002 12.666 C 12.676 13.000 12.181 13.505 11.904 13.787 C 11.626 14.069 11.063 14.647 10.654 15.070 C 9.588 16.171 9.402 16.362 7.760 18.027 C 7.487 18.305 7.121 18.680 6.948 18.861 C 6.293 19.545 4.872 20.958 4.738 21.060 C 4.401 21.317 3.996 21.539 3.792 21.578 C 3.762 21.584 3.720 21.600 3.701 21.612 C 3.649 21.644 2.955 21.645 2.928 21.612 Z"/>
+    <path fill="#fe7502" d="M 16.108 21.609 C 16.080 21.597 15.989 21.576 15.908 21.564 C 15.355 21.479 14.635 21.065 14.222 20.596 C 14.139 20.502 13.953 20.290 13.809 20.126 C 13.665 19.963 13.395 19.656 13.210 19.446 C 13.025 19.235 12.808 18.990 12.729 18.902 C 12.435 18.575 12.081 18.175 11.929 17.995 C 11.843 17.894 11.696 17.722 11.602 17.614 C 11.380 17.356 11.315 17.269 11.264 17.162 C 11.226 17.082 11.223 17.057 11.224 16.889 C 11.226 16.712 11.228 16.701 11.283 16.592 C 11.366 16.427 11.434 16.347 11.870 15.903 C 12.390 15.374 13.281 14.455 13.650 14.066 C 13.813 13.895 14.120 13.575 14.332 13.355 C 14.545 13.134 14.876 12.790 15.069 12.589 C 15.262 12.389 15.442 12.211 15.469 12.195 C 15.549 12.148 15.719 12.096 15.792 12.096 C 15.953 12.096 16.062 12.170 16.254 12.409 C 16.419 12.614 16.655 12.894 16.873 13.143 C 17.100 13.403 17.371 13.723 17.602 14.004 C 17.708 14.132 17.884 14.341 17.995 14.469 C 18.106 14.597 18.279 14.802 18.380 14.926 C 18.481 15.049 18.632 15.230 18.716 15.328 C 19.037 15.701 19.214 15.911 19.406 16.144 C 19.600 16.381 19.674 16.466 20.119 16.979 C 20.243 17.120 20.461 17.377 20.604 17.548 C 20.747 17.719 20.967 17.979 21.093 18.125 C 21.219 18.271 21.438 18.528 21.580 18.694 C 21.723 18.861 21.905 19.073 21.986 19.166 C 22.146 19.348 22.280 19.540 22.345 19.679 C 22.463 19.933 22.471 19.962 22.502 20.298 C 22.518 20.467 22.517 20.507 22.494 20.598 C 22.480 20.656 22.468 20.718 22.468 20.736 C 22.468 20.793 22.307 21.083 22.224 21.177 C 22.155 21.254 22.062 21.330 21.968 21.386 C 21.815 21.476 21.756 21.506 21.666 21.535 C 21.609 21.554 21.526 21.582 21.482 21.598 C 21.407 21.624 21.235 21.626 18.781 21.629 C 16.549 21.631 16.152 21.628 16.108 21.609 Z"/>
+  </g>
+</svg></span>
+  <h1>Paleta de KipuControl</h1>
+</header>
+<p class="sub">Colores planos, sin degradados. Construida sobre los dos colores del logotipo; cada valor cumple el contraste mínimo accesible en el uso que se indica.</p>
+<div class="band"></div>
+
+<h2>Del logotipo</h2>
+<div class="row">
+  <div class="sw"><div class="chip" style="background:#023577"><b>11,81:1 con blanco</b></div>
+    <div class="meta"><span class="n">Azul de marca</span><span class="h">#023577</span>
+    <span class="u">Menú lateral, títulos, botón secundario. Es el color que manda.</span></div></div>
+  <div class="sw"><div class="chip dark" style="background:#fe7502"><b>6,33:1 con tinta oscura</b></div>
+    <div class="meta"><span class="n">Naranja de marca</span><span class="h">#FE7502</span>
+    <span class="u">Solo la acción principal y los realces. Si está en todas partes, deja de llamar la atención.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#1b6fc4"><b>5,10:1 con blanco</b></div>
+    <div class="meta"><span class="n">Azul claro</span><span class="h">#1B6FC4</span>
+    <span class="u">Enlaces y mensajes informativos. El azul de marca es demasiado oscuro para eso.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#4a5f7a"><b>6,54:1 con blanco</b></div>
+    <div class="meta"><span class="n">Gris azulado</span><span class="h">#4A5F7A</span>
+    <span class="u">Acento secundario: comisiones, pasarelas, campañas. Apagado a propósito para no competir.</span></div></div>
+</div>
+
+<h2>Tintes de sección</h2>
+<div class="row">
+  <div class="sw"><div class="chip" style="background:#023577"><b>Tinte 1</b></div>
+    <div class="meta"><span class="n">Azul</span><span class="h">#023577</span>
+    <span class="u">Comercial y CRM.</span></div></div>
+  <div class="sw"><div class="chip dark" style="background:#fe7502"><b>Tinte 2</b></div>
+    <div class="meta"><span class="n">Naranja</span><span class="h">#FE7502</span>
+    <span class="u">Lo que pide acción del usuario.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#8c2a42"><b>Tinte 3 · 8,32:1</b></div>
+    <div class="meta"><span class="n">Vino</span><span class="h">#8C2A42</span>
+    <span class="u">Mucho más oscuro que el rojo de error, que es lo que los separa.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#0e7f76"><b>Tinte 4 · 4,87:1</b></div>
+    <div class="meta"><span class="n">Turquesa</span><span class="h">#0E7F76</span>
+    <span class="u">Operaciones. Es el que mejor convive con el azul y el naranja a la vez.</span></div></div>
+</div>
+
+<h2>Estados</h2>
+<div class="row">
+  <div class="sw"><div class="chip" style="background:#12875c"><b>4,52:1</b></div>
+    <div class="meta"><span class="n">Verde · correcto</span><span class="h">#12875C</span>
+    <span class="u">Pagado, confirmado, cupo libre.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#96640f"><b>5,09:1</b></div>
+    <div class="meta"><span class="n">Ámbar · atención</span><span class="h">#96640F</span>
+    <span class="u">Más oscuro que antes, para que no se confunda con el naranja de marca.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#d1324f"><b>4,91:1</b></div>
+    <div class="meta"><span class="n">Rojo · error</span><span class="h">#D1324F</span>
+    <span class="u">Corrido hacia el rosa, para separarlo del naranja.</span></div></div>
+  <div class="sw"><div class="chip" style="background:#1b6fc4"><b>5,10:1</b></div>
+    <div class="meta"><span class="n">Azul · informativo</span><span class="h">#1B6FC4</span>
+    <span class="u">El mismo azul claro de arriba, en su papel de estado.</span></div></div>
+</div>
+
+<p class="note"><b>Tres pares que se parecen, y por qué.</b> La paleta no tiene violetas ni degradados, y eso deja menos tonos libres de lo que parece. El ámbar de aviso comparte tono con el naranja de marca y el vino con el rojo de error: en los dos casos lo que los separa es que uno es bastante más oscuro. El gris azulado comparte tono con el azul informativo y lo que los separa es la saturación: 24 % contra 76 %. Si alguien «corrige» uno de estos valores acercándolo al otro, los dos dejan de distinguirse.</p>
+</body>
+</html>

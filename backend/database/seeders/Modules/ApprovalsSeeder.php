@@ -37,7 +37,7 @@ final class ApprovalsSeeder
     public function run(): void
     {
         $rules = $this->seedRules();
-        $fx = (float) (DB::table('fin_fx_rates')->where('currency_code', 'USD')->orderByDesc('rate_date')->value('rate_pen') ?? 3.75);
+        $fx = (float) (DB::table('fin_fx_rates')->where('tenant_id', $this->tenant->getKey())->where('currency_code', 'USD')->orderByDesc('rate_date')->value('rate_pen') ?? 3.75);
 
         foreach (KitSeeds::read('approvals') as $seed) {
             if (in_array($seed['type'], self::ORIGIN_TYPES, true)) {
@@ -183,7 +183,7 @@ final class ApprovalsSeeder
 
     private function seedCancelRequest(array $seed): void
     {
-        $reservation = DB::table('booking_reservations')->where('code', $seed['ref']['id'])->first(['id', 'status']);
+        $reservation = DB::table('booking_reservations')->where('tenant_id', $this->tenant->getKey())->where('code', $seed['ref']['id'])->first(['id', 'status']);
 
         if ($reservation === null || in_array($reservation->status, ['cancelada', 'completada'], true) || DB::table('booking_cancel_requests')->where('reservation_id', $reservation->id)->exists()) {
             return;

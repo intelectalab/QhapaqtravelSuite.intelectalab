@@ -177,6 +177,80 @@ El script:
 
 Si te arrepientes, restaura la copia del estado anterior con el mismo script (`diaria` y la ruta de `previas`). Solo toca los contenedores de KipuControl; el PostgreSQL del sistema, que usan los demás proyectos, no se toca.
 
+## Subdominios y dominios propios de las agencias
+
+Cada agencia tiene su sitio en `agencia.DOMINIO` y puede sumar su propio dominio (por ejemplo `www.andesviajes.pe`) desde **Canales › Dominio y SEO**. Hace falta:
+
+- un certificado comodín `*.DOMINIO`, que solo se emite validando por DNS;
+- el sitio de Nginx `zz-kipucontrol-dominios.conf`, que atiende los subdominios con el comodín y los dominios propios con el certificado de cada uno (Nginx 1.15.9 o más nuevo);
+- el emisor real en la API (`DOMAIN_PROVISIONER=acme`), que pide a Let's Encrypt el certificado de cada dominio propio por HTTP y lo deja en `/var/lib/kipucontrol/certificados`.
+
+Los dominios propios no necesitan recargar Nginx: cada certificado se lee al conectarse. El sitio nuevo va al final (`zz-`) y solo atiende nombres que ningún otro proyecto del servidor tiene.
+
+### Paso 1 · En el DNS del dominio de la plataforma
+
+Crea dos registros apuntando a la IP del servidor:
+
+| Tipo | Nombre | Valor |
+|---|---|---|
+| A | `*` | IP del servidor |
+| A | `sites` | IP del servidor |
+
+`sites.DOMINIO` es a donde las agencias apuntan su CNAME.
+
+### Paso 2 · En el servidor: el certificado comodín y el sitio de Nginx
+
+Elige uno de los dos modos.
+
+**Manual guiado** (sin API del DNS; hay que repetirlo cada 90 días y la consola avisa antes):
+
+```bash
+bash /var/www/kipucontrol/deploy/certificado-comodin.sh manual
+```
+
+**Automático por la API del DNS** (por ejemplo Cloudflare). Primero guarda el token, solo legible por root:
+
+```bash
+mkdir -p /root/.secrets && nano /root/.secrets/kipucontrol-dns.ini
+```
+
+Escribe `dns_cloudflare_api_token = TU_TOKEN`, guarda y luego:
+
+```bash
+chmod 600 /root/.secrets/kipucontrol-dns.ini
+```
+
+```bash
+apt install python3-certbot-dns-cloudflare
+```
+
+```bash
+bash /var/www/kipucontrol/deploy/certificado-comodin.sh dns_api
+```
+
+Los dos modos corren `nginx -t` antes de recargar, devuelven Nginx a como estaba si algo falla y comparan los demás sitios antes y después.
+
+### Paso 3 · En el servidor: activa el emisor real
+
+Agrega estas líneas al final de `/var/www/kipucontrol/backend/.env` (con `nano`):
+
+```
+DOMAIN_PROVISIONER=acme
+ACME_CHALLENGE_DIR=/var/acme
+CERTIFICATES_DIR=/var/certificados
+SITES_CNAME_TARGET=sites.DOMINIO
+```
+
+y luego publica de nuevo:
+
+```bash
+bash /var/www/kipucontrol/deploy/actualizar.sh
+```
+
+### Paso 4 · En el navegador: la consola
+
+En **Integraciones › Certificados**, pulsa **Editar**: escribe el correo de la cuenta del emisor, elige el modo de renovación del comodín (y su responsable si es manual) y pulsa **Probar**. La tarea diaria de las 07:00 revisa el comodín y avisa en la campana antes de que venza.
+
 ## Blog de Rutas Libres en Payload (cuando lo actives)
 
 El CMS viene apagado (perfil `cms`). Mientras esté apagado, la vitrina muestra los artículos nativos de KipuControl. Para encenderlo hacen falta:

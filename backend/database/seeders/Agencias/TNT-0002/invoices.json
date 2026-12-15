@@ -1,0 +1,112 @@
+[
+  {
+    "id": "B001-00000268",
+    "type": "Boleta",
+    "clientId": "CLI-0005",
+    "resId": "RES-2026-000127",
+    "amount": 1000,
+    "currency": "PEN",
+    "date": "2026-09-25",
+    "status": "aceptado",
+    "detail": "Adelanto parcial — servicios turísticos"
+  },
+  {
+    "id": "B001-00000264",
+    "type": "Boleta",
+    "clientId": "CLI-0011",
+    "resId": "RES-2026-000130",
+    "amount": 1032.5,
+    "currency": "PEN",
+    "date": "2026-09-19",
+    "status": "aceptado",
+    "detail": "Adelanto 50 % servicios turísticos"
+  },
+  {
+    "id": "F001-00000088",
+    "type": "Factura",
+    "clientId": "CLI-0008",
+    "resId": "RES-2026-000124",
+    "amount": 5841,
+    "currency": "PEN",
+    "date": "2026-09-18",
+    "status": "aceptado",
+    "detail": "Anticipo 50 % servicios turísticos"
+  },
+  {
+    "id": "B001-00000261",
+    "type": "Boleta",
+    "clientId": "CLI-0002",
+    "resId": "RES-2026-000125",
+    "amount": 1557.6,
+    "currency": "PEN",
+    "date": "2026-09-09",
+    "status": "aceptado",
+    "detail": "Adelanto 30 % servicios turísticos"
+  },
+  {
+    "id": "B001-00000258",
+    "type": "Boleta",
+    "clientId": "CLI-0003",
+    "resId": "RES-2026-000122",
+    "amount": 485,
+    "currency": "USD",
+    "date": "2026-09-06",
+    "status": "aceptado",
+    "detail": "Saldo — exportación de servicios"
+  },
+  {
+    "id": "BC01-00000004",
+    "type": "Nota de crédito",
+    "clientId": "CLI-0006",
+    "resId": "RES-2026-000128",
+    "amount": 236,
+    "currency": "PEN",
+    "date": "2026-09-03",
+    "status": "aceptado",
+    "detail": "Anulación por cancelación"
+  },
+  {
+    "id": "B001-00000256",
+    "type": "Boleta",
+    "clientId": "CLI-0006",
+    "resId": "RES-2026-000128",
+    "amount": 236,
+    "currency": "PEN",
+    "date": "2026-09-02",
+    "status": "aceptado",
+    "detail": "Exportación de servicios"
+  },
+  {
+    "id": "B001-00000249",
+    "type": "Boleta",
+    "clientId": "CLI-0009",
+    "resId": "RES-2026-000123",
+    "amount": 1380,
+    "currency": "USD",
+    "date": "2026-08-20",
+    "status": "observado",
+    "detail": "Pago e-commerce — revisar tipo de cambio"
+  },
+  {
+    "id": "B001-00000245",
+    "type": "Boleta",
+    "clientId": "CLI-0003",
+    "resId": "RES-2026-000122",
+    "amount": 485,
+    "currency": "USD",
+    "date": "2026-08-10",
+    "status": "aceptado",
+    "detail": "Adelanto — exportación de servicios"
+  },
+  {
+    "id": "B001-00000231",
+    "type": "Boleta",
+    "clientId": "CLI-0001",
+    "resId": "RES-2026-000121",
+    "amount": 1380,
+    "currency": "USD",
+    "date": "2026-07-02",
+    "status": "aceptado",
+    "detail": "Exportación de servicios"
+  }
+]

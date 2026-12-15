@@ -1,0 +1,80 @@
+[
+  {
+    "id": "VOU-2026-00031",
+    "resId": "RES-2026-000027",
+    "serviceId": "RS-2701",
+    "service": "Laguna 69 Full Day",
+    "providerId": "PRV-004",
+    "date": "2026-07-27",
+    "pax": 1,
+    "status": "utilizado",
+    "version": 1,
+    "issuedAt": "2026-07-22 10:15",
+    "issuedBy": "U03"
+  },
+  {
+    "id": "VOU-2026-00027",
+    "resId": "RES-2026-000022",
+    "serviceId": "RS-2202",
+    "service": "Laguna 69 Full Day",
+    "providerId": "PRV-004",
+    "date": "2026-07-05",
+    "pax": 8,
+    "status": "utilizado",
+    "version": 1,
+    "issuedAt": "2026-06-22 16:00",
+    "issuedBy": "U03"
+  },
+  {
+    "id": "VOU-2026-00026",
+    "resId": "RES-2026-000022",
+    "serviceId": "RS-2201",
+    "service": "Laguna Churup Full Day",
+    "providerId": "PRV-006",
+    "date": "2026-07-04",
+    "pax": 8,
+    "status": "utilizado",
+    "version": 2,
+    "issuedAt": "2026-06-30 11:20",
+    "issuedBy": "U03"
+  },
+  {
+    "id": "VOU-2026-00024",
+    "resId": "RES-2026-000023",
+    "serviceId": "RS-2301",
+    "service": "Trekking Santa Cruz 4D/3N",
+    "providerId": "PRV-006",
+    "date": "2026-06-24",
+    "pax": 2,
+    "status": "anulado",
+    "version": 1,
+    "issuedAt": "2026-06-16 09:30",
+    "issuedBy": "U03"
+  },
+  {
+    "id": "VOU-2026-00021",
+    "resId": "RES-2026-000021",
+    "serviceId": "RS-2101",
+    "service": "Trekking Santa Cruz 4D/3N",
+    "providerId": "PRV-006",
+    "date": "2026-06-08",
+    "pax": 2,
+    "status": "utilizado",
+    "version": 1,
+    "issuedAt": "2026-05-30 12:00",
+    "issuedBy": "U03"
+  },
+  {
+    "id": "VOU-2026-00012",
+    "resId": "RES-2026-000014",
+    "serviceId": "RS-1401",
+    "service": "Chavín de Huántar Full Day",
+    "providerId": "PRV-004",
+    "date": "2026-04-23",
+    "pax": 26,
+    "status": "utilizado",
+    "version": 1,
+    "issuedAt": "2026-04-15 15:40",
+    "issuedBy": "U03"
+  }
+]

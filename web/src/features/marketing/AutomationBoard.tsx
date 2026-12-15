@@ -1,14 +1,15 @@
 "use client";
 
 import { Cake, Clock3, Coins, Mail, MailOpen, MessageCircle, MousePointerClick, Pause, Play, PlaneTakeoff, RefreshCw, RotateCcw, Send, Settings2, ShoppingCart, Star, UserPlus, type LucideIcon } from "lucide-react";
-import { useActionState } from "react";
-import { automationStep } from "@/app/(backoffice)/marketing/campanas/actions";
+import { useActionState, useState } from "react";
+import { automationStep, saveAutomationWindow } from "@/app/(backoffice)/marketing/campanas/actions";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
+import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import { TintTile } from "@/components/ui/Tinted";
 import { Timeline } from "@/features/channels/ChannelUi";
@@ -16,7 +17,7 @@ import { KpiRow } from "@/features/growth/GrowthUi";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 import { FunnelBars, percentOrDash } from "./FunnelBars";
-import type { Automation, AutomationsOverview } from "@/lib/marketing";
+import type { Automation, AutomationsOverview, AutomationWindow } from "@/lib/marketing";
 import type { StepResult } from "@/lib/server/resource";
 import { toneStyle, type Tone } from "@/lib/tone";
 
@@ -100,7 +101,7 @@ function RunAction({ automation }: { automation: Automation }) {
             </div>
           </div>
           <p className="text-[13px] text-fg-2">
-            {automation.purpose === "comercial" ? "Es comercial: solo recibe quien autorizó el canal y no se dio de baja." : "Es de servicio: se basa en el contrato de viaje y aun así respeta las bajas registradas."}
+            {automation.purpose === "comercial" ? "Es comercial: solo recibe quien autorizó el canal y no se dio de baja." : "Es de servicio: se basa en el contrato de viaje y aun así respeta las bajas registradas."} Fuera de la ventana horaria la cola espera a la mañana.
           </p>
           <p className="text-[12.5px] text-fg-3">Plantilla {automation.template?.name ?? "sin asignar"} · {automation.channel_label}</p>
         </>
@@ -130,7 +131,20 @@ function ConfigureAction({ automation, templates }: { automation: Automation; te
         <>
           <Hidden automation={automation} step="configure" />
           <SelectField label="Plantilla" name="template" options={options} defaultValue={automation.template?.code ?? ""} placeholder="Elegir plantilla" hint={automation.channel === "whatsapp" ? "Una automatización activa solo usa plantillas aprobadas por Meta." : undefined} />
-          <TextField label="Espera o programación" name="delay" required minLength={3} maxLength={80} defaultValue={automation.delay} icon={<Clock3 size={17} />} />
+          <TextField
+            label={`${automation.wait.unit === "days" ? "Días" : "Minutos"} ${automation.key === "reactivation" ? "sin comprar" : `${automation.wait.direction === "before" ? "antes" : "después"} ${automation.wait.event}`}`}
+            name="wait"
+            type="number"
+            required
+            min={automation.wait.min}
+            max={automation.wait.max}
+            defaultValue={automation.wait.value}
+            icon={<Clock3 size={17} />}
+            hint={`De ${automation.wait.min} a ${automation.wait.max}. De fábrica: ${automation.wait.factory_label.toLowerCase()}.`}
+          />
+          <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-[12.5px] text-fg-2">
+            Propósito <b className="text-fg">{automation.purpose_label.toLowerCase()}</b>, fijado por el tipo de automatización: {automation.purpose === "comercial" ? "pide consentimiento y nunca llega a quien se dio de baja." : "se basa en el viaje contratado."} No se puede cambiar.
+          </p>
           <div>
             <p className="mb-2 text-[13px] font-semibold">Historial</p>
             <Timeline items={automation.history.map((entry, index) => ({ key: `${entry.at}-${index}`, title: entry.label, meta: `${formatDateTime(entry.at)}${entry.by ? ` · ${entry.by}` : ""}`, note: entry.detail ?? undefined }))} />
@@ -256,10 +270,63 @@ function AutomationCard({ automation, templates, canManage, index }: { automatio
   );
 }
 
+const HOURS = Array.from({ length: 48 }, (_, index) => `${String(Math.floor(index / 2)).padStart(2, "0")}:${index % 2 === 0 ? "00" : "30"}`).map((value) => ({ value, label: value }));
+
+function WindowFields({ range }: { range: AutomationWindow }) {
+  const [enabled, setEnabled] = useState(range.enabled);
+  return (
+    <>
+      <input type="hidden" name="lock_version" value={range.lock_version} />
+      <SwitchField label="Retener los mensajes fuera de hora" hint="Lo que entre en cola fuera de la ventana sale en la siguiente ejecución dentro de ella, normalmente a primera hora." name="quiet_hours" checked={enabled} onCheckedChange={setEnabled} />
+      <div className="grid grid-cols-2 gap-3">
+        <SelectField label="Enviar desde" name="send_from" options={HOURS} defaultValue={range.from} />
+        <SelectField label="Enviar hasta" name="send_until" options={HOURS} defaultValue={range.until} />
+      </div>
+      <p className="text-[12.5px] text-fg-3">En la hora de la agencia. Vale para todas las automatizaciones, también para «Ejecutar ahora». Las campañas y los mensajes del viaje tienen su propia programación.</p>
+    </>
+  );
+}
+
+function WindowBar({ range, canManage }: { range: AutomationWindow; canManage: boolean }) {
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-tile border border-line bg-surface px-4 py-3 text-[13px]" data-testid="automation-window">
+      <Clock3 size={17} className={range.enabled && !range.open_now ? "text-warn" : "text-fg-3"} />
+      <p className="min-w-0 flex-1">
+        {range.enabled ? (
+          <>
+            Los mensajes salen de <b>{range.from}</b> a <b>{range.until}</b>.{" "}
+            {range.open_now ? "Ahora están saliendo." : `Ahora están retenidos hasta las ${range.from}${range.next_opening ? ` del ${formatDate(range.next_opening)}` : ""}.`}
+          </>
+        ) : (
+          "Sin ventana horaria: los mensajes salen a cualquier hora."
+        )}
+      </p>
+      {canManage && (
+        <PanelAction<StepResult>
+          label="Ventana horaria"
+          variant="secondary"
+          size="sm"
+          icon={<Clock3 size={14} />}
+          title="Ventana horaria de envío"
+          description="Un mensaje de madrugada se recuerda mal. Fuera de esta ventana ninguna automatización envía; la cola espera."
+          submitLabel="Guardar ventana"
+          action={saveAutomationWindow}
+          initial={initial}
+          testId="automation-window-settings"
+          successToast="Ventana horaria guardada"
+        >
+          {() => <WindowFields range={range} />}
+        </PanelAction>
+      )}
+    </div>
+  );
+}
+
 export function AutomationBoard({ overview }: { overview: AutomationsOverview }) {
   if (overview.automations.length === 0) return <EmptyState icon={<RefreshCw size={20} />} title="Sin automatizaciones" description="Las automatizaciones de bienvenida, carrito, pre-viaje, encuesta, cumpleaños y reactivación aparecen aquí cuando se habilitan para tu agencia." />;
   return (
     <>
+      <WindowBar range={overview.window} canManage={overview.can.manage} />
       <AutomationSummaryRow summary={overview.summary} />
       <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {overview.automations.map((automation, index) => (

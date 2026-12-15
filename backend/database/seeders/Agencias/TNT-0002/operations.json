@@ -1,0 +1,390 @@
+[
+  {
+    "id": "OP-2026-0086",
+    "resId": "RES-2026-000130",
+    "title": "Salazar — Sandoval y canopy",
+    "status": "pendiente_asignacion",
+    "coordinator": "U06",
+    "createdAt": "2026-09-19",
+    "dateFrom": "2026-10-09",
+    "dateTo": "2026-10-11",
+    "tasks": [
+      {
+        "t": "Confirmar canopy con el proveedor",
+        "done": false
+      },
+      {
+        "t": "Asignar conductor para traslados",
+        "done": false
+      },
+      {
+        "t": "Informar dieta vegetariana al restaurante del tour",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-13001",
+        "date": "2026-10-09",
+        "time": "09:40",
+        "service": "Traslado aeropuerto → Hotel Cabaña Quinta",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-13003",
+        "date": "2026-10-10",
+        "time": "07:30",
+        "service": "Lago Sandoval Full Day (SAL-0406)",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-13005",
+        "date": "2026-10-11",
+        "time": "14:00",
+        "service": "Traslado Hotel Cabaña Quinta → aeropuerto",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ]
+  },
+  {
+    "id": "OP-2026-0085",
+    "resId": "RES-2026-000125",
+    "title": "Familia Paredes — Tambopata 3D/2N",
+    "status": "pendiente_asignacion",
+    "coordinator": "U05",
+    "createdAt": "2026-09-09",
+    "dateFrom": "2026-10-16",
+    "dateTo": "2026-10-18",
+    "tasks": [
+      {
+        "t": "Enviar solicitudes a proveedores",
+        "done": true
+      },
+      {
+        "t": "Registrar a los 4 pasajeros en SERNANP",
+        "done": false
+      },
+      {
+        "t": "Informar alergia a frutos secos al lodge",
+        "done": true
+      },
+      {
+        "t": "Asignar guía y conductor",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-12501",
+        "date": "2026-10-16",
+        "time": "10:30",
+        "service": "Traslado aeropuerto → puerto Infierno",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-12505",
+        "date": "2026-10-16",
+        "time": "12:00",
+        "service": "Guía naturalista — 3 jornadas",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-12506",
+        "date": "2026-10-18",
+        "time": "10:00",
+        "service": "Traslado puerto Infierno → aeropuerto",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ]
+  },
+  {
+    "id": "OP-2026-0084",
+    "resId": "RES-2026-000124",
+    "title": "Biodiversa — salida de campo Tambopata",
+    "status": "asignada",
+    "coordinator": "U06",
+    "createdAt": "2026-09-13",
+    "dateFrom": "2026-10-06",
+    "dateTo": "2026-10-09",
+    "tasks": [
+      {
+        "t": "Lista de pasajeros con DNI enviada a SERNANP",
+        "done": true
+      },
+      {
+        "t": "Confirmar collpa Chuncho con botes",
+        "done": false
+      },
+      {
+        "t": "Dietas especiales comunicadas al lodge",
+        "done": true
+      },
+      {
+        "t": "Vouchers emitidos",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-12401",
+        "date": "2026-10-06",
+        "time": "10:30",
+        "service": "Traslado aeropuerto → puerto Infierno (Sprinter)",
+        "guideId": null,
+        "driverId": "C01",
+        "vehicleId": "V01",
+        "status": "confirmada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-12406",
+        "date": "2026-10-06",
+        "time": "12:00",
+        "service": "Guía naturalista — 4 jornadas",
+        "guideId": "G03",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-12405",
+        "date": "2026-10-08",
+        "time": "04:30",
+        "service": "Collpa Chuncho",
+        "guideId": "G03",
+        "driverId": null,
+        "vehicleId": "V05",
+        "status": "asignada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-12407",
+        "date": "2026-10-09",
+        "time": "10:00",
+        "service": "Traslado puerto Infierno → aeropuerto (Sprinter)",
+        "guideId": null,
+        "driverId": null,
+        "vehicleId": null,
+        "status": "pendiente",
+        "checkin": null
+      }
+    ]
+  },
+  {
+    "id": "OP-2026-0083",
+    "resId": "RES-2026-000123",
+    "title": "Thompson — Tambopata Expedición 4D/3N",
+    "status": "en_ejecucion",
+    "coordinator": "U05",
+    "createdAt": "2026-08-22",
+    "dateFrom": "2026-09-27",
+    "dateTo": "2026-09-30",
+    "tasks": [
+      {
+        "t": "Registrar pasajeros en SERNANP",
+        "done": true
+      },
+      {
+        "t": "Enviar vouchers al pasajero",
+        "done": true
+      },
+      {
+        "t": "Llamada de bienvenida",
+        "done": true
+      },
+      {
+        "t": "Encuesta de cierre",
+        "done": false
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-12301",
+        "date": "2026-09-27",
+        "time": "10:30",
+        "service": "Traslado aeropuerto → puerto Infierno",
+        "guideId": null,
+        "driverId": "C01",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-09-27 10:22"
+      },
+      {
+        "serviceId": "RS-12306",
+        "date": "2026-09-27",
+        "time": "12:00",
+        "service": "Guía naturalista — 4 jornadas",
+        "guideId": "G02",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "confirmada",
+        "checkin": "2026-09-27 11:58"
+      },
+      {
+        "serviceId": "RS-12305",
+        "date": "2026-09-29",
+        "time": "04:30",
+        "service": "Collpa de guacamayos Chuncho",
+        "guideId": "G02",
+        "driverId": null,
+        "vehicleId": "V05",
+        "status": "confirmada",
+        "checkin": null
+      },
+      {
+        "serviceId": "RS-12307",
+        "date": "2026-09-30",
+        "time": "10:00",
+        "service": "Traslado puerto Infierno → aeropuerto",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V03",
+        "status": "asignada",
+        "checkin": null
+      }
+    ]
+  },
+  {
+    "id": "OP-2026-0082",
+    "resId": "RES-2026-000122",
+    "title": "Hoffmann — Tambopata 3D/2N + Lago Sandoval",
+    "status": "completada",
+    "coordinator": "U06",
+    "createdAt": "2026-08-12",
+    "dateFrom": "2026-09-14",
+    "dateTo": "2026-09-17",
+    "tasks": [
+      {
+        "t": "Vouchers",
+        "done": true
+      },
+      {
+        "t": "Registro SERNANP",
+        "done": true
+      },
+      {
+        "t": "Encuesta",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-12201",
+        "date": "2026-09-14",
+        "time": "10:30",
+        "service": "Traslado aeropuerto → puerto Infierno",
+        "guideId": null,
+        "driverId": "C02",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-09-14 11:12"
+      },
+      {
+        "serviceId": "RS-12205",
+        "date": "2026-09-14",
+        "time": "12:00",
+        "service": "Guía naturalista — 3 jornadas",
+        "guideId": "G03",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "completada",
+        "checkin": "2026-09-14 11:55"
+      },
+      {
+        "serviceId": "RS-12207",
+        "date": "2026-09-17",
+        "time": "07:30",
+        "service": "Lago Sandoval Full Day",
+        "guideId": "G05",
+        "driverId": null,
+        "vehicleId": "V05",
+        "status": "completada",
+        "checkin": "2026-09-17 07:24"
+      }
+    ]
+  },
+  {
+    "id": "OP-2026-0081",
+    "resId": "RES-2026-000121",
+    "title": "Collins — birding Tambopata 4D/3N",
+    "status": "completada",
+    "coordinator": "U05",
+    "createdAt": "2026-07-05",
+    "dateFrom": "2026-08-12",
+    "dateTo": "2026-08-15",
+    "tasks": [
+      {
+        "t": "Confirmar guía especialista en aves",
+        "done": true
+      },
+      {
+        "t": "Vouchers",
+        "done": true
+      },
+      {
+        "t": "Encuesta",
+        "done": true
+      }
+    ],
+    "assignments": [
+      {
+        "serviceId": "RS-12101",
+        "date": "2026-08-12",
+        "time": "10:30",
+        "service": "Traslado aeropuerto → puerto Infierno",
+        "guideId": null,
+        "driverId": "C01",
+        "vehicleId": "V02",
+        "status": "completada",
+        "checkin": "2026-08-12 10:24"
+      },
+      {
+        "serviceId": "RS-12106",
+        "date": "2026-08-12",
+        "time": "12:00",
+        "service": "Guía especialista en aves — 4 jornadas",
+        "guideId": "G01",
+        "driverId": null,
+        "vehicleId": null,
+        "status": "completada",
+        "checkin": "2026-08-12 11:50"
+      },
+      {
+        "serviceId": "RS-12105",
+        "date": "2026-08-14",
+        "time": "04:30",
+        "service": "Collpa de guacamayos Chuncho",
+        "guideId": "G01",
+        "driverId": null,
+        "vehicleId": "V05",
+        "status": "completada",
+        "checkin": "2026-08-14 04:27"
+      }
+    ]
+  }
+]

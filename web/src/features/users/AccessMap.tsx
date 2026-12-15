@@ -117,7 +117,7 @@ export function AccessMap({ data }: { data: AccessMapData }) {
               <th className="sticky left-0 z-10 bg-surface px-4 py-3 text-left font-semibold text-fg-3">Pantalla</th>
               {roles.map((role) => (
                 <th key={role.role} className="px-2 py-3 text-center align-bottom">
-                  <button type="button" onClick={() => setFocus(focus === role.role ? null : role.role)} className={cn("mx-auto block max-w-[96px] rounded-lg px-1.5 py-1 text-[12px] font-semibold leading-tight transition", focus === role.role ? "bg-brand text-brand-fg" : "text-fg hover:bg-surface-2")}>
+                  <button type="button" onClick={() => setFocus(focus === role.role ? null : role.role)} className={cn("mx-auto block max-w-[96px] rounded-lg px-1.5 py-1 text-[12px] font-semibold leading-tight transition", focus === role.role ? "bg-action text-white" : "text-fg hover:bg-surface-2")}>
                     {role.name}
                   </button>
                   <span className="mt-1 block text-[11px] font-medium text-fg-3">{role.allowed}</span>
@@ -156,7 +156,7 @@ function ExternalRows({ items, roles, focus }: { items: NonNullable<AccessMapDat
             <span className="ml-2 font-mono text-[11px] text-fg-3">{item.path}</span>
           </td>
           {roles.map((role) => (
-            <td key={role.role} className={cn("px-2 py-2 text-center", focus === role.role && "bg-[color-mix(in_srgb,var(--brand)_8%,transparent)]")}>
+            <td key={role.role} className={cn("px-2 py-2 text-center", focus === role.role && "bg-[color-mix(in_srgb,var(--action)_8%,transparent)]")}>
               {role.external?.[item.key] ? <Check size={15} className="mx-auto text-ok" aria-label="Puede entrar" /> : <Minus size={14} className="mx-auto text-line" aria-label="Sin acceso" />}
             </td>
           ))}
@@ -186,7 +186,7 @@ function RoleSummary({ roles, total, focus }: { roles: AccessMapData["roles"]; t
         </thead>
         <tbody>
           {roles.map((role) => (
-            <tr key={role.role} className={cn("border-b border-line-2 align-top transition hover:bg-surface-2", focus === role.role && "bg-[color-mix(in_srgb,var(--brand)_6%,transparent)]")}>
+            <tr key={role.role} className={cn("border-b border-line-2 align-top transition hover:bg-surface-2", focus === role.role && "bg-[color-mix(in_srgb,var(--action)_6%,transparent)]")}>
               <td className="px-4 py-2.5">
                 <Link href={`/admin/roles?rol=${role.role}`} className="font-semibold hover:text-accent">
                   {role.name}
@@ -236,7 +236,7 @@ function GroupRows({ name, rows, roles, focus }: { name: string; rows: Row[]; ro
             <span className="ml-2 font-mono text-[11px] text-fg-3">{row.path}</span>
           </td>
           {roles.map((role) => (
-            <td key={role.role} className={cn("px-2 py-2 text-center", focus === role.role && "bg-[color-mix(in_srgb,var(--brand)_8%,transparent)]")}>
+            <td key={role.role} className={cn("px-2 py-2 text-center", focus === role.role && "bg-[color-mix(in_srgb,var(--action)_8%,transparent)]")}>
               {role.screens[row.path] ? <Check size={15} className="mx-auto text-ok" aria-label="Puede entrar" /> : <Minus size={14} className="mx-auto text-line" aria-label="Sin acceso" />}
             </td>
           ))}

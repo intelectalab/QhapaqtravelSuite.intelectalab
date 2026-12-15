@@ -1,0 +1,18 @@
+[
+  {
+    "id": "SED-01",
+    "name": "Puerto Maldonado — Centro",
+    "address": "Jr. Loreto 255, Tambopata, Madre de Dios",
+    "phone": "082 57 1840",
+    "manager": "U02",
+    "status": "activa"
+  },
+  {
+    "id": "SED-02",
+    "name": "Lima — Miraflores",
+    "address": "Calle Schell 343, Of. 504, Miraflores",
+    "phone": "01 446 2390",
+    "manager": "U03",
+    "status": "activa"
+  }
+]

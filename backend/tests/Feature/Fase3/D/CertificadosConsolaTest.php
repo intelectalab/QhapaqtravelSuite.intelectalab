@@ -15,14 +15,14 @@ function certificatesVersion(): string
 
 function certificatesBody(array $override = []): array
 {
-    return ['directory' => 'letsencrypt', 'email' => 'ssl@rutamatriz.test', 'alert_days' => 21, 'wildcard_mode' => 'manual', 'wildcard_provider' => '', 'wildcard_owner' => 'Geraldine (operaciones)', ...$override];
+    return ['directory' => 'letsencrypt', 'email' => 'ssl@kipucontrol.test', 'alert_days' => 21, 'wildcard_mode' => 'manual', 'wildcard_provider' => '', 'wildcard_owner' => 'Geraldine (operaciones)', ...$override];
 }
 
 beforeEach(function () {
     lockShowcase();
     $this->withoutMiddleware(ThrottleRequests::class);
     $root = sys_get_temp_dir().'/fase3-d-consola-'.Str::lower(Str::random(8));
-    config(['sites.domain' => 'rutamatriz.test', 'certificates.challenge_dir' => $root.'/acme', 'certificates.certificates_dir' => $root.'/certificados', 'certificates.directories.letsencrypt' => 'https://acme.prueba/directory']);
+    config(['sites.domain' => 'kipucontrol.test', 'certificates.challenge_dir' => $root.'/acme', 'certificates.certificates_dir' => $root.'/certificados', 'certificates.directories.letsencrypt' => 'https://acme.prueba/directory']);
     Http::preventStrayRequests();
 });
 
@@ -34,8 +34,8 @@ it('la consola muestra el emisor, los dominios por estado y el comodín sin expo
 
     expect($data)->toHaveKeys(['driver', 'real', 'settings', 'counts', 'attention', 'wildcard', 'paths', 'lock_version', 'reserved'])
         ->and($data['settings'])->toMatchArray(['directory' => 'letsencrypt', 'alert_days' => 14, 'wildcard_mode' => 'manual'])
-        ->and($data['wildcard']['host'])->toBe('*.rutamatriz.test')
-        ->and($data['cname_target'])->toBe('sites.rutamatriz.test')
+        ->and($data['wildcard']['host'])->toBe('*.kipucontrol.test')
+        ->and($data['cname_target'])->toBe('sites.kipucontrol.test')
         ->and($data['reserved'])->toContain('www')
         ->and(json_encode($data))->not->toContain('account_key')->not->toContain('PRIVATE KEY');
 });
@@ -50,16 +50,16 @@ it('guardar los ajustes pide If-Match, valida el responsable del comodín manual
         ->and($this->withHeader('If-Match', certificatesVersion())->putJson($url, certificatesBody(['directory' => 'otro', 'directory_url' => 'http://inseguro'])))->toBeApiError(422, 'CFG-CERT-01')
         ->and($this->withHeader('If-Match', certificatesVersion())->putJson($url, certificatesBody(['alert_days' => 90])))->toBeApiError(422, null);
 
-    $saved = $this->withHeader('If-Match', certificatesVersion())->putJson($url, certificatesBody())->assertOk()->json('data');
+    $saved = $this->withHeader('If-Match', certificatesVersion())->putJson('/api/v1/platform/integrations/certificates', certificatesBody())->assertOk()->json('data');
 
-    expect($saved['settings'])->toMatchArray(['email' => 'ssl@rutamatriz.test', 'alert_days' => 21, 'wildcard_owner' => 'Geraldine (operaciones)'])
+    expect($saved['settings'])->toMatchArray(['email' => 'ssl@kipucontrol.test', 'alert_days' => 21, 'wildcard_owner' => 'Geraldine (operaciones)'])
         ->and(DB::connection('pgsql_platform')->table('audit_events')->whereNull('tenant_id')->where('entity', 'Certificados')->where('entity_id', 'Días de aviso antes del vencimiento')->value('after_value'))->toBe('21')
         ->and($this->withHeader('If-Match', certificatesVersion())->putJson($url, certificatesBody()))->toBeApiError(422, 'CFG-BR-01');
 });
 
 it('probar el emisor revisa el directorio ACME y las carpetas, y lo registra', function () {
     actingAsPlatform();
-    app(AcmeSettings::class)->save(['email' => 'ssl@rutamatriz.test'], null);
+    app(AcmeSettings::class)->save(['email' => 'ssl@kipucontrol.test'], null);
     Http::fakeSequence('acme.prueba/directory')->push(['newNonce' => 'https://acme.prueba/n', 'newAccount' => 'https://acme.prueba/a', 'newOrder' => 'https://acme.prueba/o'])->push('caído', 503);
 
     $ok = $this->postJson('/api/v1/platform/integrations/certificates/test')->assertOk()->json('data');
@@ -87,7 +87,7 @@ it('el comodín por vencer avisa en la consola con su responsable', function () 
         {
             $this->hosts[] = $host;
 
-            return ['ok' => true, 'expires_at' => now()->addDays(5)->toIso8601String(), 'subject' => '*.rutamatriz.test', 'error' => null];
+            return ['ok' => true, 'expires_at' => now()->addDays(5)->toIso8601String(), 'subject' => '*.kipucontrol.test', 'error' => null];
         }
     });
 
@@ -96,13 +96,13 @@ it('el comodín por vencer avisa en la consola con su responsable', function () 
 
     expect((string) $job->runResult)->toContain('Comodín vigente hasta')
         ->and($job->runWarning)->not->toBeNull()
-        ->and(app(CertificateProbe::class)->hosts)->toBe(['sites.rutamatriz.test']);
+        ->and(app(CertificateProbe::class)->hosts)->toBe(['sites.kipucontrol.test']);
 
     actingAsPlatform();
     $alert = collect($this->getJson('/api/v1/platform/notifications')->assertOk()->json('data'))->first(fn (array $item): bool => str_contains((string) $item['subject'], 'comodín'));
 
     expect($alert)->not->toBeNull()
-        ->and($alert['subject'])->toContain('*.rutamatriz.test')
+        ->and($alert['subject'])->toContain('*.kipucontrol.test')
         ->and($alert['body'])->toBe('Renovación manual a cargo de Geraldine (operaciones)')
         ->and($alert['tone'])->toBe('bad');
 });

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "ACT-0210",
+    "type": "Llamada",
+    "subject": "Primer contacto — Ingeniería Chili",
+    "relType": "lead",
+    "relId": "LEAD-0110",
+    "owner": "U03",
+    "due": "2026-09-29 11:30",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0209",
+    "type": "Reunión",
+    "subject": "Presentar versión 3 al comité de Banco Interandino",
+    "relType": "opportunity",
+    "relId": "OPP-0045",
+    "owner": "U04",
+    "due": "2026-09-30 10:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0208",
+    "type": "Email",
+    "subject": "Seguimiento cotización COT-2026-00067 (Agroindustrias Majes)",
+    "relType": "quote",
+    "relId": "COT-2026-00067",
+    "owner": "U09",
+    "due": "2026-09-30 09:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0207",
+    "type": "Llamada",
+    "subject": "Calificación Minera Ananea Sur",
+    "relType": "lead",
+    "relId": "LEAD-0107",
+    "owner": "U03",
+    "due": "2026-09-24 09:30",
+    "status": "completada",
+    "result": "Presupuesto aprox. S/ 25 000. Decide el jefe de logística."
+  },
+  {
+    "id": "ACT-0206",
+    "type": "Tarea",
+    "subject": "Confirmar privatización de la picantería para 30 pax",
+    "relType": "client",
+    "relId": "CLI-0006",
+    "owner": "U06",
+    "due": "2026-09-28 17:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0205",
+    "type": "Postventa",
+    "subject": "Encuesta de satisfacción — Convención Minera del Sur",
+    "relType": "client",
+    "relId": "CLI-0007",
+    "owner": "U02",
+    "due": "2026-09-16 12:00",
+    "status": "completada",
+    "result": "NPS 8. Pide más tiempo libre entre sesiones."
+  },
+  {
+    "id": "ACT-0204",
+    "type": "WhatsApp",
+    "subject": "Recordar pago total a Seguros Pacífico Sur",
+    "relType": "client",
+    "relId": "CLI-0008",
+    "owner": "U04",
+    "due": "2026-09-27 10:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0203",
+    "type": "Reunión",
+    "subject": "Levantar requerimientos de la convención 2027",
+    "relType": "opportunity",
+    "relId": "OPP-0044",
+    "owner": "U09",
+    "due": "2026-10-02 15:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0202",
+    "type": "Email",
+    "subject": "Enviar itinerario en inglés a Hannah Schulz",
+    "relType": "quote",
+    "relId": "COT-2026-00068",
+    "owner": "U09",
+    "due": "2026-09-26 18:00",
+    "status": "completada",
+    "result": "Enviado con mapa de visitas técnicas."
+  },
+  {
+    "id": "ACT-0201",
+    "type": "Llamada",
+    "subject": "Cotizar Colca familiar — Medina",
+    "relType": "lead",
+    "relId": "LEAD-0102",
+    "owner": "U10",
+    "due": "2026-09-23 10:00",
+    "status": "completada",
+    "result": "Prefiere salir el sábado del feriado."
+  }
+]

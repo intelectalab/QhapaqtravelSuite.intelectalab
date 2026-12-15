@@ -1,0 +1,86 @@
+[
+  {
+    "id": "CXP-00207",
+    "providerId": "PRV-002",
+    "resId": "RES-2026-000125",
+    "concept": "Posada Amazonas 4 noches-hab.",
+    "amount": 2560,
+    "currency": "PEN",
+    "due": "2026-10-09",
+    "paid": 0,
+    "status": "aprobada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00206",
+    "providerId": "PRV-005",
+    "resId": "RES-2026-000121",
+    "concept": "Botes río Tambopata y collpa Chuncho",
+    "amount": 84,
+    "currency": "USD",
+    "due": "2026-08-29",
+    "paid": 0,
+    "status": "vencida",
+    "approved": false
+  },
+  {
+    "id": "CXP-00205",
+    "providerId": "PRV-006",
+    "resId": "RES-2026-000122",
+    "concept": "Guiado naturalista 3 jornadas",
+    "amount": 90,
+    "currency": "USD",
+    "due": "2026-09-30",
+    "paid": 0,
+    "status": "abierta",
+    "approved": false
+  },
+  {
+    "id": "CXP-00204",
+    "providerId": "PRV-001",
+    "resId": "RES-2026-000124",
+    "concept": "Refugio Amazonas 9 noches-hab.",
+    "amount": 6400,
+    "currency": "PEN",
+    "due": "2026-10-01",
+    "paid": 0,
+    "status": "aprobada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00203",
+    "providerId": "PRV-002",
+    "resId": "RES-2026-000122",
+    "concept": "Posada Amazonas 2 noches-hab.",
+    "amount": 340,
+    "currency": "USD",
+    "due": "2026-09-05",
+    "paid": 340,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00202",
+    "providerId": "PRV-001",
+    "resId": "RES-2026-000123",
+    "concept": "Refugio Amazonas 3 noches-hab.",
+    "amount": 570,
+    "currency": "USD",
+    "due": "2026-09-18",
+    "paid": 570,
+    "status": "pagada",
+    "approved": true
+  },
+  {
+    "id": "CXP-00201",
+    "providerId": "PRV-001",
+    "resId": "RES-2026-000121",
+    "concept": "Refugio Amazonas 3 noches-hab.",
+    "amount": 570,
+    "currency": "USD",
+    "due": "2026-08-05",
+    "paid": 570,
+    "status": "pagada",
+    "approved": true
+  }
+]

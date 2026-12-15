@@ -1,0 +1,2341 @@
+[
+  {
+    "id": "RES-2026-000101",
+    "quoteId": "COT-2026-00061",
+    "quoteVersion": 1,
+    "clientId": "CLI-0001",
+    "title": "Capacitación SSO — Colca 2D/1N (14 pax)",
+    "status": "completada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-07-16",
+    "travelTo": "2026-07-17",
+    "currency": "PEN",
+    "total": 12040,
+    "owner": "U03",
+    "createdAt": "2026-06-24 11:20",
+    "sede": "SED-01",
+    "notes": "Grupo de seguridad y salud ocupacional. Factura a nombre de la empresa, crédito 30 días.",
+    "passengers": [
+      {
+        "name": "Héctor Linares Bedoya",
+        "doc": "DNI 41577629",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-12-24",
+        "phone": "959 313 201",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Karen Valdivia Rosas",
+        "doc": "DNI 41585548",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-07-03",
+        "phone": "959 314 238",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Julio Quispe Apaza",
+        "doc": "DNI 41593467",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-10",
+        "phone": "959 315 275",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Nadia Cornejo Salas",
+        "doc": "DNI 41601386",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-09-17",
+        "phone": "959 316 312",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Alberto Carpio Delgado",
+        "doc": "DNI 41609305",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-24",
+        "phone": "959 317 349",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Óscar Portugal Carpio",
+        "doc": "DNI 41617224",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-03",
+        "phone": "959 318 386",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Ricardo Ccama Herrera",
+        "doc": "DNI 41625143",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-10",
+        "phone": "959 319 423",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Claudia Mamani Huamán",
+        "doc": "DNI 41633062",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-17",
+        "phone": "959 320 460",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Patricia Paredes Valdivia",
+        "doc": "DNI 41640981",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-24",
+        "phone": "959 321 497",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Diana Rodríguez Salas",
+        "doc": "DNI 41648900",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-03",
+        "phone": "959 322 534",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Carlos Begazo Rodríguez",
+        "doc": "DNI 41656819",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-10",
+        "phone": "959 323 571",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Hugo Chávez Quispe",
+        "doc": "DNI 41664738",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-17",
+        "phone": "959 324 608",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Jorge Tejada Rosas",
+        "doc": "DNI 41672657",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-24",
+        "phone": "959 325 645",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Liliana Zúñiga Condori",
+        "doc": "DNI 41680576",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-03",
+        "phone": "959 326 682",
+        "diet": "Vegetariano"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1011",
+        "productId": "PRD-003",
+        "name": "Cañón del Colca 2D/1N ejecutivo",
+        "date": "2026-07-16",
+        "time": "06:00",
+        "providerId": "PRV-002",
+        "status": "completado",
+        "cost": 7280,
+        "price": 10080,
+        "confirmationCode": "CL-24118"
+      },
+      {
+        "id": "RS-1012",
+        "productId": "PRD-008",
+        "name": "Cena de picantería arequipeña para grupos",
+        "date": "2026-07-17",
+        "time": "19:30",
+        "providerId": "PRV-007",
+        "status": "completado",
+        "cost": 1330,
+        "price": 1960,
+        "confirmationCode": "NP-0716"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000102",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0002",
+    "title": "Comité regional sur — Arequipa (9 pax)",
+    "status": "completada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-08-13",
+    "travelTo": "2026-08-14",
+    "currency": "PEN",
+    "total": 2940,
+    "owner": "U04",
+    "createdAt": "2026-07-28 16:05",
+    "sede": "SED-02",
+    "notes": "Comité de gerentes de agencia de la región sur. Dos vans por tramo.",
+    "passengers": [
+      {
+        "name": "Natalia Céspedes Arbulú",
+        "doc": "DNI 41682358",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-07-27",
+        "phone": "987 326 302",
+        "diet": ""
+      },
+      {
+        "name": "Liliana Valdivia Carpio",
+        "doc": "DNI 41690277",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-06",
+        "phone": "987 327 339",
+        "diet": ""
+      },
+      {
+        "name": "Katherine Postigo Herrera",
+        "doc": "DNI 41698196",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-09-13",
+        "phone": "987 328 376",
+        "diet": ""
+      },
+      {
+        "name": "Víctor Pinto Huamán",
+        "doc": "DNI 41706115",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-20",
+        "phone": "987 329 413",
+        "diet": ""
+      },
+      {
+        "name": "Alfredo Villanueva Valdivia",
+        "doc": "DNI 41714034",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-27",
+        "phone": "987 330 450",
+        "diet": ""
+      },
+      {
+        "name": "Fernando Torres Salas",
+        "doc": "DNI 41721953",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-06",
+        "phone": "987 331 487",
+        "diet": ""
+      },
+      {
+        "name": "Pilar Condori Rodríguez",
+        "doc": "DNI 41729872",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-13",
+        "phone": "987 332 524",
+        "diet": ""
+      },
+      {
+        "name": "Gabriela Herrera Quispe",
+        "doc": "DNI 41737791",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-20",
+        "phone": "987 333 561",
+        "diet": ""
+      },
+      {
+        "name": "Mónica Pacheco Rosas",
+        "doc": "DNI 41745710",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-27",
+        "phone": "987 334 598",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1021",
+        "productId": "PRD-005",
+        "name": "Traslado aeropuerto → hotel (2 vans)",
+        "date": "2026-08-13",
+        "time": "09:40",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 170,
+        "price": 300,
+        "confirmationCode": "ME-30881"
+      },
+      {
+        "id": "RS-1022",
+        "productId": "PRD-001",
+        "name": "Arequipa City Tour y Monasterio de Santa Catalina",
+        "date": "2026-08-13",
+        "time": "15:00",
+        "providerId": "PRV-006",
+        "status": "completado",
+        "cost": 765,
+        "price": 1080,
+        "confirmationCode": "AG-1308"
+      },
+      {
+        "id": "RS-1023",
+        "productId": "PRD-008",
+        "name": "Cena de picantería arequipeña para grupos",
+        "date": "2026-08-13",
+        "time": "20:00",
+        "providerId": "PRV-007",
+        "status": "completado",
+        "cost": 855,
+        "price": 1260,
+        "confirmationCode": "NP-0813"
+      },
+      {
+        "id": "RS-1024",
+        "productId": "PRD-005",
+        "name": "Traslado hotel → aeropuerto (2 vans)",
+        "date": "2026-08-14",
+        "time": "16:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 170,
+        "price": 300,
+        "confirmationCode": "ME-30902"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000103",
+    "quoteId": "COT-2026-00062",
+    "quoteVersion": 2,
+    "clientId": "CLI-0007",
+    "title": "Convención Minera del Sur — Arequipa 3D/2N (48 pax)",
+    "status": "completada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-09-09",
+    "travelTo": "2026-09-11",
+    "currency": "PEN",
+    "total": 81120,
+    "owner": "U02",
+    "createdAt": "2026-08-06 10:15",
+    "sede": "SED-01",
+    "notes": "Convención gremial. Adelanto 50 % y saldo a 30 días tras el evento.",
+    "passengers": [
+      {
+        "name": "Martín Ugarte Bellido",
+        "doc": "DNI 41787087",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-02",
+        "phone": "987 339 403",
+        "diet": ""
+      },
+      {
+        "name": "Paola Apaza Salas",
+        "doc": "DNI 41795006",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-09-09",
+        "phone": "987 340 440",
+        "diet": ""
+      },
+      {
+        "name": "Raúl Gutiérrez Rodríguez",
+        "doc": "DNI 41802925",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-16",
+        "phone": "987 341 477",
+        "diet": ""
+      },
+      {
+        "name": "Rubén Málaga Quispe",
+        "doc": "DNI 41810844",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-23",
+        "phone": "987 342 514",
+        "diet": ""
+      },
+      {
+        "name": "Alberto Salas Rosas",
+        "doc": "DNI 41818763",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-02",
+        "phone": "987 343 551",
+        "diet": ""
+      },
+      {
+        "name": "Sandra Mostajo Condori",
+        "doc": "DNI 41826682",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-09",
+        "phone": "987 344 588",
+        "diet": ""
+      },
+      {
+        "name": "Lucía Medina Arenas",
+        "doc": "DNI 41834601",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-16",
+        "phone": "987 345 625",
+        "diet": ""
+      },
+      {
+        "name": "Claudia Linares Zegarra",
+        "doc": "DNI 41842520",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-23",
+        "phone": "987 346 662",
+        "diet": ""
+      },
+      {
+        "name": "Juan Cornejo Málaga",
+        "doc": "DNI 41850439",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-02",
+        "phone": "987 347 699",
+        "diet": ""
+      },
+      {
+        "name": "Walter Arenas Paredes",
+        "doc": "DNI 41858358",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-09",
+        "phone": "987 348 736",
+        "diet": ""
+      },
+      {
+        "name": "Carlos Huamán Núñez",
+        "doc": "DNI 41866277",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-16",
+        "phone": "987 349 773",
+        "diet": ""
+      },
+      {
+        "name": "Roxana Choque Benavides",
+        "doc": "DNI 41874196",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-23",
+        "phone": "987 350 810",
+        "diet": ""
+      },
+      {
+        "name": "María Bedoya Torres",
+        "doc": "DNI 41882115",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-02",
+        "phone": "987 351 847",
+        "diet": ""
+      },
+      {
+        "name": "Liliana Mendoza Cornejo",
+        "doc": "DNI 41890034",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-09",
+        "phone": "987 352 884",
+        "diet": ""
+      },
+      {
+        "name": "Enrique Benavides Zúñiga",
+        "doc": "DNI 41897953",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-16",
+        "phone": "987 353 921",
+        "diet": ""
+      },
+      {
+        "name": "Víctor Rosas Gutiérrez",
+        "doc": "DNI 41905872",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-23",
+        "phone": "987 354 958",
+        "diet": ""
+      },
+      {
+        "name": "Alfredo Carpio Mamani",
+        "doc": "DNI 41913791",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-06-02",
+        "phone": "987 355 995",
+        "diet": ""
+      },
+      {
+        "name": "Milagros Portugal Vargas",
+        "doc": "DNI 41921710",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1972-01-09",
+        "phone": "987 356 032",
+        "diet": ""
+      },
+      {
+        "name": "Pilar Ccama Mendoza",
+        "doc": "DNI 41929629",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-08-16",
+        "phone": "987 357 069",
+        "diet": ""
+      },
+      {
+        "name": "Gabriela Mamani Villanueva",
+        "doc": "DNI 41937548",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-03-23",
+        "phone": "987 358 106",
+        "diet": ""
+      },
+      {
+        "name": "César Paredes Linares",
+        "doc": "DNI 41945467",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1993-10-02",
+        "phone": "987 359 143",
+        "diet": ""
+      },
+      {
+        "name": "José Rodríguez Tejada",
+        "doc": "DNI 41953386",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-05-09",
+        "phone": "987 360 180",
+        "diet": ""
+      },
+      {
+        "name": "Percy Begazo Apaza",
+        "doc": "DNI 41961305",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-12-16",
+        "phone": "987 361 217",
+        "diet": ""
+      },
+      {
+        "name": "Rosa Chávez Ccama",
+        "doc": "DNI 41969224",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-07-23",
+        "phone": "987 362 254",
+        "diet": ""
+      },
+      {
+        "name": "Verónica Tejada Rivera",
+        "doc": "DNI 41977143",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-02",
+        "phone": "987 363 291",
+        "diet": ""
+      },
+      {
+        "name": "Paola Zúñiga Bedoya",
+        "doc": "DNI 41985062",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-09-09",
+        "phone": "987 364 328",
+        "diet": ""
+      },
+      {
+        "name": "Raúl Zegarra Pinto",
+        "doc": "DNI 41992981",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-16",
+        "phone": "987 365 365",
+        "diet": ""
+      },
+      {
+        "name": "Rubén Valdivia Medina",
+        "doc": "DNI 42000900",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-23",
+        "phone": "987 366 402",
+        "diet": ""
+      },
+      {
+        "name": "Alberto Postigo Chávez",
+        "doc": "DNI 42008819",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-02",
+        "phone": "987 367 439",
+        "diet": ""
+      },
+      {
+        "name": "Sandra Pinto Flores",
+        "doc": "DNI 42016738",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-09",
+        "phone": "987 368 476",
+        "diet": ""
+      },
+      {
+        "name": "Lucía Villanueva Portugal",
+        "doc": "DNI 42024657",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-16",
+        "phone": "987 369 513",
+        "diet": ""
+      },
+      {
+        "name": "Claudia Torres Pacheco",
+        "doc": "DNI 42032576",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-23",
+        "phone": "987 370 550",
+        "diet": ""
+      },
+      {
+        "name": "Juan Condori Choque",
+        "doc": "DNI 42040495",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-02",
+        "phone": "987 371 587",
+        "diet": ""
+      },
+      {
+        "name": "Walter Herrera Postigo",
+        "doc": "DNI 42048414",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-09",
+        "phone": "987 372 624",
+        "diet": ""
+      },
+      {
+        "name": "Carlos Pacheco Mostajo",
+        "doc": "DNI 42056333",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-16",
+        "phone": "987 373 661",
+        "diet": ""
+      },
+      {
+        "name": "Roxana Rivera Begazo",
+        "doc": "DNI 42064252",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-23",
+        "phone": "987 374 698",
+        "diet": ""
+      },
+      {
+        "name": "María Vargas Delgado",
+        "doc": "DNI 42072171",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-02",
+        "phone": "987 375 735",
+        "diet": ""
+      },
+      {
+        "name": "Liliana Núñez Carpio",
+        "doc": "DNI 42080090",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-09",
+        "phone": "987 376 772",
+        "diet": ""
+      },
+      {
+        "name": "Enrique Quispe Herrera",
+        "doc": "DNI 42088009",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-16",
+        "phone": "987 377 809",
+        "diet": ""
+      },
+      {
+        "name": "Víctor Delgado Huamán",
+        "doc": "DNI 42095928",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-23",
+        "phone": "987 378 846",
+        "diet": ""
+      },
+      {
+        "name": "Alfredo Flores Valdivia",
+        "doc": "DNI 42103847",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-06-02",
+        "phone": "987 379 883",
+        "diet": ""
+      },
+      {
+        "name": "Milagros Apaza Salas",
+        "doc": "DNI 42111766",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1972-01-09",
+        "phone": "987 380 920",
+        "diet": ""
+      },
+      {
+        "name": "Pilar Gutiérrez Rodríguez",
+        "doc": "DNI 42119685",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-08-16",
+        "phone": "987 381 957",
+        "diet": ""
+      },
+      {
+        "name": "Gabriela Málaga Quispe",
+        "doc": "DNI 42127604",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-03-23",
+        "phone": "987 382 994",
+        "diet": ""
+      },
+      {
+        "name": "César Salas Rosas",
+        "doc": "DNI 42135523",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1993-10-02",
+        "phone": "987 383 031",
+        "diet": ""
+      },
+      {
+        "name": "José Mostajo Condori",
+        "doc": "DNI 42143442",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-05-09",
+        "phone": "987 384 068",
+        "diet": ""
+      },
+      {
+        "name": "Percy Medina Arenas",
+        "doc": "DNI 42151361",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-12-16",
+        "phone": "987 385 105",
+        "diet": ""
+      },
+      {
+        "name": "Rosa Linares Zegarra",
+        "doc": "DNI 42159280",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-07-23",
+        "phone": "987 386 142",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1031",
+        "productId": "PRD-007",
+        "name": "Convención ejecutiva Arequipa 3D/2N",
+        "date": "2026-09-09",
+        "time": "10:00",
+        "providerId": "PRV-005",
+        "status": "completado",
+        "cost": 55200,
+        "price": 76320,
+        "confirmationCode": "CDS-EV-0909"
+      },
+      {
+        "id": "RS-1032",
+        "productId": "PRD-002",
+        "name": "Campiña arequipeña y Mansión del Fundador",
+        "date": "2026-09-11",
+        "time": "14:30",
+        "providerId": "PRV-004",
+        "status": "completado",
+        "cost": 3360,
+        "price": 4800,
+        "confirmationCode": "ME-31277"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000104",
+    "quoteId": "COT-2026-00063",
+    "quoteVersion": 1,
+    "clientId": "CLI-0003",
+    "title": "Incentivo fuerza de ventas — Puno y Titicaca (16 pax)",
+    "status": "en_operacion",
+    "channel": "Corporativo",
+    "travelFrom": "2026-09-28",
+    "travelTo": "2026-09-30",
+    "currency": "PEN",
+    "total": 21600,
+    "owner": "U09",
+    "createdAt": "2026-09-03 12:40",
+    "sede": "SED-01",
+    "notes": "Premio a los 16 mejores vendedores del año. Cena de cierre con espectáculo el 29/09.",
+    "passengers": [
+      {
+        "name": "Ricardo Salas Mostajo",
+        "doc": "DNI 41891816",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-09-05",
+        "phone": "959 352 504",
+        "diet": ""
+      },
+      {
+        "name": "Diana Herrera Tejada",
+        "doc": "DNI 41899735",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-12",
+        "phone": "959 353 541",
+        "diet": ""
+      },
+      {
+        "name": "Raúl Paredes Núñez",
+        "doc": "DNI 41907654",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-19",
+        "phone": "959 354 578",
+        "diet": ""
+      },
+      {
+        "name": "Víctor Portugal Zegarra",
+        "doc": "DNI 41915573",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-26",
+        "phone": "959 355 615",
+        "diet": ""
+      },
+      {
+        "name": "Fiorella Ccama Málaga",
+        "doc": "DNI 41923492",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-05",
+        "phone": "959 356 652",
+        "diet": ""
+      },
+      {
+        "name": "Milagros Mamani Paredes",
+        "doc": "DNI 41931411",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-12",
+        "phone": "959 357 689",
+        "diet": ""
+      },
+      {
+        "name": "Pilar Paredes Núñez",
+        "doc": "DNI 41939330",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-19",
+        "phone": "959 358 726",
+        "diet": ""
+      },
+      {
+        "name": "Miguel Rodríguez Benavides",
+        "doc": "DNI 41947249",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-26",
+        "phone": "959 359 763",
+        "diet": ""
+      },
+      {
+        "name": "César Begazo Torres",
+        "doc": "DNI 41955168",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-05",
+        "phone": "959 360 800",
+        "diet": ""
+      },
+      {
+        "name": "José Chávez Cornejo",
+        "doc": "DNI 41963087",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-12",
+        "phone": "959 361 837",
+        "diet": ""
+      },
+      {
+        "name": "Jessica Tejada Zúñiga",
+        "doc": "DNI 41971006",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-19",
+        "phone": "959 362 874",
+        "diet": ""
+      },
+      {
+        "name": "Rosa Zúñiga Gutiérrez",
+        "doc": "DNI 41978925",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-26",
+        "phone": "959 363 911",
+        "diet": ""
+      },
+      {
+        "name": "Verónica Zegarra Mamani",
+        "doc": "DNI 41986844",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-05",
+        "phone": "959 364 948",
+        "diet": ""
+      },
+      {
+        "name": "Daniel Valdivia Vargas",
+        "doc": "DNI 41994763",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-12",
+        "phone": "959 365 985",
+        "diet": ""
+      },
+      {
+        "name": "Raúl Postigo Mendoza",
+        "doc": "DNI 42002682",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-19",
+        "phone": "959 366 022",
+        "diet": ""
+      },
+      {
+        "name": "Rubén Pinto Villanueva",
+        "doc": "DNI 42010601",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-06-26",
+        "phone": "959 367 059",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1041",
+        "productId": "PRD-006",
+        "name": "Incentivo Puno y Lago Titicaca 3D/2N",
+        "date": "2026-09-28",
+        "time": "07:00",
+        "providerId": "PRV-003",
+        "status": "confirmado",
+        "cost": 15680,
+        "price": 21600,
+        "confirmationCode": "SPI-77104"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000105",
+    "quoteId": "COT-2026-00064",
+    "quoteVersion": 1,
+    "clientId": "CLI-0005",
+    "title": "Visita de directorio — Arequipa y Colca (8 pax)",
+    "status": "confirmada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-10-06",
+    "travelTo": "2026-10-09",
+    "currency": "PEN",
+    "total": 8440,
+    "owner": "U10",
+    "createdAt": "2026-09-12 09:30",
+    "sede": "SED-02",
+    "notes": "Directorio en pleno. Vans separadas para directores; factura a 30 días.",
+    "passengers": [
+      {
+        "name": "Augusto Olaechea Prado",
+        "doc": "DNI 41996545",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-08",
+        "phone": "987 365 605",
+        "diet": ""
+      },
+      {
+        "name": "Beatriz Montori Vega",
+        "doc": "DNI 42004464",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-15",
+        "phone": "987 366 642",
+        "diet": ""
+      },
+      {
+        "name": "Ernesto Fuller Castañeda",
+        "doc": "DNI 42012383",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-22",
+        "phone": "987 367 679",
+        "diet": ""
+      },
+      {
+        "name": "Inés Rey de Castro Lora",
+        "doc": "DNI 42020302",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-01",
+        "phone": "987 368 716",
+        "diet": ""
+      },
+      {
+        "name": "Karina Condori Torres",
+        "doc": "DNI 42028221",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-08",
+        "phone": "987 369 753",
+        "diet": ""
+      },
+      {
+        "name": "Sandra Herrera Cornejo",
+        "doc": "DNI 42036140",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-15",
+        "phone": "987 370 790",
+        "diet": ""
+      },
+      {
+        "name": "Ricardo Pacheco Zúñiga",
+        "doc": "DNI 42044059",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-22",
+        "phone": "987 371 827",
+        "diet": ""
+      },
+      {
+        "name": "Gustavo Rivera Gutiérrez",
+        "doc": "DNI 42051978",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-01",
+        "phone": "987 372 864",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1051",
+        "productId": "PRD-005",
+        "name": "Traslado aeropuerto → hotel (2 vans)",
+        "date": "2026-10-06",
+        "time": "09:15",
+        "providerId": "PRV-004",
+        "status": "confirmado",
+        "cost": 170,
+        "price": 300,
+        "confirmationCode": "ME-31840"
+      },
+      {
+        "id": "RS-1052",
+        "productId": "PRD-001",
+        "name": "Arequipa City Tour y Monasterio de Santa Catalina",
+        "date": "2026-10-06",
+        "time": "15:00",
+        "providerId": "PRV-006",
+        "status": "confirmado",
+        "cost": 680,
+        "price": 960,
+        "confirmationCode": "AG-0610"
+      },
+      {
+        "id": "RS-1053",
+        "productId": "PRD-003",
+        "name": "Cañón del Colca 2D/1N ejecutivo",
+        "date": "2026-10-07",
+        "time": "06:00",
+        "providerId": "PRV-002",
+        "status": "confirmado",
+        "cost": 4160,
+        "price": 5760,
+        "confirmationCode": "CL-24611"
+      },
+      {
+        "id": "RS-1054",
+        "productId": "PRD-008",
+        "name": "Cena de picantería arequipeña para grupos",
+        "date": "2026-10-08",
+        "time": "19:30",
+        "providerId": "PRV-007",
+        "status": "confirmado",
+        "cost": 760,
+        "price": 1120,
+        "confirmationCode": "NP-1008"
+      },
+      {
+        "id": "RS-1055",
+        "productId": "PRD-005",
+        "name": "Traslado hotel → aeropuerto (2 vans)",
+        "date": "2026-10-09",
+        "time": "10:00",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 170,
+        "price": 300,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000106",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0004",
+    "title": "Viaje de bienestar — Colca 2D/1N (22 pax)",
+    "status": "confirmada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-10-17",
+    "travelTo": "2026-10-18",
+    "currency": "PEN",
+    "total": 15840,
+    "owner": "U03",
+    "createdAt": "2026-09-08 15:10",
+    "sede": "SED-01",
+    "notes": "Programa de bienestar para personal de planta. Adelanto 30 %.",
+    "passengers": [
+      {
+        "name": "Lucía Tejada Carpio",
+        "doc": "DNI 42101274",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-11",
+        "phone": "959 378 706",
+        "diet": ""
+      },
+      {
+        "name": "Javier Málaga Cornejo",
+        "doc": "DNI 42109193",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-18",
+        "phone": "959 379 743",
+        "diet": ""
+      },
+      {
+        "name": "Katherine Salas Zúñiga",
+        "doc": "DNI 42117112",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-25",
+        "phone": "959 380 780",
+        "diet": ""
+      },
+      {
+        "name": "Silvia Mostajo Gutiérrez",
+        "doc": "DNI 42125031",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-04",
+        "phone": "959 381 817",
+        "diet": ""
+      },
+      {
+        "name": "Fiorella Medina Mamani",
+        "doc": "DNI 42132950",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-11",
+        "phone": "959 382 854",
+        "diet": ""
+      },
+      {
+        "name": "Fernando Linares Vargas",
+        "doc": "DNI 42140869",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-18",
+        "phone": "959 383 891",
+        "diet": ""
+      },
+      {
+        "name": "Marco Cornejo Mendoza",
+        "doc": "DNI 42148788",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-25",
+        "phone": "959 384 928",
+        "diet": ""
+      },
+      {
+        "name": "Miguel Arenas Villanueva",
+        "doc": "DNI 42156707",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-04",
+        "phone": "959 385 965",
+        "diet": ""
+      },
+      {
+        "name": "Mónica Huamán Linares",
+        "doc": "DNI 42164626",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-11",
+        "phone": "959 386 002",
+        "diet": ""
+      },
+      {
+        "name": "Ana Choque Tejada",
+        "doc": "DNI 42172545",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-18",
+        "phone": "959 387 039",
+        "diet": ""
+      },
+      {
+        "name": "Jessica Bedoya Apaza",
+        "doc": "DNI 42180464",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-25",
+        "phone": "959 388 076",
+        "diet": ""
+      },
+      {
+        "name": "Luis Mendoza Ccama",
+        "doc": "DNI 42188383",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-04",
+        "phone": "959 389 113",
+        "diet": ""
+      },
+      {
+        "name": "Eduardo Benavides Rivera",
+        "doc": "DNI 42196302",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-11",
+        "phone": "959 390 150",
+        "diet": ""
+      },
+      {
+        "name": "Daniel Rosas Bedoya",
+        "doc": "DNI 42204221",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-06-18",
+        "phone": "959 391 187",
+        "diet": ""
+      },
+      {
+        "name": "Elizabeth Carpio Pinto",
+        "doc": "DNI 42212140",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1972-01-25",
+        "phone": "959 392 224",
+        "diet": ""
+      },
+      {
+        "name": "Yesenia Portugal Medina",
+        "doc": "DNI 42220059",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-08-04",
+        "phone": "959 393 261",
+        "diet": ""
+      },
+      {
+        "name": "Karina Ccama Chávez",
+        "doc": "DNI 42227978",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-03-11",
+        "phone": "959 394 298",
+        "diet": ""
+      },
+      {
+        "name": "Óscar Mamani Flores",
+        "doc": "DNI 42235897",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1993-10-18",
+        "phone": "959 395 335",
+        "diet": ""
+      },
+      {
+        "name": "Ricardo Paredes Portugal",
+        "doc": "DNI 42243816",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-05-25",
+        "phone": "959 396 372",
+        "diet": ""
+      },
+      {
+        "name": "Gustavo Rodríguez Pacheco",
+        "doc": "DNI 42251735",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-12-04",
+        "phone": "959 397 409",
+        "diet": ""
+      },
+      {
+        "name": "Patricia Begazo Choque",
+        "doc": "DNI 42259654",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-07-11",
+        "phone": "959 398 446",
+        "diet": ""
+      },
+      {
+        "name": "Diana Chávez Postigo",
+        "doc": "DNI 42267573",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-18",
+        "phone": "959 399 483",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1061",
+        "productId": "PRD-003",
+        "name": "Cañón del Colca 2D/1N ejecutivo",
+        "date": "2026-10-17",
+        "time": "06:00",
+        "providerId": "PRV-002",
+        "status": "confirmado",
+        "cost": 11440,
+        "price": 15840,
+        "confirmationCode": "CL-24790"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000107",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0008",
+    "title": "Reunión de gerentes regionales — Arequipa (12 pax)",
+    "status": "pendiente_pago",
+    "channel": "Corporativo",
+    "travelFrom": "2026-10-22",
+    "travelTo": "2026-10-23",
+    "currency": "PEN",
+    "total": 3570,
+    "owner": "U04",
+    "createdAt": "2026-09-24 11:45",
+    "sede": "SED-02",
+    "notes": "Se confirma al recibir el pago total (cliente sin línea de crédito).",
+    "passengers": [
+      {
+        "name": "Paola Vizcarra Montes",
+        "doc": "DNI 42206003",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-14",
+        "phone": "987 391 807",
+        "diet": "Sin gluten"
+      },
+      {
+        "name": "Paola Portugal Vargas",
+        "doc": "DNI 42213922",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-21",
+        "phone": "987 392 844",
+        "diet": ""
+      },
+      {
+        "name": "Elizabeth Ccama Mendoza",
+        "doc": "DNI 42221841",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-28",
+        "phone": "987 393 881",
+        "diet": "Sin gluten"
+      },
+      {
+        "name": "Yesenia Mamani Villanueva",
+        "doc": "DNI 42229760",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-07",
+        "phone": "987 394 918",
+        "diet": ""
+      },
+      {
+        "name": "Alberto Paredes Linares",
+        "doc": "DNI 42237679",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-14",
+        "phone": "987 395 955",
+        "diet": "Sin gluten"
+      },
+      {
+        "name": "Óscar Rodríguez Tejada",
+        "doc": "DNI 42245598",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-21",
+        "phone": "987 396 992",
+        "diet": ""
+      },
+      {
+        "name": "Ricardo Begazo Apaza",
+        "doc": "DNI 42253517",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-28",
+        "phone": "987 397 029",
+        "diet": "Sin gluten"
+      },
+      {
+        "name": "Claudia Chávez Ccama",
+        "doc": "DNI 42261436",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-07",
+        "phone": "987 398 066",
+        "diet": ""
+      },
+      {
+        "name": "Patricia Tejada Rivera",
+        "doc": "DNI 42269355",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-14",
+        "phone": "987 399 103",
+        "diet": "Sin gluten"
+      },
+      {
+        "name": "Diana Zúñiga Bedoya",
+        "doc": "DNI 42277274",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-21",
+        "phone": "987 400 140",
+        "diet": ""
+      },
+      {
+        "name": "Carlos Zegarra Pinto",
+        "doc": "DNI 42285193",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-28",
+        "phone": "987 401 177",
+        "diet": "Sin gluten"
+      },
+      {
+        "name": "Hugo Valdivia Medina",
+        "doc": "DNI 42293112",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-07",
+        "phone": "987 402 214",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1071",
+        "productId": "PRD-005",
+        "name": "Traslado aeropuerto → hotel (3 vans)",
+        "date": "2026-10-22",
+        "time": "09:40",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 255,
+        "price": 450,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-1072",
+        "productId": "PRD-001",
+        "name": "Arequipa City Tour y Monasterio de Santa Catalina",
+        "date": "2026-10-22",
+        "time": "15:00",
+        "providerId": "PRV-006",
+        "status": "pendiente",
+        "cost": 1020,
+        "price": 1440,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-1073",
+        "productId": "PRD-008",
+        "name": "Cena de picantería arequipeña para grupos",
+        "date": "2026-10-22",
+        "time": "20:00",
+        "providerId": "PRV-007",
+        "status": "pendiente",
+        "cost": 1140,
+        "price": 1680,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000108",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0006",
+    "title": "Lanzamiento de producto — city tour y cena (30 pax)",
+    "status": "pendiente_proveedor",
+    "channel": "Corporativo",
+    "travelFrom": "2026-10-14",
+    "travelTo": "2026-10-14",
+    "currency": "PEN",
+    "total": 7800,
+    "owner": "U09",
+    "createdAt": "2026-09-10 10:05",
+    "sede": "SED-01",
+    "notes": "Médicos invitados al lanzamiento. Falta confirmar privatización de la picantería.",
+    "passengers": [
+      {
+        "name": "Jimena Arenas Villanueva",
+        "doc": "DNI 42310732",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-17",
+        "phone": "959 404 908",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Liliana Torres Tejada",
+        "doc": "DNI 42318651",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-24",
+        "phone": "959 405 945",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Katherine Condori Apaza",
+        "doc": "DNI 42326570",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-03",
+        "phone": "959 406 982",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Víctor Herrera Ccama",
+        "doc": "DNI 42334489",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-10",
+        "phone": "959 407 019",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Alfredo Pacheco Rivera",
+        "doc": "DNI 42342408",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-17",
+        "phone": "959 408 056",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Fernando Rivera Bedoya",
+        "doc": "DNI 42350327",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-24",
+        "phone": "959 409 093",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Pilar Vargas Pinto",
+        "doc": "DNI 42358246",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-03",
+        "phone": "959 410 130",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Gabriela Núñez Medina",
+        "doc": "DNI 42366165",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-10",
+        "phone": "959 411 167",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Mónica Quispe Chávez",
+        "doc": "DNI 42374084",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-17",
+        "phone": "959 412 204",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "José Delgado Flores",
+        "doc": "DNI 42382003",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-24",
+        "phone": "959 413 241",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Percy Flores Portugal",
+        "doc": "DNI 42389922",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-03",
+        "phone": "959 414 278",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Luis Apaza Pacheco",
+        "doc": "DNI 42397841",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-06-10",
+        "phone": "959 415 315",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Verónica Gutiérrez Choque",
+        "doc": "DNI 42405760",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1972-01-17",
+        "phone": "959 416 352",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Paola Málaga Postigo",
+        "doc": "DNI 42413679",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-08-24",
+        "phone": "959 417 389",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Elizabeth Salas Mostajo",
+        "doc": "DNI 42421598",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-03-03",
+        "phone": "959 418 426",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Rubén Mostajo Begazo",
+        "doc": "DNI 42429517",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1993-10-10",
+        "phone": "959 419 463",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Alberto Medina Delgado",
+        "doc": "DNI 42437436",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-05-17",
+        "phone": "959 420 500",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Óscar Linares Carpio",
+        "doc": "DNI 42445355",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-12-24",
+        "phone": "959 421 537",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Lucía Cornejo Herrera",
+        "doc": "DNI 42453274",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-07-03",
+        "phone": "959 422 574",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Claudia Arenas Huamán",
+        "doc": "DNI 42461193",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-10",
+        "phone": "959 423 611",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Patricia Huamán Valdivia",
+        "doc": "DNI 42469112",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-09-17",
+        "phone": "959 424 648",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Walter Choque Salas",
+        "doc": "DNI 42477031",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-24",
+        "phone": "959 425 685",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Carlos Bedoya Rodríguez",
+        "doc": "DNI 42484950",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-03",
+        "phone": "959 426 722",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Hugo Mendoza Quispe",
+        "doc": "DNI 42492869",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-10",
+        "phone": "959 427 759",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "María Benavides Rosas",
+        "doc": "DNI 42500788",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-17",
+        "phone": "959 428 796",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Liliana Rosas Condori",
+        "doc": "DNI 42508707",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-24",
+        "phone": "959 429 833",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Katherine Carpio Arenas",
+        "doc": "DNI 42516626",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-03",
+        "phone": "959 430 870",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Víctor Portugal Zegarra",
+        "doc": "DNI 42524545",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-10",
+        "phone": "959 431 907",
+        "diet": "Vegetariano"
+      },
+      {
+        "name": "Alfredo Ccama Málaga",
+        "doc": "DNI 42532464",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-17",
+        "phone": "959 432 944",
+        "diet": "Sin lactosa"
+      },
+      {
+        "name": "Fernando Mamani Paredes",
+        "doc": "DNI 42540383",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-24",
+        "phone": "959 433 981",
+        "diet": "Vegetariano"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1081",
+        "productId": "PRD-001",
+        "name": "Arequipa City Tour y Monasterio de Santa Catalina",
+        "date": "2026-10-14",
+        "time": "15:00",
+        "providerId": "PRV-006",
+        "status": "confirmado",
+        "cost": 2550,
+        "price": 3600,
+        "confirmationCode": "AG-1410"
+      },
+      {
+        "id": "RS-1082",
+        "productId": "PRD-008",
+        "name": "Cena de picantería arequipeña para grupos",
+        "date": "2026-10-14",
+        "time": "20:00",
+        "providerId": "PRV-007",
+        "status": "solicitado",
+        "cost": 2850,
+        "price": 4200,
+        "confirmationCode": ""
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000109",
+    "quoteId": "COT-2026-00065",
+    "quoteVersion": 1,
+    "clientId": "CLI-0001",
+    "title": "Incentivo supervisores destacados — Puno y Titicaca (10 pax)",
+    "status": "confirmada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-11-12",
+    "travelTo": "2026-11-14",
+    "currency": "PEN",
+    "total": 13500,
+    "owner": "U03",
+    "createdAt": "2026-09-23 17:30",
+    "sede": "SED-01",
+    "notes": "Aprobado por gerencia de RR. HH. en el portal corporativo.",
+    "passengers": [
+      {
+        "name": "Luis Zúñiga Torres",
+        "doc": "DNI 42415461",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-20",
+        "phone": "959 417 009",
+        "diet": ""
+      },
+      {
+        "name": "Marleny Ccama Flores",
+        "doc": "DNI 42423380",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-27",
+        "phone": "959 418 046",
+        "diet": ""
+      },
+      {
+        "name": "Óscar Begazo Pinto",
+        "doc": "DNI 42431299",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-06",
+        "phone": "959 419 083",
+        "diet": ""
+      },
+      {
+        "name": "Rubén Linares Medina",
+        "doc": "DNI 42439218",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-13",
+        "phone": "959 420 120",
+        "diet": ""
+      },
+      {
+        "name": "Alberto Cornejo Chávez",
+        "doc": "DNI 42447137",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-20",
+        "phone": "959 421 157",
+        "diet": ""
+      },
+      {
+        "name": "Sandra Arenas Flores",
+        "doc": "DNI 42455056",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-27",
+        "phone": "959 422 194",
+        "diet": ""
+      },
+      {
+        "name": "Lucía Huamán Portugal",
+        "doc": "DNI 42462975",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-06",
+        "phone": "959 423 231",
+        "diet": ""
+      },
+      {
+        "name": "Claudia Choque Pacheco",
+        "doc": "DNI 42470894",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-13",
+        "phone": "959 424 268",
+        "diet": ""
+      },
+      {
+        "name": "Juan Bedoya Choque",
+        "doc": "DNI 42478813",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-20",
+        "phone": "959 425 305",
+        "diet": ""
+      },
+      {
+        "name": "Walter Mendoza Postigo",
+        "doc": "DNI 42486732",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-27",
+        "phone": "959 426 342",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1091",
+        "productId": "PRD-006",
+        "name": "Incentivo Puno y Lago Titicaca 3D/2N",
+        "date": "2026-11-12",
+        "time": "07:00",
+        "providerId": "PRV-003",
+        "status": "confirmado",
+        "cost": 9800,
+        "price": 13500,
+        "confirmationCode": "SPI-77391"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000110",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0009",
+    "title": "Integración anual — Colca 2D/1N (25 pax)",
+    "status": "cancelada",
+    "channel": "Corporativo",
+    "travelFrom": "2026-09-19",
+    "travelTo": "2026-09-20",
+    "currency": "PEN",
+    "total": 18000,
+    "owner": "U11",
+    "createdAt": "2026-08-05 09:50",
+    "sede": "SED-01",
+    "notes": "Cancelada 30 días antes: sin penalidad según política de grupos.",
+    "passengers": [
+      {
+        "name": "Raúl Delgado Zúñiga",
+        "doc": "DNI 42520190",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-23",
+        "phone": "959 430 110",
+        "diet": ""
+      },
+      {
+        "name": "Javier Mamani Flores",
+        "doc": "DNI 42528109",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1981-10-02",
+        "phone": "959 431 147",
+        "diet": ""
+      },
+      {
+        "name": "Enrique Paredes Portugal",
+        "doc": "DNI 42536028",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1988-05-09",
+        "phone": "959 432 184",
+        "diet": ""
+      },
+      {
+        "name": "Víctor Rodríguez Pacheco",
+        "doc": "DNI 42543947",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1995-12-16",
+        "phone": "959 433 221",
+        "diet": ""
+      },
+      {
+        "name": "Fiorella Begazo Choque",
+        "doc": "DNI 42551866",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1978-07-23",
+        "phone": "959 434 258",
+        "diet": ""
+      },
+      {
+        "name": "Milagros Chávez Postigo",
+        "doc": "DNI 42559785",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1985-02-02",
+        "phone": "959 435 295",
+        "diet": ""
+      },
+      {
+        "name": "Pilar Tejada Mostajo",
+        "doc": "DNI 42567704",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1992-09-09",
+        "phone": "959 436 332",
+        "diet": ""
+      },
+      {
+        "name": "Miguel Zúñiga Begazo",
+        "doc": "DNI 42575623",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1975-04-16",
+        "phone": "959 437 369",
+        "diet": ""
+      },
+      {
+        "name": "César Zegarra Delgado",
+        "doc": "DNI 42583542",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1982-11-23",
+        "phone": "959 438 406",
+        "diet": ""
+      },
+      {
+        "name": "José Valdivia Carpio",
+        "doc": "DNI 42591461",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1989-06-02",
+        "phone": "959 439 443",
+        "diet": ""
+      },
+      {
+        "name": "Jessica Postigo Herrera",
+        "doc": "DNI 42599380",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1972-01-09",
+        "phone": "959 440 480",
+        "diet": ""
+      },
+      {
+        "name": "Rosa Pinto Huamán",
+        "doc": "DNI 42607299",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1979-08-16",
+        "phone": "959 441 517",
+        "diet": ""
+      },
+      {
+        "name": "Verónica Villanueva Valdivia",
+        "doc": "DNI 42615218",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1986-03-23",
+        "phone": "959 442 554",
+        "diet": ""
+      },
+      {
+        "name": "Daniel Torres Salas",
+        "doc": "DNI 42623137",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1993-10-02",
+        "phone": "959 443 591",
+        "diet": ""
+      },
+      {
+        "name": "Raúl Condori Rodríguez",
+        "doc": "DNI 42631056",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-05-09",
+        "phone": "959 444 628",
+        "diet": ""
+      },
+      {
+        "name": "Rubén Herrera Quispe",
+        "doc": "DNI 42638975",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1983-12-16",
+        "phone": "959 445 665",
+        "diet": ""
+      },
+      {
+        "name": "Karina Pacheco Rosas",
+        "doc": "DNI 42646894",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1990-07-23",
+        "phone": "959 446 702",
+        "diet": ""
+      },
+      {
+        "name": "Sandra Rivera Condori",
+        "doc": "DNI 42654813",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1973-02-02",
+        "phone": "959 447 739",
+        "diet": ""
+      },
+      {
+        "name": "Lucía Vargas Arenas",
+        "doc": "DNI 42662732",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1980-09-09",
+        "phone": "959 448 776",
+        "diet": ""
+      },
+      {
+        "name": "Gustavo Núñez Zegarra",
+        "doc": "DNI 42670651",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1987-04-16",
+        "phone": "959 449 813",
+        "diet": ""
+      },
+      {
+        "name": "Juan Quispe Málaga",
+        "doc": "DNI 42678570",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1994-11-23",
+        "phone": "959 450 850",
+        "diet": ""
+      },
+      {
+        "name": "Walter Delgado Paredes",
+        "doc": "DNI 42686489",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1977-06-02",
+        "phone": "959 451 887",
+        "diet": ""
+      },
+      {
+        "name": "Carmen Flores Núñez",
+        "doc": "DNI 42694408",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1984-01-09",
+        "phone": "959 452 924",
+        "diet": ""
+      },
+      {
+        "name": "Roxana Apaza Benavides",
+        "doc": "DNI 42702327",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1991-08-16",
+        "phone": "959 453 961",
+        "diet": ""
+      },
+      {
+        "name": "María Gutiérrez Torres",
+        "doc": "DNI 42710246",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-03-23",
+        "phone": "959 454 998",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1101",
+        "productId": "PRD-003",
+        "name": "Cañón del Colca 2D/1N ejecutivo",
+        "date": "2026-09-19",
+        "time": "06:00",
+        "providerId": "PRV-002",
+        "status": "cancelado",
+        "cost": 13000,
+        "price": 18000,
+        "confirmationCode": "CL-24302"
+      }
+    ],
+    "cancelReason": "Postergación por cierre de campaña agrícola",
+    "cancelledAt": "2026-08-20 12:00"
+  },
+  {
+    "id": "RES-2026-000111",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0010",
+    "title": "Andía — Colca 2D/1N ejecutivo (2 pax)",
+    "status": "completada",
+    "channel": "Directo",
+    "travelFrom": "2026-08-22",
+    "travelTo": "2026-08-23",
+    "currency": "PEN",
+    "total": 1580,
+    "owner": "U03",
+    "createdAt": "2026-08-02 18:20",
+    "sede": "SED-01",
+    "notes": "Cliente recurrente; pago con tarjeta.",
+    "passengers": [
+      {
+        "name": "Roberto Andía Valencia",
+        "doc": "DNI 29634518",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1974-02-19",
+        "phone": "959 280 117",
+        "diet": ""
+      },
+      {
+        "name": "Cecilia Bustamante de Andía",
+        "doc": "DNI 29711840",
+        "type": "ADT",
+        "nationality": "Peruana",
+        "birth": "1976-09-08",
+        "phone": "959 280 118",
+        "diet": "Vegetariano"
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1111",
+        "productId": "PRD-003",
+        "name": "Cañón del Colca 2D/1N ejecutivo",
+        "date": "2026-08-22",
+        "time": "06:00",
+        "providerId": "PRV-002",
+        "status": "completado",
+        "cost": 1040,
+        "price": 1580,
+        "confirmationCode": "CL-24350"
+      }
+    ]
+  },
+  {
+    "id": "RES-2026-000112",
+    "quoteId": null,
+    "quoteVersion": null,
+    "clientId": "CLI-0011",
+    "title": "Schulz — Arequipa ejecutivo y Colca (1 pax)",
+    "status": "borrador",
+    "channel": "Directo",
+    "travelFrom": "2026-10-25",
+    "travelTo": "2026-10-27",
+    "currency": "USD",
+    "total": 298,
+    "owner": "U09",
+    "createdAt": "2026-09-27 10:40",
+    "sede": "SED-01",
+    "notes": "Visita técnica a proveedores mineros; pendiente de aprobar COT-2026-00068.",
+    "passengers": [
+      {
+        "name": "Hannah Schulz",
+        "doc": "Pasaporte C7K33L901",
+        "type": "ADT",
+        "nationality": "Alemana",
+        "birth": "1983-11-04",
+        "phone": "+49 89 5550 1724",
+        "diet": ""
+      }
+    ],
+    "services": [
+      {
+        "id": "RS-1121",
+        "productId": "PRD-005",
+        "name": "Traslado ejecutivo aeropuerto Rodríguez Ballón",
+        "date": "2026-10-25",
+        "time": "08:50",
+        "providerId": "PRV-004",
+        "status": "pendiente",
+        "cost": 23,
+        "price": 45,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-1122",
+        "productId": "PRD-001",
+        "name": "Arequipa City Tour y Monasterio de Santa Catalina",
+        "date": "2026-10-25",
+        "time": "14:00",
+        "providerId": "PRV-006",
+        "status": "pendiente",
+        "cost": 23,
+        "price": 38,
+        "confirmationCode": ""
+      },
+      {
+        "id": "RS-1123",
+        "productId": "PRD-003",
+        "name": "Cañón del Colca 2D/1N ejecutivo",
+        "date": "2026-10-26",
+        "time": "06:00",
+        "providerId": "PRV-002",
+        "status": "pendiente",
+        "cost": 140,
+        "price": 215,
+        "confirmationCode": ""
+      }
+    ]
+  }
+]

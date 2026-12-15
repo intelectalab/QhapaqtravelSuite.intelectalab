@@ -8,6 +8,7 @@ use App\Domain\B2bPortal\Support\B2bAccount;
 use App\Domain\B2bPortal\Support\B2bCatalog;
 use App\Domain\Booking\Actions\Support\ServicesFromQuoteItem;
 use App\Domain\Booking\Support\PassengerDocument;
+use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Catalog\Support\RateResolver;
 use App\Domain\Channels\Support\B2bCredit;
 use App\Domain\Crm\Support\CodeSequence;
@@ -188,12 +189,7 @@ final class B2bBooking
         }
 
         if ($departureId) {
-            $pax = (int) $quote['seats'];
-            DB::table('catalog_product_departures')->where('id', $departureId)->update([
-                'sold' => DB::raw("sold + {$pax}"),
-                'status' => DB::raw("case when sold + {$pax} >= capacity then 'completa' else status end"),
-                'updated_by' => $userId,
-            ]);
+            DepartureSeats::take((string) $departureId, (int) $quote['seats'], (string) $userId);
         }
 
         return $codes;

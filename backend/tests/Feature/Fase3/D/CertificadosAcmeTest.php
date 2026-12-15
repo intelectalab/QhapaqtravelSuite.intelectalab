@@ -28,9 +28,9 @@ function acmeReady(): FakeAcmeServer
         'certificates.challenge_dir' => $root.'/acme',
         'certificates.certificates_dir' => $root.'/certificados',
         'certificates.poll_attempts' => 3,
-        'sites.domain' => 'rutamatriz.test',
+        'sites.domain' => 'kipucontrol.test',
     ]);
-    app(AcmeSettings::class)->save(['email' => 'ssl@rutamatriz.test', 'account_key' => null, 'account_url' => null], null);
+    app(AcmeSettings::class)->save(['email' => 'ssl@kipucontrol.test', 'account_key' => null, 'account_url' => null], null);
     $dns = new FakeDnsResolver;
     app()->instance(DnsResolver::class, $dns);
     app()->instance(FakeDnsResolver::class, $dns);
@@ -82,8 +82,8 @@ it('con el emisor real (ACME HTTP-01) un dominio verificado obtiene su certifica
 
     $created = $this->postJson('/api/v1/cms/domains', ['host' => $host])->assertOk()->json('data');
     $txt = collect($created['dns'])->firstWhere('type', 'TXT');
-    expect($txt['name'])->toBe("_rutamatriz-verify.{$host}")
-        ->and(collect($created['dns'])->firstWhere('role', 'apuntar'))->toMatchArray(['type' => 'CNAME', 'value' => 'sites.rutamatriz.test']);
+    expect($txt['name'])->toBe("_kipucontrol-verify.{$host}")
+        ->and(collect($created['dns'])->firstWhere('role', 'apuntar'))->toMatchArray(['type' => 'CNAME', 'value' => 'sites.kipucontrol.test']);
 
     app(FakeDnsResolver::class)->put($txt['name'], '"'.$txt['value'].'"');
     $this->postJson("/api/v1/cms/domains/{$created['id']}/verify")->assertOk()->assertJsonPath('data.status', 'verificado')->assertJsonPath('data.ssl_status', 'emitido');
@@ -125,7 +125,7 @@ it('un fallo deja el SSL en error con el motivo en last_error, avisa a la agenci
     $server->mode = 'invalid';
     $host = 'tours-'.Str::lower(Str::random(6)).'.example.com';
     $domain = acmeDomain($host, ['status' => 'pendiente_dns']);
-    app(FakeDnsResolver::class)->put("_rutamatriz-verify.{$host}", 'rutamatriz-verify='.$domain->verify_token);
+    app(FakeDnsResolver::class)->put("_kipucontrol-verify.{$host}", 'kipucontrol-verify='.$domain->verify_token);
     actingAsSeed('U02');
 
     $this->postJson("/api/v1/cms/domains/{$domain->id}/verify")->assertOk()->assertJsonPath('data.ssl_status', 'error')->assertJsonPath('data.error', fn ($error) => str_contains((string) $error, 'no pudo validar el dominio'));
@@ -135,6 +135,12 @@ it('un fallo deja el SSL en error con el motivo en last_error, avisa a la agenci
         ->and($row->ssl_status)->toBe('error')
         ->and($row->last_error)->toContain('apunte a nuestro servidor')->toContain('Connection refused')
         ->and(acmeHealthTitles())->toContain("No se pudo emitir el certificado de {$host}");
+
+    $server->mode = 'ok';
+    $this->postJson("/api/v1/cms/domains/{$domain->id}/verify")->assertOk()->assertJsonPath('data.ssl_status', 'emitido')->assertJsonPath('data.error', null);
+    expect(acmeRow($domain->id))->ssl_status->toBe('emitido')->last_error->toBeNull()
+        ->and(withinTenant(tenantA(), fn () => DB::table('audit_events')->where('entity', 'Dominio')->where('entity_id', $host)->where('action', 'reintentar_ssl')->count()))->toBe(1);
+    expect($this->postJson("/api/v1/cms/domains/{$domain->id}/verify"))->toBeApiError(409, 'VT-11');
 
     $console = 'consola-'.Str::lower(Str::random(6)).'.example.com';
     DB::connection('pgsql_platform')->table('cms_site_domains')->insert(['id' => (string) Str::uuid7(), 'tenant_id' => tenantA()->getKey(), 'host' => $console, 'purpose' => 'principal', 'status' => 'verificado', 'verified_at' => now(), 'verify_token' => 'tok-consola-1234', 'ssl_status' => 'error', 'last_error' => 'El emisor no pudo validar el dominio.']);
@@ -170,6 +176,6 @@ it('sin el TXT de verificaciÃ³n el dominio sigue esperando y el mensaje dice quÃ
     $check = app(DomainProvisioner::class)->verify((string) $domain->host, (string) $domain->verify_token);
 
     expect($check['ok'])->toBeFalse()
-        ->and($check['error'])->toContain("_rutamatriz-verify.{$domain->host}")->toContain('rutamatriz-verify='.$domain->verify_token);
+        ->and($check['error'])->toContain("_kipucontrol-verify.{$domain->host}")->toContain('kipucontrol-verify='.$domain->verify_token);
     Http::assertNothingSent();
 });

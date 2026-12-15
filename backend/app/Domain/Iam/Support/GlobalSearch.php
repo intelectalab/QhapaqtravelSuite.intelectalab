@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Iam\Support;
 
 use App\Domain\Crm\Support\Portfolio;
+use App\Domain\Help\Support\HelpLibrary;
 use App\Domain\Iam\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -15,6 +16,10 @@ final class GlobalSearch
     public const MIN = 2;
 
     public const LIMIT = 12;
+
+    public const HELP_LIMIT = 5;
+
+    public const HELP_SCREEN = '/ayuda';
 
     private const SOURCES = [
         'client' => ['label' => 'Cliente', 'route' => '/crm/clientes', 'table' => 'crm_clients', 'code' => 'code', 'title' => 'name', 'subtitle' => 'email', 'fields' => ['code', 'name', 'doc_number', 'email'], 'owner' => null, 'href' => '/crm/clientes/'],
@@ -27,9 +32,9 @@ final class GlobalSearch
         'order' => ['label' => 'Orden operativa', 'route' => '/operaciones', 'table' => 'ops_orders', 'code' => 'code', 'title' => 'title', 'subtitle' => 'status', 'fields' => ['code', 'title'], 'owner' => null, 'href' => '/operaciones/ordenes/'],
     ];
 
-    public function __construct(private readonly AccessMap $access) {}
+    public function __construct(private readonly AccessMap $access, private readonly HelpLibrary $help) {}
 
-    public function search(User $user, string $term): array
+    public function search(User $user, string $term, ?string $path = null): array
     {
         $term = trim($term);
         $like = '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
@@ -58,11 +63,30 @@ final class GlobalSearch
             }
         }
 
+        $help = $this->helpItems($user, $term, $path);
+
         return [
-            'items' => array_slice([...$exact, ...$partial], 0, self::LIMIT),
-            'types' => $types->keys()->values()->all(),
+            'items' => [...array_slice([...$exact, ...$partial], 0, self::LIMIT), ...$help],
+            'types' => [...$types->keys()->values()->all(), ...($this->access->allows($user, self::HELP_SCREEN) ? ['help'] : [])],
             'scope' => $ownOnly ? 'own' : 'tenant',
         ];
+    }
+
+    private function helpItems(User $user, string $term, ?string $path): array
+    {
+        if (! $this->access->allows($user, self::HELP_SCREEN)) {
+            return [];
+        }
+
+        return array_map(fn (array $article): array => [
+            'type' => 'help',
+            'type_label' => 'Ayuda',
+            'code' => $article['module'],
+            'title' => $article['title'],
+            'subtitle' => $article['summary'],
+            'href' => self::HELP_SCREEN.'/'.rawurlencode($article['slug']),
+            'here' => $article['here'],
+        ], $this->help->search($user, $term, $path, self::HELP_LIMIT));
     }
 
     private function query(array $source, string $like, ?string $owner): Collection

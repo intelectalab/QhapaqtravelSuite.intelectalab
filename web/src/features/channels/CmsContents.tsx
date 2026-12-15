@@ -123,7 +123,9 @@ export function ContentFormAction({ content, overview, iconOnly = false }: { con
 
 export function TransitionAction({ content, to }: { content: CmsContent; to: string }) {
   const meta = CMS_ACTIONS[to];
-  const blocked = to === "publicado" && !content.seo_title ? "Falta el título SEO: complétalo y guarda el artículo antes de publicar." : null;
+  const approval = to === "aprobado" ? content.approval ?? null : null;
+  const blocked = to === "publicado" && !content.seo_title ? "Falta el título SEO: complétalo y guarda el artículo antes de publicar." : approval?.blocked ? approval.message : null;
+  const notice = blocked ?? approval?.message ?? null;
   return (
     <PanelAction<StepResult>
       label={meta.label}
@@ -146,7 +148,7 @@ export function TransitionAction({ content, to }: { content: CmsContent; to: str
           <input type="hidden" name="code" value={content.code} />
           <input type="hidden" name="lock_version" value={content.lock_version} />
           <input type="hidden" name="to" value={to} />
-          {meta.reason ? <TextArea label="Motivo" name="reason" rows={3} required maxLength={300} hint="Obligatorio. Queda en la bitácora del artículo." /> : blocked ? <BlockedNotice text={blocked} /> : <p className="text-[13px] text-fg-2">Confirma para continuar.</p>}
+          {meta.reason ? <TextArea label="Motivo" name="reason" rows={3} required maxLength={300} hint="Obligatorio. Queda en la bitácora del artículo." /> : notice ? <BlockedNotice text={notice} /> : <p className="text-[13px] text-fg-2">Confirma para continuar.</p>}
         </>
       )}
     </PanelAction>

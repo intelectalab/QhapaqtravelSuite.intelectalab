@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ACT-0108",
+    "type": "Llamada",
+    "subject": "Cobranza del saldo CXC-00023 — Club Cumbres",
+    "relType": "client",
+    "relId": "CLI-0003",
+    "owner": "U02",
+    "due": "2026-08-06 11:00",
+    "status": "pendiente",
+    "result": ""
+  },
+  {
+    "id": "ACT-0107",
+    "type": "WhatsApp",
+    "subject": "Enviar tarifa de Laguna 69 para 2 pax",
+    "relType": "lead",
+    "relId": "LEAD-0005",
+    "owner": "U02",
+    "due": "2026-08-03 17:00",
+    "status": "completada",
+    "result": "Tarifa enviada; el cliente no volvió a escribir."
+  },
+  {
+    "id": "ACT-0106",
+    "type": "WhatsApp",
+    "subject": "Recordatorio de saldo vencido — Club Cumbres",
+    "relType": "client",
+    "relId": "CLI-0003",
+    "owner": "U02",
+    "due": "2026-07-15 10:00",
+    "status": "completada",
+    "result": "El tesorero ofrece pagar a fin de mes."
+  },
+  {
+    "id": "ACT-0105",
+    "type": "Email",
+    "subject": "Seguimiento de cotización Santa Cruz — Lindqvist",
+    "relType": "quote",
+    "relId": "COT-2026-00029",
+    "owner": "U02",
+    "due": "2026-07-12 09:00",
+    "status": "completada",
+    "result": "Sin respuesta."
+  },
+  {
+    "id": "ACT-0104",
+    "type": "Postventa",
+    "subject": "Encuesta postviaje Santa Cruz — Brenner",
+    "relType": "client",
+    "relId": "CLI-0001",
+    "owner": "U02",
+    "due": "2026-06-14 10:00",
+    "status": "completada",
+    "result": "NPS 9; destaca al arriero y la comida en campamento."
+  },
+  {
+    "id": "ACT-0103",
+    "type": "Email",
+    "subject": "Seguimiento de propuesta — Colegio Andino",
+    "relType": "quote",
+    "relId": "COT-2026-00018",
+    "owner": "U02",
+    "due": "2026-04-28 09:30",
+    "status": "completada",
+    "result": "Indican que evaluarán otra agencia por el transporte."
+  },
+  {
+    "id": "ACT-0102",
+    "type": "Reunión",
+    "subject": "Presentar propuesta al comité de padres",
+    "relType": "opportunity",
+    "relId": "OPP-0001",
+    "owner": "U02",
+    "due": "2026-03-09 18:30",
+    "status": "completada",
+    "result": "Aprueban Chavín y Llanganuco; retiran Pastoruri."
+  },
+  {
+    "id": "ACT-0101",
+    "type": "Llamada",
+    "subject": "Primer contacto — viaje de estudios Colegio Los Pinos",
+    "relType": "lead",
+    "relId": "LEAD-0002",
+    "owner": "U02",
+    "due": "2026-03-02 10:00",
+    "status": "completada",
+    "result": "Grupo de 26 pax, fechas 23 y 24 de abril."
+  }
+]

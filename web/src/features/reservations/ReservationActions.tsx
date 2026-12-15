@@ -138,6 +138,28 @@ export function PassengerRowActions({ code, passenger, canRemove }: { code: stri
   );
 }
 
+function ExternalCancelNotice({ preview, partial = false }: { preview: ReservationCancellation; partial?: boolean }) {
+  const lines = preview.external ?? [];
+  if (lines.length === 0) return null;
+  return (
+    <section data-testid="cancellation-external" className="rounded-xl bg-[color-mix(in_srgb,var(--violet)_9%,var(--surface))] px-3.5 py-2.5 text-[12.5px] text-fg-2">
+      <p className="font-semibold text-fg">{partial ? "Si eliges un servicio de un proveedor externo, se anula también con el proveedor" : "Se anula también con el proveedor externo"}</p>
+      <ul className="mt-1.5 flex flex-col gap-1">
+        {lines.map((line) => (
+          <li key={line.service_id} className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="min-w-0 truncate">
+              {line.summary}
+              {line.pnr && <span className="ml-1.5 font-mono text-fg-3">{line.pnr}</span>}
+            </span>
+            <span className={cn("font-semibold", Number(line.penalty) > 0 ? "text-bad" : "text-ok")}>{Number(line.penalty) > 0 ? `Penalidad ${formatMoney(line.penalty, line.currency)}` : "Sin penalidad"}</span>
+          </li>
+        ))}
+      </ul>
+      {!partial && preview.external_note && <p className="mt-1.5 text-fg-3">{preview.external_note}</p>}
+    </section>
+  );
+}
+
 function CancelSummary({ preview }: { preview: ReservationCancellation }) {
   const money = (value: string) => formatMoney(value, preview.currency);
   return (
@@ -172,6 +194,7 @@ function CancelSummary({ preview }: { preview: ReservationCancellation }) {
           </div>
         ))}
       </div>
+      <ExternalCancelNotice preview={preview} />
     </>
   );
 }
@@ -252,6 +275,7 @@ function PartialCancelFields({ preview }: { preview: ReservationCancellation }) 
           ))}
         </div>
       )}
+      <ExternalCancelNotice preview={preview} partial />
     </>
   );
 }

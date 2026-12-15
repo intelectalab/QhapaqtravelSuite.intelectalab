@@ -58,7 +58,7 @@ final class OpsMail
         return $sent + ($this->notices->email($voucher->provider_email, $event, $providerSubject, $body, 'ops_voucher', $voucher->id, 'provider', ['reservation_id' => $voucher->reservation_id]) ? 1 : 0);
     }
 
-    public function rooming(string $listId): ?string
+    public function rooming(string $listId, ?string $to = null): ?string
     {
         $list = DB::table('ops_rooming_lists as l')->join('booking_reservations as r', 'r.id', '=', 'l.reservation_id')->leftJoin('catalog_providers as p', 'p.id', '=', 'l.hotel_provider_id')
             ->where('l.id', $listId)->first(['l.id', 'l.reservation_id', 'l.hotel_name', 'l.check_in', 'l.check_out', 'l.sent_version', 'l.hotel_provider_id', 'r.code as reservation', 'p.name as provider', 'p.email']);
@@ -67,15 +67,15 @@ final class OpsMail
             return null;
         }
 
-        $guests = DB::table('ops_rooming_guests as g')->join('booking_passengers as b', 'b.id', '=', 'g.passenger_id')->where('g.rooming_list_id', $listId)->get(['g.room_id', 'b.full_name'])->groupBy('room_id');
+        $guests = DB::table('ops_rooming_guests as g')->join('booking_passengers as b', 'b.id', '=', 'g.passenger_id')->where('g.rooming_list_id', $listId)->get(['g.room_id', 'b.full_name', 'b.given_names', 'b.paternal_surname', 'b.maternal_surname'])->groupBy('room_id');
         $rooms = DB::table('ops_rooming_rooms')->where('rooming_list_id', $listId)->orderBy('room_number')->get(['id', 'room_number', 'room_type'])
-            ->map(fn (object $room): string => "Habitación {$room->room_number} ({$room->room_type}): ".collect($guests[$room->id] ?? [])->pluck('full_name')->implode(', '));
+            ->map(fn (object $room): string => "Habitación {$room->room_number} ({$room->room_type}): ".collect($guests[$room->id] ?? [])->map(fn (object $guest): string => filled($guest->paternal_surname) ? mb_strtoupper(trim($guest->paternal_surname.' '.$guest->maternal_surname)).', '.$guest->given_names : (string) $guest->full_name)->implode('; '));
         $agency = $this->notices->agency();
         $hotel = $list->hotel_name ?: $list->provider;
         $body = "Hola, {$hotel}:\n\nTe enviamos la rooming list de la reserva {$list->reservation} (versión {$list->sent_version}).\nIngreso: ".Carbon::parse($list->check_in)->format('d/m/Y').' · Salida: '.Carbon::parse($list->check_out)->format('d/m/Y')."\n\n".$rooms->implode("\n")."\n\nConfírmanos la recepción en la extranet de proveedores.\n\n{$agency}";
 
         app(SupplierNotices::class)->toProvider($list->hotel_provider_id, 'rooming.enviado', ((int) $list->sent_version > 1 ? 'Rooming list reenviada' : 'Nueva rooming list')." · reserva {$list->reservation}", 'Versión '.$list->sent_version.' · ingreso '.Carbon::parse($list->check_in)->format('d/m/Y').' · '.$rooms->count().' '.($rooms->count() === 1 ? 'habitación' : 'habitaciones').'. Acuse recibo y confirme las habitaciones.', 'ops_rooming_list', (string) $list->id, (string) $list->reservation_id);
 
-        return $this->notices->email($list->email, 'rooming.enviado', "Rooming list {$list->reservation} · {$agency}", $body, 'ops_rooming_list', $list->id, 'provider', ['reservation_id' => $list->reservation_id]);
+        return $this->notices->email($to ?? $list->email, 'rooming.enviado', "Rooming list {$list->reservation} · {$agency}", $body, 'ops_rooming_list', $list->id, 'provider', ['reservation_id' => $list->reservation_id]);
     }
 }

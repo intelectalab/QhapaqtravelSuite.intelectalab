@@ -1,0 +1,20 @@
+[
+  {
+    "id": "C01",
+    "userId": null,
+    "name": "Segundo Castillo Ávalos",
+    "license": "A-IIIb T40918223",
+    "expires": "2027-08-14",
+    "status": "asignado",
+    "phone": "948 771 360"
+  },
+  {
+    "id": "C02",
+    "userId": null,
+    "name": "Manuel Paredes Quiroz",
+    "license": "A-IIb T41722901",
+    "expires": "2026-12-02",
+    "status": "disponible",
+    "phone": "951 408 615"
+  }
+]

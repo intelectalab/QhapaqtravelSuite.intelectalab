@@ -246,6 +246,7 @@ export interface Automation {
   name: string;
   trigger: string;
   delay: string;
+  wait: { value: number; unit: "minutes" | "days"; direction: "before" | "after"; event: string; min: number; max: number; factory: number; factory_label: string };
   channel: "email" | "whatsapp";
   channel_label: string;
   purpose: "comercial" | "servicio";
@@ -264,7 +265,17 @@ export interface AutomationsOverview {
   automations: Automation[];
   summary: AutomationSummary;
   templates: { code: string; name: string; channel: "email" | "whatsapp"; usable: boolean }[];
+  window: AutomationWindow;
   can: { manage: boolean };
+}
+
+export interface AutomationWindow {
+  enabled: boolean;
+  from: string;
+  until: string;
+  open_now: boolean;
+  next_opening: string | null;
+  lock_version: number;
 }
 
 export interface ConsentRecord {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-const SLUG = 'rutamatriz';
+const SLUG = 'kipucontrol';
 const DEFAULT_EPOCH = 1767225600;
 
 function fail(string $message): never
@@ -41,7 +41,7 @@ function versions(array $files): array
 
     return [
         'cabecera del plugin' => header_value($main, 'Version'),
-        'RUTAMATRIZ_VERSION' => preg_match("/define\(\s*'RUTAMATRIZ_VERSION',\s*'([^']+)'/", $main, $match) === 1 ? $match[1] : '',
+        'KIPUCONTROL_VERSION' => preg_match("/define\(\s*'KIPUCONTROL_VERSION',\s*'([^']+)'/", $main, $match) === 1 ? $match[1] : '',
         'readme.txt (Stable tag)' => preg_match('/^Stable tag:\s*(\S+)/mi', $files['readme.txt'] ?? '', $match) === 1 ? $match[1] : '',
         'block.json' => is_array($block) ? (string) ($block['version'] ?? '') : '',
         'index.asset.php' => preg_match("/'version'\s*=>\s*'([^']+)'/", $files['blocks/widget/index.asset.php'] ?? '', $match) === 1 ? $match[1] : '',

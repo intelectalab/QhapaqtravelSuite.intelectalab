@@ -27,6 +27,7 @@ export interface SearchHit {
   title: string;
   subtitle: string | null;
   href: string;
+  here?: boolean;
 }
 
 export interface SearchResult {

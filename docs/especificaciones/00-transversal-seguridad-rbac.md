@@ -278,7 +278,12 @@ Todo con `numeric` (brick/math `BigDecimal` en PHP), nunca float.
 | GET | `/api/v1/me/access` | autenticado | `{experience, home, routes[], nav[], screens: {ruta: bool}}` calculado con ACCESS + ROLE_UX (misma regla que `Access.check`) | ETag |
 | POST | `/api/v1/me/mfa/enroll` · `/confirm` · `DELETE /me/mfa` | autenticado | Enrolamiento TOTP (secret + QR) | — |
 | GET | `/api/v1/me/tenant` | autenticado back-office | Datos del drawer “Tenant activo” (sin datos de plataforma) | — |
-| GET | `/api/v1/search?q=` | autenticado back-office | ≥ 2 caracteres; máx. 12 resultados; filtra por pantallas permitidas y ownership (SEC-BR-09) | — |
+| GET | `/api/v1/search?q=&path=` | autenticado back-office | ≥ 2 caracteres; máx. 12 registros; filtra por pantallas permitidas y ownership (SEC-BR-09). Después de los registros, hasta 5 artículos de ayuda (`type: help`, `href` a `/ayuda/{slug}`) con el mismo filtro por rol, pantallas y plan del centro de ayuda; `path` (pantalla actual) ordena primero los artículos de esa pantalla y los marca con `here: true` (fase 4, incidencia 40) | — |
+| GET | `/api/v1/help/first-steps` | autenticado back-office | Primeros pasos del usuario según su rol: `{steps[{key, title, hint, href, help{slug, title}, done}], done, total}`; cada paso se marca por la acción real del usuario en la auditoría; `data: null` si su rol no tiene pasos, si los completó o si la descartó (fase 4, incidencia 41) | — |
+| POST | `/api/v1/help/first-steps/dismiss` | autenticado back-office | Descarta la lista de primeros pasos para siempre; audita `descartar` (fase 4, incidencia 41) | — |
+| POST | `/api/v1/help/signals` | autenticado back-office | Señal anónima de uso de la ayuda: `{kind: panel, path}` al abrir el panel de ayuda o `{kind: article, slug, seconds}` al cerrar un artículo; se agrega por agencia, rol y día, sin usuario; responde 202 `{recorded}` (fase 4, incidencia 42) | rate limit |
+| GET | `/api/v1/help/insights?days=&role=` | admin.settings.manage | Medición de la ayuda del periodo (7, 30 o 90 días) y rol: búsquedas sin resultado, pantallas que más abren el panel de ayuda y artículos cerrados en menos de 10 s (fase 4, incidencia 42) | — |
+| POST | `/api/v1/help/insights/searches/resolve` | admin.settings.manage | `{query}` marca como atendida una búsqueda sin resultado; vuelve a la lista si se busca otra vez sin éxito; audita `atender_busqueda` (fase 4, incidencia 42) | — |
 | GET | `/api/v1/documents/{id}/download` | autenticado (mismo permiso y alcance que el registro de origen del documento) | 302 a URL firmada de S3 (5 min); audita la descarga de documentos sensibles (v2.5, F0-30) | — |
 | GET | `/api/v1/me/notifications` | autenticado | Últimas 25 + `unread_count` | — |
 | POST | `/api/v1/me/notifications/read-all` | autenticado | Marca leídas | — |
@@ -293,6 +298,28 @@ Formato de error (todas las API):
 ```
 
 ---
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/help/articles/{slug}/adaptation` | `admin.settings.manage` | Descarta la versión de la agencia y vuelve a la de KipuControl. | — |
+| GET | `/api/v1/auth/invitations/{token}` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/help/articles/{slug}` | autenticado | Ficha del artículo con relacionados e historial. | — |
+| GET | `/api/v1/help/articles` | autenticado | Centro de ayuda: artículos que aplican al usuario, con buscador, módulos y conteos. | — |
+| GET | `/api/v1/help/screen` | autenticado | Artículo de la pantalla actual (por prefijo de ruta) para el botón de ayuda de la barra superior. | — |
+| GET | `/api/v1/me/counts` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/me/realtime` | autenticado | Dice si el tiempo real está encendido (broadcaster `reverb` con clave), el canal del usuario y el evento `notification.created` que refresca la campana. | — |
+| GET | `/api/v1/platform/auth/invitations/{token}` | Público | Lectura de pantalla propia del producto (`platform.auth.invitations.show`, ConsoleUserController@invitation). | — |
+| POST | `/api/v1/help/articles/{slug}/archive` | `admin.settings.manage` | Archiva el artículo solo para la agencia. | — |
+| POST | `/api/v1/help/articles/{slug}/restore` | `admin.settings.manage` | Reactiva un artículo archivado. | — |
+| POST | `/api/v1/help/articles` | `admin.settings.manage` | La agencia crea un artículo propio. | — |
+| POST | `/api/v1/me/data-exports` | autenticado | Registra en la auditoría cada lista que se exporta a Excel o CSV (formato, filas, filtros y columnas). El archivo se arma en el navegador con las filas filtradas y ordenadas, como en ErpSaas. | — |
+| POST | `/api/v1/platform/auth/invitations/{token}/accept` | Público | Acción propia del producto (`platform.auth.invitations.accept`, ConsoleUserController@acceptInvitation). | — |
+| POST | `/api/v1/platform/auth/logout` | autenticado | Cierre de sesión de la consola de plataforma. El contrato usa el `/auth/logout` común, que hoy está dentro del grupo de rutas de la agencia; unificarlo exige reordenar ese grupo. | — |
+| PUT | `/api/v1/help/articles/{slug}` | `admin.settings.manage` | Edita el artículo propio o crea la versión de la agencia de uno de KipuControl. | — |
 
 ## 7. Permisos y comportamiento por rol
 

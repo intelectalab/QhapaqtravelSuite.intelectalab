@@ -1,0 +1,38 @@
+[
+  {
+    "id": "C01",
+    "userId": null,
+    "name": "Julio César Ramos Ormeño",
+    "license": "A-IIIb Q21544870",
+    "expires": "2027-06-18",
+    "status": "asignado",
+    "phone": "956 300 418"
+  },
+  {
+    "id": "C02",
+    "userId": null,
+    "name": "Wilfredo Saravia Lévano",
+    "license": "A-IIIb Q21309925",
+    "expires": "2026-11-20",
+    "status": "disponible",
+    "phone": "956 400 120"
+  },
+  {
+    "id": "C03",
+    "userId": null,
+    "name": "Percy Donayre Muñante",
+    "license": "A-IIb Q22071134",
+    "expires": "2027-01-09",
+    "status": "disponible",
+    "phone": "956 477 309"
+  },
+  {
+    "id": "C04",
+    "userId": null,
+    "name": "Edgar Chacaltana Peña",
+    "license": "A-IIIb Q21877602",
+    "expires": "2026-10-12",
+    "status": "descanso",
+    "phone": "956 731 802"
+  }
+]

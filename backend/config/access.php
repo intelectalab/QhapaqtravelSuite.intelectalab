@@ -85,7 +85,7 @@ return [
 
     'experience_routes' => [
         'shared' => ['me', 'me.access', 'me.counts', 'me.permissions', 'me.notifications.index', 'me.notifications.read-all', 'ops.evidences.presign', 'mobile.devices.', 'documents.download', 'crecimiento-a.ops.checkin.', 'ops.travel-docs.files'],
-        'portal' => ['b2b.', 'supplier.', 'portal.', 'public.me.', 'mobile.passenger.'],
+        'portal' => ['b2b.', 'supplier.', 'portal.', 'public.me.', 'mobile.passenger.', 'fase4-o.b2b.', 'fase4-o.supplier.'],
         'mobile' => ['mobile.operator.'],
     ],
 
@@ -123,6 +123,7 @@ return [
         '/operaciones' => ['operations.view'],
         '/operaciones/documentos-viaje' => ['operations.travel_docs', 'reservations.create'],
         '/operaciones/checkin' => ['operations.checkin'],
+        '/operaciones/viaticos' => ['operations.view', 'finance.treasury'],
         '/finanzas' => ['finance.receivables', 'finance.invoicing'],
         '/finanzas/cobros' => ['finance.receivables'],
         '/finanzas/pagos' => ['finance.payments.register', 'finance.receivables'],
@@ -132,6 +133,7 @@ return [
         '/finanzas/rentabilidad' => ['finance.profitability'],
         '/finanzas/facturacion' => ['finance.invoicing', 'finance.profitability'],
         '/finanzas/conciliacion' => ['finance.payments.register', 'finance.profitability'],
+        '/finanzas/liquidaciones-ota' => ['finance.payments.register', 'finance.profitability'],
         '/finanzas/tesoreria' => ['finance.treasury'],
         '/finanzas/estados-cuenta-corporativos' => ['finance.corporate_statements'],
         '/finanzas/links-de-pago' => ['finance.payment_links'],

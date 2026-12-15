@@ -10,6 +10,7 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
+import { isValidRuc } from "@/lib/ruc";
 import type { ProvisionOptions, ProvisionPayload } from "@/lib/platform";
 import { SCOPE_LABEL, type RoleScope } from "@/lib/roles";
 
@@ -70,7 +71,7 @@ export function CompanyStep({ form, set, options, errors }: StepProps) {
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <TextField label="Razón social" name="legal_name" value={form.legal_name} onChange={(event) => set({ legal_name: event.target.value })} error={errors.legal_name} required placeholder="Inka Trails S.A.C." />
-        <TextField label="RUC" name="ruc" value={form.ruc} onChange={(event) => set({ ruc: event.target.value.replace(/\D/g, "") })} error={errors.ruc} required inputMode="numeric" maxLength={11} placeholder="20612345678" icon={<Hash size={17} />} hint="11 dígitos, empieza con 10, 15, 17 o 20." />
+        <TextField label="RUC" name="ruc" value={form.ruc} onChange={(event) => set({ ruc: event.target.value.replace(/\D/g, "") })} error={errors.ruc} required inputMode="numeric" maxLength={11} placeholder="20612345679" icon={<Hash size={17} />} hint="11 dígitos, empieza con 10, 15, 17 o 20; el último es el dígito verificador." />
       </div>
       <TextField label="Domicilio fiscal" name="fiscal_address" value={form.fiscal_address} onChange={(event) => set({ fiscal_address: event.target.value })} error={errors.fiscal_address} required icon={<MapPin size={17} />} />
       <Grid>
@@ -276,7 +277,7 @@ export function ReviewStep({ form, options }: StepProps) {
     ["Configuración", [["Cotización", `${form.quote_validity_days} días · bloqueo ${form.hold_minutes} min`], ["Impuesto", `IGV ${form.tax_pct} % · anticipo ${form.advance_pct} %`], ["Series", `${form.invoice_series} y ${form.receipt_series}`], ["Canales", channels.map((channel) => channel.label).join(", ") || "Ninguno"]]],
   ];
   const checks: [string, boolean][] = [
-    ["Empresa con RUC", /^(10|15|17|20)\d{9}$/.test(form.ruc) && form.legal_name !== ""],
+    ["Empresa con RUC", isValidRuc(form.ruc) && form.legal_name !== ""],
     ["Moneda, impuesto y zona horaria", form.base_currency !== form.alt_currency],
     ["Sede principal", form.sede_name !== "" && form.sede_address !== ""],
     ["Administrador con invitación", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.admin_email)],

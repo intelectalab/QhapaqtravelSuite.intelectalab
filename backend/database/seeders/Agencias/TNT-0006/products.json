@@ -1,0 +1,2283 @@
+[
+  {
+    "id": "PRD-001",
+    "code": "HRZ-L69-FD",
+    "sku": "NT-L69-001",
+    "name": "Laguna 69 Full Day",
+    "internalName": "Laguna 69 compartido",
+    "type": "TOUR",
+    "category": "Aventura",
+    "subcategory": "Trekking",
+    "destId": "D24",
+    "secondary": [
+      "D22",
+      "D28"
+    ],
+    "status": "ACTIVE",
+    "short": "Caminata a la laguna turquesa al pie del Chacraraju, en el Parque Nacional Huascarán.",
+    "long": "Salida de madrugada desde Huaraz por el Callejón de Huaylas y la quebrada de Llanganuco hasta Cebollapampa. Caminata de 3 h de subida hasta la Laguna 69 (4 600 m s. n. m.) y retorno por la misma ruta.",
+    "durationValue": 14,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 1,
+    "maxPax": 19,
+    "minAge": 10,
+    "maxAge": 65,
+    "advMin": 1,
+    "advMax": 120,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "serviceId": "SRV-001",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 05:00"
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-007",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Huaraz — Laguna 69 — Huaraz",
+        "items": [
+          {
+            "time": "05:00",
+            "activity": "Recojo en la oficina de Av. Luzuriaga",
+            "type": "Transporte",
+            "location": "Huaraz"
+          },
+          {
+            "time": "07:00",
+            "activity": "Desayuno en Yungay",
+            "type": "Alimentación",
+            "location": "Yungay"
+          },
+          {
+            "time": "08:30",
+            "activity": "Parada en las lagunas de Llanganuco",
+            "type": "Guía",
+            "location": "Llanganuco"
+          },
+          {
+            "time": "09:15",
+            "activity": "Inicio de caminata desde Cebollapampa",
+            "type": "Guía",
+            "location": "Cebollapampa"
+          },
+          {
+            "time": "12:30",
+            "activity": "Llegada a la Laguna 69 y almuerzo frío",
+            "type": "Actividad",
+            "location": "Laguna 69"
+          },
+          {
+            "time": "19:00",
+            "activity": "Retorno a Huaraz",
+            "type": "Transporte",
+            "location": "Huaraz"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte turístico",
+      "Guía oficial de montaña",
+      "Botiquín y balón de oxígeno"
+    ],
+    "exclusions": [
+      "Boleto del Parque Nacional Huascarán (S/ 30)",
+      "Desayuno y almuerzo",
+      "Propinas"
+    ],
+    "requirements": [
+      "Aclimatación mínima de 2 días en Huaraz",
+      "Condición física: exigente",
+      "Ropa de abrigo, impermeable y bloqueador"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+      "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+      "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "24 horas",
+      "advanceMax": "120 días",
+      "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+      "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+    },
+    "rates": [
+      {
+        "id": "TAR-001",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 75,
+        "price": 120,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-002",
+        "type": "Grupal",
+        "segment": "Grupo",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 70,
+        "price": 105,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "POR_SALIDA",
+    "departures": [
+      {
+        "id": "SAL-0101",
+        "date": "2026-06-21",
+        "time": "05:00",
+        "capacity": 19,
+        "sold": 0,
+        "status": "cerrada",
+        "guideId": "G02",
+        "vehicleId": "V02",
+        "meeting": "Oficina Av. Luzuriaga 840",
+        "ret": "Plaza de Armas de Huaraz"
+      },
+      {
+        "id": "SAL-0102",
+        "date": "2026-07-05",
+        "time": "05:00",
+        "capacity": 9,
+        "sold": 0,
+        "status": "cerrada",
+        "guideId": "G01",
+        "vehicleId": "V03",
+        "meeting": "Oficina Av. Luzuriaga 840",
+        "ret": "Plaza de Armas de Huaraz",
+        "notes": "Salida privada Club Cumbres"
+      },
+      {
+        "id": "SAL-0103",
+        "date": "2026-07-27",
+        "time": "05:00",
+        "capacity": 19,
+        "sold": 0,
+        "status": "cerrada",
+        "guideId": "G02",
+        "vehicleId": "V02",
+        "meeting": "Oficina Av. Luzuriaga 840",
+        "ret": "Plaza de Armas de Huaraz"
+      },
+      {
+        "id": "SAL-0104",
+        "date": "2026-08-08",
+        "time": "05:00",
+        "capacity": 19,
+        "sold": 0,
+        "status": "cancelada",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Oficina Av. Luzuriaga 840",
+        "ret": "Plaza de Armas de Huaraz",
+        "notes": "Sin pasajeros confirmados"
+      }
+    ],
+    "related": [
+      {
+        "productId": "PRD-006",
+        "relation": "Complementario"
+      },
+      {
+        "productId": "PRD-003",
+        "relation": "Alternativo"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2025-12-15",
+        "user": "U03",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Laguna 69 Full Day",
+          "type": "TOUR",
+          "category": "Aventura",
+          "subcategory": "Trekking",
+          "destId": "D24",
+          "durationValue": 14,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-001",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 05:00"
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-007",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Huaraz — Laguna 69 — Huaraz",
+              "items": [
+                {
+                  "time": "05:00",
+                  "activity": "Recojo en la oficina de Av. Luzuriaga",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                },
+                {
+                  "time": "07:00",
+                  "activity": "Desayuno en Yungay",
+                  "type": "Alimentación",
+                  "location": "Yungay"
+                },
+                {
+                  "time": "08:30",
+                  "activity": "Parada en las lagunas de Llanganuco",
+                  "type": "Guía",
+                  "location": "Llanganuco"
+                },
+                {
+                  "time": "09:15",
+                  "activity": "Inicio de caminata desde Cebollapampa",
+                  "type": "Guía",
+                  "location": "Cebollapampa"
+                },
+                {
+                  "time": "12:30",
+                  "activity": "Llegada a la Laguna 69 y almuerzo frío",
+                  "type": "Actividad",
+                  "location": "Laguna 69"
+                },
+                {
+                  "time": "19:00",
+                  "activity": "Retorno a Huaraz",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-001",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 75,
+              "price": 120,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-002",
+              "type": "Grupal",
+              "segment": "Grupo",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 70,
+              "price": 105,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+            "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+            "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "24 horas",
+            "advanceMax": "120 días",
+            "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+            "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+          },
+          "inclusions": [
+            "Transporte turístico",
+            "Guía oficial de montaña",
+            "Botiquín y balón de oxígeno"
+          ],
+          "exclusions": [
+            "Boleto del Parque Nacional Huascarán (S/ 30)",
+            "Desayuno y almuerzo",
+            "Propinas"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Laguna 69 Full Day",
+      "description": "Caminata a la laguna turquesa al pie del Chacraraju, en el Parque Nacional Huascarán.",
+      "slug": "laguna-69-full-day"
+    },
+    "faqs": [
+      {
+        "q": "¿Qué tan difícil es la caminata?",
+        "a": "Son unas 3 h de subida hasta 4 600 m s. n. m.; se recomienda haber hecho Churup o Pastoruri antes."
+      }
+    ],
+    "hue": 188,
+    "seasons": [],
+    "createdAt": "2025-12-15",
+    "updatedAt": "2025-12-15",
+    "gallery": [
+      {
+        "hue": 188,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 216,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 128,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 19,
+      "source": "interna"
+    },
+    "paxRules": {
+      "adultMinAge": 12,
+      "childMinAge": 10,
+      "childMaxAge": 11,
+      "childPays": true,
+      "childPricePct": 100,
+      "infantMaxAge": 9,
+      "infantPays": false,
+      "infantAllowed": false,
+      "maxChildrenPerAdult": 1,
+      "maxInfantsPerAdult": 0,
+      "minAdults": 1,
+      "note": "Caminata exigente a gran altitud: edad mínima 10 años."
+    },
+    "pickup": {
+      "required": false,
+      "askFlight": false,
+      "points": [
+        "Oficina Nevados Tours, Av. Luzuriaga 840 (punto de encuentro)",
+        "Recojo en hotel del centro de Huaraz"
+      ]
+    }
+  },
+  {
+    "id": "PRD-002",
+    "code": "HRZ-PAS-FD",
+    "sku": "NT-PAS-001",
+    "name": "Nevado Pastoruri Full Day",
+    "internalName": "Pastoruri compartido",
+    "type": "EXCURSIÓN",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D25",
+    "secondary": [
+      "D22"
+    ],
+    "status": "ACTIVE",
+    "short": "Glaciar Pastoruri, Puyas de Raimondi y aguas gasificadas de Pumapashimin.",
+    "long": "Ruta por Recuay y Cátac hacia el sector Carpa del Parque Nacional Huascarán. Bosque de Puyas de Raimondi, laguna Patococha y caminata de 45 min al glaciar Pastoruri (5 000 m s. n. m.).",
+    "durationValue": 10,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 1,
+    "maxPax": 19,
+    "minAge": 6,
+    "maxAge": 70,
+    "advMin": 1,
+    "advMax": 120,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "serviceId": "SRV-002",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 08:30"
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-007",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Huaraz — Pastoruri — Huaraz",
+        "items": [
+          {
+            "time": "08:30",
+            "activity": "Recojo en la oficina de Av. Luzuriaga",
+            "type": "Transporte",
+            "location": "Huaraz"
+          },
+          {
+            "time": "10:00",
+            "activity": "Parada en Cátac",
+            "type": "Alimentación",
+            "location": "Cátac"
+          },
+          {
+            "time": "11:30",
+            "activity": "Bosque de Puyas de Raimondi",
+            "type": "Guía",
+            "location": "Pachacoto"
+          },
+          {
+            "time": "12:45",
+            "activity": "Caminata al glaciar Pastoruri",
+            "type": "Guía",
+            "location": "Pastoruri"
+          },
+          {
+            "time": "18:30",
+            "activity": "Retorno a Huaraz",
+            "type": "Transporte",
+            "location": "Huaraz"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte turístico",
+      "Guía oficial",
+      "Botiquín y balón de oxígeno"
+    ],
+    "exclusions": [
+      "Boleto del Parque Nacional Huascarán (S/ 30)",
+      "Almuerzo",
+      "Caballo opcional"
+    ],
+    "requirements": [
+      "Aclimatación mínima de 1 día en Huaraz",
+      "Condición física: moderada",
+      "Ropa de abrigo y lentes de sol"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+      "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+      "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "24 horas",
+      "advanceMax": "120 días",
+      "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+      "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+    },
+    "rates": [
+      {
+        "id": "TAR-003",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 55,
+        "price": 90,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-004",
+        "type": "Grupal",
+        "segment": "Grupo",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 50,
+        "price": 75,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-001",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2025-12-15",
+        "user": "U03",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Nevado Pastoruri Full Day",
+          "type": "EXCURSIÓN",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D25",
+          "durationValue": 10,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-002",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 08:30"
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-007",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Huaraz — Pastoruri — Huaraz",
+              "items": [
+                {
+                  "time": "08:30",
+                  "activity": "Recojo en la oficina de Av. Luzuriaga",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                },
+                {
+                  "time": "10:00",
+                  "activity": "Parada en Cátac",
+                  "type": "Alimentación",
+                  "location": "Cátac"
+                },
+                {
+                  "time": "11:30",
+                  "activity": "Bosque de Puyas de Raimondi",
+                  "type": "Guía",
+                  "location": "Pachacoto"
+                },
+                {
+                  "time": "12:45",
+                  "activity": "Caminata al glaciar Pastoruri",
+                  "type": "Guía",
+                  "location": "Pastoruri"
+                },
+                {
+                  "time": "18:30",
+                  "activity": "Retorno a Huaraz",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-003",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 55,
+              "price": 90,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-004",
+              "type": "Grupal",
+              "segment": "Grupo",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 50,
+              "price": 75,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+            "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+            "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "24 horas",
+            "advanceMax": "120 días",
+            "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+            "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+          },
+          "inclusions": [
+            "Transporte turístico",
+            "Guía oficial",
+            "Botiquín y balón de oxígeno"
+          ],
+          "exclusions": [
+            "Boleto del Parque Nacional Huascarán (S/ 30)",
+            "Almuerzo",
+            "Caballo opcional"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Nevado Pastoruri Full Day",
+      "description": "Glaciar Pastoruri, Puyas de Raimondi y aguas gasificadas de Pumapashimin.",
+      "slug": "nevado-pastoruri-full-day"
+    },
+    "faqs": [],
+    "hue": 204,
+    "seasons": [],
+    "createdAt": "2025-12-15",
+    "updatedAt": "2025-12-15",
+    "gallery": [
+      {
+        "hue": 204,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 232,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 144,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 19,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-003",
+    "code": "HRZ-CHU-FD",
+    "sku": "NT-CHU-001",
+    "name": "Laguna Churup Full Day",
+    "internalName": "Churup privado",
+    "type": "TOUR",
+    "category": "Aventura",
+    "subcategory": "Trekking",
+    "destId": "D26",
+    "secondary": [
+      "D22"
+    ],
+    "status": "ACTIVE",
+    "short": "Caminata de aclimatación a la laguna Churup desde Pitec, a 30 minutos de Huaraz.",
+    "long": "Movilidad privada a Pitec (3 850 m s. n. m.) y caminata de 3 h con un tramo final de roca con cables hasta la laguna Churup (4 450 m s. n. m.), al pie del nevado del mismo nombre.",
+    "durationValue": 9,
+    "durationUnit": "horas",
+    "modality": "Privado",
+    "mainProviderId": "PRV-006",
+    "minPax": 2,
+    "maxPax": 9,
+    "minAge": 12,
+    "maxAge": 65,
+    "advMin": 1,
+    "advMax": 120,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 37,
+    "components": [
+      {
+        "serviceId": "SRV-004",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Movilidad privada"
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-007",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Huaraz — Pitec — Laguna Churup — Huaraz",
+        "items": [
+          {
+            "time": "07:00",
+            "activity": "Recojo en hotel de Huaraz",
+            "type": "Transporte",
+            "location": "Huaraz"
+          },
+          {
+            "time": "07:45",
+            "activity": "Inicio de caminata en Pitec",
+            "type": "Guía",
+            "location": "Pitec"
+          },
+          {
+            "time": "11:00",
+            "activity": "Laguna Churup",
+            "type": "Actividad",
+            "location": "Laguna Churup"
+          },
+          {
+            "time": "16:00",
+            "activity": "Retorno a Huaraz",
+            "type": "Transporte",
+            "location": "Huaraz"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Movilidad privada",
+      "Guía oficial de montaña",
+      "Botiquín"
+    ],
+    "exclusions": [
+      "Boleto del Parque Nacional Huascarán (S/ 30)",
+      "Almuerzo"
+    ],
+    "requirements": [
+      "Condición física: moderada a exigente",
+      "Calzado de trekking con buen agarre"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+      "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+      "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "24 horas",
+      "advanceMax": "120 días",
+      "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+      "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+    },
+    "rates": [
+      {
+        "id": "TAR-005",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 95,
+        "price": 150,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "SIN_CONTROL",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-001",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2026-01-10",
+        "user": "U03",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Laguna Churup Full Day",
+          "type": "TOUR",
+          "category": "Aventura",
+          "subcategory": "Trekking",
+          "destId": "D26",
+          "durationValue": 9,
+          "durationUnit": "horas",
+          "modality": "Privado",
+          "mainProviderId": "PRV-006",
+          "components": [
+            {
+              "serviceId": "SRV-004",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Movilidad privada"
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-007",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Huaraz — Pitec — Laguna Churup — Huaraz",
+              "items": [
+                {
+                  "time": "07:00",
+                  "activity": "Recojo en hotel de Huaraz",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                },
+                {
+                  "time": "07:45",
+                  "activity": "Inicio de caminata en Pitec",
+                  "type": "Guía",
+                  "location": "Pitec"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Laguna Churup",
+                  "type": "Actividad",
+                  "location": "Laguna Churup"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Retorno a Huaraz",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-005",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 95,
+              "price": 150,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+            "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+            "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "24 horas",
+            "advanceMax": "120 días",
+            "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+            "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+          },
+          "inclusions": [
+            "Movilidad privada",
+            "Guía oficial de montaña",
+            "Botiquín"
+          ],
+          "exclusions": [
+            "Boleto del Parque Nacional Huascarán (S/ 30)",
+            "Almuerzo"
+          ],
+          "markupPct": 37
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Laguna Churup Full Day",
+      "description": "Caminata de aclimatación a la laguna Churup desde Pitec, a 30 minutos de Huaraz.",
+      "slug": "laguna-churup-full-day"
+    },
+    "faqs": [],
+    "hue": 172,
+    "seasons": [],
+    "createdAt": "2026-01-10",
+    "updatedAt": "2026-01-10",
+    "gallery": [
+      {
+        "hue": 172,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 200,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 112,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 9,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-004",
+    "code": "HRZ-STC-4D",
+    "sku": "NT-STC-4D3N",
+    "name": "Trekking Santa Cruz 4D/3N",
+    "internalName": "Santa Cruz clásico Vaquería — Cashapampa",
+    "type": "PAQUETE",
+    "category": "Aventura",
+    "subcategory": "Trekking",
+    "destId": "D29",
+    "secondary": [
+      "D23",
+      "D28"
+    ],
+    "status": "ACTIVE",
+    "short": "Circuito clásico de la Cordillera Blanca por Punta Unión (4 750 m s. n. m.) con arrieros y campamento.",
+    "long": "Cuatro días entre Vaquería y Cashapampa con vistas al Taulliraju, Alpamayo y Artesonraju. Incluye guía de montaña, arrieros con acémilas, cocinero, equipo de campamento y transporte desde y hacia Huaraz.",
+    "durationValue": 4,
+    "durationUnit": "días",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-006",
+    "minPax": 2,
+    "maxPax": 12,
+    "minAge": 14,
+    "maxAge": 65,
+    "advMin": 7,
+    "advMax": 180,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": true,
+      "featured": true
+    },
+    "markupPct": 36,
+    "components": [
+      {
+        "serviceId": "SRV-012",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-006",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-007",
+        "qty": 4,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": "4 jornadas"
+      },
+      {
+        "serviceId": "SRV-008",
+        "qty": 1,
+        "unit": "pax",
+        "order": 4,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-009",
+        "qty": 1,
+        "unit": "pax",
+        "order": 5,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Huaraz — Vaquería — Paria",
+        "items": [
+          {
+            "time": "05:30",
+            "activity": "Salida desde Huaraz por Yungay y el abra Portachuelo",
+            "type": "Transporte",
+            "location": "Huaraz"
+          },
+          {
+            "time": "10:30",
+            "activity": "Encuentro con arrieros en Vaquería",
+            "type": "Actividad",
+            "location": "Vaquería"
+          },
+          {
+            "time": "16:00",
+            "activity": "Campamento en Paria (3 850 m s. n. m.)",
+            "type": "Actividad",
+            "location": "Paria"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Paria — Punta Unión — Taullipampa",
+        "items": [
+          {
+            "time": "06:00",
+            "activity": "Ascenso al paso de Punta Unión (4 750 m s. n. m.)",
+            "type": "Guía",
+            "location": "Punta Unión"
+          },
+          {
+            "time": "15:00",
+            "activity": "Campamento en Taullipampa",
+            "type": "Actividad",
+            "location": "Taullipampa"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Taullipampa — Mirador del Alpamayo — Llamacorral",
+        "items": [
+          {
+            "time": "07:00",
+            "activity": "Desvío al mirador del Alpamayo",
+            "type": "Guía",
+            "location": "Arhuaycocha"
+          },
+          {
+            "time": "16:00",
+            "activity": "Campamento en Llamacorral",
+            "type": "Actividad",
+            "location": "Llamacorral"
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Llamacorral — Cashapampa — Huaraz",
+        "items": [
+          {
+            "time": "07:00",
+            "activity": "Descenso por el cañón de Santa Cruz",
+            "type": "Guía",
+            "location": "Quebrada Santa Cruz"
+          },
+          {
+            "time": "12:00",
+            "activity": "Llegada a Cashapampa y despedida de arrieros",
+            "type": "Actividad",
+            "location": "Cashapampa"
+          },
+          {
+            "time": "16:30",
+            "activity": "Llegada a Huaraz",
+            "type": "Transporte",
+            "location": "Huaraz"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte Huaraz — Vaquería y Cashapampa — Huaraz",
+      "Guía de montaña",
+      "Arrieros y acémilas",
+      "Cocinero y alimentación completa",
+      "Carpas, colchonetas y carpa comedor",
+      "Boleto del Parque Nacional Huascarán"
+    ],
+    "exclusions": [
+      "Bolsa de dormir (alquiler USD 15)",
+      "Propinas a arrieros y cocinero",
+      "Seguro de viaje"
+    ],
+    "requirements": [
+      "Edad mínima 14 años",
+      "Aclimatación mínima de 3 días en Huaraz",
+      "Condición física: exigente",
+      "Seguro de viaje con cobertura de montaña"
+    ],
+    "policies": {
+      "cancel": "30% hasta 15 días antes; 50% entre 14 y 7 días; 100% dentro de 7 días.",
+      "modify": "Cambio de fecha sin costo hasta 15 días antes, sujeto a disponibilidad de arrieros y guía.",
+      "noshow": "No-show se factura al 100%.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos de la pasarela.",
+      "advanceMin": "7 días",
+      "advanceMax": "180 días",
+      "penalties": "Arrieros, acémilas y boletos del parque no reembolsables dentro de los 7 días previos.",
+      "dateChange": "Un cambio de fecha sin costo con 15 días de anticipación; luego aplica penalidad."
+    },
+    "rates": [
+      {
+        "id": "TAR-006",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "USD",
+        "cost": 250,
+        "price": 390,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "POR_SALIDA",
+    "departures": [
+      {
+        "id": "SAL-0401",
+        "date": "2026-06-08",
+        "time": "05:30",
+        "capacity": 12,
+        "sold": 0,
+        "status": "cerrada",
+        "guideId": "G03",
+        "vehicleId": "V02",
+        "meeting": "Oficina Av. Luzuriaga 840",
+        "ret": "Cashapampa"
+      },
+      {
+        "id": "SAL-0402",
+        "date": "2026-06-24",
+        "time": "05:30",
+        "capacity": 12,
+        "sold": 0,
+        "status": "cancelada",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Oficina Av. Luzuriaga 840",
+        "ret": "Cashapampa",
+        "notes": "Salida cancelada: única reserva anulada"
+      },
+      {
+        "id": "SAL-0403",
+        "date": "2026-07-15",
+        "time": "05:30",
+        "capacity": 12,
+        "sold": 0,
+        "status": "cancelada",
+        "guideId": null,
+        "vehicleId": null,
+        "meeting": "Oficina Av. Luzuriaga 840",
+        "ret": "Cashapampa",
+        "notes": "Sin mínimo de pasajeros"
+      }
+    ],
+    "related": [
+      {
+        "productId": "PRD-001",
+        "relation": "Complementario"
+      },
+      {
+        "productId": "PRD-003",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2025-12-20",
+        "user": "U03",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Trekking Santa Cruz 4D/3N",
+          "type": "PAQUETE",
+          "category": "Aventura",
+          "subcategory": "Trekking",
+          "destId": "D29",
+          "durationValue": 4,
+          "durationUnit": "días",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-006",
+          "components": [
+            {
+              "serviceId": "SRV-012",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-006",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-007",
+              "qty": 4,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": "4 jornadas"
+            },
+            {
+              "serviceId": "SRV-008",
+              "qty": 1,
+              "unit": "pax",
+              "order": 4,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-009",
+              "qty": 1,
+              "unit": "pax",
+              "order": 5,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Huaraz — Vaquería — Paria",
+              "items": [
+                {
+                  "time": "05:30",
+                  "activity": "Salida desde Huaraz por Yungay y el abra Portachuelo",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Encuentro con arrieros en Vaquería",
+                  "type": "Actividad",
+                  "location": "Vaquería"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Campamento en Paria (3 850 m s. n. m.)",
+                  "type": "Actividad",
+                  "location": "Paria"
+                }
+              ]
+            },
+            {
+              "day": 2,
+              "title": "Paria — Punta Unión — Taullipampa",
+              "items": [
+                {
+                  "time": "06:00",
+                  "activity": "Ascenso al paso de Punta Unión (4 750 m s. n. m.)",
+                  "type": "Guía",
+                  "location": "Punta Unión"
+                },
+                {
+                  "time": "15:00",
+                  "activity": "Campamento en Taullipampa",
+                  "type": "Actividad",
+                  "location": "Taullipampa"
+                }
+              ]
+            },
+            {
+              "day": 3,
+              "title": "Taullipampa — Mirador del Alpamayo — Llamacorral",
+              "items": [
+                {
+                  "time": "07:00",
+                  "activity": "Desvío al mirador del Alpamayo",
+                  "type": "Guía",
+                  "location": "Arhuaycocha"
+                },
+                {
+                  "time": "16:00",
+                  "activity": "Campamento en Llamacorral",
+                  "type": "Actividad",
+                  "location": "Llamacorral"
+                }
+              ]
+            },
+            {
+              "day": 4,
+              "title": "Llamacorral — Cashapampa — Huaraz",
+              "items": [
+                {
+                  "time": "07:00",
+                  "activity": "Descenso por el cañón de Santa Cruz",
+                  "type": "Guía",
+                  "location": "Quebrada Santa Cruz"
+                },
+                {
+                  "time": "12:00",
+                  "activity": "Llegada a Cashapampa y despedida de arrieros",
+                  "type": "Actividad",
+                  "location": "Cashapampa"
+                },
+                {
+                  "time": "16:30",
+                  "activity": "Llegada a Huaraz",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-006",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "USD",
+              "cost": 250,
+              "price": 390,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "30% hasta 15 días antes; 50% entre 14 y 7 días; 100% dentro de 7 días.",
+            "modify": "Cambio de fecha sin costo hasta 15 días antes, sujeto a disponibilidad de arrieros y guía.",
+            "noshow": "No-show se factura al 100%.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos de la pasarela.",
+            "advanceMin": "7 días",
+            "advanceMax": "180 días",
+            "penalties": "Arrieros, acémilas y boletos del parque no reembolsables dentro de los 7 días previos.",
+            "dateChange": "Un cambio de fecha sin costo con 15 días de anticipación; luego aplica penalidad."
+          },
+          "inclusions": [
+            "Transporte Huaraz — Vaquería y Cashapampa — Huaraz",
+            "Guía de montaña",
+            "Arrieros y acémilas",
+            "Cocinero y alimentación completa",
+            "Carpas, colchonetas y carpa comedor",
+            "Boleto del Parque Nacional Huascarán"
+          ],
+          "exclusions": [
+            "Bolsa de dormir (alquiler USD 15)",
+            "Propinas a arrieros y cocinero",
+            "Seguro de viaje"
+          ],
+          "markupPct": 36
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Trekking Santa Cruz 4D/3N",
+      "description": "Circuito clásico de la Cordillera Blanca por Punta Unión (4 750 m s. n. m.) con arrieros y campamento.",
+      "slug": "trekking-santa-cruz-4d-3n"
+    },
+    "faqs": [
+      {
+        "q": "¿Necesito experiencia previa?",
+        "a": "No se requiere técnica de escalada, pero sí buena condición física y aclimatación de al menos 3 días."
+      }
+    ],
+    "hue": 150,
+    "seasons": [],
+    "createdAt": "2025-12-20",
+    "updatedAt": "2026-04-02",
+    "gallery": [
+      {
+        "hue": 150,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 178,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 90,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 12,
+      "source": "interna"
+    },
+    "payment": {
+      "modes": [
+        "total",
+        "adelanto"
+      ],
+      "depositPct": 30,
+      "balanceDueDays": 7,
+      "note": "El adelanto asegura arrieros y acémilas."
+    }
+  },
+  {
+    "id": "PRD-005",
+    "code": "HRZ-CHV-FD",
+    "sku": "NT-CHV-001",
+    "name": "Chavín de Huántar Full Day",
+    "internalName": "Chavín compartido",
+    "type": "EXCURSIÓN",
+    "category": "Cultural",
+    "subcategory": "Arqueología",
+    "destId": "D27",
+    "secondary": [
+      "D22"
+    ],
+    "status": "ACTIVE",
+    "short": "Templo de Chavín de Huántar, Patrimonio de la Humanidad, y laguna Querococha.",
+    "long": "Cruce de la Cordillera Blanca por el túnel de Kahuish con parada en la laguna Querococha. Visita guiada al templo y sus galerías subterráneas, y al Museo Nacional Chavín.",
+    "durationValue": 10,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 1,
+    "maxPax": 29,
+    "minAge": 0,
+    "maxAge": 99,
+    "advMin": 1,
+    "advMax": 120,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": true,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "serviceId": "SRV-003",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 09:00"
+      },
+      {
+        "serviceId": "SRV-010",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-007",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Huaraz — Chavín de Huántar — Huaraz",
+        "items": [
+          {
+            "time": "09:00",
+            "activity": "Recojo en la oficina de Av. Luzuriaga",
+            "type": "Transporte",
+            "location": "Huaraz"
+          },
+          {
+            "time": "10:30",
+            "activity": "Laguna Querococha",
+            "type": "Guía",
+            "location": "Querococha"
+          },
+          {
+            "time": "12:30",
+            "activity": "Visita guiada al templo de Chavín",
+            "type": "Guía",
+            "location": "Chavín de Huántar"
+          },
+          {
+            "time": "14:30",
+            "activity": "Almuerzo en Chavín",
+            "type": "Alimentación",
+            "location": "Chavín de Huántar"
+          },
+          {
+            "time": "15:30",
+            "activity": "Museo Nacional Chavín",
+            "type": "Entrada",
+            "location": "Chavín de Huántar"
+          },
+          {
+            "time": "19:00",
+            "activity": "Retorno a Huaraz",
+            "type": "Transporte",
+            "location": "Huaraz"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte turístico",
+      "Guía oficial"
+    ],
+    "exclusions": [
+      "Entrada al monumento (S/ 15)",
+      "Almuerzo"
+    ],
+    "requirements": [
+      "Documento de identidad para la boletería"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+      "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+      "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "24 horas",
+      "advanceMax": "120 días",
+      "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+      "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+    },
+    "rates": [
+      {
+        "id": "TAR-007",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 50,
+        "price": 85,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-008",
+        "type": "Grupal",
+        "segment": "Grupo",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 45,
+        "price": 70,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-03",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": true,
+      "ecommerce": true,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2025-12-15",
+        "user": "U03",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Chavín de Huántar Full Day",
+          "type": "EXCURSIÓN",
+          "category": "Cultural",
+          "subcategory": "Arqueología",
+          "destId": "D27",
+          "durationValue": 10,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-003",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 09:00"
+            },
+            {
+              "serviceId": "SRV-010",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-007",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Huaraz — Chavín de Huántar — Huaraz",
+              "items": [
+                {
+                  "time": "09:00",
+                  "activity": "Recojo en la oficina de Av. Luzuriaga",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                },
+                {
+                  "time": "10:30",
+                  "activity": "Laguna Querococha",
+                  "type": "Guía",
+                  "location": "Querococha"
+                },
+                {
+                  "time": "12:30",
+                  "activity": "Visita guiada al templo de Chavín",
+                  "type": "Guía",
+                  "location": "Chavín de Huántar"
+                },
+                {
+                  "time": "14:30",
+                  "activity": "Almuerzo en Chavín",
+                  "type": "Alimentación",
+                  "location": "Chavín de Huántar"
+                },
+                {
+                  "time": "15:30",
+                  "activity": "Museo Nacional Chavín",
+                  "type": "Entrada",
+                  "location": "Chavín de Huántar"
+                },
+                {
+                  "time": "19:00",
+                  "activity": "Retorno a Huaraz",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-007",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 50,
+              "price": 85,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-008",
+              "type": "Grupal",
+              "segment": "Grupo",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 45,
+              "price": 70,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-03",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+            "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+            "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "24 horas",
+            "advanceMax": "120 días",
+            "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+            "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+          },
+          "inclusions": [
+            "Transporte turístico",
+            "Guía oficial"
+          ],
+          "exclusions": [
+            "Entrada al monumento (S/ 15)",
+            "Almuerzo"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Chavín de Huántar Full Day",
+      "description": "Templo de Chavín de Huántar, Patrimonio de la Humanidad, y laguna Querococha.",
+      "slug": "chavin-de-huantar-full-day"
+    },
+    "faqs": [],
+    "hue": 32,
+    "seasons": [],
+    "createdAt": "2025-12-15",
+    "updatedAt": "2025-12-15",
+    "gallery": [
+      {
+        "hue": 32,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 60,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 332,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 29,
+      "source": "interna"
+    }
+  },
+  {
+    "id": "PRD-006",
+    "code": "HRZ-LLA-FD",
+    "sku": "NT-LLA-001",
+    "name": "Lagunas de Llanganuco y Callejón de Huaylas",
+    "internalName": "Llanganuco compartido",
+    "type": "EXCURSIÓN",
+    "category": "Naturaleza",
+    "subcategory": "Paisajes",
+    "destId": "D28",
+    "secondary": [
+      "D22",
+      "D23"
+    ],
+    "status": "ACTIVE",
+    "short": "Lagunas Chinancocha y Orconcocha al pie del Huascarán, con Carhuaz y el Campo Santo de Yungay.",
+    "long": "Recorrido por el Callejón de Huaylas: Carhuaz y sus helados, el Campo Santo de Yungay y la quebrada de Llanganuco con paseo junto a la laguna Chinancocha bajo los nevados Huascarán y Huandoy.",
+    "durationValue": 10,
+    "durationUnit": "horas",
+    "modality": "Compartido",
+    "mainProviderId": "PRV-004",
+    "minPax": 1,
+    "maxPax": 29,
+    "minAge": 0,
+    "maxAge": 99,
+    "advMin": 1,
+    "advMax": 120,
+    "flags": {
+      "bookable": true,
+      "quoteable": true,
+      "b2b": false,
+      "ecommerce": false,
+      "featured": false
+    },
+    "markupPct": 40,
+    "components": [
+      {
+        "serviceId": "SRV-001",
+        "qty": 1,
+        "unit": "pax",
+        "order": 1,
+        "required": true,
+        "included": true,
+        "notes": "Salida 09:00"
+      },
+      {
+        "serviceId": "SRV-005",
+        "qty": 1,
+        "unit": "pax",
+        "order": 2,
+        "required": true,
+        "included": true,
+        "notes": ""
+      },
+      {
+        "serviceId": "SRV-007",
+        "qty": 1,
+        "unit": "servicio",
+        "order": 3,
+        "required": true,
+        "included": true,
+        "notes": ""
+      }
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Huaraz — Llanganuco — Huaraz",
+        "items": [
+          {
+            "time": "09:00",
+            "activity": "Recojo en la oficina de Av. Luzuriaga",
+            "type": "Transporte",
+            "location": "Huaraz"
+          },
+          {
+            "time": "10:00",
+            "activity": "Parada en Carhuaz",
+            "type": "Guía",
+            "location": "Carhuaz"
+          },
+          {
+            "time": "11:00",
+            "activity": "Campo Santo de Yungay",
+            "type": "Guía",
+            "location": "Yungay"
+          },
+          {
+            "time": "12:30",
+            "activity": "Laguna Chinancocha y paseo en bote opcional",
+            "type": "Actividad",
+            "location": "Llanganuco"
+          },
+          {
+            "time": "14:30",
+            "activity": "Almuerzo en Yungay",
+            "type": "Alimentación",
+            "location": "Yungay"
+          },
+          {
+            "time": "18:00",
+            "activity": "Retorno a Huaraz",
+            "type": "Transporte",
+            "location": "Huaraz"
+          }
+        ]
+      }
+    ],
+    "inclusions": [
+      "Transporte turístico",
+      "Guía oficial"
+    ],
+    "exclusions": [
+      "Boleto del Parque Nacional Huascarán (S/ 30)",
+      "Almuerzo",
+      "Paseo en bote"
+    ],
+    "requirements": [
+      "Ropa de abrigo y bloqueador"
+    ],
+    "policies": {
+      "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+      "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+      "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+      "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+      "advanceMin": "24 horas",
+      "advanceMax": "120 días",
+      "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+      "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+    },
+    "rates": [
+      {
+        "id": "TAR-009",
+        "type": "Venta",
+        "segment": "Adulto",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 48,
+        "price": 80,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-04",
+        "status": "vigente"
+      },
+      {
+        "id": "TAR-010",
+        "type": "Grupal",
+        "segment": "Grupo",
+        "channel": "Directo",
+        "currency": "PEN",
+        "cost": 42,
+        "price": 65,
+        "validFrom": "2025-12-15",
+        "validTo": "2026-08-10",
+        "season": "TMP-03",
+        "status": "vigente"
+      }
+    ],
+    "availabilityModel": "CAPACIDAD",
+    "departures": [],
+    "related": [
+      {
+        "productId": "PRD-001",
+        "relation": "Complementario"
+      }
+    ],
+    "channels": {
+      "erp": true,
+      "crm": true,
+      "quotes": true,
+      "b2b": false,
+      "portal": true,
+      "cms": false,
+      "ecommerce": false,
+      "mobile": true,
+      "portalPax": true
+    },
+    "versions": [
+      {
+        "v": "1.0",
+        "date": "2025-12-15",
+        "user": "U03",
+        "reason": "Creación",
+        "status": "vigente",
+        "snapshot": {
+          "name": "Lagunas de Llanganuco y Callejón de Huaylas",
+          "type": "EXCURSIÓN",
+          "category": "Naturaleza",
+          "subcategory": "Paisajes",
+          "destId": "D28",
+          "durationValue": 10,
+          "durationUnit": "horas",
+          "modality": "Compartido",
+          "mainProviderId": "PRV-004",
+          "components": [
+            {
+              "serviceId": "SRV-001",
+              "qty": 1,
+              "unit": "pax",
+              "order": 1,
+              "required": true,
+              "included": true,
+              "notes": "Salida 09:00"
+            },
+            {
+              "serviceId": "SRV-005",
+              "qty": 1,
+              "unit": "pax",
+              "order": 2,
+              "required": true,
+              "included": true,
+              "notes": ""
+            },
+            {
+              "serviceId": "SRV-007",
+              "qty": 1,
+              "unit": "servicio",
+              "order": 3,
+              "required": true,
+              "included": true,
+              "notes": ""
+            }
+          ],
+          "itinerary": [
+            {
+              "day": 1,
+              "title": "Huaraz — Llanganuco — Huaraz",
+              "items": [
+                {
+                  "time": "09:00",
+                  "activity": "Recojo en la oficina de Av. Luzuriaga",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                },
+                {
+                  "time": "10:00",
+                  "activity": "Parada en Carhuaz",
+                  "type": "Guía",
+                  "location": "Carhuaz"
+                },
+                {
+                  "time": "11:00",
+                  "activity": "Campo Santo de Yungay",
+                  "type": "Guía",
+                  "location": "Yungay"
+                },
+                {
+                  "time": "12:30",
+                  "activity": "Laguna Chinancocha y paseo en bote opcional",
+                  "type": "Actividad",
+                  "location": "Llanganuco"
+                },
+                {
+                  "time": "14:30",
+                  "activity": "Almuerzo en Yungay",
+                  "type": "Alimentación",
+                  "location": "Yungay"
+                },
+                {
+                  "time": "18:00",
+                  "activity": "Retorno a Huaraz",
+                  "type": "Transporte",
+                  "location": "Huaraz"
+                }
+              ]
+            }
+          ],
+          "rates": [
+            {
+              "id": "TAR-009",
+              "type": "Venta",
+              "segment": "Adulto",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 48,
+              "price": 80,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-04",
+              "status": "vigente"
+            },
+            {
+              "id": "TAR-010",
+              "type": "Grupal",
+              "segment": "Grupo",
+              "channel": "Directo",
+              "currency": "PEN",
+              "cost": 42,
+              "price": 65,
+              "validFrom": "2025-12-15",
+              "validTo": "2026-08-10",
+              "season": "TMP-03",
+              "status": "vigente"
+            }
+          ],
+          "policies": {
+            "cancel": "Sin penalidad hasta 48 h antes. No-show 100%.",
+            "modify": "Cambio de fecha sin costo hasta 48 h antes, sujeto a cupo y condiciones climáticas.",
+            "noshow": "No-show se factura al 100%. El boleto del Parque Nacional Huascarán no es reembolsable.",
+            "refund": "Reembolsos en 7–15 días hábiles por el mismo medio de pago, descontando gastos bancarios.",
+            "advanceMin": "24 horas",
+            "advanceMax": "120 días",
+            "penalties": "Boletos de áreas naturales y monumentos no reembolsables una vez emitidos.",
+            "dateChange": "Un cambio de fecha sin costo por reserva; si la ruta se cierra por clima se reprograma sin cargo."
+          },
+          "inclusions": [
+            "Transporte turístico",
+            "Guía oficial"
+          ],
+          "exclusions": [
+            "Boleto del Parque Nacional Huascarán (S/ 30)",
+            "Almuerzo",
+            "Paseo en bote"
+          ],
+          "markupPct": 40
+        }
+      }
+    ],
+    "promotions": [],
+    "b2b": [],
+    "seo": {
+      "title": "Lagunas de Llanganuco y Callejón de Huaylas",
+      "description": "Lagunas Chinancocha y Orconcocha al pie del Huascarán, con Carhuaz y el Campo Santo de Yungay.",
+      "slug": "lagunas-de-llanganuco-y-callejon-de-huaylas"
+    },
+    "faqs": [],
+    "hue": 210,
+    "seasons": [],
+    "createdAt": "2025-12-15",
+    "updatedAt": "2025-12-15",
+    "gallery": [
+      {
+        "hue": 210,
+        "label": "Portada",
+        "main": true
+      },
+      {
+        "hue": 238,
+        "label": "Recorrido"
+      },
+      {
+        "hue": 150,
+        "label": "Detalle del servicio"
+      }
+    ],
+    "availCfg": {
+      "capacity": 29,
+      "source": "interna"
+    }
+  }
+]

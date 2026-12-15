@@ -1,0 +1,68 @@
+[
+  {
+    "id": "B001-00000044",
+    "type": "Boleta",
+    "clientId": "CLI-0005",
+    "resId": "RES-2026-000027",
+    "amount": 295,
+    "currency": "PEN",
+    "date": "2026-07-26",
+    "status": "aceptado",
+    "detail": "Exportación de servicios turísticos"
+  },
+  {
+    "id": "F001-00000019",
+    "type": "Factura",
+    "clientId": "CLI-0003",
+    "resId": "RES-2026-000022",
+    "amount": 1296,
+    "currency": "PEN",
+    "date": "2026-06-08",
+    "status": "aceptado",
+    "detail": "Adelanto 60 % servicios turísticos"
+  },
+  {
+    "id": "B001-00000037",
+    "type": "Boleta",
+    "clientId": "CLI-0001",
+    "resId": "RES-2026-000021",
+    "amount": 780,
+    "currency": "USD",
+    "date": "2026-05-28",
+    "status": "aceptado",
+    "detail": "Exportación de servicios turísticos"
+  },
+  {
+    "id": "F001-00000013",
+    "type": "Factura",
+    "clientId": "CLI-0004",
+    "resId": "RES-2026-000014",
+    "amount": 2106,
+    "currency": "PEN",
+    "date": "2026-04-17",
+    "status": "aceptado",
+    "detail": "Saldo 60 % servicios turísticos"
+  },
+  {
+    "id": "F001-00000012",
+    "type": "Factura",
+    "clientId": "CLI-0004",
+    "resId": "RES-2026-000014",
+    "amount": 1404,
+    "currency": "PEN",
+    "date": "2026-03-18",
+    "status": "aceptado",
+    "detail": "Adelanto 40 % servicios turísticos"
+  },
+  {
+    "id": "B001-00000031",
+    "type": "Boleta",
+    "clientId": "CLI-0006",
+    "resId": "RES-2026-000008",
+    "amount": 510,
+    "currency": "PEN",
+    "date": "2026-02-09",
+    "status": "aceptado",
+    "detail": "Servicios turísticos"
+  }
+]

@@ -5,7 +5,7 @@ import { Alert, Linking, Pressable, StyleSheet, Text, View } from "react-native"
 import * as actions from "../../src/data/actions";
 import { takePhoto } from "../../src/data/evidence";
 import { getAssignment } from "../../src/data/repository";
-import { dayLabel, INCIDENT_STATUS, SEVERITY_TONE, STATUS, STEPS, stepIndex, timeOf } from "../../src/format";
+import { dayLabel, INCIDENT_STATUS, money, SEVERITY_TONE, STATUS, STEPS, stepIndex, timeOf } from "../../src/format";
 import { useApp, useLocal } from "../../src/state/AppProvider";
 import { colors, font, radius, space } from "../../src/theme";
 import type { Assignment, Passenger } from "../../src/types";
@@ -195,6 +195,30 @@ export default function AssignmentScreen() {
             />
           ))}
         </Card>
+
+        {(assignment.cash_advances ?? []).map((advance) => (
+          <View key={advance.id} style={{ gap: space.sm }}>
+            <SectionTitle title={`Viático ${advance.code}`} aside={`${money(advance.balance, advance.currency)} por rendir`} />
+            <Card>
+              <Text style={ui.body}>{advance.purpose}</Text>
+              <Text style={ui.muted}>
+                Recibiste {money(advance.amount, advance.currency)} · gastaste {money(advance.spent, advance.currency)}
+              </Text>
+              {advance.expenses.map((expense) => (
+                <View key={expense.id} style={styles.evidence}>
+                  <Ionicons name="receipt-outline" size={18} color={colors.accent} />
+                  <Text style={[ui.body, { flex: 1 }]} numberOfLines={1}>
+                    {expense.category}
+                    {expense.description ? ` · ${expense.description}` : ""}
+                  </Text>
+                  <Text style={ui.body}>{money(expense.amount, advance.currency)}</Text>
+                  {expense.pending ? <Pill label="Por enviar" tone="warn" /> : null}
+                </View>
+              ))}
+              <Button testID="action-advance-expense" label="Registrar gasto" icon="cash-outline" variant="ghost" onPress={() => router.push({ pathname: "/viatico/gasto", params: { assignment: assignment.id, advance: advance.id } })} />
+            </Card>
+          </View>
+        ))}
 
         <SectionTitle title="Evidencias" aside={`${assignment.evidences.length}`} />
         <Card>

@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { ANALYTICS_CONSENT_KEY, COOKIE_POLICY_VERSION, COOKIE_PREFERENCES_EVENT, SITE_TRACK_EVENT, VISITOR_KEY, type SiteEvent, type SiteEventName } from "@/lib/site-analytics";
 import { parseConsent as parseStoredConsent, type SiteConsent as Consent } from "@/lib/site-tags";
 import { useStoredValue } from "@/lib/useStoredValue";
+import { CONSENT_INSET, useBottomInset } from "@/lib/useBottomInset";
 import { uuid } from "@/lib/uuid";
 import { AttributionCapture } from "./AttributionCapture";
 import { useSite } from "./SiteContext";
@@ -16,6 +17,8 @@ import { SiteTags } from "./SiteTags";
 const SESSION_KEY = "site_analytics_session";
 
 const FLUSH_MS = 4000;
+
+const BANNER_GAP = 12;
 
 const parseConsent = (raw: string | null): Consent | null => parseStoredConsent(raw, COOKIE_POLICY_VERSION);
 
@@ -110,6 +113,9 @@ function CookieBanner() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const analytics = consent?.analytics === true;
   const t = COPY[locale === "en" ? "en" : "es"];
+  const banner = useRef<HTMLDivElement>(null);
+  const shown = consent === null || reopened;
+  useBottomInset(banner, CONSENT_INSET, shown, BANNER_GAP);
 
   useEffect(() => {
     const open = () => {
@@ -152,7 +158,7 @@ function CookieBanner() {
     window.dispatchEvent(new CustomEvent<SiteEvent>(SITE_TRACK_EVENT, { detail: { event: "page_view", params: { page, title: document.title } } }));
   }, [pathname, analytics, base]);
 
-  if (consent !== null && !reopened) return null;
+  if (!shown) return null;
 
   const save = (choice: { analytics: boolean; marketing: boolean }) => {
     setConsent({ version: COOKIE_POLICY_VERSION, ...choice, at: new Date().toISOString() });
@@ -163,7 +169,7 @@ function CookieBanner() {
   };
 
   return (
-    <div role="region" aria-label={t.region} data-testid="cookie-banner" className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[560px] rounded-card border border-line bg-surface/95 p-4 shadow-[0_24px_50px_-24px_rgb(14_17_32/0.45)] backdrop-blur animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
+    <div ref={banner} role="region" aria-label={t.region} data-testid="cookie-banner" className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[560px] rounded-card border border-line bg-surface/95 p-4 shadow-[0_24px_50px_-24px_rgb(14_17_32/0.45)] backdrop-blur animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
       <div className="flex items-start gap-3">
         <span className="grid h-9 w-9 flex-none place-items-center rounded-xl bg-[color-mix(in_srgb,var(--t1)_11%,transparent)] text-t1">
           <Cookie size={17} />

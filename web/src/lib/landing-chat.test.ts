@@ -41,9 +41,9 @@ describe("chatTranscript", () => {
 
 describe("whatsappLink", () => {
   it("arma el enlace con el número limpio y el resumen de las preguntas", () => {
-    const link = whatsappLink("+51 987-654-321", turns, "RutaMatriz");
+    const link = whatsappLink("+51 987-654-321", turns, "KipuControl");
     expect(link.startsWith("https://wa.me/51987654321?text=")).toBe(true);
-    expect(decodeURIComponent(link.split("text=")[1] ?? "")).toBe("Hola, vengo del chat de RutaMatriz.\nConsulté:\n- ¿Cuánto cuesta Starter?\n- Quiero una demo");
+    expect(decodeURIComponent(link.split("text=")[1] ?? "")).toBe("Hola, vengo del chat de KipuControl.\nConsulté:\n- ¿Cuánto cuesta Starter?\n- Quiero una demo");
   });
 });
 

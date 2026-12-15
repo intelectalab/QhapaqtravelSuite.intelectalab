@@ -6,6 +6,7 @@ namespace App\Domain\Operations\Actions;
 
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\GuideSpecialties;
 use App\Domain\Operations\Support\OperationsSettings;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\OpsNotices;
@@ -44,13 +45,16 @@ final class AssignmentWorkflow
         $resources = $this->resourcesOf($data);
         $result = array_filter($resources) === [] ? ['blocks' => [], 'warnings' => []] : $this->validate($assignment, $resources);
         $languages = $this->requiredLanguages($assignment->reservation_id);
+        $specialties = app(GuideSpecialties::class)->requiredFor([(string) $assignment->reservation_service_id]);
 
         return [
             ...$result,
             'ready' => array_filter($resources) !== [] && $result['blocks'] === [],
+            'candidates' => app(GuideSpecialties::class)->candidates($languages, $specialties),
             'context' => [
                 'passengers' => DB::table('booking_passengers')->where('reservation_id', $assignment->reservation_id)->count(),
                 'languages' => array_map(fn (string $code) => ResourceDirectory::LANGUAGES[$code] ?? $code, $languages),
+                'specialties' => app(GuideSpecialties::class)->names($specialties),
                 'provider' => DB::table('booking_reservation_services as s')->leftJoin('catalog_providers as p', 'p.id', '=', 's.provider_id')->where('s.id', $assignment->reservation_service_id)->value('p.name'),
                 'recipients' => $this->recipients($resources)->count(),
             ],
@@ -359,6 +363,13 @@ final class AssignmentWorkflow
 
             if ($missing !== []) {
                 $warnings[] = "{$guide->full_name} no habla ".implode(', ', array_map(fn (string $code) => ResourceDirectory::LANGUAGES[$code] ?? $code, $missing)).'.';
+            }
+
+            $specialties = app(GuideSpecialties::class);
+            $lacking = $specialties->names(array_values(array_diff($scope['specialties'] ?? $specialties->requiredFor([(string) ($assignment->reservation_service_id ?? '')]), GuideSpecialties::ids($guide->specialties))));
+
+            if ($lacking !== []) {
+                $warnings[] = "{$guide->full_name} no tiene la especialidad del servicio: ".implode(', ', $lacking).'.';
             }
 
             $this->overlaps('guide_id', $guide->id, $guide->full_name, $assignment, $blocks, $warnings, $scope['ids'] ?? []);

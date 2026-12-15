@@ -1,6 +1,6 @@
 "use client";
 
-import { BedDouble, CircleCheck, Hotel, Pencil, Plus, Send, Trash2, Wand2 } from "lucide-react";
+import { BedDouble, CircleCheck, Hand, Hotel, Mail, Pencil, Plus, Send, Trash2, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { RowIcon } from "@/components/table/RowActions";
@@ -15,7 +15,9 @@ import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { ROOM_STATUS, type RoomingList, type RoomingOverview, type RoomingRoom } from "@/lib/operations";
+import { ROOM_STATUS, type RoomingList, type RoomingOverview, type RoomingRoom, type RoomingSend } from "@/lib/operations";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { TextArea } from "@/components/ui/TextArea";
 import { statusLabel, statusTone, toneStyle } from "@/lib/tone";
 import { QuickError, useQuickStep } from "./OrderActions";
 import { ConfirmNote, OpsStep, ToggleChips } from "./OpsStep";
@@ -140,6 +142,53 @@ function RoomCard({ list, room, roomTypes, editable, index }: { list: RoomingLis
   );
 }
 
+function RoomingSendAction({ list }: { list: RoomingList }) {
+  const [channel, setChannel] = useState<"correo" | "manual">("correo");
+  const recipients = list.recipients ?? [];
+  const resend = list.status === "enviada";
+  return (
+    <OpsStep step="rooming_send" target={list.id} version={list.lock_version} label={resend ? "Reenviar al hotel" : "Enviar al hotel"} icon={<Send size={15} />} variant="primary" size="sm" title={resend ? "Reenviar al hotel" : "Enviar al hotel"} description={`${list.hotel} · versión ${list.sent_version + 1}`} submitLabel={channel === "manual" ? "Registrar envío" : "Enviar"} successToast={channel === "manual" ? "Envío registrado." : "Rooming list enviada."}>
+      <ChoiceGroup label="Cómo llega al hotel" name="channel" options={[{ value: "correo", label: "Por correo" }, { value: "manual", label: "Ya la entregué" }]} defaultValue="correo" onChange={(value) => setChannel(value === "manual" ? "manual" : "correo")} hint={channel === "manual" ? "Registra que la entregaste en mano, por WhatsApp o por la extranet del hotel. Queda en el historial con la versión." : "Sale con el PDF y el enlace de la extranet. Descarga el Excel si el hotel lo pide en ese formato."} />
+      {channel === "correo" && (recipients.length > 0 ? <SelectField label="Para" name="recipient_email" options={recipients} defaultValue={recipients[0]?.value ?? ""} searchable hint="Correo del hotel o uno de sus contactos registrados en el proveedor." /> : <TextField label="Correo del hotel" name="recipient_email" type="email" required maxLength={190} icon={<Mail size={16} />} placeholder="reservas@hotel.com" hint="El hotel no tiene correo registrado en el catálogo." />)}
+      <TextField label="Nombre del contacto (opcional)" name="recipient_name" maxLength={150} placeholder="Recepción" />
+      <TextArea label="Nota (opcional)" name="note" rows={2} maxLength={300} placeholder="Llegan en el vuelo LA2041, check-in temprano solicitado." />
+    </OpsStep>
+  );
+}
+
+function SendHistory({ sends }: { sends: RoomingSend[] }) {
+  if (sends.length === 0) return null;
+  return (
+    <div className="mb-4">
+      <h3 className="mb-2 flex items-center gap-1.5 text-[15px] font-semibold">
+        Envíos al hotel
+        <InfoTip>Cada envío guarda la versión, a quién se mandó, por qué canal y cuántas habitaciones y huéspedes llevaba en ese momento.</InfoTip>
+      </h3>
+      <ol className="grid gap-1.5">
+        {sends.map((send) => (
+          <li key={`${send.version}-${send.sent_at}`} className="lift flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-xl bg-surface-2 px-3 py-2 text-[12.5px]">
+            <span className="inline-flex items-center gap-1.5 font-semibold">{send.channel === "correo" ? <Mail size={14} className="text-accent" /> : <Hand size={14} className="text-t1" />}v{send.version}</span>
+            <span className="text-fg-2">{send.channel === "correo" ? `${send.recipient_name ? `${send.recipient_name} · ` : ""}${send.recipient_email ?? ""}` : `Entrega registrada${send.recipient_name ? ` a ${send.recipient_name}` : ""}`}</span>
+            <span className="text-fg-3">{send.rooms} hab. · {send.guests} huéspedes</span>
+            <span className="ml-auto text-fg-3">{formatDateTime(send.sent_at, false)}{send.sent_by ? ` · ${send.sent_by}` : ""}</span>
+            {send.note && <span className="basis-full text-fg-3">{send.note}</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+export function RoomingDayExport({ today }: { today: string }) {
+  const [date, setDate] = useState<string | null>(today);
+  return (
+    <span className="flex items-end gap-2">
+      <DateField label="Ingreso del día" name="rooming_day" value={date} onChange={setDate} />
+      <DownloadButton href={`/operaciones/rooming/excel?date=${date ?? today}`} label="Excel del día" pendingLabel="Preparando…" testId="rooming-day-excel" />
+    </span>
+  );
+}
+
 function ListActions({ list }: { list: RoomingList }) {
   const { run, pending, error } = useQuickStep();
   const canSend = ["confirmada", "enviada"].includes(list.status);
@@ -157,9 +206,8 @@ function ListActions({ list }: { list: RoomingList }) {
           </Button>
         )}
         <DownloadButton href={`/operaciones/rooming/${list.id}/pdf`} label="PDF" size="sm" testId="rooming-pdf" />
-        <Button size="sm" variant="primary" icon={<Send size={15} />} disabled={pending || !canSend} title={canSend ? undefined : "Confirma la lista antes de enviarla"} onClick={() => run({ step: "rooming_send", target: list.id, lock_version: String(list.lock_version) })}>
-          {list.status === "enviada" ? "Reenviar al hotel" : "Enviar al hotel"}
-        </Button>
+        <DownloadButton href={`/operaciones/rooming/${list.id}/excel`} label="Excel" pendingLabel="Preparando…" size="sm" testId="rooming-excel" />
+        {canSend ? <RoomingSendAction list={list} /> : <Button size="sm" variant="primary" icon={<Send size={15} />} disabled title="Confirma la lista antes de enviarla">Enviar al hotel</Button>}
       </div>
       <QuickError message={error} />
     </div>
@@ -218,7 +266,7 @@ export function RoomingBoard({ data }: { data: RoomingOverview }) {
               </p>
             )}
           </div>
-          {editable && <ListActions list={list} />}
+          {editable ? <ListActions list={list} /> : <DownloadButton href={`/operaciones/rooming/${list.id}/excel`} label="Excel" pendingLabel="Preparando…" size="sm" />}
         </div>
 
         <dl className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-3">
@@ -244,6 +292,8 @@ export function RoomingBoard({ data }: { data: RoomingOverview }) {
             ))}
           </ul>
         )}
+
+        <SendHistory sends={list.sends ?? []} />
 
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-[15px] font-semibold">Distribución</h3>

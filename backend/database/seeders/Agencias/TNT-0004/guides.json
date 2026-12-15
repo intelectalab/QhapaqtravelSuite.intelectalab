@@ -1,0 +1,72 @@
+[
+  {
+    "id": "G01",
+    "userId": null,
+    "name": "Edgar Mendoza Vela",
+    "languages": [
+      "ES",
+      "EN"
+    ],
+    "license": "GOT-ARE-0214",
+    "rating": 4.8,
+    "status": "disponible",
+    "phone": "959 645 302"
+  },
+  {
+    "id": "G02",
+    "userId": null,
+    "name": "Rocío Begazo Salinas",
+    "languages": [
+      "ES",
+      "EN",
+      "DE"
+    ],
+    "license": "GOT-ARE-0331",
+    "rating": 4.9,
+    "status": "asignado",
+    "phone": "959 117 846"
+  },
+  {
+    "id": "G03",
+    "userId": null,
+    "name": "Fernando Huamaní Ccapa",
+    "languages": [
+      "ES",
+      "EN",
+      "FR"
+    ],
+    "license": "GOT-ARE-0402",
+    "rating": 4.6,
+    "status": "disponible",
+    "phone": "951 223 590"
+  },
+  {
+    "id": "G04",
+    "userId": null,
+    "name": "Lizbeth Cáceres Núñez",
+    "languages": [
+      "ES",
+      "EN",
+      "PT"
+    ],
+    "license": "GOT-ARE-0457",
+    "rating": 4.7,
+    "status": "vacaciones",
+    "phone": "958 774 013"
+  },
+  {
+    "id": "G05",
+    "userId": null,
+    "name": "Wilson Mamani Quispe",
+    "languages": [
+      "ES",
+      "QU",
+      "AY",
+      "EN"
+    ],
+    "license": "GOT-PUN-0188",
+    "rating": 4.7,
+    "status": "asignado",
+    "phone": "951 408 662"
+  }
+]

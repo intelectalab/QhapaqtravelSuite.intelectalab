@@ -1,4 +1,4 @@
-const DEFAULT_BASE_URL = "https://api.rutamatriz.com/api/v1";
+const DEFAULT_BASE_URL = "https://api.kipucontrol.com/api/v1";
 
 const baseUrl = () => (process.env.API_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
 

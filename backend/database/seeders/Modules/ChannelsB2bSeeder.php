@@ -119,7 +119,7 @@ final class ChannelsB2bSeeder
 
         if ($opening->isPositive()) {
             $balance = $opening;
-            $rows->push(['movement_type' => 'ajuste', 'reservation_id' => null, 'amount' => (string) $opening, 'balance_after' => (string) $balance, 'note' => 'Saldo del convenio al pasar a RutaMatriz', 'created_at' => $this->moment($seed['since'].' 09:05')]);
+            $rows->push(['movement_type' => 'ajuste', 'reservation_id' => null, 'amount' => (string) $opening, 'balance_after' => (string) $balance, 'note' => 'Saldo del convenio al pasar a KipuControl', 'created_at' => $this->moment($seed['since'].' 09:05')]);
         }
 
         foreach ($charges as $reservation) {

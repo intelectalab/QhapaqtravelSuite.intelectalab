@@ -31,7 +31,7 @@ export interface Workspace extends WorkspaceInfo {
 }
 
 const NAVIGATIONS: Record<NavigationId, { groups: NavGroup[]; searchHint: string }> = {
-  agency: { groups: NAV_GROUPS, searchHint: "Busca clientes, cotizaciones, reservas o productos" },
+  agency: { groups: NAV_GROUPS, searchHint: "Busca clientes, cotizaciones, reservas o ayuda" },
   platform: { groups: PLATFORM_NAV_GROUPS, searchHint: "Busca agencias, facturas, planes, cupones o pantallas" },
 };
 

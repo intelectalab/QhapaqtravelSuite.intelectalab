@@ -12,7 +12,7 @@ import { TemplatePreviewBar } from "@/features/site/TemplatePreviewBar";
 import { REALMS } from "@/lib/realms";
 import { NONCE_HEADER } from "@/lib/security-headers";
 import { accountFetch, accountToken, getSiteProfile, siteBase, siteCurrency, siteLocale } from "@/lib/server/site";
-import { siteOrigin } from "@/lib/server/site-seo";
+import { pageAlternates, siteOrigin } from "@/lib/server/site-seo";
 import { andesStyle, siteImageHref, siteLogos, siteThemeStyle } from "@/lib/site-design";
 import { SITE_FONT_VARIABLES } from "@/lib/site-fonts";
 import { siteText } from "@/lib/site-i18n";
@@ -20,6 +20,7 @@ import { siteText } from "@/lib/site-i18n";
 export async function generateMetadata({ params }: LayoutProps<"/sitio/[agencia]">): Promise<Metadata> {
   const { agencia } = await params;
   const [profile, locale, base] = await Promise.all([getSiteProfile(agencia), siteLocale(), siteBase(agencia)]);
+  const languages = profile.preview || profile.templatePreview ? undefined : await pageAlternates(agencia, locale);
   const t = siteText(locale);
   const seo = profile.design.seo;
   const favicon = profile.design.brand?.favicon;
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: LayoutProps<"/sitio/[agencia]
     title: { absolute: seo.title || t.meta.title(profile.agency.name), template: `%s · ${profile.agency.name}` },
     description: seo.description || t.meta.description(profile.agency.legal_name),
     ...(profile.preview || profile.templatePreview ? { robots: { index: false, follow: false } } : {}),
+    ...(languages ? { alternates: languages } : {}),
   };
 }
 

@@ -187,6 +187,8 @@ final class ConvertQuoteToReservation
             'channel' => $this->assembler->channelFor((string) $quote->client_id),
             'travel_from' => $quote->travel_from,
             'travel_to' => $quote->travel_to,
+            'arrival_time' => $quote->arrival_time ?? null,
+            'departure_time' => $quote->departure_time ?? null,
             'currency' => $version->currency,
             'fx_rate' => $version->fx_rate,
             'total_amount' => (string) $grandTotal,

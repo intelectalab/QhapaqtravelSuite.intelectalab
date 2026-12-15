@@ -16,7 +16,7 @@ final class ProductName
 
     public const ASSISTANT_PLACEHOLDER = '{asistente}';
 
-    public const DEFAULTS = ['name' => 'RutaMatriz', 'legal_name' => '', 'assistant' => 'Kipu'];
+    public const DEFAULTS = ['name' => 'KipuControl', 'legal_name' => '', 'assistant' => 'Kipu'];
 
     public const LEGAL_SUFFIX = ' S.A.C.';
 

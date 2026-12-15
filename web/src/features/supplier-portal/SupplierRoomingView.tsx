@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { acknowledgeRooming, confirmRooming, observeRoom } from "@/app/(proveedor)/proveedor/actions";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DownloadButton } from "@/components/ui/DownloadButton";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
@@ -155,6 +156,7 @@ function RoomingCard({ list, data, index }: { list: SupplierRoomingList; data: S
             Enviada {list.sent_at ? formatDateTime(list.sent_at) : "—"}
             {list.sent_version > 1 ? ` · versión ${list.sent_version}` : ""}
           </span>
+          <DownloadButton href={`/proveedor/rooming/${list.id}/excel`} label="Excel" pendingLabel="Preparando…" size="sm" variant="ghost" />
           {list.acknowledged_at ? (
             <span className="flex items-center gap-1">
               <FileCheck2 size={14} /> Recibida {formatDateTime(list.acknowledged_at)}

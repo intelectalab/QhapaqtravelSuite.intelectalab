@@ -56,7 +56,7 @@ final class SiteDesignStudio
             'published_version' => (int) ($row->published_version ?? 0),
             'published_at' => $row?->published_at ? Carbon::parse($row->published_at)->toIso8601String() : null,
             'draft_updated_at' => $row?->draft_updated_at ? Carbon::parse($row->draft_updated_at)->toIso8601String() : null,
-            'panel_colors' => array_intersect_key($this->branding->current(), array_flip(['brand', 'accent', 'menu'])),
+            'panel_colors' => $this->branding->siteColors(),
             'site' => ['subdomain' => $tenant->subdomain, 'name' => $tenant->commercial_name],
             'images' => $this->imageList(),
             'versions' => $this->versions(),
@@ -339,7 +339,7 @@ final class SiteDesignStudio
     private function initial(): array
     {
         $design = SiteDesign::defaults();
-        $design['theme'] = [...$design['theme'], ...array_intersect_key($this->branding->current(), array_flip(['brand', 'accent', 'menu']))];
+        $design['theme'] = [...$design['theme'], ...$this->branding->siteColors()];
 
         return SiteDesign::normalize($design);
     }

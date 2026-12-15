@@ -1,8 +1,9 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowRight, CornerDownLeft, Search, Sparkles } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { ArrowRight, BookOpen, CornerDownLeft, Search, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { searchEverything } from "@/app/(backoffice)/cuenta/actions";
 import { cn } from "@/lib/cn";
@@ -27,8 +28,9 @@ function screenHits(screens: SearchScreen[], term: string): SearchHit[] {
   return screens.filter((screen) => normalize(`${screen.label} ${screen.group}`).includes(wanted)).slice(0, 5).map((screen) => ({ type: "screen", type_label: "Pantallas", code: screen.group, title: screen.label, subtitle: null, href: screen.href }));
 }
 
-export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCREENS, title = "Buscar en la agencia", description = "Busca pantallas del menú, clientes, leads, oportunidades, cotizaciones, reservas, productos, proveedores y órdenes por código o nombre.", placeholder = "Código, nombre, correo o documento" }: { hint: string; search?: (term: string) => Promise<SearchResult>; screens?: SearchScreen[]; title?: string; description?: string; placeholder?: string }) {
+export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCREENS, title = "Buscar en la agencia", description = "Busca pantallas del menú, clientes, leads, oportunidades, cotizaciones, reservas, productos, proveedores, órdenes y artículos de ayuda por código, nombre o pregunta.", placeholder = "Código, nombre, correo, documento o pregunta", helpCenter }: { hint: string; search?: (term: string, path?: string) => Promise<SearchResult>; screens?: SearchScreen[]; title?: string; description?: string; placeholder?: string; helpCenter?: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult>(EMPTY);
@@ -53,7 +55,7 @@ export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCR
     if (term.length < SEARCH_MIN) return;
     const timer = window.setTimeout(() => {
       startTransition(async () => {
-        const next = await search(term);
+        const next = await search(term, pathname);
         if (latest.current === term) {
           setResult({ ...next, items: [...screenHits(screens, term), ...next.items] });
           setActive(0);
@@ -61,7 +63,7 @@ export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCR
       });
     }, DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [query, search, screens]);
+  }, [query, search, screens, pathname]);
 
   const groups = useMemo(() => {
     const map = new Map<string, { label: string; items: { hit: SearchResult["items"][number]; index: number }[] }>();
@@ -102,7 +104,7 @@ export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCR
         data-testid="global-search"
         className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-bg px-3 text-left text-fg-3 transition hover:border-fg-3/40 md:max-w-[520px]"
       >
-        <span className="grid h-6 w-6 flex-none place-items-center rounded-md bg-gradient-to-br from-t1 to-t4 text-white">
+        <span className="grid h-6 w-6 flex-none place-items-center rounded-md bg-t1 text-white">
           <Sparkles size={13} strokeWidth={2.2} />
         </span>
         <span className="min-w-0 flex-1 truncate text-[13.5px]">
@@ -138,7 +140,15 @@ export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCR
             ) : result.message ? (
               <p className="px-3 py-6 text-center text-[13px] text-bad">{result.message}</p>
             ) : visible.length === 0 ? (
-              <p className="px-3 py-6 text-center text-[13px] text-fg-3">{pending ? "Buscando…" : `Sin resultados para «${query.trim()}».`}</p>
+              <div className="px-3 py-6 text-center text-[13px] text-fg-3">
+                <p>{pending ? "Buscando…" : `Sin resultados para «${query.trim()}».`}</p>
+                {!pending && helpCenter && (
+                  <Link href={`${helpCenter}?q=${encodeURIComponent(query.trim())}`} onClick={() => setOpen(false)} data-testid="search-help-center" className="mt-2 inline-flex items-center gap-1.5 font-semibold text-accent underline-offset-4 hover:underline">
+                    <BookOpen size={14} />
+                    Buscarlo en el centro de ayuda
+                  </Link>
+                )}
+              </div>
             ) : (
               groups.map((group) => (
                 <section key={group.label} className="mb-1.5">
@@ -152,9 +162,19 @@ export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCR
                       data-testid={`search-result:${hit.code}`}
                       className={cn("flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition", index === active ? "bg-surface-2" : "hover:bg-surface-2")}
                     >
-                      <span className="w-[120px] flex-none truncate font-mono text-[12px] text-fg-3">{hit.code}</span>
+                      {hit.type === "help" ? (
+                        <span className="flex w-[120px] flex-none items-center gap-2 truncate text-[12px] text-fg-3">
+                          <BookOpen size={14} className="flex-none" />
+                          <span className="truncate">{hit.code}</span>
+                        </span>
+                      ) : (
+                        <span className="w-[120px] flex-none truncate font-mono text-[12px] text-fg-3">{hit.code}</span>
+                      )}
                       <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[13.5px] font-semibold">{hit.title}</b>
+                        <b className="flex items-center gap-2 text-[13.5px] font-semibold">
+                          <span className="truncate">{hit.title}</span>
+                          {hit.here && <span className="flex-none rounded-[6px] bg-accent/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-accent">Esta pantalla</span>}
+                        </b>
                         {hit.subtitle && <span className="block truncate text-[12px] text-fg-3">{hit.subtitle}</span>}
                       </span>
                       {index === active ? <CornerDownLeft size={15} className="flex-none text-fg-3" /> : <ArrowRight size={15} className="flex-none text-fg-3 opacity-0" />}

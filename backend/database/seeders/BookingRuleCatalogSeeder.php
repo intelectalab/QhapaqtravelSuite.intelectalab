@@ -33,7 +33,7 @@ final class BookingRuleCatalogSeeder extends Seeder
         ), array_values(KitSeeds::read('settings')['bookingRules'] ?? []));
 
         foreach (PlanFeatureRules::RULES as $code => $rule) {
-            $rules[] = BookingRuleCatalog::definition($code, PlanFeatureRules::GROUP, $rule['name'], $rule['description'], $rule['min_plan'], $rule['scope'], true);
+            $rules[] = BookingRuleCatalog::definition($code, PlanFeatureRules::GROUP, $rule['name'], $rule['description'], $rule['min_plan'], $rule['scope'], $rule['default_enabled'] ?? true, $rule['params'] ?? []);
         }
 
         return $rules;

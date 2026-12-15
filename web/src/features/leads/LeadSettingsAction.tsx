@@ -8,11 +8,19 @@ import { PanelAction } from "@/components/ui/PanelAction";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import { formatDateTime } from "@/lib/format";
-import type { LeadSettings } from "@/lib/leads";
+import type { IntentSignalKey, LeadSettings } from "@/lib/leads";
 import type { StepResult } from "@/lib/server/resource";
 import { FormSection } from "./LeadFields";
 
 const initial: StepResult = { message: null, done: false };
+
+const INTENT_TIPS: Record<IntentSignalKey, string> = {
+  travel: "Suma completo si viaja en 30 días o menos y va bajando hasta los 240 días; sin fecha no suma.",
+  group: "Suma completo desde 8 pasajeros, algo menos desde 5, 3 y 2.",
+  returning: "Suma completo si el correo o el teléfono coinciden con un cliente de la agencia.",
+  ticket: "Compara la venta típica ganada al destino pedido con la de toda la agencia en los últimos dos años.",
+  source: "Suma completo si llegó por referido o llamada entrante, las fuentes que más convierten.",
+};
 
 function SettingsFields({ settings }: { settings: LeadSettings }) {
   const { values, defaults, limits } = settings;
@@ -65,6 +73,26 @@ function SettingsFields({ settings }: { settings: LeadSettings }) {
           ))}
         </div>
       </FormSection>
+      <FormSection title="Puntaje de intención">
+        <p className="-mt-1 text-[12.5px] text-fg-3">
+          Cuánto suma cada señal, de 0 a {limits.max_weight}. El puntaje mide qué tan cerca está la persona de comprar, no qué tan completo está el formulario, y ordena la cola comercial. La suma se corta en 100.
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          {settings.options.intent_signals.map((signal) => (
+            <TextField
+              key={signal.key}
+              label={signal.label}
+              name={`intent_weights.${signal.key}`}
+              type="number"
+              min={0}
+              max={limits.max_weight}
+              required
+              defaultValue={values.intent_weights[signal.key]}
+              tip={<p>{INTENT_TIPS[signal.key]} Por defecto {defaults.intent_weights[signal.key]}.</p>}
+            />
+          ))}
+        </div>
+      </FormSection>
       {settings.updated_at && (
         <p className="text-[12px] text-fg-3">
           Último cambio {formatDateTime(settings.updated_at, false)}
@@ -83,7 +111,7 @@ export function LeadSettingsAction({ settings }: { settings: LeadSettings }) {
       label="Ajustes"
       icon={<SlidersHorizontal size={16} />}
       title="Ajustes de leads"
-      description="Qué se pide al registrar un lead y en cuánto tiempo debe despacharse y contactarse."
+      description="Qué se pide al registrar un lead, en cuánto tiempo debe despacharse y contactarse, y cómo se calcula el puntaje de intención."
       submitLabel="Guardar ajustes"
       action={saveLeadSettings}
       initial={initial}

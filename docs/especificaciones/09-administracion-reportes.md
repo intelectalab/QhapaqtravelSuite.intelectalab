@@ -177,7 +177,7 @@ Claves por sección (nombre prototipo → clave backend, tipo, validación):
 
 | Sección | Claves |
 |---|---|
-| `general` | `email` (email), `phone`, `web`, `address` (domicilio fiscal), `legal_rep`, `mincetur_registry`, `lang` (`es-PE`/`en-US`), `date_format` (`DD/MM/AAAA`/`AAAA-MM-DD`), `main_sede_id` (uuid sede activa). `legal_name`, `commercial_name`, `logo_initials` (≤3, mayúsculas), `timezone` se guardan en `tenants`. `ruc` y `country` no editables |
+| `general` | `email` (email), `phone`, `emergency_phone` (opcional, 7 a 15 dígitos, se guarda en E.164; vacío o ausente = se usa `phone` y, si falta, el teléfono de la sede principal en voucher, portal y app del pasajero, portal del proveedor, pie del sitio y `{{telefono_emergencia}}`), `web`, `address` (domicilio fiscal), `legal_rep`, `mincetur_registry`, `lang` (`es-PE`/`en-US`), `date_format` (`DD/MM/AAAA`/`AAAA-MM-DD`), `main_sede_id` (uuid sede activa). `legal_name`, `commercial_name`, `logo_initials` (≤3, mayúsculas), `timezone` se guardan en `tenants`. `ruc` y `country` no editables |
 | `currency` | `base_currency` (bloqueada si existen reservas o pagos), `alt_currency` (USD/EUR), `price_with_tax` (bool, default true), `fx_rate` (numeric(12,6), 0.5 < fx < 20), `fx_source` (`Manual diario (SBS referencial)`,`Manual semanal (tesorería)`,`Automático SBS (integración por definir)`), `tax_pct` (0–30, default 18), `rounding` (`0.01`,`0.10`,`1`), `round_mode` (`nearest`,`up`,`down`) |
 | `policies` | `quote_validity_days` (1–60, default 10), `hold_minutes` (5–1440, default 30), `markup_pct` (default 25), `max_discount_pct` (0–30, default 5), `advance_pct` (0–100, default 40), `balance_days_before` (≥0, default 15), `cancel_text` (obligatorio), `modify_text`, `noshow_text`, `refund_text` |
 | `operations` | `voucher_hours_before` (72), `assign_expiry_min` (120), `checkin_tolerance_min` (15), `modify_min_hours` (48), `max_pax_per_guide` (1–40, default 16), `offline_sync_min` (10), `pay_reminder_days` (3), `trip_notice_hours` (48), `incident_escalate_min` (30); todos enteros ≥ 0, obligatorios |
@@ -609,6 +609,47 @@ Autenticación y middleware según 00 §1. Plataforma bajo `/api/v1/platform/*` 
 Errores de negocio: 409 con `code` (`TEN-BR-09`, `USR-BR-05`, `SED-BR-03`, `RBAC-BR-02`…) o 422 con `errors`.
 
 ---
+
+### 6.R Rutas propias incorporadas al contrato (incidencia 10)
+
+Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.md`) y que se suman al contrato. El permiso sale del middleware de la ruta.
+
+| Método | Endpoint | Permiso | Descripción | Idempotente/lock |
+|---|---|---|---|---|
+| DELETE | `/api/v1/platform/tenants/{id}/ose/credentials` | autenticado | Quita las credenciales de la agencia. | — |
+| DELETE | `/api/v1/platform/tenants/{id}/scheduled-change` | autenticado | Anula el cambio de plan programado de una agencia. | — |
+| DELETE | `/api/v1/settings/incoming-mail` | `admin.settings.manage` | Baja propia del producto (`integraciones.inbox.disconnect`, AgencyIntegrationsController@disconnectInbox). | — |
+| DELETE | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Desconecta el correo de la agencia y borra la clave. 422 `CFG-BR-01` si no había uno conectado. Auditado. | — |
+| GET | `/api/v1/dashboard/home` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/iam/roles/{code}` | `admin.roles.manage` o `admin.users.manage` | Detalle del rol en una sola llamada: experiencia, pantallas que ve (del mapa de acceso), usuarios con el rol y los últimos 30 cambios de permisos de la auditoría. El contrato solo trae la lista de roles y la matriz. Requiere `admin.roles.manage` o `admin.users.manage` (solo lectura, G5-20). | — |
+| GET | `/api/v1/platform/audit-events/export` | autenticado | Descarga en CSV hasta 5000 eventos de la auditoría de plataforma (7, 30, 90 o 365 días, con los mismos filtros del listado) y registra la exportación. | — |
+| GET | `/api/v1/platform/audit-events/{id}` | autenticado | Detalle de un evento de auditoría de la plataforma (antes y después, IP, navegador, eventos relacionados). | — |
+| GET | `/api/v1/platform/tenants/provision-options` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/platform/tenants/{id}/ose` | autenticado | Tarjeta Facturación electrónica de la ficha de la agencia. | — |
+| GET | `/api/v1/reports/kpis` | `reports.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/reports/process-map` | `reports.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/settings/business-hours` | `admin.settings.manage` | Horario de atención de la agencia (G7-25): días, resumen ES/EN, si está abierto ahora, próxima apertura y aviso «Carga tu horario de atención» mientras se usa el valor por defecto (lunes a viernes 08:00–19:00). También viene en `GET /settings` como `business_hours`. `admin.settings.manage`. | — |
+| GET | `/api/v1/settings/incoming-mail` | `admin.settings.manage` | Lectura de pantalla propia del producto (`integraciones.inbox.show`, AgencyIntegrationsController@inbox). | — |
+| GET | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Correo de salida propio de la agencia (proveedor, correo, remitente, si la clave está guardada y cuándo se probó). Nunca devuelve la clave. Guardado en `sys_settings` › `notifications.outgoing_mail`. `admin.settings.manage`. | — |
+| GET | `/api/v1/settings/quote-follow-up` | `admin.settings.manage` | Ajustes con valores de fábrica (`enabled` sí, `first_days` 2, `repeat_days` 3, `max_steps` 2, `client_reminders` no, `unseen_channel` `otro`, `seen_channel` `mismo`, textos), límites, variables, si el correo sale por la plataforma y si WhatsApp está listo. `admin.settings.manage`. | — |
+| GET | `/api/v1/settings/security/lockout` | `admin.settings.manage` | Bloqueo efectivo de la agencia: valores de la plataforma, los propios y los límites. Exige `admin.settings.manage`. | — |
+| GET | `/api/v1/settings/security` | `admin.settings.manage` | Verificación en dos pasos de la agencia (spec 09 §12-4): roles internos con usuarios y si piden código, si la agencia puede editarlos (la consola en «Cada agencia») y la lista de la plataforma. `admin.settings.manage`. | — |
+| GET | `/api/v1/settings/transfer-validation` | `admin.settings.manage` | Configuración › Pagos y transferencias (G7-24): aviso a Finanzas, cancelación automática y escalamiento en horas hábiles, guardados en `sys_settings` › `ecommerce.transfers`. `admin.settings.manage`. | — |
+| PATCH | `/api/v1/platform/tenants/{id}` | autenticado | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
+| PATCH | `/api/v1/reports/schedules/{id}` | `admin.settings.manage` o `reports.export` | Edición propia del producto (`reports.schedules.update`, ReportExportController@updateSchedule). | — |
+| POST | `/api/v1/platform/tenants/{id}/change-plan/preview` | autenticado | Vista previa del cambio de plan desde la consola (cobro, crédito, bloqueos y reglas que gana o pierde). | — |
+| POST | `/api/v1/platform/tenants/{id}/ose/test` | autenticado | Prueba la conexión con el OSE de la agencia; auditada. | — |
+| POST | `/api/v1/reports/schedules/{id}/pause` | `admin.settings.manage` o `reports.export` | Pausa un envío programado propio de reportes (CRUD completo de jobs). | — |
+| POST | `/api/v1/reports/schedules/{id}/resume` | `admin.settings.manage` o `reports.export` | Reanuda un envío programado propio de reportes. | — |
+| POST | `/api/v1/settings/incoming-mail/sync` | `admin.settings.manage` | Acción propia del producto (`integraciones.inbox.sync`, AgencyIntegrationsController@syncInbox). | — |
+| PUT | `/api/v1/platform/tenants/{id}/ose/credentials` | autenticado | El Super Admin carga las credenciales cifradas de la agencia ante su OSE. | — |
+| PUT | `/api/v1/settings/business-hours` | `admin.settings.manage` | Guarda el horario estructurado (por día: abierto, apertura y cierre) en `sys_settings` › `general.business_hours`, con `lock_version` de la sección general y auditoría con el resumen antes y después. Lo usan el sitio, los avisos «Solo en horario de atención», el chat fuera de horario y los plazos en horas hábiles. `admin.settings.manage`. | — |
+| PUT | `/api/v1/settings/incoming-mail` | `admin.settings.manage` | Reemplazo propia del producto (`integraciones.inbox.connect`, AgencyIntegrationsController@connectInbox). | — |
+| PUT | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Conecta el correo: `provider` (`gmail`, `outlook`, `zoho`, `otro`), `address`, `password` (clave de aplicación, cifrada; vacía mantiene la guardada si el correo no cambia), `from_name` y, con `otro`, `host`, `port` y `encryption`. Prueba la conexión y envía un correo de prueba antes de guardar: si falla, 422 `MAIL-TEST-FAILED` y no se guarda. Auditado sin la clave. | — |
+| PUT | `/api/v1/settings/quote-follow-up` | `admin.settings.manage` | Guarda los ajustes. Sin cambios → 422 `CFG-BR-01`; versión vieja → 409 `STALE_VERSION`; el propósito (servicio) no se acepta del cliente. Audita «Configuración» `quote_follow_up.<ajuste>`. `admin.settings.manage`. | — |
+| PUT | `/api/v1/settings/security/lockout` | `admin.settings.manage` | `attempts` y `minutes` (vacío = el de la plataforma); solo endurecen: 422 `CFG-LOCK-01`/`CFG-LOCK-02`. Audita en «Configuración». | — |
+| PUT | `/api/v1/settings/security` | `admin.settings.manage` | Guarda en `sys_settings` › `security` los roles que piden código o «No pedir código a nadie» (`mfa_off`), con `lock_version` y auditoría de cada campo. 409 `CFG-MFA-01` si la consola no deja decidir a la agencia. `admin.settings.manage`. | — |
+| PUT | `/api/v1/settings/transfer-validation` | `admin.settings.manage` | Guarda `alert_finance`, `alert_minutes` (120/240/480), `auto_cancel`, `cancel_hours` (24/48/72), `reminder_minutes` (30/60/120), `escalate_minutes` (60/120/240) y `lock_version`. Auditado por campo; 422 `CFG-BR-01` sin cambios. | — |
 
 ## 7. Permisos y comportamiento por rol
 

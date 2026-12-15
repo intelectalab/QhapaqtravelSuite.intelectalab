@@ -30,7 +30,7 @@ function invAdd(string $quote, array $result, array $extra = []): TestResponse
     return test()->postJson("/api/v1/quotes/{$quote}/external-offers", ['provider' => $result['provider'], 'offer_ref' => $result['offer_ref'], ...$extra], critical());
 }
 
-function invRow(string $offerRef): object
+function invOfferRow(string $offerRef): object
 {
     return withinTenant(tenantA(), fn () => DB::table('quote_external_offers')->where('offer_ref', $offerRef)->first());
 }
@@ -42,7 +42,7 @@ function invConverted(int $index = 0, string $quote = 'COT-2026-00188'): array
     invAdd($quote, $result)->assertOk();
     $approved = approvedQuote($quote);
     $code = test()->postJson("/api/v1/quotes/{$quote}/convert", [], critical((int) $approved->lock_version, idem('inv-conv')))->assertCreated()->json('data.code');
-    $offer = invRow($result['offer_ref']);
+    $offer = invOfferRow($result['offer_ref']);
     $service = withinTenant(tenantA(), fn () => DB::table('booking_reservation_services')->where('id', $offer->reservation_service_id)->first());
 
     return ['code' => $code, 'result' => $result, 'offer' => $offer, 'service' => $service];
@@ -74,7 +74,7 @@ it('desde una cotización se busca y se agrega un hotel no contratado: el precio
         ->and($results[1]['free_until'])->toStartWith('2027-03-07');
 
     $state = invAdd('COT-2026-00188', $first)->assertOk()->json('data');
-    $row = invRow($first['offer_ref']);
+    $row = invOfferRow($first['offer_ref']);
     expect($row->provider_net_amount)->toBe($first['net_amount'])
         ->and($row->provider_currency)->toBe('USD')
         ->and($row->markup_pct)->toBe('20.00')
@@ -87,8 +87,8 @@ it('desde una cotización se busca y se agrega un hotel no contratado: el precio
         ->and(invAudited(['entity' => 'Cotización', 'entity_id' => 'COT-2026-00188', 'action' => 'agregar_oferta']))->toBeTrue();
 
     invAdd('COT-2026-00188', $results[1], ['markup_pct' => 10])->assertOk();
-    expect(invRow($results[1]['offer_ref'])->sell_amount)->toBe(bcmul($results[1]['net_amount'], '1.10', 2))
-        ->and(invRow($results[1]['offer_ref'])->markup_pct)->toBe('10.00');
+    expect(invOfferRow($results[1]['offer_ref'])->sell_amount)->toBe(bcmul($results[1]['net_amount'], '1.10', 2))
+        ->and(invOfferRow($results[1]['offer_ref'])->markup_pct)->toBe('10.00');
 
     invAdd('COT-2026-00188', $results[2], ['markup_pct' => 150])->assertStatus(422)->assertJsonValidationErrors(['markup_pct']);
 });
@@ -106,8 +106,8 @@ it('una tarifa en otra moneda se convierte con el tipo de cambio de Tesorería o
         ->and($result['net_amount'])->toBe(bcadd(bcmul($result['provider_net_amount'], $fx, 3), '0.005', 2));
 
     invAdd('COT-2026-00191', $result)->assertOk();
-    expect(invRow($result['offer_ref'])->fx_rate)->toBe($fx)
-        ->and(invRow($result['offer_ref'])->provider_net_amount)->toBe($result['provider_net_amount']);
+    expect(invOfferRow($result['offer_ref'])->fx_rate)->toBe($fx)
+        ->and(invOfferRow($result['offer_ref'])->provider_net_amount)->toBe($result['provider_net_amount']);
 
     app()->instance(TravelInventory::class, new FakeTravelInventory('PEN'));
     actingAsSeed('U03');
@@ -159,7 +159,7 @@ it('cancelar la reserva anula la reserva del proveedor, cobra la penalidad de su
 
     $this->postJson("/api/v1/reservations/{$code}/cancel", ['reason' => 'Cliente desistió', 'detail' => 'Ya no viaja.'], critical(reservationLock($code)))->assertOk();
 
-    $after = invRow($result['offer_ref']);
+    $after = invOfferRow($result['offer_ref']);
     $penalty = withinTenant(tenantA(), fn () => DB::table('fin_payables')->where('id', $after->penalty_payable_id)->first());
     expect($after->status)->toBe('anulada')
         ->and($after->penalty_amount)->toBe($result['provider_net_amount'])
@@ -183,7 +183,7 @@ it('cancelar solo el hotel reembolsable antes de su plazo lo anula sin penalidad
 
     $this->postJson("/api/v1/reservations/{$code}/services/cancel", ['services' => [$service->code], 'reason' => 'Cambio de planes', 'detail' => 'Se queda con un amigo.'], critical(reservationLock($code)))->assertOk();
 
-    $after = invRow($result['offer_ref']);
+    $after = invOfferRow($result['offer_ref']);
     expect($after->status)->toBe('anulada')
         ->and($after->penalty_amount)->toBe('0.00')
         ->and($after->penalty_payable_id)->toBeNull()
@@ -197,12 +197,12 @@ it('si el proveedor no anula, la cancelación responde 422 sin tocar la reserva;
 
     expect($this->postJson("/api/v1/reservations/{$code}/cancel", ['reason' => 'Cliente desistió', 'detail' => 'Ya no viaja.'], critical(reservationLock($code))))->toBeApiError(422, 'EXTERNAL_CANCEL_FAILED');
     expect(reservationRow($code)->status)->not->toBe('cancelada')
-        ->and(invRow($offer->offer_ref)->status)->toBe('emitida')
+        ->and(invOfferRow($offer->offer_ref)->status)->toBe('emitida')
         ->and(auditExists(['entity' => 'Reserva', 'entity_id' => $code, 'action' => 'anular_oferta_fallida']))->toBeTrue();
 
     FakeTravelInventory::$overrides[$offer->pnr] = ['cancel_error' => 'La reserva ya está anulada', 'status' => 'cancelada'];
     $this->postJson("/api/v1/reservations/{$code}/cancel", ['reason' => 'Cliente desistió', 'detail' => 'Ya no viaja.'], critical(reservationLock($code)))->assertOk();
-    expect(invRow($offer->offer_ref)->status)->toBe('anulada');
+    expect(invOfferRow($offer->offer_ref)->status)->toBe('anulada');
 });
 
 it('la conciliación compara el costo con el proveedor y la cuenta por pagar, y deja aceptar el monto del proveedor cuando cambió', function () {
@@ -219,13 +219,13 @@ it('la conciliación compara el costo con el proveedor y la cuenta por pagar, y 
 
     $done = $this->postJson('/api/v1/finance/third-party-bookings/reconcile')->assertOk()->json('data');
     expect($done['summary']['conciliada'])->toBeGreaterThanOrEqual(1)
-        ->and(invRow($offer->offer_ref)->reconciliation_status)->toBe('conciliada');
+        ->and(invOfferRow($offer->offer_ref)->reconciliation_status)->toBe('conciliada');
 
     $higher = bcadd((string) $service->cost_amount, '12.50', 2);
     FakeTravelInventory::$overrides[$offer->pnr] = ['net_amount' => $higher];
     withinTenant(tenantA(), fn () => DB::table('quote_external_offers')->where('id', $offer->id)->update(['reconciliation_status' => 'pendiente']));
     $this->postJson('/api/v1/finance/third-party-bookings/reconcile')->assertOk();
-    $diff = invRow($offer->offer_ref);
+    $diff = invOfferRow($offer->offer_ref);
     expect($diff->reconciliation_status)->toBe('diferencia')
         ->and($diff->provider_confirmed_net)->toBe($higher)
         ->and($diff->reconciliation_note)->toContain('El proveedor cobra');
@@ -254,13 +254,13 @@ it('sin proveedor vinculado el hotel se emite sin cuenta por pagar, la conversi�
     expect($check['detail'])->toContain('Vincula el proveedor');
 
     $this->postJson('/api/v1/quotes/COT-2026-00188/convert', [], critical((int) $approved->lock_version, idem('inv-sin')))->assertCreated();
-    $offer = invRow($result['offer_ref']);
+    $offer = invOfferRow($result['offer_ref']);
     expect($offer->reconciliation_status)->toBe('sin_proveedor')
         ->and(invServicePayable((string) $offer->reservation_service_id))->toBeNull();
 
     dispatch_sync((new ReconcileThirdPartyBookings)->forTenant((string) tenantA()->getKey()));
-    expect(invRow($result['offer_ref'])->reconciliation_status)->toBe('sin_proveedor')
-        ->and(invRow($result['offer_ref'])->reconciliation_note)->toContain('Políticas comerciales');
+    expect(invOfferRow($result['offer_ref'])->reconciliation_status)->toBe('sin_proveedor')
+        ->and(invOfferRow($result['offer_ref'])->reconciliation_note)->toContain('Políticas comerciales');
 });
 
 it('otra agencia no ve ni acepta las reservas con proveedores externos de A, y Ventas no entra a la conciliación', function () {

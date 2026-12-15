@@ -56,7 +56,7 @@ export function ProfitabilityTable({ data }: { data: ProfitabilityOverview }) {
       ),
     },
     { id: "income", header: "Ingreso", align: "right", cell: (row) => <span className="font-mono text-[13px]">{formatMoney(row.income_pen)}</span> },
-    { id: "cost", header: "Costo", align: "right", cell: (row) => <span className="font-mono text-[13px] text-fg-2" title={row.extra_cost_pen > 0 ? `Incluye ${formatMoney(row.extra_cost_pen)} de costos adicionales aprobados` : undefined}>{formatMoney(row.cost_pen)}</span> },
+    { id: "cost", header: "Costo", align: "right", cell: (row) => <span className="font-mono text-[13px] text-fg-2" title={[row.extra_cost_pen > 0 ? `Incluye ${formatMoney(row.extra_cost_pen)} de costos adicionales aprobados` : null, (row.field_cost_pen ?? 0) > 0 ? `Incluye ${formatMoney(row.field_cost_pen ?? 0)} de viáticos rendidos por guías` : null].filter(Boolean).join(" · ") || undefined}>{formatMoney(row.cost_pen)}</span> },
     { id: "margin", header: "Margen bruto", align: "right", cell: (row) => <span className="font-mono text-[13px] font-semibold">{formatMoney(row.margin_pen)}</span> },
     { id: "commissions", header: "Comisiones", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px] text-fg-2">{row.commissions_pen > 0 ? formatMoney(row.commissions_pen) : "—"}</span> },
     { id: "gateway", header: "Pasarela", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px] text-fg-2" title="Comisión, IGV de la comisión y margen de cambio de los cobros con tarjeta">{row.gateway_fees_pen > 0 ? formatMoney(row.gateway_fees_pen) : "—"}</span> },

@@ -6,6 +6,7 @@ namespace App\Domain\Booking\Support;
 
 use App\Domain\Booking\Actions\Support\ServicesFromQuoteItem;
 use App\Domain\Booking\Models\Reservation;
+use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Crm\Support\PersonName;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Sequences\SequenceService;
@@ -53,12 +54,7 @@ final class ReservationAssembler
         }
 
         if ($hold && $departureId !== null) {
-            $pax = (int) $item->pax;
-            DB::table('catalog_product_departures')->where('id', $departureId)->update([
-                'sold' => DB::raw("sold + {$pax}"),
-                'status' => DB::raw("case when sold + {$pax} >= capacity then 'completa' else status end"),
-                'updated_by' => $actor->getKey(),
-            ]);
+            DepartureSeats::take((string) $departureId, (int) $item->pax, (string) $actor->getKey());
         }
 
         return $seq;

@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->withoutMiddleware(ThrottleRequests::class);
+    withinTenant(tenantA(), fn () => DB::table('sys_settings')->updateOrInsert(['tenant_id' => tenantA()->getKey(), 'section' => 'mkt_automations'], ['values' => json_encode(['quiet_hours' => false]), 'updated_at' => now()]));
 });
 
 function h3Tenant(): string

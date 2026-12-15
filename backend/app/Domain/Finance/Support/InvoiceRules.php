@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Finance\Support;
 
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Fiscal\Ruc;
 use App\Domain\Shared\Money\Decimal;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -17,8 +18,6 @@ final class InvoiceRules
     public const NOTES = ['07', '08'];
 
     public const DOC_TYPES = ['RUC', 'DNI', 'PASAPORTE', 'CE', 'SIN_DOC'];
-
-    private const RUC = '/^(10|15|17|20)\d{9}$/';
 
     private const DNI = '/^\d{8}$/';
 
@@ -89,7 +88,7 @@ final class InvoiceRules
         $period = substr($this->money->today(), 0, 7);
 
         $checks = [
-            $this->rule('FIN-BR-39', $docType !== '01' || ($customerDoc === 'RUC' && preg_match(self::RUC, $number) === 1), 'La factura requiere un RUC válido de 11 dígitos.'),
+            $this->rule('FIN-BR-39', $docType !== '01' || ($customerDoc === 'RUC' && Ruc::isValid($number)), $customerDoc === 'RUC' && Ruc::hasFormat($number) ? 'La factura requiere un RUC válido: el último dígito no corresponde al dígito verificador.' : 'La factura requiere un RUC válido de 11 dígitos.'),
             $this->rule('FIN-BR-40', $docType !== '03' || match ($customerDoc) {
                 'DNI' => preg_match(self::DNI, $number) === 1,
                 'PASAPORTE', 'CE' => preg_match(self::FOREIGN, $number) === 1,

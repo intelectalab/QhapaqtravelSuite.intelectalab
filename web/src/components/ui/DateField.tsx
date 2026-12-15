@@ -278,7 +278,7 @@ export function DateField({
                           !day.inMonth && "text-fg-3/70",
                           off ? "cursor-not-allowed text-fg-3/50 line-through decoration-fg-3/40" : "hover:bg-surface-2",
                           day.iso === today && !selected && "font-bold text-accent",
-                          selected && "bg-brand font-semibold text-brand-fg hover:bg-brand",
+                          selected && "bg-action font-semibold text-white hover:bg-action",
                         )}
                       >
                         {Number(day.iso.slice(8, 10))}

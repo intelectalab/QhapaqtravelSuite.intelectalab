@@ -105,7 +105,7 @@
             @else
             <td style="width: 38px"><table class="badge"><tr><td>{{ $agency['initials'] }}</td></tr></table></td>
             @endif
-            <td class="agency">{{ $agency['name'] }}<small>{{ $agency['legal_name'] }} · RUC {{ $agency['ruc'] }}</small></td>
+            <td class="agency">{{ $agency['name'] }}@if (filled($agency['legal_name']))<small>{{ $agency['legal_name'] }} · RUC {{ $agency['ruc'] }}</small>@endif</td>
             <td class="doc"><span>{{ $document['kind'] }}</span><strong>{{ $document['reference'] }}</strong></td>
         </tr>
     </table>

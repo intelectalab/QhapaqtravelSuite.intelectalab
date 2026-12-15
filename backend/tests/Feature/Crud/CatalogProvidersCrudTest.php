@@ -18,7 +18,7 @@ function catProviderBody(array $overrides = []): array
     return [
         'name' => 'Inka Rail Express S.A.C.',
         'type' => 'Tren',
-        'ruc' => '20612345678',
+        'ruc' => '20612345679',
         'city' => 'Cusco',
         'contact_name' => 'Rosa Quispe',
         'phone' => '+51 984 111 222',
@@ -61,7 +61,7 @@ it('registra un proveedor inactivo con su contacto comercial', function () {
 
     expect($ref)->toStartWith('PRV-')
         ->and($row->status)->toBe('inactivo')
-        ->and($row->ruc)->toBe('20612345678')
+        ->and($row->ruc)->toBe('20612345679')
         ->and(array_values(catProviderContacts($ref)))->toBe(['Rosa Quispe'])
         ->and(catProviderAudit(['entity' => 'Proveedor', 'entity_id' => $ref, 'action' => 'crear']))->toBeTrue();
     expect(collect($this->getJson('/api/v1/catalog/providers')->assertOk()->json('data.providers'))->pluck('ref'))->toContain($ref);
@@ -72,6 +72,7 @@ it('valida RUC, fechas de contrato y correo, y no repite el RUC', function () {
 
     $this->postJson('/api/v1/catalog/providers', catProviderBody(['ruc' => '30123456789', 'contract_end' => '2025-12-31', 'email' => 'no-es-correo', 'type' => 'Nave']))
         ->assertStatus(422)->assertJsonValidationErrors(['ruc', 'contract_end', 'email', 'type']);
+    withinTenant(tenantA(), fn () => DB::table('catalog_providers')->where('ref', 'PRV-004')->update(['ruc' => '20100047218']));
     expect($this->postJson('/api/v1/catalog/providers', catProviderBody(['ruc' => catProviderRow('PRV-004')->ruc])))->toBeApiError(422, 'CAT-BR-38');
 });
 
@@ -107,6 +108,7 @@ it('renovar el contrato de un proveedor vencido lo deja inactivo y luego se pued
 it('editar no permite tomar el RUC de otro proveedor ni proveedores inexistentes', function () {
     actingAsSeed('U01');
 
+    withinTenant(tenantA(), fn () => DB::table('catalog_providers')->where('ref', 'PRV-005')->update(['ruc' => '20131312955']));
     expect($this->patchJson('/api/v1/catalog/providers/PRV-004', catProviderBodyOf('PRV-004', ['ruc' => catProviderRow('PRV-005')->ruc])))->toBeApiError(422, 'CAT-BR-38');
     $this->patchJson('/api/v1/catalog/providers/PRV-004', catProviderBodyOf('PRV-004', ['contract_end' => '2020-01-01']))->assertStatus(422)->assertJsonValidationErrors('contract_end');
     $this->patchJson('/api/v1/catalog/providers/PRV-999', catProviderBody())->assertNotFound();

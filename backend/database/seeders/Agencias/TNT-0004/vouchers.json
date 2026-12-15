@@ -1,0 +1,80 @@
+[
+  {
+    "id": "VOU-2026-00306",
+    "resId": "RES-2026-000105",
+    "serviceId": "RS-1054",
+    "service": "Cena de picantería — mesa privada 8 pax",
+    "providerId": "PRV-007",
+    "date": "2026-10-08",
+    "pax": 8,
+    "status": "emitido",
+    "version": 2,
+    "issuedAt": "2026-09-27 12:10",
+    "issuedBy": "U05"
+  },
+  {
+    "id": "VOU-2026-00305",
+    "resId": "RES-2026-000105",
+    "serviceId": "RS-1053",
+    "service": "Colca Lodge — 4 hab. dobles × 1 noche",
+    "providerId": "PRV-002",
+    "date": "2026-10-07",
+    "pax": 8,
+    "status": "emitido",
+    "version": 1,
+    "issuedAt": "2026-09-25 10:30",
+    "issuedBy": "U05"
+  },
+  {
+    "id": "VOU-2026-00304",
+    "resId": "RES-2026-000104",
+    "serviceId": "RS-1041",
+    "service": "Sonesta Posadas del Inca — 8 hab. × 2 noches",
+    "providerId": "PRV-003",
+    "date": "2026-09-28",
+    "pax": 16,
+    "status": "emitido",
+    "version": 1,
+    "issuedAt": "2026-09-20 16:00",
+    "issuedBy": "U06"
+  },
+  {
+    "id": "VOU-2026-00303",
+    "resId": "RES-2026-000103",
+    "serviceId": "RS-1031",
+    "service": "Convención 3D/2N — hotel y salón",
+    "providerId": "PRV-005",
+    "date": "2026-09-09",
+    "pax": 48,
+    "status": "utilizado",
+    "version": 1,
+    "issuedAt": "2026-09-01 11:15",
+    "issuedBy": "U05"
+  },
+  {
+    "id": "VOU-2026-00302",
+    "resId": "RES-2026-000110",
+    "serviceId": "RS-1101",
+    "service": "Colca Lodge — 13 hab. × 1 noche",
+    "providerId": "PRV-002",
+    "date": "2026-09-19",
+    "pax": 25,
+    "status": "anulado",
+    "version": 1,
+    "issuedAt": "2026-08-12 09:40",
+    "issuedBy": "U06"
+  },
+  {
+    "id": "VOU-2026-00301",
+    "resId": "RES-2026-000101",
+    "serviceId": "RS-1011",
+    "service": "Colca Lodge — 7 hab. × 1 noche",
+    "providerId": "PRV-002",
+    "date": "2026-07-16",
+    "pax": 14,
+    "status": "utilizado",
+    "version": 1,
+    "issuedAt": "2026-07-08 10:00",
+    "issuedBy": "U05"
+  }
+]

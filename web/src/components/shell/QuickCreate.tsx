@@ -28,7 +28,7 @@ export function QuickCreate() {
 
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger data-testid="quick-create" aria-label="Crear" title="Crear" className="inline-flex h-10 flex-none items-center gap-1.5 rounded-xl bg-brand px-3 text-[13px] font-semibold text-brand-fg shadow-[0_6px_16px_-8px_var(--brand)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent max-sm:w-10 max-sm:justify-center max-sm:px-0">
+      <DropdownMenu.Trigger data-testid="quick-create" aria-label="Crear" title="Crear" className="inline-flex h-10 flex-none items-center gap-1.5 rounded-xl bg-action px-3 text-[13px] font-semibold text-white transition hover:brightness-125 focus-visible:outline-2 focus-visible:outline-accent max-sm:w-10 max-sm:justify-center max-sm:px-0">
         <Plus size={17} strokeWidth={2.4} />
         <span className="max-sm:hidden">Crear</span>
       </DropdownMenu.Trigger>

@@ -21,6 +21,7 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Concurrency\InventoryLock;
 use App\Domain\Shared\Errors\ApiException;
+use App\Domain\Shared\Fiscal\Ruc;
 use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Outbox\OutboxWriter;
 use App\Domain\Shared\Sequences\SequenceService;
@@ -341,7 +342,7 @@ final class MarketplaceBooking
     {
         $ruc = (string) $seller->ruc;
 
-        if (preg_match('/^(10|15|17|20)[0-9]{9}$/', $ruc) !== 1 || ! in_array($currency, ['PEN', 'USD'], true)) {
+        if (! Ruc::hasFormat($ruc) || ! in_array($currency, ['PEN', 'USD'], true)) {
             return null;
         }
 

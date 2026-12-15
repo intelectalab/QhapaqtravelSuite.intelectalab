@@ -6,6 +6,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { opsStep } from "@/app/(backoffice)/operaciones/actions";
 import { previewAssignment } from "@/app/(backoffice)/operaciones/assignment-preview";
 import { RowIcon } from "@/components/table/RowActions";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { SelectField } from "@/components/ui/SelectField";
@@ -14,7 +15,7 @@ import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { todayIso } from "@/lib/date-field";
-import { driverOptions, guideOnly, type Assignment, type AssignmentPreview, type CloseCheck, type OrderDetail, type ResourceOptions } from "@/lib/operations";
+import { driverOptions, guideOnly, type Assignment, type AssignmentPreview, type CloseCheck, type GuideCandidate, type OrderDetail, type ResourceOptions } from "@/lib/operations";
 import { ConfirmNote, OpsStep, ToggleChips } from "./OpsStep";
 
 const NEXT_NOTE: Record<string, string> = {
@@ -157,6 +158,30 @@ export function PreviewList({ preview, checking }: { preview: Pick<AssignmentPre
   );
 }
 
+export function GuideSuggestions({ candidates, picked, onPick }: { candidates: GuideCandidate[]; picked: string; onPick: (value: string) => void }) {
+  const top = candidates.filter((item) => item.value !== picked && item.status !== "vacaciones").slice(0, 3);
+  if (top.length === 0) return null;
+  return (
+    <div>
+      <span className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-fg-2">
+        Guías que mejor encajan
+        <InfoTip>Ordenados por idiomas del grupo y especialidades que exige el servicio, luego por disponibilidad y calificación. Tócalo para elegirlo; los cruces de horario se revisan al elegir.</InfoTip>
+      </span>
+      <div className="grid gap-1.5">
+        {top.map((item) => (
+          <button key={item.value} type="button" onClick={() => onPick(item.value)} className="lift flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2 text-left">
+            <span className="min-w-0">
+              <b className="block truncate text-[13px]">{item.label}</b>
+              <span className="block truncate text-[11.5px] text-fg-3">{[item.languages.join(" · "), item.specialties.join(", ")].filter(Boolean).join(" — ") || "Sin especialidades"}</span>
+            </span>
+            {item.match ? <Badge tone="ok">Cumple</Badge> : <Badge tone="warn">Falta {[...item.missing_languages, ...item.missing_specialties].join(", ")}</Badge>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function AssignAction({ assignment, options, trigger }: { assignment: Assignment; options: ResourceOptions; trigger: (open: () => void) => ReactNode }) {
   const [ack, setAck] = useState(false);
   const [push, setPush] = useState(false);
@@ -212,7 +237,9 @@ export function AssignAction({ assignment, options, trigger }: { assignment: Ass
           </span>
         </div>
       )}
-      <SelectField label="Guía" name="guide_id" testId="assign-guide" options={[...none, ...options.guides]} defaultValue={picked.guide_id} onChange={pick("guide_id")} searchable />
+      {preview && (preview.context.specialties ?? []).length > 0 && <ConfirmNote>El servicio pide un guía con {(preview.context.specialties ?? []).join(", ")}.</ConfirmNote>}
+      <SelectField label="Guía" name="guide_id" testId="assign-guide" options={[...none, ...options.guides]} value={picked.guide_id} onChange={pick("guide_id")} searchable />
+      {preview && <GuideSuggestions candidates={preview.candidates ?? []} picked={picked.guide_id} onPick={pick("guide_id")} />}
       {guideOnly(assignment) ? (
         <ConfirmNote>Esta línea es solo de guía: no lleva conductor ni vehículo.</ConfirmNote>
       ) : (

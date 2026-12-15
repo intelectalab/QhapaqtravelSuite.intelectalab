@@ -106,7 +106,7 @@ it('con «Crear cuenta por cobrar» la nota de débito abre un cargo por su tota
 it('el OSE simulado arma la nota de débito como DebitNote con su motivo y el comprobante que modifica', function () {
     $document = new FiscalDocument(
         invoiceId: 'x', docType: '08', operationType: '0101', series: 'FD01', number: '00000001', issueDate: '2026-09-29',
-        customerDocType: '6', customerDocNumber: '20123456789', customerName: 'Cliente SAC', currency: 'PEN',
+        customerDocType: '6', customerDocNumber: '20123456786', customerName: 'Cliente SAC', currency: 'PEN',
         taxableAmount: '100.00', taxAmount: '18.00', totalAmount: '118.00',
         lines: [['description' => 'Intereses por mora', 'qty' => '1', 'unit_price' => '100.00', 'tax' => '18.00', 'total' => '118.00']],
         referenceDocument: 'F001-00001482', referenceDocType: '01', reasonCode: '01', reasonText: 'Intereses por mora',

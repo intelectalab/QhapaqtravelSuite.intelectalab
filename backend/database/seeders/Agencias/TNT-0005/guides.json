@@ -1,0 +1,43 @@
+[
+  {
+    "id": "G01",
+    "userId": null,
+    "name": "Ana Lucía Bazán Chávez",
+    "languages": [
+      "ES",
+      "EN"
+    ],
+    "license": "GOT-LIB-0215",
+    "rating": 4.8,
+    "status": "disponible",
+    "phone": "949 337 102"
+  },
+  {
+    "id": "G02",
+    "userId": null,
+    "name": "Wálter Florián Medina",
+    "languages": [
+      "ES",
+      "EN",
+      "FR"
+    ],
+    "license": "GOT-LIB-0287",
+    "rating": 4.7,
+    "status": "disponible",
+    "phone": "944 612 870"
+  },
+  {
+    "id": "G03",
+    "userId": null,
+    "name": "Rocío Gamboa Polo",
+    "languages": [
+      "ES",
+      "EN",
+      "PT"
+    ],
+    "license": "GOT-LIB-0341",
+    "rating": 4.6,
+    "status": "vacaciones",
+    "phone": "961 205 449"
+  }
+]

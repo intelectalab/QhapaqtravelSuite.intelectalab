@@ -1,0 +1,784 @@
+[
+  {
+    "id": "COT-2026-00112",
+    "clientId": "CLI-0006",
+    "title": "Pacific Coast — Paracas + Nazca diciembre (4 pax)",
+    "status": "enviada",
+    "currentVersion": 1,
+    "validUntil": "2026-10-09",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-09-24",
+    "travelFrom": "2026-12-05",
+    "travelTo": "2026-12-06",
+    "pax": {
+      "adt": 4,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": null,
+    "token": "cs-pca-dic",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-24",
+        "user": "U03",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-12-05",
+            "qty": 1,
+            "pax": 4,
+            "unitCost": 40,
+            "unitPrice": 55,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-008",
+            "date": "2026-12-05",
+            "qty": 1,
+            "pax": 4,
+            "unitCost": 395,
+            "unitPrice": 475,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 20,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Exportación de servicios: no gravado con IGV (cliente no domiciliado).",
+        "snapshot": "PRD-007 v1.0 / PRD-008 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00111",
+    "clientId": "CLI-0007",
+    "title": "Fernández — Fin de semana largo de agosto",
+    "status": "vencida",
+    "currentVersion": 1,
+    "validUntil": "2026-08-14",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-08-03",
+    "travelFrom": "2026-08-29",
+    "travelTo": "2026-08-30",
+    "pax": {
+      "adt": 2,
+      "chd": 2,
+      "inf": 0
+    },
+    "viewedAt": "2026-08-04 21:10",
+    "token": "cs-fer-ago",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-03",
+        "user": "U04",
+        "status": "vencida",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-08-29",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 93.22,
+            "unitPrice": 148.31,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-08-29",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 76.27,
+            "unitPrice": 118.64,
+            "segment": "Niño"
+          }
+        ],
+        "markupPct": 30,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Precios netos; IGV se suma al total.",
+        "snapshot": "PRD-003 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00110",
+    "clientId": "CLI-0002",
+    "title": "Terra Inca — Cupo Fiestas Patrias Paracas",
+    "status": "vencida",
+    "currentVersion": 1,
+    "validUntil": "2026-07-05",
+    "currency": "PEN",
+    "owner": "U10",
+    "createdAt": "2026-06-20",
+    "travelFrom": "2026-07-27",
+    "travelTo": "2026-07-29",
+    "pax": {
+      "adt": 24,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-06-22 10:15",
+    "token": "cs-tin-fp",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-06-20",
+        "user": "U10",
+        "status": "vencida",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-07-27",
+            "qty": 1,
+            "pax": 24,
+            "unitCost": 93.22,
+            "unitPrice": 127.12,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 25,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Tarifa B2B neta de Fiestas Patrias.",
+        "snapshot": "PRD-003 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00109",
+    "clientId": "CLI-0001",
+    "title": "Andean Discovery — Cupo Ballestas y Full Day cuarto trimestre",
+    "status": "vista",
+    "currentVersion": 1,
+    "validUntil": "2026-10-10",
+    "currency": "PEN",
+    "owner": "U03",
+    "createdAt": "2026-09-23",
+    "travelFrom": "2026-10-15",
+    "travelTo": "2026-12-15",
+    "pax": {
+      "adt": 120,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-28 17:42",
+    "token": "cs-adt-q4",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-23",
+        "user": "U03",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-001",
+            "date": "2026-10-15",
+            "qty": 1,
+            "pax": 120,
+            "unitCost": 43.22,
+            "unitPrice": 61.02,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-10-15",
+            "qty": 1,
+            "pax": 60,
+            "unitCost": 93.22,
+            "unitPrice": 127.12,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 30,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Cupo trimestral con tarifa B2B neta; IGV se suma al total.",
+        "snapshot": "PRD-001 v1.0 / PRD-003 v1.0"
+      }
+    ],
+    "oppId": "OPP-0205"
+  },
+  {
+    "id": "COT-2026-00108",
+    "clientId": "CLI-0009",
+    "title": "Rossi — Paracas y Huacachina 2D",
+    "status": "rechazada",
+    "currentVersion": 1,
+    "validUntil": "2026-08-20",
+    "currency": "PEN",
+    "owner": "U04",
+    "createdAt": "2026-08-11",
+    "travelFrom": "2026-08-22",
+    "travelTo": "2026-08-23",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-08-11 22:30",
+    "token": "cs-ros-ago",
+    "rejectedReason": "Precio: tomó un tour local en Huacachina.",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-11",
+        "user": "U04",
+        "status": "rechazada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-08-22",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 93.22,
+            "unitPrice": 148.31,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-08-23",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 63.56,
+            "unitPrice": 110.17,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 35,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Precios netos; IGV se suma al total.",
+        "snapshot": "PRD-003 v1.0 / PRD-005 v1.0"
+      }
+    ],
+    "oppId": "OPP-0204"
+  },
+  {
+    "id": "COT-2026-00107",
+    "clientId": "CLI-0010",
+    "title": "Paredes — Fin de año en Paracas en familia",
+    "status": "borrador",
+    "currentVersion": 1,
+    "validUntil": "2026-10-25",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-09-27",
+    "travelFrom": "2026-12-29",
+    "travelTo": "2026-12-31",
+    "pax": {
+      "adt": 4,
+      "chd": 2,
+      "inf": 0
+    },
+    "viewedAt": null,
+    "token": "cs-par-fin",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-27",
+        "user": "U02",
+        "status": "borrador",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-12-29",
+            "qty": 1,
+            "pax": 4,
+            "unitCost": 93.22,
+            "unitPrice": 148.31,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-12-29",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 76.27,
+            "unitPrice": 118.64,
+            "segment": "Niño"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-12-30",
+            "qty": 1,
+            "pax": 4,
+            "unitCost": 63.56,
+            "unitPrice": 110.17,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-12-30",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 55.08,
+            "unitPrice": 93.22,
+            "segment": "Niño"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-12-31",
+            "qty": 1,
+            "pax": 4,
+            "unitCost": 59.32,
+            "unitPrice": 101.69,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 30,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Falta elegir hotel en Paracas (cliente VIP).",
+        "snapshot": "PRD-003 v1.0 / PRD-005 v1.0 / PRD-006 v1.0"
+      }
+    ],
+    "oppId": "OPP-0202"
+  },
+  {
+    "id": "COT-2026-00106",
+    "clientId": "CLI-0011",
+    "title": "Clarke — Sobrevuelo Nazca + Islas Ballestas",
+    "status": "aprobada",
+    "currentVersion": 1,
+    "validUntil": "2026-10-05",
+    "currency": "USD",
+    "owner": "U04",
+    "createdAt": "2026-08-31",
+    "travelFrom": "2026-10-14",
+    "travelTo": "2026-10-15",
+    "pax": {
+      "adt": 2,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-01 06:20",
+    "approvedAt": "2026-09-28 14:05",
+    "approvedBy": "Hannah Clarke (cliente)",
+    "token": "cs-cla-oct",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-31",
+        "user": "U04",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-001",
+            "date": "2026-10-14",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 14,
+            "unitPrice": 24,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-004",
+            "date": "2026-10-15",
+            "qty": 1,
+            "pax": 2,
+            "unitCost": 290,
+            "unitPrice": 380,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Exportación de servicios: no gravado con IGV (cliente no domiciliado).",
+        "snapshot": "PRD-001 v1.0 / PRD-004 v1.0"
+      }
+    ],
+    "oppId": "OPP-0203"
+  },
+  {
+    "id": "COT-2026-00105",
+    "clientId": "CLI-0005",
+    "title": "Agroexportadora — Incentivo de fin de año (30 pax)",
+    "status": "enviada",
+    "currentVersion": 2,
+    "validUntil": "2026-10-12",
+    "currency": "PEN",
+    "owner": "U02",
+    "createdAt": "2026-09-09",
+    "travelFrom": "2026-12-11",
+    "travelTo": "2026-12-12",
+    "pax": {
+      "adt": 30,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": null,
+    "token": "cs-agr-inc",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-09-09",
+        "user": "U02",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-12-11",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 93.22,
+            "unitPrice": 135.59,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-12-12",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 59.32,
+            "unitPrice": 93.22,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 30,
+        "discountPct": 0,
+        "taxPct": 18,
+        "notes": "Propuesta inicial con tarifa corporativa neta.",
+        "snapshot": "PRD-003 v1.0 / PRD-006 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-09-26",
+        "user": "U02",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-003",
+            "date": "2026-12-11",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 93.22,
+            "unitPrice": 135.59,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-12-12",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 59.32,
+            "unitPrice": 93.22,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-12-12",
+            "qty": 1,
+            "pax": 30,
+            "unitCost": 63.56,
+            "unitPrice": 110.17,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 28,
+        "discountPct": 5,
+        "taxPct": 18,
+        "notes": "Se agrega Huacachina; descuento corporativo 5 % aprobado por gerencia.",
+        "snapshot": "PRD-003 v1.0 / PRD-006 v1.0 / PRD-005 v1.0"
+      }
+    ],
+    "oppId": "OPP-0207"
+  },
+  {
+    "id": "COT-2026-00104",
+    "clientId": "CLI-0003",
+    "title": "Südamerika Reisen — Serie 2027 costa sur (6 grupos)",
+    "status": "negociacion",
+    "currentVersion": 2,
+    "validUntil": "2026-10-20",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-08-21",
+    "travelFrom": "2027-03-12",
+    "travelTo": "2027-11-13",
+    "pax": {
+      "adt": 16,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-26 11:05",
+    "token": "cs-sud-2027",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-21",
+        "user": "U03",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-008",
+            "date": "2027-03-12",
+            "qty": 6,
+            "pax": 16,
+            "unitCost": 395,
+            "unitPrice": 430,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 9,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Exportación de servicios: no gravado con IGV (cliente no domiciliado).",
+        "snapshot": "PRD-008 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-09-18",
+        "user": "U03",
+        "status": "enviada",
+        "items": [
+          {
+            "productId": "PRD-008",
+            "date": "2027-03-12",
+            "qty": 6,
+            "pax": 16,
+            "unitCost": 395,
+            "unitPrice": 400,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 7,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Tarifa de serie garantizada para 6 salidas; el operador pide 2 % adicional.",
+        "snapshot": "PRD-008 v1.0"
+      }
+    ],
+    "oppId": "OPP-0208"
+  },
+  {
+    "id": "COT-2026-00103",
+    "clientId": "CLI-0006",
+    "title": "Pacific Coast — Paracas + Nazca FIT julio (8 pax)",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-06-20",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-06-05",
+    "travelFrom": "2026-07-18",
+    "travelTo": "2026-07-19",
+    "pax": {
+      "adt": 8,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-06-05 18:40",
+    "approvedAt": "2026-06-18 15:20",
+    "approvedBy": "Brian Mitchell (cliente)",
+    "token": "cs-pca-jul",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-06-05",
+        "user": "U03",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-07-18",
+            "qty": 1,
+            "pax": 8,
+            "unitCost": 40,
+            "unitPrice": 55,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-008",
+            "date": "2026-07-18",
+            "qty": 1,
+            "pax": 8,
+            "unitCost": 395,
+            "unitPrice": 475,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 20,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Exportación de servicios: no gravado con IGV (cliente no domiciliado).",
+        "snapshot": "PRD-007 v1.0 / PRD-008 v1.0"
+      }
+    ],
+    "oppId": "OPP-0206"
+  },
+  {
+    "id": "COT-2026-00102",
+    "clientId": "CLI-0003",
+    "title": "Südamerika Reisen — Gruppe Küste Süd (16 pax)",
+    "status": "convertida",
+    "currentVersion": 2,
+    "validUntil": "2026-09-14",
+    "currency": "USD",
+    "owner": "U03",
+    "createdAt": "2026-08-25",
+    "travelFrom": "2026-09-28",
+    "travelTo": "2026-09-30",
+    "pax": {
+      "adt": 16,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-09-02 09:10",
+    "approvedAt": "2026-09-12 10:45",
+    "approvedBy": "Katrin Vogel (cliente)",
+    "token": "cs-sud-sep",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-08-25",
+        "user": "U03",
+        "status": "reemplazada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-09-28",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 40,
+            "unitPrice": 55,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-09-29",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 30,
+            "unitPrice": 45,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-09-30",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 19,
+            "unitPrice": 29,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-09-30",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 20,
+            "unitPrice": 35,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 35,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Exportación de servicios: no gravado con IGV (cliente no domiciliado).",
+        "snapshot": "PRD-007 / PRD-003 / PRD-006 / PRD-005 v1.0"
+      },
+      {
+        "v": 2,
+        "date": "2026-09-01",
+        "user": "U03",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-007",
+            "date": "2026-09-28",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 40,
+            "unitPrice": 55,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-003",
+            "date": "2026-09-29",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 30,
+            "unitPrice": 42,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-006",
+            "date": "2026-09-30",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 19,
+            "unitPrice": 29,
+            "segment": "Adulto"
+          },
+          {
+            "productId": "PRD-005",
+            "date": "2026-09-30",
+            "qty": 1,
+            "pax": 16,
+            "unitCost": 20,
+            "unitPrice": 32,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 33,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Se aplica tarifa B2B de temporada media.",
+        "snapshot": "PRD-007 / PRD-003 / PRD-006 / PRD-005 v1.0"
+      }
+    ]
+  },
+  {
+    "id": "COT-2026-00101",
+    "clientId": "CLI-0004",
+    "title": "Voyages Altiplano — Groupe Paracas + Nazca octobre (20 pax)",
+    "status": "convertida",
+    "currentVersion": 1,
+    "validUntil": "2026-08-31",
+    "currency": "USD",
+    "owner": "U10",
+    "createdAt": "2026-07-22",
+    "travelFrom": "2026-10-08",
+    "travelTo": "2026-10-09",
+    "pax": {
+      "adt": 20,
+      "chd": 0,
+      "inf": 0
+    },
+    "viewedAt": "2026-07-23 03:15",
+    "approvedAt": "2026-08-30 11:30",
+    "approvedBy": "Claire Dubois (cliente)",
+    "token": "cs-vat-oct",
+    "versions": [
+      {
+        "v": 1,
+        "date": "2026-07-22",
+        "user": "U10",
+        "status": "aprobada",
+        "items": [
+          {
+            "productId": "PRD-008",
+            "date": "2026-10-08",
+            "qty": 1,
+            "pax": 20,
+            "unitCost": 395,
+            "unitPrice": 475,
+            "segment": "Adulto"
+          }
+        ],
+        "markupPct": 20,
+        "discountPct": 0,
+        "taxPct": 0,
+        "notes": "Exportación de servicios: no gravado con IGV (cliente no domiciliado).",
+        "snapshot": "PRD-008 v1.0"
+      }
+    ],
+    "oppId": "OPP-0201"
+  }
+]

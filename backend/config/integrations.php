@@ -16,6 +16,7 @@ return [
         'ota' => env('OTA_PROVIDER', 'fake'),
         'site_content_ai' => env('APP_ENV') === 'testing' ? 'fake' : 'openai',
         'landing_chat' => env('APP_ENV') === 'testing' ? 'fake' : 'openai',
+        'help_ai' => env('APP_ENV') === 'testing' ? 'fake' : 'openai',
         'accounting' => env('ACCOUNTING_PROVIDER', 'fake'),
         'travel_inventory' => env('TRAVEL_INVENTORY_PROVIDER', 'fake'),
         'ruc' => env('RUC_LOOKUP_PROVIDER', 'fake'),

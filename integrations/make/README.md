@@ -22,6 +22,6 @@ docker run --rm -v "$PWD":/w -w /w node:22 npm test
 ## Publicar
 
 1. Crear la cuenta de desarrollador del equipo en Make y una app nueva en el editor de apps (o con la extensión de Make para VS Code).
-2. Copiar cada bloque en su pestaña: `base.iml.json`, la conexión `rutamatriz`, los seis webhooks dedicados, los nueve módulos y los tres RPC. Enlazar cada disparador con el webhook que indica su `metadata.json`.
+2. Copiar cada bloque en su pestaña: `base.iml.json`, la conexión `kipucontrol`, los seis webhooks dedicados, los nueve módulos y los tres RPC. Enlazar cada disparador con el webhook que indica su `metadata.json`.
 3. Probar con «Run once» contra una agencia de prueba; revisar que la salida del disparador muestre el evento completo.
 4. Para hacerla pública: logo, textos, escenario de ejemplo y la revisión de Make.

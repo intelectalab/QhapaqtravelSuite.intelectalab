@@ -8,6 +8,7 @@ use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Booking\Actions\Support\ServicesFromQuoteItem;
 use App\Domain\Booking\Support\LineRates;
 use App\Domain\Booking\Support\ReservationNotices;
+use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Catalog\Support\RateResolver;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Finance\Actions\SyncServicePayables;
@@ -221,7 +222,7 @@ final class ReservationChanges
             $this->audit->log('Cuenta por cobrar', $code, 'crear', null, "{$reservation->currency} {$delta}");
         }
 
-        DB::table('booking_reservations')->where('id', $reservation->id)->update(['total_amount' => DB::raw('total_amount + ('.$delta.')'), 'lock_version' => DB::raw('lock_version + 1'), 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
+        DB::table('booking_reservations')->where('id', $reservation->id)->incrementEach(['total_amount' => (string) $delta, 'lock_version' => 1], ['updated_by' => $actor->getKey(), 'updated_at' => now()]);
         DB::table('booking_changes')->where('id', $changeId)->update(['status' => 'aplicada', 'credit_amount' => $credit === null ? null : (string) $credit, 'decided_by' => $actor->getKey(), 'decided_at' => now(), 'applied_at' => now(), 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
         $this->payables->handle((string) $reservation->id, $actor);
         $this->audit->log('Reserva', $reservation->code, 'modificar', null, "{$change->type} · {$reservation->currency} {$delta} · {$change->description}");
@@ -238,7 +239,7 @@ final class ReservationChanges
             if ((int) $departure->capacity - (int) $departure->sold < $extra) {
                 throw ApiException::conflict('PRD-BR-012', "Sin disponibilidad: la salida {$departure->ref} no tiene {$extra} cupos libres.");
             }
-            DB::table('catalog_product_departures')->where('id', $departure->id)->update(['sold' => DB::raw("sold + {$extra}"), 'status' => DB::raw("case when sold + {$extra} >= capacity then 'completa' else status end"), 'updated_by' => $actor->getKey()]);
+            DepartureSeats::take((string) $departure->id, $extra, (string) $actor->getKey());
         }
 
         $seq = (int) DB::table('booking_passengers')->where('reservation_id', $reservation->id)->max('seq');
@@ -295,7 +296,7 @@ final class ReservationChanges
         }
 
         if ($departureId) {
-            DB::table('catalog_product_departures')->where('id', $departureId)->update(['sold' => DB::raw("sold + {$pax}"), 'status' => DB::raw("case when sold + {$pax} >= capacity then 'completa' else status end"), 'updated_by' => $actor->getKey()]);
+            DepartureSeats::take((string) $departureId, (int) $pax, (string) $actor->getKey());
         }
 
         DB::table('booking_reservations')->where('id', $reservation->id)->update([

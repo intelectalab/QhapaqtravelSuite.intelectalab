@@ -36,6 +36,7 @@ final class RuleParams
         'daysAfter' => ['label' => 'Días después del viaje', 'unit' => 'días', 'min' => 0, 'max' => 30],
         'minStarsAutoPublish' => ['label' => 'Publicar sin revisión desde', 'unit' => 'estrellas', 'min' => 1, 'max' => 5],
         'moderation' => ['label' => 'Revisar antes de publicar', 'bool' => true],
+        'dailyPerUser' => ['label' => 'Preguntas por persona al día', 'unit' => 'preguntas', 'min' => 1, 'max' => 200],
     ];
 
     public const OVERRIDES = [

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "G01",
+    "userId": null,
+    "name": "Rider Huamán Mishaja",
+    "languages": [
+      "ES",
+      "EN"
+    ],
+    "license": "GOT-MDD-0112",
+    "rating": 4.9,
+    "status": "disponible",
+    "phone": "982 711 054"
+  },
+  {
+    "id": "G02",
+    "userId": null,
+    "name": "Yolanda Cachique Amasifuén",
+    "languages": [
+      "ES",
+      "EN",
+      "FR"
+    ],
+    "license": "GOT-MDD-0147",
+    "rating": 4.8,
+    "status": "asignado",
+    "phone": "982 640 118"
+  },
+  {
+    "id": "G03",
+    "userId": null,
+    "name": "Harold Shapiama Torres",
+    "languages": [
+      "ES",
+      "EN",
+      "DE"
+    ],
+    "license": "GOT-MDD-0163",
+    "rating": 4.7,
+    "status": "disponible",
+    "phone": "982 655 903"
+  },
+  {
+    "id": "G04",
+    "userId": null,
+    "name": "Nancy Vela Rengifo",
+    "languages": [
+      "ES",
+      "EN",
+      "PT"
+    ],
+    "license": "GOT-MDD-0178",
+    "rating": 4.6,
+    "status": "vacaciones",
+    "phone": "982 690 271"
+  },
+  {
+    "id": "G05",
+    "userId": null,
+    "name": "Abel Quispe Flores",
+    "languages": [
+      "ES",
+      "EN"
+    ],
+    "license": "GOT-MDD-0201",
+    "rating": 4.5,
+    "status": "disponible",
+    "phone": "982 702 336"
+  }
+]

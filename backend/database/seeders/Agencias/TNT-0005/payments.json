@@ -1,0 +1,38 @@
+[
+  {
+    "id": "PAG-00003",
+    "receivableId": "CXC-00004",
+    "resId": "RES-2026-000003",
+    "method": "Yape",
+    "amount": 500,
+    "currency": "PEN",
+    "date": "2026-09-28",
+    "status": "pendiente",
+    "ref": "Yape 0928-4471 (captura enviada por WhatsApp)",
+    "by": "U03"
+  },
+  {
+    "id": "PAG-00002",
+    "receivableId": "CXC-00002",
+    "resId": "RES-2026-000002",
+    "method": "Transferencia BCP",
+    "amount": 2280,
+    "currency": "PEN",
+    "date": "2026-09-19",
+    "status": "aplicado",
+    "ref": "OP 05512839",
+    "by": "U01"
+  },
+  {
+    "id": "PAG-00001",
+    "receivableId": "CXC-00001",
+    "resId": "RES-2026-000001",
+    "method": "Transferencia BCP",
+    "amount": 790,
+    "currency": "PEN",
+    "date": "2026-09-16",
+    "status": "aplicado",
+    "ref": "OP 05498120",
+    "by": "U01"
+  }
+]

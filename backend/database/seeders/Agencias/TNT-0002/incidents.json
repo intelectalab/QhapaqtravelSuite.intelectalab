@@ -1,0 +1,105 @@
+[
+  {
+    "id": "INC-0034",
+    "opId": "OP-2026-0083",
+    "resId": "RES-2026-000123",
+    "severity": "media",
+    "type": "Transporte",
+    "title": "Crecida del río Tambopata demora el bote a la collpa",
+    "desc": "Lluvia intensa durante la noche: el motorista pide salir a las 05:00 en lugar de 04:30. Pasajeros informados en el lodge.",
+    "status": "en_proceso",
+    "assignee": "U05",
+    "reportedBy": "U06",
+    "createdAt": "2026-09-29 04:05",
+    "evidence": [
+      "foto_nivel_rio.jpg"
+    ],
+    "log": [
+      {
+        "ts": "2026-09-29 04:05",
+        "u": "U06",
+        "m": "Reporte del motorista por radio"
+      },
+      {
+        "ts": "2026-09-29 04:20",
+        "u": "U05",
+        "m": "Salida reprogramada a las 05:00 y guía informado"
+      }
+    ]
+  },
+  {
+    "id": "INC-0033",
+    "opId": "OP-2026-0084",
+    "resId": "RES-2026-000124",
+    "severity": "media",
+    "type": "Proveedor",
+    "title": "Refugio Amazonas reubica una habitación del grupo",
+    "desc": "El lodge informa mantenimiento en la habitación 12 el 06/10 y propone una habitación superior sin costo.",
+    "status": "abierta",
+    "assignee": "U06",
+    "reportedBy": "U05",
+    "createdAt": "2026-09-28 16:30",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-09-28 16:30",
+        "u": "U05",
+        "m": "Aviso recibido por correo del lodge"
+      }
+    ]
+  },
+  {
+    "id": "INC-0032",
+    "opId": "OP-2026-0082",
+    "resId": "RES-2026-000122",
+    "severity": "baja",
+    "type": "Horario",
+    "title": "Vuelo de llegada con 50 min de retraso",
+    "desc": "El vuelo Lima — Puerto Maldonado aterrizó 50 minutos tarde; el bote al lodge esperó en el puerto Infierno.",
+    "status": "cerrada",
+    "assignee": "U06",
+    "reportedBy": "U06",
+    "createdAt": "2026-09-14 10:40",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-09-14 10:40",
+        "u": "U06",
+        "m": "Reporte"
+      },
+      {
+        "ts": "2026-09-14 11:20",
+        "u": "U06",
+        "m": "Cerrada: el bote salió 11:45 sin afectar el programa"
+      }
+    ]
+  },
+  {
+    "id": "INC-0031",
+    "opId": "OP-2026-0081",
+    "resId": "RES-2026-000121",
+    "severity": "alta",
+    "type": "Salud del pasajero",
+    "title": "Reacción alérgica por picaduras de insectos",
+    "desc": "Megan Collins presenta ronchas e hinchazón tras la caminata nocturna. Se aplica antihistamínico del botiquín y se monitorea con el personal del lodge.",
+    "status": "cerrada",
+    "assignee": "U05",
+    "reportedBy": "U05",
+    "createdAt": "2026-08-13 21:15",
+    "evidence": [
+      "foto_reaccion.jpg"
+    ],
+    "log": [
+      {
+        "ts": "2026-08-13 21:15",
+        "u": "U05",
+        "m": "Reporte del guía por radio"
+      },
+      {
+        "ts": "2026-08-14 07:00",
+        "u": "U05",
+        "m": "Cerrada: pasajera recuperada, continuó el programa"
+      }
+    ]
+  }
+]

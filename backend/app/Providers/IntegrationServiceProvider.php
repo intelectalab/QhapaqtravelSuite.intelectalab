@@ -13,6 +13,7 @@ use App\Domain\Integrations\Adapters\HttpSiteProbe;
 use App\Domain\Integrations\Adapters\MetaWhatsappChannel;
 use App\Domain\Integrations\Adapters\MetaWhatsappCloud;
 use App\Domain\Integrations\Adapters\MetaWhatsappMedia;
+use App\Domain\Integrations\Adapters\OpenAiHelpAssistant;
 use App\Domain\Integrations\Adapters\OpenAiLandingChat;
 use App\Domain\Integrations\Adapters\OpenAiSalesAssistant;
 use App\Domain\Integrations\Adapters\OpenAiSiteContentAi;
@@ -23,6 +24,7 @@ use App\Domain\Integrations\Contracts\CaptchaVerifier;
 use App\Domain\Integrations\Contracts\DnsResolver;
 use App\Domain\Integrations\Contracts\FiscalGateway;
 use App\Domain\Integrations\Contracts\FxRateProvider;
+use App\Domain\Integrations\Contracts\HelpAssistant;
 use App\Domain\Integrations\Contracts\LandingChat;
 use App\Domain\Integrations\Contracts\MalwareScanner;
 use App\Domain\Integrations\Contracts\MessagingChannel;
@@ -41,6 +43,7 @@ use App\Domain\Integrations\Fake\FakeAccountingGateway;
 use App\Domain\Integrations\Fake\FakeDnsResolver;
 use App\Domain\Integrations\Fake\FakeFiscalGateway;
 use App\Domain\Integrations\Fake\FakeFxRateProvider;
+use App\Domain\Integrations\Fake\FakeHelpAssistant;
 use App\Domain\Integrations\Fake\FakeLandingChat;
 use App\Domain\Integrations\Fake\FakeMalwareScanner;
 use App\Domain\Integrations\Fake\FakeMessagingChannel;
@@ -88,6 +91,7 @@ final class IntegrationServiceProvider extends ServiceProvider
         PushSender::class => ['config' => 'integrations.drivers.push', 'drivers' => ['fake' => FakePushSender::class, 'expo' => ExpoPushSender::class]],
         SiteContentAi::class => ['config' => 'integrations.drivers.site_content_ai', 'drivers' => ['fake' => FakeSiteContentAi::class, 'openai' => OpenAiSiteContentAi::class]],
         SalesAssistant::class => ['config' => 'integrations.drivers.sales_ai', 'drivers' => ['fake' => FakeSalesAssistant::class, 'openai' => OpenAiSalesAssistant::class]],
+        HelpAssistant::class => ['config' => 'integrations.drivers.help_ai', 'drivers' => ['fake' => FakeHelpAssistant::class, 'openai' => OpenAiHelpAssistant::class]],
         LandingChat::class => ['config' => 'integrations.drivers.landing_chat', 'drivers' => ['fake' => FakeLandingChat::class, 'openai' => OpenAiLandingChat::class]],
         GoogleIdentity::class => ['config' => 'integrations.drivers.google_signup', 'drivers' => ['fake' => FakeGoogleIdentity::class, 'google' => GoogleOAuthIdentity::class]],
         OtaConnector::class => ['config' => 'integrations.drivers.ota', 'drivers' => ['fake' => FakeOtaConnector::class, 'live' => LiveOtaConnector::class]],

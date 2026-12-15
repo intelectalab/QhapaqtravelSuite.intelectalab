@@ -1,0 +1,47 @@
+[
+  {
+    "id": "V01",
+    "plate": "V2A-741",
+    "type": "Sprinter 19 pax",
+    "capacity": 19,
+    "providerId": "PRV-004",
+    "status": "asignado",
+    "soat": "2027-02-10"
+  },
+  {
+    "id": "V02",
+    "plate": "V3C-118",
+    "type": "Sprinter 15 pax",
+    "capacity": 15,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2026-12-20"
+  },
+  {
+    "id": "V03",
+    "plate": "V1Z-562",
+    "type": "Coaster 29 pax",
+    "capacity": 29,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2027-04-05"
+  },
+  {
+    "id": "V04",
+    "plate": "V4B-903",
+    "type": "Van H1 9 pax",
+    "capacity": 9,
+    "providerId": "PRV-004",
+    "status": "mantenimiento",
+    "soat": "2026-10-08"
+  },
+  {
+    "id": "V05",
+    "plate": "V5D-237",
+    "type": "SUV ejecutiva 4 pax",
+    "capacity": 4,
+    "providerId": "PRV-004",
+    "status": "disponible",
+    "soat": "2027-07-22"
+  }
+]

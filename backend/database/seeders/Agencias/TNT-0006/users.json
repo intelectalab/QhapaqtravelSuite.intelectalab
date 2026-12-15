@@ -1,0 +1,38 @@
+[
+  {
+    "id": "U01",
+    "name": "Rocío Mejía Tarazona",
+    "email": "admin@nevadostours.pe",
+    "role": "tenant_admin",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-08-07 18:22",
+    "mfa": false,
+    "phone": "943 612 087",
+    "color": "#1560B8"
+  },
+  {
+    "id": "U02",
+    "name": "Bruno Chávez Henostroza",
+    "email": "bchavez@nevadostours.pe",
+    "role": "sales",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-08-05 12:40",
+    "mfa": false,
+    "phone": "943 718 220",
+    "color": "#0E9AAB"
+  },
+  {
+    "id": "U03",
+    "name": "Yolanda Osorio Broncano",
+    "email": "yosorio@nevadostours.pe",
+    "role": "operations",
+    "sede": "SED-01",
+    "status": "activo",
+    "lastLogin": "2026-08-03 07:15",
+    "mfa": false,
+    "phone": "944 305 961",
+    "color": "#1E8A55"
+  }
+]

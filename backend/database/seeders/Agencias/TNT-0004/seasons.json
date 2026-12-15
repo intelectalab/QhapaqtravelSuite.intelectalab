@@ -1,0 +1,52 @@
+[
+  {
+    "id": "TMP-01",
+    "name": "Temporada alta 2026 (invierno seco)",
+    "type": "Alta",
+    "from": "2026-06-01",
+    "to": "2026-08-31",
+    "priority": 1,
+    "factor": 1.15,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-02",
+    "name": "Temporada media — primavera y congresos",
+    "type": "Media",
+    "from": "2026-09-01",
+    "to": "2026-11-30",
+    "priority": 2,
+    "factor": 1,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-03",
+    "name": "Temporada baja — lluvias en el Colca",
+    "type": "Baja",
+    "from": "2026-12-01",
+    "to": "2027-03-31",
+    "priority": 3,
+    "factor": 0.9,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-04",
+    "name": "Fiestas Patrias",
+    "type": "Feriado",
+    "from": "2026-07-25",
+    "to": "2026-07-31",
+    "priority": 0,
+    "factor": 1.3,
+    "status": "activa"
+  },
+  {
+    "id": "TMP-05",
+    "name": "Aniversario de Arequipa",
+    "type": "Fecha especial",
+    "from": "2026-08-12",
+    "to": "2026-08-17",
+    "priority": 0,
+    "factor": 1.25,
+    "status": "activa"
+  }
+]

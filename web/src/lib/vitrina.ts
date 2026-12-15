@@ -163,7 +163,9 @@ export interface SiteDomain {
   verified_at: string | null;
   last_check_at: string | null;
   last_error: string | null;
-  dns: { type: string; name: string; value: string }[];
+  created_at: string | null;
+  dns_deadline: string | null;
+  dns: { type: string; name: string; value: string; role: string }[];
 }
 
 export interface DomainsOverview {
@@ -171,6 +173,11 @@ export interface DomainsOverview {
   kpis: { total: number; verified: number; pending: number };
   purposes: string[];
   fallback_host: string;
+  platform_host: string;
+  dns_wait_hours: number;
+  check_every_minutes: number;
+  renew_days: number;
+  provider_ready: boolean;
 }
 
 export interface SeoPage {

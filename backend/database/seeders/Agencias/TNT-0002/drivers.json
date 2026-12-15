@@ -1,0 +1,29 @@
+[
+  {
+    "id": "C01",
+    "userId": null,
+    "name": "Wilson Huanca Pari",
+    "license": "A-IIIb Y48120571",
+    "expires": "2027-06-18",
+    "status": "asignado",
+    "phone": "982 600 418"
+  },
+  {
+    "id": "C02",
+    "userId": null,
+    "name": "Orlando Ccahua Ramos",
+    "license": "A-IIb Y47719022",
+    "expires": "2027-01-09",
+    "status": "disponible",
+    "phone": "982 615 774"
+  },
+  {
+    "id": "C03",
+    "userId": null,
+    "name": "Segundo Pérez Isuiza",
+    "license": "A-IIb Y46310087",
+    "expires": "2026-10-12",
+    "status": "disponible",
+    "phone": "982 633 150"
+  }
+]

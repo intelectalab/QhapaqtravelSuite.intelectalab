@@ -4,6 +4,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+beforeEach(function () {
+    withinTenant(tenantA(), fn () => DB::table('sys_settings')->updateOrInsert(['tenant_id' => tenantA()->getKey(), 'section' => 'mkt_automations'], ['values' => json_encode(['quiet_hours' => false]), 'updated_at' => now()]));
+});
+
 function mktAutomatizacion(string $code): object
 {
     return rowOf('mkt_automations', $code);
@@ -83,7 +87,7 @@ it('configurar cambia plantilla y espera, valida el canal y deja historial', fun
         ->and(mktAutomatizacionAuditada('AUT-05', 'configurar'))->toBeTrue()
         ->and(mktAutomatizacionListada($this, 'AUT-05')['history'][0]['action'])->toBe('configurar');
 
-    $this->putJson('/api/v1/marketing/automations/AUT-05', ['template' => '', 'delay' => ''], critical($version + 1))->assertStatus(422)->assertJsonValidationErrors(['template', 'delay']);
+    $this->putJson('/api/v1/marketing/automations/AUT-05', ['template' => '', 'wait' => 'cinco'], critical($version + 1))->assertStatus(422)->assertJsonValidationErrors(['template', 'wait']);
     expect($this->putJson('/api/v1/marketing/automations/AUT-05', ['template' => 'TPL-04', 'delay' => 'El día, 08:00'], critical($version + 1)))->toBeApiError(422, 'VALIDATION_ERROR');
     expect($this->putJson('/api/v1/marketing/automations/AUT-05', ['template' => 'TPL-02', 'delay' => 'El día, 10:00'], critical($version)))->toBeApiError(409, 'STALE_VERSION');
 });

@@ -5,7 +5,7 @@ use App\Domain\Shared\Errors\ApiException;
 
 it('accepts a valid DNI and RUC', function (): void {
     expect(ClientDocument::normalize('persona', 'DNI', '4455 6677', 'Perú'))->toBe('44556677')
-        ->and(ClientDocument::normalize('empresa', 'RUC', '20601234567', 'Perú'))->toBe('20601234567');
+        ->and(ClientDocument::normalize('empresa', 'RUC', '20601234565', 'Perú'))->toBe('20601234565');
 });
 
 it('rejects documents that break CRM-BR-15', function (string $kind, string $type, string $number): void {

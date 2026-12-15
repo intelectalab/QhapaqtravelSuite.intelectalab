@@ -1,0 +1,107 @@
+[
+  {
+    "id": "INC-0024",
+    "opId": "OP-2026-0105",
+    "resId": "RES-2026-000104",
+    "severity": "media",
+    "type": "Transporte",
+    "title": "Bus detenido 50 min en control de Santa Lucía",
+    "desc": "Control policial en la carretera Arequipa — Puno retrasa la llegada; se reprograma el registro en el hotel y la charla de bienvenida.",
+    "status": "en_proceso",
+    "assignee": "U06",
+    "reportedBy": "U06",
+    "createdAt": "2026-09-28 10:15",
+    "evidence": [
+      "foto_control_santa_lucia.jpg"
+    ],
+    "log": [
+      {
+        "ts": "2026-09-28 10:15",
+        "u": "U06",
+        "m": "Reporte del guía por teléfono"
+      },
+      {
+        "ts": "2026-09-28 10:40",
+        "u": "U06",
+        "m": "Hotel informado: registro a las 16:30"
+      }
+    ]
+  },
+  {
+    "id": "INC-0023",
+    "opId": "OP-2026-0105",
+    "resId": "RES-2026-000104",
+    "severity": "baja",
+    "type": "Salud del pasajero",
+    "title": "Participante con soroche leve en Puno",
+    "desc": "Dolor de cabeza y náuseas al llegar a 3830 m s. n. m. Se brinda mate de coca y oxígeno del hotel; se mantiene en observación.",
+    "status": "abierta",
+    "assignee": "U06",
+    "reportedBy": "U06",
+    "createdAt": "2026-09-28 19:30",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-09-28 19:30",
+        "u": "U06",
+        "m": "Registrado por coordinación"
+      }
+    ]
+  },
+  {
+    "id": "INC-0022",
+    "opId": "OP-2026-0103",
+    "resId": "RES-2026-000103",
+    "severity": "alta",
+    "type": "Proveedor",
+    "title": "Falla del proyector principal en la plenaria",
+    "desc": "El proyector del salón se apagó al inicio de la plenaria del 10/09. El proveedor audiovisual lo reemplazó con el equipo de respaldo.",
+    "status": "cerrada",
+    "assignee": "U05",
+    "reportedBy": "U05",
+    "createdAt": "2026-09-10 08:42",
+    "resolution": "Equipo de respaldo instalado en 20 minutos; plenaria reprogramada sin pérdida de agenda.",
+    "evidence": [
+      "acta_proveedor_av.pdf"
+    ],
+    "log": [
+      {
+        "ts": "2026-09-10 08:42",
+        "u": "U05",
+        "m": "Reporte en sala"
+      },
+      {
+        "ts": "2026-09-10 09:05",
+        "u": "U05",
+        "m": "Cerrada: equipo de respaldo operativo"
+      }
+    ]
+  },
+  {
+    "id": "INC-0021",
+    "opId": "OP-2026-0101",
+    "resId": "RES-2026-000101",
+    "severity": "media",
+    "type": "Horario",
+    "title": "Retraso de 40 min por neblina en Patapampa",
+    "desc": "Neblina densa en el mirador de los Volcanes; el conductor reduce velocidad y se ajusta el horario del almuerzo en el lodge.",
+    "status": "cerrada",
+    "assignee": "U05",
+    "reportedBy": "U05",
+    "createdAt": "2026-07-16 10:20",
+    "resolution": "Almuerzo reprogramado; sin impacto en las actividades de la tarde.",
+    "evidence": [],
+    "log": [
+      {
+        "ts": "2026-07-16 10:20",
+        "u": "U05",
+        "m": "Reporte del conductor"
+      },
+      {
+        "ts": "2026-07-16 11:30",
+        "u": "U05",
+        "m": "Cerrada: grupo llegó al lodge 12:40"
+      }
+    ]
+  }
+]

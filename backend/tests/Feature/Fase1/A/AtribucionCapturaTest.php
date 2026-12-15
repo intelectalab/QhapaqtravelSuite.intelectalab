@@ -13,7 +13,7 @@ beforeEach(function () {
 function atribAnuncio(): array
 {
     return [
-        'first' => ['utm_source' => 'Facebook', 'utm_medium' => 'paid', 'utm_campaign' => 'cusco-verano', 'utm_content' => 'video-15s', 'landing' => 'https://andes.rutamatriz.pe/tours/cusco?utm_source=facebook', 'at' => '2026-01-10T15:00:00Z'],
+        'first' => ['utm_source' => 'Facebook', 'utm_medium' => 'paid', 'utm_campaign' => 'cusco-verano', 'utm_content' => 'video-15s', 'landing' => 'https://andes.kipucontrol.pe/tours/cusco?utm_source=facebook', 'at' => '2026-01-10T15:00:00Z'],
         'last' => ['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'marca-andes', 'utm_term' => 'agencia cusco', 'landing' => '/contacto'],
     ];
 }

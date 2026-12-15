@@ -3,5 +3,5 @@
   "label": "Pago aplicado",
   "description": "Se dispara cuando se aplica un pago de adelanto o de saldo.",
   "webhook": "payment_applied_hook",
-  "connection": "rutamatriz"
+  "connection": "kipucontrol"
 }

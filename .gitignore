@@ -64,6 +64,7 @@ Credenciales de prueba/
 # Paquetes de actualización del kit: solo local
 Actualización/
 Actualización 2.0/
+Actualización colores y logos/
 
 # Prototipo navegable del kit: referencia solo local
 docs/prototipo/
@@ -77,7 +78,7 @@ Documentación/
 *.bak
 *.tmp
 *.zip
-!backend/resources/integraciones/wordpress/rutamatriz.zip
+!backend/resources/integraciones/wordpress/kipucontrol.zip
 
 # Pruebas de pantalla (Playwright)
 docs/kit/tests/e2e/.auth/

@@ -4,6 +4,10 @@ import type { AssignmentStatus } from "./types";
 const LOCALE = "es-PE";
 const ZONE = "America/Lima";
 
+export function money(amount: number, currency: string): string {
+  return `${currency === "USD" ? "US$" : "S/"} ${amount.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export function todayIso(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }

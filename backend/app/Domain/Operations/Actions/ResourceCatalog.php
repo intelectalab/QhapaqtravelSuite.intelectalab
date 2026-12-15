@@ -6,6 +6,7 @@ namespace App\Domain\Operations\Actions;
 
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\GuideSpecialties;
 use App\Domain\Operations\Support\OpsCommon;
 use App\Domain\Operations\Support\ResourceDirectory;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -30,6 +31,7 @@ final class ResourceCatalog
             'guide' => [
                 'full_name' => $data['full_name'],
                 'languages' => '{'.implode(',', array_unique($data['languages'])).'}',
+                ...(array_key_exists('specialties', $data) ? ['specialties' => GuideSpecialties::literal(app(GuideSpecialties::class)->valid((array) ($data['specialties'] ?? [])))] : []),
                 'license_number' => $data['license_number'],
                 'rating' => $data['rating'] ?? null,
                 'phone' => $data['phone'] ?? null,

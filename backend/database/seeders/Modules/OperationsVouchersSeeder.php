@@ -59,7 +59,7 @@ final class OperationsVouchersSeeder
                 'void_at' => $status === 'anulado' ? $this->moment(Carbon::parse($seed['issuedAt'])->addDays(4)->toDateTimeString()) : null,
                 'void_by' => $status === 'anulado' ? $issuedBy : null,
                 'origin' => 'operaciones',
-                'qr_token' => VoucherToken::make($seed['id'], $reservation->code, (int) $seed['version']),
+                'qr_token' => VoucherToken::make((string) $this->tenant->getKey(), $seed['id'], $reservation->code, (int) $seed['version']),
                 'created_by' => $issuedBy,
                 'created_at' => $issuedAt,
             ]);
