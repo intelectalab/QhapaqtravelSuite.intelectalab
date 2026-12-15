@@ -199,12 +199,12 @@ function GroupBlock({ group, open, active, onToggle, activeHref, onNavigate, tag
         onClick={onToggle}
         aria-expanded={open}
         aria-current={current ? "page" : undefined}
-        className={cn("relative flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-semibold transition", current ? "bg-white/10 text-white" : "text-white/50 hover:text-white/80")}
+        className={cn("relative flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] font-semibold transition", current ? "bg-white/10 text-white" : "text-white/65 hover:text-white")}
       >
         {current && <span className="absolute -left-2.5 bottom-1.5 top-1.5 w-[3px] rounded-r bg-t2" />}
         <span className="min-w-0 flex-1 truncate">
           {group.label}
-          {screen && <span className="block truncate text-[11.5px] font-medium text-t2">{screen.label}</span>}
+          {screen && <span className="block truncate text-[11.5px] font-medium text-white/80">{screen.label}</span>}
         </span>
         {!open && count > 0 && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1.5 text-[10.5px] font-semibold text-brand-fg">{count}</span>}
         <ChevronDown size={14} className={cn("flex-none transition-transform", !open && "-rotate-90")} />
@@ -236,7 +236,7 @@ function ScreenLink({ screen, active, onNavigate, tagged }: { screen: Screen; ac
     >
       {active && <span className="absolute -left-2.5 bottom-2 top-2 w-[3px] rounded-r bg-t2" />}
       <Icon size={17} strokeWidth={1.8} className={cn("flex-none", active ? "text-t2" : "text-white/50")} />
-      <span className={cn("truncate", (locked || upcoming) && "text-white/45")}>{screen.label}</span>
+      <span className={cn("truncate", (locked || upcoming) && "text-white/55")}>{screen.label}</span>
       {upcoming && (
         <span
           data-testid={tagged ? `nav-upcoming:${navKey(screen.href)}` : undefined}

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 final class Branding
 {
-    public const DEFAULTS = ['brand' => '#e8a33d', 'accent' => '#26357a', 'menu' => '#141a33', 'tile_variant' => 'bento'];
+    public const DEFAULTS = ['brand' => '#fe7502', 'accent' => '#023577', 'menu' => '#141a33', 'tile_variant' => 'bento'];
 
     public const VARIANTS = [
         'bento' => 'Bento',

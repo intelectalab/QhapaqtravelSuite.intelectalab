@@ -479,7 +479,7 @@ return [
         'faqs' => [
             ['question' => '¿Cambia también la apariencia de las agencias?', 'answer' => 'Los colores y las tarjetas no: solo cambian la consola, y cada agencia elige los suyos en su propia Personalización. El logo de {producto} sí se ve en todo el sistema; el sitio de cada agencia sigue con su propio logo.'],
             ['question' => '¿Dónde veo quién cambió la apariencia?', 'answer' => 'En el historial al pie de la página y en Auditoría.'],
-            ['question' => '¿Por qué no se activa «Guardar apariencia»?', 'answer' => 'Solo se activa cuando hay cambios y los tres colores tienen un código hexadecimal válido de seis dígitos, como #26357a.'],
+            ['question' => '¿Por qué no se activa «Guardar apariencia»?', 'answer' => 'Solo se activa cuando hay cambios y los tres colores tienen un código hexadecimal válido de seis dígitos, como #023577.'],
         ],
         'keywords' => ['colores', 'tema', 'apariencia', 'consola', 'marca', 'logo'],
         'roles' => [],

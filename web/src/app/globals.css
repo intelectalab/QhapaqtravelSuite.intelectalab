@@ -10,35 +10,32 @@
   --line-2: #f2f3f6;
   --fg: #16182a;
   --fg-2: #4a4e63;
-  --fg-3: #7b8095;
-  --ok: #1f9254;
-  --warn: #b7791f;
-  --bad: #d23f44;
-  --info: #2f6fd1;
-  --violet: #7a5af8;
-  --mute: #7b8095;
+  --fg-3: #6b7084;
+  --ok: #12875c;
+  --warn: #96640f;
+  --bad: #d1324f;
+  --info: #1b6fc4;
+  --violet: #4a5f7a;
+  --mute: #6b7084;
 
-  --brand: #e8a33d;
+  --brand: #fe7502;
+  --action: #0c6f68;
   --brand-fg: #141a33;
   --brand-ink: var(--accent);
-  --accent: #26357a;
-  --menu: #141a33;
+  --accent: #023577;
+  --menu: #023577;
 
-  --t1: #26357a;
-  --t2: #e8a33d;
+  --t1: #023577;
+  --t2: #fe7502;
   --t2-fg: #1b1a14;
-  --t3: #b3263e;
-  --t4: #2c7a66;
+  --t3: #8c2a42;
+  --t4: #0e7f76;
 
-  --title-from: var(--t1);
-  --title-to: color-mix(in srgb, var(--t1) 45%, #8b5cf6);
 
-  --kit-navy: #0a3a73;
-  --kit-sun: #f4b400;
+  --kit-navy: #023577;
+  --kit-sun: #fe7502;
 
   --shadow-card: 0 1px 2px rgb(22 24 42 / 0.04), 0 6px 20px rgb(22 24 42 / 0.04);
-  --glow-a: color-mix(in srgb, var(--t1) 11%, transparent);
-  --glow-b: color-mix(in srgb, var(--t4) 11%, transparent);
   color-scheme: light;
 }
 
@@ -52,18 +49,15 @@
   --fg: #e9ebf2;
   --fg-2: #b5bacb;
   --fg-3: #8389a0;
-  --ok: #3cc382;
-  --warn: #e3a64a;
-  --bad: #f06a6e;
-  --info: #6aa2ff;
-  --violet: #a48dff;
+  --ok: #3fc68a;
+  --warn: #e0a44a;
+  --bad: #f0697f;
+  --info: #62a8f5;
+  --violet: #8fa6c2;
   --accent: color-mix(in srgb, var(--t1) 45%, #b9c2ff);
-  --menu: #0e1120;
-  --title-from: color-mix(in srgb, var(--t1) 25%, #ffffff);
-  --title-to: color-mix(in srgb, var(--t1) 30%, #c4b5fd);
+  --action: #118178;
+  --menu: #011d42;
   --shadow-card: none;
-  --glow-a: color-mix(in srgb, var(--t1) 30%, transparent);
-  --glow-b: color-mix(in srgb, var(--t4) 18%, transparent);
   color-scheme: dark;
 }
 
@@ -83,6 +77,7 @@
   --color-violet: var(--violet);
   --color-mute: var(--mute);
   --color-brand: var(--brand);
+  --color-action: var(--action);
   --color-brand-fg: var(--brand-fg);
   --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);
@@ -300,10 +295,7 @@
   }
 
   .title-gradient {
-    background-image: linear-gradient(100deg, var(--title-from), var(--title-to));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--t1);
   }
 
   .animate-in {
@@ -311,9 +303,7 @@
   }
 
   .ambient-glow {
-    background:
-      radial-gradient(520px 260px at 78% -60px, var(--glow-a), transparent 70%),
-      radial-gradient(520px 300px at 102% 18%, var(--glow-b), transparent 70%);
+    background: none;
   }
 }
 
