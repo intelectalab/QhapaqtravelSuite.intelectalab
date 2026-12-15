@@ -68,7 +68,10 @@ Todas las tablas con `tenant_id uuid not null`, RLS, `created_by/updated_by`, `c
 |---|---|---|---|
 | id, tenant_id, reservation_id | uuid | no | FK; índice |
 | seq | smallint | no | orden |
-| full_name | varchar(150) | no | placeholder "Pasajero ADT 1 (por completar)" |
+| full_name | varchar(200) | no | placeholder "Pasajero ADT 1 (por completar)"; si no, se arma desde las tres partes |
+| given_names | varchar(80) | sí | Nombres. Con `paternal_surname` arma el nombre completo (trigger); si solo llega el nombre completo, se separa |
+| paternal_surname | varchar(60) | sí | Apellido paterno; obligatorio si llegan `given_names` |
+| maternal_surname | varchar(60) | sí | Apellido materno (opcional) |
 | doc_type | varchar(12) | sí | `CHECK IN ('DNI','Pasaporte','CE','Passport')` |
 | doc_number | text | sí | Cifrado en la aplicación (cast `encrypted`); v2.5: `text` porque el valor cifrado no cabe en varchar(30). |
 | pax_type | char(3) | no | `CHECK IN ('ADT','CHD','INF')` |

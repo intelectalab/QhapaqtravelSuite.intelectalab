@@ -21,6 +21,9 @@ final class LeadQualifyRequest extends FormRequest
             'currency' => ['nullable', 'in:PEN,USD'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'mark_qualified' => ['boolean'],
+            'channel' => ['nullable', 'string', 'max:40'],
+            'source' => ['nullable', 'string', 'max:40'],
+            'interest' => ['nullable', 'string', 'max:40'],
             'lock_version' => ['required', 'integer'],
         ];
     }

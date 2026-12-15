@@ -45,7 +45,22 @@ const activityBody = (form: FormData) => ({
 
 export async function createActivity(_state: ActivityState, form: FormData): Promise<ActivityState> {
   const { related_type, related_code } = relation(form);
-  return send("/crm/activities", { ...activityBody(form), related_type: related_type ?? undefined, related_code: related_code ?? undefined });
+  return send("/crm/activities", { ...activityBody(form), related_type: related_type ?? undefined, related_code: related_code ?? undefined, previous_code: value(form, "previous_code") });
+}
+
+export interface LoggedActivity extends ActivityState {
+  code?: string;
+}
+
+export async function logActivity(input: { type: string; result: string; ago_minutes: number; related_type: string; related_code: string }): Promise<LoggedActivity> {
+  const result = await apiFetch<{ code: string }>("/crm/activities", { method: "POST", body: { kind: "registrada", ...input } });
+  if (!result.ok) {
+    const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
+    return { message: firstError ?? result.error?.message ?? "No pudimos registrar la actividad.", done: false };
+  }
+  revalidatePath("/crm", "layout");
+  revalidatePath("/dashboard");
+  return { message: null, done: true, code: result.data?.code };
 }
 
 export async function createConversationActivity(_state: ActivityState, form: FormData): Promise<ActivityState> {

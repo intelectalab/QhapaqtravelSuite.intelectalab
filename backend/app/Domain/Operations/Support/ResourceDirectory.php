@@ -300,7 +300,7 @@ final class ResourceDirectory
             'o.code as order_code', 'o.status as order_status', 'o.title as order_title', 'r.id as reservation_id', 'r.code as reservation_code',
             's.code as service_code', 's.service_kind', 's.status as service_status', 'cs.type as service_type',
             'g.id as guide_id', 'g.full_name as guide_name', 'd.id as driver_id', 'd.full_name as driver_name', 'v.id as vehicle_id', 'v.plate as vehicle_plate', 'v.vehicle_type', 'v.capacity as vehicle_capacity',
-            'sd.code as shared_code', 'sd.seats_taken as shared_seats',
+            'sd.code as shared_code', 'sd.seats_taken as shared_seats', 'a.pickup_point', 'a.pickup_address', 'a.pickup_time',
         ]);
         $passengers = DB::table('booking_passengers')->whereIn('reservation_id', $rows->pluck('reservation_id')->unique())->selectRaw('reservation_id, count(*) as total')->groupBy('reservation_id')->pluck('total', 'reservation_id');
 
@@ -326,6 +326,7 @@ final class ResourceDirectory
             'driver' => $row->driver_id ? ['id' => $row->driver_id, 'name' => $row->driver_name] : null,
             'vehicle' => $row->vehicle_id ? ['id' => $row->vehicle_id, 'name' => "{$row->vehicle_plate} · {$row->vehicle_type}", 'capacity' => (int) $row->vehicle_capacity] : null,
             'shared_departure' => $row->shared_code ? ['code' => $row->shared_code, 'passengers' => (int) $row->shared_seats] : null,
+            'pickup' => ['point' => $row->pickup_point, 'address' => $row->pickup_address, 'time' => OpsCommon::time($row->pickup_time)],
         ])->values();
     }
 

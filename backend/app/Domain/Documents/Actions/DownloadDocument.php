@@ -25,6 +25,8 @@ final class DownloadDocument
         'quote_versions' => ['permissions' => ['quotes.view'], 'label' => 'Cotización'],
         'booking_reservations' => ['permissions' => ['reservations.view'], 'label' => 'Reserva'],
         'ops_vouchers' => ['permissions' => ['operations.view'], 'label' => 'Voucher'],
+        'ops_shared_departures' => ['permissions' => ['operations.view'], 'label' => 'Hoja de ruta'],
+        'ops_assignments' => ['permissions' => ['operations.view'], 'label' => 'Hoja de ruta'],
         'fin_invoices' => ['permissions' => ['finance.invoicing'], 'label' => 'Comprobante'],
         'fin_cash_count' => ['permissions' => ['finance.treasury'], 'label' => 'Arqueo de caja'],
         'fin_payables' => ['permissions' => ['finance.payables'], 'label' => 'Cuenta por pagar'],

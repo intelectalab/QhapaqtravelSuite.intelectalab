@@ -210,7 +210,7 @@ const EVENT: Record<QuoteTimelineEvent["kind"], { label: string; icon: ReactNode
   rechazo: { label: "Rechazada por el cliente", icon: <ThumbsDown size={14} />, tone: "bg-bad" },
 };
 
-export function TrackingSection({ quote }: { quote: QuoteDetail }) {
+export function TrackingSection({ quote, followUp }: { quote: QuoteDetail; followUp?: ReactNode }) {
   const live = ["enviada", "vista", "negociacion"].includes(quote.status);
   const internal = quote.internal_detail;
   return (
@@ -261,6 +261,7 @@ export function TrackingSection({ quote }: { quote: QuoteDetail }) {
           )}
         </Card>
         <div className="flex flex-col gap-5">
+        {followUp}
         <QuoteShareCard quote={quote} />
         <Card>
           <TintCardTitle icon={CalendarCheck} title="Actividades vinculadas" aside={quote.activities.length ? String(quote.activities.length) : undefined} />

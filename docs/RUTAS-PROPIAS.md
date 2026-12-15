@@ -1021,3 +1021,44 @@ Agregado el 12 de diciembre de 2026. Incidencia 18 de la Actualización 2.0: un 
 | `PUT /ops/assignments/{assignment}/shared-departure` | Editar, borrar o cambiar estado | Mueve una asignación a otra salida viva del mismo producto, fecha y tipo (`departure`), o la deja como servicio privado (`departure: null`, ya no se vuelve a unir sola). Destino con aforo lleno, otra hora u otro idioma → 422 `OPS-BR-28` sin `ack_warnings`. Audita `mover` o `desenganchar`. `operations.assign`. |
 
 Cambios en rutas existentes: `GET /ops/orders/{code}` y `GET /ops/assignments` devuelven `shared_departure` (código y pasajeros) por asignación; `POST /ops/assignments/{id}/validate`, `PUT /ops/assignments/{id}/resources` y `POST /ops/assignments/{id}/release` sobre una asignación de salida compartida actúan sobre toda la salida. `GET /mobile/operator/bootstrap` y el detalle del servicio devuelven `departure` (código, pasajeros, aforo, punto de encuentro y reservas de la salida) y el punto de encuentro de la salida; finalizar exige un check-in y una evidencia en toda la salida. `GET /finance/profitability/reservations` suma a cada reserva su parte del costo compartido (`shared_cost_pen`). `PATCH /settings/operations` acepta `shared_auto_join` y `shared_split_language` (encendidos por defecto) y `shared_cutoff_hours` (0–240, 48 por defecto).
+
+### Fase 2, grupo D: hoja de ruta y documentos en el idioma del pasajero (3 rutas nuevas)
+
+Agregado el 12 de diciembre de 2026. Incidencias 19 y 20 de la Actualización 2.0.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /ops/shared-departures/{code}/route-sheet` | Documento | Hoja de ruta de la salida compartida (PDF con `Accept: application/pdf`; si no, datos del documento con URL temporal): cabecera operativa y lista de recojo agrupada por hotel y ordenada por hora. Audita «Hoja de ruta» `generar` cuando se crea una versión nueva. 404 si no existe o es de otra agencia. `operations.view`. |
+| `GET /ops/assignments/{assignment}/route-sheet` | Documento | Hoja de ruta de un servicio privado; si la asignación pertenece a una salida compartida, devuelve la de la salida. `operations.view`. |
+| `PUT /ops/assignments/{assignment}/pickup` | Editar, borrar o cambiar estado | Fija `pickup_point` (hasta 200), `pickup_address` (hasta 200) y `pickup_time` (`HH:MM`) de la reserva en esa asignación; vacíos vuelven a la regla automática (sitio, hotel de esa noche, punto de encuentro). Asignación completada o cancelada → 409 `ASSIGNMENT_STATE`. Audita «Asignación» `editar_recojo`. `operations.assign`. |
+
+Cambios en rutas existentes: `GET /ops/orders/{code}` y `GET /ops/assignments` devuelven `pickup` (punto, dirección y hora fijados por operaciones) por asignación; `GET /ops/shared-departures/{code}` devuelve `pickup` por miembro con el recojo resuelto y su origen; `GET /mobile/operator/bootstrap` y el detalle del servicio devuelven las reservas de la salida en el orden de recojo con su `pickup`. `GET /documents/{id}/download` acepta hojas de ruta (`operations.view`). Los PDF de voucher e itinerario (staff, portales, B2B y tienda) salen en el idioma del cliente cuando el ajuste `docs_client_locale` de `PATCH /settings/operations` está encendido (por defecto); el nombre del archivo lleva `-en` o «itinerary» en inglés.
+
+### Fase 2, grupo C: lead ligero, actividades ya ocurridas y primera respuesta (3 rutas nuevas)
+
+Agregado el 12 de diciembre de 2026. Incidencias 26, 27 y 33 de la Actualización 2.0. Sección `crm_leads` en `sys_settings`; columna `crm_activities.kind` (`programada` o `registrada`); valor `sin_clasificar` en canal, fuente e interés del lead; trabajo programado `JOB-LEAD-1` cada 5 minutos.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /crm/lead-settings` | Lectura de pantalla | CRM › Leads › Ajustes: `capture_mode` (`minimo`), `sla_enabled` (sí), `dispatch_minutes` (60), `response_minutes` (120), `escalate` (sí) y `channel_minutes` por canal, con valores de fábrica, opciones, límites (5–2880), `lock_version` y `can.manage`. `crm.leads.view`. |
+| `PUT /crm/lead-settings` | Editar, borrar o cambiar estado | Guarda los ajustes. Canal que no existe → 422 `CRM-BR-01`; sin cambios → 422 `CFG-BR-01`; versión vieja → 409 `VERSION_CONFLICT`. Audita «Configuración» `crm_leads.<ajuste>` `actualizar`. `crm.records.reassign`. |
+| `GET /crm/lead-response-times` | Lectura de pantalla | Mediana de la primera respuesta (asignación → primer contacto) y del despacho (registro → asignación) en 7, 30 o 90 días (`days`, 30 por defecto), por asesor y por canal; sin duplicados. Un asesor sin `crm.records.reassign` ve solo lo suyo. `crm.leads.view`. |
+
+Cambios en rutas existentes:
+- `POST /crm/leads` y `PATCH /crm/leads/{code}`: canal, fuente e interés son opcionales con `capture_mode=minimo` (por defecto) y se guardan como `sin_clasificar`; con `completo` vuelven a ser obligatorios (CRM-BR-01). La spec 01 pedía los cuatro campos; la incidencia 26 lo cambia y el ajuste permite volver a la regla anterior.
+- `POST /crm/leads/{code}/qualify` acepta `channel`, `source` e `interest`; calificar (también con `POST /crm/leads/{code}/status` a `calificado`) un lead sin clasificar → 409 `LEAD_UNCLASSIFIED` con `missing`. Fusionar completa la clasificación desde el lead absorbido.
+- `GET /crm/leads` y `GET /crm/leads/{code}` devuelven `unclassified` (campos que faltan) y `response_clock` (etapa `despacho` o `respuesta`, inicio, vencimiento, minutos del plazo, `late`, `escalated`; `null` si ya hubo contacto o el lead está cerrado).
+- `POST /crm/activities` acepta `kind=registrada` para una actividad que ya pasó: `type`, `result` (obligatorio), `occurred_at` o `ago_minutes` (hasta 30 días atrás; futuro → 422 `OCCURRED_IN_FUTURE`, más antiguo → 422 `OCCURRED_TOO_OLD`) y la relación. Nace completada, sin recordatorio, audita «Actividad» `registrar` y, si es llamada, WhatsApp, correo o reunión sobre un lead, fija su primer contacto y lo pasa a contactado. `kind=programada` (por defecto) acepta `previous_code` para encadenar el seguimiento. Las actividades devuelven `kind`.
+
+### Fase 2, grupo Q: cadencia de seguimiento de la cotización enviada (6 rutas nuevas)
+
+Agregado el 12 de diciembre de 2026. Incidencia 35 de la Actualización 2.0. Tablas `quote_follow_ups` y `quote_follow_up_steps` (RLS estricto); sección `quote_follow_up` en `sys_settings`; trabajo programado `JOB-COT-1` cada 30 minutos. Enviar o reenviar una cotización (`POST /quotes/{code}/send`) programa la cadencia; la recuperación de Crecimiento ya no toma cotizaciones que tienen cadencia propia.
+
+| Ruta | Tipo | Qué hace |
+|---|---|---|
+| `GET /quotes/{code}/follow-up` | Lectura de pantalla | Estado de la cadencia (`activa`, `pausada`, `detenida`, `completada`, `sin_iniciar`, `apagada`), situación (`no_vista` o `vista`), pasos hechos con su actividad y recordatorio, plan de los que faltan y motivo de corte. `quotes.view`. |
+| `POST /quotes/{code}/follow-up/pause` | Editar, borrar o cambiar estado | Pausa la cadencia con nota opcional (≤ 300). Si no está activa → 409 `QTE-FU-01`. Audita «Cotización» `seguimiento_pausado`. `quotes.send`. |
+| `POST /quotes/{code}/follow-up/resume` | Editar, borrar o cambiar estado | Reanuda una cadencia pausada (409 `QTE-FU-01` si no lo está). Audita `seguimiento_reanudado`. `quotes.send`. |
+| `POST /quotes/{code}/follow-up/stop` | Editar, borrar o cambiar estado | Corta la cadencia con motivo «asesor» y nota opcional. Audita `seguimiento_detenido`. `quotes.send`. |
+| `GET /settings/quote-follow-up` | Lectura de pantalla | Ajustes con valores de fábrica (`enabled` sí, `first_days` 2, `repeat_days` 3, `max_steps` 2, `client_reminders` no, `unseen_channel` `otro`, `seen_channel` `mismo`, textos), límites, variables, si el correo sale por la plataforma y si WhatsApp está listo. `admin.settings.manage`. |
+| `PUT /settings/quote-follow-up` | Editar, borrar o cambiar estado | Guarda los ajustes. Sin cambios → 422 `CFG-BR-01`; versión vieja → 409 `STALE_VERSION`; el propósito (servicio) no se acepta del cliente. Audita «Configuración» `quote_follow_up.<ajuste>`. `admin.settings.manage`. |

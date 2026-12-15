@@ -43,7 +43,7 @@ export interface SharedDeparture {
   passengers: number;
   capacity: number | null;
   meeting_point: string | null;
-  reservations: { assignment_id: string; reservation: string; passengers: number; status: AssignmentStatus; mine: boolean }[];
+  reservations: { assignment_id: string; reservation: string; passengers: number; status: AssignmentStatus; mine: boolean; pickup?: { point: string; address: string | null; time: string | null } | null }[];
 }
 
 export interface Assignment {

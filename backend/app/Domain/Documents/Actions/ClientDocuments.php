@@ -42,22 +42,22 @@ final class ClientDocuments
         private readonly ProductSheet $sheets,
     ) {}
 
-    public function draft(string $kind, string $entityId): DocumentDraft
+    public function draft(string $kind, string $entityId, ?string $locale = null): DocumentDraft
     {
         return match ($kind) {
             self::QUOTE => $this->quotes->draft($entityId),
             self::CONFIRMATION => $this->reservations->confirmation($entityId),
-            self::ITINERARY => $this->reservations->itinerary($entityId),
-            self::VOUCHER => $this->vouchers->draft($entityId),
+            self::ITINERARY => $this->reservations->itinerary($entityId, $locale),
+            self::VOUCHER => $this->vouchers->draft($entityId, $locale),
             self::INVOICE => $this->invoices->draft($entityId),
             self::SHEET => $this->sheets->draft($entityId),
             default => throw new InvalidArgumentException("Documento {$kind} desconocido."),
         };
     }
 
-    public function generate(string $kind, string $entityId, ?string $job = null): StoredDocument
+    public function generate(string $kind, string $entityId, ?string $job = null, ?string $locale = null): StoredDocument
     {
-        $document = $this->store->store($this->draft($kind, $entityId), $job);
+        $document = $this->store->store($this->draft($kind, $entityId, $locale), $job);
         $this->link($kind, $entityId, $document);
 
         if ($document->fresh && $kind === self::QUOTE) {

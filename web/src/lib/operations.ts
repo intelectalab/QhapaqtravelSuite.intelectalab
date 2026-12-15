@@ -48,6 +48,21 @@ export interface OrderList {
   viewer_id: string;
 }
 
+export const PICKUP_SOURCE: Record<"operaciones" | "cliente" | "hotel" | "encuentro" | "pendiente", string> = {
+  operaciones: "Definido por operaciones",
+  cliente: "Indicado por el cliente",
+  hotel: "Hotel de esa noche",
+  encuentro: "Punto de encuentro",
+  pendiente: "Por confirmar",
+};
+
+export interface Pickup {
+  point: string | null;
+  address: string | null;
+  time: string | null;
+  resolved?: { point: string; address: string | null; time: string | null; source: keyof typeof PICKUP_SOURCE } | null;
+}
+
 export interface Assignment {
   id: string;
   lock_version: number;
@@ -71,6 +86,7 @@ export interface Assignment {
   vehicle: { id: string; name: string; capacity: number } | null;
   checked_in?: string[];
   shared_departure?: { code: string; passengers: number } | null;
+  pickup?: Pickup;
   steps?: { key: "confirmado" | "inicio" | "checkin" | "evidencia" | "fin"; state: "done" | "current" | "todo"; at: string | null }[];
 }
 

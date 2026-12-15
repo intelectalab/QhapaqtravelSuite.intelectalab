@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Domain\Crm\Support\CrmCatalog;
 use App\Domain\Platform\Models\Tenant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -29,15 +30,21 @@ final class CrmCatalogSeeder
     {
         foreach (self::ITEMS as $kind => $labels) {
             foreach ($labels as $index => $label) {
-                $key = ['tenant_id' => $tenant->getKey(), 'kind' => $kind, 'code' => self::code($label)];
-                $values = ['label' => $label, 'requires_detail' => $label === 'Otro', 'sort_order' => $index + 1];
-
-                if (DB::table('crm_catalog_items')->where($key)->exists()) {
-                    DB::table('crm_catalog_items')->where($key)->update($values);
-                } else {
-                    DB::table('crm_catalog_items')->insert(['id' => (string) Str::uuid7(), ...$key, ...$values]);
-                }
+                $this->put(['tenant_id' => $tenant->getKey(), 'kind' => $kind, 'code' => self::code($label)], ['label' => $label, 'requires_detail' => $label === 'Otro', 'sort_order' => $index + 1]);
             }
+        }
+
+        foreach (array_column(CrmCatalog::CLASSIFICATION, 'kind') as $kind) {
+            $this->put(['tenant_id' => $tenant->getKey(), 'kind' => $kind, 'code' => CrmCatalog::UNCLASSIFIED], ['label' => CrmCatalog::UNCLASSIFIED_LABEL, 'requires_detail' => false, 'sort_order' => 0]);
+        }
+    }
+
+    private function put(array $key, array $values): void
+    {
+        if (DB::table('crm_catalog_items')->where($key)->exists()) {
+            DB::table('crm_catalog_items')->where($key)->update($values);
+        } else {
+            DB::table('crm_catalog_items')->insert(['id' => (string) Str::uuid7(), ...$key, ...$values]);
         }
     }
 }

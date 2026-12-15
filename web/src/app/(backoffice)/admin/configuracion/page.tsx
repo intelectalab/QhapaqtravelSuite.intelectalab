@@ -1,4 +1,4 @@
-import { Building2, Coins, Hash, History, Images, Landmark, Layers, Radio, ScrollText, ShieldCheck, Wrench } from "lucide-react";
+import { Building2, Coins, Hash, History, Images, Landmark, Layers, Radio, Repeat, ScrollText, ShieldCheck, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/shell/NoAccess";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -10,11 +10,13 @@ import { AuditTrail, KpiGrid } from "@/features/admin/AdminParts";
 import { AgencyLockoutCard, type AgencyLockoutOverview } from "@/features/admin/AgencyLockout";
 import { BusinessHoursCard } from "@/features/admin/BusinessHours";
 import { MfaRolesCard } from "@/features/admin/MfaRoles";
+import { QuoteFollowUpSettingsCard } from "@/features/admin/QuoteFollowUpSettings";
 import { SequencesTable, SettingsSections, type SettingsView } from "@/features/admin/Settings";
 import { TransferSettingsCard } from "@/features/admin/TransferSettings";
 import type { MfaSecurityOverview, SettingsOverview, TransferValidationSettings } from "@/lib/admin";
 import { formatDateTime } from "@/lib/format";
 import { resolveSections } from "@/lib/sections";
+import { getQuoteFollowUpSettings } from "@/lib/server/quote-follow-up";
 import { getResource } from "@/lib/server/resource";
 import { updateMfaRoles } from "./actions";
 
@@ -23,6 +25,11 @@ export const metadata: Metadata = { title: "Configuración" };
 async function TransferPayments({ manage }: { manage: boolean }) {
   const settings = await getResource<TransferValidationSettings>("/settings/transfer-validation", "No pudimos cargar la configuración de pagos.");
   return settings ? <TransferSettingsCard settings={settings} manage={manage} index={0} /> : null;
+}
+
+async function QuoteFollowUpSection() {
+  const settings = await getQuoteFollowUpSettings();
+  return settings ? <QuoteFollowUpSettingsCard settings={settings} index={0} /> : null;
 }
 
 async function Security({ manage }: { manage: boolean }) {
@@ -63,6 +70,7 @@ export default async function ConfiguracionPage({ searchParams }: PageProps<"/ad
       { group: "Cómo vende", id: "politicas", label: "Políticas comerciales", icon: <ScrollText size={15} /> },
       { group: "Cómo vende", id: "canales", label: "Canales", icon: <Radio size={15} /> },
       { group: "Cómo vende", id: "pagos", label: "Pagos y transferencias", icon: <Landmark size={15} /> },
+      { group: "Cómo vende", id: "seguimiento", label: "Seguimiento de cotizaciones", icon: <Repeat size={15} /> },
       { group: "Cómo vende", id: "catalogo", label: "Catálogo", icon: <Images size={15} /> },
       { group: "Cómo opera", id: "operacion", label: "Parámetros operativos", icon: <Wrench size={15} /> },
       { group: "Cómo opera", id: "series", label: "Series y correlativos", icon: <Hash size={15} /> },
@@ -84,6 +92,8 @@ export default async function ConfiguracionPage({ searchParams }: PageProps<"/ad
       <Security manage={data.can_manage} />
     ) : active === "pagos" ? (
       <TransferPayments manage={data.can_manage} />
+    ) : active === "seguimiento" ? (
+      <QuoteFollowUpSection />
     ) : active === "agencia" ? (
       <div className="grid gap-5">
         <SettingsSections data={data} show="agencia" />

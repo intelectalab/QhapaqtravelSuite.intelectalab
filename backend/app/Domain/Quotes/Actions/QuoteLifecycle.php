@@ -307,6 +307,7 @@ final class QuoteLifecycle
             }
 
             $this->audit->log('Cotización', (string) $quote->code, 'enviar', $before, 'v'.$quote->current_version_no.' · '.implode(', ', array_map(fn (string $channel): string => "{$channel} {$recipients[$channel]}", $channels)));
+            app(QuoteFollowUps::class)->start($quote);
 
             return [$quote, $version, $link, $recipients];
         });

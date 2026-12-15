@@ -15,6 +15,7 @@ import { sharedHref } from "@/lib/shared-departures";
 import { EvidenceSection, ServiceCompleteAction } from "./Evidence";
 import { OrderIncidentCreateAction } from "./Incidents";
 import { NoShowAction, NoShowsCard } from "./NoShows";
+import { PickupAction, PickupSummary, RouteSheetButton } from "./RouteSheet";
 import { TimeSlot } from "./OpsBits";
 import { AssignmentControls, CheckinAction, CloseChecklist, TaskList } from "./OrderActions";
 import { RoomingPrefillAction } from "./Rooming";
@@ -124,6 +125,7 @@ export function ServicesSection({ order, editable }: { order: OrderDetail; edita
                       )}
                     </span>
                     <span className={cn("block truncate text-[12.5px]", people.length ? "text-fg-2" : "text-warn")}>{people.length ? people.join(" · ") : guideOnly(assignment) ? "Sin guía asignado" : "Sin recursos asignados"}</span>
+                    {assignment.pickup && <PickupSummary pickup={assignment.pickup} />}
                     {(assignment.checked_in?.length ?? 0) > 0 && (
                       <span className="block text-[12px] font-medium text-ok">
                         Check-in {assignment.checked_in?.length} de {order.passengers.length}
@@ -133,6 +135,8 @@ export function ServicesSection({ order, editable }: { order: OrderDetail; edita
                     {assignment.steps && <FieldSteps assignmentId={assignment.id} steps={assignment.steps} />}
                   </span>
                   <StatusBadge status={assignment.status} />
+                  {assignment.status !== "cancelada" && <RouteSheetButton href={`/operaciones/asignaciones/${assignment.id}/hoja-de-ruta`} label={`Hoja de ruta de ${assignment.label}`} iconOnly />}
+                  {editable && assignment.pickup && !["completada", "cancelada"].includes(assignment.status) && <PickupAction assignmentId={assignment.id} reservation={order.reservation.code} pickup={assignment.pickup} />}
                   {editable && order.options && !["completada", "en_curso"].includes(assignment.status) && <AssignmentControls assignment={assignment} options={order.options} passengers={order.passengers} today={order.today} />}
                   {editable && ["completada", "en_curso"].includes(assignment.status) && <CheckinAction assignment={assignment} passengers={order.passengers} today={order.today} />}
                 </li>

@@ -47,6 +47,7 @@ const STEPS: Record<string, Step> = {
   shared_update: { path: (code) => `/ops/shared-departures/${id(code)}`, method: "PATCH", fields: ["status", "min_pax", "language", "meeting_point", "shared_cost", "cost_currency", "notes"], failure: "No pudimos guardar la salida." },
   shared_split: { path: (code) => `/ops/shared-departures/${id(code)}/split`, method: "POST", lists: ["assignment_ids"], failure: "No pudimos dividir la salida." },
   shared_move: { path: (assignment) => `/ops/assignments/${id(assignment)}/shared-departure`, method: "PUT", fields: ["departure"], flags: ["ack_warnings"], failure: "No pudimos mover la reserva." },
+  assignment_pickup: { path: (assignment) => `/ops/assignments/${id(assignment)}/pickup`, method: "PUT", fields: ["pickup_point", "pickup_address", "pickup_time"], failure: "No pudimos guardar el recojo." },
   assign_release: { path: (assignment) => `/ops/assignments/${id(assignment)}/release`, method: "POST", failure: "No pudimos liberar los recursos." },
   alternative_accept: { path: (response) => `/ops/supplier-responses/${id(response)}/accept`, method: "POST", fields: ["confirmation_code", "note"], failure: "No pudimos aceptar la alternativa." },
   alternative_reject: { path: (response) => `/ops/supplier-responses/${id(response)}/reject`, method: "POST", fields: ["note"], failure: "No pudimos registrar la respuesta." },

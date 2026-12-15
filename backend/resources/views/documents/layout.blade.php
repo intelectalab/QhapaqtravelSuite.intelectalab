@@ -13,7 +13,7 @@
     $contact = array_filter([$agency['address'], $agency['phone'], $agency['email'], $agency['web']]);
 @endphp
 <!doctype html>
-<html lang="es">
+<html lang="{{ $locale ?? 'es' }}">
 <head>
 <meta charset="utf-8">
 <title>{{ $document['kind'] }} · {{ $document['reference'] }} · {{ $agency['name'] }}</title>

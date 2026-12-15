@@ -22,13 +22,14 @@ final class OperationsSettings
         'shared_auto_join' => true,
         'shared_split_language' => true,
         'shared_cutoff_hours' => 48,
+        'docs_client_locale' => true,
     ];
 
     public const REST_GAP_MODES = ['avisar', 'bloquear'];
 
     public const PORTAL_DOC_NOTIFY = ['nadie', 'asesor', 'asesor_operaciones'];
 
-    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace', 'qr_requires_in_progress', 'qr_offline', 'shared_auto_join', 'shared_split_language'];
+    public const SWITCHES = ['noshow_notify_advisor', 'noshow_incident', 'b2b_agreement_email', 'quote_offers_in_documents', 'portal_doc_replace', 'qr_requires_in_progress', 'qr_offline', 'shared_auto_join', 'shared_split_language', 'docs_client_locale'];
 
     public const MAX_SHARED_CUTOFF_HOURS = 240;
 

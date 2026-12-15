@@ -1,3 +1,4 @@
+import type { Schema } from "./api/types";
 import type { Tone } from "./tone";
 
 export type HelpOrigin = "kipucontrol" | "adaptado" | "propio";
@@ -83,12 +84,31 @@ export interface HelpScreen {
 export interface HelpRealm {
   centerHref: string;
   screenUrl: string;
+  articleUrl: string;
   platform: boolean;
 }
 
-export const AGENCY_HELP: HelpRealm = { centerHref: "/ayuda", screenUrl: "/ayuda/pantalla", platform: false };
+export const AGENCY_HELP: HelpRealm = { centerHref: "/ayuda", screenUrl: "/ayuda/pantalla", articleUrl: "/ayuda/articulo", platform: false };
 
-export const PLATFORM_HELP: HelpRealm = { centerHref: "/plataforma/ayuda", screenUrl: "/plataforma/ayuda/pantalla", platform: true };
+export const PLATFORM_HELP: HelpRealm = { centerHref: "/plataforma/ayuda", screenUrl: "/plataforma/ayuda/pantalla", articleUrl: "/plataforma/ayuda/articulo", platform: true };
+
+export type ErrorHelp = Schema<"ErrorHelp">;
+
+export type HelpFocus = { kind: "step" | "faq"; index: number };
+
+export function helpRealmOf(audience: HelpAudience): HelpRealm {
+  return audience === "platform" ? PLATFORM_HELP : AGENCY_HELP;
+}
+
+export function errorHelpOf(value: unknown): ErrorHelp | null {
+  if (value === null || typeof value !== "object") return null;
+  const help = value as Record<string, unknown>;
+  if (typeof help.slug !== "string" || help.slug === "" || typeof help.title !== "string" || typeof help.label !== "string" || help.label === "") return null;
+  const raw = help.section !== null && typeof help.section === "object" ? (help.section as Record<string, unknown>) : null;
+  const kind: HelpFocus["kind"] | null = raw?.kind === "faq" ? "faq" : raw?.kind === "step" ? "step" : null;
+  const section = raw && kind && typeof raw.index === "number" && Number.isInteger(raw.index) && raw.index >= 0 && typeof raw.title === "string" ? { kind, index: raw.index, title: raw.title } : null;
+  return { slug: help.slug, title: help.title, audience: help.audience === "platform" ? "platform" : "agency", label: help.label, section };
+}
 
 export const ORIGIN_TONES: Record<HelpOrigin, Tone> = { kipucontrol: "info", adaptado: "violet", propio: "sun" };
 

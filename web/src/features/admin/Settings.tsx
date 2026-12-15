@@ -56,6 +56,7 @@ const NO_SHOW_RULES: { key: string; label: string; hint: string }[] = [
 const NOTICE_RULES: { key: string; label: string; hint: string }[] = [
   { key: "b2b_agreement_email", label: "Avisar por correo el vencimiento del convenio B2B", hint: "Además de la campana del portal B2B, los usuarios de la agencia aliada reciben un correo a los 30 y 7 días y cuando vence." },
   { key: "quote_offers_in_documents", label: "Mostrar aéreo y hotel en la propuesta", hint: "El PDF de la propuesta y el enlace del cliente muestran las ofertas vigentes o emitidas, aparte del total del viaje." },
+  { key: "docs_client_locale", label: "Voucher e itinerario en el idioma del cliente", hint: "Salen en el idioma que el cliente eligió en su portal o en el del sitio donde compró; si no eligió, en el idioma con clientes de Configuración › General. Los nombres de hoteles, servicios y puntos de recojo no se traducen. Apagado, todos salen en español. La factura y la confirmación siguen en español." },
   { key: "portal_doc_replace", label: "Reemplazar un documento aprobado desde el portal", hint: "El cliente puede volver a subir un documento de viaje ya aprobado. El nuevo vuelve a revisión y, si es identidad o permiso de un menor, frena las entradas nominativas hasta que lo apruebes." },
 ];
 
@@ -604,7 +605,7 @@ export function SettingsSections({ data, show }: { data: SettingsOverview; show:
         </ul>
         {[
           { title: "Si un pasajero no se presenta", rules: NO_SHOW_RULES, info: null },
-          { title: "Avisos y documentos", rules: NOTICE_RULES, info: "Apagados por defecto: el aviso del convenio sale solo por la campana del portal B2B, las ofertas de aéreo y hotel quedan solo en la cotización interna y un documento aprobado ya no se puede reemplazar desde el portal." },
+          { title: "Avisos y documentos", rules: NOTICE_RULES, info: "El idioma del cliente viene encendido: un pasajero extranjero recibe su voucher y su itinerario en su idioma, y una agencia que no configuró idioma sigue en español. Los demás vienen apagados: el aviso del convenio sale solo por la campana del portal B2B, las ofertas de aéreo y hotel quedan solo en la cotización interna y un documento aprobado ya no se puede reemplazar desde el portal." },
           { title: "Salidas compartidas", rules: SHARED_RULES, info: `Encendidos por defecto: la propuesta de salidas compartidas pide unir solas las reservas y separar los grupos por idioma. El aviso de mínimo sale ${ops.shared_cutoff_hours ?? 48} horas antes de la salida.` },
           { title: "Check-in con QR", rules: CHECKIN_RULES, info: "El servicio en curso viene apagado por defecto: la especificación del escáner (19 §6) no lo exige; la regla OPS-BR-50 lo pide solo para el check-in manual de la app. El escaneo sin conexión viene encendido: usa el modo sin conexión de la app (05 PROC-058) y el servidor resuelve los duplicados al sincronizar. Con la regla R-QR-CHECKIN apagada por la agencia, el escáner y el manifiesto responden 403; si el plan ya no la incluye, los pases emitidos siguen sirviendo." },
         ].map((group) => (

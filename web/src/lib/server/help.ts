@@ -60,6 +60,18 @@ export async function changeArticle(target: HelpTarget, form: FormData, step: "a
   return result.state;
 }
 
+export async function helpArticleResponse(request: NextRequest, apiPath: string, realm?: Realm): Promise<NextResponse> {
+  const slug = request.nextUrl.searchParams.get("slug") ?? "";
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return NextResponse.json({ message: null }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  const result = await apiFetch<HelpArticle>(`${apiPath}/${encodeURIComponent(slug)}`, { realm });
+
+  if (!result.ok || !result.data) {
+    return NextResponse.json({ message: result.error?.message ?? null }, { status: result.status || 503, headers: { "Cache-Control": "no-store" } });
+  }
+
+  return NextResponse.json(result.data, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function helpScreenResponse(request: NextRequest, apiPath: string, realm?: Realm): Promise<NextResponse> {
   const path = request.nextUrl.searchParams.get("path") ?? "/";
   const result = await apiFetch<HelpScreen>(`${apiPath}?path=${encodeURIComponent(path)}`, { realm });

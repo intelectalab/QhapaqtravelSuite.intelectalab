@@ -69,6 +69,13 @@ final class HelpLibrary
         ];
     }
 
+    public function find(User $user, string $slug): ?object
+    {
+        $item = $this->visible($user, false)->first(fn (array $candidate): bool => $candidate['row']->slug === $slug);
+
+        return $item === null ? null : $item['row'];
+    }
+
     public function screen(User $user, string $path): array
     {
         $path = '/'.trim((string) parse_url($path, PHP_URL_PATH), '/');

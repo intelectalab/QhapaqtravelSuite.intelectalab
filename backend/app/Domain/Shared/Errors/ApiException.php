@@ -8,6 +8,10 @@ use RuntimeException;
 
 class ApiException extends RuntimeException
 {
+    private ?string $helpSlug = null;
+
+    private ?string $helpSection = null;
+
     public function __construct(
         public readonly int $status,
         public readonly string $error,
@@ -47,5 +51,23 @@ class ApiException extends RuntimeException
     public static function preconditionRequired(string $code, string $message): self
     {
         return new self(428, 'PRECONDITION_REQUIRED', $code, $message);
+    }
+
+    public function withHelp(string $slug, ?string $section = null): static
+    {
+        $this->helpSlug = trim($slug) === '' ? null : trim($slug);
+        $this->helpSection = $section === null || trim($section) === '' ? null : trim($section);
+
+        return $this;
+    }
+
+    public function helpSlug(): ?string
+    {
+        return $this->helpSlug;
+    }
+
+    public function helpSection(): ?string
+    {
+        return $this->helpSection;
     }
 }

@@ -21,6 +21,7 @@ final class ReservationSheet
         private readonly TravelItinerary $itinerary,
         private readonly TravelPolicies $policies,
         private readonly ClientParty $parties,
+        private readonly DocumentLocale $locales,
     ) {}
 
     public function confirmation(string $reservationId): DocumentDraft
@@ -64,47 +65,63 @@ final class ReservationSheet
         return new DocumentDraft(self::CONFIRMATION, 'booking_reservations', (string) $reservation->id, 'documents.reservation-confirmation', "Confirmación {$reservation->code}", "{$reservation->code}-confirmacion.pdf", $data);
     }
 
-    public function itinerary(string $reservationId): DocumentDraft
+    public function itinerary(string $reservationId, ?string $locale = null): DocumentDraft
     {
         $reservation = $this->reservation($reservationId);
+        $locale ??= $this->locales->forReservation((string) $reservation->id);
+        $t = fn (string $key, array $replace = []): string => DocumentFormat::text("itinerario.{$key}", $replace, $locale);
         $services = $this->services((string) $reservation->id);
 
         $data = [
-            ...$this->common($reservation, 'Itinerario de viaje'),
+            ...$this->common($reservation, $t('tipo'), $locale),
             'days' => $this->itinerary->days($services->map(fn (array $service): array => [
                 'date' => $service['date'],
                 'time' => $service['time'],
                 'title' => $service['title'],
-                'detail' => implode(' · ', array_filter([$service['meeting'] ? "Punto de encuentro: {$service['meeting']}" : null, $service['guide'] ? "Guía: {$service['guide']}" : null, $service['transport']])) ?: null,
+                'detail' => implode(' · ', array_filter([$service['meeting'] ? $t('encuentro', ['place' => $service['meeting']]) : null, $service['guide'] ? $t('guia', ['name' => $service['guide']]) : null, $this->transport($service['transport'], $locale)])) ?: null,
                 'product_id' => $service['product_id'],
-                'status' => DocumentFormat::serviceStatus($service['status']),
+                'status' => DocumentFormat::serviceStatus($service['status'], $locale),
                 'confirmed' => in_array($service['status'], ['confirmado', 'en_curso', 'completado'], true),
-                'reference' => $service['voucher'] ? "Voucher {$service['voucher']}" : ($service['confirmation'] ? "Confirmación {$service['confirmation']}" : null),
-            ]), (string) $reservation->travel_from),
+                'reference' => $service['voucher'] ? $t('voucher', ['code' => $service['voucher']]) : ($service['confirmation'] ? $t('confirmacion', ['code' => $service['confirmation']]) : null),
+            ]), (string) $reservation->travel_from, $locale),
             'travellers' => count($this->passengers((string) $reservation->id)),
         ];
+        $file = $t('archivo');
 
-        return new DocumentDraft(self::ITINERARY, 'booking_reservations', (string) $reservation->id, 'documents.reservation-itinerary', "Itinerario {$reservation->code}", "{$reservation->code}-itinerario.pdf", $data);
+        return new DocumentDraft(self::ITINERARY, 'booking_reservations', (string) $reservation->id, 'documents.reservation-itinerary', $t('titulo', ['code' => $reservation->code]), "{$reservation->code}-{$file}.pdf", $data);
     }
 
-    private function common(object $reservation, string $kind): array
+    private function transport(?array $transport, string $locale): ?string
+    {
+        if ($transport === null) {
+            return null;
+        }
+
+        return implode(' · ', array_filter([
+            $transport['driver'] ? DocumentFormat::text('itinerario.conductor', ['name' => $transport['driver']], $locale) : null,
+            $transport['vehicle'],
+        ])) ?: null;
+    }
+
+    private function common(object $reservation, string $kind, string $locale = DocumentFormat::BASE): array
     {
         $agency = $this->agency->current();
 
         return [
+            'locale' => $locale,
             'agency' => $agency,
             'document' => [
                 'kind' => $kind,
                 'code' => (string) $reservation->code,
-                'reference' => "Reserva {$reservation->code}",
-                'status' => DocumentFormat::reservationStatus((string) $reservation->status),
-                'updated_on' => DocumentFormat::longDate((string) $reservation->updated_at),
+                'reference' => DocumentFormat::text('itinerario.referencia', ['code' => $reservation->code], $locale),
+                'status' => DocumentFormat::reservationStatus((string) $reservation->status, $locale),
+                'updated_on' => DocumentFormat::longDate((string) $reservation->updated_at, $locale),
             ],
             'trip' => [
                 'title' => (string) $reservation->title,
-                'dates' => DocumentFormat::range((string) $reservation->travel_from, (string) $reservation->travel_to),
-                'duration' => DocumentFormat::duration((string) $reservation->travel_from, (string) $reservation->travel_to),
-                'travellers' => $this->travellers((string) $reservation->id),
+                'dates' => DocumentFormat::range((string) $reservation->travel_from, (string) $reservation->travel_to, $locale),
+                'duration' => DocumentFormat::duration((string) $reservation->travel_from, (string) $reservation->travel_to, $locale),
+                'travellers' => $this->travellers((string) $reservation->id, $locale),
             ],
             'client' => $this->parties->client((string) $reservation->client_id),
             'advisor' => $this->parties->advisor((string) $reservation->owner_id),
@@ -130,11 +147,11 @@ final class ReservationSheet
             ])->values()->all();
     }
 
-    private function travellers(string $reservationId): string
+    private function travellers(string $reservationId, string $locale = DocumentFormat::BASE): string
     {
         $types = DB::table('booking_passengers')->where('reservation_id', $reservationId)->selectRaw('pax_type, count(*) as total')->groupBy('pax_type')->pluck('total', 'pax_type');
 
-        return DocumentFormat::pax((int) ($types['ADT'] ?? 0), (int) ($types['CHD'] ?? 0), (int) ($types['INF'] ?? 0));
+        return DocumentFormat::pax((int) ($types['ADT'] ?? 0), (int) ($types['CHD'] ?? 0), (int) ($types['INF'] ?? 0), $locale);
     }
 
     private function services(string $reservationId): Collection
@@ -168,10 +185,10 @@ final class ReservationSheet
                 'product_id' => $service->product_id,
                 'meeting' => $service->meeting_point,
                 'guide' => $assignment?->guide,
-                'transport' => $assignment === null ? null : (implode(' · ', array_filter([
-                    $assignment->driver ? "Conductor: {$assignment->driver}" : null,
-                    $assignment->vehicle_type ? trim("{$assignment->vehicle_type} {$assignment->plate}") : null,
-                ])) ?: null),
+                'transport' => $assignment === null || ($assignment->driver === null && $assignment->vehicle_type === null) ? null : [
+                    'driver' => $assignment->driver,
+                    'vehicle' => $assignment->vehicle_type ? trim("{$assignment->vehicle_type} {$assignment->plate}") : null,
+                ],
                 'voucher' => $vouchers[$service->id] ?? null,
             ];
         });

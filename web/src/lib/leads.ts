@@ -24,6 +24,8 @@ export interface LeadRow {
   status: LeadStatus;
   lock_version: number;
   codes: { source: string; channel: string; interest: string };
+  unclassified: ClassificationField[];
+  response_clock: ResponseClock | null;
   owner_id: string | null;
   owner: { name: string; color: string | null } | null;
   created_at: string;
@@ -53,6 +55,59 @@ export interface LeadDetail extends LeadRow {
   } | null;
 }
 
+export type ClassificationField = "channel" | "source" | "interest";
+
+export const UNCLASSIFIED = "sin_clasificar";
+
+export const CLASSIFICATION_LABEL: Record<ClassificationField, string> = { channel: "canal", source: "fuente", interest: "interés" };
+
+export const missingText = (fields: ClassificationField[]) => {
+  const labels = fields.map((field) => CLASSIFICATION_LABEL[field]);
+  return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} y ${labels[labels.length - 1]}` : (labels[0] ?? "");
+};
+
+export interface ResponseClock {
+  stage: "despacho" | "respuesta";
+  started_at: string;
+  due_at: string;
+  minutes: number;
+  late: boolean;
+  escalated: boolean;
+}
+
+export interface LeadSettings {
+  values: { capture_mode: "minimo" | "completo"; sla_enabled: boolean; dispatch_minutes: number; response_minutes: number; escalate: boolean; channel_minutes: Record<string, number> };
+  defaults: LeadSettings["values"];
+  options: { capture_mode: { value: string; label: string }[]; channels: { code: string; label: string }[] };
+  limits: { min: number; max: number };
+  lock_version: number;
+  updated_at: string | null;
+  updated_by: string | null;
+  can: { manage: boolean };
+}
+
+export interface ResponseFigure {
+  median_minutes: number | null;
+  count: number;
+}
+
+export interface ResponseTimes {
+  days: number;
+  periods: number[];
+  response: ResponseFigure;
+  dispatch: ResponseFigure;
+  by_advisor: ({ id: string; name: string; color: string | null } & ResponseFigure)[];
+  by_channel: ({ code: string; label: string } & ResponseFigure)[];
+}
+
+export const formatMinutes = (minutes: number | null) => {
+  if (minutes === null) return "Sin datos";
+  if (minutes < 60) return `${Math.round(minutes)} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = Math.round(minutes % 60);
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+};
+
 export function scoreTone(score: number): "ok" | "sun" | "mute" {
   return score >= 70 ? "ok" : score >= 40 ? "sun" : "mute";
 }
@@ -81,6 +136,10 @@ export interface CatalogProduct {
 export type CrmCatalogs = Record<CatalogKind, CatalogItem[]> & { destinations: CatalogDestination[]; products: CatalogProduct[] };
 
 export const catalogOptions = (items: CatalogItem[]) => items.map((item) => ({ value: item.code, label: item.label }));
+
+export const classifiedOptions = (items: CatalogItem[]) => catalogOptions(items.filter((item) => item.code !== UNCLASSIFIED));
+
+export const classifiedCode = (code: string | undefined) => (code === UNCLASSIFIED ? "" : code);
 
 export const destinationOptions = (items: CatalogDestination[]) => items.map((item) => ({ value: item.id, label: item.name, hint: item.path }));
 

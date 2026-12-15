@@ -16,7 +16,7 @@ import { TextField } from "@/components/ui/TextField";
 import { FormError } from "@/features/auth/AuthForms";
 import { cn } from "@/lib/cn";
 import { TIME_ZONE } from "@/lib/format";
-import { BANT_LEVELS, type Advisor, type CrmCatalogs, type LeadDetail } from "@/lib/leads";
+import { BANT_LEVELS, classifiedOptions, missingText, type Advisor, type ClassificationField, type CrmCatalogs, type LeadDetail } from "@/lib/leads";
 import type { OpportunityFormOptions } from "@/lib/opportunities";
 import { LeadAssignAction, LeadDiscardAction, LeadEditAction } from "./LeadEditActions";
 import { FormSection } from "./LeadFields";
@@ -45,7 +45,28 @@ function Hidden({ lead }: { lead: LeadDetail }) {
   );
 }
 
-function BantForm({ lead }: { lead: LeadDetail }) {
+const CLASSIFICATION_FIELDS: { field: ClassificationField; label: string; catalog: "lead_channel" | "lead_source" | "lead_interest" }[] = [
+  { field: "source", label: "Fuente", catalog: "lead_source" },
+  { field: "channel", label: "Canal", catalog: "lead_channel" },
+  { field: "interest", label: "Interés", catalog: "lead_interest" },
+];
+
+function ClassificationFields({ lead, catalogs }: { lead: LeadDetail; catalogs: CrmCatalogs }) {
+  const fields = CLASSIFICATION_FIELDS.filter((item) => lead.unclassified.includes(item.field));
+  if (fields.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-line-2 p-3.5" data-testid="lead-qualify:classification">
+      <p className="text-[12.5px] text-fg-2">Para calificarlo falta {missingText(lead.unclassified)}. Elige de la lista lo que ya sabes del cliente.</p>
+      <div className={cn("grid gap-3", fields.length > 1 && "sm:grid-cols-2")}>
+        {fields.map((item) => (
+          <SelectField key={item.field} label={item.label} name={item.field} options={classifiedOptions(catalogs[item.catalog])} placeholder="Elegir" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BantForm({ lead, catalogs }: { lead: LeadDetail; catalogs: CrmCatalogs }) {
   const [values, setValues] = useState<Record<string, number>>({
     budget: lead.bant?.budget ?? 0,
     authority: lead.bant?.authority ?? 0,
@@ -59,6 +80,7 @@ function BantForm({ lead }: { lead: LeadDetail }) {
   return (
     <>
       <Hidden lead={lead} />
+      <ClassificationFields lead={lead} catalogs={catalogs} />
       <div className={cn("flex items-center gap-4 rounded-xl p-4", enough ? "bg-ok/10" : "bg-surface-2")}>
         <span className={cn("text-[34px] font-bold tracking-tight", enough ? "text-ok" : "text-fg")}>{score}</span>
         <span className="text-[13px] text-fg-2">
@@ -260,7 +282,7 @@ export function LeadActions({ lead, catalogs, viewerId, advisors, opportunityOpt
         )}
       </PanelAction>
       <PanelAction label="Calificar" icon={<Target size={16} />} title="Calificar (BANT)" description="Cuatro preguntas para saber qué tan listo está para comprar." submitLabel="Guardar calificación" action={qualifyLead} initial={initial} testId="lead-qualify">
-        {() => <BantForm lead={lead} />}
+        {() => <BantForm lead={lead} catalogs={catalogs} />}
       </PanelAction>
       <LeadDiscardAction lead={lead} catalogs={catalogs} />
       {lead.status === "calificado" && canConvert && (

@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { FormError } from "@/features/auth/AuthForms";
 import { PanelHelpButton } from "@/features/help/PanelHelpButton";
+import type { ErrorHelp } from "@/lib/help";
 import { Button } from "./Button";
 import { SidePanel } from "./SidePanel";
 import { toast } from "./Toast";
@@ -11,6 +12,7 @@ export interface PanelActionState {
   message: string | null;
   done: boolean;
   warning?: string | null;
+  help?: ErrorHelp | null;
 }
 
 interface PanelActionProps<S extends PanelActionState> {
@@ -92,7 +94,7 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
         }
       >
         <form key={formKey} id={formId} onSubmit={submit} className="flex flex-col gap-4">
-          <FormError message={state.done ? null : state.message} />
+          <FormError message={state.done ? null : state.message} help={state.done ? null : state.help} />
           {children(state)}
         </form>
       </SidePanel>

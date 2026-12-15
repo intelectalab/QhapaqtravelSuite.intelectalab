@@ -105,12 +105,13 @@ final class SharedDepartureDirectory
             'passengers' => (int) $row->seats_taken,
             'capacity' => $row->capacity === null ? null : (int) $row->capacity,
             'meeting_point' => $row->meeting_point,
-            'reservations' => $members->map(fn (array $member): array => [
+            'reservations' => $members->sortBy(fn (array $member): string => ($member['pickup']['resolved']['time'] ?? '99:99').'|'.$member['reservation']['code'])->map(fn (array $member): array => [
                 'assignment_id' => $member['assignment_id'],
                 'reservation' => $member['reservation']['code'],
                 'passengers' => $member['pax'],
                 'status' => $member['status'],
                 'mine' => DB::table('ops_assignments')->where('id', $member['assignment_id'])->where(str_replace('a.', '', $resourceColumn), $resourceId)->exists(),
+                'pickup' => $member['pickup']['resolved'] === null ? null : ['point' => $member['pickup']['resolved']['point'], 'address' => $member['pickup']['resolved']['address'], 'time' => $member['pickup']['resolved']['time']],
             ])->values()->all(),
         ];
     }
@@ -126,10 +127,14 @@ final class SharedDepartureDirectory
 
     private function membersOf(string $departureId): Collection
     {
+        $stops = collect(app(PickupList::class)->forDeparture($departureId))
+            ->flatMap(fn (array $stop): array => array_map(fn (array $item): array => [$item['assignment_id'], ['point' => $stop['point'], 'address' => $stop['address'], 'time' => $stop['time'], 'source' => $stop['source']]], $stop['reservations']))
+            ->mapWithKeys(fn (array $pair): array => [$pair[0] => $pair[1]]);
+
         return DB::table('ops_assignments as a')->join('ops_orders as o', 'o.id', '=', 'a.order_id')->join('booking_reservations as r', 'r.id', '=', 'o.reservation_id')
             ->join('crm_clients as c', 'c.id', '=', 'r.client_id')->join('booking_reservation_services as s', 's.id', '=', 'a.reservation_service_id')
             ->where('a.shared_departure_id', $departureId)->whereNull('o.deleted_at')->orderBy('r.code')
-            ->get(['a.id', 'a.status', 'a.lock_version', 'a.service_label', 'a.service_time', 'o.code as order_code', 'o.status as order_status', 'r.id as reservation_id', 'r.code as reservation_code', 'c.name as client_name', 's.code as service_code',
+            ->get(['a.id', 'a.status', 'a.lock_version', 'a.service_label', 'a.service_time', 'a.pickup_point', 'a.pickup_address', 'a.pickup_time', 'o.code as order_code', 'o.status as order_status', 'r.id as reservation_id', 'r.code as reservation_code', 'c.name as client_name', 's.code as service_code',
                 DB::raw('coalesce(s.pax, (select count(*) from booking_passengers bp where bp.reservation_id = r.id))::int as pax')])
             ->map(fn (object $member): array => [
                 'assignment_id' => $member->id,
@@ -142,6 +147,12 @@ final class SharedDepartureDirectory
                 'reservation' => ['code' => $member->reservation_code, 'client' => $member->client_name],
                 'service_code' => $member->service_code,
                 'pax' => (int) $member->pax,
+                'pickup' => [
+                    'point' => $member->pickup_point,
+                    'address' => $member->pickup_address,
+                    'time' => OpsCommon::time($member->pickup_time),
+                    'resolved' => $stops->get((string) $member->id),
+                ],
             ])->values();
     }
 

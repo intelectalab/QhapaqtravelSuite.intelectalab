@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import type { ErrorHelp } from "@/lib/help";
 import { REALMS } from "@/lib/realms";
 import { apiFetch } from "./api";
 import { fetchPages } from "./pages";
@@ -28,6 +29,7 @@ export interface StepResult {
   message: string | null;
   done: boolean;
   warning?: string | null;
+  help?: ErrorHelp | null;
 }
 
 type StepPayload = { data?: { warning?: unknown; warnings?: unknown } | null; meta?: { warning?: unknown; warnings?: unknown } | null } | null;
@@ -42,7 +44,7 @@ export async function sendStep(path: string, method: "POST" | "PATCH" | "PUT" | 
   const result = await apiFetch<StepPayload>(path, { method, body, raw: true });
   if (!result.ok) {
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
-    return { message: firstError ?? result.error?.message ?? failure, done: false };
+    return { message: firstError ?? result.error?.message ?? failure, done: false, help: firstError ? null : (result.error?.help ?? null) };
   }
   return { message: null, done: true, warning: stepWarning(result.data) };
 }

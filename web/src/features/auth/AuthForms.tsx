@@ -7,14 +7,27 @@ import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
+import { ErrorHelpLink } from "@/features/help/ErrorHelpLink";
+import type { ErrorHelp } from "@/lib/help";
 import type { FormState, MfaSetupState } from "@/lib/server/auth";
 
 type FormAction = (state: FormState, form: FormData) => Promise<FormState>;
 
 const initial: FormState = { message: null };
 
-export function FormError({ message, testId = "form-error" }: { message: string | null; testId?: string }) {
+export function FormError({ message, testId = "form-error", help }: { message: string | null; testId?: string; help?: ErrorHelp | null }) {
   if (!message) return null;
+  if (help) {
+    return (
+      <div role="alert" data-testid={testId} className="flex items-start gap-2.5 rounded-xl bg-bad/[0.08] px-3.5 py-3 text-[13.5px] text-bad">
+        <CircleAlert size={17} className="mt-px flex-none" />
+        <span className="flex min-w-0 flex-col gap-1.5">
+          <span>{message}</span>
+          <ErrorHelpLink help={help} />
+        </span>
+      </div>
+    );
+  }
   return (
     <p role="alert" data-testid={testId} className="flex items-start gap-2.5 rounded-xl bg-bad/[0.08] px-3.5 py-3 text-[13.5px] text-bad">
       <CircleAlert size={17} className="mt-px flex-none" />

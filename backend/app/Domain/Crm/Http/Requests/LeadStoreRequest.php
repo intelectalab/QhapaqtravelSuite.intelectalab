@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Http\Requests;
 
+use App\Domain\Crm\Support\LeadSettings;
 use App\Domain\Crm\Support\PersonName;
 use App\Domain\Marketing\Support\Attribution;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,15 +14,17 @@ final class LeadStoreRequest extends FormRequest
 {
     public function rules(): array
     {
+        $classification = app(LeadSettings::class)->requiresClassification() ? 'required' : 'nullable';
+
         return [
             'name' => ['required_without:given_names', 'nullable', 'string', 'max:200'],
             ...PersonName::rules(),
             'company' => ['nullable', 'string', 'max:160'],
             'email' => ['nullable', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', 'max:190'],
             'phone' => ['nullable', 'string', 'max:40'],
-            'channel' => ['required', 'string'],
-            'source' => ['required', 'string'],
-            'interest' => ['required', 'string'],
+            'channel' => [$classification, 'string', 'max:40'],
+            'source' => [$classification, 'string', 'max:40'],
+            'interest' => [$classification, 'string', 'max:40'],
             'destination' => ['nullable', 'string', 'max:120'],
             'destination_id' => ['nullable', 'uuid'],
             'product_id' => ['nullable', 'uuid'],

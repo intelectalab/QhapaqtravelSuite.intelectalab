@@ -48,9 +48,30 @@ final class ActivityController
 
     public function store(Request $request): JsonResponse
     {
-        $data = $request->validate(self::fields(true), self::MESSAGES);
+        if ($request->input('kind') === 'registrada') {
+            $data = $request->validate(self::loggedFields(), self::MESSAGES);
 
-        return response()->json(['data' => ['code' => $this->workflow->create($data, $this->user($request))]], 201);
+            return response()->json(['data' => ['code' => $this->workflow->log($data, $this->user($request)), 'kind' => 'registrada']], 201);
+        }
+
+        $data = $request->validate([...self::fields(true), 'kind' => ['nullable', 'in:programada,registrada'], 'previous_code' => ['nullable', 'string', 'max:30']], self::MESSAGES);
+
+        return response()->json(['data' => ['code' => $this->workflow->create($data, $this->user($request)), 'kind' => 'programada']], 201);
+    }
+
+    public static function loggedFields(): array
+    {
+        return [
+            'kind' => ['required', 'in:registrada'],
+            'type' => ['required', self::TYPES],
+            'result' => ['required', 'string', 'max:2000'],
+            'subject' => ['nullable', 'string', 'max:200'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'related_type' => ['nullable', 'in:'.implode(',', ActivityDirectory::OWNED)],
+            'related_code' => ['required_with:related_type', 'nullable', 'string'],
+            'occurred_at' => ['nullable', 'date'],
+            'ago_minutes' => ['nullable', 'integer', 'between:0,'.ActivityWorkflow::MAX_AGO_MINUTES],
+        ];
     }
 
     public function complete(Request $request, string $code): JsonResponse
@@ -99,6 +120,8 @@ final class ActivityController
     }
 
     public const MESSAGES = [
+        'result.required' => 'Cuenta en una línea cómo te fue.',
+        'ago_minutes.between' => 'Solo se registran actividades de los últimos 30 días.',
         'subject.required' => 'Escribe el asunto.',
         'due_at.required' => 'Elige la fecha y la hora.',
         'related_code.required_with' => 'Elige el registro relacionado.',

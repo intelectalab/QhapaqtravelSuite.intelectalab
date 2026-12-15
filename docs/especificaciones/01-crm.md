@@ -78,12 +78,15 @@ Semilla (valores del prototipo):
 | id | uuid | no | PK |
 | tenant_id | uuid | no | FK `tenants` |
 | code | varchar(30) | no | UNIQUE (tenant_id, code) |
-| full_name | varchar(160) | no | |
+| full_name | varchar(200) | no | se arma desde las tres partes del nombre |
+| given_names | varchar(80) | sí | Nombres. Con `paternal_surname` arma el nombre completo (trigger); si solo llega el nombre completo, se separa |
+| paternal_surname | varchar(60) | sí | Apellido paterno; obligatorio si llegan `given_names` |
+| maternal_surname | varchar(60) | sí | Apellido materno (opcional) |
 | company | varchar(160) | sí | |
 | email | varchar(190) | sí | |
 | email_norm | varchar(190) | sí | `lower(trim(email))`, generada STORED. Índice (tenant_id, email_norm) |
 | phone | varchar(40) | sí | |
-| phone_norm | varchar(9) | sí | últimos 9 dígitos si hay ≥ 7 dígitos; si no, NULL (CRM-BR-03). Índice (tenant_id, phone_norm) |
+| phone_norm | varchar(16) | sí | E.164 (`+` y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) (CRM-BR-03) |
 | channel_code | varchar(40) | no | catálogo `lead_channel` |
 | source_code | varchar(40) | no | catálogo `lead_source` |
 | interest_code | varchar(40) | no | catálogo `lead_interest` |
@@ -142,11 +145,15 @@ Etiquetas por nivel (UI): Presupuesto {0 No definido, 10 Referencial/bajo, 18 De
 | tenant_id | uuid | no | |
 | code | varchar(30) | no | UNIQUE (tenant_id, code) |
 | kind | varchar(10) | no | CHECK IN (`persona`,`empresa`) |
-| name | varchar(200) | no | nombre o razón social |
+| name | varchar(200) | no | razón social o nombre completo armado desde las tres partes (personas) |
+| given_names | varchar(80) | sí | Nombres. Con `paternal_surname` arma el nombre completo (trigger); si solo llega el nombre completo, se separa. Solo personas |
+| paternal_surname | varchar(60) | sí | Apellido paterno; obligatorio si llegan `given_names`. Solo personas |
+| maternal_surname | varchar(60) | sí | Apellido materno (opcional). Solo personas |
 | doc_type | varchar(10) | no | CHECK IN (`DNI`,`RUC`,`PASAPORTE`,`CE`) |
 | doc_number | varchar(20) | no | sin espacios. UNIQUE (tenant_id, doc_type, doc_number) WHERE deleted_at IS NULL (CRM-BR-16) |
 | email / email_norm | varchar(190) | sí | idem leads, índice |
-| phone / phone_norm | varchar(40)/varchar(9) | sí | idem leads, índice |
+| phone | varchar(40) | sí | |
+| phone_norm | varchar(16) | sí | E.164 (`+` y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) |
 | country | varchar(80) | no | default `Perú` (recomendado migrar a `country_code char(2)`) |
 | city | varchar(80) | sí | |
 | birth_date | date | sí | solo personas |
@@ -373,7 +380,7 @@ No son de este módulo; el CRM solo los muestra con `badge(status)` (etiquetas d
 |---|---|---|
 | PROC-004 / CRM-BR-01 | Lead: obligatorios nombre, canal, fuente, interés | FormRequest `StoreLeadRequest` |
 | CRM-BR-02 | Al menos correo **o** teléfono. Correo con formato `^[^\s@]+@[^\s@]+\.[^\s@]{2,}$`; teléfono ≥ 7 dígitos. Mensaje: "Validación PROC-004: registre al menos correo o teléfono." | FormRequest + CHECK DB |
-| CRM-BR-03 | Detección de duplicados en alta y edición de lead: coincidencia por `email_norm` (minúsculas, trim) o `phone_norm` (últimos 9 dígitos) contra **leads** (excepto el propio) **y clientes**. Resultado: lista con tipo, id, nombre, estado/segmento y campo(s) coincidente(s) | Service `LeadDuplicateFinder` |
+| CRM-BR-03 | Detección de duplicados en alta y edición de lead: coincidencia por `email_norm` (minúsculas, trim) o `phone_norm` (E.164) contra **leads** (excepto el propio) **y clientes**. Resultado: lista con tipo, id, nombre, estado/segmento y campo(s) coincidente(s) | Service `LeadDuplicateFinder` |
 | CRM-BR-04 | Si hay duplicados al registrar, el alta exige decisión explícita: `merge` (solo si hay un lead coincidente en nuevo/contactado/calificado), `mark_duplicate` (de la 1ª coincidencia) o `create_new` (queda nota "Registrado pese a coincidencia con X"). Sin decisión → `409 CRM-BR-04` con las coincidencias | Service |
 | CRM-BR-05 | Fecha tentativa de viaje no puede ser anterior a hoy (zona del tenant) | FormRequest |
 | CRM-BR-06 / PRD-BR-002 | Producto de interés: solo productos `ACTIVE` o `APPROVED` | FormRequest (exists + status) |

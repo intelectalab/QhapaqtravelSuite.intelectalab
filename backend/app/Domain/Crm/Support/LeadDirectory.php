@@ -19,6 +19,7 @@ final class LeadDirectory
         private readonly ActivityDirectory $activities,
         private readonly RecordHistory $history,
         private readonly LeadDuplicates $matcher,
+        private readonly LeadResponseClock $clock,
     ) {}
 
     public function list(User $viewer): Collection
@@ -115,6 +116,8 @@ final class LeadDirectory
             'status' => $row->status,
             'lock_version' => (int) $row->lock_version,
             'codes' => ['source' => $row->source_code, 'channel' => $row->channel_code, 'interest' => $row->interest_code],
+            'unclassified' => CrmCatalog::missing($row),
+            'response_clock' => $this->clock->state($row),
             'owner_id' => $row->owner_id,
             'owner' => $row->owner_id ? ['name' => $row->owner_name, 'color' => $row->owner_color] : null,
             'created_at' => $this->iso($row->created_at),

@@ -59396,6 +59396,48 @@ components:
         details:
           type: object
           additionalProperties: true
+        help:
+          $ref: '#/components/schemas/ErrorHelp'
+    ErrorHelp:
+      type: object
+      required:
+      - slug
+      - title
+      - audience
+      - label
+      - section
+      description: Artículo de ayuda que explica la regla del error. Solo viene si el artículo existe, está publicado y el
+        rol puede verlo.
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        audience:
+          type: string
+          enum:
+          - agency
+          - platform
+        label:
+          type: string
+        section:
+          type:
+          - object
+          - 'null'
+          required:
+          - kind
+          - index
+          - title
+          properties:
+            kind:
+              type: string
+              enum:
+              - step
+              - faq
+            index:
+              type: integer
+            title:
+              type: string
     ValidationError:
       type: object
       required:
@@ -59415,6 +59457,8 @@ components:
               type: string
         correlation_id:
           type: string
+        help:
+          $ref: '#/components/schemas/ErrorHelp'
     Money:
       type: object
       required:
@@ -60012,25 +60056,26 @@ components:
         full_name:
           type: string
           maxLength: 200
-          description: placeholder "Pasajero ADT 1 (por completar)"
+          description: placeholder "Pasajero ADT 1 (por completar)"; si no, se arma desde las tres partes
         given_names:
           type:
           - string
           - 'null'
           maxLength: 80
-          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+          description: Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo,
+            se separa
         paternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido paterno, o el único apellido
+          description: Apellido paterno; obligatorio si llegan given_names
         maternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido materno (opcional, extranjeros)
+          description: Apellido materno (opcional)
         doc_type:
           type:
           - string
@@ -65315,25 +65360,26 @@ components:
         name:
           type: string
           maxLength: 200
-          description: nombre o razón social
+          description: razón social o nombre completo armado desde las tres partes (personas)
         given_names:
           type:
           - string
           - 'null'
           maxLength: 80
-          description: nombres de pila; con los apellidos arma name (disparador app_person_name_sync)
+          description: Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo,
+            se separa. Solo personas
         paternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido paterno, o el único apellido
+          description: Apellido paterno; obligatorio si llegan given_names. Solo personas
         maternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido materno (opcional, extranjeros)
+          description: Apellido materno (opcional). Solo personas
         doc_type:
           type: string
           maxLength: 10
@@ -65364,13 +65410,12 @@ components:
           - string
           - 'null'
           maxLength: 40
-          description: idem leads, índice
         phone_norm:
           type:
           - string
           - 'null'
           maxLength: 16
-          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
+          description: E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm)
         country:
           type: string
           maxLength: 80
@@ -65730,24 +65775,26 @@ components:
         full_name:
           type: string
           maxLength: 200
+          description: se arma desde las tres partes del nombre
         given_names:
           type:
           - string
           - 'null'
           maxLength: 80
-          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+          description: Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo,
+            se separa
         paternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido paterno, o el único apellido
+          description: Apellido paterno; obligatorio si llegan given_names
         maternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido materno (opcional, extranjeros)
+          description: Apellido materno (opcional)
         company:
           type:
           - string
@@ -65774,7 +65821,7 @@ components:
           - string
           - 'null'
           maxLength: 16
-          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
+          description: E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) (CRM-BR-03)
         channel_code:
           type: string
           maxLength: 40
@@ -74737,25 +74784,26 @@ components:
         full_name:
           type: string
           maxLength: 200
-          description: placeholder "Pasajero ADT 1 (por completar)"
+          description: placeholder "Pasajero ADT 1 (por completar)"; si no, se arma desde las tres partes
         given_names:
           type:
           - string
           - 'null'
           maxLength: 80
-          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+          description: Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo,
+            se separa
         paternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido paterno, o el único apellido
+          description: Apellido paterno; obligatorio si llegan given_names
         maternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido materno (opcional, extranjeros)
+          description: Apellido materno (opcional)
         doc_type:
           type:
           - string
@@ -77810,25 +77858,26 @@ components:
         name:
           type: string
           maxLength: 200
-          description: nombre o razón social
+          description: razón social o nombre completo armado desde las tres partes (personas)
         given_names:
           type:
           - string
           - 'null'
           maxLength: 80
-          description: nombres de pila; con los apellidos arma name (disparador app_person_name_sync)
+          description: Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo,
+            se separa. Solo personas
         paternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido paterno, o el único apellido
+          description: Apellido paterno; obligatorio si llegan given_names. Solo personas
         maternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido materno (opcional, extranjeros)
+          description: Apellido materno (opcional). Solo personas
         doc_type:
           type: string
           maxLength: 10
@@ -77859,13 +77908,12 @@ components:
           - string
           - 'null'
           maxLength: 40
-          description: idem leads, índice
         phone_norm:
           type:
           - string
           - 'null'
           maxLength: 16
-          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
+          description: E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm)
         country:
           type: string
           maxLength: 80
@@ -78092,24 +78140,26 @@ components:
         full_name:
           type: string
           maxLength: 200
+          description: se arma desde las tres partes del nombre
         given_names:
           type:
           - string
           - 'null'
           maxLength: 80
-          description: nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync)
+          description: Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo,
+            se separa
         paternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido paterno, o el único apellido
+          description: Apellido paterno; obligatorio si llegan given_names
         maternal_surname:
           type:
           - string
           - 'null'
           maxLength: 60
-          description: apellido materno (opcional, extranjeros)
+          description: Apellido materno (opcional)
         company:
           type:
           - string
@@ -78136,7 +78186,7 @@ components:
           - string
           - 'null'
           maxLength: 16
-          description: número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm)
+          description: E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) (CRM-BR-03)
         channel_code:
           type: string
           maxLength: 40

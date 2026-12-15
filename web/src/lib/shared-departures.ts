@@ -1,5 +1,5 @@
 import type { SelectOption } from "@/components/ui/Select";
-import type { ResourceOptions } from "@/lib/operations";
+import type { Pickup, ResourceOptions } from "@/lib/operations";
 
 export interface SharedDepartureRow {
   code: string;
@@ -46,6 +46,7 @@ export interface SharedDepartureMember {
   reservation: { code: string; client: string };
   service_code: string;
   pax: number;
+  pickup?: Pickup;
   cost_share?: string;
 }
 

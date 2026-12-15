@@ -22693,6 +22693,21 @@ export interface components {
             details?: {
                 [key: string]: unknown;
             };
+            help?: components["schemas"]["ErrorHelp"];
+        };
+        /** @description Artículo de ayuda que explica la regla del error. Solo viene si el artículo existe, está publicado y el rol puede verlo. */
+        ErrorHelp: {
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            audience: "agency" | "platform";
+            label: string;
+            section: {
+                /** @enum {string} */
+                kind: "step" | "faq";
+                index: number;
+                title: string;
+            } | null;
         };
         ValidationError: {
             message: string;
@@ -22702,6 +22717,7 @@ export interface components {
                 [key: string]: string[];
             };
             correlation_id?: string;
+            help?: components["schemas"]["ErrorHelp"];
         };
         Money: {
             /** Format: decimal */
@@ -23057,13 +23073,13 @@ export interface components {
             reservation_id: string;
             /** @description orden */
             seq: number;
-            /** @description placeholder "Pasajero ADT 1 (por completar)" */
+            /** @description placeholder "Pasajero ADT 1 (por completar)"; si no, se arma desde las tres partes */
             full_name: string;
-            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            /** @description Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo, se separa */
             given_names?: string | null;
-            /** @description apellido paterno, o el único apellido */
+            /** @description Apellido paterno; obligatorio si llegan given_names */
             paternal_surname?: string | null;
-            /** @description apellido materno (opcional, extranjeros) */
+            /** @description Apellido materno (opcional) */
             maternal_surname?: string | null;
             /**
              * @description CHECK IN ('DNI','Pasaporte','CE','Passport')
@@ -26080,13 +26096,13 @@ export interface components {
              * @enum {string}
              */
             kind: "persona" | "empresa";
-            /** @description nombre o razón social */
+            /** @description razón social o nombre completo armado desde las tres partes (personas) */
             name: string;
-            /** @description nombres de pila; con los apellidos arma name (disparador app_person_name_sync) */
+            /** @description Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo, se separa. Solo personas */
             given_names?: string | null;
-            /** @description apellido paterno, o el único apellido */
+            /** @description Apellido paterno; obligatorio si llegan given_names. Solo personas */
             paternal_surname?: string | null;
-            /** @description apellido materno (opcional, extranjeros) */
+            /** @description Apellido materno (opcional). Solo personas */
             maternal_surname?: string | null;
             /**
              * @description CHECK IN (DNI,RUC,PASAPORTE,CE)
@@ -26099,9 +26115,8 @@ export interface components {
             email?: string | null;
             /** @description idem leads, índice */
             email_norm?: string | null;
-            /** @description idem leads, índice */
             phone?: string | null;
-            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
+            /** @description E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) */
             phone_norm?: string | null;
             /** @description default Perú (recomendado migrar a country_code char(2)) */
             country: string;
@@ -26299,19 +26314,20 @@ export interface components {
             readonly id: string;
             /** @description UNIQUE (tenant_id, code) */
             code: string;
+            /** @description se arma desde las tres partes del nombre */
             full_name: string;
-            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            /** @description Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo, se separa */
             given_names?: string | null;
-            /** @description apellido paterno, o el único apellido */
+            /** @description Apellido paterno; obligatorio si llegan given_names */
             paternal_surname?: string | null;
-            /** @description apellido materno (opcional, extranjeros) */
+            /** @description Apellido materno (opcional) */
             maternal_surname?: string | null;
             company?: string | null;
             email?: string | null;
             /** @description lower(trim(email)), generada STORED. Índice (tenant_id, email_norm) */
             email_norm?: string | null;
             phone?: string | null;
-            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
+            /** @description E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) (CRM-BR-03) */
             phone_norm?: string | null;
             /** @description catálogo lead_channel */
             channel_code: string;
@@ -31386,13 +31402,13 @@ export interface components {
             reservation_id?: string;
             /** @description orden */
             seq?: number;
-            /** @description placeholder "Pasajero ADT 1 (por completar)" */
+            /** @description placeholder "Pasajero ADT 1 (por completar)"; si no, se arma desde las tres partes */
             full_name?: string;
-            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            /** @description Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo, se separa */
             given_names?: string | null;
-            /** @description apellido paterno, o el único apellido */
+            /** @description Apellido paterno; obligatorio si llegan given_names */
             paternal_surname?: string | null;
-            /** @description apellido materno (opcional, extranjeros) */
+            /** @description Apellido materno (opcional) */
             maternal_surname?: string | null;
             /**
              * @description CHECK IN ('DNI','Pasaporte','CE','Passport')
@@ -33353,13 +33369,13 @@ export interface components {
              * @enum {string}
              */
             kind?: "persona" | "empresa";
-            /** @description nombre o razón social */
+            /** @description razón social o nombre completo armado desde las tres partes (personas) */
             name?: string;
-            /** @description nombres de pila; con los apellidos arma name (disparador app_person_name_sync) */
+            /** @description Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo, se separa. Solo personas */
             given_names?: string | null;
-            /** @description apellido paterno, o el único apellido */
+            /** @description Apellido paterno; obligatorio si llegan given_names. Solo personas */
             paternal_surname?: string | null;
-            /** @description apellido materno (opcional, extranjeros) */
+            /** @description Apellido materno (opcional). Solo personas */
             maternal_surname?: string | null;
             /**
              * @description CHECK IN (DNI,RUC,PASAPORTE,CE)
@@ -33372,9 +33388,8 @@ export interface components {
             email?: string | null;
             /** @description idem leads, índice */
             email_norm?: string | null;
-            /** @description idem leads, índice */
             phone?: string | null;
-            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
+            /** @description E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) */
             phone_norm?: string | null;
             /** @description default Perú (recomendado migrar a country_code char(2)) */
             country?: string;
@@ -33520,19 +33535,20 @@ export interface components {
         };
         /** @description Campos escribibles (sin `required`: la obligatoriedad real la fija el FormRequest; supuesto). */
         CrmLeadInput: {
+            /** @description se arma desde las tres partes del nombre */
             full_name?: string;
-            /** @description nombres de pila; con los apellidos arma full_name (disparador app_person_name_sync) */
+            /** @description Nombres. Con paternal_surname arma el nombre completo (trigger); si solo llega el nombre completo, se separa */
             given_names?: string | null;
-            /** @description apellido paterno, o el único apellido */
+            /** @description Apellido paterno; obligatorio si llegan given_names */
             paternal_surname?: string | null;
-            /** @description apellido materno (opcional, extranjeros) */
+            /** @description Apellido materno (opcional) */
             maternal_surname?: string | null;
             company?: string | null;
             email?: string | null;
             /** @description lower(trim(email)), generada STORED. Índice (tenant_id, email_norm) */
             email_norm?: string | null;
             phone?: string | null;
-            /** @description número en formato E.164 (+51 si no trae código de país); NULL si no hay dígitos (CRM-BR-03). Índice (tenant_id, phone_norm) */
+            /** @description E.164 (+ y hasta 15 dígitos); sin código de país se asume +51. Índice (tenant_id, phone_norm) (CRM-BR-03) */
             phone_norm?: string | null;
             /** @description catálogo lead_channel */
             channel_code?: string;

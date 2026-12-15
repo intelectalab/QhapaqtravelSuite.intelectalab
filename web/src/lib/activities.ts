@@ -8,6 +8,7 @@ export type ActivityBucket = "overdue" | "today" | "week" | "later" | "done";
 
 export interface ActivityItem {
   code: string;
+  kind?: "programada" | "registrada";
   type: ActivityType;
   subject: string;
   description: string | null;

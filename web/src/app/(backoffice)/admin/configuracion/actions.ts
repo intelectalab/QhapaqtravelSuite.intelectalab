@@ -5,7 +5,7 @@ import { flag, sendAdmin, text } from "@/lib/server/admin";
 
 const PATH = "/admin/configuracion";
 
-const SWITCHES: Record<string, string[]> = { currency: ["price_with_tax", "foreign_zero_tax", "debit_note_receivable"], operations: ["noshow_notify_advisor", "noshow_incident", "b2b_agreement_email", "quote_offers_in_documents", "portal_doc_replace", "qr_requires_in_progress", "qr_offline", "shared_auto_join", "shared_split_language"], catalog: ["dynamic_rule_names_b2b", "b2b_net_follows_season", "b2b_pvp_web_rules", "quote_b2b_agency_rules"] };
+const SWITCHES: Record<string, string[]> = { currency: ["price_with_tax", "foreign_zero_tax", "debit_note_receivable"], operations: ["noshow_notify_advisor", "noshow_incident", "b2b_agreement_email", "quote_offers_in_documents", "portal_doc_replace", "qr_requires_in_progress", "qr_offline", "shared_auto_join", "shared_split_language", "docs_client_locale"], catalog: ["dynamic_rule_names_b2b", "b2b_net_follows_season", "b2b_pvp_web_rules", "quote_b2b_agency_rules"] };
 
 const LISTS: Record<string, string[]> = { currency: ["debit_note_reasons"] };
 

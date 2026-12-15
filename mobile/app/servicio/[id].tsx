@@ -96,7 +96,7 @@ export default function AssignmentScreen() {
             <SectionTitle title="Salida compartida" aside={`${assignment.departure.passengers}${assignment.departure.capacity ? ` de ${assignment.departure.capacity}` : ""} pasajeros`} />
             <Card style={{ paddingVertical: space.sm }}>
               <Text style={ui.muted}>
-                {assignment.departure.code} · {assignment.departure.reservations.length} reservas en el mismo vehículo. Toca una reserva para ver a sus pasajeros y marcar su check-in.
+                {assignment.departure.code} · {assignment.departure.reservations.length} reservas en el mismo vehículo, en el orden de recojo. Toca una reserva para ver a sus pasajeros y marcar su check-in.
               </Text>
               {assignment.departure.reservations.map((item, index, list) => (
                 <Pressable
@@ -113,6 +113,13 @@ export default function AssignmentScreen() {
                       {item.passengers} {item.passengers === 1 ? "pasajero" : "pasajeros"}
                       {item.assignment_id === assignment.id ? " · estás aquí" : ""}
                     </Text>
+                    {item.pickup ? (
+                      <Text style={ui.muted} testID={`pickup-${item.reservation}`}>
+                        Recojo {item.pickup.time ? `${item.pickup.time} · ` : ""}
+                        {item.pickup.point}
+                        {item.pickup.address ? ` · ${item.pickup.address}` : ""}
+                      </Text>
+                    ) : null}
                   </View>
                   <Pill label={STATUS[item.status].label} tone={STATUS[item.status].tone} />
                 </Pressable>

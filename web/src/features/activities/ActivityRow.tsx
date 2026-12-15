@@ -27,7 +27,7 @@ export function ActivityRow({ activity, options, showRelation = true }: { activi
           {activity.subject}
         </Link>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-fg-3">
-          <span>{type.label}</span>
+          <span>{activity.kind === "registrada" ? `${type.label} registrada` : type.label}</span>
           {showRelation && activity.related && (
             <Link href={activity.related.href} className="font-medium text-accent hover:underline">
               {RELATION_LABEL[activity.related.type]} · {activity.related.name}
@@ -50,13 +50,14 @@ export function ActivityRow({ activity, options, showRelation = true }: { activi
   );
 }
 
-export function RelatedActivities({ activities, options, action, empty, showRelation = true }: { activities: ActivityItem[]; options: RelatedOptions | null; action?: ReactNode; empty: string; showRelation?: boolean }) {
+export function RelatedActivities({ activities, options, action, composer, empty, showRelation = true }: { activities: ActivityItem[]; options: RelatedOptions | null; action?: ReactNode; composer?: ReactNode; empty: string; showRelation?: boolean }) {
   const pending = activities.filter((activity) => activity.status !== "completada");
   const done = activities.filter((activity) => activity.status === "completada");
 
   return (
     <Card className="overflow-hidden">
       <TintCardTitle icon={CalendarCheck} title="Actividades" aside={action} />
+      {composer}
       {activities.length === 0 ? (
         <p className="text-[13.5px] text-fg-3">{empty}</p>
       ) : (

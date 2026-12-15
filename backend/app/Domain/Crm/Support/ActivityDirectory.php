@@ -148,6 +148,7 @@ final class ActivityDirectory
 
         return [
             'code' => $row->code,
+            'kind' => $row->kind ?? 'programada',
             'type' => $row->type,
             'subject' => $row->subject,
             'description' => $row->description,

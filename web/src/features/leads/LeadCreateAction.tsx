@@ -52,7 +52,7 @@ const duplicateButton = (formId: string, allowMerge = false) =>
     );
   };
 
-export function LeadCreateAction({ catalogs, advisors, defaultOpen = false }: { catalogs: CrmCatalogs; advisors: Advisor[]; defaultOpen?: boolean }) {
+export function LeadCreateAction({ catalogs, advisors, defaultOpen = false, requireClassification = false }: { catalogs: CrmCatalogs; advisors: Advisor[]; defaultOpen?: boolean; requireClassification?: boolean }) {
   const router = useRouter();
 
   return (
@@ -73,7 +73,7 @@ export function LeadCreateAction({ catalogs, advisors, defaultOpen = false }: { 
       {(state) => (
         <>
           <DuplicateNotice state={state} />
-          <LeadFields catalogs={catalogs} advisors={advisors} autoFocus />
+          <LeadFields catalogs={catalogs} advisors={advisors} autoFocus requireClassification={requireClassification} />
         </>
       )}
     </PanelAction>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, CircleCheckBig, Mail, Phone, PhoneCall, Sparkles, Target } from "lucide-react";
+import { CalendarPlus, Mail, Phone, PhoneCall, Tags, Target, TimerOff } from "lucide-react";
 import Link from "next/link";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
@@ -10,8 +10,9 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { formatDate, shortName, TIME_ZONE } from "@/lib/format";
 import type { CsvExport } from "@/lib/csv";
-import { scoreTone, type CrmCatalogs, type LeadRow } from "@/lib/leads";
+import { missingText, scoreTone, type CrmCatalogs, type LeadRow } from "@/lib/leads";
 import { LeadDiscardAction } from "./LeadEditActions";
+import { ResponseClockBadge } from "./ResponseClock";
 
 const OPEN = ["nuevo", "contactado", "calificado"];
 import { statusLabel, toneStyle } from "@/lib/tone";
@@ -47,6 +48,13 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
             {lead.code}
             {lead.company ? ` · ${lead.company}` : ""}
           </small>
+          {lead.unclassified.length > 0 && (
+            <span title={`Falta ${missingText(lead.unclassified)}. Se completa al editarlo o al calificarlo.`} className="mt-1 inline-flex">
+              <Badge tone="warn" testId="lead-unclassified">
+                Sin clasificar
+              </Badge>
+            </span>
+          )}
         </div>
       </div>
     ),
@@ -114,7 +122,16 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
         <Badge tone="warn">Sin asignar</Badge>
       ),
   },
-  { id: "status", header: "Estado", cell: (lead) => <StatusBadge status={lead.status} /> },
+  {
+    id: "status",
+    header: "Estado",
+    cell: (lead) => (
+      <span className="flex flex-col items-start gap-1">
+        <StatusBadge status={lead.status} />
+        <ResponseClockBadge clock={lead.response_clock} />
+      </span>
+    ),
+  },
   { id: "received", header: "Recibido", wideOnly: true, cell: (lead) => <span className="text-[13px] text-fg-2">{formatDate(lead.created_at)}</span> },
   {
     id: "actions",
@@ -146,9 +163,21 @@ const limaDay = (value: Date) => value.toLocaleDateString("en-CA", { timeZone: T
 const buildMetrics = (today: string): MetricFilter<LeadRow>[] => [
   { id: "today", label: "Nuevos hoy", icon: <CalendarPlus size={19} />, info: <p>Leads registrados hoy, en la hora de la agencia, por cualquier fuente.</p>, matches: (lead) => limaDay(new Date(lead.created_at)) === today },
   { id: "new", label: "Sin contactar", icon: <PhoneCall size={19} />, info: <p>Leads en estado nuevo: nadie los contactó todavía.</p>, matches: (lead) => lead.status === "nuevo" },
-  { id: "contacted", label: "Contactados", icon: <Sparkles size={19} />, info: <p>Leads con un primer contacto registrado que aún no se califican.</p>, matches: (lead) => lead.status === "contactado" },
+  {
+    id: "late",
+    label: "Fuera de plazo",
+    icon: <TimerOff size={19} />,
+    info: <p>Leads abiertos que pasaron el plazo sin asignarse o, ya asignados, sin primer contacto. Los plazos se fijan en Ajustes de leads, por agencia y por canal.</p>,
+    matches: (lead) => lead.response_clock?.late === true,
+  },
+  {
+    id: "unclassified",
+    label: "Sin clasificar",
+    icon: <Tags size={19} />,
+    info: <p>Leads abiertos a los que les falta canal, fuente o interés. Se registran así para no perder el contacto; hay que completarlos para calificarlos.</p>,
+    matches: (lead) => lead.unclassified.length > 0 && ["nuevo", "contactado", "calificado"].includes(lead.status),
+  },
   { id: "qualified", label: "Calificados", icon: <Target size={19} />, info: <p>Leads calificados como venta posible, listos para convertirse en cliente y oportunidad.</p>, matches: (lead) => lead.status === "calificado" },
-  { id: "converted", label: "Convertidos", icon: <CircleCheckBig size={19} />, info: <p>Leads que ya pasaron a cliente y oportunidad.</p>, matches: (lead) => lead.status === "convertido" },
 ];
 
 const csv: CsvExport<LeadRow> = {

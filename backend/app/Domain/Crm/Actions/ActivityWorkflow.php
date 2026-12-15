@@ -18,6 +18,12 @@ use Illuminate\Support\Str;
 
 final class ActivityWorkflow
 {
+    public const CONTACT_TYPES = ['llamada', 'email', 'whatsapp', 'reunion'];
+
+    public const LOGGED_SUBJECTS = ['llamada' => 'Llamada', 'email' => 'Correo', 'whatsapp' => 'WhatsApp', 'reunion' => 'Reunión', 'tarea' => 'Tarea', 'postventa' => 'Postventa'];
+
+    public const MAX_AGO_MINUTES = 43200;
+
     public function __construct(
         private readonly ActivityDirectory $directory,
         private readonly AuditLogger $audit,
@@ -30,6 +36,7 @@ final class ActivityWorkflow
         $relatedId = $this->relatedId($data, $actor);
         $owner = $this->owner($data['owner_id'] ?? null, $actor) ?? $actor->getKey();
         $due = $this->dueAt($data['due_at']);
+        $previousId ??= empty($data['previous_code']) ? null : $this->activity((string) $data['previous_code'], $actor)->id;
         $code = $this->nextCode();
         DB::table('crm_activities')->insert([
             'id' => (string) Str::uuid7(),
@@ -50,6 +57,42 @@ final class ActivityWorkflow
         app(CrmNotices::class)->activityAssigned($code, (string) $owner, (string) $actor->getKey());
 
         return $code;
+    }
+
+    public function log(array $data, User $actor): string
+    {
+        $relatedId = $this->relatedId($data, $actor);
+        $at = $this->occurredAt($data);
+        $subject = trim((string) ($data['subject'] ?? '')) ?: $this->loggedSubject($data['type'], $data['related_type'] ?? null, $relatedId);
+
+        return DB::transaction(function () use ($data, $actor, $relatedId, $at, $subject): string {
+            $code = $this->nextCode();
+            DB::table('crm_activities')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => $this->context->idOrFail(),
+                'code' => $code,
+                'kind' => 'registrada',
+                'type' => $data['type'],
+                'subject' => mb_substr($subject, 0, 200),
+                'description' => $data['description'] ?? null,
+                'related_type' => $relatedId ? $data['related_type'] : null,
+                'related_id' => $relatedId,
+                'owner_id' => $actor->getKey(),
+                'due_at' => $at->copy()->utc(),
+                'status' => 'completada',
+                'result' => trim($data['result']),
+                'completed_at' => $at->copy()->utc(),
+                'completed_by' => $actor->getKey(),
+                'created_by' => $actor->getKey(),
+            ]);
+            $this->audit->log('Actividad', $code, 'registrar', after: $subject);
+
+            if ($relatedId && $data['related_type'] === 'lead' && in_array($data['type'], self::CONTACT_TYPES, true)) {
+                $this->leadContacted($relatedId, $at);
+            }
+
+            return $code;
+        });
     }
 
     public function scheduleFirstContact(object $lead, User $actor): string
@@ -207,6 +250,55 @@ final class ActivityWorkflow
 
         DB::table('crm_activities')->where('id', $activity->id)->delete();
         $this->audit->log('Actividad', $activity->code, 'eliminar', $activity->subject, $reason);
+    }
+
+    private function leadContacted(string $leadId, Carbon $at): void
+    {
+        $lead = DB::table('crm_leads')->where('id', $leadId)->lockForUpdate()->first();
+
+        if ($lead === null || ! in_array($lead->status, ['nuevo', 'contactado', 'calificado'], true)) {
+            return;
+        }
+
+        $first = $lead->first_contact_at && Carbon::parse($lead->first_contact_at)->lte($at) ? Carbon::parse($lead->first_contact_at) : $at->copy()->utc();
+        $promote = $lead->status === 'nuevo' && $lead->owner_id !== null;
+        DB::table('crm_leads')->where('id', $lead->id)->update([
+            'first_contact_at' => $first,
+            'status' => $promote ? 'contactado' : $lead->status,
+            'lock_version' => $lead->lock_version + 1,
+            'updated_at' => now(),
+        ]);
+
+        if ($promote) {
+            $this->audit->log('Lead', $lead->code, 'primer_contacto', 'nuevo', 'contactado');
+        }
+    }
+
+    private function occurredAt(array $data): Carbon
+    {
+        $at = match (true) {
+            ! empty($data['occurred_at']) => Carbon::parse($data['occurred_at'], $this->timezone()),
+            isset($data['ago_minutes']) => Carbon::now($this->timezone())->subMinutes((int) $data['ago_minutes']),
+            default => Carbon::now($this->timezone()),
+        };
+
+        if ($at->gt(now()->addMinute())) {
+            throw ApiException::unprocessable('OCCURRED_IN_FUTURE', 'Lo que registras ya ocurrió: la hora no puede ser posterior a ahora. Para algo que viene, prográmalo.');
+        }
+
+        if ($at->lt(now()->subMinutes(self::MAX_AGO_MINUTES))) {
+            throw ApiException::unprocessable('OCCURRED_TOO_OLD', 'Solo se registran actividades de los últimos 30 días.');
+        }
+
+        return $at;
+    }
+
+    private function loggedSubject(string $type, ?string $relatedType, ?string $relatedId): string
+    {
+        $label = self::LOGGED_SUBJECTS[$type] ?? 'Actividad';
+        $name = $relatedId ? DB::table(ActivityDirectory::RELATIONS[$relatedType]['table'])->where('id', $relatedId)->value(ActivityDirectory::RELATIONS[$relatedType]['name']) : null;
+
+        return $name ? "{$label} con {$name}" : $label;
     }
 
     private function differs(mixed $next, mixed $previous): bool

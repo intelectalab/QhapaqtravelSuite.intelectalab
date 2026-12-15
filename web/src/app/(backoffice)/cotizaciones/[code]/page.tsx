@@ -14,6 +14,7 @@ import { QuoteLifecycleActions } from "@/features/quotes/QuoteActions";
 import { QuoteConvertAction } from "@/features/quotes/QuoteConvertAction";
 import { QuoteDuplicateAction, QuoteReassignAction } from "@/features/quotes/QuoteCopyActions";
 import { QuoteExternalOffers } from "@/features/quotes/QuoteExternalOffers";
+import { QuoteFollowUpCard } from "@/features/quotes/QuoteFollowUp";
 import { ActivitySection, DetailSection, PricingSection, TrackingSection, VersionsSection } from "@/features/quotes/QuoteSections";
 import { QuoteWizardAction } from "@/features/quotes/wizard/QuoteWizard";
 import { formatDate, formatDateTime, formatMargin, formatMoney, shortName } from "@/lib/format";
@@ -21,6 +22,7 @@ import { paxLabel, QUOTE_JOURNEY } from "@/lib/quotes";
 import { resolveSections } from "@/lib/sections";
 import { isOutOfPortfolio } from "@/lib/server/detail";
 import { getAdvisors } from "@/lib/server/leads";
+import { getQuoteFollowUp } from "@/lib/server/quote-follow-up";
 import { getQuote, getQuoteActivity, getQuoteConversion, getQuoteExternalOffers, getQuoteFormOptions } from "@/lib/server/quotes";
 import { statusLabel, statusTone } from "@/lib/tone";
 
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/cotizaciones/[cod
   return { title: isOutOfPortfolio(quote) ? "Fuera de tu cartera" : quote.title };
 }
 
-const ACTION_LABEL: Record<string, string> = { registrar_vista: "Vista registrada", crear: "Creada", editar: "Editada", enviar: "Enviada", aprobar: "Aprobada", rechazar: "Rechazada", nueva_version: "Nueva versión", convertir: "Convertida en reserva", negociacion: "Negociación", solicitar_aprobacion: "Aprobación interna pedida", aprobar_interna: "Aprobada por Gerencia", rechazar_interna: "Gerencia no la aprobó", duplicar: "Duplicada", reasignar: "Reasignada", vencer: "Venció", anular_aprobacion_interna: "Aprobación interna anulada" };
+const ACTION_LABEL: Record<string, string> = { registrar_vista: "Vista registrada", crear: "Creada", editar: "Editada", enviar: "Enviada", aprobar: "Aprobada", rechazar: "Rechazada", nueva_version: "Nueva versión", convertir: "Convertida en reserva", negociacion: "Negociación", solicitar_aprobacion: "Aprobación interna pedida", aprobar_interna: "Aprobada por Gerencia", rechazar_interna: "Gerencia no la aprobó", duplicar: "Duplicada", reasignar: "Reasignada", vencer: "Venció", anular_aprobacion_interna: "Aprobación interna anulada", seguimiento_programado: "Seguimiento programado", seguimiento_paso: "Paso de seguimiento", seguimiento_pausado: "Seguimiento pausado", seguimiento_reanudado: "Seguimiento reanudado", seguimiento_detenido: "Seguimiento detenido" };
 
 export default async function CotizacionPage({ params, searchParams }: PageProps<"/cotizaciones/[code]">) {
   const [{ code }, { editar, seccion }] = await Promise.all([params, searchParams]);
@@ -67,8 +69,10 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
         const offers = await getQuoteExternalOffers(code);
         return <QuoteExternalOffers initial={offers.data} blocked={offers.blocked} versionTotal={String(quote.total)} />;
       }
-      case "seguimiento":
-        return <TrackingSection quote={quote} />;
+      case "seguimiento": {
+        const followUp = await getQuoteFollowUp(code);
+        return <TrackingSection quote={quote} followUp={followUp ? <QuoteFollowUpCard data={followUp} /> : undefined} />;
+      }
       case "actividad":
         return <ActivitySection events={await getQuoteActivity(code)} labels={ACTION_LABEL} />;
       default:

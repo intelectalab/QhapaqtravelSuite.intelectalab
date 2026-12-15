@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { headers as requestHeaders } from "next/headers";
 import type { ApiErrorBody } from "@/lib/api/types";
+import { errorHelpOf } from "@/lib/help";
 import type { Realm } from "@/lib/realms";
 import { sessionToken } from "./session";
 
@@ -86,6 +87,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
       message: payload?.message ?? "No pudimos conectar con el servidor. Inténtalo de nuevo en unos segundos.",
       errors: payload?.errors,
       details: payload?.details,
+      help: errorHelpOf(payload?.help) ?? undefined,
     },
   };
 }

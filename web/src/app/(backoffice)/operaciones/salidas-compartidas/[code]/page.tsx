@@ -9,6 +9,7 @@ import { MiniTable } from "@/components/ui/MiniTable";
 import { TabbedCard } from "@/components/ui/RouteTabs";
 import { TintTile, ToneScope } from "@/components/ui/Tinted";
 import { Notice } from "@/features/operations/OpsBits";
+import { PickupAction, PickupSummary, RouteSheetButton } from "@/features/operations/RouteSheet";
 import { SharedAssignAction, SharedEditAction, SharedMoveAction, SharedQuickActions, SharedSplitAction } from "@/features/operations/SharedDepartures";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { getResource } from "@/lib/server/resource";
@@ -51,14 +52,17 @@ export default async function SalidaCompartidaPage({ params, searchParams }: Pag
         }
         subtitle={`${departure.code} · ${formatDate(departure.date, "long")}${departure.time ? ` · ${departure.time}` : ""}${departure.language_label ? ` · ${departure.language_label}` : ""}`}
         actions={
-          editable && departure.options ? (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <SharedQuickActions departure={departure} />
-              <SharedSplitAction departure={departure} />
-              <SharedEditAction departure={departure} costs={costs} />
-              <SharedAssignAction departure={departure} options={departure.options} />
-            </div>
-          ) : undefined
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <RouteSheetButton href={`${base}/hoja-de-ruta`} />
+            {editable && departure.options && (
+              <>
+                <SharedQuickActions departure={departure} />
+                <SharedSplitAction departure={departure} />
+                <SharedEditAction departure={departure} costs={costs} />
+                <SharedAssignAction departure={departure} options={departure.options} />
+              </>
+            )}
+          </div>
         }
       />
 
@@ -124,7 +128,7 @@ export default async function SalidaCompartidaPage({ params, searchParams }: Pag
             </MiniTable>
           )
         ) : (
-          <MiniTable head={["Reserva", "Servicio", "Pasajeros", "Estado", ...(costs ? ["Parte del costo"] : []), ""]} align={["left", "left", "right", "left", ...(costs ? (["right"] as const) : []), "right"]}>
+          <MiniTable head={["Reserva", "Servicio", "Recojo", "Pasajeros", "Estado", ...(costs ? ["Parte del costo"] : []), ""]} align={["left", "left", "left", "right", "left", ...(costs ? (["right"] as const) : []), "right"]}>
             {departure.members.map((member) => (
               <tr key={member.assignment_id}>
                 <td>
@@ -139,12 +143,18 @@ export default async function SalidaCompartidaPage({ params, searchParams }: Pag
                   </Link>
                   <span className="block text-xs text-fg-3">{member.order_code}</span>
                 </td>
+                <td className="max-w-[260px]">{member.pickup ? <PickupSummary pickup={member.pickup} /> : "—"}</td>
                 <td className="text-right">{member.pax}</td>
                 <td>
                   <StatusBadge status={member.status} label={statusLabel(member.status)} />
                 </td>
                 {costs && <td className="text-right">{formatMoney(member.cost_share ?? "0", departure.cost_currency)}</td>}
-                <td className="text-right">{editable && member.status !== "cancelada" && <SharedMoveAction departure={departure} member={member} />}</td>
+                <td className="text-right">
+                  <span className="inline-flex items-center gap-1">
+                    {live && member.pickup && !["cancelada", "completada"].includes(member.status) && <PickupAction assignmentId={member.assignment_id} reservation={member.reservation.code} pickup={member.pickup} />}
+                    {editable && member.status !== "cancelada" && <SharedMoveAction departure={departure} member={member} />}
+                  </span>
+                </td>
               </tr>
             ))}
           </MiniTable>

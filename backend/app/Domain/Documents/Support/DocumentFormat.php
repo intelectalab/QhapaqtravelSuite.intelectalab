@@ -7,73 +7,59 @@ namespace App\Domain\Documents\Support;
 use App\Domain\Shared\Money\Decimal;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Lang;
 
 final class DocumentFormat
 {
-    private const RESERVATION = [
-        'pendiente_disponibilidad' => 'Verificando disponibilidad',
-        'confirmada' => 'Confirmada',
-        'pendiente_pago' => 'Pendiente de pago',
-        'pendiente_proveedor' => 'En confirmación con proveedores',
-        'reprogramada' => 'Reprogramada',
-        'parcial' => 'Confirmada parcialmente',
-        'incidencia' => 'En seguimiento',
-        'en_operacion' => 'En viaje',
-        'completada' => 'Viaje realizado',
-        'cancelada' => 'Cancelada',
-    ];
-
-    private const SERVICE = [
-        'pendiente' => 'Por confirmar',
-        'solicitado' => 'Por confirmar',
-        'rechazado' => 'Por confirmar',
-        'confirmado' => 'Confirmado',
-        'en_curso' => 'En curso',
-        'completado' => 'Realizado',
-        'cancelado' => 'Cancelado',
-    ];
-
-    private const PAYMENT = [
-        'abierta' => 'Pendiente',
-        'parcial' => 'Pago parcial',
-        'vencida' => 'Vencida',
-        'pagada' => 'Pagada',
-    ];
-
-    private const PAX = ['ADT' => 'Adulto', 'CHD' => 'Niño', 'INF' => 'Infante'];
+    public const BASE = 'es';
 
     public static function money(BigDecimal|string|null $value, string $currency): string
     {
         return $value === null ? '—' : Decimal::display(Decimal::money($value), $currency);
     }
 
-    public static function date(?string $value): string
+    public static function text(string $key, array $replace = [], string $locale = self::BASE): string
     {
-        return $value === null || $value === '' ? '—' : self::carbon($value)->translatedFormat('j M Y');
+        $locale = Lang::has("documentos.{$key}", $locale, false) ? $locale : self::BASE;
+
+        return (string) __("documentos.{$key}", $replace, $locale);
     }
 
-    public static function longDate(?string $value): string
+    public static function date(?string $value, string $locale = self::BASE): string
     {
-        return $value === null || $value === '' ? '—' : self::carbon($value)->translatedFormat('j \d\e F \d\e Y');
+        return $value === null || $value === '' ? '—' : self::carbon($value, $locale)->translatedFormat($locale === self::BASE ? 'j M Y' : 'M j, Y');
     }
 
-    public static function dayTitle(string $value): string
+    public static function longDate(?string $value, string $locale = self::BASE): string
     {
-        return ucfirst(self::carbon($value)->translatedFormat('l j \d\e F'));
+        return $value === null || $value === '' ? '—' : self::carbon($value, $locale)->translatedFormat($locale === self::BASE ? 'j \d\e F \d\e Y' : 'F j, Y');
     }
 
-    public static function dateTime(?string $value, string $timezone): string
+    public static function dayTitle(string $value, string $locale = self::BASE): string
     {
-        return $value === null || $value === '' ? '—' : CarbonImmutable::parse($value)->setTimezone($timezone)->locale('es')->translatedFormat('j M Y, H:i');
+        return ucfirst(self::carbon($value, $locale)->translatedFormat($locale === self::BASE ? 'l j \d\e F' : 'l, F j'));
     }
 
-    public static function range(string $from, string $to): string
+    public static function dateTime(?string $value, string $timezone, string $locale = self::BASE): string
     {
-        $start = self::carbon($from);
-        $end = self::carbon($to);
+        return $value === null || $value === '' ? '—' : CarbonImmutable::parse($value)->setTimezone($timezone)->locale($locale)->translatedFormat($locale === self::BASE ? 'j M Y, H:i' : 'M j, Y, H:i');
+    }
+
+    public static function range(string $from, string $to, string $locale = self::BASE): string
+    {
+        $start = self::carbon($from, $locale);
+        $end = self::carbon($to, $locale);
 
         if ($start->isSameDay($end)) {
-            return self::longDate($from);
+            return self::longDate($from, $locale);
+        }
+
+        if ($locale !== self::BASE) {
+            return match (true) {
+                $start->isSameMonth($end) => $start->translatedFormat('F j').' – '.$end->translatedFormat('j, Y'),
+                $start->isSameYear($end) => $start->translatedFormat('F j').' – '.$end->translatedFormat('F j, Y'),
+                default => self::longDate($from, $locale).' – '.self::longDate($to, $locale),
+            };
         }
 
         if ($start->isSameMonth($end)) {
@@ -85,11 +71,11 @@ final class DocumentFormat
             : self::longDate($from).' al '.self::longDate($to);
     }
 
-    public static function duration(string $from, string $to): string
+    public static function duration(string $from, string $to, string $locale = self::BASE): string
     {
         $days = (int) self::carbon($from)->diffInDays(self::carbon($to)) + 1;
 
-        return $days === 1 ? '1 día' : "{$days} días · ".($days - 1).' '.($days - 1 === 1 ? 'noche' : 'noches');
+        return $days === 1 ? self::units(1, 'dia', $locale) : self::units($days, 'dia', $locale).' · '.self::units($days - 1, 'noche', $locale);
     }
 
     public static function time(?string $value): ?string
@@ -97,14 +83,11 @@ final class DocumentFormat
         return $value === null || $value === '' ? null : substr($value, 0, 5);
     }
 
-    public static function pax(int $adults, int $children = 0, int $infants = 0): string
+    public static function pax(int $adults, int $children = 0, int $infants = 0, string $locale = self::BASE): string
     {
-        return collect([
-            [$adults, 'adulto', 'adultos'],
-            [$children, 'niño', 'niños'],
-            [$infants, 'infante', 'infantes'],
-        ])->filter(fn (array $row): bool => $row[0] > 0)
-            ->map(fn (array $row): string => $row[0].' '.($row[0] === 1 ? $row[1] : $row[2]))
+        return collect([[$adults, 'adulto'], [$children, 'nino'], [$infants, 'infante']])
+            ->filter(fn (array $row): bool => $row[0] > 0)
+            ->map(fn (array $row): string => self::units($row[0], $row[1], $locale))
             ->implode(', ') ?: '—';
     }
 
@@ -113,29 +96,36 @@ final class DocumentFormat
         return $value.' '.($value === 1 ? $one : $many);
     }
 
+    public static function units(int $value, string $unit, string $locale = self::BASE): string
+    {
+        $forms = Lang::has("documentos.unidades.{$unit}", $locale, false) ? (array) __("documentos.unidades.{$unit}", [], $locale) : (array) __("documentos.unidades.{$unit}", [], self::BASE);
+
+        return self::count($value, (string) $forms[0], (string) $forms[1]);
+    }
+
     public static function percent(BigDecimal|string $value): string
     {
         return str_replace('.', ',', (string) BigDecimal::of((string) $value)->strippedOfTrailingZeros()).' %';
     }
 
-    public static function reservationStatus(string $status): string
+    public static function reservationStatus(string $status, string $locale = self::BASE): string
     {
-        return self::RESERVATION[$status] ?? ucfirst(str_replace('_', ' ', $status));
+        return self::label('reserva_estado', $status, $locale) ?? ucfirst(str_replace('_', ' ', $status));
     }
 
-    public static function serviceStatus(string $status): string
+    public static function serviceStatus(string $status, string $locale = self::BASE): string
     {
-        return self::SERVICE[$status] ?? ucfirst(str_replace('_', ' ', $status));
+        return self::label('servicio_estado', $status, $locale) ?? ucfirst(str_replace('_', ' ', $status));
     }
 
     public static function paymentStatus(string $status): string
     {
-        return self::PAYMENT[$status] ?? ucfirst($status);
+        return ['abierta' => 'Pendiente', 'parcial' => 'Pago parcial', 'vencida' => 'Vencida', 'pagada' => 'Pagada'][$status] ?? ucfirst($status);
     }
 
-    public static function paxType(string $type): string
+    public static function paxType(string $type, string $locale = self::BASE): string
     {
-        return self::PAX[$type] ?? $type;
+        return self::label('pax', $type, $locale) ?? $type;
     }
 
     public static function tint(string $hex, float $amount): string
@@ -145,8 +135,19 @@ final class DocumentFormat
         return sprintf('#%02x%02x%02x', (int) round($r + (255 - $r) * $amount), (int) round($g + (255 - $g) * $amount), (int) round($b + (255 - $b) * $amount));
     }
 
-    private static function carbon(string $value): CarbonImmutable
+    private static function label(string $group, string $key, string $locale): ?string
     {
-        return CarbonImmutable::parse(substr($value, 0, 10))->locale('es');
+        foreach (array_unique([$locale, self::BASE]) as $candidate) {
+            if (Lang::has("documentos.{$group}.{$key}", $candidate, false)) {
+                return (string) __("documentos.{$group}.{$key}", [], $candidate);
+            }
+        }
+
+        return null;
+    }
+
+    private static function carbon(string $value, string $locale = self::BASE): CarbonImmutable
+    {
+        return CarbonImmutable::parse(substr($value, 0, 10))->locale($locale);
     }
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import type { Advisor, CrmCatalogs, LeadDetail, LeadRow } from "@/lib/leads";
+import type { Advisor, CrmCatalogs, LeadDetail, LeadRow, LeadSettings, ResponseTimes } from "@/lib/leads";
 import { REALMS } from "@/lib/realms";
 import { apiFetch } from "./api";
 import { getDetail, type OutOfPortfolio } from "./detail";
@@ -25,3 +25,7 @@ export const getLead = cache(async (code: string): Promise<LeadDetail | OutOfPor
 export const getCatalogs = cache(async (): Promise<CrmCatalogs | null> => leadGet<CrmCatalogs>("/crm/catalogs"));
 
 export const getAdvisors = cache(async (): Promise<Advisor[]> => (await leadGet<Advisor[]>("/crm/advisors")) ?? []);
+
+export const getLeadSettings = cache(async (): Promise<LeadSettings | null> => leadGet<LeadSettings>("/crm/lead-settings"));
+
+export const getResponseTimes = cache(async (days = 30): Promise<ResponseTimes | null> => leadGet<ResponseTimes>(`/crm/lead-response-times?days=${days}`));

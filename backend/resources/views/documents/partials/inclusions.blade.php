@@ -1,3 +1,4 @@
+@php($ct = fn (string $key): string => \App\Domain\Documents\Support\DocumentFormat::text("comun.{$key}", [], $locale ?? 'es'))
 @foreach ($inclusions as $group)
     <div class="card keep" style="margin-bottom: 8px">
         @if ($showProduct ?? true)
@@ -6,9 +7,9 @@
         <table class="grid">
             <tr>
                 <td style="width: 50%; padding-right: 10px">
-                    <span class="label">Incluye</span>
+                    <span class="label">{{ $ct('incluye') }}</span>
                     @if ($group['include'] === [])
-                        <span class="muted">Sin detalle registrado.</span>
+                        <span class="muted">{{ $ct('sin_inclusiones') }}</span>
                     @else
                         <ul class="bullets">
                             @foreach ($group['include'] as $text)
@@ -18,9 +19,9 @@
                     @endif
                 </td>
                 <td style="width: 50%; padding-left: 10px">
-                    <span class="label">No incluye</span>
+                    <span class="label">{{ $ct('no_incluye') }}</span>
                     @if ($group['exclude'] === [])
-                        <span class="muted">Sin exclusiones registradas.</span>
+                        <span class="muted">{{ $ct('sin_exclusiones') }}</span>
                     @else
                         <ul class="bullets">
                             @foreach ($group['exclude'] as $text)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Domain\Help\Support\RuleHelp;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -65,23 +66,41 @@ final class ApiExceptionRenderer
 
     private function fromApiException(ApiException $e, Request $request, string $cid): JsonResponse
     {
-        if ($e->status === 403) {
-            return $this->forbidden($request, $cid, $e->ruleCode, $e->getMessage(), $e->requiredPermissions, $e->details);
-        }
         if ($e->status === 404) {
             return $this->notFound($request, $cid);
         }
-        if ($e->status === 422) {
-            return new JsonResponse(array_filter([
+
+        $response = match ($e->status) {
+            403 => $this->forbidden($request, $cid, $e->ruleCode, $e->getMessage(), $e->requiredPermissions, $e->details),
+            422 => new JsonResponse(array_filter([
                 'message' => $e->getMessage(),
                 'code' => $e->ruleCode,
                 'errors' => (object) [],
                 'details' => $e->details ?: null,
                 'correlation_id' => $cid,
-            ], fn ($v) => $v !== null), 422);
+            ], fn ($v) => $v !== null), 422),
+            default => $this->error($e->status, $e->error, $e->ruleCode, $e->getMessage(), $cid, details: $e->details),
+        };
+
+        return $this->withHelp($response, $e, $request);
+    }
+
+    private function withHelp(JsonResponse $response, ApiException $e, Request $request): JsonResponse
+    {
+        if ($e->ruleCode === null && $e->helpSlug() === null) {
+            return $response;
         }
 
-        return $this->error($e->status, $e->error, $e->ruleCode, $e->getMessage(), $cid, details: $e->details);
+        $help = app(RuleHelp::class)->forException($e, $request->user());
+
+        if ($help === null) {
+            return $response;
+        }
+
+        $body = $response->getData();
+        $body->help = $help;
+
+        return $response->setData($body);
     }
 
     private function forbidden(Request $request, string $cid, ?string $code, string $message, array $permissions = [], array $details = []): JsonResponse

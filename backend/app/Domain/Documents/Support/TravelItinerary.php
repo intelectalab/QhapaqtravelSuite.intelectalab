@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 final class TravelItinerary
 {
-    public function days(Collection $entries, string $start): array
+    public function days(Collection $entries, string $start, string $locale = DocumentFormat::BASE): array
     {
         $plans = $this->plans($entries->pluck('product_id')->filter()->unique()->values());
         $rows = [];
@@ -30,7 +30,7 @@ final class TravelItinerary
                     'date' => CarbonImmutable::parse($entry['date'])->addDays($day['number'] - 1)->toDateString(),
                     'time' => $day['number'] === 1 ? $entry['time'] : null,
                     'title' => $day['title'],
-                    'detail' => "Día {$day['number']} de {$entry['title']}",
+                    'detail' => DocumentFormat::text('itinerario.dia_de', ['n' => $day['number'], 'title' => $entry['title']], $locale),
                     'steps' => $day['steps'],
                 ];
             }
@@ -44,14 +44,14 @@ final class TravelItinerary
             ->map(fn (Collection $items, string $date): array => [
                 'date' => $date,
                 'number' => (int) $first->diffInDays(CarbonImmutable::parse($date)) + 1,
-                'title' => DocumentFormat::dayTitle($date),
+                'title' => DocumentFormat::dayTitle($date, $locale),
                 'entries' => $items->sortBy(fn (array $item): string => $item['time'] ?? '99:99')->values()->all(),
             ])
             ->values()
             ->all();
     }
 
-    public function inclusions(Collection $productIds): array
+    public function inclusions(Collection $productIds, string $locale = DocumentFormat::BASE): array
     {
         if ($productIds->isEmpty()) {
             return [];
@@ -61,15 +61,23 @@ final class TravelItinerary
         $rows = DB::table('catalog_product_inclusions')->whereIn('product_id', $productIds)->orderBy('sort_order')->orderBy('text')
             ->get(['product_id', 'kind', 'text'])
             ->groupBy('product_id');
+        $translated = $locale === DocumentFormat::BASE ? collect() : DB::table('catalog_product_translations')->whereIn('product_id', $productIds)->where('locale', $locale)->get(['product_id', 'inclusions', 'exclusions'])->keyBy('product_id');
 
         return $productIds->filter(fn (string $id): bool => $rows->has($id))
             ->map(fn (string $id): array => [
                 'product' => (string) ($names[$id] ?? ''),
-                'include' => $rows[$id]->where('kind', 'include')->pluck('text')->values()->all(),
-                'exclude' => $rows[$id]->where('kind', 'exclude')->pluck('text')->values()->all(),
+                'include' => $this->translatedList($translated->get($id)?->inclusions) ?? $rows[$id]->where('kind', 'include')->pluck('text')->values()->all(),
+                'exclude' => $this->translatedList($translated->get($id)?->exclusions) ?? $rows[$id]->where('kind', 'exclude')->pluck('text')->values()->all(),
             ])
             ->values()
             ->all();
+    }
+
+    private function translatedList(mixed $value): ?array
+    {
+        $items = array_values(array_filter(array_map(fn (mixed $item): string => trim((string) $item), (array) (is_string($value) ? json_decode($value, true) : $value)), fn (string $item): bool => $item !== ''));
+
+        return $items === [] ? null : $items;
     }
 
     private function plans(Collection $productIds): array

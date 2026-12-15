@@ -30,6 +30,7 @@ use App\Jobs\ExpireUnconfirmedAssignments;
 use App\Jobs\ExpireWidgetHandoffs;
 use App\Jobs\GrantMonthlyAiCredits;
 use App\Jobs\InboxFirstResponseSla;
+use App\Jobs\LeadResponseSla;
 use App\Jobs\MaintainMonthlyPartitions;
 use App\Jobs\MarkB2bAgreementsExpired;
 use App\Jobs\MarketplaceSettlements;
@@ -56,6 +57,7 @@ use App\Jobs\ResourceDocumentAlerts;
 use App\Jobs\RetryFailedCharges;
 use App\Jobs\RetryIntegrationErrors;
 use App\Jobs\RunAutomations;
+use App\Jobs\RunQuoteFollowUps;
 use App\Jobs\RunScheduledTenantBackups;
 use App\Jobs\SalesTargetsPendingClose;
 use App\Jobs\SchedulePaxMessages;
@@ -111,12 +113,14 @@ final class JobCatalog
         'JOB-26' => ['class' => RemindPendingSupplierRequests::class, 'name' => 'Recordar solicitudes a proveedores', 'cron' => '0 9,15 * * *', 'label' => 'diario 09:00 y 15:00', 'queue' => 'notifications'],
         'JOB-27' => ['class' => ApprovalSlaCheck::class, 'name' => 'Plazos de aprobaciones', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'notifications'],
         'JOB-28' => ['class' => InboxFirstResponseSla::class, 'name' => 'Primera respuesta de la bandeja', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'notifications'],
+        'JOB-LEAD-1' => ['class' => LeadResponseSla::class, 'name' => 'Primera respuesta de los leads', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'notifications'],
         'JOB-29' => ['class' => RunAutomations::class, 'name' => 'Ejecutar automatizaciones de marketing', 'cron' => '15 * * * *', 'label' => 'cada hora', 'queue' => 'notifications'],
         'JOB-32' => ['class' => VoucherDeadlineAlerts::class, 'name' => 'Servicios próximos sin voucher', 'cron' => '0 8 * * *', 'label' => 'diario 08:00', 'queue' => 'notifications'],
         'JOB-31' => ['class' => CashDepositAlerts::class, 'name' => 'Efectivo sin depositar', 'cron' => '0 10 * * *', 'label' => 'diario 10:00', 'queue' => 'notifications'],
         'JOB-30' => ['class' => EvaluateMinimumGroup::class, 'name' => 'Evaluar grupo mínimo de salidas', 'cron' => '0 6 * * *', 'label' => 'diario 06:00', 'queue' => 'default'],
         'JOB-33' => ['class' => RetryIntegrationErrors::class, 'name' => 'Reintentar errores de integración', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'integrations'],
         'JOB-34' => ['class' => ScheduleRecoveryAttempts::class, 'name' => 'Recuperar carritos y cotizaciones sin respuesta', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'notifications'],
+        'JOB-COT-1' => ['class' => RunQuoteFollowUps::class, 'name' => 'Seguimiento de cotizaciones enviadas', 'cron' => '10,40 * * * *', 'label' => 'cada 30 min', 'queue' => 'notifications'],
         'JOB-35' => ['class' => SalesTargetsPendingClose::class, 'name' => 'Metas vencidas por cerrar', 'cron' => '0 8 * * *', 'label' => 'diario 08:00', 'queue' => 'low'],
         'JOB-36' => ['class' => ExpireGiftCards::class, 'name' => 'Vencer vales de regalo', 'cron' => '25 0 * * *', 'label' => 'diario 00:25', 'queue' => 'default'],
         'JOB-37' => ['class' => SendCorporateStatements::class, 'name' => 'Enviar estados de cuenta corporativos', 'cron' => '0 7 * * *', 'label' => 'diario 07:00', 'queue' => 'notifications'],

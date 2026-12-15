@@ -246,6 +246,7 @@ final class RecoveryDispatcher
         return DB::table('quote_quotes as q')->whereNull('q.deleted_at')->whereIn('q.status', self::QUOTE_WAITING)->whereNotNull('q.client_id')
             ->where('q.valid_until', '>=', Carbon::now($this->context->timezone())->toDateString())
             ->whereExists(fn ($query) => $query->from('quote_access_tokens as t')->whereColumn('t.quote_id', 'q.id')->whereNull('t.revoked_at'))
+            ->whereNotExists(fn ($query) => $query->from('quote_follow_ups as f')->whereColumn('f.quote_id', 'q.id'))
             ->whereRaw('coalesce(q.viewed_at, (select max(t.created_at) from quote_access_tokens t where t.quote_id = q.id and t.revoked_at is null)) <= ?', [$limit])
             ->get(['q.id', 'q.client_id'])->map(fn (object $row): array => ['id' => (string) $row->id, 'client_id' => (string) $row->client_id]);
     }

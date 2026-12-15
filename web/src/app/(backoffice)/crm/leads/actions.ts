@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { DuplicateMatch } from "@/lib/leads";
 import { personNameBody } from "@/lib/person-name";
 import { apiFetch } from "@/lib/server/api";
+import { sendStep, type StepResult } from "@/lib/server/resource";
 
 export interface LeadActionState {
   message: string | null;
@@ -78,6 +79,9 @@ export async function changeLeadStatus(_state: LeadActionState, form: FormData):
 
 export async function qualifyLead(_state: LeadActionState, form: FormData): Promise<LeadActionState> {
   return send(`/crm/leads/${encodeURIComponent(text(form, "code") ?? "")}/qualify`, {
+    channel: text(form, "channel"),
+    source: text(form, "source"),
+    interest: text(form, "interest"),
     budget: number(form, "budget") ?? 0,
     authority: number(form, "authority") ?? 0,
     need: number(form, "need") ?? 0,
@@ -148,4 +152,26 @@ export async function markLeadDuplicate(_state: LeadActionState, form: FormData)
 
 export async function mergeLead(_state: LeadActionState, form: FormData): Promise<LeadActionState> {
   return send(`/crm/leads/${encodeURIComponent(text(form, "code") ?? "")}/merge`, { source_lead_id: text(form, "source_lead_id") });
+}
+
+export async function saveLeadSettings(_state: StepResult, form: FormData): Promise<StepResult> {
+  const channels = Object.fromEntries(
+    [...form.keys()].filter((key) => key.startsWith("channel_minutes.")).map((key) => [key.slice("channel_minutes.".length), text(form, key) === undefined ? null : Number(text(form, key))]),
+  );
+  const result = await sendStep(
+    "/crm/lead-settings",
+    "PUT",
+    {
+      capture_mode: text(form, "capture_mode"),
+      sla_enabled: form.get("sla_enabled") === "on",
+      dispatch_minutes: number(form, "dispatch_minutes"),
+      response_minutes: number(form, "response_minutes"),
+      escalate: form.get("escalate") === "on",
+      channel_minutes: channels,
+      lock_version: number(form, "lock_version"),
+    },
+    "No pudimos guardar los ajustes de leads.",
+  );
+  if (result.done) revalidatePath("/crm/leads", "layout");
+  return result;
 }

@@ -46,6 +46,14 @@ final class AgencyLetterhead
         ];
     }
 
+    public function emergency(?array $agency = null): ?string
+    {
+        $general = $this->section('general');
+        $phone = $general['emergency_phone'] ?? $general['phone'] ?? DB::table('iam_sedes')->whereNull('deleted_at')->where('status', 'activa')->orderByDesc('is_main')->value('phone') ?? ($agency ?? $this->current())['phone'] ?? null;
+
+        return filled($phone) ? (string) $phone : null;
+    }
+
     public function section(string $section): array
     {
         return (array) json_decode((string) DB::table('sys_settings')->where('section', $section)->value('values'), true);

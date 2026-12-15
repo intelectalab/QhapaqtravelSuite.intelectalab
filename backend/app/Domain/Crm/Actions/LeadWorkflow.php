@@ -39,6 +39,7 @@ final class LeadWorkflow
 
     public function create(array $data, User $actor): array
     {
+        $data = [...$data, ...CrmCatalog::classify($data)];
         $this->assertCatalog($data);
         $matches = $this->duplicates($data['email'] ?? null, $data['phone'] ?? null);
         $resolution = $data['duplicate_resolution'] ?? null;
@@ -98,6 +99,7 @@ final class LeadWorkflow
     {
         $lead = $this->lead($code, $actor);
         $this->assertOpen($lead);
+        $data = [...$data, ...CrmCatalog::classify($data)];
         $this->assertCatalog($data);
 
         $values = [
@@ -226,6 +228,10 @@ final class LeadWorkflow
             throw ApiException::conflict('CRM-BR-11', 'Asigna un responsable antes de avanzar el lead.');
         }
 
+        if ($status === 'calificado' && CrmCatalog::missing($lead) !== []) {
+            throw self::unclassified(CrmCatalog::missing($lead));
+        }
+
         if ($status === 'calificado' && $lead->score < 50) {
             throw ApiException::conflict('CRM-BR-10', 'Para marcarlo como calificado el puntaje debe ser 50 o más. Califícalo primero.');
         }
@@ -241,13 +247,14 @@ final class LeadWorkflow
     {
         $lead = $this->lead($code, $actor);
         $this->assertOpen($lead);
+        $classification = $this->completedClassification($lead, $bant);
         $score = (int) $bant['budget'] + (int) $bant['authority'] + (int) $bant['need'] + (int) $bant['timeline'];
 
         if ($markQualified && $score < 50) {
             throw ApiException::conflict('CRM-BR-10', "El puntaje BANT es {$score}; para calificar el lead debe ser 50 o más.");
         }
 
-        DB::transaction(function () use ($lead, $bant, $score, $version, $markQualified, $actor): void {
+        DB::transaction(function () use ($lead, $bant, $score, $version, $markQualified, $classification, $actor): void {
             DB::table('crm_lead_qualifications')->insert([
                 'id' => (string) Str::uuid7(),
                 'tenant_id' => $lead->tenant_id,
@@ -263,12 +270,17 @@ final class LeadWorkflow
             ]);
 
             $this->save($lead, $version, [
+                ...$classification,
                 'score' => $score,
                 'status' => $markQualified ? 'calificado' : $lead->status,
                 'owner_id' => $lead->owner_id ?? $actor->getKey(),
                 'first_contact_at' => $lead->first_contact_at ?? now(),
             ], $actor);
         });
+
+        if ($classification !== []) {
+            $this->audit->log('Lead', $code, 'clasificar', after: collect($classification)->map(fn (string $value, string $column) => $this->catalog->label(collect(CrmCatalog::CLASSIFICATION)->firstWhere('column', $column)['kind'], $value))->implode(', '));
+        }
 
         $this->audit->log('Lead', $code, 'calificar', (string) $lead->score, "BANT {$score}");
 
@@ -377,6 +389,38 @@ final class LeadWorkflow
         });
     }
 
+    private function completedClassification(object $lead, array $input): array
+    {
+        $values = [];
+
+        foreach (CrmCatalog::CLASSIFICATION as $key => $field) {
+            $code = trim((string) ($input[$key] ?? ''));
+
+            if ($code === '' || $code === CrmCatalog::UNCLASSIFIED || $code === $lead->{$field['column']}) {
+                continue;
+            }
+
+            if (! $this->catalog->has($field['kind'], $code)) {
+                throw ApiException::unprocessable('CRM-BR-01', 'Elige la fuente, el canal y el interés de la lista.');
+            }
+
+            $values[$field['column']] = $code;
+        }
+
+        $missing = CrmCatalog::missing((object) [...(array) $lead, ...$values]);
+
+        if ($missing !== []) {
+            throw self::unclassified($missing);
+        }
+
+        return $values;
+    }
+
+    private static function unclassified(array $missing): ApiException
+    {
+        return ApiException::conflict('LEAD_UNCLASSIFIED', 'Para calificarlo, completa '.CrmCatalog::missingText($missing).' del lead.', ['missing' => $missing])->withHelp('crm-leads', 'marcarlo como calificado');
+    }
+
     private function absorbIncoming(array $data, array $matches, User $actor): array
     {
         $candidates = collect($matches)->where('type', 'lead')->whereIn('status', self::OPEN);
@@ -395,6 +439,9 @@ final class LeadWorkflow
             'product_id' => $this->interest->product($data),
             'travel_date' => $data['travel_date'] ?? null,
             'pax' => (int) ($data['pax'] ?? 0),
+            'channel_code' => $data['channel'],
+            'source_code' => $data['source'],
+            'interest_code' => $data['interest'],
         ];
         $values = $this->filledFrom($target, $incoming);
         unset($values['notes']);
@@ -426,6 +473,14 @@ final class LeadWorkflow
 
         if (isset($values['phone'])) {
             $values['phone_norm'] = $this->phoneNorm((string) $values['phone']);
+        }
+
+        foreach (array_column(CrmCatalog::CLASSIFICATION, 'column') as $column) {
+            $incoming = (string) ($source[$column] ?? '');
+
+            if ($target->{$column} === CrmCatalog::UNCLASSIFIED && $incoming !== '' && $incoming !== CrmCatalog::UNCLASSIFIED) {
+                $values[$column] = $incoming;
+            }
         }
 
         if ((int) $target->pax === 0 && (int) ($source['pax'] ?? 0) > 0) {

@@ -270,6 +270,7 @@ final class SettingsController
                 'qr_offline' => ['sometimes', 'boolean'],
                 'shared_auto_join' => ['sometimes', 'boolean'],
                 'shared_split_language' => ['sometimes', 'boolean'],
+                'docs_client_locale' => ['sometimes', 'boolean'],
                 'shared_cutoff_hours' => ['sometimes', 'required', 'integer', 'between:0,'.OperationsSettings::MAX_SHARED_CUTOFF_HOURS],
             ], [
                 'portal_doc_notify.*' => 'Elige a quién avisar cuando el cliente sube un documento.',
@@ -278,6 +279,7 @@ final class SettingsController
                 'qr_offline.*' => 'Indica si el escáner QR valida pases sin conexión.',
                 'shared_auto_join.*' => 'Indica si las reservas compartidas se unen solas a su salida.',
                 'shared_split_language.*' => 'Indica si el idioma separa las salidas compartidas.',
+                'docs_client_locale.*' => 'Indica si el voucher y el itinerario salen en el idioma del cliente.',
                 'shared_cutoff_hours.*' => 'La hora de corte de las salidas compartidas va de 0 a '.OperationsSettings::MAX_SHARED_CUTOFF_HOURS.' horas.',
                 'max_pax_per_guide.*' => 'Los pasajeros por guía van de 1 a 40 (CFG-BR-10).',
                 'supplier_response_hours.*' => 'El plazo de respuesta del proveedor va de 1 a '.OperationsSettings::MAX_RESPONSE_HOURS.' horas.',

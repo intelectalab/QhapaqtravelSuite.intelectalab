@@ -1,5 +1,5 @@
 import { ConsultModeNotice } from "@/components/ui/ConsultMode";
-import { ArrowRight, CalendarDays, Check, CircleSlash, Gauge, Mail, MapPin, Merge, MessageSquareText, Package, Phone, Route, Target, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, CircleSlash, Gauge, Mail, MapPin, Merge, MessageSquareText, Package, Phone, Route, Tags, Target, Timer, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScopeDenied } from "@/components/shell/ScopeDenied";
@@ -10,13 +10,15 @@ import { FieldList } from "@/components/ui/Details";
 import { HeroBand, HeroChip, HeroPanel, Journey, SOFT_TINT, TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, initials, shortName } from "@/lib/format";
-import type { LeadDetail } from "@/lib/leads";
+import { formatMinutes, missingText, type LeadDetail } from "@/lib/leads";
 import { ActivityCreateAction } from "@/features/activities/ActivityForms";
 import { RelatedActivities } from "@/features/activities/ActivityRow";
 import { RecordHistory } from "@/features/crm/RecordHistory";
 import { AssistantSideAction } from "@/features/growth/AssistantSideAction";
 import { LeadActions } from "@/features/leads/LeadActions";
 import { LeadDuplicates } from "@/features/leads/LeadDuplicates";
+import { LeadQuickLog } from "@/features/leads/LeadQuickLog";
+import { clockStageLabel, clockSummary } from "@/features/leads/ResponseClock";
 import { AttributionCard } from "@/features/marketing/AttributionCard";
 import { getRelatedOptions } from "@/lib/server/activities";
 import { isOutOfPortfolio } from "@/lib/server/detail";
@@ -29,6 +31,16 @@ export async function generateMetadata({ params }: PageProps<"/crm/leads/[code]"
   const { code } = await params;
   const lead = await getLead(code);
   return { title: isOutOfPortfolio(lead) ? "Fuera de tu cartera" : lead.name };
+}
+
+function firstResponse(lead: LeadDetail) {
+  if (lead.first_contact_at) {
+    const from = new Date(lead.assigned_at ?? lead.created_at).getTime();
+    const minutes = Math.max(0, (new Date(lead.first_contact_at).getTime() - from) / 60000);
+    return { value: formatMinutes(minutes), note: `Contactado el ${formatDateTime(lead.first_contact_at, false)}`, late: false };
+  }
+  if (lead.response_clock) return { value: clockStageLabel(lead.response_clock), note: clockSummary(lead.response_clock), late: lead.response_clock.late };
+  return { value: "—", note: "Sin reloj: el lead está cerrado", late: false };
 }
 
 function journey(lead: LeadDetail) {
@@ -51,6 +63,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
   const mine = lead.owner_id === null || lead.owner_id === me.id || me.permissions.includes("crm.records.reassign");
   const closed = lead.status === "descartado" || lead.status === "duplicado";
   const steps = journey(lead);
+  const response = firstResponse(lead);
 
   return (
     <ToneScope tone={closed ? "mute" : statusTone(lead.status)}>
@@ -130,9 +143,23 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
 
       <LeadDuplicates lead={lead} canAct={mine} />
 
-      <section className="mb-5 grid grid-cols-2 gap-3">
+      {!closed && lead.unclassified.length > 0 && (
+        <p className="mb-5 flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-fg-2" data-testid="lead-unclassified">
+          <Tags size={15} className="text-fg-3" />
+          Falta clasificar {missingText(lead.unclassified)}. Los pide la calificación; puedes completarlos ahí o con Editar.
+        </p>
+      )}
+
+      <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <TintTile icon={Target} label={lead.bant ? "Puntaje BANT" : "Puntaje"} value={`${lead.score} / 100`} note={lead.score >= 70 ? "Muy probable" : lead.score >= 40 ? "Interés medio" : "Interés bajo"} info={<p>Al registrarlo se calcula según los datos que dejó; al calificarlo pasa a ser la suma de las cuatro respuestas BANT. Una fusión conserva el puntaje más alto.</p>} />
         <TintTile icon={Users} label="Responsable" value={<span className="text-[16px]">{lead.owner ? shortName(lead.owner.name) : "Sin asignar"}</span>} note={lead.owner ? undefined : "En la cola comercial"} info={<p>Asesor dueño del lead. Lo fija quien lo toma de la cola o la gerencia al asignarlo.</p>} />
+        <TintTile
+          icon={Timer}
+          label="Primera respuesta"
+          value={<span className={cn("text-[16px]", response.late && "text-bad")}>{response.value}</span>}
+          note={response.note}
+          info={<p>Minutos desde que se asignó hasta el primer contacto con el cliente: una llamada, mensaje, correo o reunión registrados. Si nadie lo ha despachado, cuenta el plazo para asignarlo. Los plazos se cambian en Leads › Ajustes.</p>}
+        />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -209,6 +236,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
           options={activityOptions}
           showRelation={false}
           empty="Sin llamadas, mensajes ni reuniones todavía."
+          composer={activityOptions && mine && !closed ? <LeadQuickLog lead={{ code: lead.code, name: lead.name }} options={activityOptions} /> : undefined}
           action={activityOptions && mine ? <ActivityCreateAction options={activityOptions} preset={{ type: "lead", code: lead.code, name: lead.name }} label="Actividad" size="sm" variant="secondary" /> : undefined}
         />
         <RecordHistory events={lead.history} current={lead.code} translate={statusLabel} />

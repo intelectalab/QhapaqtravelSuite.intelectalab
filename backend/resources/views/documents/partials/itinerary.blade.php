@@ -2,7 +2,7 @@
     <div class="day">
         <table class="day-head">
             <tr>
-                <td class="day-no"><span>Día {{ $day['number'] }}</span></td>
+                <td class="day-no"><span>{{ \App\Domain\Documents\Support\DocumentFormat::text('comun.dia', ['n' => $day['number']], $locale ?? 'es') }}</span></td>
                 <td class="day-title">{{ $day['title'] }}</td>
             </tr>
         </table>

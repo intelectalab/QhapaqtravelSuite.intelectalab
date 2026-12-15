@@ -9,7 +9,7 @@ import { TextField } from "@/components/ui/TextField";
 import { PersonNameFields } from "@/features/crm/PersonNameFields";
 import { TIME_ZONE } from "@/lib/format";
 import { guessPersonName } from "@/lib/person-name";
-import { catalogOptions, destinationOptions, productOptions, type Advisor, type CrmCatalogs, type LeadDetail } from "@/lib/leads";
+import { classifiedCode, classifiedOptions, destinationOptions, productOptions, type Advisor, type CrmCatalogs, type LeadDetail } from "@/lib/leads";
 
 export interface LeadDefaults {
   name?: string | null;
@@ -30,9 +30,11 @@ export function FormSection({ title, children }: { title: string; children: Reac
   );
 }
 
-export function LeadFields({ catalogs, advisors, lead, defaults, autoFocus = false }: { catalogs: CrmCatalogs; advisors: Advisor[]; lead?: LeadDetail; defaults?: LeadDefaults; autoFocus?: boolean }) {
+export function LeadFields({ catalogs, advisors, lead, defaults, autoFocus = false, requireClassification = false }: { catalogs: CrmCatalogs; advisors: Advisor[]; lead?: LeadDetail; defaults?: LeadDefaults; autoFocus?: boolean; requireClassification?: boolean }) {
   const canAssign = useCan("crm.records.reassign");
   const legacyDestination = lead && !lead.destination_id && lead.destination ? lead.destination : null;
+  const placeholder = requireClassification ? "Elegir" : "Sin clasificar";
+  const optional = !requireClassification;
 
   return (
     <>
@@ -47,12 +49,13 @@ export function LeadFields({ catalogs, advisors, lead, defaults, autoFocus = fal
       </FormSection>
       <FormSection title="Cómo llegó">
         <div className="grid grid-cols-2 gap-3">
-          <SelectField label="Fuente" name="source" options={catalogOptions(catalogs.lead_source)} defaultValue={lead?.codes.source ?? defaults?.source} placeholder="Elegir" />
-          <SelectField label="Canal" name="channel" options={catalogOptions(catalogs.lead_channel)} defaultValue={lead?.codes.channel ?? defaults?.channel} placeholder="Elegir" />
+          <SelectField label="Fuente" name="source" options={classifiedOptions(catalogs.lead_source)} defaultValue={classifiedCode(lead?.codes.source ?? defaults?.source)} placeholder={placeholder} clearable={optional} />
+          <SelectField label="Canal" name="channel" options={classifiedOptions(catalogs.lead_channel)} defaultValue={classifiedCode(lead?.codes.channel ?? defaults?.channel)} placeholder={placeholder} clearable={optional} />
         </div>
+        {optional && <p className="-mt-1 text-[12.5px] text-fg-3">Si aún no lo sabes, déjalo así: el lead queda sin clasificar y lo completas al calificarlo.</p>}
       </FormSection>
       <FormSection title="Qué busca">
-        <SelectField label="Interés" name="interest" options={catalogOptions(catalogs.lead_interest)} defaultValue={lead?.codes.interest} placeholder="Elegir" />
+        <SelectField label="Interés" name="interest" options={classifiedOptions(catalogs.lead_interest)} defaultValue={classifiedCode(lead?.codes.interest)} placeholder={placeholder} clearable={optional} />
         <SelectField
           label="Destino"
           name="destination_id"
