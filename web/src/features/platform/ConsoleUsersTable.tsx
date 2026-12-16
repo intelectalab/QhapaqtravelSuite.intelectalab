@@ -150,7 +150,7 @@ export function ConsoleUsersTable({ overview }: { overview: ConsoleUsersOverview
       id: "mfa",
       header: "Código",
       wideOnly: true,
-      cell: (user) => (user.has_mfa ? <span className="inline-flex items-center gap-1.5 text-[13px] text-ok"><ShieldCheck size={15} />Configurado</span> : <span className="inline-flex items-center gap-1.5 text-[13px] text-fg-3"><ShieldOff size={15} />Pendiente</span>),
+      cell: (user) => (user.mfa_exempt ? <span className="inline-flex items-center gap-1.5 text-[13px] text-warn" title="Entra solo con correo y contraseña. La excepción se quita desde el servidor."><KeyRound size={15} />Sin código</span> : user.has_mfa ? <span className="inline-flex items-center gap-1.5 text-[13px] text-ok"><ShieldCheck size={15} />Configurado</span> : <span className="inline-flex items-center gap-1.5 text-[13px] text-fg-3"><ShieldOff size={15} />Pendiente</span>),
     },
     { id: "login", header: "Último ingreso", wideOnly: true, cell: (user) => <span className="text-[12.5px] text-fg-2">{user.last_login_at ? formatDateTime(user.last_login_at) : "Nunca"}</span> },
     {

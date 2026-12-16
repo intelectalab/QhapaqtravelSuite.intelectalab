@@ -51,7 +51,7 @@ final class PlatformSession
         }
 
         $plain = Str::random(48);
-        $withCode = $user->roleName() === PlatformUser::SUPER_ADMIN || app(MfaPolicy::class)->platform()['console'];
+        $withCode = ! $user->isMfaExempt() && ($user->roleName() === PlatformUser::SUPER_ADMIN || app(MfaPolicy::class)->platform()['console']);
         $token = $user->tokens()->create([
             'tenant_id' => null,
             'name' => 'plataforma',
@@ -66,7 +66,7 @@ final class PlatformSession
             $token->forceFill(['mfa_verified_at' => now()])->save();
             $this->lockout->clear($lockKey);
             $user->forceFill(['last_login_at' => now()])->save();
-            $this->log('Sesión de plataforma', $user->email, 'login', after: 'Sin código', actor: $user);
+            $this->log('Sesión de plataforma', $user->email, 'login', after: $user->isMfaExempt() ? 'Sin código (cuenta exenta)' : 'Sin código', actor: $user);
         }
 
         return ['token' => $token->getKey().'|'.$plain, 'token_type' => 'Bearer', 'mfa_required' => $withCode, 'mfa_enrolled' => $user->hasMfa(), 'home' => $user->home()];

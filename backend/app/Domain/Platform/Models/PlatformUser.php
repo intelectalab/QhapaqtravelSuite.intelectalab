@@ -29,7 +29,13 @@ final class PlatformUser extends Authenticatable
             'password' => 'hashed',
             'mfa_secret' => 'encrypted',
             'last_login_at' => 'immutable_datetime',
+            'mfa_exempt' => 'boolean',
         ];
+    }
+
+    public function isMfaExempt(): bool
+    {
+        return (bool) $this->mfa_exempt;
     }
 
     public function isActive(): bool

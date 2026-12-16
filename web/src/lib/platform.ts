@@ -47,6 +47,7 @@ export interface ConsoleUser {
   role_label: string;
   status: "invitado" | "activo" | "inactivo";
   has_mfa: boolean;
+  mfa_exempt: boolean;
   last_login_at: string | null;
   invitation_expires_at: string | null;
   is_me: boolean;

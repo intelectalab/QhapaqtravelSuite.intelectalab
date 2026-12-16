@@ -211,6 +211,7 @@ final class ConsoleUsers
             'role_label' => $user->roleLabel(),
             'status' => $user->status,
             'has_mfa' => $user->hasMfa(),
+            'mfa_exempt' => $user->isMfaExempt(),
             'last_login_at' => $user->last_login_at?->toIso8601String(),
             'invitation_expires_at' => $pending ? Carbon::parse($pending->expires_at)->toIso8601String() : null,
             'is_me' => $user->getKey() === $viewer->getKey(),
