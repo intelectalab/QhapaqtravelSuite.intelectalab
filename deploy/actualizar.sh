@@ -94,13 +94,15 @@ if cambio '^web/'; then
   cambio '^web/package(-lock)?\.json$' && INSTALAR="npm ci --include=dev --no-audit --no-fund"
   rm -rf "$APP_DIR/web/.next-nueva" "$APP_DIR/web/.next-tipos-anteriores"
   [ -d "$APP_DIR/web/.next/types" ] && mv "$APP_DIR/web/.next/types" "$APP_DIR/web/.next-tipos-anteriores"
-  dc stop clamav queue </dev/null
-  if ! dc run --rm --no-deps -e NODE_ENV=development -e HOME=/tmp -e NEXT_DIST_DIR=.next-nueva -e NODE_OPTIONS=--max-old-space-size=3072 web sh -c "$INSTALAR && NODE_ENV=production npm run build" </dev/null; then
+  PESADOS=(queue)
+  con_antivirus && PESADOS+=(clamav)
+  dc stop "${PESADOS[@]}" </dev/null
+  if ! compilar_web -e NEXT_DIST_DIR=.next-nueva web-build sh -c "$INSTALAR && NODE_ENV=production npm run build" </dev/null; then
     [ -d "$APP_DIR/web/.next-tipos-anteriores" ] && mv "$APP_DIR/web/.next-tipos-anteriores" "$APP_DIR/web/.next/types"
-    dc up -d clamav queue </dev/null
+    dc up -d "${PESADOS[@]}" </dev/null
     falla "La web no compiló. La versión anterior sigue funcionando; la base ya está migrada (copia en $COPIA)."
   fi
-  dc up -d clamav queue </dev/null
+  dc up -d "${PESADOS[@]}" </dev/null
   rm -rf "$APP_DIR/web/.next-tipos-anteriores" "$APP_DIR/web/.next-anterior"
   [ -d "$APP_DIR/web/.next" ] && mv "$APP_DIR/web/.next" "$APP_DIR/web/.next-anterior"
   mv "$APP_DIR/web/.next-nueva" "$APP_DIR/web/.next"

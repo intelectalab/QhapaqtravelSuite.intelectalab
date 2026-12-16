@@ -30,9 +30,20 @@ x-php: &php
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }
 
+x-web: &web
+  image: node:22-alpine
+  user: "${APP_UID}:${APP_GID}"
+  working_dir: /app
+  volumes: [ "./web:/app" ]
+  env_file: [ ./web/.env.production.local ]
+  environment:
+    NODE_ENV: production
+    NEXT_TELEMETRY_DISABLED: "1"
+
 services:
   api:
     <<: *php
+    mem_limit: ${KIPU_MEM_API:-1g}
     healthcheck:
       test: ["CMD-SHELL", "SCRIPT_NAME=/status SCRIPT_FILENAME=/status REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 >/dev/null || exit 1"]
       interval: 10s
@@ -41,6 +52,7 @@ services:
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
+    mem_limit: 64m
     ports: [ "127.0.0.1:${API_PORT}:80" ]
     volumes:
       - ./backend:/var/www/backend:ro
@@ -51,36 +63,39 @@ services:
     <<: *php
     user: "${APP_UID}:${APP_GID}"
     command: php artisan horizon
+    mem_limit: ${KIPU_MEM_QUEUE:-1g}
 
   scheduler:
     <<: *php
     user: "${APP_UID}:${APP_GID}"
     command: php artisan schedule:work
+    mem_limit: ${KIPU_MEM_SCHEDULER:-512m}
 
   reverb:
     <<: *php
     user: "${APP_UID}:${APP_GID}"
     command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    mem_limit: 256m
     ports: [ "127.0.0.1:${REVERB_HOST_PORT}:8080" ]
 
   web:
-    image: node:22-alpine
+    <<: *web
     restart: unless-stopped
-    user: "${APP_UID}:${APP_GID}"
-    working_dir: /app
+    mem_limit: ${KIPU_MEM_WEB:-768m}
     command: npm run start -- -H 0.0.0.0 -p 3000
-    volumes: [ "./web:/app" ]
-    env_file: [ ./web/.env.production.local ]
-    environment:
-      NODE_ENV: production
-      NEXT_TELEMETRY_DISABLED: "1"
     ports: [ "127.0.0.1:${WEB_PORT}:3000" ]
     depends_on: [ nginx ]
+
+  web-build:
+    <<: *web
+    profiles: [ "build" ]
+    mem_limit: ${KIPU_MEM_BUILD:-3584m}
 
   postgres:
     build: { context: ./docker/postgres }
     image: kipucontrol/postgres:17
     restart: unless-stopped
+    mem_limit: ${KIPU_MEM_POSTGRES:-768m}
     command: ["postgres", "-c", "archive_mode=on", "-c", "archive_command=pgbackrest --stanza=kipucontrol archive-push %p", "-c", "archive_timeout=300"]
     environment:
       POSTGRES_DB: kipucontrol
@@ -103,6 +118,7 @@ services:
     build: { context: ./docker/pgbackrest }
     image: kipucontrol/pgbackrest:17
     restart: unless-stopped
+    mem_limit: 512m
     environment:
       APP_UID: "${APP_UID}"
       PGBACKREST_STANZA: kipucontrol
@@ -118,6 +134,7 @@ services:
   redis:
     image: redis:8
     restart: unless-stopped
+    mem_limit: 320m
     command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
     volumes: [ "redis_data:/data" ]
     healthcheck:
@@ -130,6 +147,7 @@ services:
   storage:
     image: rustfs/rustfs:latest
     restart: unless-stopped
+    mem_limit: 384m
     command: /data
     environment:
       RUSTFS_ACCESS_KEY: "${STORAGE_ACCESS_KEY}"
@@ -158,6 +176,8 @@ services:
   clamav:
     image: clamav/clamav:1.4
     restart: unless-stopped
+    profiles: [ "antivirus" ]
+    mem_limit: 1536m
     volumes: [ "clamav_data:/var/lib/clamav" ]
 
 networks:

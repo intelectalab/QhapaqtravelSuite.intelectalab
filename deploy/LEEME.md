@@ -22,6 +22,20 @@ El servidor es compartido. Estos scripts solo crean cosas nuevas de KipuControl:
 
 No tocan los demás proyectos.
 
+## Servidor nuevo: kipucontrol.com
+
+Desde el 16 dic KipuControl se muda a otro servidor (109.199.110.100), compartido con CitasPro360 y otros sistemas. Ahí se entra con `ssh root@109.199.110.100` y la línea cambia a `root@vmi3147716:~#`. Los mismos scripts sirven en los dos servidores; lo propio de cada uno está en `/etc/kipucontrol/sitio.conf` (solo root). En el nuevo:
+
+```
+KIPU_DOMINIO=kipucontrol.com
+KIPU_OTROS_SITIOS="citaspro360.com crm.intelectalab.com gestionahub.intelectalab.com"
+KIPU_ANTIVIRUS=no
+KIPU_MEMORIA_NODE=2560
+KIPU_MEM_BUILD=3g
+```
+
+Sin ese archivo (licoria), los scripts usan `kipucontrol.intelectalab.com`, los sitios de licoria y el antivirus encendido. Cada contenedor tiene límite de memoria; la web se compila en el contenedor aparte `web-build`. Con `instalar.sh --mudanza` se instala sin datos de ejemplo, para traer después la base con `restaurar.sh`.
+
 ## Cada vez que quieras publicar lo nuevo
 
 **1. En tu PC (GitHub Desktop):** haz commit y push de tus cambios.

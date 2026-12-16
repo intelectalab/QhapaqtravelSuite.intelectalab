@@ -1,14 +1,22 @@
 #!/bin/bash
 set -euo pipefail
 
-DOMINIO="kipucontrol.intelectalab.com"
+SITIO_CONF="${KIPU_SITIO_CONF:-/etc/kipucontrol/sitio.conf}"
+if [ -f "$SITIO_CONF" ]; then
+  set -a
+  . "$SITIO_CONF"
+  set +a
+fi
+DOMINIO="${KIPU_DOMINIO:-kipucontrol.intelectalab.com}"
+ANTIVIRUS="${KIPU_ANTIVIRUS:-si}"
+MEMORIA_NODE="${KIPU_MEMORIA_NODE:-3072}"
 APP_DIR="${KIPU_APP_DIR:-/var/www/kipucontrol}"
 APP_USER="kipucontrol"
 SECRETOS="${KIPU_SECRETOS:-$APP_DIR/deploy/servidor.env}"
 RESPALDOS="${KIPU_RESPALDOS:-/var/backups/kipucontrol}"
 NGINX_SITIO="/etc/nginx/sites-available/kipucontrol.conf"
 WEBROOT_CERT="/var/www/letsencrypt"
-OTROS_SITIOS=(citas.intelectalab.com cursos.intelectalab.com edunova.intelectalab.com gestionproyectos.intelectalab.com epsoftware.intelectalab.com gestor.eggp.edu.pe app.licoria.pe)
+read -r -a OTROS_SITIOS <<<"${KIPU_OTROS_SITIOS:-citas.intelectalab.com cursos.intelectalab.com edunova.intelectalab.com gestionproyectos.intelectalab.com epsoftware.intelectalab.com gestor.eggp.edu.pe app.licoria.pe}"
 
 paso() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 aviso() { printf '\033[1;33m   %s\033[0m\n' "$*"; }
@@ -16,11 +24,19 @@ listo() { printf '\033[1;32m   %s\033[0m\n' "$*"; }
 falla() { printf '\033[1;31m   %s\033[0m\n' "$*" >&2; exit 1; }
 
 exigir_root() {
-  [ "$(id -u)" -eq 0 ] || falla "Corre este script como root (en el servidor entras como root con ssh licoria)."
+  [ "$(id -u)" -eq 0 ] || falla "Corre este script como root."
+}
+
+con_antivirus() {
+  [ "$ANTIVIRUS" = "si" ]
 }
 
 dc() {
-  COMPOSE_FILE="${KIPU_COMPOSE_FILE:-$APP_DIR/docker-compose.prod.yml}" docker compose --project-directory "$APP_DIR" --env-file "$SECRETOS" "$@"
+  COMPOSE_PROFILES="$(con_antivirus && echo antivirus || true)" COMPOSE_FILE="${KIPU_COMPOSE_FILE:-$APP_DIR/docker-compose.prod.yml}" docker compose --project-directory "$APP_DIR" --env-file "$SECRETOS" "$@"
+}
+
+compilar_web() {
+  dc run --rm --no-deps -e NODE_ENV=development -e HOME=/tmp -e "NODE_OPTIONS=--max-old-space-size=$MEMORIA_NODE" "$@"
 }
 
 como_app() {

@@ -2,6 +2,9 @@
 set -euo pipefail
 . "$(dirname "$(readlink -f "$0")")/comun.sh"
 
+MUDANZA=false
+[ "${1:-}" = "--mudanza" ] && MUDANZA=true
+
 exigir_root
 id "$APP_USER" >/dev/null 2>&1 || falla "No existe el usuario $APP_USER. Sigue primero los pasos previos de deploy/LEEME.md."
 [ -d "$APP_DIR/.git" ] || falla "No encuentro el repositorio en $APP_DIR. Sigue primero los pasos previos de deploy/LEEME.md."
@@ -74,6 +77,7 @@ rellenar() {
       -e "s|__WEB_PORT__|$WEB_PORT|g" \
       -e "s|__REVERB_HOST_PORT__|$REVERB_HOST_PORT|g" \
       -e "s|__STORAGE_PORT__|$STORAGE_PORT|g" \
+      -e "s|__ANTIVIRUS__|$(con_antivirus && echo clamav || echo fake)|g" \
       "$APP_DIR/deploy/plantillas/$1"
 }
 
@@ -100,7 +104,10 @@ dc build api postgres pgbackrest
 
 paso "Base de datos, Redis, archivos y antivirus"
 dc up -d --wait postgres redis
-dc up -d storage clamav
+dc up -d storage
+if con_antivirus; then
+  dc up -d clamav
+fi
 dc --profile init run --rm storage-init
 
 paso "Dependencias de la API"
@@ -110,18 +117,23 @@ if ! grep -q '^APP_KEY=base64:' "$APP_DIR/backend/.env"; then
 fi
 
 paso "Web compilada para producción"
-dc run --rm --no-deps -e NODE_ENV=development -e HOME=/tmp web sh -c "npm ci --include=dev --no-audit --no-fund && NODE_ENV=production npm run build" </dev/null
+compilar_web web-build sh -c "npm ci --include=dev --no-audit --no-fund && NODE_ENV=production npm run build" </dev/null
 
 paso "Arranque de la API"
 dc up -d --wait api
 dc up -d nginx
 
-paso "Esquema y datos de ejemplo"
-artisan migrate --database=pgsql_owner --force
-artisan db:seed --database=pgsql_owner --force
-artisan tenant:sequences
-artisan tenant:jobs
-artisan finance:service-payables
+if [ "$MUDANZA" = true ]; then
+  paso "Esquema vacío (los datos llegan con restaurar.sh)"
+  artisan migrate --database=pgsql_owner --force
+else
+  paso "Esquema y datos de ejemplo"
+  artisan migrate --database=pgsql_owner --force
+  artisan db:seed --database=pgsql_owner --force
+  artisan tenant:sequences
+  artisan tenant:jobs
+  artisan finance:service-payables
+fi
 artisan optimize:clear
 
 paso "Copia continua"
@@ -161,6 +173,11 @@ listo "API: $api"
 revisar_otros_sitios "$FOTO"
 
 paso "Listo"
+if [ "$MUDANZA" = true ]; then
+  echo "   Falta traer los datos: bash $APP_DIR/deploy/restaurar.sh diaria <volcado .dump dentro de ${RESPALDOS_PLATAFORMA:-$RESPALDOS/plataforma}>"
+  echo "   Para actualizar en adelante: bash $APP_DIR/deploy/actualizar.sh"
+  exit 0
+fi
 echo "   Entra a https://$DOMINIO/login."
 echo "   La contraseña de los usuarios de ejemplo y la llave del segundo paso están en $SECRETOS"
 echo "   (DEMO_PASSWORD y DEMO_TOTP_SECRET). Míralas con: grep DEMO_ $SECRETOS"
