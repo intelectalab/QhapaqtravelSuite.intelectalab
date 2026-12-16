@@ -41,6 +41,7 @@ function ReportPanel({ row, methods, today }: { row: PortalInstallment; methods:
       submitLabel="Enviar para validación"
       action={reportPayment.bind(null, row.code)}
       initial={initial}
+      successToast="Pago enviado. Te avisaremos cuando la agencia lo valide."
     >
       {() => (
         <>

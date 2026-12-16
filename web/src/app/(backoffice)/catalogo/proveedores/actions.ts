@@ -11,8 +11,7 @@ const ref = (form: FormData) => encodeURIComponent(String(form.get("ref") ?? "")
 async function run(path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>, failure: string): Promise<StepResult> {
   const result = await sendStep(path, method, body, failure);
   if (result.done) {
-    revalidatePath("/catalogo/proveedores", "layout");
-    revalidatePath("/catalogo/servicios", "layout");
+    revalidatePath("/", "layout");
   }
   return result;
 }
@@ -23,7 +22,7 @@ export async function createProvider(_state: StepResult & { ref?: string }, form
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos crear el proveedor.", done: false };
   }
-  revalidatePath("/catalogo/proveedores", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, ref: result.data.ref };
 }
 

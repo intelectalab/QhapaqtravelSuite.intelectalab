@@ -13,8 +13,7 @@ const PORTAL_SOURCES: Record<string, { path: string; approve: string; reject: st
 
 function refresh(result: StepResult): StepResult {
   if (result.done) {
-    revalidatePath("/aprobaciones");
-    revalidatePath("/dashboard");
+    revalidatePath("/", "layout");
   }
   return result;
 }

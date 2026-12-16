@@ -6,7 +6,7 @@ import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 import { apiFetch } from "@/lib/server/api";
 
 function refresh<T extends { done?: boolean; ok?: boolean }>(result: T): T {
-  if (result.done || result.ok) revalidatePath("/admin/respaldos", "layout");
+  if (result.done || result.ok) revalidatePath("/", "layout");
   return result;
 }
 

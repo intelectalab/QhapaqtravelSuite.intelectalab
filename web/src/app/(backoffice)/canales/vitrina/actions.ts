@@ -30,18 +30,18 @@ export async function saveListing(_state: StepResult, form: FormData): Promise<S
   const result = code
     ? await sendStep(`/channels/showcase/listings/${encodeURIComponent(code)}`, "PATCH", { ...listingBody(form), action: "editar" }, "No pudimos guardar la publicación.")
     : await sendStep("/channels/showcase/listings", "POST", { ...listingBody(form), own_content: form.get("own_content") === "1" }, "No pudimos enviar la publicación a revisión.");
-  if (result.done) revalidatePath("/canales/vitrina");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
 export async function toggleListing(_state: StepResult, form: FormData): Promise<StepResult> {
   const result = await sendStep(`/channels/showcase/listings/${encodeURIComponent(text(form, "code"))}`, "PATCH", { action: text(form, "action") }, "No pudimos cambiar la publicación.");
-  if (result.done) revalidatePath("/canales/vitrina");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
 export async function markAttendance(_state: StepResult, form: FormData): Promise<StepResult> {
   const result = await sendStep(`/channels/showcase/bookings/${encodeURIComponent(text(form, "code"))}/attendance`, "POST", { status: text(form, "status") }, "No pudimos marcar la asistencia.");
-  if (result.done) revalidatePath("/canales/vitrina");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }

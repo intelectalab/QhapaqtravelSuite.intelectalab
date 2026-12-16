@@ -17,18 +17,19 @@ function plataformaVale(): array
     return test()->postJson('/api/v1/finance/gift-cards', ['amount' => '200.00', 'currency' => 'USD', 'recipient_name' => 'Ana Torres', 'recipient_email' => 'ana@example.com'], critical())->assertOk()->json('data');
 }
 
-it('O2: las 14 reglas de plan están en el catálogo, en la matriz y en las reglas de la agencia con su plan mínimo', function () {
+it('O2: las 15 reglas de plan están en el catálogo, en la matriz y en las reglas de la agencia con su plan mínimo', function () {
     $platform = DB::connection('pgsql_platform');
     $matrix = $platform->table('plan_rule_entitlements')->whereIn('rule_code', PlanFeatureRules::codes())->pluck('min_plan', 'rule_code')->all();
 
-    expect(PlanFeatureRules::codes())->toHaveCount(14)
-        ->and($matrix)->toHaveCount(14)
+    expect(PlanFeatureRules::codes())->toHaveCount(15)
+        ->and($matrix)->toHaveCount(15)
         ->and($matrix['R-AI-ASSISTANT'])->toBe('Starter')
+        ->and($matrix['R-AI-HELP'])->toBe('Starter')
         ->and($matrix['R-CORP-PORTAL'])->toBe('Professional')
         ->and($matrix['R-GIFT-CARDS'])->toBe('Professional')
         ->and($matrix['R-AI-INSIGHTS'])->toBe('Enterprise')
-        ->and(collect($matrix)->countBy()->all())->toBe(['Starter' => 3, 'Professional' => 6, 'Enterprise' => 5])
-        ->and(withinTenant(tenantA(), fn () => DB::table('sys_booking_rules')->whereIn('code', PlanFeatureRules::codes())->count()))->toBe(14);
+        ->and(collect($matrix)->countBy()->all())->toBe(['Starter' => 4, 'Professional' => 6, 'Enterprise' => 5])
+        ->and(withinTenant(tenantA(), fn () => DB::table('sys_booking_rules')->whereIn('code', PlanFeatureRules::codes())->count()))->toBe(15);
 
     actingAsPlatform();
     $codes = collect($this->getJson('/api/v1/platform/plan-rules')->assertOk()->json('data.groups'))->flatMap(fn (array $group) => collect($group['rules'])->pluck('code'));

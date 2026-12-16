@@ -16,7 +16,7 @@ const rates = (form: FormData, field = "product") => `/catalog/products/${encode
 
 async function run(path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>, failure: string): Promise<StepResult> {
   const result = await sendStep(path, method, body, failure);
-  if (result.done) revalidatePath("/catalogo/tarifas", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 

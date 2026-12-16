@@ -19,8 +19,7 @@ async function send(path: string, body: Record<string, unknown>, method: "POST" 
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar la actividad.", done: false };
   }
-  revalidatePath("/crm", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 
@@ -58,14 +57,13 @@ export async function logActivity(input: { type: string; result: string; ago_min
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos registrar la actividad.", done: false };
   }
-  revalidatePath("/crm", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true, code: result.data?.code };
 }
 
 export async function createConversationActivity(_state: ActivityState, form: FormData): Promise<ActivityState> {
   const state = await send(`/inbox/conversations/${encodeURIComponent(value(form, "conversation") ?? "")}/activities`, activityBody(form));
-  if (state.done) revalidatePath("/inbox", "layout");
+  if (state.done) revalidatePath("/", "layout");
   return state;
 }
 

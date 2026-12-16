@@ -16,7 +16,7 @@ import { TextField } from "@/components/ui/TextField";
 import { ToneScope } from "@/components/ui/Tinted";
 import { ADMIN_INITIAL, type Adapter, type AdminActionState, type ConnectionTestLog, type IntegrationError, type IntegrationsOverview, type ScheduledJob } from "@/lib/admin";
 import { cn } from "@/lib/cn";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, plural } from "@/lib/format";
 import type { Tone } from "@/lib/tone";
 import { RISE } from "./AdminParts";
 
@@ -277,7 +277,7 @@ const waitLabel = (seconds: number) => (seconds < 60 ? `${seconds} s` : seconds 
 export function SchedulerCard({ scheduler }: { scheduler: NonNullable<IntegrationsOverview["scheduler"]> }) {
   const items = [
     { label: "En curso o en cola", value: String(scheduler.queued), note: scheduler.oldest_queued_at ? `Desde ${formatDateTime(scheduler.oldest_queued_at, false)}` : "Nada pendiente", tip: "Ejecuciones de tu agencia que ya se encolaron y aún no terminan." },
-    { label: "Workers", value: scheduler.workers === null ? "Sin datos" : `${scheduler.workers} activos`, note: "Compartidos por la plataforma", tip: "Procesos que atienden las colas en este momento, según el supervisor de colas." },
+    { label: "Workers", value: scheduler.workers === null ? "Sin datos" : plural(scheduler.workers, "activo", "activos"), note: "Compartidos por la plataforma", tip: "Procesos que atienden las colas en este momento, según el supervisor de colas." },
     { label: "Zona horaria", value: scheduler.timezone.replace("America/", "").replace("_", " "), note: scheduler.next_run_at ? `Próxima: ${formatDateTime(scheduler.next_run_at, false)}` : "Sin próximas ejecuciones", tip: "Las programaciones se calculan con la zona horaria de la agencia." },
     { label: "En pausa", value: String(scheduler.paused), note: "No se ejecutan hasta reanudarlos", tip: "Procesos programados que alguien pausó." },
   ];

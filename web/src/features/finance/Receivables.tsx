@@ -77,7 +77,7 @@ function PickedPaymentFields({ rows, methods, today, usdRate }: { rows: Receivab
   const row = rows.find((item) => item.code === code);
   return (
     <>
-      <SelectField label="Cuota" name="receivable_id" searchable options={rows.map((item) => ({ value: item.code, label: `${item.code} · ${item.client.name} · saldo ${formatMoney(item.balance, item.currency)}` }))} placeholder="Busca la cuota que se paga" onChange={setCode} />
+      <SelectField label="Cuota" name="receivable_id" searchable options={rows.map((item) => ({ value: item.code, label: `${item.client.name} · saldo ${formatMoney(item.balance, item.currency)}`, hint: `${item.code} · ${item.reservation.code} · ${item.concept} · vence ${formatDate(item.due_date)}` }))} placeholder="Busca la cuota que se paga" onChange={setCode} />
       {row ? <PaymentFields key={row.code} row={row} methods={methods} today={today} usdRate={usdRate} /> : <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-3">Elige la cuota para ver su saldo y registrar el pago.</p>}
     </>
   );

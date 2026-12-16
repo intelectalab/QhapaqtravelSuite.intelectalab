@@ -6,7 +6,7 @@ import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 function refresh(result: StepResult): StepResult {
-  if (result.done) revalidatePath("/marketing/recuperacion");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 

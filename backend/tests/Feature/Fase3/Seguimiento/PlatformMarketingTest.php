@@ -2,13 +2,10 @@
 
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Platform\Models\PlatformUser;
-use App\Domain\Platform\Support\PayloadWebhook;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Illuminate\Testing\TestResponse;
 
 require_once __DIR__.'/SeguimientoHelpers.php';
 
@@ -33,28 +30,6 @@ function segSecondSuperAdmin(): void
         return $token->getKey().'|'.$secret;
     });
     useToken($plain);
-}
-
-function segPayload(array $body, ?string $secret = 'payload-secreto-de-prueba', ?int $timestamp = null): TestResponse
-{
-    if (app(PayloadWebhook::class)->secret() !== 'payload-secreto-de-prueba') {
-        app(PayloadWebhook::class)->storeSecret('payload-secreto-de-prueba', (string) platformUser()->getKey());
-    }
-    $raw = json_encode($body);
-    $ts = (string) ($timestamp ?? time());
-
-    return test()->call('POST', '/api/v1/platform/blog/webhooks/payload', [], [], [], [
-        'CONTENT_TYPE' => 'application/json',
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_KIPU_TIMESTAMP' => $ts,
-        'HTTP_X_KIPU_SIGNATURE' => 'sha256='.hash_hmac('sha256', $ts.'.'.$raw, (string) $secret),
-        'HTTP_IDEMPOTENCY_KEY' => 'payload-'.Str::uuid(),
-    ], $raw);
-}
-
-function segPost(array $overrides = []): array
-{
-    return ['event' => 'published', 'post' => [...['id' => '66f1a0c2e4b0a1d2c3f40001', 'slug' => 'free-tours-en-lima-guia', 'title' => 'Free tours en Lima: guía completa', 'excerpt' => 'Todo lo que necesitas saber.', 'focus_keyword' => 'free tours en lima', 'status' => 'published', 'word_count' => 1640, 'published_at' => '2026-09-20T11:00:00Z', 'canonical_url' => 'https://rutaslibres.pe/blog/free-tours-en-lima-guia'], ...$overrides]];
 }
 
 it('SEG-04 plataforma: la etiqueta nace en borrador, va a revisión y la aprueba otro Super Admin', function () {
@@ -107,48 +82,6 @@ it('muestra visitas de la vitrina por agencia', function () {
     expect($top)->not->toBeNull()->and($top['conversions'])->toBe(9)->and($top['trend'])->toHaveCount(14);
 
     expect($this->getJson('/api/v1/platform/analytics/web/overview?days=30&site=blog')->assertOk()->json('data.kpis.visits'))->toBe(50);
-});
-
-it('BLG-03: el webhook firmado de Payload sincroniza el índice y rechaza firmas inválidas y artículos cortos', function () {
-    segPayload(segPost())->assertOk()->assertJsonPath('data.status', 'publicado')->assertJsonPath('data.created', true);
-    expect(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('payload_id', '66f1a0c2e4b0a1d2c3f40001')->value('status'))->toBe('publicado');
-
-    expect(segPayload(segPost(), 'otra-clave'))->toBeApiError(401, 'WEBHOOK_SIGNATURE');
-    expect(segPayload(segPost(), timestamp: time() - 3600))->toBeApiError(401, 'WEBHOOK_SIGNATURE');
-    expect(segPayload(segPost(['id' => '66f1a0c2e4b0a1d2c3f40009', 'slug' => 'articulo-corto', 'word_count' => 700])))->toBeApiError(422, 'VT-13');
-    expect(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('payload_id', '66f1a0c2e4b0a1d2c3f40009')->exists())->toBeFalse();
-
-    segPayload(['event' => 'unpublished', 'post' => segPost()['post']])->assertOk()->assertJsonPath('data.status', 'borrador');
-
-    actingAsPlatform();
-    $status = $this->getJson('/api/v1/platform/blog/sync-status')->assertOk()->json('data');
-    expect($status['kpis']['synced'])->toBe(1)->and($status['last_webhook']['ok'])->toBeTrue()->and($status['configured'])->toBeTrue();
-});
-
-it('BLG-03: el índice de Payload solo lista y toma artículos de Rutas Libres', function () {
-    actingAsPlatform();
-    $kipu = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('site', 'kipucontrol')->value('slug');
-    $listed = collect($this->getJson('/api/v1/platform/blog/sync-status')->assertOk()->json('data.posts'))->pluck('slug');
-
-    expect($kipu)->not->toBeNull()->and($listed)->not->toContain($kipu);
-    expect(segPayload(segPost(['id' => '66f1a0c2e4b0a1d2c3f40077', 'slug' => $kipu])))->toBeApiError(409, 'SLUG_TAKEN');
-    expect(DB::connection('pgsql_platform')->table('platform_blog_posts')->where('slug', $kipu)->value('payload_id'))->toBeNull();
-});
-
-it('BLG-03: la vitrina sabe qué artículos vienen de Payload y la consola puede tomarlos para editarlos', function () {
-    segPayload(segPost())->assertOk();
-    $native = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('site', 'rutaslibres')->whereNull('payload_id')->where('status', 'publicado')->value('slug');
-
-    $this->getJson('/api/v1/showcase/posts/free-tours-en-lima-guia')->assertOk()->assertJsonPath('data.source', 'payload');
-    $this->getJson("/api/v1/showcase/posts/{$native}")->assertOk()->assertJsonPath('data.source', 'nativo');
-
-    actingAsPlatform();
-    $id = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('payload_id', '66f1a0c2e4b0a1d2c3f40001')->value('id');
-    $this->patchJson("/api/v1/platform/showcase/posts/{$id}", ['title' => 'Otro título para el artículo de Payload', 'body' => '## Lima a pie', 'status' => 'borrador'])->assertOk();
-    $row = DB::connection('pgsql_platform')->table('platform_blog_posts')->where('id', $id)->first();
-
-    expect($row->title)->toBe('Otro título para el artículo de Payload')->and($row->body)->toBe('## Lima a pie')->and($row->payload_id)->toBeNull()->and($row->synced_at)->toBeNull();
-    expect(collect($this->getJson('/api/v1/platform/showcase/posts')->assertOk()->json('data.items'))->firstWhere('id', $id)['source'])->toBe('nativo');
 });
 
 it('el Tenant Admin no entra a las etiquetas ni a las altas de la plataforma', function () {

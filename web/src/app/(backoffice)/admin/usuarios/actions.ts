@@ -20,7 +20,7 @@ async function send(path: string, method: "POST" | "PATCH" | "DELETE", body: Rec
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar el cambio.", done: false };
   }
-  revalidatePath("/admin/usuarios", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, warnings: result.data?.meta?.warnings };
 }
 

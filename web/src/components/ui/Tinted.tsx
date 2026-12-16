@@ -205,9 +205,9 @@ function renderTile(variant: TileVariant, { icon: Icon, label: caption, value, n
           <Icon size={18} className="relative transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-115" />
         </span>
         <p className="flex items-center rounded-[11px] bg-[color-mix(in_srgb,var(--tint)_8%,var(--surface))] px-3 text-[12px] font-semibold text-[var(--tint)] transition-colors duration-300 group-hover:bg-[color-mix(in_srgb,var(--tint)_13%,var(--surface))]">{label}</p>
-        <div className="col-span-2 flex min-h-[64px] flex-col items-start justify-center gap-1.5 rounded-[12px] bg-surface px-3.5 py-3">
-          <div className="min-w-0 text-[19px] font-bold leading-tight tracking-tight transition-transform duration-300 group-hover:translate-x-0.5">{value}</div>
-          {note && <span className="rounded-full bg-[color-mix(in_srgb,var(--tint)_12%,transparent)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--tint)] transition-[transform,background-color] duration-300 group-hover:-translate-y-0.5 group-hover:bg-[color-mix(in_srgb,var(--tint)_20%,transparent)]">{note}</span>}
+        <div className="col-span-2 flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-1.5 rounded-[12px] bg-surface px-3.5 py-3">
+          <div className="w-full min-w-0 text-[19px] font-bold leading-tight tracking-tight transition-transform duration-300 group-hover:translate-x-0.5">{value}</div>
+          {note && <span className="max-w-full rounded-full bg-[color-mix(in_srgb,var(--tint)_12%,transparent)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--tint)] transition-[transform,background-color] duration-300 group-hover:-translate-y-0.5 group-hover:bg-[color-mix(in_srgb,var(--tint)_20%,transparent)]">{note}</span>}
         </div>
       </div>
     );

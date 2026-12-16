@@ -286,6 +286,7 @@ Moderación de publicaciones y agencias; pases (crear, extender, convertir, revo
 - Se reutiliza el blog y el SEO del sitio público (spec 15) para el sitio de la agencia; aquí se agregan dominio, auditoría, redirecciones e historias con consentimiento.
 - PayPal entra como una pasarela más del módulo de pagos (spec 07) con su comisión registrada por cobro.
 - **v2.10:** el blog de la vitrina pasa a **Payload CMS 3** dentro de la app Next.js de la vitrina (`rutaslibres.pe/blog`), con base de datos propia y tours como bloques nativos. `platform_blog_posts` queda como índice sincronizado por webhook y VT-13 se valida también en Payload. Las etiquetas (GA4, GTM, Google Ads, Meta Pixel y otras), las conversiones y la vista de visitas están en la spec 24. El blog de aventuras de las agencias sigue nativo en KipuControl.
+- **15 de diciembre de 2026:** el blog de la vitrina no usa Payload CMS. Se escribe en Consola › Blog y se guarda en `platform_blog_posts` (spec 24 §11).
 
 ## 12. Supuestos y puntos a validar con negocio
 

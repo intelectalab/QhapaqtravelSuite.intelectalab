@@ -53,7 +53,7 @@ export function Select({
   const [query, setQuery] = useState("");
   const selected = options.find((option) => option.value === value);
   const visible = useMemo(
-    () => (query ? options.filter((option) => normalize(option.label).includes(normalize(query))) : options),
+    () => (query ? options.filter((option) => normalize([option.label, option.hint, option.code].filter(Boolean).join(" ")).includes(normalize(query))) : options),
     [options, query],
   );
 

@@ -1,5 +1,7 @@
 # Blog en Payload CMS, SEO, etiquetas de seguimiento y visitas (v2.10)
 
+> **Decisión del 15 de diciembre de 2026: Payload CMS no se usa.** Los blogs se escriben dentro de KipuControl: Consola › Blog para la landing y la vitrina, y Canales › Blog para cada agencia. Lo que esta especificación dice de Payload (panel, base `rutaslibres_cms`, webhook firmado, sincronización y despliegue del contenedor) queda solo como referencia. Las reglas SEO (BLG-01 a BLG-06), las etiquetas de seguimiento y las visitas siguen vigentes. Ver §11.
+
 Este módulo es nuevo en la v2.10. Junta cuatro piezas para que la vitrina **Rutas Libres** y el sitio de cada agencia puedan medir, hacer publicidad y crecer en buscadores:
 
 1. **Blog de Rutas Libres en Payload CMS.** Payload 3 se instala dentro de la misma app Next.js de la vitrina y se publica en `rutaslibres.pe/blog`. Su base de datos es propia. Los tours de KipuControl se insertan como bloques nativos (sin iframe ni widget). El blog de cada agencia sigue siendo el nativo de KipuControl (specs 15 y 22).
@@ -226,8 +228,6 @@ Igual que 3.4, sin agencia. Se calcula desde `channel_web_events` (spec 15 §3.8
 | PUT | `/api/v1/platform/tracking/conversions/{tag}/{event}` | super_admin | Mapeo de conversiones de la vitrina | — |
 | GET | `/api/v1/platform/analytics/web/overview` | super_admin | Visitas de la vitrina y el blog (`site`, `agency`) | — |
 | GET | `/api/v1/platform/analytics/web/agencies` | super_admin | Visitas, reservas y conversión por agencia | — |
-| POST | `/api/v1/platform/blog/webhooks/payload` | firma HMAC | Payload avisa la creación, publicación, despublicación o cambio de slug (BLG-03) | Idempotency-Key |
-| GET | `/api/v1/platform/blog/sync-status` | super_admin | Artículos sincronizados, pendientes y con error | — |
 
 Errores nuevos:
 - 422 `TAG_ID_INVALID`;
@@ -315,6 +315,7 @@ Los demás:
 - **Blog de las agencias:** sigue nativo en KipuControl (multi-tenant, consentimiento, plantillas e IA).
 - **GTM y GA4:** la spec 15 los mencionaba como fijos; ahora son configurables por sitio desde esta spec, con más proveedores y conversiones del lado del servidor.
 - **Visitas:** se agrega un conteo sin cookies para tener cifras completas aunque el visitante rechace la analítica.
+- **Payload CMS se quita (15 de diciembre de 2026, confirmado por la gerencia).** El blog se edita entero en KipuControl: Consola › Blog (landing y vitrina) y Canales › Blog (cada agencia). `platform_blog_posts` deja de ser un índice sincronizado y vuelve a ser la tabla de los artículos: se quitan sus columnas `payload_id` y `synced_at`, el CHECK `ck_platform_blog_posts_2` y el índice `uq_platform_blog_posts_payload_id`. Salen del contrato `POST /platform/blog/webhooks/payload` y `GET /platform/blog/sync-status` (§6), y las tres rutas `/platform/integrations/payload` de la spec 13. También se quitan la app `vitrina-cms`, la base `rutaslibres_cms` con su rol `payload_role`, el bucket `rutaslibres-media` y el paso de la base del blog en el respaldo diario. El ejemplo `docs/kit/ejemplos/vitrina-payload/` queda como referencia del kit.
 
 ## 12. Supuestos y puntos a validar con negocio
 

@@ -10,7 +10,7 @@ const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim()
 const optionalNumber = (form: FormData, key: string, scale = 1): number | undefined => (text(form, key) === "" ? undefined : Number(text(form, key)) * scale);
 
 function refresh(result: StepResult): StepResult {
-  if (result.done) revalidatePath("/catalogo/precios-dinamicos");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 

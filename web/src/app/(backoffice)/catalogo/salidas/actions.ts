@@ -13,7 +13,7 @@ const ranges = (form: FormData, field = "product") => `/catalog/products/${key(f
 
 async function run(path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>, failure: string): Promise<StepResult> {
   const result = await sendStep(path, method, body, failure);
-  if (result.done) revalidatePath("/catalogo/salidas", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 

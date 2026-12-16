@@ -169,14 +169,6 @@ export interface PlatformTracking {
   me: string;
 }
 
-export interface BlogSyncStatus {
-  kpis: { synced: number; pending: number; published: number; below_minimum: number };
-  last_webhook: { at: string; ok: boolean; note: string } | null;
-  admin_url: string;
-  configured: boolean;
-  posts: { payload_id: string | null; slug: string; title: string; status: string; word_count: number; seo_score: number | null; focus_keyword: string; published_at: string | null; synced_at: string | null; noindex: boolean; source: "payload" | "nativo" }[];
-}
-
 export interface LandingSignup {
   tenant: string;
   agency: string;

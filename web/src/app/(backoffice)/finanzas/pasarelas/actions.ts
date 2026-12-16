@@ -39,13 +39,13 @@ export async function saveGateway(_state: StepResult, form: FormData): Promise<S
   const result = id
     ? await sendStep(`/finance/gateways/${encodeURIComponent(id)}`, "PATCH", terms(form), "No pudimos guardar la pasarela.")
     : await sendStep("/finance/gateways", "POST", { ...terms(form), provider: text(form, "provider"), currency: text(form, "currency"), fee_currency: text(form, "fee_currency") || text(form, "currency") }, "No pudimos conectar la pasarela.");
-  if (result.done) revalidatePath("/finanzas/pasarelas");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
 export async function testGateway(id: string): Promise<{ ok: boolean; message: string }> {
   const result = await apiFetch<{ status: string; message: string }>(`/finance/gateways/${encodeURIComponent(id)}/test`, { method: "POST", body: {}, headers: { "Idempotency-Key": randomUUID() } });
-  revalidatePath("/finanzas/pasarelas");
+  revalidatePath("/", "layout");
   if (!result.ok || !result.data) return { ok: false, message: result.error?.message ?? "No pudimos probar la conexión." };
   return { ok: result.data.status === "ok", message: result.data.message };
 }
@@ -56,6 +56,6 @@ export async function importSettlement(_state: StepResult, form: FormData): Prom
     ? raw.split("\n").map((row) => row.split(/[;,\t]/).map((cell) => cell.trim())).filter((cells) => cells[0]).map(([payment, fee, fee_tax, settled_on, external_ref]) => ({ payment, fee: Number(fee || 0), fee_tax: Number(fee_tax || 0), settled_on: settled_on || null, external_ref: external_ref || null }))
     : undefined;
   const result = await sendStep("/finance/gateway-fees/import", "POST", { gateway: text(form, "gateway"), ...(lines ? { lines } : {}) }, "No pudimos importar la liquidación.");
-  if (result.done) revalidatePath("/finanzas/pasarelas");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }

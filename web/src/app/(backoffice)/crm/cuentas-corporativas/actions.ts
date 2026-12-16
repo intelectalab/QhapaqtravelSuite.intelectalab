@@ -9,7 +9,7 @@ const BASE = "/crm/corporate-accounts";
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 function refresh(result: StepResult): StepResult {
-  if (result.done) revalidatePath("/crm/cuentas-corporativas", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
@@ -67,6 +67,6 @@ export async function importAccountTravelers(id: string, _state: StepResult, for
   const result = await apiFetch<{ created: number; updated: number; skipped: { row: number; message: string }[] }>(`${BASE}/${id}/travelers/import`, { method: "POST", form: upload });
   if (!result.ok) return { message: result.error?.message ?? "No pudimos importar el archivo.", done: false };
   const skipped = result.data?.skipped ?? [];
-  revalidatePath("/crm/cuentas-corporativas", "layout");
+  revalidatePath("/", "layout");
   return skipped.length > 0 ? { message: `${result.data?.created ?? 0} nuevos y ${result.data?.updated ?? 0} actualizados. Fila ${skipped[0].row}: ${skipped[0].message}`, done: false } : { message: null, done: true };
 }

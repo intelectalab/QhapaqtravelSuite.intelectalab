@@ -20146,30 +20146,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/platform/integrations/payload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /platform/integrations/payload — Consola › Integraciones › Blog de la vitrina
-         * @description Consola › Integraciones › Blog de la vitrina (Payload): URL del admin, clave de firma enmascarada (últimos 4), rotación con 24 h de gracia, aviso «Payload todavía firma con la clave anterior», último aviso firmado (fecha, evento y artículo) y rechazos WEBHOOK_SIGNATURE de las últimas 24 h. admin.tenant.manage.
-         */
-        get: operations["getPlatformIntegrationsPayload"];
-        /**
-         * PUT /platform/integrations/payload — Guarda admin_url
-         * @description Guarda admin_url (https, hasta 300). 422 CFG-BR-01 sin cambios. Auditado bajo «Blog de la vitrina (Payload)».
-         */
-        put: operations["putPlatformIntegrationsPayload"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/platform/integrations/travel-inventory": {
         parameters: {
             query?: never;
@@ -21632,26 +21608,6 @@ export interface paths {
          * @description Prueba la cuenta de plataforma con la OTA y guarda el resultado. 10/min.
          */
         post: operations["platformIntegrationsOtaTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/integrations/payload/secret": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /platform/integrations/payload/secret — «Generar clave» / «Rotar clave»
-         * @description «Generar clave» / «Rotar clave»: crea la clave de firma, la devuelve una sola vez (secret) y la guarda cifrada en platform_settings › payload_webhook. Si ya había una, la anterior sigue validando 24 h. Auditado (generar / rotar). Throttle 6/min.
-         */
-        post: operations["platformIntegrationsPayloadSecret"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24880,6 +24836,26 @@ export interface paths {
          * @description Sirve la foto subida en el sitio público; si está oculta, responde 404.
          */
         get: operations["showPublicSiteProductPhotos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/software/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /public/software/brand — Marca de la plataforma para la web
+         * @description Marca de la plataforma para la web: nombre comercial, razón social y nombre del asistente configurados en Consola › Personalización.
+         */
+        get: operations["getPublicSoftwareBrand"];
         put?: never;
         post?: never;
         delete?: never;
@@ -28802,6 +28778,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/help/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /help/assistant — Pregunta al asistente de ayuda
+         * @description Pregunta al asistente de ayuda (fase 4, épica 43): question (3 a 500) y path opcional. Responde answered, answer, sources (artículos citados), message, support_path y remaining_today. Solo usa artículos publicados que el rol, la pantalla y el plan alcanzan. Regla R-AI-HELP apagada → 403 RULE_NOT_IN_PLAN (required_permissions: [admin.settings.manage]); tope diario por persona → 429 AI_HELP_DAILY_LIMIT; cupo mensual de tipo ayuda agotado → 429 AI_CREDITS_EXHAUSTED; fallo del proveedor → 502 AI_HELP_FAILED.
+         *
+         *     **Idempotencia / lock (spec):** rate limit
+         */
+        post: operations["helpAssistant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inbox/whatsapp-templates/team": {
         parameters: {
             query?: never;
@@ -32086,48 +32084,6 @@ export interface paths {
          * @description Visitas, reservas y conversión por agencia
          */
         get: operations["listPlatformAnalyticsWebAgencies"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/blog/webhooks/payload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /platform/blog/webhooks/payload — Payload avisa la creación, publicación, despublicación o cambio de slug
-         * @description Payload avisa la creación, publicación, despublicación o cambio de slug (BLG-03)
-         *
-         *     **Idempotencia / lock (spec):** Idempotency-Key
-         */
-        post: operations["platformBlogWebhooksPayload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/blog/sync-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /platform/blog/sync-status — Artículos sincronizados, pendientes y con error
-         * @description Artículos sincronizados, pendientes y con error
-         */
-        get: operations["getPlatformBlogSyncStatus"];
         put?: never;
         post?: never;
         delete?: never;
@@ -87151,68 +87107,6 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    getPlatformIntegrationsPayload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["GenericObject"];
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
-    putPlatformIntegrationsPayload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ActionBody"];
-            };
-        };
-        responses: {
-            /** @description OK. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["GenericObject"];
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["UnprocessableEntity"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
     getPlatformIntegrationsTravelInventory: {
         parameters: {
             query?: never;
@@ -90017,40 +89911,6 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["UnprocessableEntity"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
-    platformIntegrationsPayloadSecret: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ActionBody"];
-            };
-        };
-        responses: {
-            /** @description OK. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["GenericObject"];
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
             429: components["responses"]["TooManyRequests"];
@@ -95854,6 +95714,32 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPublicSoftwareBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -103534,6 +103420,40 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    helpAssistant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     inboxWhatsappTemplatesTeam: {
         parameters: {
             query?: never;
@@ -109959,68 +109879,6 @@ export interface operations {
                         data: components["schemas"]["ChannelB2bAgency"][];
                         meta?: components["schemas"]["CursorMeta"];
                         links?: components["schemas"]["CursorLinks"];
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
-    platformBlogWebhooksPayload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ActionBody"];
-            };
-        };
-        responses: {
-            /** @description OK. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["GenericObject"];
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["UnprocessableEntity"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
-    getPlatformBlogSyncStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["GenericObject"];
-                        meta?: {
-                            [key: string]: unknown;
-                        };
                     };
                 };
             };

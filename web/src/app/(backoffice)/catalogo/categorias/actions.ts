@@ -10,8 +10,7 @@ const flag = (form: FormData, field: string) => form.get(field) === "on";
 async function run(path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>, failure: string): Promise<StepResult> {
   const result = await sendStep(path, method, body, failure);
   if (result.done) {
-    revalidatePath("/catalogo/categorias");
-    revalidatePath("/catalogo/productos");
+    revalidatePath("/", "layout");
   }
   return result;
 }

@@ -63,7 +63,6 @@ it('invita a un usuario de contenidos, que activa su cuenta, configura el códig
         ->and($me['console_access']['screens']['/plataforma'])->toBeFalse()
         ->and($me['console_access']['screens']['/plataforma/blog'])->toBeTrue();
 
-    $this->getJson('/api/v1/platform/blog/sync-status')->assertOk();
     $this->getJson('/api/v1/platform/landing/posts')->assertOk();
     $this->getJson('/api/v1/platform/showcase/posts')->assertOk();
     expect($this->getJson('/api/v1/platform/showcase/moderation'))->toBeApiError(403);
@@ -74,8 +73,7 @@ it('invita a un usuario de contenidos, que activa su cuenta, configura el códig
         ->and($this->getJson('/api/v1/platform/settings'))->toBeApiError(403)
         ->and($this->putJson('/api/v1/platform/branding', ['brand' => '#000000', 'accent' => '#000000', 'menu' => '#000000', 'tile_variant' => 'plana']))->toBeApiError(403)
         ->and($this->getJson('/api/v1/platform/landing/popups'))->toBeApiError(403)
-        ->and($this->getJson('/api/v1/platform/console-users'))->toBeApiError(403)
-        ->and($this->getJson('/api/v1/platform/integrations/payload'))->toBeApiError(403);
+        ->and($this->getJson('/api/v1/platform/console-users'))->toBeApiError(403);
     expect($this->getJson('/api/v1/platform/invoices')->json('required_permissions'))->toBe(['admin.tenant.manage', 'platform.billing']);
 });
 

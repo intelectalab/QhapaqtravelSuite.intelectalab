@@ -17,6 +17,8 @@ final class PaymentMethods
 
     public const FOR_CUSTOMERS = ['tarjeta_e_commerce' => 'Tarjeta en línea', 'tarjeta_pasarela' => 'Tarjeta'];
 
+    public const GATEWAY = ['tarjeta_e_commerce', 'tarjeta_pasarela'];
+
     public const DEFAULTS = [
         'Transferencia BCP' => [true, false],
         'Transferencia Interbank' => [true, false],

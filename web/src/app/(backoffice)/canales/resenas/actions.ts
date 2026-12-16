@@ -7,7 +7,7 @@ const id = (form: FormData) => encodeURIComponent(String(form.get("id") ?? ""));
 const provider = (form: FormData) => encodeURIComponent(String(form.get("provider") ?? ""));
 
 const done = (result: StepResult) => {
-  if (result.done) revalidatePath("/canales/resenas", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 };
 

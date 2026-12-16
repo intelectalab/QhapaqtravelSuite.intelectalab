@@ -36,7 +36,7 @@ async function send(path: string, method: "POST" | "PATCH" | "PUT" | "DELETE", b
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar el producto.", done: false, failed: result.error?.details?.failed as ChecklistItem[] | undefined };
   }
-  revalidatePath("/catalogo/productos", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, code: result.data?.code };
 }
 
@@ -130,7 +130,7 @@ export async function deleteProduct(_state: ProductActionState, form: FormData):
     const usage = result.status === 409 && result.error?.details?.quotes ? (result.error.details as unknown as ProductUsageBlock) : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos eliminar el producto.", done: false, usage };
   }
-  revalidatePath("/catalogo/productos", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, code: result.data?.code };
 }
 
@@ -145,14 +145,14 @@ export async function saveProductTranslation(_state: ProductActionState, form: F
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar la traducción.", done: false };
   }
-  revalidatePath("/catalogo/productos", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 
 export async function removeProductTranslation(_state: ProductActionState, form: FormData): Promise<ProductActionState> {
   const result = await apiFetch(`/catalog/products/${encodeURIComponent(text(form, "code") ?? "")}/translations/${encodeURIComponent(text(form, "locale") ?? "en")}`, { method: "DELETE" });
   if (!result.ok) return { message: result.error?.message ?? "No pudimos quitar la traducción.", done: false };
-  revalidatePath("/catalogo/productos", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 

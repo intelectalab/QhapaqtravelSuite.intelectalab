@@ -237,7 +237,7 @@ final class PortalDirectory
                 'reported' => ChannelKit::money($pending[$ids[$row->code] ?? ''] ?? 0),
             ])->values(),
             'payments' => $this->payments(DB::table('fin_payments as p')->join('booking_reservations as r', 'r.id', '=', 'p.reservation_id')->where('r.client_id', $account->client->id)),
-            'methods' => collect($this->methods->options())->reject(fn (array $method): bool => $method['b2b'] || $method['value'] === 'efectivo')->values(),
+            'methods' => collect($this->methods->options())->reject(fn (array $method): bool => $method['b2b'] || $method['value'] === 'efectivo' || in_array($method['value'], PaymentMethods::GATEWAY, true))->values(),
         ];
     }
 

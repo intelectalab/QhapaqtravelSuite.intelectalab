@@ -10,8 +10,7 @@ import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 const CATEGORIES = "/cms/categories";
 
 function refreshBlog() {
-  revalidatePath("/canales/blog", "layout");
-  revalidatePath("/canales/cms");
+  revalidatePath("/", "layout");
 }
 
 export async function uploadArticleImage(form: FormData): Promise<ImageUploadResult> {

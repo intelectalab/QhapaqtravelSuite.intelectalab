@@ -216,6 +216,7 @@ En Payload, además, se usan sus versiones.
 - **Alta sin intervención:** la spec 13 describía el alta del tenant desde la consola de plataforma. Ahora también se hace desde la landing, con la API pública de esta spec y las mismas tablas.
 - **Blog de KipuControl:** comparte el Payload de Rutas Libres (spec 24) con el campo `site`, en lugar de tener un CMS aparte.
 - **Rutas Libres como puerta de entrada:** la agencia que empezó gratis se suscribe sin crear otra cuenta (LND-10).
+- **15 de diciembre de 2026:** el blog de KipuControl no usa Payload CMS. Los artículos, comentarios, boletín y popups viven en las tablas de la plataforma y se administran en la consola (spec 24 §11).
 
 ## 12. Supuestos y puntos a validar con negocio
 

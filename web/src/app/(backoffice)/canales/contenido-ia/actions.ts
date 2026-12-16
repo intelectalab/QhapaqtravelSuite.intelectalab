@@ -6,7 +6,7 @@ import { sendStep, type StepResult } from "@/lib/server/resource";
 import { aiJobRunning, type AiJob } from "@/lib/siteTemplates";
 
 const done = (result: StepResult) => {
-  if (result.done) revalidatePath("/canales/contenido-ia", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 };
 
@@ -36,14 +36,14 @@ export async function createAiImages(_state: ImageRequestState, form: FormData):
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos crear las imágenes.", done: false, job: null };
   }
-  revalidatePath("/canales/contenido-ia", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, job: result.data.job };
 }
 
 export async function aiJobStatus(code: string): Promise<Pick<AiJob, "status" | "error"> | null> {
   const result = await apiFetch<AiJob>(`/cms/ai/jobs/${encodeURIComponent(code)}`);
   if (!result.ok || !result.data) return null;
-  if (!aiJobRunning(result.data.status)) revalidatePath("/canales/contenido-ia", "layout");
+  if (!aiJobRunning(result.data.status)) revalidatePath("/", "layout");
   return { status: result.data.status, error: result.data.error };
 }
 

@@ -12,7 +12,7 @@ export interface OtaConnectionResult extends StepResult {
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 function refresh(result: StepResult): StepResult {
-  if (result.done) revalidatePath("/canales/ota");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
@@ -22,7 +22,7 @@ async function sendConnection(path: string, method: "POST" | "PATCH", body: Reco
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? failure, done: false, help: firstError ? null : (result.error?.help ?? null) };
   }
-  revalidatePath("/canales/ota");
+  revalidatePath("/", "layout");
   return { message: null, done: true, token: result.data?.issued_token ?? null };
 }
 
@@ -53,7 +53,7 @@ export async function convertOtaBooking(_state: StepResult, form: FormData): Pro
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos convertir la reserva.", done: false };
   }
-  revalidatePath("/canales/ota");
+  revalidatePath("/", "layout");
   if (result.data.status === "confirmada") return { message: result.data.reservation, done: true };
   return { message: result.data.error ?? `La reserva quedó ${result.data.status_label.toLowerCase()}.`, done: false };
 }

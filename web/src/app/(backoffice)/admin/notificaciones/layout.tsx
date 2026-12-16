@@ -22,7 +22,7 @@ export default async function NotificacionesLayout({ children }: { children: Rea
         tabs={[
           { href: BASE, label: "Matriz de avisos", count: data.rules.length },
           { href: `${BASE}/plantillas`, label: "Plantillas" },
-          { href: `${BASE}/envios`, label: "Registro de envíos", count: data.messages.length },
+          { href: `${BASE}/envios`, label: "Registro de envíos", count: data.kpis.messages },
         ]}
       >
         {children}

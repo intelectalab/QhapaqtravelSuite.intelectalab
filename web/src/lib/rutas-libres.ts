@@ -44,7 +44,6 @@ export interface RlPost {
   word_count: number;
   published_at: string | null;
   author: string | null;
-  source: "payload" | "nativo";
   updated_at: string;
   cover_image_id: string | null;
   cover_alt: string | null;

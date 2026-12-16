@@ -7,7 +7,7 @@ const text = (form: FormData, field: string) => String(form.get(field) ?? "").tr
 
 async function finish(result: Promise<StepResult>): Promise<StepResult> {
   const outcome = await result;
-  if (outcome.done) revalidatePath("/canales/seo");
+  if (outcome.done) revalidatePath("/", "layout");
   return outcome;
 }
 

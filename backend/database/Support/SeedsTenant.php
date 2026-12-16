@@ -64,6 +64,17 @@ trait SeedsTenant
         }, $value) ?? $value;
     }
 
+    protected function deadlineOf(string $value): ?string
+    {
+        $months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+        if (preg_match('/\bhasta el (\d{1,2}) de ('.implode('|', $months).')\b/u', $value, $match) !== 1) {
+            return null;
+        }
+
+        return Carbon::create((int) substr(self::KIT_TODAY, 0, 4), array_search($match[2], $months, true) + 1, (int) $match[1])->addDays($this->shift())->toDateString();
+    }
+
     protected function shiftShortDates(?string $value): ?string
     {
         if ($value === null) {

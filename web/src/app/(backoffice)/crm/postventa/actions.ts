@@ -9,8 +9,7 @@ const CASE_ACTIONS: Record<string, string> = { start: "start", followup: "follow
 
 function refresh(result: StepResult): StepResult {
   if (result.done) {
-    revalidatePath("/crm/postventa");
-    revalidatePath("/crm/clientes", "layout");
+    revalidatePath("/", "layout");
   }
   return result;
 }
@@ -42,6 +41,6 @@ export async function createRebuy(_state: StepResult, form: FormData): Promise<S
     confirm_open: form.get("confirm_open") === "on",
   };
   const result = await sendStep("/crm/opportunities", "POST", body, "No pudimos crear la oportunidad de recompra.");
-  if (result.done) revalidatePath("/crm/oportunidades");
+  if (result.done) revalidatePath("/", "layout");
   return refresh(result);
 }

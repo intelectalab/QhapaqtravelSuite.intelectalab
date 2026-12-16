@@ -42,7 +42,7 @@ final class ReportPortalPayment
             }
 
             $method = $this->methods->find($data['method']);
-            if ($method === null || $method->is_b2b_credit || $method->code === 'efectivo') {
+            if ($method === null || $method->is_b2b_credit || $method->code === 'efectivo' || in_array($method->code, PaymentMethods::GATEWAY, true)) {
                 throw ApiException::unprocessable('VALIDATION_ERROR', 'Elige un medio de pago válido.');
             }
 

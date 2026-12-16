@@ -16,7 +16,7 @@ const KIND_ICON: Record<string, typeof Bus> = { traslado: Bus, tour: MapPin, tre
 
 const KIND_TONE: Record<string, Tone> = { traslado: "t4", tour: "t1", tren_entrada: "violet" };
 
-const STEP_LABEL: Record<string, string> = { pendiente: "Por asignar", asignada: "Confirmar", confirmada: "Iniciar", en_curso: "Check-in", completada: "Completado" };
+const STEP_LABEL: Record<string, string> = { pendiente: "Por asignar", asignada: "Por confirmar", confirmada: "Confirmado", en_curso: "En curso", completada: "Completado" };
 
 function ServiceCard({ service, index }: { service: OperatorService; index: number }) {
   const Icon = KIND_ICON[service.kind] ?? MapPin;

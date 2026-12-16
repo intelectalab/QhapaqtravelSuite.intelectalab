@@ -251,28 +251,9 @@ bash /var/www/kipucontrol/deploy/actualizar.sh
 
 En **Integraciones › Certificados**, pulsa **Editar**: escribe el correo de la cuenta del emisor, elige el modo de renovación del comodín (y su responsable si es manual) y pulsa **Probar**. La tarea diaria de las 07:00 revisa el comodín y avisa en la campana antes de que venza.
 
-## Blog de Rutas Libres en Payload (cuando lo actives)
+## Blogs
 
-El CMS viene apagado (perfil `cms`). Mientras esté apagado, la vitrina muestra los artículos nativos de KipuControl. Para encenderlo hacen falta:
-
-| Dato | De dónde sale | Dónde va |
-|---|---|---|
-| Dominio del panel, por ejemplo `cms.rutaslibres.pe` | DNS apuntando al servidor | `CMS_PUBLIC_URL` y un bloque de nginx con SSL hacia 127.0.0.1:3240 |
-| Dominio público de la vitrina | El mismo de `SHOWCASE_DOMAIN` | `SITE_PUBLIC_URL` (con `https://`) |
-| Contraseña de la base del blog | Se genera en el servidor | `DB_PAYLOAD_PASSWORD` en `servidor.env` y en `DATABASE_URI` |
-| `PAYLOAD_SECRET` | Se genera en el servidor (`openssl rand -hex 32`) | `vitrina-cms/.env` |
-| Clave de firma del aviso | Consola › Integraciones › Blog de la vitrina › «Generar clave» | `KIPU_WEBHOOK_SECRET` en `vitrina-cms/.env` |
-| Almacenamiento de imágenes | El S3 propio (bucket `rutaslibres-media`) u otro S3 con CDN | `S3_*` en `vitrina-cms/.env` |
-| Clave de IndexNow (opcional) | Se genera; se publica como `/<clave>.txt` en la vitrina | `INDEXNOW_KEY` |
-
-Pasos en el servidor (después de `ssh licoria`, en `/var/www/kipucontrol`):
-
-1. Copia `deploy/plantillas/cms.env` a `vitrina-cms/.env` y completa los datos de la tabla.
-2. Crea la base del blog una sola vez: `docker compose -f docker-compose.prod.yml exec -T -e PAYLOAD_DB_PASSWORD=<la contraseña> postgres bash /docker-entrypoint-initdb.d/02-payload.sh`.
-3. Crea el bucket: `docker compose -f docker-compose.prod.yml --profile init run --rm storage-init`.
-4. Compila y enciende: `docker compose -f docker-compose.prod.yml --profile cms run --rm --no-deps cms sh -c "npm ci && npm run build"` y luego `docker compose -f docker-compose.prod.yml --profile cms up -d cms`.
-5. En `web/.env.production.local` pon `PAYLOAD_INTERNAL_URL=http://cms:3000` y reinicia `web`.
-6. Abre el panel: la primera vez pide crear el usuario administrador. Después corre `docker compose -f docker-compose.prod.yml --profile cms exec cms npm run importar` para pasar los artículos actuales a Payload como borradores.
+Los blogs no necesitan nada en el servidor: se escriben en la consola (**Blog**, para la landing y la vitrina) y en cada agencia (**Canales › Blog**). Las imágenes van al almacenamiento S3 propio y los artículos a la base de KipuControl.
 
 ## Cómo queda armado
 
@@ -282,7 +263,6 @@ Pasos en el servidor (después de `ssh licoria`, en `/var/www/kipucontrol`):
 | API | contenedores `api` + `nginx`, 127.0.0.1:8230, publicada en `/api` |
 | Tiempo real (Reverb) | 127.0.0.1:8231, publicado en `/app` |
 | Archivos (S3) | 127.0.0.1:9230, publicado en `/almacen` para los enlaces de descarga firmados |
-| Blog de Rutas Libres (Payload) | contenedor `cms`, 127.0.0.1:3240, apagado hasta configurarlo |
 | Base de datos | PostgreSQL 17 propio, sin puerto hacia afuera |
 | Redis, antivirus | propios, sin puerto hacia afuera |
 | Contraseñas | `/var/www/kipucontrol/deploy/servidor.env` (solo root) |

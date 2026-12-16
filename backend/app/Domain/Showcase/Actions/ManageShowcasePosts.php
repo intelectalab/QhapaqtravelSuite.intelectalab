@@ -72,8 +72,6 @@ final class ManageShowcasePosts
                 ...$fields,
                 'slug' => $slug,
                 'status' => $status,
-                'payload_id' => null,
-                'synced_at' => null,
                 'published_at' => $status === 'publicado' ? ($post->published_at ?? now()) : ($status === 'archivado' ? $post->published_at : null),
                 'updated_at' => now(),
             ]);

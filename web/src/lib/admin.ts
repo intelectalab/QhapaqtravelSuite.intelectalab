@@ -483,7 +483,7 @@ export interface NotificationRulesMeta {
 export interface NotificationsOverview {
   rules: NotificationRule[];
   messages: NotificationMessage[];
-  kpis: { sent_7d: number; failed: number; pending: number; routes: number; messages: number };
+  kpis: { sent_7d: number; sent: number; failed: number; pending: number; routes: number; messages: number };
   options: { channels: Option[]; timings: Option[]; conditions: Option[] };
   history: AuditEntry[];
   can_manage: boolean;

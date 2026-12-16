@@ -6,8 +6,7 @@ import { sendStep, type StepResult } from "@/lib/server/resource";
 
 const done = (result: StepResult) => {
   if (result.done) {
-    revalidatePath("/canales/plantillas");
-    revalidatePath("/admin/personalizacion");
+    revalidatePath("/", "layout");
   }
   return result;
 };

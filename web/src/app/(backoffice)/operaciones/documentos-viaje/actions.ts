@@ -7,7 +7,7 @@ import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const done = (result: StepResult) => {
-  if (result.done) revalidatePath("/operaciones/documentos-viaje", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 };
 

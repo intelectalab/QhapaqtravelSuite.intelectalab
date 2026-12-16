@@ -33,7 +33,7 @@ export function RecordHistory({ events, current, title = "Historial", empty = "S
   const show = (value: string | null) => {
     if (!value) return value;
     const dated = value.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g, (iso) => formatDateTime(iso, false));
-    return translate ? translate(dated) : dated;
+    return translate ? dated.split(" → ").map((part) => (/^[a-z_]+$/.test(part) ? translate(part) : part)).join(" → ") : dated;
   };
 
   return (

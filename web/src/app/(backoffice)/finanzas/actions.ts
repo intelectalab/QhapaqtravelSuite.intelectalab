@@ -108,7 +108,7 @@ export async function financeStep(_state: StepResult, form: FormData): Promise<S
   const aliases = step.aliases ?? {};
   const named = Object.fromEntries(Object.entries(body).map(([name, value]) => [aliases[name] ?? name, value]));
   const result = await sendStep(step.path(key), step.method, named, step.failure);
-  if (result.done) revalidatePath("/finanzas", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
@@ -135,7 +135,7 @@ export async function recordExpense(_state: StepResult, form: FormData): Promise
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos registrar el gasto.", done: false };
   }
-  revalidatePath("/finanzas", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 
@@ -154,7 +154,7 @@ export async function importStatement(_state: StepResult, form: FormData): Promi
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos importar el extracto.", done: false };
   }
-  revalidatePath("/finanzas", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 

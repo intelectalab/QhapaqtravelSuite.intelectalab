@@ -65,7 +65,7 @@ export default async function IncidenciaPage({ params }: PageProps<"/operaciones
           <div>
             <p className="text-[13px] font-medium text-white/70">Plazo de atención</p>
             <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">{open ? (incident.overdue ? "Vencido" : formatDateTime(incident.sla_due_at, false)) : "Atendida"}</p>
-            <p className="mt-2 text-[13.5px] text-white/80">{incident.sla_hours} horas desde el registro</p>
+            <p className="mt-2 text-[13.5px] text-white/80">{open && incident.overdue ? `Venció el ${formatDateTime(incident.sla_due_at, false)} · plazo de ${incident.sla_hours} ${incident.sla_hours === 1 ? "hora" : "horas"}` : `Plazo de ${incident.sla_hours} ${incident.sla_hours === 1 ? "hora" : "horas"} desde el registro`}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {incident.order && <HeroChip icon={<ClipboardList size={14} />}>{incident.order.code}</HeroChip>}
               <HeroChip icon={<UserRound size={14} />}>{incident.reporter ? shortName(incident.reporter) : "Sistema"}</HeroChip>

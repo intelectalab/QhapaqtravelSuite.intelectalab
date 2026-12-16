@@ -24,7 +24,7 @@ async function send(path: string, method: "POST" | "PATCH", body: Record<string,
     const matches = result.error?.details?.matches as ClientActionState["matches"];
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar el cliente.", done: false, matches, softDuplicate: result.error?.code === "CRM-BR-17" };
   }
-  revalidatePath("/crm/clientes", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, code: result.data?.code };
 }
 
@@ -85,7 +85,7 @@ async function contactCall(path: string, method: "POST" | "PATCH" | "DELETE", bo
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos completar la acción.", done: false };
   }
-  revalidatePath("/crm/clientes", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 

@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/server/api";
 import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 
 const done = (result: StepResult) => {
-  if (result.done) revalidatePath("/canales/resenas-propias");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 };
 
@@ -32,7 +32,7 @@ export async function saveReviewSettings(values: Record<string, unknown>, lockVe
 export async function scheduleInvitations(): Promise<StepResult & { created?: number }> {
   const result = await apiFetch<{ created: unknown[]; skipped: unknown[] }>("/review-requests/schedule-pending", { method: "POST", body: {} });
   if (!result.ok || !result.data) return { done: false, message: result.error?.message ?? "No pudimos programar las invitaciones." };
-  revalidatePath("/canales/resenas-propias");
+  revalidatePath("/", "layout");
   const created = result.data.created.length;
   const skipped = result.data.skipped.length;
   return { done: true, created, message: created === 0 ? "No hay viajes terminados sin invitación." : `Programamos ${created} ${created === 1 ? "invitación" : "invitaciones"}${skipped > 0 ? `; ${skipped} sin dato de contacto` : ""}.` };
@@ -41,6 +41,6 @@ export async function scheduleInvitations(): Promise<StepResult & { created?: nu
 export async function exportReviewFeed(): Promise<StepResult> {
   const result = await apiFetch<{ count: number; widget: boolean }>("/reviews/export-feed", { method: "POST", body: {} });
   if (!result.ok || !result.data) return { done: false, message: result.error?.message ?? "No pudimos exportar el feed." };
-  revalidatePath("/canales/resenas-propias");
+  revalidatePath("/", "layout");
   return { done: true, message: result.data.widget ? `Feed actualizado con ${result.data.count} reseñas publicadas.` : "El widget está apagado: el feed quedó vacío." };
 }

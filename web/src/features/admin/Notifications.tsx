@@ -50,7 +50,7 @@ function RuleTester({ rule }: { rule: NotificationRule }) {
   const channels = CHANNELS.filter((channel) => rule.channels[channel]);
   if (channels.length === 0) return <RowIcon tone="neutral" label="Probar evento" icon={<FlaskConical size={15} />} disabledHint="Enciende al menos un canal para probarlo" />;
   return (
-    <PanelAction<AdminActionState> label="Probar" variant="ghost" size="sm" formId={`notif-test-${rule.event}`} trigger={(open) => <RowIcon tone="neutral" label={`Probar ${rule.label}`} icon={<FlaskConical size={15} />} onClick={open} />} title={`Probar «${rule.label}»`} description="Envía el aviso de prueba a tu propio usuario por cada canal activo, con datos de ejemplo. Queda en el historial de envíos." submitLabel="Enviar prueba" action={testNotificationRule} initial={ADMIN_INITIAL}>
+    <PanelAction<AdminActionState> label="Probar" variant="ghost" size="sm" formId={`notif-test-${rule.event}`} trigger={(open) => <RowIcon tone="neutral" label={`Probar ${rule.label}`} icon={<FlaskConical size={15} />} onClick={open} />} title={`Probar «${rule.label}»`} description="Envía el aviso de prueba a tu propio usuario por cada canal activo, con datos de ejemplo. Queda en el historial de envíos." submitLabel="Enviar prueba" successToast="Prueba enviada. Revisa tus avisos y el registro de envíos." action={testNotificationRule} initial={ADMIN_INITIAL}>
       {() => (
         <>
           <input type="hidden" name="event" value={rule.event} />
@@ -358,10 +358,10 @@ export function NotificationLog({ data }: { data: NotificationsOverview }) {
   ];
   const metrics: MetricFilter<NotificationMessage>[] = [
     { id: "week", label: "Enviados en 7 días", icon: <Send size={19} />, display: data.kpis.sent_7d, info: <p>Avisos con estado enviado creados en los últimos 7 días, por cualquier canal.</p>, matches: (message) => message.status === "enviado" && new Date(message.at).getTime() >= weekAgo },
-    { id: "rate", label: "Tasa de entrega", icon: <Percent size={19} />, display: delivery === null ? "Sin envíos" : formatPercent(delivery, 1), note: settled > 0 ? `${data.kpis.failed} fallidos de ${settled} terminados` : undefined, info: <p>Envíos que salieron bien entre todos los que ya terminaron, enviados o fallidos; los que siguen en cola no cuentan.</p>, matches: (message) => message.status !== "pendiente" },
-    { id: "sent", label: "Enviados", icon: <CheckCircle2 size={19} />, info: <p>Avisos que el canal aceptó.</p>, matches: (message) => message.status === "enviado" },
-    { id: "failed", label: "Fallidos", icon: <XCircle size={19} />, info: <p>Avisos que no salieron; los temporales se reintentan y los permanentes se pueden reenviar por correo.</p>, matches: (message) => message.status === "fallido" },
-    { id: "queued", label: "En cola", icon: <Clock size={19} />, info: <p>Avisos que esperan su turno para salir.</p>, matches: (message) => message.status === "pendiente" },
+    { id: "rate", label: "Tasa de entrega", icon: <Percent size={19} />, display: delivery === null ? "Sin envíos" : formatPercent(delivery, 1), note: settled > 0 ? `${data.kpis.failed} ${data.kpis.failed === 1 ? "fallido" : "fallidos"} de ${settled} terminados` : undefined, info: <p>Envíos que salieron bien entre todos los que ya terminaron, enviados o fallidos; los que siguen en cola no cuentan.</p>, matches: (message) => message.status !== "pendiente" },
+    { id: "sent", label: "Enviados", icon: <CheckCircle2 size={19} />, display: data.kpis.sent, info: <p>Avisos que el canal aceptó.</p>, matches: (message) => message.status === "enviado" },
+    { id: "failed", label: "Fallidos", icon: <XCircle size={19} />, display: data.kpis.failed, info: <p>Avisos que no salieron; los temporales se reintentan y los permanentes se pueden reenviar por correo.</p>, matches: (message) => message.status === "fallido" },
+    { id: "queued", label: "En cola", icon: <Clock size={19} />, display: data.kpis.pending, info: <p>Avisos que esperan su turno para salir.</p>, matches: (message) => message.status === "pendiente" },
   ];
   const filters: FilterConfig<NotificationMessage>[] = [
     { id: "channel", label: "Canal", options: data.options.channels, value: (message) => message.channel },

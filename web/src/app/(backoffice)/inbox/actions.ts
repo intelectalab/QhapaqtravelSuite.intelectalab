@@ -10,7 +10,7 @@ const KINDS: LinkKind[] = ["client", "lead", "reservation"];
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 function refresh(result: StepResult): StepResult {
-  if (result.done) revalidatePath("/inbox");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 

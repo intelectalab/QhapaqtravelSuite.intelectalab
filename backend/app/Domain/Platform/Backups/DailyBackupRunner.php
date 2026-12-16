@@ -52,10 +52,6 @@ final class DailyBackupRunner
             $details['counts'] = $snapshot['counts'];
             $details['rls'] = $snapshot['rls'];
             $details['databases'] = ['kipucontrol' => $snapshot['database']];
-            $cms = $this->dumpCms($work.'/bases/rutaslibres_cms.dump');
-            if ($cms !== null) {
-                $details['databases']['rutaslibres_cms'] = $cms;
-            }
             $details['files'] = $this->mirrorFiles($work.'/archivos');
 
             if ($restoreTest) {
@@ -120,25 +116,6 @@ final class DailyBackupRunner
             $pdo->exec('commit');
 
             return ['counts' => $counts, 'rls' => array_map('strval', $rls), 'database' => ['size' => (int) filesize($target), 'tables' => count($counts)]];
-        });
-    }
-
-    private function dumpCms(string $target): ?array
-    {
-        $config = (array) config('database.connections.pgsql_owner');
-        $name = (string) config('backups.cms_database');
-        $exists = $name !== '' && DB::connection('pgsql_owner')->selectOne('select 1 as ok from pg_database where datname = ?', [$name]) !== null;
-
-        if (! $exists) {
-            $this->steps[] = ['step' => 'Base del blog', 'ok' => true, 'detail' => "Se saltó: no existe la base {$name} en este servidor.", 'seconds' => 0];
-
-            return null;
-        }
-
-        return $this->step('Base del blog', function () use ($config, $name, $target): array {
-            $this->pgDump($config, $name, $target, null);
-
-            return ['size' => (int) filesize($target)];
         });
     }
 

@@ -13,7 +13,7 @@ const contract = (form: FormData) => `/catalog/allotments/${key(form, "code")}`;
 
 async function run(path: string, method: "POST" | "PATCH" | "PUT" | "DELETE", body: Record<string, unknown>, failure: string): Promise<StepResult> {
   const result = await sendStep(path, method, body, failure);
-  if (result.done) revalidatePath("/catalogo/cupos", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
@@ -30,7 +30,7 @@ export async function createContract(_state: StepResult, form: FormData): Promis
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos registrar el contrato.", done: false };
   }
-  revalidatePath("/catalogo/cupos", "layout");
+  revalidatePath("/", "layout");
   redirect(`/catalogo/cupos/${encodeURIComponent(result.data.code)}`);
 }
 
@@ -45,7 +45,7 @@ export async function releaseContract(_state: StepResult, form: FormData): Promi
 export async function deleteContract(_state: StepResult, form: FormData): Promise<StepResult> {
   const result = await sendStep(contract(form), "DELETE", formValues(form, ["reason"]), "No pudimos eliminar el contrato.");
   if (!result.done) return result;
-  revalidatePath("/catalogo/cupos", "layout");
+  revalidatePath("/", "layout");
   redirect("/catalogo/cupos/contratos");
 }
 

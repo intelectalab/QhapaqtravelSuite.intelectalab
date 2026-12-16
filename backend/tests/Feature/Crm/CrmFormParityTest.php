@@ -61,6 +61,18 @@ it('crear un lead guarda el producto, el destino del catálogo y el responsable 
         ->assertJsonPath('data.destination_id', $destination->id);
 });
 
+it('un lead con producto y sin destino toma el destino principal del producto', function () {
+    actingAsSeed('U03');
+    $product = withinTenant(tenantA(), fn () => DB::table('catalog_products as p')->join('catalog_destinations as d', 'd.id', '=', 'p.primary_destination_id')
+        ->whereNull('p.deleted_at')->where('p.status', 'ACTIVE')->orderBy('p.code')->first(['p.id', 'd.id as destination_id', 'd.name as destination_name']));
+
+    $code = paridadLead(['product_id' => $product->id]);
+    $row = rowOf('crm_leads', $code);
+
+    expect($row->destination_id)->toBe($product->destination_id)
+        ->and($row->destination_label)->toBe($product->destination_name);
+});
+
 it('Ventas registra el lead en su cartera aunque elija otro responsable, y el producto debe estar activo', function () {
     $seller = actingAsSeed('U03');
 

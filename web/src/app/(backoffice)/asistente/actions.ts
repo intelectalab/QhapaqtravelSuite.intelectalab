@@ -10,7 +10,7 @@ import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 const refresh = (form: FormData) => {
-  revalidatePath("/asistente");
+  revalidatePath("/", "layout");
   const back = assistantReturnPath(form.get("return_path"));
   if (back && back !== "/asistente") revalidatePath(back);
 };
@@ -37,7 +37,7 @@ export async function askAssistant(_state: AssistantState, form: FormData): Prom
 export async function assistantRequest(id: string): Promise<AiRequest | null> {
   const result = await apiFetch<AiRequest>(`/ai/requests/${encodeURIComponent(id)}`);
   if (!result.ok || !result.data) return null;
-  if (result.data.status !== "pending") revalidatePath("/asistente");
+  if (result.data.status !== "pending") revalidatePath("/", "layout");
   return result.data;
 }
 
@@ -115,6 +115,6 @@ export interface PackPurchaseState {
 export async function buyAssistantPack(): Promise<PackPurchaseState> {
   const result = await apiFetch("/ai/request-packs/purchase", { method: "POST", body: {} });
   if (!result.ok) return { done: false, message: result.status === 403 ? "El paquete lo compra quien administra la suscripción de la agencia." : (result.error?.message ?? "No pudimos comprar el paquete.") };
-  revalidatePath("/asistente");
+  revalidatePath("/", "layout");
   return { done: true, message: null };
 }

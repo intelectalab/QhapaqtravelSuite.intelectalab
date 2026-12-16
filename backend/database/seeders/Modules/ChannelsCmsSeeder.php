@@ -30,7 +30,7 @@ final class ChannelsCmsSeeder
             $body = $this->shiftDeadlines($seed['body']);
 
             if ($body !== $seed['body']) {
-                $updated += DB::table('cms_contents')->where('tenant_id', $this->tenant->getKey())->where('code', $seed['id'])->where('body', $seed['body'])->update(['body' => $body]);
+                $updated += DB::table('cms_contents')->where('tenant_id', $this->tenant->getKey())->where('code', $seed['id'])->where('body', $seed['body'])->update(['body' => $body, 'valid_to' => $this->deadlineOf($seed['body'])]);
             }
         }
 
@@ -47,6 +47,7 @@ final class ChannelsCmsSeeder
                 'channel' => $seed['channel'],
                 'slug' => $seed['slug'],
                 'body' => $this->shiftDeadlines($seed['body']),
+                'valid_to' => $this->deadlineOf($seed['body']),
                 'seo_title' => in_array($seed['status'], ['publicado', 'despublicado', 'aprobado'], true) ? mb_substr($seed['title'], 0, 70) : null,
                 'status' => $seed['status'],
                 'author_id' => $this->userId($seed['author']),

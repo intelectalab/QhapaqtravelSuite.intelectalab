@@ -124,14 +124,6 @@ if [ "$MODO" = "diaria" ]; then
   con_php pg_restore -h postgres -U kipucontrol_owner -d kipucontrol --no-owner --exit-on-error "$(adentro "$TRABAJO")/bases/kipucontrol.dump" \
     || falla "pg_restore falló. La copia del estado anterior está en $PREVIA: restáurala con este mismo script (modo diaria)."
   psql_owner "grant connect on database kipucontrol to kipucontrol_app, kipucontrol_platform"
-  if [ -s "$TRABAJO/bases/rutaslibres_cms.dump" ] && dc exec -T postgres psql -U kipucontrol_owner -d postgres -tAc "select 1 from pg_roles where rolname = 'payload_role'" </dev/null | grep -q 1; then
-    psql_owner "drop database if exists rutaslibres_cms with (force)"
-    psql_owner "create database rutaslibres_cms owner payload_role"
-    con_php pg_restore -h postgres -U kipucontrol_owner -d rutaslibres_cms --no-owner --role=payload_role --exit-on-error "$(adentro "$TRABAJO")/bases/rutaslibres_cms.dump" \
-      || aviso "La base del blog no se pudo restaurar; KipuControl sí quedó restaurado."
-    psql_owner "revoke connect on database rutaslibres_cms from public"
-    psql_owner "grant connect on database rutaslibres_cms to payload_role"
-  fi
   if [ -d "$TRABAJO/archivos" ]; then
     mkdir -p "$COPIAS/archivos-$MARCA"
     chmod 700 "$COPIAS/archivos-$MARCA"

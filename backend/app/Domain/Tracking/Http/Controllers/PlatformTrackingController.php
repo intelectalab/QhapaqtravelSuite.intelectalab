@@ -9,7 +9,6 @@ use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Tracking\Actions\ConversionWorkflow;
 use App\Domain\Tracking\Actions\TrackingTagWorkflow;
 use App\Domain\Tracking\Support\AnalyticsScope;
-use App\Domain\Tracking\Support\BlogSync;
 use App\Domain\Tracking\Support\TagScope;
 use App\Domain\Tracking\Support\TrackingDirectory;
 use App\Domain\Tracking\Support\WebAnalyticsReport;
@@ -91,11 +90,6 @@ final class PlatformTrackingController
     public function agencies(Request $request, WebAnalyticsReport $report): JsonResponse
     {
         return response()->json(['data' => $report->agencies(WebAnalyticsReport::period($request->query(), self::RETENTION_DAYS))]);
-    }
-
-    public function blogStatus(BlogSync $sync): JsonResponse
-    {
-        return response()->json(['data' => $sync->status()]);
     }
 
     private function actor(Request $request): PlatformUser

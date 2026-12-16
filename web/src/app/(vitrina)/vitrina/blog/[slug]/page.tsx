@@ -7,41 +7,23 @@ import { RichText } from "@/components/ui/RichText";
 import { BLOG_LOCALES, blogAlternates, blogLocale, localizedBlogUrl } from "@/lib/blog-locales";
 import { StructuredData } from "@/features/site/StructuredData";
 import { Cover, TourCard } from "@/features/rutas-libres/Cards";
-import { PayloadArticle } from "@/features/rutas-libres/PayloadArticle";
 import { Crumbs } from "@/features/rutas-libres/Shell";
-import { mediaOf, mediaUrl, tourSlugs } from "@/lib/payload-blog";
 import { formatDate } from "@/lib/format";
 import { cityName, readMinutes, rlPath } from "@/lib/rutas-libres";
-import { getListingsBySlug } from "@/lib/server/payload-blog";
-import { getRlArticle, getRlOverview, rlBase, rlOrigin } from "@/lib/server/rutas-libres";
+import { getRlOverview, getRlPost, rlBase, rlOrigin } from "@/lib/server/rutas-libres";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/vitrina/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const [{ post, payload }, origin] = await Promise.all([getRlArticle(slug, blogLocale((await searchParams).lang)), rlOrigin()]);
-  if (payload) {
-    const title = payload.meta?.title || payload.title;
-    const description = payload.meta?.description || payload.excerpt;
-    const image = mediaUrl(mediaOf(payload.meta?.image ?? payload.heroImage), "og");
-    return { title: { absolute: title }, description, keywords: payload.focusKeyword ? [payload.focusKeyword] : undefined, robots: payload.noindex ? { index: false, follow: true } : undefined, alternates: { canonical: payload.canonicalUrl || `${origin}/blog/${payload.slug}` }, openGraph: { title: payload.meta?.ogTitle || title, description, type: "article", publishedTime: payload.publishedAt ?? undefined, modifiedTime: payload.updatedAt, images: image ? [image] : undefined } };
-  }
+  const [post, origin] = await Promise.all([getRlPost(slug, blogLocale((await searchParams).lang)), rlOrigin()]);
   return { title: post.title, description: post.excerpt, keywords: [post.focus_keyword], alternates: blogAlternates(`${origin}/blog/${post.slug}`, post.locales, post.locale), openGraph: { title: post.title, description: post.excerpt, type: "article", locale: BLOG_LOCALES[post.locale ?? "es"].hreflang, publishedTime: post.published_at ?? undefined } };
 }
 
 export default async function PostPage({ params, searchParams }: PageProps<"/vitrina/blog/[slug]">) {
   const { slug } = await params;
   const lang = blogLocale((await searchParams).lang);
-  const [{ post, payload }, overview, base, origin] = await Promise.all([getRlArticle(slug, lang), getRlOverview(), rlBase(), rlOrigin()]);
+  const [post, overview, base, origin] = await Promise.all([getRlPost(slug, lang), getRlOverview(), rlBase(), rlOrigin()]);
   const locale = post.locale ?? "es";
   const url = localizedBlogUrl(`${origin}/blog/${post.slug}`, locale);
-  if (payload) {
-    const listings = await getListingsBySlug(tourSlugs(payload.content?.root));
-    return (
-      <>
-        <PayloadArticle post={payload} base={base} url={url} brand={overview.brand.name} listings={listings} />
-        <div className="rl-wrap pt-10"><Link href={rlPath(base, "/blog")} className="rl-ghost -ml-3"><ArrowLeft size={15} />Todas las guías</Link></div>
-      </>
-    );
-  }
   const tours = post.tours ?? [];
   const imageSrc = (id: string) => rlPath(base, `/blog/imagen/${id}`);
 

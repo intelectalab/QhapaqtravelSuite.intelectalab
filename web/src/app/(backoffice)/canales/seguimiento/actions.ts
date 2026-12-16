@@ -6,7 +6,7 @@ import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 const BASE = "/marketing/tracking";
 
 const done = (result: StepResult) => {
-  if (result.done) revalidatePath("/canales/seguimiento", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 };
 

@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/server/api";
 import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 
 const done = (result: StepResult) => {
-  if (result.done) revalidatePath("/canales/integracion-web", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 };
 
@@ -22,7 +22,7 @@ export async function addDomain(_state: StepResult, form: FormData): Promise<Ste
 export async function verifyDomain(_state: StepResult, form: FormData): Promise<StepResult> {
   const result = await apiFetch<{ status: string; message: string | null }>(`/channels/widget/domains/${encodeURIComponent(String(form.get("id") ?? ""))}/verify`, { method: "POST", body: {} });
   if (!result.ok || !result.data) return { message: result.error?.message ?? "No pudimos verificar el dominio.", done: false };
-  revalidatePath("/canales/integracion-web", "layout");
+  revalidatePath("/", "layout");
   if (result.data.status !== "verificado") return { message: result.data.message ?? "Todavía no encontramos el registro TXT en tu DNS.", done: false };
   return { message: null, done: true };
 }
@@ -38,13 +38,13 @@ export async function rotateWidgetKey(_state: StepResult, form: FormData): Promi
 export async function generateWordPressKey(): Promise<AdminActionState> {
   const result = await apiFetch<{ code: string; hint: string }>("/channels/widget/wordpress/key", { method: "POST", body: {} });
   if (!result.ok || !result.data) return { message: result.error?.message ?? "No pudimos generar la clave de WordPress.", done: false };
-  revalidatePath("/canales/integracion-web", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, secret: result.data.code, label: `…${result.data.hint}` };
 }
 
 export async function revokeWordPressKey(): Promise<AdminActionState> {
   const result = await apiFetch<{ revoked: boolean }>("/channels/widget/wordpress/key", { method: "DELETE" });
   if (!result.ok) return { message: result.error?.message ?? "No pudimos revocar la clave de WordPress.", done: false };
-  revalidatePath("/canales/integracion-web", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }

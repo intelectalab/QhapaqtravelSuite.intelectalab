@@ -1,0 +1,1944 @@
+
+   PASS  Tests\Feature\Contract\Exportar\PlatformTrialsStartContractTest
+  ✓ it da una nueva prueba a una agencia con la prueba vencida en solo…  0.71s  
+  ✓ it crea la suscripción en prueba cuando la agencia no tiene una vig… 0.21s  
+  ✓ it no da prueba a agencias con suscripción pagada, ya en prueba, su… 0.21s  
+  ✓ it valida el motivo, los días y el plan                              0.18s  
+  ✓ it una cuenta de agencia no puede dar pruebas                        0.18s  
+
+   PASS  Tests\Feature\Documents\ClientDocumentsTest
+  ✓ it entrega la propuesta de la cotización como PDF con nombre legibl… 0.66s  
+  ✓ it arma la propuesta con agencia, cliente, itinerario por día, prec… 0.10s  
+  ✓ it encola la propuesta en la cola documents con 202 y avisa cuando…  0.48s  
+  ✓ it respeta la cartera del asesor y responde 404 para la versión ine… 0.45s  
+  ✓ it entrega la confirmación de la reserva con servicios, pasajeros y… 0.40s  
+  ✓ it no emite confirmación de una reserva cancelada                    0.16s  
+  ✓ it entrega el voucher en Operaciones, lo enlaza como PDF vigente y…  0.41s  
+  ✓ it no entrega el PDF de un voucher anulado                           0.15s  
+  ✓ it entrega la representación impresa del comprobante con datos fisc… 0.40s  
+  ✓ it solo imprime comprobantes aceptados por el OSE y exige el permis… 0.28s  
+  ✓ it el cliente del portal baja solo sus propuestas                    0.53s  
+  ✓ it el cliente y el pasajero bajan el itinerario de su viaje y no el… 1.10s  
+  ✓ it la agencia B2B baja solo los vouchers de sus reservas             0.48s  
+  ✓ it el sitio público entrega el voucher del pedido solo con su token  0.45s  
+  ✓ it genera la ficha comercial del producto, la reutiliza si no cambi… 0.45s  
+  ✓ it otro tenant no alcanza los documentos de la agencia               0.22s  
+
+   PASS  Tests\Feature\Documents\DocumentDownloadTest
+  ✓ it F0-30: GET documents/{id}/download redirige a un enlace firmado…  0.23s  
+  ✓ it F0-30: la descarga exige el permiso y la cartera del registro de… 0.19s  
+
+   PASS  Tests\Feature\Documents\DocumentQrTest
+  ✓ it el QR del comprobante lleva los datos que pide SUNAT              0.15s  
+  ✓ it el comprobante y el voucher incluyen su QR legible                0.17s  
+
+   PASS  Tests\Feature\Fase3\Plantillas\AiContentTest
+  ✓ it muestra saldos, costos, plan de IA y movimientos de créditos      0.18s  
+  ✓ it IA-03: mejora una descripción con costo previo, muestra antes y…  0.22s  
+  ✓ it descarta un resultado y pide otra versión cobrando de nuevo       0.34s  
+  ✓ it traduce al inglés y crea artículos como borrador del CMS          0.55s  
+  ✓ it IA-01: sin saldo suficiente responde 429 con la oferta de paquet… 0.30s  
+  ✓ it IA-02: un pedido fallido no descuenta créditos                    0.26s  
+  ✓ it IA-05: crea imágenes con texto alternativo y etiqueta de IA, las… 0.40s  
+  ✓ it IA-05: las imágenes se generan en la cola larga de IA y la panta… 0.35s  
+  ✓ it Horizon atiende la cola de IA en cada entorno y Redis no la rein… 0.12s  
+  ✓ it IA-02: si el proveedor falla al dibujar, el pedido de imágenes q… 0.31s  
+  ✓ it compra paquetes y contrata planes de IA sumando créditos en el l… 0.33s  
+  ✓ it IA-07: el libro de créditos no admite cambios                     0.11s  
+  ✓ it Ventas no usa el contenido con IA                                 0.23s  
+
+   PASS  Tests\Feature\Fase3\Plantillas\PlatformTemplatesTest
+  ✓ it muestra el catálogo completo con versiones, asignaciones por age… 0.20s  
+  ✓ it crea una plantilla en borrador, edita tipo y precio, la marca po… 0.28s  
+  ✓ it TPL-08: un envío pasa validaciones automáticas y solo se publica… 0.21s  
+  ✓ it aprueba el envío TSB-0007 y publica Qhapaq Ñan en la galería      0.21s  
+  ✓ it TPL-07: el Super Admin asigna una plantilla a una agencia y la p… 0.24s  
+  ✓ it edita precio, créditos y estado de los paquetes de IA             0.20s  
+  ✓ it solo la consola de plataforma administra el catálogo              0.16s  
+
+   PASS  Tests\Feature\Fase3\Plantillas\SiteThemesTest
+  ✓ it la galería muestra las plantillas publicadas; Actual es la activ… 0.23s  
+  ✓ it TPL-03: la vista previa usa un token propio de 24 h, no se index… 0.25s  
+  ✓ it TPL-02: aplicar otra plantilla cambia el estilo del sitio, deja…  0.52s  
+  ✓ it TPL-02: la base de datos impide dos temas activos para la misma…  0.09s  
+  ✓ it las plantillas sin diseño propio en el sitio no se previsualizan… 0.18s  
+  ✓ it TPL-05: no se aplica una plantilla con plan mínimo superior al d… 0.24s  
+  ✓ it TPL-04: una plantilla premium se compra una sola vez antes de ap… 0.31s  
+  ✓ it TPL-06: personaliza colores, redondeo y secciones con contraste…  0.29s  
+  ✓ it Ventas no administra la plantilla del sitio                       0.19s  
+  ✓ it la agencia B no ve el tema ni el historial de la agencia A        0.26s  
+
+   PASS  Tests\Feature\Fase3\Plataforma\MetasCampanasTest
+  ✓ it el ranking del período muestra montos solo a quien gestiona meta… 0.29s  
+  ✓ it ajusta una meta vigente con motivo e If-Match y deja el historia… 0.25s  
+  ✓ it administra los equipos comerciales y protege los que tienen meta… 0.28s  
+  ✓ it la política de bonos la define solo la administración y valida l… 0.24s  
+  ✓ it muestra la campaña con su audiencia congelada, sus destinatarios… 0.38s  
+  ✓ it estima la audiencia de un borrador y lo reemplaza con If-Match    0.20s  
+  ✓ it la página pública de baja describe el enlace firmado y registra…  0.17s  
+
+   PASS  Tests\Feature\Fase3\Plataforma\PlataformaSaasApiTest
+  ✓ it registra una aplicación OAuth, muestra el secreto una vez, lo ro… 0.33s  
+  ✓ it valida la aplicación OAuth y exige permiso de API y plan con OAu… 0.29s  
+  ✓ it lista las entregas de webhooks paginadas y filtradas por estado   0.17s  
+  ✓ it entrega el PDF de una factura de la suscripción como URL firmada… 0.41s  
+  ✓ it publica el contrato OpenAPI 3.1 sin iniciar sesión                0.21s  
+  ✓ it la consola lista y quita excepciones por agencia, y muestra la p… 0.32s  
+  ✓ it la consola edita un cupón por código y un plan de forma parcial   0.19s  
+
+   PASS  Tests\Feature\Fase3\Plataforma\ResenasExternasTest
+  ✓ it conecta una plataforma sin devolver la credencial, la sincroniza… 0.43s  
+  ✓ it responde una reseña: se publica por API donde se puede y queda p… 0.22s  
+  ✓ it deriva a postventa una reseña crítica una sola vez y abre la con… 0.23s  
+  ✓ it invita a reseñar desde una reserva terminada solo con la regla a… 0.33s  
+
+   PASS  Tests\Feature\Fase3\Seguimiento\LandingSignupTest
+  ✓ it LND-01: los planes públicos traen precios, tipo de cambio e indi… 0.13s  
+  ✓ it LND-02 y LND-07: el cupón del 10 % en Starter anual da S/ 5,203.… 0.11s  
+  ✓ it LND-04: el RUC se consulta en el padrón (adaptador simulado) y r… 0.10s  
+  ✓ it LND-08: la prueba de 14 días sin tarjeta crea la agencia, su adm… 0.45s  
+  ✓ it LND-03, LND-04 y LND-08: correo de otra agencia, RUC usado y Ent… 0.17s  
+  ✓ it LND-02: si el total enviado no coincide con el recalculado respo… 0.15s  
+  ✓ it alta pagada: la tarjeta rechazada responde 402 y la aprobada act… 0.51s  
+  ✓ it LND-06: Yape sin código de aprobación deja el alta en pago pendi… 0.50s  
+  ✓ it registra leads comerciales de la landing y no duplica el mismo c… 0.15s  
+  ✓ it el Super Admin ve las altas de la landing con su estado, origen…  0.42s  
+
+   PASS  Tests\Feature\Fase3\Seguimiento\PlatformMarketingTest
+  ✓ it SEG-04 plataforma: la etiqueta nace en borrador, va a revisión y… 0.22s  
+  ✓ it SEG-04 plataforma: el CHECK impide una etiqueta de la vitrina ac… 0.09s  
+  ✓ it mapea las conversiones de captación de la vitrina y la edición p… 0.18s  
+  ✓ it muestra visitas de la vitrina por agencia                         0.14s  
+  ✓ it el Tenant Admin no entra a las etiquetas ni a las altas de la pl… 0.14s  
+
+   PASS  Tests\Feature\Fase3\Seguimiento\SiteVisitsTest
+  ✓ it VIS-01 y VIS-02: cuenta la visita sin cookies, suma páginas vist… 0.31s  
+  ✓ it VIS-03: la fuente sale de la UTM, del referente o queda como dir… 0.18s  
+  ✓ it VIS: el CHECK impide más visitantes que visitas                   0.09s  
+  ✓ it exporta el CSV del periodo y la exportación queda auditada        0.23s  
+  ✓ it Ventas ve las visitas, Operaciones no y la agencia B no ve las v… 0.31s  
+  ✓ it guarda la elección del banner de cookies con la versión de la po… 0.14s  
+  ✓ it SEG-01 y SEG-05: el sitio recibe Consent Mode denegado y en el p… 0.33s  
+  ✓ it cuenta las visitas de la vitrina sin agencia y las muestra en la… 0.16s  
+  ✓ it VIS-04: el reporte lee el agregado, que el job recalcula cada ho… 0.25s  
+  ✓ it VIS-04: a las 03:00 recalcula el día anterior y depura los movim… 0.09s  
+
+   PASS  Tests\Feature\Fase3\Seguimiento\TrackingSeederTest
+  ✓ it los seeders de seguimiento cargan etiquetas, conversiones, envío… 1.47s  
+
+   PASS  Tests\Feature\Fase3\Seguimiento\TrackingTagsTest
+  ✓ it SEG-02: una etiqueta GA4 queda activa al guardarla y se audita    0.27s  
+  ✓ it SEG-02: un ID con formato inválido responde 422 TAG_ID_INVALID y… 0.21s  
+  ✓ it SEG-02: el mismo proveedor e ID dos veces responde 409 TAG_DUPLI… 0.22s  
+  ✓ it SEG-03: un script externo sin SRI o con eval se rechaza           0.21s  
+  ✓ it SEG-04 y SEG-05: los CHECK impiden un script activo sin aprobaci… 0.14s  
+  ✓ it SEG-04: el script de un Manager queda en revisión, el Manager no… 0.39s  
+  ✓ it SEG-04: con dos administradores el autor no aprueba su propio sc… 0.47s  
+  ✓ it editar un script activo crea una revisión y el código anterior s… 0.36s  
+  ✓ it pausa, reanuda, verifica, edita con If-Match y elimina con borra… 0.57s  
+  ✓ it mapea conversiones: Google Ads exige la etiqueta de conversión y… 0.37s  
+  ✓ it SEG-07 y SEG-10: el envío del servidor deduplica por event_id, r… 0.36s  
+  ✓ it el envío desde el servidor exige el token del proveedor           0.26s  
+  ✓ it TRACKING_PLAN_REQUIRED: Starter solo usa GA4, GTM y Meta sin el…  0.15s  
+  ✓ it Ventas no gestiona etiquetas y la agencia B no ve las etiquetas…  0.41s  
+  ✓ it SEG-12: crear, pausar, editar o borrar una etiqueta se ve en el…  0.31s  
+
+   PASS  Tests\Feature\Fase3\Tramos\InTripSalesTest
+  ✓ it la reserva muestra sus tramos con fechas, tours, movilidad y gas… 0.25s  
+  ✓ it TB-09: lista solo lo vendible en ruta de los tramos que faltan y… 0.18s  
+  ✓ it el asesor ofrece el kayak en Puno: precio congelado, link de pag… 0.32s  
+  ✓ it cancela una oferta no pagada y anula su link; una cancelada no s… 0.28s  
+  ✓ it TB-09: con menos de 12 horas al inicio del tramo la oferta se re… 0.20s  
+  ✓ it al pagarse el link la oferta pasa a pagada y confirmada, y crea…  0.41s  
+  ✓ it el job vence las ofertas cuyo plazo pasó                          0.23s  
+  ✓ it el titular ve en su portal lo que puede agregar en ruta y lo com… 0.36s  
+  ✓ it sin reservations.modify no se crean ofertas y el 403 dice qué pe… 0.22s  
+
+   PASS  Tests\Feature\Fase3\Tramos\TripCatalogApiTest
+  ✓ it el seeder deja PRD-011 con noches por ciudad, temporadas, tours…  0.41s  
+  ✓ it TB-02: fija mínimo y máximo de noches con If-Match y rechaza un…  0.27s  
+  ✓ it TB-03: crea y borra temporadas del hotel y rechaza fechas que se… 0.29s  
+  ✓ it crea, edita y desactiva un tour de un tramo                       0.30s  
+  ✓ it TB-05: crea movilidad por vehículo con sus vehículos, la edita y… 0.32s  
+  ✓ it sin catalog.products.update no se editan tramos y el 403 dice qu… 0.18s  
+
+   PASS  Tests\Feature\Fase3\Tramos\TripEngineTest
+  ✓ it TB-02: acota las noches al máximo del tramo, avisa y mueve las f… 0.10s  
+  ✓ it TB-03: cada noche se cobra con la tarifa de su fecha cuando la e… 0.10s  
+  ✓ it TB-04: el tour cobra adultos y niños, respeta la edad mínima con… 0.11s  
+  ✓ it TB-05: por vehículo elige el más chico que alcanza y, si ninguno… 0.10s  
+  ✓ it TB-06: elegir bus y luego vuelo entre Lima y Arequipa deja solo…  0.10s  
+  ✓ it TB-07: el gasto por categoría suma el subtotal sin las líneas qu… 0.09s  
+  ✓ it TB-01: con la regla apagada las noches son fijas y se ignoran to… 0.09s  
+
+   PASS  Tests\Feature\Fase3\Tramos\TripSiteTest
+  ✓ it la ficha pública trae noches por ciudad, tours y movilidad por t… 0.90s  
+  ✓ it el sitio cotiza con el motor: noche extra en Cusco, Valle Sagrad… 0.42s  
+  ✓ it TB-08: el carrito guarda el armado y al confirmar cada tour y mo… 0.63s  
+
+   WARN  Tests\Feature\Fase3\Vitrina\AccessPassTest
+  ✓ it lista pases, funciones y add-ons para la consola                  0.21s  
+  ✓ it VT-06: crea un pase con funciones que se activan por excepción y… 0.17s  
+  ✓ it VT-06: extender respeta el máximo de 60 días                      0.18s  
+  ✓ it convertir pasa la agencia al plan y quita las excepciones del pa… 0.19s  
+  - it un pase pagado sin suscripción pide crearlo como cortesía → Toda… 0.10s  
+  ✓ it VT-07: el add-on se configura con pago único, mensual o ambos y…  0.14s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\BovedaDeSecretosTest
+  ✓ it las bóvedas reales quedan conectadas por defecto                  0.11s  
+  ✓ it guarda las credenciales de la pasarela cifradas en la base y las… 0.13s  
+  ✓ it guarda los tokens de seguimiento de la agencia y de la plataform… 0.17s  
+  ✓ it la conexión de la agencia no puede leer la bóveda de la platafor… 0.11s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\GatewayTest
+  ✓ it lista las pasarelas sin exponer credenciales                      0.19s  
+  ✓ it VT-10: conectar en producción exige credenciales, las guarda en…  0.22s  
+  ✓ it editar la comisión y el traslado al cliente queda auditado        0.22s  
+  ✓ it VT-08: cada cobro guarda bruto, comisión, IGV y neto, y el neto…  0.21s  
+  ✓ it importar la liquidación reemplaza la comisión estimada por la re… 0.26s  
+  ✓ it ventas no administra pasarelas; rentabilidad sí puede leer las c… 0.26s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\PlatformShowcaseTest
+  ✓ it la moderación lista publicaciones y agencias por revisar y el em… 0.23s  
+  ✓ it VT-01: no aprueba una publicación de una agencia sin verificar;…  0.18s  
+  ✓ it rechazar con motivo y suspender una agencia despublica sus tours  0.16s  
+  ✓ it VT-13: el blog crea borradores y no publica con menos de 800 pal… 0.17s  
+  ✓ it la vitrina de plataforma es solo para la consola                  0.14s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\ShowcaseAgencyTest
+  ✓ it la agencia ve sus publicaciones, su plan y los beneficios; otro…  0.29s  
+  ✓ it crear una publicación la envía a revisión y la audita; un tour d… 0.36s  
+  ✓ it editar vuelve a revisión y pausar o reanudar cambia la visibilid… 0.24s  
+  ✓ it marca asistencia desde el día de la salida y no permite repetirl… 0.25s  
+  ✓ it resume cargos y comisiones por mes                                0.24s  
+  ✓ it sin channels.showcase.manage la vitrina responde 403 con el perm… 0.22s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\ShowcaseBillingJobsTest
+  ✓ it VT-03: el día 1 factura a la agencia los cargos por asistente y…  0.18s  
+  ✓ it VT-03: una agencia sin cuenta o sin suscripción no se factura y…  0.16s  
+  ✓ it la agencia ve en sus cargos qué meses ya se facturaron y un no-s… 0.24s  
+  ✓ it ShowcaseReminder recuerda a cada viajero confirmado su salida de… 0.14s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\ShowcasePublicTest
+  ✓ it lista las publicaciones aprobadas con filtros de ciudad, idioma…  0.19s  
+  ✓ it el resumen público trae ciudades, cifras, reglas, planes y add-o… 0.19s  
+  ✓ it la ficha muestra agencia y horarios y registra la visita en el e… 0.15s  
+  ✓ it VT-02: reserva gratis con nombre y correo, exige Idempotency-Key… 0.18s  
+  ✓ it VT-02: respeta el cupo por salida                                 0.18s  
+  ✓ it VT-03: la reserva 31 del mes de una agencia sin plan cobra por a… 0.18s  
+  ✓ it el viajero cancela con el token de su correo y no puede cancelar… 0.21s  
+  ✓ it el blog público solo muestra artículos publicados con sus tours…  0.13s  
+  ✓ it registra una agencia nueva en revisión, con su evento de embudo,… 0.20s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\SiteBrandTest
+  ✓ it agrega un dominio con sus registros TXT y CNAME, lo verifica y e… 0.34s  
+  ✓ it VT-11: un dominio sin DNS queda en error, un host pertenece a un… 0.35s  
+  ✓ it editar el SEO de una página recalcula el puntaje y la reauditorí… 0.30s  
+  ✓ it las redirecciones no forman cadenas y se desactivan sin borrarse  0.34s  
+  ✓ it sin cms.seo.manage el dominio y el SEO responden 403              0.25s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\TravelStoryTest
+  ✓ it lista las historias con su consentimiento y opciones para crear   0.25s  
+  ✓ it VT-12: no se publica sin consentimiento; el cliente lo da desde…  0.36s  
+  ✓ it VT-12: si el cliente retira el consentimiento la historia se des… 0.30s  
+  ✓ it VT-12: la base rechaza publicar una historia sin consentimiento   0.19s  
+  ✓ it despublicar, editar y eliminar una historia                       0.33s  
+  ✓ it el sitio público de la agencia muestra solo historias con consen… 0.15s  
+  ✓ it publicar exige channels.cms.publish                               0.29s  
+
+   PASS  Tests\Feature\Fase3\Vitrina\VitrinaSeederTest
+  ✓ it el seeder de la vitrina deja datos de demostración coherentes y…  0.45s  
+
+   PASS  Tests\Feature\Jobs\AlertJobsTest
+  ✓ it JOB-23 avisa a Operaciones de las fechas de cupo con release en…  0.30s  
+  ✓ it JOB-24 avisa del SOAT por vencer                                  0.20s  
+  ✓ it JOB-25 avisa del producto activo sin tarifa vigente               0.33s  
+  ✓ it JOB-26 recuerda al proveedor la solicitud sin respuesta una sola… 0.28s  
+  ✓ it JOB-27 marca la aprobación vencida y avisa a gerencia             0.21s  
+
+   PASS  Tests\Feature\Jobs\AllotmentChargesTest
+  ✓ it CUP-BR-009/010: la fecha pasada retenida sin usar genera cargo y… 0.58s  
+  ✓ it una segunda ejecución no duplica cargos ni cuentas por pagar      1.01s  
+
+   PASS  Tests\Feature\Jobs\DailyProcessJobsTest
+  ✓ it JOB-35 avisa a gerencia de la meta vigente con periodo terminado… 0.21s  
+  ✓ it JOB-36 vence el vale activo con fecha pasada y deja el movimient… 0.18s  
+  ✓ it JOB-37 genera y envía el estado de cuenta del mes anterior el dí… 0.60s  
+  ✓ it JOB-38 registra el tipo de cambio del día con el proveedor elegi… 0.33s  
+  ✓ it JOB-39 guarda cifrado el código del vale con envío programado y…  0.29s  
+  ✓ it el envío programado del vale exige correo y una fecha anterior a… 0.18s  
+
+   PASS  Tests\Feature\Jobs\ScheduledJobsTest
+  ✓ it cada agencia nace con todos los procesos del catálogo             0.13s  
+  ✓ it JOB-02 vence las cotizaciones abiertas con validez pasada y audi… 0.15s  
+  ✓ it JOB-02 anula la aprobación interna pendiente de una cotización v… 0.24s  
+  ✓ it JOB-02 no toca las cotizaciones vigentes ni las ya convertidas    0.16s  
+  ✓ it JOB-01 expira los holds vencidos y el pedido web impago que los…  0.19s  
+  ✓ it JOB-12 marca vencidas las cuentas por cobrar impagas con vencimi… 0.21s  
+  ✓ it JOB-03 encola el recordatorio de pago con la plantilla de la age… 0.19s  
+  ✓ it el correo de una notificación se envía desde la cola y queda com… 0.14s  
+  ✓ it JOB-13 publica los eventos pendientes del outbox una sola vez     0.14s  
+  ✓ it cada ejecución queda en sys_job_runs con su resultado             0.13s  
+  ✓ it Ejecutar ahora encola la clase real del proceso en su cola        0.20s  
+  ✓ it el despachador encola solo los procesos que tocan, por agencia y… 0.32s  
+  ✓ it el despachador respeta los procesos pausados                      0.26s  
+  ✓ it con la recuperación encendida, un proceso diario perdido corre u… 0.26s  
+  ✓ it la recuperación no repite un proceso que ya corrió después de su… 0.26s  
+  ✓ it con la recuperación apagada, el proceso perdido espera a su próx… 0.20s  
+  ✓ it la recuperación viene encendida solo en local y se cambia desde…  0.22s  
+  ✓ it las particiones mensuales quedan creadas con margen de tres mese… 0.18s  
+  ✓ it los correos del sistema salen por la cola notifications           0.12s  
+  ✓ it JOB-07 no registra errores de las integraciones que todavía no t… 0.14s  
+
+   PASS  Tests\Feature\Jobs\ScheduledReportsTest
+  ✓ it el reporte semanal compara la semana cerrada con la anterior y s… 0.14s  
+  ✓ it JOB-08 genera el PDF y el Excel, los deja en report_exports y lo… 0.58s  
+  ✓ it Ejecutar ahora reenvía el reporte aunque ya se haya enviado esa…  1.37s  
+
+   PASS  Tests\Feature\Jobs\StaffAlertJobsTest
+  ✓ it el proveedor con contrato terminado pasa a vencido y avisa a ger… 0.28s  
+  ✓ it el reclamo fuera de plazo y el que vence pronto avisan al respon… 0.26s  
+  ✓ it la incidencia abierta con SLA vencido avisa al asignado y no se…  0.19s  
+
+   PASS  Tests\Feature\Platform\AlertasRespaldoTest
+  ✓ it todo al día no tiene avisos                                       0.15s  
+  ✓ it diaria_vieja cuando la última copia correcta tiene más de 26 hor… 0.18s  
+  ✓ it diaria_vieja cuando la última copia diaria falló                  0.19s  
+  ✓ it pitr_detenida cuando el archivado continuo lleva más de 15 minut… 0.23s  
+  ✓ it sin_destino es un aviso cuando no hay destino externo             0.22s  
+  ✓ it sin_cifrado cuando hay destino externo y no se generaron las cla… 0.24s  
+  ✓ it prueba_vieja cuando la última prueba de restauración tiene más d… 0.26s  
+  ✓ it prueba_vieja cuando nunca se probó restaurar                      0.17s  
+  ✓ it subida_fallida cuando la última copia no llegó al destino extern… 0.26s  
+  ✓ it los avisos aparecen en la campana de la consola con enlace a res… 0.35s  
+  ✓ it el resumen de respaldos de la consola incluye los avisos          0.28s  
+  ✓ it el correo sale una sola vez por incidente y otra vez si se repit… 0.22s  
+  ✓ it sin_destino no manda correo                                       0.16s  
+
+   PASS  Tests\Feature\Platform\BlogImagesTest
+  ✓ it el conteo de palabras ignora los símbolos de formato, las imágen… 0.15s  
+  ✓ it la consola sube imágenes por blog, las sirve en público y solo a… 0.53s  
+  ✓ it la agencia usa imágenes de su galería como portada y no puede bo… 0.40s  
+
+   PASS  Tests\Feature\Platform\DemoRequestAttendTest
+  ✓ it la consola marca una solicitud como contactada con su nota y que… 0.33s  
+  ✓ it descartar exige el motivo                                         0.27s  
+  ✓ it una solicitud convertida no cambia de estado                      0.25s  
+  ✓ it una solicitud que no existe responde 404                          0.18s  
+  ✓ it un usuario de agencia no puede atender solicitudes                0.25s  
+
+   PASS  Tests\Feature\Platform\EntitlementsTest
+  ✓ it resuelve cada funcionalidad desde el plan de la agencia           0.20s  
+  ✓ it una excepción vigente gana al plan y una vencida deja de regir (… 0.21s  
+  ✓ it un adicional activo habilita su funcionalidad aunque el plan no…  0.25s  
+  ✓ it la API responde 403 FEATURE_NOT_IN_PLAN en los módulos que el pl… 0.90s  
+  ✓ it el mensaje del bloqueo nombra la funcionalidad y explica cómo ha… 0.23s  
+  ✓ it la migración repone las funcionalidades que faltan en un catálog… 0.42s  
+  ✓ it el sitio público no vende en línea si el plan no incluye e-comme… 0.18s  
+  ✓ it billing/entitlements entrega las funcionalidades efectivas y su…  0.19s  
+  ✓ it me/access marca las pantallas fuera del plan para que la web las… 0.20s  
+  ✓ it una excepción creada desde la consola rige de inmediato           0.25s  
+  ✓ it cada ruta del mapa de funcionalidades existe y cada funcionalida… 0.10s  
+
+   PASS  Tests\Feature\Platform\LandingBlogTest
+  ✓ it CommentSubmitted: un comentario pendiente avisa a los Super Admi… 0.22s  
+  ✓ it CommentSubmitted: los comentarios aprobados solos o marcados com… 0.13s  
+  ✓ it el blog lista los artículos de KipuControl y Rutas Libres con fi… 0.17s  
+  ✓ it el artículo trae índice, preguntas, comentarios aprobados con un… 0.13s  
+  ✓ it LND-11: el primer comentario queda pendiente, el correo con uno…  0.11s  
+  ✓ it LND-11: dos enlaces van a spam, el campo trampa se descarta sin…  0.13s  
+  ✓ it LND-11 y LND-12: pide consentimiento, valida el largo y las resp… 0.12s  
+  ✓ it LND-12: «Útil» cuenta una vez por visitante en comentarios y art… 0.10s  
+  ✓ it LND-14: el boletín pide doble confirmación y se da de baja en un… 0.12s  
+  ✓ it LND-13: solo se sirven los popups activos de la página y se cuen… 0.10s  
+  ✓ it la consola modera, responde como equipo y elimina comentarios co… 0.16s  
+  ✓ it la consola crea, edita, activa, pausa y elimina popups            0.17s  
+  ✓ it la consola publica, archiva y elimina artículos del blog de Kipu… 0.23s  
+  ✓ it la consola lista los suscriptores del boletín por estado          0.12s  
+  ✓ it las rutas de la landing en la consola rechazan a los usuarios de… 0.21s  
+  ✓ it el blog de la vitrina ya no muestra los artículos de KipuControl  0.09s  
+  ✓ it PLT-LND-1: el boletín del mes lleva los artículos de KipuControl… 0.10s  
+  ✓ it PLT-LND-1: sin artículos nuevos el mes anterior no se envía el b… 0.10s  
+
+   PASS  Tests\Feature\Platform\LandingChatTest
+  ✓ it LND-15: apagado por defecto, el widget no se ofrece y no respond… 0.55s  
+  ✓ it LND-15: sin la IA conectada no se ofrece aunque esté encendido    0.11s  
+  ✓ it LND-15: responde los precios con los planes vigentes y guarda la… 0.12s  
+  ✓ it LND-15: si no sabe ofrece pasar a una persona                     0.12s  
+  ✓ it LND-16: informa el horario de atención y el WhatsApp solo dentro… 0.10s  
+  ✓ it limita las preguntas por conversación, por IP y por hora, y el l… 0.16s  
+  ✓ it ChatHandoff: pedir una persona avisa una sola vez al correo come… 0.12s  
+  ✓ it ChatHandoff: sin correo comercial avisa a los Super Admin activo… 0.09s  
+  ✓ it el lead del chat se enlaza a la conversación, usa la transcripci… 0.12s  
+  ✓ it PurgeChatSessions borra las conversaciones más antiguas que la r… 0.11s  
+  ✓ it con OpenAI envía solo la información publicada, oculta números d… 0.22s  
+
+   PASS  Tests\Feature\Platform\NotificationQuotaTest
+  ✓ it al 100 % de correos del plan el aviso de la agencia no sale, que… 0.15s  
+  ✓ it con cupo disponible el correo sale y suma al consumo              0.13s  
+  ✓ it los correos de seguridad de la cuenta no se frenan al llegar al…  0.23s  
+  ✓ it al 100 % de WhatsApp el canal común frena el envío con el motivo… 0.11s  
+  ✓ it el WhatsApp interno en cola espera al mes siguiente cuando la ag… 0.13s  
+  ✓ it fuera de una agencia el freno no aplica                           0.09s  
+
+   PASS  Tests\Feature\Platform\PitrTest
+  ✓ it la configuración sin destino solo tiene repo1                     0.09s  
+  ✓ it con S3 agrega repo2 cifrado con retención 4                       0.09s  
+  ✓ it con SFTP usa la clave SSH como archivo aparte y sin clave no agr… 0.10s  
+  ✓ it sync-config escribe la configuración con permisos restringidos y… 0.22s  
+  ✓ it lee el estado desde info.json y marca stale a los 15 minutos      0.09s  
+  ✓ it marca stale si el último envío de WAL falló después del último c… 0.10s  
+  ✓ it sin info.json available es false y la consola no dice al día      0.10s  
+
+   PASS  Tests\Feature\Platform\PlatformBillingJobsTest
+  ✓ it PLT-01 renueva la suscripción vencida: factura exacta, cobro apr… 0.13s  
+  ✓ it PLT-01 aplica el cambio de plan programado al renovar             0.17s  
+  ✓ it SUB-BR-03 la bajada programada se revalida al renovar: si el con… 0.18s  
+  ✓ it SUB-BR-03 la consola no baja de plan a una agencia que excede lo… 0.16s  
+  ✓ it PLT-01 con la tarjeta rechazada deja la factura en cobranza y la… 0.15s  
+  ✓ it PLT-01 cierra la suscripción con cancelación programada: 30 días… 0.16s  
+  ✓ it PLT-03 avisa a 3 días del fin de la prueba y suspende la prueba…  0.13s  
+  ✓ it SUB-BR prueba vencida sin tarjeta: la agencia entra, consulta y…  0.24s  
+  ✓ it SUB-BR prueba vencida sin tarjeta: al terminar los 7 días de sol… 0.10s  
+  ✓ it PLT-03 convierte la prueba vencida con tarjeta y cobra la primer… 0.12s  
+  ✓ it PLT-04 marca la tarjeta vencida y avisa de la que vence en 30 dí… 0.10s  
+  ✓ it PLT-05 consolida el uso del mes y avisa una sola vez al pasar el… 0.21s  
+  ✓ it SUB-BR-05 la consolidación mide el almacenamiento real y las res… 0.17s  
+  ✓ it PLT-07 vence la llave de API con fecha cumplida                   0.09s  
+  ✓ it PLT-08 depura las entregas de webhooks de más de 30 días y conse… 0.10s  
+  ✓ it Ejecutar ahora corre la clase real del proceso de plataforma y d… 0.12s  
+
+   PASS  Tests\Feature\Platform\PlatformConsoleCommercialTest
+  ✓ it SUB-BR-01: la consola previsualiza y aplica una subida inmediata… 0.23s  
+  ✓ it SUB-BR-02: programa el cambio para el cierre del ciclo, lo muest… 0.26s  
+  ✓ it SUB-BR-02: una bajada o el paso de anual a mensual no se aplica…  0.16s  
+  ✓ it el cambio de plan valida el plan, la vigencia y que haya un camb… 0.17s  
+  ✓ it convierte una prueba con el plan y el ciclo elegidos y avisa a l… 0.14s  
+  ✓ it no convierte una prueba a un plan menor si el consumo no cabe y…  0.15s  
+  ✓ it PLN-BR-04: simula y aplica el plan mínimo de una regla, avisa a…  0.20s  
+  ✓ it el plan mínimo valida la regla, el plan y que haya un cambio      0.13s  
+  ✓ it cobranza: envía el enlace de pago de una factura pendiente y ree… 0.19s  
+  ✓ it reintenta y resuelve errores de integración de una agencia desde… 0.22s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.14s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.13s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.16s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.13s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.12s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.13s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.14s  
+  ✓ it el Tenant Admin no usa las acciones nuevas de la consola with ('… 0.16s  
+  ✓ it F3-TEN-01: el alta crea la suscripción en prueba o activa con su… 0.53s  
+  ✓ it F3-TEN-01: el alta crea la suscripción en prueba o activa con su… 0.40s  
+  ✓ it validate-step solo exige los campos del paso aunque el asistente… 0.13s  
+
+   PASS  Tests\Feature\Platform\PlatformContractTest
+  ✓ it platform/tenants/health resume la salud de cada tenant            0.13s  
+  ✓ it AUD-BR-02 / T-26: platform/audit-events solo trae eventos de pla… 0.13s  
+  ✓ it el Tenant Admin no entra a las rutas de plataforma nuevas with (… 0.14s  
+  ✓ it el Tenant Admin no entra a las rutas de plataforma nuevas with (… 0.17s  
+
+   PASS  Tests\Feature\Platform\PlatformHomeTest
+  ✓ it el inicio de la consola resume agencias, ingresos, planes y aler… 0.14s  
+  ✓ it una agencia suspendida aparece entre las alertas del inicio de l… 0.14s  
+  ✓ it el inicio de la consola no se abre con un usuario de agencia      0.13s  
+
+   PASS  Tests\Feature\Platform\PlatformSettingsTest
+  ✓ it la campana del Super Admin trae las alertas reales de la platafo… 0.21s  
+  ✓ it la búsqueda de la consola encuentra agencias, facturas, planes y… 0.10s  
+  ✓ it la búsqueda de la consola encuentra agencias, facturas, planes y… 0.12s  
+  ✓ it la búsqueda de la consola encuentra agencias, facturas, planes y… 0.11s  
+  ✓ it la búsqueda de la consola encuentra agencias, facturas, planes y… 0.11s  
+  ✓ it la búsqueda de la consola encuentra agencias, facturas, planes y… 0.12s  
+  ✓ it la búsqueda de la consola pide al menos dos caracteres y es solo… 0.16s  
+  ✓ it la configuración de la plataforma guarda el emisor y los avisos…  0.16s  
+  ✓ it la personalización de la consola guarda los colores, los expone…  0.16s  
+  ✓ it el logo de KipuControl empieza en el logotipo oficial, cambia a…  0.15s  
+
+   PASS  Tests\Feature\Platform\RegistrarCopiaTest
+  ✓ it register-file crea la fila previa_actualizacion con tamaño y che… 0.12s  
+  ✓ it register-file marca cifrada una copia .age y aparece en la lista… 0.12s  
+  ✓ it register-file rechaza un archivo que no existe o un tipo descono… 0.10s  
+
+   PASS  Tests\Feature\Platform\RespaldoDiarioTest
+  ✓ it crea una copia ok con counts por tabla y checksum                 1.84s  
+  ✓ it con clave pública el archivo no es legible como tar               1.56s  
+  ✓ it sin destino queda remote_status sin_destino                       1.35s  
+  ✓ it si el destino falla a mitad la copia local queda y remote_status… 2.75s  
+  ✓ it la retención deja 14 locales y borra las más viejas               0.13s  
+  ✓ it la retención del destino externo deja 30 y borra las más viejas   0.12s  
+  ✓ it dos ejecuciones a la vez: la segunda sale sin hacer nada          0.13s  
+  ✓ it respaldar ahora encola la copia y responde 409 si ya hay una en…  0.19s  
+  ✓ it la lista de copias dice dónde está cada una y el resumen          1.74s  
+
+   PASS  Tests\Feature\Platform\RespaldosDestinoTest
+  ✓ it guarda el destino SFTP con la clave cifrada y nunca la devuelve   0.21s  
+  ✓ it el destino S3 incompleto responde 422 con lo que falta            0.11s  
+  ✓ it probar conexión con el Fake que falla devuelve ok false y el men… 0.20s  
+  ✓ it genera las claves age y la privada no queda guardada en ninguna…  0.20s  
+  ✓ it reemplazar claves sin confirm_replace responde 422                0.26s  
+  ✓ it en producción el tipo fake se rechaza al arrancar                 0.33s  
+  ✓ it la retención se ajusta con límites y queda auditada               0.31s  
+  ✓ it las rutas de respaldo de la consola no son para usuarios de agen… 0.37s  
+  ✓ it con SFTP por contraseña la consola sabe que la copia continua qu… 0.42s  
+  ✓ it la ficha de agencia de la consola muestra su último respaldo pro… 0.39s  
+
+   PASS  Tests\Feature\Platform\RestauracionTest
+  ✓ it extrae solo las filas y archivos de la agencia pedida            20.84s  
+  ✓ it la prueba de restauración queda ok cuando los conteos coinciden  19.57s  
+  ✓ it si falta RLS en una tabla la prueba queda con diferencias        16.84s  
+  ✓ it cleanup borra bases kipu_restore de más de 6 horas y deja las re… 1.31s  
+  ✓ it sin la clave privada una copia cifrada responde 422 con el moti… 28.54s  
+  ✓ it la copia del día 1 prueba sola la restauración del volcado       13.65s  
+  ✓ it descargar la copia completa exige el motivo y queda auditada      1.38s  
+
+   PASS  Tests\Feature\Platform\SubscriptionGatewayTest
+  ✓ it consola: elige Culqi, guarda las llaves cifradas, prueba la cone… 0.24s  
+  ✓ it consola: si la prueba de conexión falla al encender, guarda las…  0.13s  
+  ✓ it agencia: con Culqi encendido registra la tarjeta en Culqi (clien… 0.31s  
+  ✓ it cobro: un rechazo de Culqi deja la factura en cobranza; una tarj… 0.18s  
+  ✓ it en producción con el cobro apagado no se simula: la factura no s… 0.25s  
+  ✓ it conectores: Mercado Pago guarda la tarjeta en el cliente y cobra… 0.13s  
+
+   PASS  Tests\Feature\Platform\TenantWizardTest
+  ✓ it las opciones del asistente traen roles con su plantilla, canales… 0.16s  
+  ✓ it validate-step exige los campos del paso, distingue las monedas y… 0.18s  
+  ✓ it el alta completa guarda empresa, moneda y zona, sede, administra… 0.49s  
+
+   PASS  Tests\Feature\Platform\TipoDeCambioOficialTest
+  ✓ it BCRP toma la serie SBS de compra y venta y, sin publicación del…  0.13s  
+  ✓ it BCRP con publicación del mismo día la marca solo como BCRP y red… 0.13s  
+  ✓ it BCRP sin moneda soportada no llama al servicio                    0.11s  
+  ✓ it BCRP caído o sin datos en 15 días deja la prueba como fallida     0.15s  
+  ✓ it SUNAT lee el archivo público de compra y venta y en feriados usa… 0.10s  
+  ✓ it SUNAT ignora una publicación posterior a la fecha pedida y recha… 0.09s  
+  ✓ it «Probar» en la consola valida BCRP y SUNAT con el valor publicad… 0.14s  
+  ✓ it «Probar» deja por validar al proveedor oficial que no responde    0.10s  
+  ✓ it con el adaptador real, el simulado se rechaza en producción y lo… 0.08s  
+  ✓ it la agencia actualiza desde SUNAT real y si SUNAT cae conserva el… 0.28s  
+
+   PASS  Tests\Feature\Reports\CifrasCoherentesTest
+  ✓ it el ingreso mensual de Agencias es la misma suma de suscripciones… 0.12s  
+  ✓ it cada agencia del kit tiene su suscripción, y las agencias en pru… 0.09s  
+  ✓ it FIN-BR-26: el catálogo del portal B2B muestra la comisión de la…  0.27s  
+  ✓ it el crédito usado de cada agencia B2B es la suma de sus movimient… 0.10s  
+  ✓ it MET-BR-10: el bono estimado de una meta vigente sale del % vendi… 0.19s  
+  ✓ it la boleta observada de la demo registra su envío al OSE           0.16s  
+  ✓ it la demo no tiene servicios completados con fecha futura y cada c… 0.10s  
+
+   PASS  Tests\Feature\Reports\CifrasQueDicenTodoTest
+  ✓ it las cifras de cuentas por pagar del proveedor cuentan todas las…  0.24s  
+  ✓ it FIN-BR-27: la comisión del mes del portal B2B no cuenta las comi… 0.23s  
+  ✓ it la vista previa del portal del cliente no cuenta propuestas venc… 0.18s  
+
+   PASS  Tests\Feature\Reports\CompleteDemoDataTest
+  ✓ it demo:completar no cambia nada cuando los datos de demostración y… 0.13s  
+  ✓ it demo:completar rellena los huecos de la demo sin tocar lo que ya… 0.26s  
+
+   PASS  Tests\Feature\Reports\DashboardPanelsTest
+  ✓ it el inicio devuelve el panel del rol del usuario with dataset "ad… 0.22s  
+  ✓ it el inicio devuelve el panel del rol del usuario with dataset "ge… 0.25s  
+  ✓ it el inicio devuelve el panel del rol del usuario with dataset "ve… 0.17s  
+  ✓ it el inicio devuelve el panel del rol del usuario with dataset "op… 0.17s  
+  ✓ it el inicio devuelve el panel del rol del usuario with dataset "fi… 0.17s  
+  ✓ it el inicio devuelve el panel del rol del usuario with dataset "co… 0.16s  
+  ✓ it el panel ejecutivo trae KPIs, embudo y servicios de los próximos… 0.18s  
+  ✓ it gerencia suma el bloque de aprobaciones, metas y desempeño por a… 0.35s  
+  ✓ it el panel de ventas solo cuenta la cartera del asesor              0.18s  
+  ✓ it el panel de operaciones no expone montos de venta ni márgenes     0.18s  
+  ✓ it los paneles de finanzas y contabilidad leen cobros, pagos y comp… 0.22s  
+  ✓ it cada panel exige su permiso y el ejecutivo queda fuera de los ro… 0.26s  
+
+   PASS  Tests\Feature\Reports\DataExportLogTest
+  ✓ it registra en la auditoría cada lista exportada con formato, filas… 0.15s  
+  ✓ it valida el formato y el alcance de la exportación                  0.11s  
+
+   PASS  Tests\Feature\Reports\KpiReportHallazgosTest
+  ✓ it FIN-BR-06: la antigüedad de la deuda de Reportes usa los 5 tramo… 0.22s  
+  ✓ it M6: la conversión de leads devuelve su base sin duplicados y cua… 0.21s  
+  ✓ it M6: el panel de ventas cuenta los leads convertidos entre los no… 0.16s  
+
+   PASS  Tests\Feature\Reports\ProcessMapTest
+  ✓ it el mapa de procesos cuenta cada etapa con los datos reales de la… 0.18s  
+  ✓ it ventas ve el mapa solo con su cartera                             0.18s  
+  ✓ it el mapa de procesos exige el permiso de reportes                  0.14s  
+
+   PASS  Tests\Feature\Reports\ProfitabilityAlertsTest
+  ✓ it Proveedor caro: avisa del servicio que cuesta más de 15 % sobre…  0.23s  
+  ✓ it Proveedor caro: una diferencia de 15 % o menos no genera alerta   0.23s  
+  ✓ it Meta en riesgo: avisa de la meta vigente que no proyecta llegar…  0.21s  
+  ✓ it Demanda alta: avisa de salidas casi llenas o agotadas y de produ… 0.22s  
+  ✓ it Margen bajo: el piso es el margen mínimo de Configuración, no un… 0.24s  
+
+   PASS  Tests\Feature\Reports\ReportExportsTest
+  ✓ it exporta un reporte en cada formato, lo deja en el historial y se… 0.28s  
+  ✓ it exporta un reporte en cada formato, lo deja en el historial y se… 0.30s  
+  ✓ it exporta un reporte en cada formato, lo deja en el historial y se… 0.66s  
+  ✓ it sin reports.export no se exporta ni se programa y queda auditado… 0.26s  
+  ✓ it una exportación vencida responde 410 y la de otra persona no se…  0.33s  
+  ✓ it editar un envío programado cambia frecuencia, hora, formato y de… 0.26s  
+  ✓ it programar un envío crea el proceso y el job genera el archivo y…  0.25s  
+
+   PASS  Tests\Feature\Reports\ReportTabsTest
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.17s  
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.21s  
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.25s  
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.30s  
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.22s  
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.21s  
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.21s  
+  ✓ it el administrador ve las 8 pestañas y cada reporte trae KPIs, grá… 0.25s  
+  ✓ it ventas solo ve comercial y cotizaciones, con su cartera, y finan… 0.32s  
+  ✓ it contabilidad ve finanzas sin costos, utilidad ni margen (REP-BR-… 0.24s  
+  ✓ it operaciones ve reservas, operaciones y proveedores; los filtros…  0.42s  
+
+   PASS  Tests\Feature\Tenancy\AccessTokenRlsTest
+  ✓ it C-08 v2.5: el token de la agencia funciona aunque personal_acces… 0.24s  
+  ✓ it C-08 v2.5: otra agencia no ve los tokens de la agencia A          0.21s  
+  ✓ it C-08 v2.5: un token inválido responde 401 y uno de la plataforma… 0.16s  
+
+   PASS  Tests\Feature\Tenancy\PlatformConsoleIsolationTest
+  ✓ it E2E-08 en la consola: la agencia creada por el asistente queda a… 7.50s  
+
+   PASS  Tests\Feature\Tenancy\TenantAccessTest
+  ✓ it T-06: un usuario de un tenant suspendido no inicia sesión (403 T… 0.26s  
+  ✓ it X-12: un token emitido antes de la suspensión del tenant respond… 0.29s  
+  ✓ it X-12 / T-10: el token de un usuario desactivado responde 401      0.23s  
+  ✓ it X-11: con MFA obligatorio y sin verificar, un recurso responde 4… 0.19s  
+  ✓ it el login real de un usuario sin MFA entrega un token que opera e… 0.19s  
+
+   PASS  Tests\Feature\Tenancy\TenantIsolationTest
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.28s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.28s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.26s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.27s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.29s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.27s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.28s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.32s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.25s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.29s  
+  ✓ it X-01 / T-01: un usuario de B recibe 404 RESOURCE_NOT_FOUND al pe… 0.21s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.24s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.19s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.15s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.16s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.15s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.15s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.15s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.15s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.17s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.17s  
+  ✓ it X-01 / T-01: los listados de B no contienen filas de A with data… 0.19s  
+  ✓ it X-02 / T-02: tenant_id enviado en el cuerpo se ignora; el tenant… 0.18s  
+  ✓ it X-02 / T-02: X-Tenant-Id de otro tenant se ignora y se responden… 0.14s  
+  ✓ it X-02 / T-02: una ruta que intenta fijar otro tenant responde 403… 0.13s  
+  ✓ it X-03: con kipucontrol_app y sin app.tenant_id una consulta direc… 0.09s  
+  ✓ it X-03: con kipucontrol_app y sin app.tenant_id un INSERT viola la… 0.09s  
+  ✓ it X-01: RLS aísla por sí sola aunque la consulta SQL directa no fi… 0.11s  
+  ✓ it X-01: con kipucontrol_app y app.tenant_id de B no se puede escri… 0.12s  
+  ✓ it todas las tablas de negocio con tenant_id tienen RLS habilitada…  0.12s  
+  ✓ it X-04: un job sin tenant serializado falla de forma explícita      0.11s  
+  ✓ it X-04: un job con tenant serializado corre con app.tenant_id de s… 0.12s  
+  ✓ it JOB-02 restaura el tenant antes de vencer cotizaciones y no toca… 0.12s  
+  ✓ it cache y locks usan el prefijo t:{tenant_id}: del tenant del cont… 0.09s  
+  ✓ it la caché de permisos de un tenant no deja sin permisos a otro te… 0.22s  
+  ✓ it X-01: barrido de todos los listados del back-office; el admin de… 7.41s  
+
+   PASS  Tests\Feature\Tenancy\TenantProfileSecurityTest
+  ✓ it C-v2.5: la agencia no puede cambiar su razón social desde Config… 0.19s  
+  ✓ it C-v2.5: la conexión de la app solo actualiza las columnas de per… 0.11s  
+  ✓ it C-v2.5: una agencia no puede dar permisos a un rol de otra agenc… 0.11s  
+
+   PASS  Tests\Feature\Testing\SeedStateTest
+  ✓ it la base de pruebas tiene la semilla del kit con la fecha de nego… 0.13s  
+  ✓ it cada prueba corre en una transacción que se revierte              0.14s  
+  ✓ it el cambio de la prueba anterior no persiste                       0.14s  
+
+   PASS  Tests\Unit\Booking\BookingEngineQuoteTest
+  ✓ BookingEngine::quote · PRD-011 canónico (PEN) → it calcula cada lín… 0.08s  
+  ✓ BookingEngine::quote · PRD-011 canónico (PEN) → it totales, adelant… 0.08s  
+  ✓ BookingEngine::quote · PRD-011 canónico (PEN) → it deposit + balanc… 0.08s  
+  ✓ BookingEngine::quote · PRD-011 canónico (PEN) → it el infante no pa… 0.07s  
+  ✓ BookingEngine::quote · misma selección en USD → it convierte con el… 0.07s  
+  ✓ Previsualización quitando ítems (R-PREVIEW-REMOVE) → it quitar el a… 0.08s  
+  ✓ Previsualización quitando ítems (R-PREVIEW-REMOVE) → it quitar Lima… 0.08s  
+  ✓ Previsualización quitando ítems (R-PREVIEW-REMOVE) → it las líneas…  0.07s  
+  ✓ Reglas activables: regla apagada → sin efecto → it R-LODGING apagad… 0.07s  
+  ✓ Reglas activables: regla apagada → sin efecto → it R-PREVIEW-REMOVE… 0.08s  
+  ✓ Reglas activables: regla apagada → sin efecto → it R-DEPOSIT apagad… 0.08s  
+  ✓ Reglas por plan: plan sin la regla → sin efecto (PLN-R-01) → it en…  0.08s  
+  ✓ Reglas por plan: plan sin la regla → sin efecto (PLN-R-01) → it en…  0.09s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.08s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.09s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.08s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.08s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.09s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.08s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.07s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it dayStatus con…  0.09s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it el 10/10 no al… 0.08s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it rechaza compos… 0.07s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it rechaza compos… 0.07s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it rechaza compos… 0.08s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it rechaza compos… 0.08s  
+  ✓ Disponibilidad por rangos y reglas de pasajeros → it clasifica edad… 0.08s  
+
+   PASS  Tests\Unit\Booking\RateResolverTest
+  ✓ it CAT-BR-15: prefiere la tarifa del canal pedido, luego la de Todo… 0.10s  
+  ✓ it nunca usa como precio de venta una tarifa de costo o de proveedo… 0.07s  
+  ✓ it entre tarifas válidas prefiere la de la temporada vigente, luego… 0.08s  
+  ✓ it respeta el orden de los segmentos pedidos: Adulto antes que Pasa… 0.08s  
+  ✓ it spec 16 §6 paso 2: el precio de la tarifa se multiplica por el f… 0.07s  
+
+   PASS  Tests\Unit\Booking\ServicesKindTest
+  ✓ it M10: un transporte cobrado por pasajero no pide recursos; el pri… 0.07s  
+
+   PASS  Tests\Feature\Crud\AdminBookingRulesCrudTest
+  ✓ it crea una regla personalizada inactiva, la lista y la audita       0.20s  
+  ✓ it dos reglas con el mismo nombre reciben códigos distintos          0.22s  
+  ✓ it la regla nueva exige Idempotency-Key y valida sus campos with da… 0.16s  
+  ✓ it la regla nueva exige Idempotency-Key y valida sus campos with da… 0.17s  
+  ✓ it la regla nueva exige Idempotency-Key y valida sus campos with da… 0.19s  
+  ✓ it sin Idempotency-Key no se crea la regla                           0.16s  
+  ✓ it elimina una regla personalizada inactiva con If-Match y deja de…  0.25s  
+  ✓ it CR-04: no se elimina una regla estándar ni una personalizada act… 0.22s  
+  ✓ it eliminar con una versión vieja responde 409 y no borra            0.21s  
+  ✓ it solo quien gestiona la configuración crea o elimina reglas        0.19s  
+
+   PASS  Tests\Feature\Crud\AdminBrandingCrudTest
+  ✓ it guarda los colores de la agencia en minúsculas y todo el equipo…  0.26s  
+  ✓ it CFG-BR-01: guardar los mismos colores no registra cambios         0.19s  
+  ✓ it valida el formato de los colores y el diseño de tarjeta with dat… 0.19s  
+  ✓ it valida el formato de los colores y el diseño de tarjeta with dat… 0.16s  
+  ✓ it valida el formato de los colores y el diseño de tarjeta with dat… 0.14s  
+  ✓ it valida el formato de los colores y el diseño de tarjeta with dat… 0.16s  
+  ✓ it restablece la apariencia de fábrica con motivo y lo audita        0.24s  
+  ✓ it solo quien gestiona la configuración cambia la apariencia with (… 0.21s  
+  ✓ it solo quien gestiona la configuración cambia la apariencia with (… 0.20s  
+
+   PASS  Tests\Feature\Crud\ApprovalsCrudTest
+  ✓ it crear una solicitud genérica la deja pendiente en nivel 1 con su… 0.27s  
+  ✓ it un reembolso en dólares que supera el umbral en soles necesita d… 0.20s  
+  ✓ it crear una solicitud valida tipo, título, monto y justificación    0.20s  
+  ✓ it quien no usa la bandeja de aprobaciones no crea solicitudes       0.19s  
+  ✓ it el solicitante edita su solicitud pendiente y los niveles se rec… 0.24s  
+  ✓ it solo el solicitante edita una solicitud genérica y pendiente      0.32s  
+  ✓ it el solicitante retira su solicitud: queda anulada, con evento, y… 0.27s  
+  ✓ it solo quien pidió la aprobación la retira y una solicitud resuelt… 0.33s  
+  ✓ it una solicitud de cuenta por pagar no se retira desde la bandeja:… 0.18s  
+  ✓ it editar una regla cambia el plazo y el permiso que deciden las so… 0.32s  
+  ✓ it el permiso de una regla de origen no cambia aunque se ajusten su… 0.17s  
+  ✓ it cada tipo conserva una regla activa de nivel 1 y la regla valida… 0.23s  
+  ✓ it una regla desactivada deja de sumar niveles a las solicitudes nu… 0.24s  
+  ✓ it solo la administración edita reglas de aprobación                 0.15s  
+
+   PASS  Tests\Feature\Crud\AuthSessionCrudTest
+  ✓ it cerrar sesión borra el token, deja de responder y queda en la au… 0.20s  
+  ✓ it cerrar sesión exige estar autenticado                             0.11s  
+  ✓ it configura la verificación en dos pasos: clave pendiente, confirm… 0.24s  
+  ✓ it volver a generar la clave reemplaza la pendiente anterior         0.19s  
+  ✓ it la confirmación rechaza un código equivocado, uno mal escrito y…  0.17s  
+  ✓ it el enrolamiento con sesión pendiente completa el acceso del rol…  0.24s  
+  ✓ it con la MFA ya configurada, una sesión pendiente no puede generar… 0.20s  
+  ✓ it auth/mfa/verify completa la sesión con el código vigente y recha… 0.28s  
+  ✓ it auth/mfa/verify acepta un código de recuperación una sola vez     0.24s  
+  ✓ it auth/mfa/verify sin factor configurado responde MFA_NOT_ENROLLED… 0.14s  
+
+   PASS  Tests\Feature\Crud\B2bAgenciesCrudTest
+  ✓ it dar de alta una agencia aliada la deja activa, sin crédito usado… 0.19s  
+  ✓ it B2B-BR-01 / B2B-BR-09: RUC único de 11 dígitos, comisión de 0 a…  0.19s  
+  ✓ it editar una agencia cambia su convenio y la nueva línea de crédit… 0.24s  
+  ✓ it editar sin línea de crédito la deja en cero en lugar de fallar    0.19s  
+  ✓ it B2B-BR-03: la línea no baja del crédito ya utilizado, el RUC sig… 0.26s  
+  ✓ it bloquear una agencia le impide reservar a crédito, pero puede se… 0.32s  
+  ✓ it desactivar una agencia es lógico: conserva su historial y el por… 0.28s  
+  ✓ it Ventas no administra agencias aliadas                             0.24s  
+
+   PASS  Tests\Feature\Crud\B2bBackofficeReadsTest
+  ✓ it B2B §6.1: resumen, lista filtrada, detalle con tarifas y reserva… 0.33s  
+  ✓ it B2B §6.1: «Ver portal como esta agencia» entrega un token de sol… 0.25s  
+  ✓ it B2B §6.1: sin permiso del canal no se consultan agencias; Finanz… 0.19s  
+
+   PASS  Tests\Feature\Crud\B2bPortalAuthAndPreviewTest
+  ✓ it PROC-062: el usuario B2B ingresa y sale por las rutas del portal… 0.24s  
+  ✓ it B2B-BR-06: las salidas del producto en el portal marcan las que…  0.36s  
+  ✓ it PCL-BR-10: la previsualización del portal lista clientes y muest… 0.49s  
+
+   PASS  Tests\Feature\Crud\B2bPortalCrudTest
+  ✓ it la agencia nomina a un pasajero y el dato queda en la reserva si… 0.36s  
+  ✓ it nominar sin documento deja al pasajero pendiente de documento     0.21s  
+  ✓ it valida nombre, documento y fecha de nacimiento del pasajero       0.16s  
+  ✓ it un pasajero inexistente responde 404 y una reserva cerrada no ad… 0.27s  
+  ✓ it el cliente directo no entra al portal B2B                         0.25s  
+  ✓ it retirar la solicitud de anulación la saca de la reserva y de la…  0.52s  
+  ✓ it sin solicitud pendiente no hay nada que retirar, y la agencia pu… 0.37s  
+  ✓ it el pago informado por la agencia queda por validar en Finanzas y… 0.75s  
+  ✓ it B2B-BR-14: el monto informado no supera el saldo y no se informa… 0.61s  
+  ✓ it el pago informado no admite efectivo ni crédito B2B, exige opera… 0.52s  
+  ✓ it la liquidación solicitada por la agencia agrupa sus comisiones y… 0.29s  
+  ✓ it B2B-BR-15: sin comisiones pendientes no se solicita liquidación   0.18s  
+
+   PASS  Tests\Feature\Crud\BillingSubscriptionCrudTest
+  ✓ it actualizar los datos de facturación los guarda en la suscripción… 0.25s  
+  ✓ it solo audita los campos que cambian y rechaza guardar sin cambios  0.26s  
+  ✓ it SUB-BR-09: valida RUC, correo, ubigeo y campos obligatorios       0.30s  
+  ✓ it solo la Administración cambia los datos de facturación with ('U0… 0.15s  
+  ✓ it solo la Administración cambia los datos de facturación with ('U0… 0.16s  
+
+   PASS  Tests\Feature\Crud\CatalogAllotmentsCrudTest
+  ✓ it registra un contrato de cupo con un día por fecha y queda en la…  0.32s  
+  ✓ it CUP-BR-002 y CUP-BR-003: el servicio debe ser del proveedor y no… 0.36s  
+  ✓ it finanzas consulta en lectura y ventas no entra                    0.43s  
+  ✓ it CUP-BR-005: libera solo lo disponible de una fecha y lo audita    0.48s  
+  ✓ it retiene una fecha con motivo y quita la retención                 0.38s  
+  ✓ it el contrato pasa a en release cuando una fecha futura vence su r… 0.32s  
+  ✓ it CUP-BR-004: la ampliación aceptada suma cupo y la rechazada no    0.41s  
+  ✓ it edita condiciones con control de versión y regenera las fechas    0.39s  
+  ✓ it liberar el contrato devuelve lo disponible y lo cierra a cambios  0.48s  
+  ✓ it elimina un contrato sin consumo y deja de verse                   0.28s  
+  ✓ it la grilla y el pick-up devuelven las fechas pedidas               0.43s  
+  ✓ it ejecuta el job de release desde la pantalla                       0.25s  
+  ✓ it otra agencia no ve los contratos de cupo                          0.37s  
+
+   PASS  Tests\Feature\Crud\CatalogB2bRatesCrudTest
+  ✓ it B2B-BR-10: asigna, edita y quita la tarifa B2B de una agencia y…  0.38s  
+  ✓ it B2B-BR-10: el neto no supera el público, el crédito exige línea…  0.28s  
+  ✓ it la vista de listas de precios trae productos con precio público,… 0.28s  
+  ✓ it Operaciones no administra tarifas B2B                             0.22s  
+
+   PASS  Tests\Feature\Crud\CatalogDeparturesCrudTest
+  ✓ it crea una salida abierta que aparece en el cotizador y en el siti… 0.41s  
+  ✓ it avisa cuando el vehículo tiene menos asientos que la capacidad    0.22s  
+  ✓ it valida la salida nueva: datos, fecha pasada, recursos no disponi… 0.40s  
+  ✓ it ventas y finanzas no programan ni cambian salidas with ('U03')    0.28s  
+  ✓ it ventas y finanzas no programan ni cambian salidas with ('U07')    0.25s  
+  ✓ it edita la salida: capacidad nueva libera cupo y se audita          0.29s  
+  ✓ it bajar la capacidad al vendido marca la salida completa y no se p… 0.26s  
+  ✓ it rechaza la edición con versión vieja, sin versión o con fecha pa… 0.25s  
+  ✓ it cerrar la salida impide reservarla, bloquearla y venderla en el…  0.48s  
+  ✓ it cancelar una salida con vendidos avisa a operaciones y ya no se…  0.29s  
+
+   PASS  Tests\Feature\Crud\CatalogDestinationsCrudTest
+  ✓ it crea un destino dentro de la jerarquía con su ruta y nivel        0.22s  
+  ✓ it valida la jerarquía, los hermanos y las coordenadas               0.32s  
+  ✓ it ventas y operaciones no editan destinos with ('U03')              0.27s  
+  ✓ it ventas y operaciones no editan destinos with ('U05')              0.23s  
+  ✓ it renombrar un destino reindexa la ruta de sus subdestinos          0.19s  
+  ✓ it mover un destino a otro padre cambia su nivel y el de sus hijos   0.21s  
+  ✓ it rechaza ciclos y cambios de tipo que desordenan a los hijos       0.28s  
+  ✓ it elimina de forma lógica un destino sin hijos ni productos         0.35s  
+  ✓ it no elimina destinos con subdestinos o con productos               0.19s  
+
+   PASS  Tests\Feature\Crud\CatalogHoldsCrudTest
+  ✓ it crea un hold que retiene cupo sin tocar lo vendido                0.25s  
+  ✓ it valida el hold y rechaza la sobreventa sugiriendo alternativas    0.28s  
+  ✓ it ventas y finanzas no gestionan bloqueos de cupo with ('U03')      0.26s  
+  ✓ it ventas y finanzas no gestionan bloqueos de cupo with ('U07')      0.29s  
+  ✓ it confirmar suma lo vendido, completa la salida llena y no se repi… 0.31s  
+  ✓ it no confirma un hold expirado, con versión vieja o de un producto… 0.29s  
+  ✓ it liberar un hold confirmado devuelve lo vendido y reabre la salid… 0.28s  
+  ✓ it liberar un hold pendiente devuelve el cupo retenido               0.26s  
+  ✓ it consumir marca usados los cupos confirmados sin cambiar lo vendi… 0.25s  
+  ✓ it expira los holds vencidos y devuelve su cupo                      0.22s  
+
+   PASS  Tests\Feature\Crud\CatalogPriceRulesCrudTest
+  ✓ it lista las reglas sembradas y crea, edita, desactiva y elimina un… 0.27s  
+  ✓ it valida la regla y ventas no entra                                 0.21s  
+  ✓ it CAT-BR-42: el simulador aplica markup, descuento por grupo e IGV… 0.31s  
+
+   PASS  Tests\Feature\Crud\CatalogProductBookingCrudTest
+  ✓ it lee la configuración de reservas online del producto con seccion… 0.35s  
+  ✓ it guarda y restablece las reglas de pasajeros, valida las bandas y… 0.45s  
+  ✓ it crea, edita y elimina adicionales con nombre único y proveedor c… 0.48s  
+  ✓ it activa el alojamiento, arma tramos y hoteles, y el motor calcula… 0.88s  
+  ✓ it guarda la política de pago, el pagar después como ajuste de la r… 0.32s  
+  ✓ it guarda la operación y el recojo, exige un punto si es obligatori… 0.34s  
+  ✓ it ajusta reglas por producto sin activar una regla apagada en la a… 0.45s  
+  ✓ it bloquea la escritura con versión vieja, en productos archivados…  0.31s  
+  ✓ it quita una tarifa sin uso desde el producto y rechaza quitar una…  0.36s  
+
+   PASS  Tests\Feature\Crud\CatalogProductChildRatioTest
+  ✓ it muestra en el formulario la regla de adultos por niños que hered… 0.21s  
+  ✓ it guarda desde el formulario un mínimo de adultos por cada grupo d… 0.31s  
+  ✓ it apaga la restricción y deja reservar cualquier cantidad de niños… 0.26s  
+  ✓ it no toca las reglas si el formulario no cambia la proporción y va… 0.31s  
+  ✓ it el panel de pasajeros guarda la proporción y la clásica de un ad… 0.26s  
+
+   PASS  Tests\Feature\Crud\CatalogProductEditorCrudTest
+  ✓ it crea el producto del asistente en un solo envío con todas sus se… 0.39s  
+  ✓ it la vista previa valida cada paso sin guardar nada y devuelve res… 0.48s  
+  ✓ it valida tarifas y componentes del alta y ventas no puede usar el…  0.41s  
+  ✓ it guarda componentes y proveedor principal del producto con bloque… 0.67s  
+  ✓ it reemplaza el itinerario por días y actividades                    0.34s  
+  ✓ it CAT-BR-12: la actividad guarda servicio, nota, imagen, costo y p… 0.35s  
+  ✓ it asocia temporadas activas y conserva las que usan sus tarifas     0.38s  
+  ✓ it guarda disponibilidad, contenido y políticas con sus validacione… 0.56s  
+  ✓ it solicita canales en borrador y los publica de inmediato si el pr… 0.33s  
+  ✓ it edita la ficha con destinos secundarios e indicadores comerciale… 0.27s  
+
+   PASS  Tests\Feature\Crud\CatalogProductElementsCrudTest
+  ✓ it agrega, edita y quita componentes uno por uno y deja cada cambio… 0.49s  
+  ✓ it maneja días y actividades del itinerario por elemento conservand… 0.76s  
+  ✓ it asocia y quita temporadas por elemento y protege las que usan ta… 0.46s  
+  ✓ it publica o despublica un canal solo con el producto activo y nunc… 0.47s  
+  ✓ it el guardado por sección registra cada cambio con su detalle       0.43s  
+  ✓ it la ficha del producto reúne salidas, uso en ventas, versiones e…  0.32s  
+
+   PASS  Tests\Feature\Crud\CatalogProductGalleryCrudTest
+  ✓ it sube una foto, la guarda en el disco y la muestra en el sitio so… 3.32s  
+  ✓ it una foto subida oculta no entra al carrusel y las demás conserva… 2.43s  
+  ✓ it rechaza archivos que no son fotos y no deja archivos sueltos      0.24s  
+  ✓ it el asistente conserva las fotos subidas y su visibilidad, y no a… 0.45s  
+  ✓ it el módulo Carruseles resume cada producto con sus fotos visibles… 0.35s  
+
+   PASS  Tests\Feature\Crud\CatalogProductsCrudTest
+  ✓ it crea un producto en borrador con versión 0.1, canal ERP, SKU por… 0.29s  
+  ✓ it valida los datos del producto nuevo y el código único             0.28s  
+  ✓ it ventas y operaciones no crean productos with ('U03')              0.22s  
+  ✓ it ventas y operaciones no crean productos with ('U05')              0.27s  
+  ✓ it edita el producto, sube la versión de bloqueo y registra los cam… 0.33s  
+  ✓ it rechaza la edición con versión vieja, datos inválidos, rol sin p… 0.40s  
+  ✓ it recorre borrador, revisión, devolución y aprobación con sus vers… 0.53s  
+  ✓ it bloquea transiciones fuera de la máquina de estados               0.45s  
+  ✓ it ventas y operaciones no cambian el estado del producto with ('U0… 0.28s  
+  ✓ it ventas y operaciones no cambian el estado del producto with ('U0… 0.24s  
+  ✓ it ventas y operaciones no cambian el estado del producto with ('U0… 0.29s  
+  ✓ it la activación sin checklist completo se rechaza y queda auditada  0.54s  
+  ✓ it suspender saca el producto del sitio, del cotizador y de los blo… 4.11s  
+  ✓ it inactivar impide nuevas salidas y archivar deja el producto term… 0.43s  
+  ✓ it elimina de forma lógica un borrador sin historia y lo audita      0.32s  
+  ✓ it mantiene reservado el código de un producto eliminado y propone…  0.39s  
+  ✓ it no elimina productos en venta ni con cotizaciones; ventas no eli… 0.33s  
+
+   PASS  Tests\Feature\Crud\CatalogPromotionsCrudTest
+  ✓ it crea, edita, pausa, activa y elimina una promoción del producto   0.39s  
+  ✓ it una promoción vencida se lista como vencida aunque esté pausada…  0.30s  
+  ✓ it CAT-BR-27: valida el tope porcentual, la vigencia, el código úni… 0.39s  
+  ✓ it ECO-BR-05: una promoción nueva del canal e-commerce aparece en e… 3.89s  
+  ✓ it Operaciones no administra promociones                             0.32s  
+
+   PASS  Tests\Feature\Crud\CatalogProvidersCrudTest
+  ✓ it registra un proveedor inactivo con su contacto comercial          0.26s  
+  ✓ it valida RUC, fechas de contrato y correo, y no repite el RUC       0.22s  
+  ✓ it gerencia, ventas y finanzas no gestionan proveedores with ('U02'… 0.25s  
+  ✓ it gerencia, ventas y finanzas no gestionan proveedores with ('U03'… 0.31s  
+  ✓ it gerencia, ventas y finanzas no gestionan proveedores with ('U07'… 0.30s  
+  ✓ it renovar el contrato de un proveedor vencido lo deja inactivo y l… 0.26s  
+  ✓ it editar no permite tomar el RUC de otro proveedor ni proveedores…  0.21s  
+  ✓ it un proveedor activado queda disponible para programar salidas     0.35s  
+  ✓ it desactivar un proveedor avisa de productos activos y bloquea sus… 0.42s  
+  ✓ it agrega y quita contactos del proveedor                            0.33s  
+
+   PASS  Tests\Feature\Crud\CatalogRatesCrudTest
+  ✓ it cambiar el precio de la tarifa directa cambia el precio del coti… 0.35s  
+  ✓ it cambiar el precio de la tarifa web cambia el precio del sitio pa… 0.43s  
+  ✓ it una tarifa nueva más baja pasa a ser el precio del sitio          0.47s  
+  ✓ it editar condiciones sin tocar el precio no pide motivo             0.28s  
+  ✓ it avisa cuando el precio queda por debajo del costo                 0.28s  
+  ✓ it valida el cambio de precio y protege tarifas inactivas o ajenas   0.51s  
+  ✓ it solo quien gestiona tarifas cambia precios with ('U03')           0.22s  
+  ✓ it solo quien gestiona tarifas cambia precios with ('U05')           0.21s  
+  ✓ it solo quien gestiona tarifas cambia precios with ('U07')           0.21s  
+
+   PASS  Tests\Feature\Crud\CatalogSeasonsCrudTest
+  ✓ it una temporada nueva aplica su factor al sitio y al cotizador en…  0.52s  
+  ✓ it editar el factor de la temporada recalcula el precio              0.42s  
+  ✓ it desactivar la temporada devuelve el precio base y activarla lo v… 0.42s  
+  ✓ it rechaza temporadas activas que se cruzan con la misma prioridad   0.41s  
+  ✓ it valida los datos de la temporada                                  0.25s  
+  ✓ it solo quien gestiona tarifas administra temporadas with ('U03')    0.28s  
+  ✓ it solo quien gestiona tarifas administra temporadas with ('U05')    0.31s  
+  ✓ it solo quien gestiona tarifas administra temporadas with ('U07')    0.26s  
+
+   PASS  Tests\Feature\Crud\CatalogServicesCrudTest
+  ✓ it crea un servicio activo cuando el proveedor está activo           0.30s  
+  ✓ it un servicio de proveedor inactivo se guarda inactivo con aviso    0.25s  
+  ✓ it valida los datos del servicio                                     0.39s  
+  ✓ it gerencia, ventas y finanzas no gestionan servicios with ('U02')   0.34s  
+  ✓ it gerencia, ventas y finanzas no gestionan servicios with ('U03')   0.36s  
+  ✓ it gerencia, ventas y finanzas no gestionan servicios with ('U07')   0.28s  
+  ✓ it cambiar el costo se audita como cambio de costo con los producto… 0.28s  
+  ✓ it mover el servicio a un proveedor inactivo lo deja inactivo        0.23s  
+  ✓ it desactivar y activar un servicio respeta proveedor y vigencia     0.40s  
+  ✓ it un componente inactivo bloquea la activación del producto que lo… 0.36s  
+
+   PASS  Tests\Feature\Crud\CatalogSupplyDetailsCrudTest
+  ✓ it la ficha del servicio trae proveedor, productos, historial y res… 0.26s  
+  ✓ it la ficha del proveedor trae servicios, productos, reservas y cue… 0.24s  
+  ✓ it las cifras de reservas del proveedor cuentan todos los servicios… 0.26s  
+  ✓ it renueva el contrato y califica al proveedor con auditoría         0.58s  
+  ✓ it ventas y finanzas no renuevan ni califican proveedores with ('U0… 0.30s  
+  ✓ it ventas y finanzas no renuevan ni califican proveedores with ('U0… 0.36s  
+  ✓ it la venta directa suma lo vendido, deja el registro confirmado y…  0.52s  
+  ✓ it ventas y finanzas no venden cupos directo with ('U03')            0.25s  
+  ✓ it ventas y finanzas no venden cupos directo with ('U07')            0.24s  
+
+   PASS  Tests\Feature\Crud\CatalogTaxonomyCrudTest
+  ✓ it lista tipos y categorías con los productos que los usan           0.22s  
+  ✓ it crea, edita y elimina un tipo de producto con auditoría           0.36s  
+  ✓ it rechaza tipos duplicados, versiones viejas y borrar un tipo en u… 0.38s  
+  ✓ it crea una categoría con subcategorías, la renombra y gestiona sus… 0.34s  
+  ✓ it no elimina categorías ni subcategorías en uso                     0.25s  
+  ✓ it ventas y finanzas no editan tipos ni categorías with ('U03')      0.32s  
+  ✓ it ventas y finanzas no editan tipos ni categorías with ('U07')      0.31s  
+
+   PASS  Tests\Feature\Crud\CmsContentPreviewTest
+  ✓ it §6.4 CMS: el detalle trae la bitácora y la vista previa usa los…  0.24s  
+  ✓ it sin permiso de publicación no se ve el detalle del CMS            0.17s  
+
+   PASS  Tests\Feature\Crud\CmsContentsCrudTest
+  ✓ it crear un contenido lo deja en borrador con su URL generada del t… 0.20s  
+  ✓ it el módulo Blog pide solo los artículos con filter[type] y el CMS… 0.28s  
+  ✓ it CMS-BR-03: la URL es única y se valida el contenido               0.28s  
+  ✓ it editar un contenido guarda los cambios, sube su versión y deja e… 0.22s  
+  ✓ it CMS-BR-04: un contenido publicado no se queda sin título SEO y l… 0.21s  
+  ✓ it archivar es lógico: el contenido sale del listado, conserva su h… 0.22s  
+  ✓ it CMS-BR-07: un contenido publicado no se archiva sin despublicarl… 0.19s  
+  ✓ it aprobar un contenido en revisión lo deja listo para publicar      0.33s  
+  ✓ it CMS-BR-08: el autor no aprueba su propio artículo si otra person… 0.36s  
+  ✓ it CMS-BR-08: si el autor es la única persona con permiso, aprueba…  0.27s  
+  ✓ it CMS-BR-06: solo se aprueba lo que está en revisión with ('CMS-04… 0.21s  
+  ✓ it CMS-BR-06: solo se aprueba lo que está en revisión with ('CMS-01… 0.18s  
+  ✓ it CMS-BR-06: solo se aprueba lo que está en revisión with ('CMS-06… 0.18s  
+  ✓ it despublicar un banner lo retira del sitio público con su motivo   0.23s  
+  ✓ it CMS-BR-05 / CMS-BR-06: despublicar exige motivo y solo aplica a…  0.24s  
+  ✓ it CMS-BR-07: un banner publicado con vigencia futura todavía no se… 0.33s  
+  ✓ it CMS-BR-01: Ventas no crea, edita, archiva ni modera contenidos    0.33s  
+
+   PASS  Tests\Feature\Crud\CrmActivitiesCrudTest
+  ✓ it crear una actividad vinculada a un cliente la deja pendiente y a… 0.34s  
+  ✓ it crear una actividad valida asunto, fecha y relación               0.23s  
+  ✓ it Ventas no vincula una actividad a un cliente de otra cartera      0.21s  
+  ✓ it Finanzas no gestiona actividades                                  0.17s  
+  ✓ it completar una llamada de un lead nuevo lo pasa a contactado y cr… 0.31s  
+  ✓ it completar exige resultado y no se repite sobre una actividad com… 0.21s  
+  ✓ it Ventas no completa la actividad de otro asesor                    0.18s  
+  ✓ it reprogramar cambia la fecha, vuelve a pendiente y se audita       0.17s  
+  ✓ it reprogramar exige fecha futura y no aplica a actividades complet… 0.18s  
+  ✓ it editar una actividad guarda tipo, asunto y detalle                0.16s  
+  ✓ it un supervisor reasigna la actividad y Ventas no puede hacerlo     0.26s  
+  ✓ it editar valida el asunto y una actividad completada ya no se edit… 0.20s  
+  ✓ it eliminar una actividad pendiente la quita de la agenda y queda a… 0.26s  
+  ✓ it una actividad completada es historial y no se elimina             0.21s  
+
+   PASS  Tests\Feature\Crud\CrmAfterSalesCrudTest
+  ✓ it registrar una encuesta de promotor actualiza el NPS del cliente…  0.20s  
+  ✓ it una encuesta de detractor abre el caso y la actividad de postven… 0.27s  
+  ✓ it un detractor de 4 a 6 abre el caso con prioridad media            0.25s  
+  ✓ it una reserva admite una sola encuesta y debe ser del mismo client… 0.29s  
+  ✓ it registrar una encuesta valida puntaje, canal y cartera            0.19s  
+  ✓ it Finanzas no registra encuestas                                    0.19s  
+  ✓ it editar la última encuesta del cliente actualiza su NPS; editar u… 0.20s  
+  ✓ it editar una encuesta valida el puntaje y respeta la cartera de Ve… 0.17s  
+  ✓ it registrar un caso lo abre con su bitácora y aparece en postventa  0.26s  
+  ✓ it una felicitación nace cerrada y un supervisor asigna el responsa… 0.29s  
+  ✓ it registrar un caso valida sus datos y la reserva del cliente       0.29s  
+  ✓ it editar un caso guarda prioridad y asunto, sube la versión y se a… 0.22s  
+  ✓ it un caso cerrado no se edita y Ventas no edita casos de otra cart… 0.19s  
+  ✓ it un caso cerrado es final: no existe la ruta para reabrirlo        0.18s  
+  ✓ it solo se cierra un caso resuelto                                   0.20s  
+
+   PASS  Tests\Feature\Crud\CrmClaimBookCrudTest
+  ✓ it registrar una hoja le asigna correlativo de la sede, plazo hábil… 0.29s  
+  ✓ it una queja sin cliente vinculado toma la reserva para ubicar al c… 0.21s  
+  ✓ it registrar una hoja valida sede, tipo, documento y que la reserva… 0.19s  
+  ✓ it la hoja presencial exige domicilio, correo y la aceptación de la… 0.17s  
+  ✓ it una hoja de un menor exige al padre, madre o apoderado y lo guar… 0.40s  
+  ✓ it Ventas no gestiona el libro de reclamaciones                      0.20s  
+  ✓ it editar una hoja recibida vincula cliente y reserva, registra el…  0.20s  
+  ✓ it el detalle, el pedido y los datos del consumidor de la hoja no s… 0.28s  
+  ✓ it una hoja respondida ya no se edita                                0.17s  
+  ✓ it una hoja recibida se responde directo, sin pasar por evaluación,… 0.25s  
+  ✓ it responder una hoja en evaluación la deja respondida con la decis… 0.23s  
+  ✓ it reenviar la respuesta vuelve a mandar el correo y queda en el hi… 0.27s  
+  ✓ it pasar a evaluación permite elegir el responsable y le avisa       0.19s  
+  ✓ it responder fuera de plazo queda marcado en la auditoría            0.24s  
+  ✓ it responder valida la decisión y el texto, y una hoja cerrada no s… 0.18s  
+  ✓ it cerrar una hoja respondida guarda la nota y la deja cerrada       0.18s  
+  ✓ it cerrar exige nota y solo aplica a hojas respondidas               0.18s  
+
+   PASS  Tests\Feature\Crud\CrmClientsCrudTest
+  ✓ it editar un cliente guarda los datos y la ficha 360 los muestra     0.23s  
+  ✓ it Ventas no puede cambiar el responsable de su cliente              0.18s  
+  ✓ it un supervisor reasigna el cliente y queda auditado                0.25s  
+  ✓ it editar un cliente valida nombre, documento y segmento             0.26s  
+  ✓ it no se repite el documento de otro cliente y el correo repetido p… 0.33s  
+  ✓ it Ventas no edita un cliente de otra cartera y Finanzas no edita c… 0.27s  
+  ✓ it archivar un cliente sin movimientos es lógico: sale de la lista…  0.26s  
+  ✓ it no se archiva un cliente con reservas en curso, oportunidades ab… 0.20s  
+  ✓ it Ventas no archiva un cliente de otra cartera                      0.18s  
+
+   PASS  Tests\Feature\Crud\CrmDataRightsCrudTest
+  ✓ it el cliente envía una solicitud ARCO desde el portal: queda como…  0.19s  
+  ✓ it la solicitud de acceso tiene 20 días hábiles y el tipo y el deta… 0.19s  
+  ✓ it el personal de la agencia no usa la solicitud ARCO del portal     0.16s  
+  ✓ it la supresión anonimiza al cliente, sus pasajeros y consentimient… 0.29s  
+  ✓ it la supresión cierra el acceso al portal del cliente y resuelve s… 0.27s  
+  ✓ it no se suprimen los datos de un cliente con viajes vigentes        0.20s  
+  ✓ it Ventas no ejecuta la supresión y la confirmación y el motivo son… 0.22s  
+
+   PASS  Tests\Feature\Crud\CrmLeadsCrudTest
+  ✓ it editar un lead guarda los cambios, sube la versión y la ficha mu… 0.31s  
+  ✓ it editar un lead exige nombre y valores del catálogo                0.30s  
+  ✓ it editar con una versión vieja responde 409 y no cambia el lead     0.28s  
+  ✓ it un lead convertido ya no se edita                                 0.17s  
+  ✓ it Ventas no edita el lead de otro asesor                            0.18s  
+  ✓ it asignar un lead de la cola le pone responsable y agenda el prime… 0.32s  
+  ✓ it reasignar un lead mueve sus actividades pendientes al nuevo ases… 0.34s  
+  ✓ it asignar exige un asesor distinto del actual y valida el campo     0.33s  
+  ✓ it Ventas no puede asignar ni reasignar leads                        0.18s  
+  ✓ it cambiar el estado a contactado exige responsable y fija el prime… 0.49s  
+  ✓ it pasar a calificado exige puntaje 50 o más y convertido no se eli… 0.41s  
+  ✓ it descartar exige motivo del catálogo                               0.26s  
+  ✓ it descartar conserva el lead, guarda el motivo y cierra sus activi… 0.31s  
+
+   PASS  Tests\Feature\Crud\CrmOpportunitiesCrudTest
+  ✓ it Ventas crea una oportunidad de su cartera siempre como responsab… 0.22s  
+  ✓ it un supervisor crea la oportunidad para otro asesor                0.19s  
+  ✓ it crear una oportunidad valida monto, fecha de cierre, cliente y c… 0.20s  
+  ✓ it Operaciones no gestiona oportunidades                             0.16s  
+  ✓ it editar una oportunidad guarda los cambios y la probabilidad, y s… 0.23s  
+  ✓ it editar una oportunidad cerrada conserva su probabilidad           0.18s  
+  ✓ it editar con versión vieja responde 409 y valida la probabilidad    0.23s  
+  ✓ it un supervisor reasigna la oportunidad y queda auditado            0.21s  
+  ✓ it Ventas no edita la oportunidad de otro asesor                     0.17s  
+  ✓ it mover de etapa fija la probabilidad por defecto y se audita       0.20s  
+  ✓ it ganar sin cotización aprobada cierra la oportunidad al 100 % con… 0.18s  
+  ✓ it perder exige motivo y detalle cuando es otro, y guarda la etapa…  0.24s  
+  ✓ it una oportunidad ganada pasa a perdida con motivo y vuelve a gana… 0.29s  
+  ✓ it reabrir una oportunidad cerrada pide confirmación y limpia el ci… 0.25s  
+  ✓ it Ventas no mueve la oportunidad de otro asesor                     0.18s  
+
+   PASS  Tests\Feature\Crud\CrmSalesTargetsCrudTest
+  ✓ it crear una meta para un asesor la deja en borrador con su período… 0.24s  
+  ✓ it crear una meta de sede activada nace vigente y sin bono           0.18s  
+  ✓ it no se repite la meta de un alcance y período, ni se crea para un… 0.24s  
+  ✓ it crear una meta valida alcance, período y meta de ventas           0.19s  
+  ✓ it Ventas consulta metas pero no las crea                            0.19s  
+  ✓ it ajustar una meta exige motivo y guarda el antes y después         0.19s  
+  ✓ it pasado el 50 % del período solo el administrador reduce una meta… 0.25s  
+  ✓ it una meta cerrada no se ajusta                                     0.15s  
+  ✓ it activar una meta en borrador la deja vigente y solo aplica a bor… 0.20s  
+  ✓ it anular una meta en borrador exige motivo y libera el alcance y p… 0.22s  
+  ✓ it solo se anulan borradores: una meta vigente o cerrada no se anul… 0.21s  
+  ✓ it cerrar una meta de un período terminado congela el resultado      0.29s  
+  ✓ it no se cierra una meta cuyo período sigue en curso ni una que no…  0.30s  
+
+   PASS  Tests\Feature\Crud\EcommerceOrdersCrudTest
+  ✓ it anular un pedido web pendiente libera los cupos, cancela la rese… 0.42s  
+  ✓ it anular un pedido sin reserva solo cambia su estado                0.19s  
+  ✓ it solo se anulan pedidos abiertos: confirmados y ya anulados respo… 0.23s  
+  ✓ it un pedido con el abono por validar no se anula desde el canal: l… 0.18s  
+  ✓ it anular exige motivo, la versión del pedido y el permiso de e-com… 0.22s  
+
+   PASS  Tests\Feature\Crud\EcommercePaymentLinkTest
+  ✓ it ECO-BR-14: el detalle del pedido web muestra los intentos de pag… 2.03s  
+  ✓ it ECO-BR-14: no se envía el enlace a un pedido pagado               0.59s  
+
+   PASS  Tests\Feature\Crud\ExternalReviewsCrudTest
+  ✓ it responder una reseña externa la deja pendiente de publicar en la… 0.21s  
+  ✓ it marcar publicada una respuesta guardada cierra el ciclo y no se…  0.31s  
+  ✓ it REV-BR-03: no se marca publicada una reseña sin respuesta guarda… 0.21s  
+  ✓ it REV-BR-04: una respuesta publicada es final y no se edita         0.19s  
+  ✓ it en una plataforma sin respuestas por API se guarda el texto y se… 0.20s  
+  ✓ it valida la respuesta, exige Idempotency-Key al marcar y una reseñ… 0.19s  
+  ✓ it Finanzas y Operaciones no responden reseñas externas with ('U07'… 0.18s  
+  ✓ it Finanzas y Operaciones no responden reseñas externas with ('U05'… 0.19s  
+
+   PASS  Tests\Feature\Crud\FinanceBankLinesCrudTest
+  ✓ it rechazar una coincidencia sugerida deja la línea en excepción y…  0.21s  
+  ✓ it FIN-BR-53: solo se rechazan líneas con una sugerencia with ('BNK… 0.16s  
+  ✓ it FIN-BR-53: solo se rechazan líneas con una sugerencia with ('BNK… 0.19s  
+  ✓ it resolver una excepción de abono como otro ingreso concilia la lí… 0.21s  
+  ✓ it una sugerencia rechazada se resuelve después como otro ingreso s… 0.20s  
+  ✓ it FIN-BR-54: un abono no se resuelve como gasto bancario y una lín… 0.21s  
+  ✓ it resolver exige sustento y una resolución válida                   0.23s  
+  ✓ it una línea de una conciliación cerrada no se rechaza ni se resuel… 0.19s  
+  ✓ it Gerencia y Contabilidad no operan la conciliación with ('U02')    0.20s  
+  ✓ it Gerencia y Contabilidad no operan la conciliación with ('U08')    0.22s  
+
+   PASS  Tests\Feature\Crud\FinanceCommissionsCrudTest
+  ✓ it anular una comisión calculada la saca del total del asesor y de…  0.29s  
+  ✓ it la anulación es lógica: la comisión anulada ya no se aprueba ni…  0.24s  
+  ✓ it FIN-BR-29: una comisión aprobada o pagada no se anula with ('COM… 0.22s  
+  ✓ it FIN-BR-29: una comisión aprobada o pagada no se anula with ('COM… 0.20s  
+  ✓ it anular exige un motivo de al menos 5 caracteres                   0.17s  
+  ✓ it Ventas no puede anular comisiones                                 0.23s  
+
+   PASS  Tests\Feature\Crud\FinanceFxRatesCrudTest
+  ✓ it registrar un tipo de cambio lo deja vigente con el anterior como… 0.24s  
+  ✓ it sin fecha, el tipo de cambio se registra con la fecha de hoy de…  0.20s  
+  ✓ it el tipo de cambio nuevo es el que usan las reservas en USD del d… 0.45s  
+  ✓ it CFG-BR-06: no se registra dos veces el mismo tipo de cambio para… 0.23s  
+  ✓ it valida el rango del tipo de cambio, la fecha y la compra frente…  0.24s  
+  ✓ it Ventas y Operaciones no registran tipos de cambio with ('U03')    0.24s  
+  ✓ it Ventas y Operaciones no registran tipos de cambio with ('U05')    0.22s  
+
+   PASS  Tests\Feature\Crud\FinancePayablesCrudTest
+  ✓ it registrar un costo adicional crea la obligación abierta, sin apr… 0.27s  
+  ✓ it FIN-BR-23: el costo se registra solo sobre una reserva vigente y… 0.31s  
+  ✓ it valida importe, moneda, tipo de costo y tipo de cambio            0.19s  
+  ✓ it FIN-BR-59: Gerencia aprueba cuentas por pagar pero no registra c… 0.21s  
+  ✓ it anular una cuenta por pagar abierta la deja cancelada con su mot… 0.26s  
+  ✓ it una cuenta por pagar anulada ya no se aprueba, no se paga ni se…  0.35s  
+  ✓ it FIN-BR-18: una obligación pagada o con pagos no se anula          0.37s  
+  ✓ it anular exige motivo y Ventas no puede anular                      0.22s  
+  ✓ it un doble envío con la misma Idempotency-Key registra un solo cos… 0.25s  
+  ✓ it sin Idempotency-Key el costo adicional se registra igual, porque… 0.29s  
+  ✓ it cada obligación trae su importe y lo pagado en soles para agrupa… 0.28s  
+
+   PASS  Tests\Feature\Crud\FinancePaymentsCrudTest
+  ✓ it rechazar un pago pendiente lo deja rechazado con su motivo y la…  0.30s  
+  ✓ it un reembolso pendiente se registra como hecho, no se aplica a un… 0.25s  
+  ✓ it FIN-BR-13: solo se rechazan pagos pendientes                      0.28s  
+  ✓ it rechazar exige motivo, la versión vigente y el perfil operativo   0.24s  
+  ✓ it revertir un pago aplicado lo desaplica y devuelve el saldo exact… 0.24s  
+  ✓ it FIN-BR-16: un pago revertido no se vuelve a revertir y un pendie… 0.29s  
+  ✓ it revertir exige finance.payments.revert, motivo e Idempotency-Key  0.29s  
+
+   PASS  Tests\Feature\Crud\FinanceReceivablesCrudTest
+  ✓ it anular una cuota abierta la deja cancelada con fecha, motivo y a… 0.26s  
+  ✓ it una cuota anulada ya no recibe pagos                              0.24s  
+  ✓ it FIN-BR-01: una cuota pagada o ya anulada no se anula              0.22s  
+  ✓ it anular exige motivo y el perfil operativo de Finanzas             0.22s  
+
+   PASS  Tests\Feature\Crud\FinanceSupplierInvoicesCrudTest
+  ✓ it validar la factura del proveedor la deja validada, sale de pendi… 0.27s  
+  ✓ it SUP-BR-41: una factura que no coincide con el saldo solo se vali… 0.30s  
+  ✓ it observar la factura la devuelve al proveedor y libera el documen… 0.30s  
+  ✓ it APR-BR-07/08: observar exige motivo y una factura revisada no se… 0.34s  
+  ✓ it no se revisa la factura de una cuenta por pagar anulada ni de un… 0.27s  
+  ✓ it Ventas y Contabilidad no revisan facturas de proveedores with ('… 0.23s  
+  ✓ it Ventas y Contabilidad no revisan facturas de proveedores with ('… 0.26s  
+
+   PASS  Tests\Feature\Crud\HelpArticlesCrudTest
+  ✓ it el contenido sembrado es válido, sin slugs repetidos, y cubre ca… 0.14s  
+  ✓ it la ayuda de la pantalla actual elige el artículo de la ruta más…  0.41s  
+  ✓ it cada rol ve solo la ayuda de sus pantallas, de su rol y de los m… 0.53s  
+  ✓ it busca sin importar tildes ni mayúsculas y filtra por módulo       0.40s  
+  ✓ it la administración crea un artículo propio, lo audita y valida el… 0.41s  
+  ✓ it ventas no puede crear, editar, archivar ni restaurar artículos    0.34s  
+  ✓ it editar un artículo de KipuControl crea la versión de la agencia…  0.55s  
+  ✓ it archivar oculta el artículo, reactivar lo devuelve y la versión…  0.63s  
+  ✓ it un artículo propio no tiene versión de KipuControl que restaurar… 0.35s  
+  ✓ it la plataforma crea, edita, archiva y reactiva los artículos de K… 0.39s  
+  ✓ it la consola tiene su propia ayuda por pantalla y cuenta las agenc… 0.29s  
+
+   PASS  Tests\Feature\Crud\IamRoleDetailTest
+  ✓ it RBAC: el detalle del rol trae sus usuarios, cuántas pantallas ve… 0.27s  
+  ✓ it solo quien configura roles ve el detalle de un rol                0.17s  
+
+   PASS  Tests\Feature\Crud\IamRolesCrudTest
+  ✓ it crea un rol personalizado, lo guarda con su alcance y lo audita   0.24s  
+  ✓ it RBAC-BR-06: al copiar permisos a un rol de canal se descartan lo… 0.24s  
+  ✓ it valida los datos del rol nuevo with dataset "sin nombre"          0.14s  
+  ✓ it valida los datos del rol nuevo with dataset "sin descripción"     0.12s  
+  ✓ it valida los datos del rol nuevo with dataset "alcance inválido"    0.16s  
+  ✓ it RBAC-BR-06: no admite dos roles con el mismo nombre sin importar… 0.14s  
+  ✓ it edita el nombre y la descripción de un rol personalizado y no de… 0.19s  
+  ✓ it los roles base no se renombran ni se eliminan y el de plataforma… 0.28s  
+  ✓ it RBAC-BR-07: un rol con usuarios no se elimina; sin usuarios sí y… 0.29s  
+  ✓ it RBAC-BR-08: el cambio masivo aplica los permitidos e informa los… 0.19s  
+  ✓ it el cambio masivo valida su cuerpo                                 0.13s  
+  ✓ it RBAC-BR-09: quitar un permiso al rol deja a sus usuarios sin acc… 0.30s  
+  ✓ it el anti-bloqueo impide quitar la gestión de usuarios al administ… 0.18s  
+  ✓ it solo quien administra roles puede crearlos, editarlos, borrarlos… 0.20s  
+  ✓ it solo quien administra roles puede crearlos, editarlos, borrarlos… 0.15s  
+  ✓ it solo quien administra roles puede crearlos, editarlos, borrarlos… 0.17s  
+  ✓ it solo quien administra roles puede crearlos, editarlos, borrarlos… 0.13s  
+
+   PASS  Tests\Feature\Crud\IamSedesCrudTest
+  ✓ it crea una sede activa con el código siguiente, la lista y la audi… 0.24s  
+  ✓ it SED-BR-01: el nombre es único sin importar mayúsculas y la direc… 0.20s  
+  ✓ it SED-BR-05: el responsable debe ser un usuario activo de un rol i… 0.21s  
+  ✓ it SED-BR-05: el responsable debe ser un usuario activo de un rol i… 0.21s  
+  ✓ it SED-BR-05: el responsable debe ser un usuario activo de un rol i… 0.18s  
+  ✓ it SED-BR-02: el plan limita las sedes activas al crear y al reacti… 0.29s  
+  ✓ it edita los datos de la sede y audita solo los campos que cambian   0.34s  
+  ✓ it SED-BR-03: no se desactiva una sede con usuarios activos; vacía…  0.37s  
+  ✓ it SED-BR-03: la agencia conserva al menos una sede activa           0.25s  
+  ✓ it SED-BR-04: no se elimina la sede principal ni una con usuarios;…  0.36s  
+  ✓ it solo quien administra usuarios gestiona las sedes with ('POST',…  0.25s  
+  ✓ it solo quien administra usuarios gestiona las sedes with ('PATCH',… 0.22s  
+  ✓ it solo quien administra usuarios gestiona las sedes with ('DELETE'… 0.24s  
+  ✓ it solo quien administra usuarios gestiona las sedes with ('POST',…  0.23s  
+  ✓ it solo quien administra usuarios gestiona las sedes with ('POST',…  0.19s  
+
+   PASS  Tests\Feature\Crud\IamUsersCrudTest
+  ✓ it invita a un usuario: queda pendiente, con su rol, una invitación… 0.22s  
+  ✓ it el rol que exige MFA marca la invitación con la verificación obl… 0.18s  
+  ✓ it la invitación exige Idempotency-Key y valida sus campos with dat… 0.14s  
+  ✓ it la invitación exige Idempotency-Key y valida sus campos with dat… 0.18s  
+  ✓ it la invitación exige Idempotency-Key y valida sus campos with dat… 0.22s  
+  ✓ it la invitación exige Idempotency-Key y valida sus campos with dat… 0.19s  
+  ✓ it sin Idempotency-Key la invitación no se procesa                   0.16s  
+  ✓ it USR-BR-01: rechaza el correo repetido sin importar mayúsculas y…  0.19s  
+  ✓ it USR-BR-09: el rol debe ser de la agencia y no de un canal ni de…  0.17s  
+  ✓ it USR-BR-09: el rol debe ser de la agencia y no de un canal ni de…  0.16s  
+  ✓ it USR-BR-09: el rol debe ser de la agencia y no de un canal ni de…  0.18s  
+  ✓ it USR-BR-02: con el cupo de usuarios del plan lleno no se invita n… 0.24s  
+  ✓ it el complemento «Usuarios adicionales» sube el cupo del plan       0.22s  
+  ✓ it edita nombre, teléfono y sede; el cambio de rol revoca las sesio… 0.23s  
+  ✓ it USR-BR-03/04: el correo no se edita y nadie cambia su propio rol  0.19s  
+  ✓ it USR-BR-05: la agencia conserva al menos un administrador activo…  0.27s  
+  ✓ it desactivar a un usuario cierra sus sesiones, le impide entrar, a… 0.27s  
+  ✓ it USR-BR-06/07: nadie se desactiva a sí mismo y el motivo es oblig… 0.23s  
+  ✓ it reactivar a un usuario con contraseña lo deja activo y vuelve a…  0.25s  
+  ✓ it reactivar a quien nunca definió contraseña lo devuelve a pendien… 0.18s  
+  ✓ it USR-BR-10: reiniciar la MFA borra el factor, cierra sesiones, av… 0.24s  
+  ✓ it USR-BR-10: nadie reinicia su propia MFA y el motivo es obligator… 0.21s  
+  ✓ it reenviar la invitación vence el enlace anterior y manda uno nuev… 0.28s  
+  ✓ it solo quien administra usuarios invita, edita, desactiva, reactiv… 0.17s  
+  ✓ it solo quien administra usuarios invita, edita, desactiva, reactiv… 0.18s  
+  ✓ it solo quien administra usuarios invita, edita, desactiva, reactiv… 0.15s  
+  ✓ it solo quien administra usuarios invita, edita, desactiva, reactiv… 0.15s  
+  ✓ it solo quien administra usuarios invita, edita, desactiva, reactiv… 0.16s  
+  ✓ it solo quien administra usuarios invita, edita, desactiva, reactiv… 0.19s  
+  ✓ it un usuario inexistente responde 404                               0.22s  
+  ✓ it la sede del usuario debe existir y estar activa with ('inexisten… 0.17s  
+  ✓ it la sede del usuario debe existir y estar activa with ('inactiva'… 0.20s  
+  ✓ it las opciones marcan qué roles exigen dos pasos y la invitación p… 0.20s  
+
+   PASS  Tests\Feature\Crud\InboxConversationsCrudTest
+  ✓ it responder una conversación sin responsable la asigna a quien res… 0.23s  
+  ✓ it una nota interna no cambia el estado y la vista previa la marca…  0.18s  
+  ✓ it responder y resolver cierra la conversación en un paso            0.27s  
+  ✓ it en WhatsApp fuera de 24 horas solo se envía una plantilla aproba… 0.23s  
+  ✓ it responder exige texto y respeta el alcance de cada rol            0.23s  
+  ✓ it Ventas toma una conversación sin asignar pero no la reasigna a o… 0.24s  
+  ✓ it un supervisor asigna a una persona del equipo de atención         0.23s  
+  ✓ it resolver una conversación la cierra con un mensaje del sistema y… 0.21s  
+  ✓ it reabrir una conversación resuelta la vuelve a abrir y limpia la…  0.24s  
+  ✓ it clasificar una conversación guarda prioridad y etiquetas          0.26s  
+  ✓ it clasificar valida la prioridad y el máximo de etiquetas           0.19s  
+
+   PASS  Tests\Feature\Crud\IntegrationWebhooksCrudTest
+  ✓ it crear un webhook lo deja activo, entrega el secreto una sola vez… 0.33s  
+  ✓ it API-BR-05 / API-BR-06: la URL debe ser https pública y los event… 0.27s  
+  ✓ it eliminar un webhook es lógico: deja de figurar, deja de contar e… 0.35s  
+  ✓ it API-BR-04: al llegar al límite del plan no se crean más webhooks… 0.46s  
+  ✓ it solo la Administración crea o elimina webhooks with ('U02')       0.18s  
+  ✓ it solo la Administración crea o elimina webhooks with ('U07')       0.18s  
+
+   PASS  Tests\Feature\Crud\LandingChatCrudTest
+  ✓ it la consola lee la configuración de Kipu apagada por defecto       0.14s  
+  ✓ it la consola enciende a Kipu, guarda sus límites y audita cada cam… 0.16s  
+  ✓ it valida la configuración de Kipu y no lo enciende sin la IA lista  0.14s  
+
+   PASS  Tests\Feature\Crud\MarketingAutomationsCrudTest
+  ✓ it lista las seis automatizaciones con su cola calculada y sin repe… 0.18s  
+  ✓ it Ventas no ve ni gestiona automatizaciones                         0.21s  
+  ✓ it pausar y activar cambian el estado con control de versión y qued… 0.24s  
+  ✓ it configurar cambia plantilla y espera, valida el canal y deja his… 0.25s  
+  ✓ it una plantilla de WhatsApp sin aprobar no se usa en una automatiz… 0.26s  
+  ✓ it ejecutar ahora envía a quien tiene consentimiento, suprime al re… 0.29s  
+  ✓ it una automatización pausada no se ejecuta                          0.20s  
+  ✓ it el recordatorio pre-viaje es de servicio: llega sin consentimien… 0.19s  
+
+   PASS  Tests\Feature\Crud\MarketingCampaignSendTest
+  ✓ it Enviar ahora pasa la campaña a enviando, congela la audiencia co… 0.31s  
+  ✓ it el job envía por el adaptador, suprime a quien se dio de baja an… 0.41s  
+  ✓ it Enviar ahora exige prueba previa, plantilla aprobada, versión vi… 0.28s  
+  ✓ it duplicar copia la campaña en borrador sin pruebas ni destinatari… 0.17s  
+  ✓ it Ventas no envía ni duplica campañas                               0.20s  
+  ✓ it el proceso programado envía la campaña cuya hora ya llegó y deja… 0.33s  
+  ✓ it al llegar al límite de correos del plan el resto de la campaña s… 0.38s  
+  ✓ it el correo reemplaza las variables y el enlace de baja de cada de… 0.30s  
+  ✓ it una campaña con un código que no existe en Catálogo no se envía…  0.26s  
+  ✓ it programar exige que el código siga vigente en la fecha elegida (… 0.30s  
+
+   PASS  Tests\Feature\Crud\MarketingCampaignTrackingTest
+  ✓ it con el correo de la agencia reescribe los enlaces, agrega el píx… 0.48s  
+  ✓ it sin correo propio de la agencia el mensaje sale sin seguimiento…  0.40s  
+  ✓ it el píxel registra solo la primera apertura y la métrica de la ca… 0.57s  
+  ✓ it el enlace registra el clic y redirige solo al enlace original de… 0.48s  
+  ✓ it un píxel con token alterado devuelve la imagen sin registrar nad… 0.35s  
+
+   PASS  Tests\Feature\Crud\MarketingCampaignsCrudTest
+  ✓ it crear una campaña de correo la deja en borrador con UTM y código… 0.25s  
+  ✓ it una campaña de WhatsApp usa el texto de la plantilla y no lleva…  0.18s  
+  ✓ it crear una campaña valida nombre, canal, asunto, plantilla y enla… 0.27s  
+  ✓ it Ventas no gestiona campañas                                       0.19s  
+  ✓ it editar una campaña en borrador guarda el contenido e invalida la… 0.25s  
+  ✓ it solo se editan campañas en borrador                               0.20s  
+  ✓ it el envío de prueba queda registrado para el usuario interno       0.18s  
+  ✓ it no se prueba una campaña con plantilla de WhatsApp sin aprobar n… 0.24s  
+  ✓ it programar una campaña probada la deja programada en la fecha ele… 0.23s  
+  ✓ it programar exige prueba previa, 15 minutos de anticipación y fech… 0.28s  
+  ✓ it WhatsApp promocional solo se programa entre las 08:00 y las 20:0… 0.21s  
+  ✓ it no se programa una campaña sin destinatarios con consentimiento   0.25s  
+  ✓ it desprogramar devuelve la campaña a borrador y la deja editable    0.25s  
+  ✓ it cancelar exige motivo, deja la campaña inmutable y no aplica a c… 0.25s  
+
+   PASS  Tests\Feature\Crud\MarketingConsentsCrudTest
+  ✓ it lista los contactos con su consentimiento por canal, el origen y… 0.17s  
+  ✓ it lista los registros de consentimiento y su historial por código   0.20s  
+  ✓ it Ventas no ve ni registra consentimientos                          0.22s  
+  ✓ it registrar un consentimiento guarda origen, evidencia y política,… 0.33s  
+  ✓ it un consentimiento exige origen del catálogo, evidencia, política… 0.31s  
+  ✓ it registrar la baja revoca el consentimiento, suprime al contacto…  0.31s  
+  ✓ it la baja con una versión desactualizada no se aplica               0.19s  
+  ✓ it una baja solo se revierte con un nuevo consentimiento expreso     0.29s  
+
+   PASS  Tests\Feature\Crud\MarketingSegmentsCrudTest
+  ✓ it la vista previa cuenta en vivo, desglosa por tipo y canal y mues… 0.34s  
+  ✓ it crear un segmento valida reglas y nombre único, guarda y queda a… 0.38s  
+  ✓ it la ficha del segmento trae vista previa, campañas que lo usan e…  0.26s  
+  ✓ it editar un segmento exige versión vigente y deja el antes y despu… 0.25s  
+  ✓ it duplicar crea una copia con nombre propio y eliminar no aplica a… 0.33s  
+  ✓ it Ventas no gestiona segmentos                                      0.21s  
+
+   PASS  Tests\Feature\Crud\MarketingTemplatesCrudTest
+  ✓ it una plantilla de correo se crea activa y una de WhatsApp queda e… 0.23s  
+  ✓ it valida el enlace de baja, el «Responde BAJA», las variables y el… 0.23s  
+  ✓ it registrar la respuesta de Meta aprueba la plantilla y editar una… 0.32s  
+  ✓ it editar una plantilla de correo conserva su estado activo y no ad… 0.25s  
+  ✓ it Ventas no gestiona plantillas                                     0.20s  
+
+   PASS  Tests\Feature\Crud\NotificationTemplatesCrudTest
+  ✓ it crear una plantilla de mensaje al pasajero la deja activa con su… 0.35s  
+  ✓ it MSG-01: valida variables, asunto para correo, canales y longitud… 0.35s  
+  ✓ it eliminar una plantilla sin mensajes enviados la quita del listad… 0.45s  
+  ✓ it MSG-04: una plantilla con mensajes enviados no se elimina, se de… 0.40s  
+  ✓ it restaurar la plantilla predeterminada conserva las versiones de…  0.32s  
+  ✓ it NTF-BR-05: no se restaura lo que ya usa la plantilla del sistema… 0.30s  
+  ✓ it probar una plantilla con un borrador envía el mensaje al usuario… 0.26s  
+  ✓ it NTF-BR-03 / NTF-BR-04: la prueba valida las variables y el largo… 0.21s  
+  ✓ it Gerencia no administra plantillas                                 0.21s  
+
+   PASS  Tests\Feature\Crud\OpsAssignmentsCrudTest
+  ✓ it asigna recursos a un servicio pendiente y la orden avanza sola a… 0.27s  
+  ✓ it bloquea recursos de vacaciones, sin datos o con choque de horari… 0.42s  
+  ✓ it el guía recibe aviso cuando le liberan o reasignan el servicio    0.30s  
+  ✓ it liberar la asignación deja al guía libre para otra orden el mism… 0.30s  
+  ✓ it confirma la asignación con el recurso y la orden queda confirmad… 0.32s  
+  ✓ it la orden no se confirma sola mientras un proveedor no confirma s… 0.70s  
+  ✓ it no toca asignaciones de órdenes cerradas ni deja asignar a quien… 0.45s  
+  ✓ it una salida programada del mismo guía a menos de 6 horas bloquea…  0.24s  
+
+   PASS  Tests\Feature\Crud\OpsIncidentsCrudTest
+  ✓ it edita y reclasifica una incidencia abierta con su SLA y su bitác… 0.50s  
+  ✓ it valida la edición y no edita incidencias cerradas                 0.41s  
+  ✓ it cierra una incidencia media con comentario y la orden la ve gest… 0.57s  
+  ✓ it una incidencia alta o crítica se cierra solo con resolución y la… 0.58s  
+  ✓ it reabre una incidencia cerrada con motivo y vuelve a contar como…  0.34s  
+  ✓ it agrega comentarios a la bitácora de la incidencia                 0.26s  
+  ✓ it solo quien gestiona incidencias las edita, cierra, reabre o come… 0.39s  
+  ✓ it solo quien gestiona incidencias las edita, cierra, reabre o come… 0.26s  
+  ✓ it otra agencia no ve ni toca las incidencias                        0.25s  
+  ✓ it registra evidencias prefirmadas en la incidencia y en la orden    0.54s  
+  ✓ it sube archivos a la incidencia y rechaza los no permitidos o de i… 0.37s  
+
+   PASS  Tests\Feature\Crud\OpsOrdersCrudTest
+  ✓ it crea la orden operativa de una reserva con sus tareas y asignaci… 0.30s  
+  ✓ it no crea una segunda orden para la misma reserva ni una orden de…  0.33s  
+  ✓ it solo quien asigna recursos crea o edita órdenes operativas with…  0.19s  
+  ✓ it solo quien asigna recursos crea o edita órdenes operativas with…  0.32s  
+  ✓ it solo quien asigna recursos crea o edita órdenes operativas with…  0.23s  
+  ✓ it cambia el coordinador de la orden y lo registra en la auditoría   0.35s  
+  ✓ it marca la orden como asignada solo cuando no quedan servicios sin… 0.30s  
+  ✓ it la orden no se cancela desde Operaciones: solo al cancelar su re… 0.17s  
+  ✓ it agrega, completa, reabre y elimina tareas de la orden             0.48s  
+  ✓ it valida las tareas y no las cambia en una orden cerrada            0.29s  
+  ✓ it OPS-BR-03: la orden replica solo los servicios que requieren rec… 0.17s  
+  ✓ it M10: una línea de tipo Guía solo pide guía y rechaza conductor y… 0.35s  
+
+   PASS  Tests\Feature\Crud\OpsResourcesCrudTest
+  ✓ it registra un guía nuevo con código propio y queda disponible para… 0.30s  
+  ✓ it edita un conductor y un vehículo con sus vencimientos             0.28s  
+  ✓ it valida los datos del recurso y no repite placas                   0.29s  
+  ✓ it da de baja un recurso libre y conserva su historial, pero no uno… 0.28s  
+  ✓ it solo quien asigna recursos los crea, edita o da de baja with ('U… 0.23s  
+  ✓ it solo quien asigna recursos los crea, edita o da de baja with ('U… 0.23s  
+  ✓ it otra agencia no edita ni da de baja los recursos                  0.18s  
+
+   PASS  Tests\Feature\Crud\OpsRoomingCrudTest
+  ✓ it crea una rooming list en borrador para la reserva y el hotel      0.37s  
+  ✓ it valida la reserva, el hotel y las fechas de la rooming list       0.23s  
+  ✓ it agrega y edita habitaciones respetando la capacidad y sin repeti… 0.37s  
+  ✓ it no deja a un pasajero en dos hoteles con fechas superpuestas      0.22s  
+  ✓ it confirma, envía al hotel y pasa a modificada cuando se cambia de… 0.49s  
+  ✓ it quita habitaciones y elimina la lista en borrador sin perder el…  0.37s  
+  ✓ it solo quien modifica reservas gestiona rooming lists y otra agenc… 0.41s  
+
+   PASS  Tests\Feature\Crud\OpsVouchersCrudTest
+  ✓ it emite una nueva versión del voucher con su motivo y conserva el…  0.26s  
+  ✓ it no versiona un voucher cuyo servicio ya no está confirmado        0.25s  
+  ✓ it marca el voucher como utilizado y ya no se puede versionar ni an… 0.30s  
+  ✓ it anula el voucher con motivo, lo conserva en el historial y liber… 0.40s  
+  ✓ it solo quien gestiona vouchers los versiona, usa o anula, y otra a… 0.35s  
+
+   PASS  Tests\Feature\Crud\OwnReviewOperationsTest
+  ✓ it RVW: estadísticas, detalle con historial y lista de solicitudes…  0.27s  
+  ✓ it RVW-09: programar pendientes crea una invitación por cada viaje…  0.31s  
+  ✓ it RVW-10: exportar el feed respeta «mostrar en el widget» y deja l… 0.41s  
+  ✓ it Ventas consulta pero no programa invitaciones ni exporta el feed  0.29s  
+
+   PASS  Tests\Feature\Crud\OwnReviewSettingsCrudTest
+  ✓ it RVW-06: los ajustes de reseñas propias tienen valores por defect… 1.93s  
+  ✓ it solo quien gestiona el e-commerce cambia los ajustes de reseñas   0.22s  
+
+   PASS  Tests\Feature\Crud\OwnReviewsCrudTest
+  ✓ it publicar una reseña pendiente con consentimiento la deja publica… 0.24s  
+  ✓ it una reseña oculta vuelve al sitio público al publicarla de nuevo  5.10s  
+  ✓ it una reseña ya publicada no se vuelve a publicar                   0.20s  
+  ✓ it RVW-05: sin consentimiento del viajero la reseña no se publica    0.21s  
+  ✓ it publicar exige la versión vigente de la reseña                    0.19s  
+  ✓ it RVW-11: Ventas no modera reseñas                                  0.23s  
+
+   PASS  Tests\Feature\Crud\PassengerFeedbackCrudTest
+  ✓ it responder un comentario del pasajero guarda la respuesta, quién…  0.33s  
+  ✓ it marcar un comentario como leído deja la traza; derivar sin crear… 0.24s  
+  ✓ it PAX-FB-02: un comentario derivado a una incidencia ya no se resp… 0.16s  
+  ✓ it PAX-FB-01: un comentario respondido o ya en ese estado no cambia… 0.24s  
+  ✓ it valida la respuesta y el estado, y un comentario inexistente res… 0.23s  
+  ✓ it Ventas y Finanzas no atienden comentarios de pasajeros with ('U0… 0.23s  
+  ✓ it Ventas y Finanzas no atienden comentarios de pasajeros with ('U0… 0.23s  
+
+   PASS  Tests\Feature\Crud\PlatformAuthCrudTest
+  ✓ it platform/auth/mfa/verify completa el acceso del Super Admin y re… 0.18s  
+  ✓ it platform/auth/mfa/verify rechaza un código equivocado y lo audit… 0.14s  
+  ✓ it platform/auth/mfa/verify no acepta dos veces el mismo código      0.19s  
+  ✓ it platform/auth/logout cierra la sesión del Super Admin y lo audit… 0.16s  
+  ✓ it platform/auth/logout también cierra una sesión con la MFA pendie… 0.13s  
+  ✓ it un usuario de agencia no usa la verificación ni el cierre de ses… 0.19s  
+  ✓ it un usuario de agencia no usa la verificación ni el cierre de ses… 0.18s  
+
+   FAIL  Tests\Feature\Crud\PlatformConsoleUsersCrudTest
+  ⨯ it invita a un usuario de contenidos, que activa su cuenta, configu… 0.24s  
+  ✓ it la invitación no se reutiliza ni sirve para un correo que ya ent… 0.22s  
+  ✓ it edita el rol, desactiva, reactiva, reenvía la invitación y reini… 0.24s  
+  ✓ it un Super Admin puede quitarle el rol a otro, pero nunca a sí mis… 0.17s  
+
+   PASS  Tests\Feature\Crud\PlatformCouponsCrudTest
+  ✓ it crea un cupón activo con su código en mayúsculas, sus planes y l… 0.17s  
+  ✓ it no repite códigos de cupón                                        0.19s  
+  ✓ it valida el código, el descuento, los ciclos, los planes y la vige… 0.14s  
+  ✓ it valida el código, el descuento, los ciclos, los planes y la vige… 0.13s  
+  ✓ it valida el código, el descuento, los ciclos, los planes y la vige… 0.14s  
+  ✓ it valida el código, el descuento, los ciclos, los planes y la vige… 0.12s  
+  ✓ it valida el código, el descuento, los ciclos, los planes y la vige… 0.15s  
+  ✓ it valida el código, el descuento, los ciclos, los planes y la vige… 0.18s  
+  ✓ it valida el código, el descuento, los ciclos, los planes y la vige… 0.18s  
+  ✓ it edita el cupón y conserva el código y los canjes                  0.18s  
+  ✓ it el máximo de canjes no baja de los ya usados y un cupón inexiste… 0.14s  
+  ✓ it desactiva y reactiva el cupón y rechaza repetir el mismo estado   0.17s  
+  ✓ it SUB-BR-07: el cupón aplica su descuento en la primera factura y…  0.16s  
+  ✓ it un cupón de monto fijo recién creado descuenta su valor exacto    0.18s  
+  ✓ it SUB-BR-07: el cupón desactivado, agotado o de otro plan no se ca… 0.15s  
+  ✓ it SUB-BR-07: el cupón desactivado, agotado o de otro plan no se ca… 0.15s  
+  ✓ it SUB-BR-07: el cupón desactivado, agotado o de otro plan no se ca… 0.12s  
+  ✓ it SUB-BR-07: el cupón desactivado, agotado o de otro plan no se ca… 0.16s  
+  ✓ it el Tenant Admin no gestiona cupones de la plataforma              0.16s  
+
+   PASS  Tests\Feature\Crud\PlatformDunningPolicyCrudTest
+  ✓ it guarda la política de cobranza ordenada, la devuelve y la audita  0.18s  
+  ✓ it valida la política de cobranza with dataset "días repetidos"      0.16s  
+  ✓ it valida la política de cobranza with dataset "más de cinco reinte… 0.14s  
+  ✓ it valida la política de cobranza with dataset "sin reintentos"      0.13s  
+  ✓ it valida la política de cobranza with dataset "día 31"              0.11s  
+  ✓ it valida la política de cobranza with dataset "día cero"            0.11s  
+  ✓ it valida la política de cobranza with dataset "sin indicar la susp… 0.12s  
+  ✓ it el primer día de la política define cuándo se reintenta una fact… 0.19s  
+  ✓ it al agotar los reintentos la agencia se suspende solo si la polít… 0.15s  
+  ✓ it al agotar los reintentos la agencia se suspende solo si la polít… 0.17s  
+  ✓ it el Tenant Admin no cambia la política de cobranza                 0.17s  
+
+   PASS  Tests\Feature\Crud\PlatformFeaturesCrudTest
+  ✓ it incluye un módulo en un plan, recalcula sus módulos y lo audita   0.18s  
+  ✓ it SUB-BR-03: incluir o quitar un módulo del plan cambia la validac… 0.26s  
+  ✓ it la matriz por plan responde 404 a una funcionalidad o un plan in… 0.18s  
+  ✓ it crea una excepción por agencia, la muestra en la matriz y la aud… 0.20s  
+  ✓ it una segunda excepción para la misma agencia y funcionalidad reem… 0.22s  
+  ✓ it PLN-BR-03: la excepción dura como máximo 180 días y no vence en…  0.17s  
+  ✓ it PLN-BR-03: la excepción dura como máximo 180 días y no vence en…  0.17s  
+  ✓ it la excepción exige agencia, funcionalidad y motivo válidos with…  0.16s  
+  ✓ it la excepción exige agencia, funcionalidad y motivo válidos with…  0.16s  
+  ✓ it la excepción exige agencia, funcionalidad y motivo válidos with…  0.17s  
+  ✓ it la excepción exige agencia, funcionalidad y motivo válidos with…  0.17s  
+  ✓ it quitar la excepción devuelve la agencia a lo que dice su plan y…  0.22s  
+  ✓ it el Tenant Admin no toca la matriz ni las excepciones              0.15s  
+
+   PASS  Tests\Feature\Crud\PlatformInvoicesCrudTest
+  ✓ it reintentar el cobro de una factura en cobranza con tarjeta vigen… 0.18s  
+  ✓ it un reintento rechazado deja la factura en cobranza sin mover su…  0.15s  
+  ✓ it el cobro, el pago manual y la anulación exigen Idempotency-Key w… 0.13s  
+  ✓ it el cobro, el pago manual y la anulación exigen Idempotency-Key w… 0.14s  
+  ✓ it el cobro, el pago manual y la anulación exigen Idempotency-Key w… 0.13s  
+  ✓ it no se cobra ni se registra pago de una factura ya pagada          0.17s  
+  ✓ it suspender por cobranza deja la agencia y su suscripción suspendi… 0.21s  
+  ✓ it solo se suspende por cobranza cuando la factura agotó los reinte… 0.16s  
+  ✓ it el pago manual deja la factura pagada y a la agencia suspendida…  0.21s  
+  ✓ it el pago manual no reactiva a la agencia si le queda otra factura… 0.15s  
+  ✓ it el pago manual valida el medio, la operación y que la fecha no s… 0.13s  
+  ✓ it el pago manual valida el medio, la operación y que la fecha no s… 0.20s  
+  ✓ it el pago manual valida el medio, la operación y que la fecha no s… 0.22s  
+  ✓ it anular una factura pagada emite la nota de crédito con reembolso… 0.20s  
+  ✓ it anular la única factura en cobranza de una agencia suspendida la… 0.25s  
+  ✓ it la anulación exige un motivo detallado                            0.12s  
+  ✓ it la prórroga de cobranza mueve 7 días el próximo reintento una so… 0.16s  
+  ✓ it el Tenant Admin no opera la facturación de la plataforma with ('… 0.16s  
+  ✓ it el Tenant Admin no opera la facturación de la plataforma with ('… 0.19s  
+  ✓ it el Tenant Admin no opera la facturación de la plataforma with ('… 0.21s  
+  ✓ it el Tenant Admin no opera la facturación de la plataforma with ('… 0.17s  
+  ✓ it el Tenant Admin no opera la facturación de la plataforma with ('… 0.16s  
+
+   PASS  Tests\Feature\Crud\PlatformJobsCrudTest
+  ✓ it pausar una tarea de plataforma impide ejecutarla y reanudarla lo… 0.17s  
+  ✓ it no repite el mismo estado de pausa, valida el cuerpo y responde…  0.13s  
+  ✓ it el Tenant Admin no pausa tareas de la plataforma                  0.14s  
+
+   PASS  Tests\Feature\Crud\PlatformPlansCrudTest
+  ✓ it actualiza precios, días de prueba y límites del plan y lo audita  0.19s  
+  ✓ it PLN-BR-01: el precio respeta el orden de los planes y el anual n… 0.19s  
+  ✓ it PLN-BR-01: el precio respeta el orden de los planes y el anual n… 0.17s  
+  ✓ it PLN-BR-01: el precio respeta el orden de los planes y el anual n… 0.15s  
+  ✓ it valida los precios, los días de prueba y que vengan todos los lí… 0.15s  
+  ✓ it valida los precios, los días de prueba y que vengan todos los lí… 0.14s  
+  ✓ it valida los precios, los días de prueba y que vengan todos los lí… 0.18s  
+  ✓ it valida los precios, los días de prueba y que vengan todos los lí… 0.14s  
+  ✓ it un plan inexistente responde 404                                  0.13s  
+  ✓ it SUB-BR-03: los límites nuevos del plan cambian la validación al…  0.30s  
+  ✓ it el Tenant Admin no edita planes                                   0.15s  
+
+   PASS  Tests\Feature\Crud\PlatformTenantsCrudTest
+  ✓ it validate-step valida por partes el alta sin crear nada            0.16s  
+  ✓ it validate-step rechaza el subdominio, el RUC y el correo del admi… 0.17s  
+  ✓ it validate-step rechaza el subdominio, el RUC y el correo del admi… 0.13s  
+  ✓ it validate-step rechaza el subdominio, el RUC y el correo del admi… 0.12s  
+  ✓ it validate-step aplica el formato de cada campo with dataset "RUC…  0.12s  
+  ✓ it validate-step aplica el formato de cada campo with dataset "RUC…  0.14s  
+  ✓ it validate-step aplica el formato de cada campo with dataset "subd… 0.14s  
+  ✓ it validate-step aplica el formato de cada campo with dataset "tipo… 0.17s  
+  ✓ it validate-step aplica el formato de cada campo with dataset "corr… 0.15s  
+  ✓ it edita los datos de la agencia con If-Match, sube su versión y lo… 0.26s  
+  ✓ it la edición exige If-Match y rechaza una versión vieja             0.20s  
+  ✓ it TEN-BR-01/02: la edición no toma el subdominio ni el RUC de otra… 0.13s  
+  ✓ it TEN-BR-01/02: la edición no toma el subdominio ni el RUC de otra… 0.13s  
+  ✓ it la edición exige los datos de la agencia y una agencia existente  0.17s  
+  ✓ it el Tenant Admin no valida ni edita agencias de la plataforma      0.19s  
+
+   PASS  Tests\Feature\Crud\PlatformTrialsCrudTest
+  ✓ it extender la prueba mueve su fecha de fin en la suscripción y en…  0.18s  
+  ✓ it SUB-BR-10: la prueba admite como máximo 14 días de extensión acu… 0.16s  
+  ✓ it la extensión es de 7 o 14 días y solo para agencias en prueba     0.14s  
+  ✓ it convertir la prueba activa la suscripción, la agencia y emite la… 0.17s  
+  ✓ it la conversión exige Idempotency-Key y repite la misma respuesta…  0.15s  
+  ✓ it el Tenant Admin no extiende ni convierte pruebas                  0.16s  
+
+   FAIL  Tests\Feature\Crud\PortalClientContractTest
+  ⨯ it PCL-BR-08: el cliente ve sus documentos, su historial de pagos y… 0.22s  
+  ✓ it PCL-BR-06: abrir una propuesta enviada la marca vista y pedir ca… 0.34s  
+  ✓ it RVW: las rutas del contrato del pasajero para calificar responde… 0.21s  
+
+   PASS  Tests\Feature\Crud\PortalClientCrudTest
+  ✓ it actualizar el perfil desde el portal cambia la ficha del cliente… 0.26s  
+  ✓ it actualizar solo el idioma no borra el correo, el teléfono ni la…  0.16s  
+  ✓ it el perfil no acepta un correo o teléfono que ya pertenece a otro… 0.20s  
+  ✓ it el perfil valida correo, teléfono e idioma                        0.16s  
+  ✓ it el pasajero no puede cambiar los datos del cliente ni sus consen… 0.21s  
+  ✓ it revocar y volver a otorgar un consentimiento cambia el estado de… 0.21s  
+  ✓ it repetir el mismo consentimiento no genera eventos nuevos          0.15s  
+  ✓ it el consentimiento solo acepta los canales del portal y exige la…  0.16s  
+  ✓ it el mensaje del portal abre un ticket que llega a la bandeja de l… 0.27s  
+  ✓ it responder en el mismo ticket reabre la conversación y suma un no… 0.22s  
+  ✓ it el ticket valida el mensaje y no deja escribir en conversaciones… 0.37s  
+  ✓ it el ticket del pasajero queda ligado a su viaje                    0.17s  
+
+   PASS  Tests\Feature\Crud\PortalPassengerCrudTest
+  ✓ it CAN-V21-03: el pasajero envía un comentario sobre un servicio de… 0.25s  
+  ✓ it CAN-V21-04: un reclamo o incidencia abre una conversación en la…  0.23s  
+  ✓ it RVW-02 a RVW-05: el pasajero califica un servicio terminado una…  0.27s  
+  ✓ it RVW-06: una reseña con datos personales queda pendiente con el m… 0.23s  
+  ✓ it la reseña del pasajero guarda hasta 4 fotos y rechaza archivos q… 0.20s  
+  ✓ it RVW-02: no se califica un servicio que aún no termina             0.23s  
+  ✓ it el personal de la agencia no usa las rutas del pasajero           0.14s  
+
+   PASS  Tests\Feature\Crud\ProductNameCrudTest
+  ✓ it el nombre del producto empieza en KipuControl, se cambia desde l… 0.22s  
+  ✓ it los textos de la plataforma toman el nombre configurado y la raz… 0.15s  
+
+   PASS  Tests\Feature\Crud\PublicSiteFormsTest
+  ✓ it quitar una línea del carrito libera su cupo y otro cliente puede… 0.39s  
+  ✓ it quitar una línea deja intactas las demás líneas del carrito       0.36s  
+  ✓ it quitar una línea sin carrito o una línea inexistente responde 40… 0.22s  
+  ✓ it renovar el bloqueo vencido de una línea crea un bloqueo nuevo y…  0.29s  
+  ✓ it no se renueva el bloqueo si otro cliente ya tomó los cupos        0.32s  
+  ✓ it pagar el pedido confirma la reserva, salda las cuotas, convierte… 0.52s  
+  ✓ it un pedido ya pagado no se cobra dos veces y sin el token del ped… 0.56s  
+  ✓ it pagar exige Idempotency-Key                                       0.36s  
+  ✓ it la solicitud de viaje del sitio crea un lead web que aparece en…  0.28s  
+  ✓ it una segunda solicitud con el mismo correo queda como duplicado d… 0.21s  
+  ✓ it la solicitud de viaje valida fechas, destinos y consentimiento    0.19s  
+  ✓ it el contacto para cotizar abre una conversación en la bandeja y c… 0.30s  
+  ✓ it el contacto por una reserva tiene prioridad alta, la enlaza si e… 0.21s  
+  ✓ it el contacto valida motivo, mensaje y consentimiento               0.12s  
+  ✓ it suscribirse al boletín crea el suscriptor con su consentimiento…  0.18s  
+  ✓ it el boletín exige correo válido y consentimiento                   0.12s  
+  ✓ it la hoja de reclamación del sitio aparece en el libro de reclamac… 0.51s  
+  ✓ it la hoja de reclamación valida el documento, el apoderado del men… 0.19s  
+  ✓ it la hoja del sitio de un menor guarda al apoderado con el formato… 0.19s  
+  ✓ it la solicitud de demo del software aparece en la consola de la pl… 0.14s  
+  ✓ it la solicitud de demo valida los datos, el plan y descarta bots    0.12s  
+
+   PASS  Tests\Feature\Crud\QuotesCrudTest
+  ✓ it la vista previa de precios calcula subtotal, descuento, IGV incl… 0.24s  
+  ✓ it la vista previa marca que necesita aprobación interna cuando el…  0.21s  
+  ✓ it la vista previa rechaza un descuento por encima del tope de Vent… 0.23s  
+  ✓ it la vista previa valida la moneda y el servicio del catálogo       0.31s  
+  ✓ it Operaciones no puede pedir la vista previa de precios             0.22s  
+  ✓ it registrar una negociación pasa la cotización y su oportunidad a…  0.30s  
+  ✓ it una segunda negociación no retrocede la etapa de la oportunidad   0.23s  
+  ✓ it no se registra negociación en un borrador ni en una cotización v… 0.30s  
+  ✓ it la negociación valida canal y nota                                0.18s  
+  ✓ it Ventas no registra negociaciones en la cartera de otro asesor     0.19s  
+  ✓ it Operaciones no registra negociaciones                             0.18s  
+  ✓ it eliminar una cotización en borrador es lógico, la saca de la lis… 0.34s  
+  ✓ it no se elimina una cotización aprobada ni una convertida en reser… 0.35s  
+  ✓ it eliminar exige el motivo                                          0.20s  
+  ✓ it Ventas no elimina cotizaciones de otro asesor y Operaciones no e… 0.20s  
+
+   PASS  Tests\Feature\Crud\ReservationsCrudTest
+  ✓ it editar las notas de la reserva las guarda, sube la versión y que… 0.23s  
+  ✓ it editar las notas exige If-Match vigente y valida la longitud      0.23s  
+  ✓ it una reserva cerrada no admite cambios de notas                    0.23s  
+  ✓ it Ventas no edita reservas porque no tiene permiso de modificar     0.25s  
+  ✓ it editar un pasajero cambia su ficha en la reserva, en la ficha de… 0.42s  
+  ✓ it editar un pasajero calcula su edad a la fecha del viaje y lo pue… 0.27s  
+  ✓ it editar un pasajero valida el nombre, el tipo y la fecha de nacim… 0.18s  
+  ✓ it editar un pasajero de otra reserva responde 404 y una reserva ce… 0.25s  
+  ✓ it Ventas no edita pasajeros                                         0.23s  
+  ✓ it aprobar una modificación de pasajeros suma el pasajero, ajusta e… 0.46s  
+  ✓ it aprobar una modificación con saldo a favor reduce la primera cuo… 0.46s  
+  ✓ it una modificación ya aplicada no se vuelve a aprobar ni a rechaza… 0.50s  
+  ✓ it Ventas y Operaciones no aprueban modificaciones; la solicitud de… 0.39s  
+  ✓ it rechazar una modificación la marca rechazada sin tocar el total…  0.42s  
+  ✓ it rechazar una modificación exige la nota y el permiso de supervis… 0.47s  
+  ✓ it rechazar la solicitud de anulación la cierra, la reserva sigue v… 0.46s  
+  ✓ it rechazar la solicitud de anulación exige nota y el permiso de ca… 0.57s  
+  ✓ it validar un documento de viaje lo deja completo con quien lo vali… 0.43s  
+  ✓ it no se valida un documento que vence antes del regreso ni uno ine… 0.30s  
+  ✓ it Ventas no valida documentos de viaje                              0.26s  
+
+   PASS  Tests\Feature\Crud\SiteDesignCrudTest
+  ✓ it el borrador nace con los valores de fábrica y los colores del pa… 0.30s  
+  ✓ it guarda el borrador sin tocar lo que ven los visitantes, y public… 0.69s  
+  ✓ it SITE-BR-01: dos personas editando a la vez no se pisan            0.51s  
+  ✓ it descarta el borrador volviendo a lo publicado y restaura una ver… 0.90s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.31s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.33s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.40s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.34s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.29s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.27s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.32s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.25s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.34s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.33s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.31s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.26s  
+  ✓ it valida colores, secciones, enlaces, banners y textos with datase… 0.28s  
+  ✓ it los ajustes de Andes Clásico nacen con los del kit, se guardan,…  0.42s  
+  ✓ it un diseño guardado antes de los ajustes de Andes los completa co… 0.17s  
+  ✓ it los banners solo se muestran dentro de sus fechas y si están vis… 0.45s  
+  ✓ it sube imágenes, las sirve en el sitio y no deja borrar las que es… 0.59s  
+  ✓ it el diseño de una agencia no cambia el sitio de otra ni se puede…  0.55s  
+  ✓ it solo quien gestiona la configuración edita el sitio y solo con e… 0.40s  
+  ✓ it el logo claro, el oscuro y el favicon se guardan en el borrador,… 0.49s  
+  ✓ it SITE-BR-07: el favicon tiene que ser cuadrado y de al menos 48 p… 0.37s  
+  ✓ it SITE-BR-07: el favicon tiene que ser cuadrado y de al menos 48 p… 0.32s  
+  ✓ it las tarjetas de tours nacen como antes y guardan proporción, col… 0.40s  
+  ✓ it valida el logo y las tarjetas with dataset "logo que no es image… 0.30s  
+  ✓ it valida el logo y las tarjetas with dataset "tamaño de logo inexi… 0.35s  
+  ✓ it valida el logo y las tarjetas with dataset "proporción inexisten… 0.24s  
+  ✓ it valida el logo y las tarjetas with dataset "demasiadas etiquetas… 0.24s  
+  ✓ it valida el logo y las tarjetas with dataset "dato no booleano"     0.30s  
+  ✓ it un diseño guardado antes del logo y las tarjetas los completa co… 0.10s  
+  ✓ it los textos de Contacto, Nosotros, catálogo, destinos, ofertas y…  0.40s  
+  ✓ it el menú y el pie nacen como antes: Blog, Nosotros y Aventuras oc… 0.27s  
+  ✓ it la agencia arma su menú y su pie con páginas del sitio y enlaces… 0.32s  
+  ✓ it valida el menú y el pie with dataset "enlace propio sin texto"    0.24s  
+  ✓ it valida el menú y el pie with dataset "enlace propio sin destino"  0.30s  
+  ✓ it valida el menú y el pie with dataset "enlace propio inseguro"     0.25s  
+  ✓ it valida el menú y el pie with dataset "enlace propio con http"     0.23s  
+  ✓ it valida el menú y el pie with dataset "texto del enlace muy largo… 0.26s  
+  ✓ it valida el menú y el pie with dataset "página que no existe"       0.23s  
+  ✓ it valida el menú y el pie with dataset "página repetida en la colu… 0.25s  
+  ✓ it valida el menú y el pie with dataset "página del pie en el menú"  0.24s  
+  ✓ it valida el menú y el pie with dataset "demasiados enlaces propios… 0.23s  
+  ✓ it valida el menú y el pie with dataset "columna del pie muy larga"  0.22s  
+  ✓ it la portada nace sin secciones libres y un diseño guardado antes…  0.24s  
+  ✓ it la agencia agrega secciones libres entre las fijas, los visitant… 0.59s  
+  ✓ it las plantillas reordenan las secciones fijas sin mover ni perder… 0.13s  
+  ✓ it valida las secciones libres with dataset "tipo inexistente"       0.25s  
+  ✓ it valida las secciones libres with dataset "botón con enlace inseg… 0.27s  
+  ✓ it valida las secciones libres with dataset "título muy largo"       0.28s  
+  ✓ it valida las secciones libres with dataset "demasiados testimonios… 0.31s  
+  ✓ it valida las secciones libres with dataset "latitud fuera de rango… 0.29s  
+  ✓ it valida las secciones libres with dataset "identificador inválido… 0.28s  
+  ✓ it valida las secciones libres with dataset "demasiadas secciones l… 0.33s  
+  ✓ it un diseño guardado antes de los enlaces propios agrega Blog, Nos… 0.12s  
+
+   PASS  Tests\Feature\Crud\SupplierExtranetCrudTest
+  ✓ it el proveedor agrega, edita y quita contactos de su empresa        0.44s  
+  ✓ it valida el contacto y no deja a la empresa sin ningún contacto     0.34s  
+  ✓ it un proveedor no edita ni quita contactos de otro proveedor        0.36s  
+  ✓ it el proveedor registra su factura y aparece en la cuenta por paga… 0.61s  
+  ✓ it advierte la diferencia con el saldo y no acepta una segunda fact… 0.58s  
+  ✓ it el proveedor no anula su factura: si Finanzas la observa o recha… 0.55s  
+  ✓ it un proveedor no factura cuentas por pagar de otro proveedor       0.44s  
+  ✓ it el proveedor retira su solicitud de tarifa, pide una nueva y lle… 0.80s  
+  ✓ it el proveedor corrige su solicitud de tarifa pendiente respetando… 0.54s  
+  ✓ it un proveedor no pide ni cambia tarifas de servicios de otro prov… 0.52s  
+  ✓ it el rechazo del proveedor deja el servicio rechazado en la reserv… 1.04s  
+  ✓ it el proveedor rechaza proponiendo otra fecha y la agencia recibe…  0.71s  
+  ✓ it un proveedor no rechaza solicitudes de otro proveedor ni con ver… 0.38s  
+
+   PASS  Tests\Feature\Crud\WebWidgetCrudTest
+  ✓ it guardar los predeterminados del widget los deja vigentes en la p… 0.37s  
+  ✓ it valida producto, método, color y radio del widget                 0.50s  
+  ✓ it un dominio nuevo queda pendiente con su token y el widget no res… 0.49s  
+  ✓ it verificar el dominio habilita el widget desde ese sitio y quitar… 2.90s  
+  ✓ it WEB-BR-02 / WEB-BR-03: no se repite un dominio ni se verifica do… 0.33s  
+  ✓ it valida el formato del dominio y un dominio inexistente responde…  0.33s  
+  ✓ it Ventas no configura el widget ni sus dominios                     0.43s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Crud\PlatformConsoleUsersCrudTest > it invita a un…    
+  Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+  at tests/Feature/Crud/PlatformConsoleUsersCrudTest.php:66
+     62▕     expect($me['role'])->toBe('contenidos')->and($me['permissions'])->toBe(['platform.blog.manage'])
+     63▕         ->and($me['console_access']['screens']['/plataforma'])->toBeFalse()
+     64▕         ->and($me['console_access']['screens']['/plataforma/blog'])->toBeTrue();
+     65▕ 
+  ➜  66▕     $this->getJson('/api/v1/platform/landing/posts')->assertOk();
+     67▕     $this->getJson('/api/v1/platform/showcase/posts')->assertOk();
+     68▕     expect($this->getJson('/api/v1/platform/showcase/moderation'))->toBeApiError(403);
+     69▕     $this->getJson('/api/v1/platform/landing/comments')->assertOk();
+     70▕     $this->getJson('/api/v1/platform/notifications')->assertOk()->assertJsonPath('meta.unread_count', 0);
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Crud\PortalClientContractTest > it PCL-BR-08: el cl…   
+  Expected response status code [200] but received 500.
+Failed asserting that 500 is identical to 200.
+
+The following exception occurred during the last request:
+
+Error: Undefined constant App\Domain\Finance\Support\PaymentMethods::GATEWAY in /var/www/backend/app/Domain/Portal/Support/PortalDirectory.php:240
+Stack trace:
+#0 /var/www/backend/vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php(910): App\Domain\Portal\Support\PortalDirectory->{closure:App\Domain\Portal\Support\PortalDirectory::billing():240}(Array, 2)
+#1 [internal function]: Illuminate\Support\Collection->{closure:Illuminate\Support\Traits\EnumeratesValues::reject():908}(Array, 2)
+#2 /var/www/backend/vendor/laravel/framework/src/Illuminate/Collections/Arr.php(1240): array_filter(Array, Object(Closure), 1)
+#3 /var/www/backend/vendor/laravel/framework/src/Illuminate/Collections/Collection.php(415): Illuminate\Support\Arr::where(Array, Object(Closure))
+#4 /var/www/backend/vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php(908): Illuminate\Support\Collection->filter(Object(Closure))
+#5 /var/www/backend/app/Domain/Portal/Support/PortalDirectory.php(240): Illuminate\Support\Collection->reject(Object(Closure))
+#6 /var/www/backend/app/Domain/Portal/Support/PortalDirectory.php(60): App\Domain\Portal\Support\PortalDirectory->billing(Object(App\Domain\Portal\Support\PortalAccount))
+#7 /var/www/backend/app/Domain/Portal/Http/Controllers/PortalController.php(85): App\Domain\Portal\Support\PortalDirectory->paymentHistory(Object(App\Domain\Portal\Support\PortalAccount))
+#8 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(46): App\Domain\Portal\Http\Controllers\PortalController->payments(Object(Illuminate\Http\Request))
+#9 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(265): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Domain\Portal\Http\Controllers\PortalController), 'payments')
+#10 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php(211): Illuminate\Routing\Route->runController()
+#11 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(822): Illuminate\Routing\Route->run()
+#12 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Routing\Router->{closure:Illuminate\Routing\Router::runRouteWithinStack():821}(Object(Illuminate\Http\Request))
+#13 /var/www/backend/app/Http/Middleware/EnsurePreviewReadOnly.php(27): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}(Object(Illuminate\Http\Request))
+#14 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EnsurePreviewReadOnly->handle(Object(Illuminate\Http\Request), Object(Closure))
+#15 /var/www/backend/app/Http/Middleware/EnsureMinimumAppVersion.php(22): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#16 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EnsureMinimumAppVersion->handle(Object(Illuminate\Http\Request), Object(Closure))
+#17 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#18 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#19 /var/www/backend/app/Http/Middleware/EnsureFeature.php(29): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#20 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EnsureFeature->handle(Object(Illuminate\Http\Request), Object(Closure))
+#21 /var/www/backend/app/Http/Middleware/EnsureExperience.php(41): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#22 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EnsureExperience->handle(Object(Illuminate\Http\Request), Object(Closure))
+#23 /var/www/backend/app/Http/Middleware/EnsureMfaVerified.php(25): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#24 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EnsureMfaVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+#25 /var/www/backend/app/Http/Middleware/SetPermissionsTeam.php(32): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#26 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\SetPermissionsTeam->handle(Object(Illuminate\Http\Request), Object(Closure))
+#27 /var/www/backend/app/Http/Middleware/EnsureChannelEnabled.php(39): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#28 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EnsureChannelEnabled->handle(Object(Illuminate\Http\Request), Object(Closure))
+#29 /var/www/backend/app/Http/Middleware/EnsureTenantActive.php(33): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#30 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EnsureTenantActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+#31 /var/www/backend/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#32 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure), 'sanctum')
+#33 /var/www/backend/app/Http/Middleware/SetPostgresTenant.php(36): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#34 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\SetPostgresTenant->handle(Object(Illuminate\Http\Request), Object(Closure))
+#35 /var/www/backend/app/Http/Middleware/ResolveTenant.php(49): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#36 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\ResolveTenant->handle(Object(Illuminate\Http\Request), Object(Closure))
+#37 /var/www/backend/app/Http/Middleware/AssignCorrelationId.php(27): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#38 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\AssignCorrelationId->handle(Object(Illuminate\Http\Request), Object(Closure))
+#39 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#40 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(821): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#41 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#42 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#43 /var/www/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#44 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#45 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Foundation\Http\Kernel->{closure:Illuminate\Foundation\Http\Kernel::dispatchToRouter():197}(Object(Illuminate\Http\Request))
+#46 /var/www/backend/app/Http/Middleware/SecurityHeaders.php(25): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}(Object(Illuminate\Http\Request))
+#47 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\SecurityHeaders->handle(Object(Illuminate\Http\Request), Object(Closure))
+#48 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#49 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#50 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#51 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#52 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#53 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#54 /var/www/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#55 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#56 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#57 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#58 /var/www/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(74): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#59 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#60 /var/www/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(60): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#61 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#62 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#63 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#64 /var/www/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#65 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePathEncoding->handle(Object(Illuminate\Http\Request), Object(Closure))
+#66 /var/www/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#67 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#68 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#69 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(607): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#70 /var/www/backend/tests/TestCase.php(51): Illuminate\Foundation\Testing\TestCase->call('GET', '/api/v1/portal/...', Array, Array, Array, Array, '[]')
+#71 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(573): Tests\TestCase->call('GET', '/api/v1/portal/...', Array, Array, Array, Array, '[]')
+#72 /var/www/backend/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(381): Illuminate\Foundation\Testing\TestCase->json('GET', '/api/v1/portal/...', Array, Array, 0)
+#73 /var/www/backend/tests/Feature/Crud/PortalClientContractTest.php(28): Illuminate\Foundation\Testing\TestCase->getJson('/api/v1/portal/...')
+#74 /var/www/backend/vendor/pestphp/pest/src/Factories/TestCaseMethodFactory.php(171): P\Tests\Feature\Crud\PortalClientContractTest->{closure:/var/www/backend/tests/Feature/Crud/PortalClientContractTest.php:24}()
+#75 [internal function]: P\Tests\Feature\Crud\PortalClientContractTest->{closure:Pest\Factories\TestCaseMethodFactory::getClosure():161}()
+#76 /var/www/backend/vendor/pestphp/pest/src/Concerns/Testable.php(419): call_user_func_array(Object(Closure), Array)
+#77 /var/www/backend/vendor/pestphp/pest/src/Support/ExceptionTrace.php(26): P\Tests\Feature\Crud\PortalClientContractTest->{closure:Pest\Concerns\Testable::__callClosure():419}()
+#78 /var/www/backend/vendor/pestphp/pest/src/Concerns/Testable.php(419): Pest\Support\ExceptionTrace::ensure(Object(Closure))
+#79 /var/www/backend/vendor/pestphp/pest/src/Concerns/Testable.php(321): P\Tests\Feature\Crud\PortalClientContractTest->__callClosure(Object(Closure), Array)
+#80 /var/www/backend/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(173) : eval()'d code(17): P\Tests\Feature\Crud\PortalClientContractTest->__runTest(Object(Closure))
+#81 /var/www/backend/vendor/phpunit/phpunit/src/Framework/TestCase.php(1667): P\Tests\Feature\Crud\PortalClientContractTest->__pest_evaluable_it_PCL_BR_08__el_cliente_ve_sus_documentos__su_historial_de_pagos_y_sus_notificaciones()
+#82 /var/www/backend/vendor/phpunit/phpunit/src/Framework/TestCase.php(519): PHPUnit\Framework\TestCase->runTest()
+#83 /var/www/backend/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(87): PHPUnit\Framework\TestCase->runBare()
+#84 /var/www/backend/vendor/phpunit/phpunit/src/Framework/TestCase.php(365): PHPUnit\Framework\TestRunner->run(Object(P\Tests\Feature\Crud\PortalClientContractTest))
+#85 /var/www/backend/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit\Framework\TestCase->run()
+#86 /var/www/backend/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#87 /var/www/backend/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#88 /var/www/backend/vendor/phpunit/phpunit/src/TextUI/Application.php(211): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#89 /var/www/backend/vendor/pestphp/pest/src/Kernel.php(103): PHPUnit\TextUI\Application->run(Array)
+#90 /var/www/backend/vendor/pestphp/pest/bin/pest(184): Pest\Kernel->handle(Array, Array)
+#91 /var/www/backend/vendor/pestphp/pest/bin/pest(192): {closure:/var/www/backend/vendor/pestphp/pest/bin/pest:18}()
+#92 /var/www/backend/vendor/bin/pest(119): include('/var/www/backen...')
+#93 {main}
+
+----------------------------------------------------------------------------------
+
+Undefined constant App\Domain\Finance\Support\PaymentMethods::GATEWAY
+
+  at tests/Feature/Crud/PortalClientContractTest.php:28
+     24▕ it('PCL-BR-08: el cliente ve sus documentos, su historial de pagos y sus notificaciones', function () {
+     25▕     actingAsSeed('U14');
+     26▕ 
+     27▕     $documents = $this->getJson('/api/v1/portal/client/documents')->assertOk()->json('data.items');
+  ➜  28▕     $payments = $this->getJson('/api/v1/portal/client/payments')->assertOk()->json('data.items');
+     29▕     $notifications = $this->getJson('/api/v1/portal/client/notifications')->assertOk()->json('data.items');
+     30▕ 
+     31▕     expect($documents)->toBeArray()->and($payments)->not->toBeEmpty()->and($payments[0])->toHaveKeys(['code', 'method', 'amount', 'status'])->and($notifications)->toBeArray();
+     32▕
+
+
+  Tests:    2 failed, 1 skipped, 1465 passed (12189 assertions)
+  Duration: 517.65s
+
+salida=1

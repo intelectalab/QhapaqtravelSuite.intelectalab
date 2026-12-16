@@ -145,7 +145,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
 
       <LeadDuplicates lead={lead} canAct={mine} />
 
-      {!closed && lead.status !== "convertido" && <LeadInlineFields lead={lead} advisors={advisors} editable={mine} />}
+      {!closed && lead.status !== "convertido" && <LeadInlineFields key={lead.lock_version} lead={lead} advisors={advisors} editable={mine} />}
 
       {!closed && lead.unclassified.length > 0 && (
         <p className="mb-5 flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-fg-2" data-testid="lead-unclassified">

@@ -422,7 +422,6 @@ return [
             ['question' => '¿Se ve igual en el blog público?', 'answer' => 'Sí. Los subtítulos, listas, citas, enlaces y negritas se guardan con el texto y el blog los muestra con su propio diseño.'],
             ['question' => '¿Cómo hago un consejo destacado?', 'answer' => 'Usa «Cita o consejo» y empieza con un título corto seguido de dos puntos, por ejemplo «Dato: el 38 % cierra el mismo día». En el blog de {producto} se muestra como un recuadro con ícono.'],
             ['question' => '¿Puedo usar una imagen de un blog en el otro?', 'answer' => 'No. Cada blog guarda sus imágenes aparte; súbela de nuevo en el otro. Las imágenes no cuentan como palabras para publicar.'],
-            ['question' => '¿Qué pasó con Payload?', 'answer' => 'El blog se edita desde la consola. Si un artículo venía de Payload, al guardarlo aquí pasa a editarse solo desde la consola.'],
             ['question' => '¿Dónde se moderan los comentarios?', 'answer' => 'En Marketing de la vitrina › Comentarios.'],
         ],
         'keywords' => ['blog', 'artículos', 'editor', 'publicar', 'rutas libres', 'kipucontrol', 'seo'],

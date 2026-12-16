@@ -298,7 +298,7 @@ function TemplateRowActions({ template, data }: { template: PaxTemplate; data: P
               </>
             )}
           </PanelAction>
-          <PanelAction<AdminActionState> label="Probar" variant="ghost" size="sm" formId={`pax-test-${template.code}`} trigger={(open) => <RowIcon tone="neutral" label="Enviar prueba" icon={<FlaskConical size={15} />} onClick={open} />} title="Enviar prueba" description={`${template.name} llega a tu correo con los datos de una reserva vigente.`} submitLabel="Enviar prueba" action={testPaxTemplate} initial={ADMIN_INITIAL}>
+          <PanelAction<AdminActionState> label="Probar" variant="ghost" size="sm" formId={`pax-test-${template.code}`} trigger={(open) => <RowIcon tone="neutral" label="Enviar prueba" icon={<FlaskConical size={15} />} onClick={open} />} title="Enviar prueba" description={`${template.name} llega a tu correo con los datos de una reserva vigente.`} submitLabel="Enviar prueba" successToast="Prueba enviada a tu correo." action={testPaxTemplate} initial={ADMIN_INITIAL}>
             {() => <input type="hidden" name="code" value={template.code} />}
           </PanelAction>
           {template.sent === 0 && (

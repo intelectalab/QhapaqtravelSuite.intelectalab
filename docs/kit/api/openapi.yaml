@@ -53972,81 +53972,6 @@ paths:
       x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
       x-phase: 3
       x-resource: integration_adapters
-  /api/v1/platform/integrations/payload:
-    get:
-      tags:
-      - Plataforma SaaS y API
-      summary: GET /platform/integrations/payload — Consola › Integraciones › Blog de la vitrina
-      description: 'Consola › Integraciones › Blog de la vitrina (Payload): URL del admin, clave de firma enmascarada (últimos
-        4), rotación con 24 h de gracia, aviso «Payload todavía firma con la clave anterior», último aviso firmado (fecha,
-        evento y artículo) y rechazos WEBHOOK_SIGNATURE de las últimas 24 h. admin.tenant.manage.'
-      operationId: getPlatformIntegrationsPayload
-      security:
-      - platformSanctum: []
-      responses:
-        '200':
-          description: OK.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/GenericObject'
-                  meta:
-                    type: object
-                    additionalProperties: true
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-permission: autenticado
-      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
-      x-phase: 3
-      x-resource: integration_adapters
-    put:
-      tags:
-      - Plataforma SaaS y API
-      summary: PUT /platform/integrations/payload — Guarda admin_url
-      description: Guarda admin_url (https, hasta 300). 422 CFG-BR-01 sin cambios. Auditado bajo «Blog de la vitrina (Payload)».
-      operationId: putPlatformIntegrationsPayload
-      security:
-      - platformSanctum: []
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ActionBody'
-      responses:
-        '200':
-          description: OK.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/GenericObject'
-                  meta:
-                    type: object
-                    additionalProperties: true
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-permission: autenticado
-      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
-      x-phase: 3
-      x-resource: integration_adapters
   /api/v1/platform/integrations/travel-inventory:
     get:
       tags:
@@ -57486,49 +57411,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-permission: autenticado
-      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
-      x-phase: 3
-  /api/v1/platform/integrations/payload/secret:
-    post:
-      tags:
-      - Plataforma SaaS y API
-      summary: POST /platform/integrations/payload/secret — «Generar clave» / «Rotar clave»
-      description: '«Generar clave» / «Rotar clave»: crea la clave de firma, la devuelve una sola vez (secret) y la guarda
-        cifrada en platform_settings › payload_webhook. Si ya había una, la anterior sigue validando 24 h. Auditado (generar
-        / rotar). Throttle 6/min.'
-      operationId: platformIntegrationsPayloadSecret
-      security:
-      - platformSanctum: []
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ActionBody'
-      responses:
-        '200':
-          description: OK.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/GenericObject'
-                  meta:
-                    type: object
-                    additionalProperties: true
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
@@ -65115,6 +64997,34 @@ paths:
                     additionalProperties: true
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: Público
+      x-spec: 15-sitio-web-publico.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 2
+  /api/v1/public/software/brand:
+    get:
+      tags:
+      - Sitio web público
+      summary: GET /public/software/brand — Marca de la plataforma para la web
+      description: 'Marca de la plataforma para la web: nombre comercial, razón social y nombre del asistente configurados
+        en Consola › Personalización.'
+      operationId: getPublicSoftwareBrand
+      security:
+      - widgetKey: []
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-permission: Público
@@ -75217,6 +75127,52 @@ paths:
       x-idempotency:
         mode: required
         source: spec
+  /api/v1/help/assistant:
+    post:
+      tags:
+      - Crecimiento comercial
+      summary: POST /help/assistant — Pregunta al asistente de ayuda
+      description: 'Pregunta al asistente de ayuda (fase 4, épica 43): question (3 a 500) y path opcional. Responde answered,
+        answer, sources (artículos citados), message, support_path y remaining_today. Solo usa artículos publicados que el
+        rol, la pantalla y el plan alcanzan. Regla R-AI-HELP apagada → 403 RULE_NOT_IN_PLAN (required_permissions: [admin.settings.manage]);
+        tope diario por persona → 429 AI_HELP_DAILY_LIMIT; cupo mensual de tipo ayuda agotado → 429 AI_CREDITS_EXHAUSTED;
+        fallo del proveedor → 502 AI_HELP_FAILED.
+
+
+        **Idempotencia / lock (spec):** rate limit'
+      operationId: helpAssistant
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: autenticado back-office
+      x-spec: 19-crecimiento-comercial.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
   /api/v1/inbox/whatsapp-templates/team:
     post:
       tags:
@@ -83429,84 +83385,6 @@ paths:
       x-spec: 24-blog-payload-seo-seguimiento-visitas.md §6
       x-phase: 3
       x-resource: channel_b2b_agencies
-  /api/v1/platform/blog/webhooks/payload:
-    post:
-      tags:
-      - Seguimiento, conversiones y visitas
-      summary: POST /platform/blog/webhooks/payload — Payload avisa la creación, publicación, despublicación o cambio de slug
-      description: 'Payload avisa la creación, publicación, despublicación o cambio de slug (BLG-03)
-
-
-        **Idempotencia / lock (spec):** Idempotency-Key'
-      operationId: platformBlogWebhooksPayload
-      security:
-      - providerSignature: []
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ActionBody'
-      responses:
-        '200':
-          description: OK.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/GenericObject'
-                  meta:
-                    type: object
-                    additionalProperties: true
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-permission: firma HMAC
-      x-spec: 24-blog-payload-seo-seguimiento-visitas.md §6
-      x-phase: 3
-      x-idempotency:
-        mode: webhook
-        source: idempotente por id de evento del proveedor (Idempotency-Key)
-  /api/v1/platform/blog/sync-status:
-    get:
-      tags:
-      - Seguimiento, conversiones y visitas
-      summary: GET /platform/blog/sync-status — Artículos sincronizados, pendientes y con error
-      description: Artículos sincronizados, pendientes y con error
-      operationId: getPlatformBlogSyncStatus
-      security:
-      - platformSanctum: []
-      responses:
-        '200':
-          description: OK.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/GenericObject'
-                  meta:
-                    type: object
-                    additionalProperties: true
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-permission: super_admin
-      x-spec: 24-blog-payload-seo-seguimiento-visitas.md §6
-      x-phase: 3
   /api/v1/platform/blog/{site}/posts/{id}/translations/{locale}:
     put:
       tags:

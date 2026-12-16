@@ -166,6 +166,7 @@ final class NotificationDirectory
 
         return [
             'sent_7d' => DB::table('notif_messages')->where('status', 'enviado')->where('created_at', '>=', $week)->count(),
+            'sent' => DB::table('notif_messages')->where('status', 'enviado')->count(),
             'failed' => DB::table('notif_messages')->where('status', 'fallido')->count(),
             'pending' => DB::table('notif_messages')->where('status', 'pendiente')->count(),
             'routes' => (int) DB::table('notif_event_rules')->selectRaw('coalesce(sum(ch_email::int + ch_whatsapp::int + ch_push::int + ch_portal::int), 0) as total')->value('total'),

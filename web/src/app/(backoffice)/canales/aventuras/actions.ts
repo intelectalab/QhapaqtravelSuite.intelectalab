@@ -9,7 +9,7 @@ const path = (form: FormData, suffix = "") => `/cms/stories/${encodeURIComponent
 
 async function finish(result: Promise<StepResult>): Promise<StepResult> {
   const outcome = await result;
-  if (outcome.done) revalidatePath("/canales/aventuras");
+  if (outcome.done) revalidatePath("/", "layout");
   return outcome;
 }
 

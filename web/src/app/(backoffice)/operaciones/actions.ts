@@ -107,7 +107,7 @@ export async function uploadEvidence(scope: string, target: string, form: FormDa
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos subir la evidencia.", done: false };
   }
-  revalidatePath("/operaciones", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 
@@ -142,8 +142,8 @@ export async function opsStep(_state: OpsState, form: FormData): Promise<OpsStat
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? step.failure, done: false };
   }
-  revalidatePath("/operaciones", "layout");
-  if (name === "feedback_incident") revalidatePath("/reservas", "layout");
-  if (name === "device_revoke") revalidatePath("/mobile/operador");
+  revalidatePath("/", "layout");
+  if (name === "feedback_incident") revalidatePath("/", "layout");
+  if (name === "device_revoke") revalidatePath("/", "layout");
   return { message: null, done: true, code: result.data?.code };
 }

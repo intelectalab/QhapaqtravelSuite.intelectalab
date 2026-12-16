@@ -24,7 +24,7 @@ it('notifications/rules devuelve la matriz evento × canal con KPIs', function (
 
     expect($response->json('data'))->toHaveCount(10)
         ->and($response->json('data.0'))->toHaveKeys(['event_code', 'label', 'ch_email', 'ch_whatsapp', 'ch_push', 'ch_portal', 'recipients', 'timing', 'condition'])
-        ->and($response->json('meta.kpis'))->toHaveKeys(['sent_7d', 'failed', 'pending', 'routes']);
+        ->and($response->json('meta.kpis'))->toHaveKeys(['sent_7d', 'sent', 'failed', 'pending', 'routes', 'messages']);
 });
 
 it('T-18: la incidencia crítica no puede quedar sin canales', function () {

@@ -18,8 +18,7 @@ const ACTIONS: Record<string, string> = { en_revision: "submit", borrador: "retu
 const path = (code: string) => `/cms/contents/${encodeURIComponent(code)}`;
 
 function refresh() {
-  revalidatePath("/canales/cms");
-  revalidatePath("/canales/blog", "layout");
+  revalidatePath("/", "layout");
 }
 
 export async function saveContent(_state: StepResult, form: FormData): Promise<StepResult> {

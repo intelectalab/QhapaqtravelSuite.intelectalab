@@ -304,8 +304,11 @@ it('G6-02: una ruta fuera de la lista rechaza la llave aunque tenga todos los sc
 
 it('API-BR-01: la llave de otra agencia no ve los datos de la agencia A', function () {
     $key = t16llKey(t16llAllScopes(), tenant: tenantB());
+    $clientsB = withinTenant(tenantB(), fn () => DB::table('crm_clients')->pluck('code')->all());
+    $clientA = (string) withinTenant(tenantA(), fn () => DB::table('crm_clients')->whereNotIn('code', $clientsB)->orderBy('code')->value('code'));
+    expect($clientA)->not->toBe('');
 
-    t16llCall('GET', '/api/v1/crm/clients/CLI-0003', $key['token'])->assertNotFound();
+    t16llCall('GET', "/api/v1/crm/clients/{$clientA}", $key['token'])->assertNotFound();
     t16llCall('GET', '/api/v1/crm/leads/LEAD-0226', $key['token'])->assertNotFound();
     t16llCall('GET', '/api/v1/quotes/COT-2026-00189', $key['token'])->assertNotFound();
     t16llCall('GET', '/api/v1/reservations/RES-2026-000361', $key['token'])->assertNotFound();

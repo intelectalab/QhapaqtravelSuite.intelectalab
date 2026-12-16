@@ -2,6 +2,7 @@
 
 import { Plus, Target, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { createLead, createLeadFromConversation, type LeadActionState } from "@/app/(backoffice)/crm/leads/actions";
 import { Button } from "@/components/ui/Button";
 import { PanelAction } from "@/components/ui/PanelAction";
@@ -9,15 +10,20 @@ import type { Advisor, CrmCatalogs } from "@/lib/leads";
 import { LeadFields, type LeadDefaults } from "./LeadFields";
 
 function DuplicateNotice({ state }: { state: LeadActionState }) {
-  if (!state.matches || state.matches.length === 0) return null;
+  const ref = useRef<HTMLDivElement>(null);
+  const found = (state.matches?.length ?? 0) > 0;
+  useEffect(() => {
+    if (found) ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [found, state.matches]);
+  if (!found) return null;
   return (
-    <div className="rounded-xl border border-warn/30 bg-warn/[0.08] p-3.5 text-[13px]">
+    <div ref={ref} role="alert" className="rounded-xl border border-warn/30 bg-warn/[0.08] p-3.5 text-[13px]">
       <p className="mb-2 flex items-center gap-2 font-semibold text-warn">
         <TriangleAlert size={16} />
         Ya existe con ese correo o teléfono
       </p>
       <ul className="mb-2 flex flex-col gap-1 text-fg-2">
-        {state.matches.map((match) => (
+        {(state.matches ?? []).map((match) => (
           <li key={match.code}>
             {match.type === "client" ? "Cliente" : "Lead"} <b className="text-fg">{match.name}</b> · {match.code}
           </li>

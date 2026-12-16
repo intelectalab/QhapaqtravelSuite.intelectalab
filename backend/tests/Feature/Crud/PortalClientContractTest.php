@@ -66,3 +66,14 @@ it('RVW: las rutas del contrato del pasajero para calificar responden igual que 
 
     $this->postJson('/api/v1/passenger/reviews', ['stars' => 9], critical())->assertStatus(422);
 });
+
+it('el cliente no ve ni puede reportar los medios de pago que registra la pasarela', function () {
+    actingAsSeed('U14');
+
+    $billing = $this->getJson('/api/v1/portal/client/receivables')->assertOk()->json('data');
+    expect(collect($billing['methods'])->pluck('value'))->not->toContain('tarjeta_e_commerce')->not->toContain('tarjeta_pasarela')->toContain('transferencia_bcp');
+
+    $open = collect($billing['installments'])->first(fn (array $row): bool => (float) $row['balance'] > (float) ($row['reported'] ?? 0));
+    expect($open)->not->toBeNull();
+    expect($this->postJson("/api/v1/portal/client/receivables/{$open['code']}/payment-reports", ['amount' => '1.00', 'method' => 'tarjeta_pasarela', 'reference' => 'OP-1', 'paid_on' => now()->toDateString()], critical()))->toBeApiError(422, 'VALIDATION_ERROR');
+});

@@ -30,8 +30,7 @@ async function send(path: string, body: Record<string, unknown>, method: "POST" 
     const matches = result.error?.details?.matches as DuplicateMatch[] | undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar el cambio.", done: false, matches };
   }
-  revalidatePath("/crm/leads", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true, result: result.data ?? undefined };
 }
 
@@ -65,7 +64,7 @@ export async function createLead(_state: LeadActionState, form: FormData): Promi
 
 export async function createLeadFromConversation(_state: LeadActionState, form: FormData): Promise<LeadActionState> {
   const state = await send(`/inbox/conversations/${encodeURIComponent(text(form, "conversation") ?? "")}/lead`, { ...leadBody(form), duplicate_resolution: resolution(form), lock_version: number(form, "lock_version") });
-  if (state.done) revalidatePath("/inbox", "layout");
+  if (state.done) revalidatePath("/", "layout");
   return state;
 }
 
@@ -172,7 +171,7 @@ export async function saveLeadInline(code: string, field: "owner_id" | "status" 
     }
     return { ok: false, message: firstError ?? result.error?.message ?? "No pudimos guardar el cambio." };
   }
-  revalidatePath("/crm/leads", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, message: null, lockVersion: result.data?.data.lock_version, moved: result.data?.meta.moved_activities ?? 0 };
 }
 
@@ -195,6 +194,6 @@ export async function saveLeadSettings(_state: StepResult, form: FormData): Prom
     },
     "No pudimos guardar los ajustes de leads.",
   );
-  if (result.done) revalidatePath("/crm/leads", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }

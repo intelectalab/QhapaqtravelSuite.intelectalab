@@ -7,7 +7,7 @@ import { formValues, sendStep, type StepResult } from "@/lib/server/resource";
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 function refresh(result: StepResult): StepResult {
-  if (result.done) revalidatePath("/catalogo/importar");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
@@ -30,7 +30,7 @@ export async function startImport(_state: StepResult, form: FormData): Promise<S
 export async function importStatus(code: string): Promise<{ status: string; error: string | null } | null> {
   const result = await apiFetch<{ status: string; error: string | null }>(`/catalog/imports/${encodeURIComponent(code)}`);
   if (!result.ok || !result.data) return null;
-  if (result.data.status !== "en_cola" && result.data.status !== "procesando") revalidatePath("/catalogo/importar");
+  if (result.data.status !== "en_cola" && result.data.status !== "procesando") revalidatePath("/", "layout");
   return { status: result.data.status, error: result.data.error };
 }
 

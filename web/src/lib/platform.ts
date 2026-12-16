@@ -138,25 +138,6 @@ export interface OpenAiSummary {
   defaults: { text_model: string; image_model: string; price_in: string; price_out: string };
 }
 
-export interface PayloadWebhookSummary {
-  status: "lista" | "sin_clave";
-  admin_url: string;
-  secret_set: boolean;
-  secret_hint: string | null;
-  secret_generated_at: string | null;
-  secret_rotated_at: string | null;
-  previous_secret_until: string | null;
-  previous_secret_valid: boolean;
-  still_previous: boolean;
-  last_signed: { at: string; event: string; slug: string; title: string; key: "actual" | "anterior" } | null;
-  rejections_24h: number;
-  last_rejection_at: string | null;
-  callback_url: string;
-  signature_header: string;
-  timestamp_header: string;
-  changed_at: string | null;
-}
-
 export type OutgoingMailProvider = "propio" | "elasticemail";
 
 export interface OutgoingMailProviderOption {

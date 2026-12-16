@@ -17,13 +17,23 @@ final class CatalogInterest
         $id = $data['destination_id'] ?? null;
 
         if ($id === null || $id === '') {
-            return ['destination_id' => null, 'destination_label' => trim((string) ($data['destination'] ?? '')) ?: null];
+            $label = trim((string) ($data['destination'] ?? '')) ?: null;
+
+            return $label === null ? $this->productDestination($data['product_id'] ?? null) : ['destination_id' => null, 'destination_label' => $label];
         }
 
         $name = DB::table('catalog_destinations')->where('id', $id)->whereNull('deleted_at')->value('name')
             ?? throw ApiException::unprocessable('CRM-BR-06', 'Elige un destino de la lista.');
 
         return ['destination_id' => $id, 'destination_label' => $name];
+    }
+
+    private function productDestination(?string $productId): array
+    {
+        $destination = $productId ? DB::table('catalog_products as p')->join('catalog_destinations as d', 'd.id', '=', 'p.primary_destination_id')
+            ->where('p.id', $productId)->whereNull('d.deleted_at')->first(['d.id', 'd.name']) : null;
+
+        return ['destination_id' => $destination?->id, 'destination_label' => $destination?->name];
     }
 
     public function product(array $data, ?string $currentId = null): ?string

@@ -9,7 +9,7 @@ const ref = (form: FormData) => encodeURIComponent(String(form.get("ref") ?? "")
 
 async function run(path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>, failure: string): Promise<StepResult> {
   const result = await sendStep(path, method, body, failure);
-  if (result.done) revalidatePath("/catalogo/destinos");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 

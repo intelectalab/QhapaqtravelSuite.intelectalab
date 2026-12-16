@@ -55,8 +55,7 @@ export async function saveQuote(code: string | null, payload: QuotePayload, vers
   const path = code ? `/quotes/${encodeURIComponent(code)}/versions/${version ?? 1}` : "/quotes";
   const result = await apiFetch<{ code: string }>(path, { method: code ? "PUT" : "POST", body: payload });
   if (!result.ok || !result.data) return wizardFailure(result, "No pudimos guardar la cotización.", quoteStepOf);
-  revalidatePath("/cotizaciones", "layout");
-  revalidatePath("/crm/oportunidades", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, data: { code: result.data.code ?? code ?? "" } };
 }
 
@@ -102,9 +101,7 @@ export async function quoteStep(_state: QuoteStepState, form: FormData): Promise
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos completar la acción.", done: false };
   }
-  revalidatePath("/cotizaciones", "layout");
-  revalidatePath("/crm/oportunidades", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 
@@ -129,8 +126,7 @@ export async function createAlternativeVersion(_state: ConvertState, form: FormD
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos crear la nueva versión.", done: false };
   }
-  revalidatePath("/cotizaciones", "layout");
-  revalidatePath("/crm/oportunidades", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, version: result.data?.version, edit: dates.length === 0 || form.get("edit") === "1" };
 }
 
@@ -146,10 +142,7 @@ export async function convertQuote(_state: ConvertState, form: FormData): Promis
   if (!result.ok || !result.data) {
     return { message: result.error?.message ?? "No pudimos crear la reserva.", done: false };
   }
-  revalidatePath("/cotizaciones", "layout");
-  revalidatePath("/reservas", "layout");
-  revalidatePath("/crm/oportunidades", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true, reservation: result.data.code };
 }
 
@@ -164,7 +157,7 @@ export async function duplicateQuote(_state: QuoteDuplicateState, form: FormData
   const note = String(form.get("note") ?? "").trim();
   const result = await apiFetch<{ code: string }>(`/quotes/${encodeURIComponent(code)}/duplicate`, { method: "POST", body: { note: note || undefined } });
   if (!result.ok || !result.data) return { message: result.error?.message ?? "No pudimos duplicar la cotización.", done: false };
-  revalidatePath("/cotizaciones", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, code: result.data.code };
 }
 
@@ -179,7 +172,7 @@ export async function reassignQuote(_state: QuoteStepState, form: FormData): Pro
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos reasignar la cotización.", done: false };
   }
-  revalidatePath("/cotizaciones", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 

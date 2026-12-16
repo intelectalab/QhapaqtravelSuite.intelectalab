@@ -12,7 +12,7 @@ import { SOFT_TINT, TintCardTitle, ToneScope } from "@/components/ui/Tinted";
 import { RegisterPaymentAction } from "@/features/finance/Receivables";
 import { cn } from "@/lib/cn";
 import type { ReceivablesOverview } from "@/lib/finance";
-import { amountAttr, formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { amountAttr, formatDate, formatDateTime, formatMoney, plural } from "@/lib/format";
 import { FeedbackIncidentAction } from "@/features/operations/FeedbackIncidentAction";
 import { AttributionCard } from "@/features/marketing/AttributionCard";
 import { FeedbackReplyActions } from "./FeedbackReplyActions";
@@ -61,7 +61,7 @@ export function SummarySection({ reservation }: { reservation: ReservationDetail
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
-          <TintCardTitle icon={ClipboardCheck} title="Estado de los servicios" aside={`${active.length} activos`} />
+          <TintCardTitle icon={ClipboardCheck} title="Estado de los servicios" aside={plural(active.length, "activo", "activos")} />
           <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-surface-2">
             {counts.map((state) => state.value > 0 && <span key={state.key} className={cn("h-full transition-[width] duration-700", state.tone)} style={{ width: `${(state.value / Math.max(1, active.length)) * 100}%` }} title={`${state.label}: ${state.value}`} />)}
           </div>

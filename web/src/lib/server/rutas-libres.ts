@@ -6,7 +6,6 @@ import type { BlogLocale } from "@/lib/blog-locales";
 import type { RlListingDetail, RlListings, RlOverview, RlPost } from "@/lib/rutas-libres";
 import { isShowcaseHost, SHOWCASE_PREFIX } from "@/lib/showcase-host";
 import { apiFetch } from "./api";
-import { getPayloadPost } from "./payload-blog";
 
 export const rlBase = cache(async (): Promise<string> => {
   const store = await headers();
@@ -36,11 +35,6 @@ export const getRlListing = cache((slug: string) => read<RlListingDetail>(`/list
 export const getRlPosts = cache(() => read<RlPost[]>("/posts"));
 
 export const getRlPost = cache((slug: string, lang: BlogLocale = "es") => read<RlPost>(`/posts/${encodeURIComponent(slug)}${lang === "es" ? "" : `?lang=${lang}`}`));
-
-export const getRlArticle = cache(async (slug: string, lang: BlogLocale = "es") => {
-  const post = await getRlPost(slug, lang);
-  return { post, payload: post.source === "payload" ? await getPayloadPost(post.slug) : null };
-});
 
 export function listingQuery(filters: Record<string, string | undefined>): string {
   const params = new URLSearchParams();

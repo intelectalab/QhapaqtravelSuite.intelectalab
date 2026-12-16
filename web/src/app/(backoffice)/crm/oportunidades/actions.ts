@@ -27,16 +27,14 @@ export async function changeStage(_state: StageState, form: FormData): Promise<S
     return { message: firstError ?? result.error?.message ?? "No pudimos mover la oportunidad.", done: false };
   }
 
-  revalidatePath("/crm/oportunidades", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true, warnings: result.data?.meta.warnings ?? [] };
 }
 
 export async function moveOpportunity(code: string, stage: string, version: number): Promise<StageState> {
   const result = await apiFetch<{ data: unknown; meta: { warnings: string[] } }>(`/crm/opportunities/${encodeURIComponent(code)}/stage`, { method: "POST", raw: true, body: { stage, lock_version: version } });
   if (!result.ok) return { message: result.error?.message ?? "No pudimos mover la oportunidad.", done: false };
-  revalidatePath("/crm/oportunidades", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true, warnings: result.data?.meta.warnings ?? [] };
 }
 
@@ -49,7 +47,7 @@ export async function reassignOpportunity(_state: StageState, form: FormData): P
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos reasignar la oportunidad.", done: false };
   }
-  revalidatePath("/crm/oportunidades", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 
@@ -92,8 +90,7 @@ async function save(path: string, method: "POST" | "PATCH", form: FormData): Pro
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar la oportunidad.", done: false };
   }
-  revalidatePath("/crm/oportunidades", "layout");
-  revalidatePath("/crm/clientes", "layout");
+  revalidatePath("/", "layout");
   return { message: null, done: true, code: result.data?.code };
 }
 

@@ -62,8 +62,7 @@ export async function reservationStep(_state: ReservationState, form: FormData):
     const firstError = Object.values(errors)[0];
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar el cambio.", done: false, errors };
   }
-  revalidatePath("/reservas", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { message: null, done: true };
 }
 
@@ -122,19 +121,18 @@ export async function checkDirectStep(payload: DirectPayload, step: number): Pro
 export async function createDirectReservation(payload: DirectPayload, confirm: boolean): Promise<WizardResult<{ code: string }>> {
   const result = await apiFetch<{ code: string }>("/reservations", { method: "POST", body: { ...directBody(payload), confirm } });
   if (!result.ok || !result.data) return wizardFailure(result, "No pudimos crear la reserva.", directStepOf);
-  revalidatePath("/reservas", "layout");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { ok: true, data: { code: result.data.code } };
 }
 
 export async function replyPaxFeedback(_state: StepResult, form: FormData): Promise<StepResult> {
   const result = await sendStep(`/channels/passenger-portal/feedback/${encodeURIComponent(String(form.get("code") ?? ""))}/reply`, "PUT", formValues(form, ["text"]), "No pudimos enviar la respuesta.");
-  if (result.done) revalidatePath("/reservas", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
 
 export async function markPaxFeedback(_state: StepResult, form: FormData): Promise<StepResult> {
   const result = await sendStep(`/channels/passenger-portal/feedback/${encodeURIComponent(String(form.get("code") ?? ""))}/status`, "POST", { status: "leido" }, "No pudimos marcar el comentario.");
-  if (result.done) revalidatePath("/reservas", "layout");
+  if (result.done) revalidatePath("/", "layout");
   return result;
 }
