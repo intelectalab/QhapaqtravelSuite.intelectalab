@@ -47,6 +47,7 @@ final class PlatformMailTransport implements TransportInterface
         }
 
         if ($message instanceof Email) {
+            MailHeaders::apply($message);
             $message->from(new Address($connection['from_address'], $this->senderName($connection['from_name'], $agency)));
 
             if ($redirect !== null) {

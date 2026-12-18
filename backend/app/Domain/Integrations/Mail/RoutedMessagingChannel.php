@@ -8,6 +8,7 @@ use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Data\AdapterResult;
 use App\Domain\Integrations\Data\OutboundMessage;
 use App\Domain\Integrations\Support\IntegrationReadiness;
+use App\Domain\Marketing\Support\CampaignTracking;
 use App\Domain\Platform\Support\MailSenderName;
 use App\Domain\Platform\Support\NotificationThrottler;
 use App\Domain\Platform\Support\ProductName;
@@ -35,6 +36,8 @@ final class RoutedMessagingChannel implements MessagingChannel
             return $this->channels->send($message);
         }
 
+        $message = self::promotional($message);
+        $unsubscribe = self::unsubscribe($message);
         $connection = $this->mailbox->connection();
 
         if ($connection === null) {
@@ -42,7 +45,7 @@ final class RoutedMessagingChannel implements MessagingChannel
         }
 
         try {
-            return AdapterResult::success('enviado', $this->mailer->deliver($connection, $message->to, null, (string) ($message->subject ?? ''), (string) ($message->body ?? ''), $message->html));
+            return AdapterResult::success('enviado', $this->mailer->deliver($connection, $message->to, null, (string) ($message->subject ?? ''), (string) ($message->body ?? ''), $message->html, unsubscribe: $unsubscribe));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -69,6 +72,8 @@ final class RoutedMessagingChannel implements MessagingChannel
                 if ($agency !== null) {
                     $mail->getSymfonyMessage()->getHeaders()->addTextHeader(MailSenderName::HEADER, $agency);
                 }
+
+                MailHeaders::apply($mail->getSymfonyMessage(), self::unsubscribe($message));
             });
 
             return AdapterResult::success('enviado', null);
@@ -77,6 +82,26 @@ final class RoutedMessagingChannel implements MessagingChannel
 
             return AdapterResult::transient(ProductName::text('No pudimos enviar el correo con la cuenta de {producto}.'));
         }
+    }
+
+    public static function unsubscribe(OutboundMessage $message): ?string
+    {
+        $link = trim((string) ($message->variables['enlace_baja'] ?? ''));
+
+        return $link === '' ? null : $link;
+    }
+
+    public static function promotional(OutboundMessage $message): OutboundMessage
+    {
+        $unsubscribe = self::unsubscribe($message);
+
+        if ($unsubscribe === null || $message->body === null) {
+            return $message;
+        }
+
+        $html = CampaignTracking::labelUnsubscribe($message->html ?? CampaignTracking::html($message->body), $unsubscribe);
+
+        return new OutboundMessage($message->channel, $message->to, $message->subject, $message->body, $message->templateCode, $message->variables, $message->locale, $message->sender, $html, $message->media);
     }
 
     public function canSendFreeText(string $to): bool

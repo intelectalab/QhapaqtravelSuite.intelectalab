@@ -13,7 +13,7 @@ class AgencyMailer
 {
     public function __construct(private readonly SmtpConnector $smtp, private readonly OutgoingMail $platform) {}
 
-    public function deliver(array $connection, string $to, ?string $name, string $subject, string $body, ?string $html = null, bool $followRedirect = true): ?string
+    public function deliver(array $connection, string $to, ?string $name, string $subject, string $body, ?string $html = null, bool $followRedirect = true, ?string $unsubscribe = null): ?string
     {
         $redirect = $followRedirect ? $this->platform->redirect() : null;
         $fromName = (string) ($connection['from_name'] ?? '');
@@ -33,6 +33,8 @@ class AgencyMailer
         if ($html !== null) {
             $email->html($html);
         }
+
+        MailHeaders::apply($email, $unsubscribe);
 
         if ($redirect !== null) {
             $email->getHeaders()->addTextHeader('X-Original-To', $to);

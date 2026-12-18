@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Actions;
 
+use App\Domain\Integrations\Mail\MailHeaders;
 use App\Domain\Integrations\Mail\SmtpConnector;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\OutgoingMail;
@@ -113,10 +114,10 @@ final class UpdateOutgoingMail
             ->from(new Address($connection['from_address'], $connection['from_name']))
             ->to($to)
             ->subject('Correo de prueba de la plataforma')
-            ->text("Este es un correo de prueba enviado desde Configuración de la consola.\n\nSi lo recibiste, los avisos, invitaciones y documentos de la plataforma ya salen desde {$connection['from_address']}.");
+            ->text("Este es un correo de prueba enviado desde la consola.\n\nSi lo recibiste, los avisos, invitaciones y documentos de la plataforma ya salen desde {$connection['from_address']}.");
 
         try {
-            $this->smtp->make($connection)->send($email);
+            $this->smtp->make($connection)->send(MailHeaders::apply($email));
         } catch (Throwable $exception) {
             report($exception);
             $this->settings->recordTest($to, false, (string) $actor->getKey());

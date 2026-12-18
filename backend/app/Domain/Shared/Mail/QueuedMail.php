@@ -13,9 +13,9 @@ use Throwable;
 
 final class QueuedMail
 {
-    public function send(string $to, ?string $name, string $subject, string $body): void
+    public function send(string $to, ?string $name, string $subject, string $body, ?string $unsubscribe = null): void
     {
-        $this->dispatch(new SendPlainMail($to, $name, $subject, $body));
+        $this->dispatch(new SendPlainMail($to, $name, $subject, $body, unsubscribe: $unsubscribe));
     }
 
     public function sendAsAgency(string $to, ?string $name, string $subject, string $body): bool

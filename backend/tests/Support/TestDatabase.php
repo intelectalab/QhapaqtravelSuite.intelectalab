@@ -36,6 +36,8 @@ final class TestDatabase
 
     private const USAGE_LOCK = 7410292;
 
+    private const LOCK_TIMEOUT = '90s';
+
     private static bool $ready = false;
 
     private static ?Throwable $failure = null;
@@ -213,6 +215,7 @@ final class TestDatabase
             $connection->setTransactionManager($manager);
             $dispatcher = $connection->getEventDispatcher();
             $connection->unsetEventDispatcher();
+            $connection->statement("set lock_timeout = '".self::LOCK_TIMEOUT."'");
             $connection->beginTransaction();
             $connection->setEventDispatcher($dispatcher);
         }

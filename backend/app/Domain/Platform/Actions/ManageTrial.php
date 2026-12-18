@@ -139,7 +139,7 @@ final class ManageTrial
     private function trial(string $tenantCode): object
     {
         $subscription = $this->db()->table('subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.code', $tenantCode)->where('s.status', '<>', 'canceled')
-            ->lockForUpdate()->first(['s.*']);
+            ->lock('for no key update of s')->first(['s.*']);
 
         if ($subscription === null) {
             throw ApiException::notFound('La agencia no tiene una suscripción.');

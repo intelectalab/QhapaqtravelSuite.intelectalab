@@ -52,7 +52,7 @@ final class SendLandingNewsletter extends PlatformJob
 
             $token = LandingNewsletter::stableToken((string) $subscriber->id);
             $db->table('platform_newsletter_subscribers')->where('id', $subscriber->id)->update(['token_hash' => hash('sha256', $token), 'updated_at' => now()]);
-            $mail->send($email, null, $subject, $this->body($posts, $month, LandingNewsletter::link('baja', $token), $settings['note']));
+            $mail->send($email, null, $subject, $this->body($posts, $month, LandingNewsletter::link('baja', $token), $settings['note']), LandingNewsletter::link('baja', $token));
             $sent++;
         }
 
@@ -91,7 +91,7 @@ final class SendLandingNewsletter extends PlatformJob
             $lines = [...$lines, '', ProductName::text((string) $post->title), ProductName::text(trim((string) $post->excerpt)), "{$base}/software/blog/{$post->slug}"];
         }
 
-        return implode("\n", [...$lines, '', "Más artículos en {$base}/software/blog", '', ProductName::text('Recibes este correo porque te suscribiste al boletín de {producto}.'), "Para darte de baja en un clic: {$unsubscribe}", '', ProductName::text('{producto}')]);
+        return implode("\n", [...$lines, '', "Más artículos en {$base}/software/blog", '', ProductName::text('Recibes este correo porque te suscribiste al boletín de {producto}.'), "Si ya no quieres recibirlo: {$unsubscribe}", '', ProductName::text('{producto}')]);
     }
 
     private function monthName(CarbonImmutable $month): string

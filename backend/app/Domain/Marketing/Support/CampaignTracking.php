@@ -12,6 +12,8 @@ final class CampaignTracking
 
     public const KINDS = ['a' => 'automation', 'r' => 'recovery'];
 
+    public const UNSUBSCRIBE_LABEL = 'Darse de baja';
+
     private const LINK = '~(https?://[^\s<>"\']*[^\s<>"\'.,;:!?)\]])~i';
 
     private const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -123,7 +125,19 @@ final class CampaignTracking
         return self::wrap($links, $rendered, fn (int $index): string => self::messageClickUrl($kind, $tenantId, $messageId, $index), self::messageOpenUrl($kind, $tenantId, $messageId));
     }
 
-    private static function wrap(array $links, string $rendered, callable $clickUrl, string $openUrl): array
+    public static function html(string $rendered): string
+    {
+        return self::wrap([], $rendered, fn (int $index): string => '', null)['html'];
+    }
+
+    public static function labelUnsubscribe(string $html, string $unsubscribe): string
+    {
+        $link = '<a href="'.e($unsubscribe).'">'.e($unsubscribe).'</a>';
+
+        return str_replace($link, '<a href="'.e($unsubscribe).'" style="color:#6b7280;font-size:12px;text-decoration:underline">'.e(self::UNSUBSCRIBE_LABEL).'</a>', $html);
+    }
+
+    private static function wrap(array $links, string $rendered, callable $clickUrl, ?string $openUrl): array
     {
         $parts = preg_split(self::LINK, $rendered, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$rendered];
         $text = '';
@@ -145,7 +159,7 @@ final class CampaignTracking
 
         $html = '<!doctype html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#1f2937">'
             .$html
-            .'<img src="'.e($openUrl).'" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px"></body></html>';
+            .($openUrl === null ? '' : '<img src="'.e($openUrl).'" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px">').'</body></html>';
 
         return ['text' => $text, 'html' => $html];
     }
