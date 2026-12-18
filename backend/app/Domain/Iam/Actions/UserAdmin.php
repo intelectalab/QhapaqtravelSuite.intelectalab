@@ -66,7 +66,7 @@ final class UserAdmin
             return [$user, $token];
         });
 
-        $this->invitations->send($user->email, $user->name, $this->context->tenant()->commercial_name, $token);
+        $this->invitations->send($this->context->idOrFail(), $user->email, $user->name, $this->context->tenant()->commercial_name, $token);
 
         return $user->code;
     }
@@ -186,7 +186,7 @@ final class UserAdmin
             return $token;
         });
 
-        $this->invitations->send($user->email, $user->name, $this->context->tenant()->commercial_name, $token);
+        $this->invitations->send($this->context->idOrFail(), $user->email, $user->name, $this->context->tenant()->commercial_name, $token);
     }
 
     private function assertSeats(): void

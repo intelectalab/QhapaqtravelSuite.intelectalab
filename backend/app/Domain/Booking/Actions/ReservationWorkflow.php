@@ -60,6 +60,7 @@ final class ReservationWorkflow
         $reservation = $this->open($code, $actor);
 
         $id = DB::transaction(function () use ($reservation, $passengerId, $data, $actor): string {
+            $this->lockRow((string) $reservation->id);
             $values = [
                 ...PersonName::values($data, 'full_name'),
                 'doc_type' => $data['doc_type'] ?? null,
@@ -116,6 +117,7 @@ final class ReservationWorkflow
         $reservation = $this->open($code, $actor);
 
         DB::transaction(function () use ($reservation, $passengerId, $actor): void {
+            $this->lockRow((string) $reservation->id);
             $passengers = DB::table('booking_passengers')->where('reservation_id', $reservation->id)->orderBy('seq')->get(['id', 'full_name', 'is_lead']);
             $passenger = $passengers->firstWhere('id', $passengerId) ?? throw ApiException::notFound('El pasajero no existe.');
 
@@ -366,6 +368,11 @@ final class ReservationWorkflow
         }
 
         return $reservation;
+    }
+
+    private function lockRow(string $reservationId): void
+    {
+        DB::table('booking_reservations')->where('id', $reservationId)->lock('for no key update')->first(['id']);
     }
 
     private function touch(string $reservationId, User $actor): void

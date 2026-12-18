@@ -3,7 +3,7 @@
 import { AlertTriangle, AtSign, KeyRound, MailPlus, Pencil, Phone, Power, PowerOff, User, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { activateUser, deactivateUser, inviteUser, resendInvitation, resetUserMfa, updateUser, type UserActionState } from "@/app/(backoffice)/admin/usuarios/actions";
+import { activateUser, changeUserEmail, deactivateUser, inviteUser, resendInvitation, resetUserMfa, updateUser, type UserActionState } from "@/app/(backoffice)/admin/usuarios/actions";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
@@ -18,7 +18,7 @@ function PersonFields({ options, user }: { options: TeamOptions; user?: TeamUser
   return (
     <>
       <TextField label="Nombre completo" name="name" required defaultValue={user?.name} icon={<User size={17} />} />
-      {!user && <TextField label="Correo" name="email" type="email" required hint="Le llegará la invitación. Después no se puede cambiar." icon={<AtSign size={17} />} />}
+      {!user && <TextField label="Correo" name="email" type="email" required hint="Le llegará la invitación. Si luego cambia, usa «Cambiar correo»." icon={<AtSign size={17} />} />}
       <TextField label="Teléfono (opcional)" name="phone" inputMode="tel" defaultValue={user?.phone ?? undefined} icon={<Phone size={17} />} />
       <SelectField label="Rol" name="role" options={options.roles.map((role) => ({ value: role.code, label: role.name }))} defaultValue={user?.role?.code ?? "sales"} />
       <SelectField label="Sede" name="sede_id" options={options.sedes.map((sede) => ({ value: sede.id, label: sede.name }))} defaultValue={user?.sede?.id ?? options.sedes[0]?.id} />
@@ -96,6 +96,31 @@ export function UserRowActions({ user, options, isSelf, withView = true }: { use
       {user.status === "pendiente" && (
         <PanelAction<UserActionState> label="Reenviar" icon={<MailPlus size={15} />} variant="ghost" size="sm" formId={`user-resend-${user.code}`} trigger={(open) => <RowIcon tone="neutral" label="Reenviar invitación" icon={<MailPlus size={15} />} onClick={open} />} title="Reenviar invitación" description={`Enviaremos un enlace nuevo a ${user.email}. El anterior deja de funcionar.`} submitLabel="Reenviar invitación" action={resendInvitation} initial={initial}>
           {() => <input type="hidden" name="code" value={user.code} />}
+        </PanelAction>
+      )}
+      {!isSelf && (
+        <PanelAction<UserActionState>
+          label="Cambiar correo"
+          icon={<AtSign size={15} />}
+          variant="ghost"
+          size="sm"
+          formId={`user-email-${user.code}`}
+          trigger={(open) => <RowIcon tone="neutral" label="Cambiar correo" icon={<AtSign size={15} />} onClick={open} />}
+          title={`Cambiar el correo de ${user.name}`}
+          description={user.status === "pendiente" ? "Todavía no acepta su invitación: la anterior deja de servir y le llega una nueva al correo nuevo." : "Sus sesiones abiertas se cierran. Desde ahora ingresa con el correo nuevo y su misma contraseña; avisamos a ambos correos."}
+          submitLabel="Cambiar correo"
+          action={changeUserEmail}
+          initial={initial}
+          successToast={(state) => (state.sent === "invitacion" ? `Correo cambiado. La invitación se envió al correo nuevo de ${user.name}.` : `Correo cambiado. Avisamos a ${user.name} en su correo anterior y en el nuevo.`)}
+        >
+          {() => (
+            <>
+              <input type="hidden" name="code" value={user.code} />
+              <TextField label="Correo actual" value={user.email} readOnly disabled />
+              <TextField label="Correo nuevo" name="email" type="email" required maxLength={190} autoComplete="off" placeholder="nombre@agencia.pe" icon={<AtSign size={17} />} tip="No puede ser el de otro usuario de la plataforma." />
+              <TextArea label="Motivo" name="reason" rows={2} required minLength={5} maxLength={500} placeholder="Por ejemplo: cambió de dominio de correo." hint="Queda en la auditoría." />
+            </>
+          )}
         </PanelAction>
       )}
       {!isSelf && user.status !== "inactivo" && (

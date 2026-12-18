@@ -7,6 +7,7 @@ export interface UserActionState {
   message: string | null;
   done: boolean;
   warnings?: string[];
+  sent?: "invitacion" | "aviso";
 }
 
 const text = (form: FormData, key: string) => {
@@ -15,13 +16,13 @@ const text = (form: FormData, key: string) => {
 };
 
 async function send(path: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>): Promise<UserActionState> {
-  const result = await apiFetch<{ data: unknown; meta?: { warnings?: string[] } }>(path, { method, body, raw: true });
+  const result = await apiFetch<{ data: unknown; meta?: { warnings?: string[]; sent?: UserActionState["sent"] } }>(path, { method, body, raw: true });
   if (!result.ok) {
     const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
     return { message: firstError ?? result.error?.message ?? "No pudimos guardar el cambio.", done: false };
   }
   revalidatePath("/", "layout");
-  return { message: null, done: true, warnings: result.data?.meta?.warnings };
+  return { message: null, done: true, warnings: result.data?.meta?.warnings, sent: result.data?.meta?.sent };
 }
 
 const code = (form: FormData) => encodeURIComponent(text(form, "code") ?? "");
@@ -44,6 +45,10 @@ export async function activateUser(_state: UserActionState, form: FormData): Pro
 
 export async function resetUserMfa(_state: UserActionState, form: FormData): Promise<UserActionState> {
   return send(`/iam/users/${code(form)}/reset-mfa`, "POST", { reason: text(form, "reason") });
+}
+
+export async function changeUserEmail(_state: UserActionState, form: FormData): Promise<UserActionState> {
+  return send(`/iam/users/${code(form)}/change-email`, "POST", { email: text(form, "email")?.toLowerCase(), reason: text(form, "reason") });
 }
 
 export async function resendInvitation(_state: UserActionState, form: FormData): Promise<UserActionState> {

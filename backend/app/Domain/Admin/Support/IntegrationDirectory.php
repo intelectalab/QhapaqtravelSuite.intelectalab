@@ -181,9 +181,9 @@ final class IntegrationDirectory
     public function effective(object $row): array
     {
         if ($row->kind === 'email') {
-            return app(AgencyMailbox::class)->active()
+            return app(AgencyMailbox::class)->ready()
                 ? ['status' => 'activo', 'environment' => 'production', 'reason' => null]
-                : ['status' => 'por_validar', 'environment' => 'sandbox', 'reason' => 'La agencia aún no conecta su cuenta de correo (Administración › Integraciones).'];
+                : ['status' => 'por_validar', 'environment' => 'sandbox', 'reason' => ProductName::text('Ni el correo de {producto} ni el de la agencia están listos para enviar (Administración › Integraciones).')];
         }
 
         if (! isset(self::REAL_DRIVER[$row->kind])) {

@@ -14252,6 +14252,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tenants/{id}/admins/{code}/change-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /platform/tenants/{id}/admins/{code}/change-email
+         * @description {email, reason}: cambia el correo de acceso de un administrador de la agencia (TEN-BR-13); meta.sent = invitacion | aviso
+         */
+        post: operations["platformTenantsAdminsChangeEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tenants/{id}/change-plan": {
         parameters: {
             query?: never;
@@ -14384,6 +14404,26 @@ export interface paths {
          *     **Idempotencia / lock (spec):** lock_version
          */
         patch: operations["updateIamUsers"];
+        trace?: never;
+    };
+    "/api/v1/iam/users/{id}/change-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /iam/users/{id}/change-email
+         * @description {email, reason}: cambia el correo de acceso (USR-BR-12); meta.sent = invitacion | aviso
+         */
+        post: operations["iamUsersChangeEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/iam/users/{id}/deactivate": {
@@ -15477,18 +15517,18 @@ export interface paths {
         };
         /**
          * GET /settings/outgoing-mail — Correo de salida propio de la agencia
-         * @description Correo de salida propio de la agencia (proveedor, correo, remitente, si la clave está guardada y cuándo se probó). Nunca devuelve la clave. Guardado en sys_settings › notifications.outgoing_mail. admin.settings.manage.
+         * @description Correo de salida propio de la agencia (proveedor, correo, remitente, si la clave está guardada y cuándo se probó), cuál usa (use: plataforma por defecto o propio) y si el correo de la plataforma está listo (platform_ready). Nunca devuelve la clave. Guardado en sys_settings › notifications.outgoing_mail. admin.settings.manage.
          */
         get: operations["getSettingsOutgoingMail"];
         /**
          * PUT /settings/outgoing-mail — Conecta el correo
-         * @description Conecta el correo: provider (gmail, outlook, zoho, otro), address, password (clave de aplicación, cifrada; vacía mantiene la guardada si el correo no cambia), from_name y, con otro, host, port y encryption. Prueba la conexión y envía un correo de prueba antes de guardar: si falla, 422 MAIL-TEST-FAILED y no se guarda. Auditado sin la clave.
+         * @description Conecta el correo: provider (gmail, outlook, zoho, otro), address, password (clave de aplicación, cifrada; vacía mantiene la guardada si el correo no cambia), from_name y, con otro, host, port y encryption; test_to opcional elige a qué correo llega la prueba (sin él, al mismo correo; la prueba no sigue el desvío de staging). Prueba la conexión y envía un correo de prueba antes de guardar; al guardar, la agencia pasa a usar su correo propio: si falla, 422 MAIL-TEST-FAILED y no se guarda. Auditado sin la clave.
          */
         put: operations["putSettingsOutgoingMail"];
         post?: never;
         /**
-         * DELETE /settings/outgoing-mail — Desconecta el correo de la agencia y borra la clave
-         * @description Desconecta el correo de la agencia y borra la clave. 422 CFG-BR-01 si no había uno conectado. Auditado.
+         * DELETE /settings/outgoing-mail — Desconecta el correo propio de la agencia, borra la clave y vuelve al correo de la pla…
+         * @description Desconecta el correo propio de la agencia, borra la clave y vuelve al correo de la plataforma. 422 CFG-BR-01 si no había uno conectado. Auditado.
          */
         delete: operations["deleteSettingsOutgoingMail"];
         options?: never;
@@ -15870,6 +15910,26 @@ export interface paths {
          * @description Acción propia del producto (integraciones.inbox.sync, AgencyIntegrationsController@syncInbox).
          */
         post: operations["settingsIncomingMailSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/outgoing-mail/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * PUT /settings/outgoing-mail/use — Elige desde qué correo salen los envíos de la agencia
+         * @description Elige desde qué correo salen los envíos de la agencia: use plataforma (correo de la plataforma con el nombre de la agencia y respuesta a su contacto) o propio. Solo uno activo; el propio queda guardado con su clave al volver a la plataforma. 422 MAIL-OWN-MISSING si elige propio sin haberlo conectado. Guardado en sys_settings › notifications.outgoing_mail_use. Auditado (elegir_correo).
+         */
+        put: operations["putSettingsOutgoingMailUse"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -75237,6 +75297,51 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    platformTenantsAdminsChangeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del recurso (UUID v7). Supuesto: el backend acepta también el `code` legible vía route model binding. */
+                id: string;
+                /** @description Código legible único por tenant (p. ej. `LEAD-0231`, `COT-2026-00191`). */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email?: unknown;
+                    reason?: unknown;
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     platformTenantsChangePlan: {
         parameters: {
             query?: never;
@@ -75508,6 +75613,49 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["IamUserInput"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["IamUser"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    iamUsersChangeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del recurso (UUID v7). Supuesto: el backend acepta también el `code` legible vía route model binding. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email?: unknown;
+                    reason?: unknown;
+                } & {
+                    [key: string]: unknown;
+                };
             };
         };
         responses: {
@@ -78508,6 +78656,40 @@ export interface operations {
         };
     };
     settingsIncomingMailSync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    putSettingsOutgoingMailUse: {
         parameters: {
             query?: never;
             header?: never;

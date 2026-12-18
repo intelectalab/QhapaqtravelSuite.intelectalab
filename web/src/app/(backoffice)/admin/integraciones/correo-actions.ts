@@ -8,6 +8,11 @@ import { apiFetch } from "@/lib/server/api";
 const PATH = "/admin/integraciones";
 
 export async function connectAgencyMail(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  if (text(form, "use") === "plataforma") {
+    const chosen = await sendAdmin("/settings/outgoing-mail/use", "PUT", { use: "plataforma" }, PATH, "No pudimos cambiar el correo de salida.");
+    if (chosen.done) revalidatePath("/dashboard");
+    return { ...chosen, label: "plataforma" };
+  }
   const provider = text(form, "provider");
   const result = await sendAdmin(
     "/settings/outgoing-mail",
@@ -17,13 +22,14 @@ export async function connectAgencyMail(_state: AdminActionState, form: FormData
       address: text(form, "address"),
       password: text(form, "password") ?? null,
       from_name: text(form, "from_name") ?? null,
+      test_to: text(form, "test_to") ?? null,
       ...(provider === "otro" ? { host: text(form, "host"), port: Number(text(form, "port") ?? 0), encryption: text(form, "encryption") } : {}),
     },
     PATH,
     "No pudimos conectar tu correo.",
   );
   if (result.done) revalidatePath("/dashboard");
-  return result;
+  return { ...result, label: "propio" };
 }
 
 export async function connectAgencyInbox(_state: AdminActionState, form: FormData): Promise<AdminActionState> {

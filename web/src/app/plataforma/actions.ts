@@ -45,6 +45,29 @@ export async function changeTenantStatus(_state: StatusState, form: FormData): P
   return { message: null, done: true };
 }
 
+export interface AdminEmailState extends StatusState {
+  sent: "invitacion" | "aviso" | null;
+}
+
+const adminEmailSchema = z.object({
+  tenant: z.string().min(1),
+  admin: z.string().min(1),
+  email: z.string().trim().toLowerCase().regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, "Escribe un correo válido, por ejemplo nombre@agencia.pe.").max(190, "El correo es demasiado largo."),
+  reason: z.string().trim().min(5, "Explica el motivo con un poco más de detalle.").max(500, "El motivo es demasiado largo."),
+});
+
+export async function changeAdminEmail(_state: AdminEmailState, form: FormData): Promise<AdminEmailState> {
+  const parsed = adminEmailSchema.safeParse({ tenant: form.get("tenant"), admin: form.get("admin"), email: form.get("email"), reason: form.get("reason") });
+  if (!parsed.success) return { message: parsed.error.issues[0].message, done: false, sent: null };
+
+  const { tenant, admin, email, reason } = parsed.data;
+  const result = await apiFetch<{ meta?: { sent?: AdminEmailState["sent"] } }>(`/platform/tenants/${encodeURIComponent(tenant)}/admins/${encodeURIComponent(admin)}/change-email`, { method: "POST", body: { email, reason }, realm: "platform", raw: true });
+  if (!result.ok) return { message: result.error?.message ?? "No pudimos cambiar el correo del administrador.", done: false, sent: null };
+
+  revalidatePath("/plataforma", "layout");
+  return { message: null, done: true, sent: result.data?.meta?.sent ?? null };
+}
+
 const LIMIT_METRICS = ["users", "sedes", "storage_gb", "reservations_month", "whatsapp_month", "email_month", "api_calls_month", "api_rate_per_min", "webhooks", "api_keys", "ai_requests", "ai_help_month"] as const;
 
 const amount = (label: string) => z.coerce.number({ message: `Escribe ${label}.` }).min(0, `${label[0].toUpperCase()}${label.slice(1)} no puede ser negativo.`);

@@ -13,7 +13,7 @@ function adapterCard(string $code): array
     return collect(test()->getJson('/api/v1/integrations?page[size]=50')->assertOk()->json('data'))->firstWhere('code', $code);
 }
 
-it('el correo sembrado como activo sale por validar mientras la agencia no conecte su cuenta', function () {
+it('el correo sale por validar mientras ni la plataforma ni la agencia tengan una cuenta lista', function () {
     actingAsSeed('U01');
 
     $email = adapterCard('INT-03');
@@ -23,9 +23,9 @@ it('el correo sembrado como activo sale por validar mientras la agencia no conec
         ->and($email['status_reason'])->toContain('correo');
 });
 
-it('el correo sale activo cuando la agencia tiene su cuenta conectada y verificada', function () {
+it('el correo sale activo cuando la cuenta elegida por la agencia está lista', function () {
     $mailbox = Mockery::mock(AgencyMailbox::class);
-    $mailbox->shouldReceive('active')->andReturn(true);
+    $mailbox->shouldReceive('ready')->andReturn(true);
     app()->instance(AgencyMailbox::class, $mailbox);
     actingAsSeed('U01');
 

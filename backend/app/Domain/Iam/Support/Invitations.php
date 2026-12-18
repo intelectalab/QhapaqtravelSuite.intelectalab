@@ -6,6 +6,7 @@ namespace App\Domain\Iam\Support;
 
 use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\Iam\Models\User;
+use App\Domain\Platform\Models\Tenant;
 use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Mail\QueuedMail;
 use Illuminate\Support\Facades\DB;
@@ -32,12 +33,12 @@ final class Invitations
         return $token;
     }
 
-    public function send(string $email, string $name, string $agency, string $token, bool $isAdmin = false): void
+    public function send(Tenant|string $tenant, string $email, string $name, string $agency, string $token, bool $isAdmin = false): void
     {
         $role = $isAdmin ? 'Se creó la cuenta de '.$agency.ProductName::text(' en {producto} y eres su administrador.') : $agency.ProductName::text(' te invitó a {producto}.');
         $body = "Hola {$name}:\n\n{$role}\n\nDefine tu contraseña aquí (el enlace vence en ".self::HOURS." horas):\n{$this->link($token)}\n\nNunca te enviaremos tu contraseña por correo.";
 
-        app(QueuedMail::class)->send($email, $name, ProductName::text("Invitación a {producto} · {$agency}"), $body);
+        app(QueuedMail::class)->sendAsAgencyOf($tenant, $email, $name, ProductName::text("Invitación a {producto} · {$agency}"), $body);
     }
 
     public function sendPortal(string $email, string $name, string $agency, string $token): void

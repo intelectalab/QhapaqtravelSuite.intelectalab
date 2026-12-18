@@ -168,7 +168,7 @@ final class ProvisionTenant
         }
 
         if ($data['send_invitation'] ?? true) {
-            $this->invitations->send($admin->email, $admin->name, $tenant->commercial_name, $token, true);
+            $this->invitations->send($tenant, $admin->email, $admin->name, $tenant->commercial_name, $token, true);
         }
 
         return $tenant;

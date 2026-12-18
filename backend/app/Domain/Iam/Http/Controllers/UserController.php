@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Iam\Http\Controllers;
 
+use App\Domain\Iam\Actions\ChangeUserEmail;
 use App\Domain\Iam\Actions\UserAdmin;
+use App\Domain\Iam\Http\Requests\EmailChangeRequest;
 use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\UserDirectory;
 use Illuminate\Http\JsonResponse;
@@ -48,7 +50,7 @@ final class UserController
             'role' => ['required', 'string', 'max:40'],
             'sede_id' => ['required', 'uuid', $this->activeSede()],
             'email' => ['prohibited'],
-        ], [...$this->messages(), 'email.prohibited' => 'El correo no se cambia después de invitar.']);
+        ], [...$this->messages(), 'email.prohibited' => 'El correo no se cambia al editar: usa «Cambiar correo».']);
         $this->admin->update($code, $data, $this->user($request));
 
         return response()->json(['data' => ['code' => $code]]);
@@ -74,6 +76,13 @@ final class UserController
         $this->admin->resetMfa($code, $data['reason'], $this->user($request));
 
         return response()->json(['data' => ['code' => $code]]);
+    }
+
+    public function changeEmail(EmailChangeRequest $request, string $code, ChangeUserEmail $change): JsonResponse
+    {
+        $sent = $change($code, (string) $request->validated('email'), (string) $request->validated('reason'), $this->user($request));
+
+        return response()->json(['data' => ['code' => $code], 'meta' => ['sent' => $sent]]);
     }
 
     public function resendInvitation(Request $request, string $code): JsonResponse

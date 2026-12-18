@@ -431,9 +431,10 @@ Estados de gestión de plataforma, no transicionables desde la UI del tenant. So
 | TEN-BR-10 | Tenant suspendido: sus usuarios no pueden iniciar sesión; los datos se conservan | Middleware `EnsureTenantActive` (403 `TENANT_SUSPENDED`) |
 | TEN-BR-11 | La moneda base no puede cambiarse una vez registradas transacciones | Service |
 | TEN-BR-12 | Plantilla “Mínimo privilegio”: roles no-admin reciben solo permisos `*.view`, `*.receivables`, `manage_availability`, `*.create` de su matriz estándar | Service |
+| TEN-BR-13 | La plataforma cambia el correo de acceso de un administrador de agencia (la agencia lo hace con USR-BR-12). Exige motivo; el correo nuevo debe ser distinto y no pertenecer a otro usuario (TEN-BR-03). Cierra sus sesiones, actualiza el correo del administrador de la agencia y el de facturación si eran el anterior, y audita `cambio_correo_admin`. Si nunca aceptó su invitación, anula la anterior y envía una nueva al correo nuevo; si ya ingresaba, avisa a ambos correos | Service |
 | USR-BR-01 | Correo válido y único en el tenant (insensible a mayúsculas): “Ya existe una identidad con ese correo… Reactive el usuario existente” | FormRequest + UNIQUE |
 | USR-BR-02 | Límite de usuarios del plan (usuarios no inactivos ≥ límite → bloqueo “Plan/entitlements”) | Service con lock |
-| USR-BR-03 | El correo no se edita después de la invitación | FormRequest (campo prohibido) |
+| USR-BR-03 | El correo no se edita en «Editar usuario»; se cambia solo con la acción «Cambiar correo» (USR-BR-12) | FormRequest (campo prohibido) |
 | USR-BR-04 | No puede cambiar su propio rol | Policy |
 | USR-BR-05 | El tenant debe conservar al menos un Tenant Admin activo (al cambiar rol o desactivar) | Service |
 | USR-BR-06 | No puede desactivar su propia cuenta | Policy |
@@ -442,6 +443,7 @@ Estados de gestión de plataforma, no transicionables desde la UI del tenant. So
 | USR-BR-09 | Selector de rol excluye `super_admin` salvo que el actor sea Super Admin | FormRequest |
 | USR-BR-10 | Reset de MFA con motivo; obliga a re-enrolar en el próximo acceso y notifica al usuario | Service |
 | USR-BR-11 | Invitación de un solo uso válida 72 h; la contraseña nunca viaja por correo | Service |
+| USR-BR-12 | «Cambiar correo» de cualquier usuario de la agencia con motivo; nadie cambia su propio correo (403). El correo nuevo debe ser distinto y no pertenecer a otro usuario de la plataforma (USR-BR-01). Cierra sus sesiones, actualiza el correo del administrador de la agencia y el de facturación si eran el anterior, y audita `cambio_correo` (crítica). Si no aceptó su invitación, la anterior se anula y se envía una nueva al correo nuevo; si ya ingresaba, se avisa a ambos correos | Service |
 | SED-BR-01 | Nombre de sede único (insensible a mayúsculas); dirección obligatoria | FormRequest + UNIQUE |
 | SED-BR-02 | Nuevas sedes limitadas por plan (Starter 1, Professional 2, Enterprise ilimitadas) | Service |
 | SED-BR-03 | No se desactiva una sede con usuarios activos ni la última sede activa | Service |
@@ -515,6 +517,7 @@ Autenticación y middleware según 00 §1. Plataforma bajo `/api/v1/platform/*` 
 | GET | `/api/v1/platform/tenants/{id}` | `admin.tenant.manage` | Detalle, consumo, entitlements, historial | — |
 | POST | `/api/v1/platform/tenants/{id}/suspend` | `admin.tenant.manage` | `{reason}` | `lock_version` |
 | POST | `/api/v1/platform/tenants/{id}/reactivate` | `admin.tenant.manage` | `{reason}` | `lock_version` |
+| POST | `/api/v1/platform/tenants/{id}/admins/{code}/change-email` | `admin.tenant.manage` | `{email, reason}`: cambia el correo de acceso de un administrador de la agencia (TEN-BR-13); `meta.sent` = `invitacion` \| `aviso` | — |
 | POST | `/api/v1/platform/tenants/{id}/change-plan` | `admin.tenant.manage` | `{plan_id, effective: immediate\|next_cycle}` | `lock_version` |
 | GET | `/api/v1/platform/plans` | `admin.tenant.manage` | Planes, límites, features, canales | — |
 | GET | `/api/v1/platform/tenants/health` | `admin.tenant.manage` | Salud por tenant: plan, estado, integraciones, jobs, errores abiertos, último heartbeat | — |
@@ -527,6 +530,7 @@ Autenticación y middleware según 00 §1. Plataforma bajo `/api/v1/platform/*` 
 | POST | `/api/v1/iam/users` | `admin.users.manage` | Invitar `{name,email,role,sede_id,phone,require_mfa}` | Idempotency-Key |
 | GET | `/api/v1/iam/users/{id}` | `admin.users.manage` | Detalle + permisos efectivos + actividad (últimos 8 eventos) | — |
 | PATCH | `/api/v1/iam/users/{id}` | `admin.users.manage` | `{name, role, sede_id, phone}` (email prohibido) | `lock_version` |
+| POST | `/api/v1/iam/users/{id}/change-email` | `admin.users.manage` | `{email, reason}`: cambia el correo de acceso (USR-BR-12); `meta.sent` = `invitacion` \| `aviso` | — |
 | POST | `/api/v1/iam/users/{id}/deactivate` | `admin.users.manage` | `{reason}`; respuesta con `warnings` de registros abiertos | — |
 | POST | `/api/v1/iam/users/{id}/activate` | `admin.users.manage` | | — |
 | POST | `/api/v1/iam/users/{id}/reset-mfa` | `admin.users.manage` | `{reason}` | — |
@@ -619,7 +623,7 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 | DELETE | `/api/v1/platform/tenants/{id}/ose/credentials` | autenticado | Quita las credenciales de la agencia. | — |
 | DELETE | `/api/v1/platform/tenants/{id}/scheduled-change` | autenticado | Anula el cambio de plan programado de una agencia. | — |
 | DELETE | `/api/v1/settings/incoming-mail` | `admin.settings.manage` | Baja propia del producto (`integraciones.inbox.disconnect`, AgencyIntegrationsController@disconnectInbox). | — |
-| DELETE | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Desconecta el correo de la agencia y borra la clave. 422 `CFG-BR-01` si no había uno conectado. Auditado. | — |
+| DELETE | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Desconecta el correo propio de la agencia, borra la clave y vuelve al correo de la plataforma. 422 `CFG-BR-01` si no había uno conectado. Auditado. | — |
 | GET | `/api/v1/dashboard/home` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
 | GET | `/api/v1/iam/roles/{code}` | `admin.roles.manage` o `admin.users.manage` | Detalle del rol en una sola llamada: experiencia, pantallas que ve (del mapa de acceso), usuarios con el rol y los últimos 30 cambios de permisos de la auditoría. El contrato solo trae la lista de roles y la matriz. Requiere `admin.roles.manage` o `admin.users.manage` (solo lectura, G5-20). | — |
 | GET | `/api/v1/platform/audit-events/export` | autenticado | Descarga en CSV hasta 5000 eventos de la auditoría de plataforma (7, 30, 90 o 365 días, con los mismos filtros del listado) y registra la exportación. | — |
@@ -630,7 +634,7 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 | GET | `/api/v1/reports/process-map` | `reports.view` | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
 | GET | `/api/v1/settings/business-hours` | `admin.settings.manage` | Horario de atención de la agencia (G7-25): días, resumen ES/EN, si está abierto ahora, próxima apertura y aviso «Carga tu horario de atención» mientras se usa el valor por defecto (lunes a viernes 08:00–19:00). También viene en `GET /settings` como `business_hours`. `admin.settings.manage`. | — |
 | GET | `/api/v1/settings/incoming-mail` | `admin.settings.manage` | Lectura de pantalla propia del producto (`integraciones.inbox.show`, AgencyIntegrationsController@inbox). | — |
-| GET | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Correo de salida propio de la agencia (proveedor, correo, remitente, si la clave está guardada y cuándo se probó). Nunca devuelve la clave. Guardado en `sys_settings` › `notifications.outgoing_mail`. `admin.settings.manage`. | — |
+| GET | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Correo de salida propio de la agencia (proveedor, correo, remitente, si la clave está guardada y cuándo se probó), cuál usa (`use`: `plataforma` por defecto o `propio`) y si el correo de la plataforma está listo (`platform_ready`). Nunca devuelve la clave. Guardado en `sys_settings` › `notifications.outgoing_mail`. `admin.settings.manage`. | — |
 | GET | `/api/v1/settings/quote-follow-up` | `admin.settings.manage` | Ajustes con valores de fábrica (`enabled` sí, `first_days` 2, `repeat_days` 3, `max_steps` 2, `client_reminders` no, `unseen_channel` `otro`, `seen_channel` `mismo`, textos), límites, variables, si el correo sale por la plataforma y si WhatsApp está listo. `admin.settings.manage`. | — |
 | GET | `/api/v1/settings/security/lockout` | `admin.settings.manage` | Bloqueo efectivo de la agencia: valores de la plataforma, los propios y los límites. Exige `admin.settings.manage`. | — |
 | GET | `/api/v1/settings/security` | `admin.settings.manage` | Verificación en dos pasos de la agencia (spec 09 §12-4): roles internos con usuarios y si piden código, si la agencia puede editarlos (la consola en «Cada agencia») y la lista de la plataforma. `admin.settings.manage`. | — |
@@ -645,7 +649,8 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 | PUT | `/api/v1/platform/tenants/{id}/ose/credentials` | autenticado | El Super Admin carga las credenciales cifradas de la agencia ante su OSE. | — |
 | PUT | `/api/v1/settings/business-hours` | `admin.settings.manage` | Guarda el horario estructurado (por día: abierto, apertura y cierre) en `sys_settings` › `general.business_hours`, con `lock_version` de la sección general y auditoría con el resumen antes y después. Lo usan el sitio, los avisos «Solo en horario de atención», el chat fuera de horario y los plazos en horas hábiles. `admin.settings.manage`. | — |
 | PUT | `/api/v1/settings/incoming-mail` | `admin.settings.manage` | Reemplazo propia del producto (`integraciones.inbox.connect`, AgencyIntegrationsController@connectInbox). | — |
-| PUT | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Conecta el correo: `provider` (`gmail`, `outlook`, `zoho`, `otro`), `address`, `password` (clave de aplicación, cifrada; vacía mantiene la guardada si el correo no cambia), `from_name` y, con `otro`, `host`, `port` y `encryption`. Prueba la conexión y envía un correo de prueba antes de guardar: si falla, 422 `MAIL-TEST-FAILED` y no se guarda. Auditado sin la clave. | — |
+| PUT | `/api/v1/settings/outgoing-mail/use` | `admin.settings.manage` | Elige desde qué correo salen los envíos de la agencia: `use` `plataforma` (correo de la plataforma con el nombre de la agencia y respuesta a su contacto) o `propio`. Solo uno activo; el propio queda guardado con su clave al volver a la plataforma. 422 `MAIL-OWN-MISSING` si elige `propio` sin haberlo conectado. Guardado en `sys_settings` › `notifications.outgoing_mail_use`. Auditado (`elegir_correo`). | — |
+| PUT | `/api/v1/settings/outgoing-mail` | `admin.settings.manage` | Conecta el correo: `provider` (`gmail`, `outlook`, `zoho`, `otro`), `address`, `password` (clave de aplicación, cifrada; vacía mantiene la guardada si el correo no cambia), `from_name` y, con `otro`, `host`, `port` y `encryption`; `test_to` opcional elige a qué correo llega la prueba (sin él, al mismo correo; la prueba no sigue el desvío de staging). Prueba la conexión y envía un correo de prueba antes de guardar; al guardar, la agencia pasa a usar su correo propio: si falla, 422 `MAIL-TEST-FAILED` y no se guarda. Auditado sin la clave. | — |
 | PUT | `/api/v1/settings/quote-follow-up` | `admin.settings.manage` | Guarda los ajustes. Sin cambios → 422 `CFG-BR-01`; versión vieja → 409 `STALE_VERSION`; el propósito (servicio) no se acepta del cliente. Audita «Configuración» `quote_follow_up.<ajuste>`. `admin.settings.manage`. | — |
 | PUT | `/api/v1/settings/security/lockout` | `admin.settings.manage` | `attempts` y `minutes` (vacío = el de la plataforma); solo endurecen: 422 `CFG-LOCK-01`/`CFG-LOCK-02`. Audita en «Configuración». | — |
 | PUT | `/api/v1/settings/security` | `admin.settings.manage` | Guarda en `sys_settings` › `security` los roles que piden código o «No pedir código a nadie» (`mfa_off`), con `lock_version` y auditoría de cada campo. 409 `CFG-MFA-01` si la consola no deja decidir a la agencia. `admin.settings.manage`. | — |

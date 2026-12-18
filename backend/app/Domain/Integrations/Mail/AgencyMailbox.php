@@ -6,6 +6,7 @@ namespace App\Domain\Integrations\Mail;
 
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Iam\Models\User;
+use App\Domain\Platform\Support\OutgoingMail;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
@@ -15,6 +16,10 @@ class AgencyMailbox
     public const SECTION = 'notifications';
 
     public const KEY = 'outgoing_mail';
+
+    public const USE_KEY = 'outgoing_mail_use';
+
+    public const USES = ['plataforma', 'propio'];
 
     public const PROVIDERS = [
         'gmail' => ['label' => 'Gmail o Google Workspace', 'host' => 'smtp.gmail.com', 'port' => 465, 'encryption' => 'ssl', 'help' => 'Activa la verificación en dos pasos y crea una contraseña de aplicación en tu cuenta de Google › Seguridad.'],
@@ -66,6 +71,21 @@ class AgencyMailbox
         return ($raw['verified_at'] ?? null) !== null && $this->connectionFrom($raw, $this->password($raw)) !== null;
     }
 
+    public function use(): string
+    {
+        return ($this->settings->section(self::SECTION)[self::USE_KEY] ?? null) === 'propio' ? 'propio' : 'plataforma';
+    }
+
+    public function ready(): bool
+    {
+        return $this->use() === 'propio' ? $this->active() : app(OutgoingMail::class)->active();
+    }
+
+    public function choose(string $use, User $actor): void
+    {
+        $this->settings->save(self::SECTION, [...$this->settings->section(self::SECTION), self::USE_KEY => $use], $actor);
+    }
+
     public function sender(): string
     {
         return $this->connection() === null ? 'plataforma' : 'agencia';
@@ -93,6 +113,10 @@ class AgencyMailbox
 
     public function connection(): ?array
     {
+        if ($this->use() !== 'propio') {
+            return null;
+        }
+
         $raw = $this->raw();
 
         return $this->active($raw) ? $this->connectionFrom($raw, $this->password($raw)) : null;
@@ -132,6 +156,8 @@ class AgencyMailbox
 
         return [
             'status' => $this->active($raw) ? 'conectado' : 'sin_configurar',
+            'use' => $this->use(),
+            'platform_ready' => app(OutgoingMail::class)->active(),
             'provider' => isset(self::PROVIDERS[$provider]) ? $provider : null,
             'address' => (string) ($raw['address'] ?? ''),
             'from_name' => (string) ($raw['from_name'] ?? ''),
@@ -156,18 +182,19 @@ class AgencyMailbox
             'encryption' => $values['provider'] === 'otro' ? (string) ($values['encryption'] ?? 'ssl') : null,
             'password' => Crypt::encryptString($password),
             'verified_at' => now()->toIso8601String(),
-        ], $actor);
+        ], 'propio', $actor);
     }
 
     public function forget(User $actor): void
     {
-        $this->write([], $actor);
+        $this->write([], 'plataforma', $actor);
     }
 
-    private function write(array $values, User $actor): void
+    private function write(array $values, string $use, User $actor): void
     {
         $section = $this->settings->section(self::SECTION);
         unset($section[self::KEY]);
+        $section[self::USE_KEY] = $use;
 
         $this->settings->save(self::SECTION, $values === [] ? $section : [...$section, self::KEY => $values], $actor);
     }

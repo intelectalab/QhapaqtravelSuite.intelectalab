@@ -281,7 +281,7 @@ it('las particiones mensuales quedan creadas con margen de tres meses', function
 it('los correos del sistema salen por la cola notifications', function () {
     Queue::fake();
 
-    app(Invitations::class)->send('nuevo@example.test', 'Usuario Nuevo', 'Andes Horizonte', 'token-pest');
+    app(Invitations::class)->send((string) tenantA()->getKey(), 'nuevo@example.test', 'Usuario Nuevo', 'Andes Horizonte', 'token-pest');
 
     Queue::assertPushedOn('notifications', SendPlainMail::class, fn (SendPlainMail $mail) => $mail->to === 'nuevo@example.test' && str_contains($mail->body, '/invitacion/token-pest'));
 });

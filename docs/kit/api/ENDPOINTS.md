@@ -4,22 +4,22 @@
 
 ## Resumen
 
-- **Operaciones únicas (método + ruta):** 1830 (de 1869 filas expandidas en las §6; 39 repeticiones deduplicadas).
-- **Paths:** 1499 · **Esquemas de tabla (§3):** 192 (de 192 tablas detectadas).
-- **Por método:** GET 701 · POST 777 · PUT 120 · PATCH 130 · DELETE 102
+- **Operaciones únicas (método + ruta):** 1833 (de 1872 filas expandidas en las §6; 39 repeticiones deduplicadas).
+- **Paths:** 1502 · **Esquemas de tabla (§3):** 192 (de 192 tablas detectadas).
+- **Por método:** GET 701 · POST 779 · PUT 121 · PATCH 130 · DELETE 102
 - **Idempotency-Key:** 216 obligatorias · 3 recomendadas · 10 webhooks (idempotentes por id de evento del proveedor, sin header).
 - **If-Match (lock_version):** 246
-- **Autenticación:** customer 17 · platform 222 · public 166 · sanctum 1413 · verify-token 1 · webhook 11
+- **Autenticación:** customer 17 · platform 223 · public 166 · sanctum 1415 · verify-token 1 · webhook 11
 - **Listados con parámetros estándar** (`filter`, `sort`, `include`, `page[size]`, `page[cursor]`): 170
 - **Aceptan API key / OAuth del tenant (scopes):** 35
 
 | Fase | Operaciones | GET | POST | PUT | PATCH | DELETE |
 |---|---:|---:|---:|---:|---:|---:|
-| Fase 0 · Fundaciones | 133 | 51 | 52 | 11 | 8 | 11 |
+| Fase 0 · Fundaciones | 136 | 51 | 54 | 12 | 8 | 11 |
 | Fase 1 · MVP | 585 | 210 | 251 | 31 | 52 | 41 |
 | Fase 2 · Canales y campo | 511 | 222 | 217 | 26 | 22 | 24 |
 | Fase 3 · SaaS y crecimiento | 601 | 218 | 257 | 52 | 48 | 26 |
-| **Total** | **1830** | **701** | **777** | **120** | **130** | **102** |
+| **Total** | **1833** | **701** | **779** | **121** | **130** | **102** |
 
 | Módulo (tag) | F0 | F1 | F2 | F3 | Total |
 |---|---:|---:|---:|---:|---:|
@@ -32,7 +32,7 @@
 | Extranet de proveedores | 0 | 0 | 43 | 0 | 43 |
 | Finanzas | 0 | 69 | 23 | 0 | 92 |
 | Canales y portales | 0 | 29 | 102 | 0 | 131 |
-| Administración y reportes | 93 | 9 | 0 | 4 | 106 |
+| Administración y reportes | 96 | 9 | 0 | 4 | 109 |
 | Aprobaciones e inbox | 0 | 0 | 50 | 0 | 50 |
 | Cupos y documentos de viaje | 0 | 0 | 31 | 0 | 31 |
 | Tesorería y reclamaciones | 0 | 20 | 30 | 0 | 50 |
@@ -99,7 +99,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/platform/auth/mfa/verify` | token mfa:verify (guard platform) | 00 §6 |  |
 | GET | `/api/v1/search` | autenticado back-office | 00 §6 |  |
 
-### Administración y reportes (93)
+### Administración y reportes (96)
 
 | Método | Ruta | Permiso | Spec | Marcas |
 |---|---|---|---|---|
@@ -128,6 +128,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | GET | `/api/v1/iam/users/{id}` | admin.users.manage | 09 §6.2 |  |
 | PATCH | `/api/v1/iam/users/{id}` | admin.users.manage | 09 §6.2 | 🔒 |
 | POST | `/api/v1/iam/users/{id}/activate` | admin.users.manage | 09 §6.2 |  |
+| POST | `/api/v1/iam/users/{id}/change-email` | admin.users.manage | 09 §6.2 |  |
 | POST | `/api/v1/iam/users/{id}/deactivate` | admin.users.manage | 09 §6.2 |  |
 | POST | `/api/v1/iam/users/{id}/resend-invitation` | admin.users.manage | 09 §6.2 |  |
 | POST | `/api/v1/iam/users/{id}/reset-mfa` | admin.users.manage | 09 §6.2 |  |
@@ -164,6 +165,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/platform/tenants/validate-step` | admin.tenant.manage | 09 §6.1 |  |
 | GET | `/api/v1/platform/tenants/{id}` | admin.tenant.manage | 09 §6.1 |  |
 | PATCH | `/api/v1/platform/tenants/{id}` | autenticado | 09 §6.R | 🔒 |
+| POST | `/api/v1/platform/tenants/{id}/admins/{code}/change-email` | admin.tenant.manage | 09 §6.1 |  |
 | POST | `/api/v1/platform/tenants/{id}/change-plan` | admin.tenant.manage | 09 §6.1 | 🔒 |
 | POST | `/api/v1/platform/tenants/{id}/change-plan/preview` | autenticado | 09 §6.R |  |
 | GET | `/api/v1/platform/tenants/{id}/ose` | autenticado | 09 §6.R |  |
@@ -184,6 +186,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | GET | `/api/v1/settings/outgoing-mail` | admin.settings.manage | 09 §6.R |  |
 | PUT | `/api/v1/settings/outgoing-mail` | admin.settings.manage | 09 §6.R |  |
 | DELETE | `/api/v1/settings/outgoing-mail` | admin.settings.manage | 09 §6.R |  |
+| PUT | `/api/v1/settings/outgoing-mail/use` | admin.settings.manage | 09 §6.R |  |
 | GET | `/api/v1/settings/quote-follow-up` | admin.settings.manage | 09 §6.R |  |
 | PUT | `/api/v1/settings/quote-follow-up` | admin.settings.manage | 09 §6.R |  |
 | GET | `/api/v1/settings/security` | admin.settings.manage | 09 §6.R |  |

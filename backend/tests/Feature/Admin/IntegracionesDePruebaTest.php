@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Iam\Support\Invitations;
 use App\Domain\Integrations\Contracts\FxRateProvider;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Contracts\SalesAssistant;
@@ -14,6 +15,7 @@ use App\Domain\Landing\Contracts\RucLookup;
 use App\Domain\Platform\Support\FxProviderCatalog;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Mail\QueuedMail;
+use App\Domain\Shared\Tenancy\TenantContext;
 use App\Jobs\SendInvoiceToFiscalProvider;
 use App\Jobs\SendPlainMail;
 use Illuminate\Support\Facades\DB;
@@ -215,6 +217,69 @@ it('los correos de la agencia salen de su cuenta y, mientras no la conecte, con 
     $this->putJson('/api/v1/settings/outgoing-mail', idpMailboxBody())->assertOk();
     expect(withinTenant(tenantA(), fn () => app(QueuedMail::class)->sendAsAgency('cliente@example.com', null, 'Hola', 'Cuerpo')))->toBeTrue();
     Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $job) => ($job->sender['from_address'] ?? null) === 'reservas@andestravel.pe');
+});
+
+it('las invitaciones de usuarios salen con el correo de la agencia cuando lo tiene conectado', function () {
+    actingAsSeed('U01');
+    $tenantId = (string) tenantA()->getKey();
+
+    Queue::fake();
+    app(Invitations::class)->send($tenantId, 'nuevo@example.test', 'Usuario Nuevo', 'Andes Horizonte', 'token-a');
+    Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $job) => $job->to === 'nuevo@example.test' && $job->sender === null && $job->replyTo !== null);
+
+    idpFakeSmtp();
+    $this->putJson('/api/v1/settings/outgoing-mail', idpMailboxBody())->assertOk();
+
+    Queue::fake();
+    $context = app(TenantContext::class);
+    $context->clear();
+    app(Invitations::class)->send($tenantId, 'otro@example.test', 'Otro Usuario', 'Andes Horizonte', 'token-b');
+
+    Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $job) => $job->to === 'otro@example.test' && ($job->sender['from_address'] ?? null) === 'reservas@andestravel.pe');
+    expect($context->has())->toBeFalse();
+});
+
+it('las agencias salen por defecto con el correo de la plataforma y pueden alternar con el suyo sin perder la clave', function () {
+    actingAsSeed('U01');
+    $mailbox = fn () => withinTenant(tenantA(), fn () => app(AgencyMailbox::class));
+
+    expect($mailbox()->use())->toBe('plataforma');
+    $this->putJson('/api/v1/settings/outgoing-mail/use', ['use' => 'propio'])->assertStatus(422)->assertJsonPath('code', 'MAIL-OWN-MISSING');
+
+    idpFakeSmtp();
+    $this->putJson('/api/v1/settings/outgoing-mail', idpMailboxBody())->assertOk()->assertJsonPath('data.use', 'propio');
+    expect(withinTenant(tenantA(), fn () => app(AgencyMailbox::class)->connection()['from_address'] ?? null))->toBe('reservas@andestravel.pe');
+
+    $this->putJson('/api/v1/settings/outgoing-mail/use', ['use' => 'plataforma'])->assertOk()->assertJsonPath('data.use', 'plataforma')->assertJsonPath('data.status', 'conectado')->assertJsonPath('data.password_set', true);
+    expect(withinTenant(tenantA(), fn () => app(AgencyMailbox::class)->connection()))->toBeNull();
+
+    Queue::fake();
+    expect(withinTenant(tenantA(), fn () => app(QueuedMail::class)->sendAsAgency('cliente@example.com', null, 'Hola', 'Cuerpo')))->toBeTrue();
+    Queue::assertPushed(SendPlainMail::class, fn (SendPlainMail $job) => $job->sender === null && $job->replyTo !== null);
+
+    $this->putJson('/api/v1/settings/outgoing-mail/use', ['use' => 'propio'])->assertOk()->assertJsonPath('data.use', 'propio');
+    expect(withinTenant(tenantA(), fn () => app(AgencyMailbox::class)->connection()['from_address'] ?? null))->toBe('reservas@andestravel.pe');
+
+    $this->deleteJson('/api/v1/settings/outgoing-mail')->assertOk()->assertJsonPath('data.use', 'plataforma')->assertJsonPath('data.status', 'sin_configurar');
+    $this->putJson('/api/v1/settings/outgoing-mail/use', ['use' => 'otro'])->assertStatus(422);
+
+    $actions = withinTenant(tenantA(), fn () => DB::table('audit_events')->where('entity_id', 'correo-de-salida')->where('action', 'elegir_correo')->count());
+    expect($actions)->toBe(2);
+});
+
+it('solo el administrador elige el correo de salida', function () {
+    actingAsSeed('U03');
+
+    $this->putJson('/api/v1/settings/outgoing-mail/use', ['use' => 'plataforma'])->assertStatus(403);
+});
+
+it('la prueba del correo de la agencia llega al correo que elige y no se desvía', function () {
+    actingAsSeed('U01');
+    test()->mock(SmtpConnector::class, fn ($mock) => $mock->shouldReceive('problem')->andReturn(null));
+    test()->mock(AgencyMailer::class, fn ($mock) => $mock->shouldReceive('deliver')->once()->withArgs(fn (...$args) => $args[1] === 'yo@example.com' && ($args[6] ?? true) === false)->andReturn('<id@test>'));
+
+    $this->putJson('/api/v1/settings/outgoing-mail', idpMailboxBody(['test_to' => 'Yo@Example.com']))->assertOk();
+    $this->putJson('/api/v1/settings/outgoing-mail', idpMailboxBody(['test_to' => 'no-es-correo']))->assertStatus(422);
 });
 
 it('los mensajes por correo del motor de avisos usan el correo de la agencia', function () {

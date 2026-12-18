@@ -24,6 +24,8 @@ const readiness = (overrides: Partial<IntegrationReadiness> = {}): IntegrationRe
 
 const mail: AgencyMailSummary = {
   status: "sin_configurar",
+  use: "plataforma",
+  platform_ready: true,
   provider: null,
   address: "",
   from_name: "",
@@ -64,12 +66,15 @@ describe("integraciones de la agencia", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("en Integraciones el correo se conecta en un panel con el proveedor y la clave de aplicación", () => {
+  it("en Integraciones el correo sale por defecto con la plataforma y el propio se conecta con el proveedor y la clave de aplicación", () => {
     render(<AgencyConnections items={readiness().items} mail={mail} manage openMail={false} />);
     expect(screen.getByText("1 de 4 conectadas")).toBeInTheDocument();
     expect(screen.getAllByText("Sin configurar")).toHaveLength(2);
     fireEvent.click(screen.getByTestId("connect-email"));
-    expect(screen.getByText("Conecta tu correo")).toBeInTheDocument();
+    expect(screen.getByText("Tu correo de salida")).toBeInTheDocument();
+    expect(screen.getByTestId("agency-mail-platform")).toHaveTextContent("Sale con el correo de KipuControl");
+    expect(screen.queryByLabelText("Clave de aplicación")).toBeNull();
+    fireEvent.click(screen.getByTestId("option:propio"));
     expect(screen.getByLabelText("Clave de aplicación")).toBeRequired();
     expect(screen.getByTestId("mail-provider-help")).toHaveTextContent("Gmail o Google Workspace");
     expect(screen.queryByLabelText("Servidor SMTP")).toBeNull();

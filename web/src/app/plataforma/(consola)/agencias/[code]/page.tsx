@@ -1,4 +1,4 @@
-import { Building2, CalendarClock, CircleAlert, CirclePause, CirclePlay, History, MapPin, ShieldCheck, Ticket, Undo2 } from "lucide-react";
+import { Building2, CalendarClock, CircleAlert, CirclePause, CirclePlay, History, MailCheck, MapPin, ShieldCheck, Ticket, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
 import { HeroBand, HeroChip, HeroPanel, SOFT_TINT, TintCardTitle, ToneScope } from "@/components/ui/Tinted";
 import { TenantEditAction, TenantPlanAction, TenantScheduledChange } from "@/features/platform/TenantManageActions";
+import { TenantAdminEmailAction } from "@/features/platform/TenantAdminEmailAction";
 import { TenantBackupCard } from "@/features/platform/TenantBackupCard";
 import { TenantStatusAction } from "@/features/platform/TenantStatusAction";
 import { TenantUsage } from "@/features/platform/TenantUsage";
@@ -17,7 +18,9 @@ import { consoleCanManage, getProvisionOptions, getTenant, listPlans } from "@/l
 import { TenantOseCard } from "@/features/platform/FinanceIntegrations";
 import { getTenantOse } from "@/lib/server/platformFinance";
 
-const ACTIONS: Record<string, { label: string; tone: "bad" | "ok" | "t1" | "warn"; icon: typeof History }> = {
+type HistoryEvent = TenantDetail["history"][number];
+
+const ACTIONS: Record<string, { label: string; tone: "bad" | "ok" | "t1" | "warn"; icon: typeof History; detail?: (event: HistoryEvent) => string }> = {
   suspender: { label: "Suspendida", tone: "bad", icon: CirclePause },
   reactivar: { label: "Reactivada", tone: "ok", icon: CirclePlay },
   alta: { label: "Alta de la agencia", tone: "t1", icon: Building2 },
@@ -27,6 +30,7 @@ const ACTIONS: Record<string, { label: string; tone: "bad" | "ok" | "t1" | "warn
   convertir_trial: { label: "Prueba convertida", tone: "ok", icon: Ticket },
   extender_trial: { label: "Prueba extendida", tone: "t1", icon: CalendarClock },
   acceso_denegado: { label: "Acceso bloqueado", tone: "warn", icon: ShieldCheck },
+  cambio_correo_admin: { label: "Correo de administrador cambiado", tone: "t1", icon: MailCheck, detail: (event) => `${detailOf(event.before_value) ?? event.before_value ?? ""} → ${event.after_value ?? ""}` },
 };
 
 const detailOf = (value: string | null) => (value?.includes(" · ") ? value.split(" · ").slice(1).join(" · ") : null);
@@ -129,13 +133,14 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
           ) : (
             <ul className="flex flex-col gap-2">
               {tenant.admins.map((admin) => (
-                <li key={admin.email} className={cn("flex items-center gap-3 rounded-[12px] px-3 py-2.5", SOFT_TINT)}>
+                <li key={admin.code} className={cn("flex items-center gap-3 rounded-[12px] px-3 py-2.5", SOFT_TINT)}>
                   <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[var(--tint)] text-xs font-semibold text-white">{initials(admin.name)}</span>
                   <span className="min-w-0 flex-1">
                     <b className="block truncate text-[13.5px] font-semibold">{admin.name}</b>
                     <span className="block truncate text-xs text-fg-3">{admin.email}</span>
                   </span>
                   <span className="text-right text-xs text-fg-3">{admin.last_login_at ? `Ingresó el ${formatDate(admin.last_login_at)}` : "Aún no ingresa"}</span>
+                  {manage && <TenantAdminEmailAction tenant={tenant.code} admin={admin} />}
                 </li>
               ))}
             </ul>
@@ -169,7 +174,7 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
                   </ToneScope>
                   <span className="min-w-0 pt-0.5">
                     <b className="block text-[13.5px] font-semibold">{action.label}</b>
-                    <span className="block text-[13px] text-fg-2">{detailOf(event.after_value) ?? event.after_value}</span>
+                    <span className="block text-[13px] text-fg-2">{action.detail?.(event) ?? detailOf(event.after_value) ?? event.after_value}</span>
                   </span>
                   <span className="pt-0.5 text-right text-xs text-fg-3">
                     {formatDateTime(event.occurred_at)}

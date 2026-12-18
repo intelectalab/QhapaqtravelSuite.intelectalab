@@ -200,6 +200,14 @@ export interface TenantOwnBackup {
   created_at: string;
 }
 
+export interface TenantAdmin {
+  code: string;
+  name: string;
+  email: string;
+  status: string;
+  last_login_at: string | null;
+}
+
 export interface TenantDetail extends TenantSummary {
   usage: { metric: PlanMetric; used: number; limit: number | null }[];
   entitlements: { key: string; label: string; source: "plan" | "addon" | "override"; valid_until: string | null }[];
@@ -210,7 +218,7 @@ export interface TenantDetail extends TenantSummary {
   alt_currency: string;
   country: string;
   locale: string;
-  admins: { name: string; email: string; status: string; last_login_at: string | null }[];
+  admins: TenantAdmin[];
   history: { action: string; before_value: string | null; after_value: string | null; occurred_at: string; actor: string | null }[];
   locations: { code: string; name: string; city: string; status: string; is_main: boolean }[];
   subscription: TenantSubscription | null;

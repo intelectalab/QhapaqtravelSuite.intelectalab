@@ -39,6 +39,11 @@ final class AgencyIntegrationsController
         return response()->json(['data' => $mail->connect($request->all(), $this->user($request))]);
     }
 
+    public function chooseMail(Request $request, ManageAgencyMail $mail): JsonResponse
+    {
+        return response()->json(['data' => $mail->choose($request->all(), $this->user($request))]);
+    }
+
     public function disconnectMail(Request $request, ManageAgencyMail $mail): JsonResponse
     {
         return response()->json(['data' => $mail->disconnect($this->user($request))]);

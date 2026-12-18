@@ -1,15 +1,16 @@
 "use client";
 
-import { AtSign, KeyRound, Server, Unplug, UserRound } from "lucide-react";
+import { AtSign, KeyRound, MailCheck, Server, Unplug, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { connectAgencyMail, disconnectAgencyMail } from "@/app/(backoffice)/admin/integraciones/correo-actions";
+import { useProduct } from "@/components/shell/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextField } from "@/components/ui/TextField";
 import { ADMIN_INITIAL, type AdminActionState } from "@/lib/admin";
-import type { AgencyMailSummary, MailProvider } from "@/lib/integrations";
+import type { AgencyMailSummary, AgencyMailUse, MailProvider } from "@/lib/integrations";
 
 const SHORT: Record<MailProvider, string> = { gmail: "Gmail", outlook: "Outlook", zoho: "Zoho", otro: "Otro" };
 
@@ -18,6 +19,38 @@ const ENCRYPTIONS = [
   { value: "tls", label: "STARTTLS · puerto 587" },
   { value: "none", label: "Sin cifrado · puerto 25" },
 ];
+
+function MailChoice({ mail }: { mail: AgencyMailSummary }) {
+  const product = useProduct();
+  const [use, setUse] = useState<AgencyMailUse>(mail.use);
+
+  return (
+    <>
+      <ChoiceGroup
+        label="¿Desde qué correo salen tus envíos?"
+        name="use"
+        options={[
+          { value: "plataforma", label: `Correo de ${product.name}` },
+          { value: "propio", label: "Mi propio correo" },
+        ]}
+        defaultValue={use}
+        onChange={(value) => setUse(value as AgencyMailUse)}
+        testId="agency-mail-use"
+      />
+      {use === "plataforma" ? (
+        <div className="grid gap-2 rounded-xl bg-surface-2 px-3.5 py-3 text-[12.5px] leading-relaxed text-fg-2" data-testid="agency-mail-platform">
+          <p>
+            <b className="font-semibold text-fg">Sale con el correo de {product.name}</b> y el nombre de tu agencia. Cuando tus clientes respondan, la respuesta llega a tu correo de contacto.
+          </p>
+          {!mail.platform_ready && <p className="font-medium text-warn">El correo de {product.name} todavía no está listo para enviar. Te avisaremos cuando lo esté.</p>}
+          {mail.status === "conectado" && <p>Tu correo {mail.address} queda guardado con su clave. Puedes volver a él cuando quieras.</p>}
+        </div>
+      ) : (
+        <MailFields mail={mail} />
+      )}
+    </>
+  );
+}
 
 function MailFields({ mail }: { mail: AgencyMailSummary }) {
   const [provider, setProvider] = useState<MailProvider>(mail.provider ?? "gmail");
@@ -44,6 +77,7 @@ function MailFields({ mail }: { mail: AgencyMailSummary }) {
         hint={mail.local_relay ? "En este entorno local puedes dejarla vacía para probar con Mailpit (Otro servidor, mailpit, puerto 1025, sin cifrado)." : "No es la contraseña con la que entras a tu correo. Se guarda cifrada y no se vuelve a mostrar."}
       />
       <TextField label="Nombre del remitente" name="from_name" defaultValue={mail.from_name} maxLength={120} placeholder="Reservas Andes Travel" icon={<UserRound size={17} />} hint="Opcional. Si lo dejas vacío, se usa el nombre de tu agencia." />
+      <TextField label="Enviar la prueba a" name="test_to" type="email" maxLength={150} autoComplete="off" spellCheck={false} placeholder="tucorreo@ejemplo.com" icon={<MailCheck size={17} />} hint="Opcional. Escribe a qué correo quieres recibir la prueba. Si lo dejas vacío, llega a tu correo de salida." />
       {provider === "otro" && (
         <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
           <TextField label="Servidor SMTP" name="host" required defaultValue={mail.host ?? ""} maxLength={150} spellCheck={false} placeholder="mail.tuagencia.com" icon={<Server size={17} />} />
@@ -56,36 +90,40 @@ function MailFields({ mail }: { mail: AgencyMailSummary }) {
 }
 
 export function AgencyMailPanel({ mail, trigger, defaultOpen = false }: { mail: AgencyMailSummary; trigger: (open: () => void) => ReactNode; defaultOpen?: boolean }) {
+  const product = useProduct();
+
   return (
     <PanelAction<AdminActionState>
       label="Conectar correo"
       formId="agency-outgoing-mail"
-      title={mail.status === "conectado" ? "Tu correo de salida" : "Conecta tu correo"}
-      description="Las cotizaciones, vouchers y avisos que envías a tus clientes, pasajeros y proveedores salen desde tu propio correo. Al guardar te enviamos un correo de prueba para confirmar que la clave funciona."
-      submitLabel={mail.status === "conectado" ? "Probar y guardar" : "Probar y conectar"}
+      title="Tu correo de salida"
+      description="Elige desde qué correo salen las cotizaciones, vouchers y avisos que envías a tus clientes, pasajeros y proveedores. Si eliges tu propio correo, al guardar te enviamos un correo de prueba para confirmar que la clave funciona."
+      submitLabel="Guardar"
       action={connectAgencyMail}
       initial={ADMIN_INITIAL}
       trigger={trigger}
       defaultOpen={defaultOpen}
-      successToast="Tu correo quedó conectado. Revisa la bandeja: te enviamos un correo de prueba."
+      successToast={(state) => (state.label === "plataforma" ? `Listo. Tus envíos salen con el correo de ${product.name}.` : "Tu correo quedó conectado. Revisa la bandeja: te enviamos un correo de prueba.")}
       testId="agency-mail-open"
     >
-      {() => <MailFields mail={mail} />}
+      {() => <MailChoice mail={mail} />}
     </PanelAction>
   );
 }
 
 export function DisconnectAgencyMail({ address }: { address: string }) {
+  const product = useProduct();
+
   return (
     <PanelAction<AdminActionState>
       label="Desconectar"
       formId="agency-outgoing-mail-off"
       title="Desconectar tu correo"
-      description={`Desde ahora no saldrán correos a tus clientes desde ${address} hasta que conectes otro.`}
+      description={`Se borra ${address} con su clave y tus envíos vuelven a salir con el correo de ${product.name}.`}
       submitLabel="Desconectar"
       action={disconnectAgencyMail}
       initial={ADMIN_INITIAL}
-      successToast="Tu correo quedó desconectado."
+      successToast={`Tu correo quedó desconectado. Tus envíos salen con el correo de ${product.name}.`}
       trigger={(open) => (
         <Button variant="ghost" size="sm" icon={<Unplug size={15} />} onClick={open}>
           Desconectar

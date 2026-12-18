@@ -37,15 +37,17 @@ return [
             ['title' => 'Revisar la ficha', 'text' => 'Pulsa el nombre o «Ver ficha». Verás el ingreso mensual, el plan, los datos fiscales, el uso contra el límite del plan (usuarios, sedes, almacenamiento, reservas, WhatsApp, correos y API), las funciones habilitadas y de dónde vienen, las sedes, los administradores y el historial de estado.'],
             ['title' => 'Editar datos o cambiar el plan', 'text' => 'En la ficha, «Editar» cambia nombre, razón social, RUC, tipo de negocio, domicilio, subdominio, país, idioma, monedas y zona horaria. «Cambiar plan» pide el nuevo plan y un motivo opcional que queda en el historial.'],
             ['title' => 'Suspender o reactivar', 'text' => '«Suspender» pide un motivo: los usuarios de la agencia no pueden ingresar y sus sesiones se cierran, pero los datos se conservan. «Reactivar» les devuelve el acceso con su plan actual. Ambos quedan en la auditoría.'],
+            ['title' => 'Cambiar el correo de un administrador', 'text' => 'En la tarjeta Administradores, el lápiz junto a cada uno pide el correo nuevo y el motivo. Sus sesiones abiertas se cierran y desde entonces ingresa con el correo nuevo y su misma contraseña. Si nunca aceptó su invitación, la anterior se anula y le llega una nueva al correo nuevo; si ya ingresaba, se avisa a ambos correos. Queda en el historial y en la auditoría.'],
         ],
         'faqs' => [
             ['question' => '¿Por qué no puedo bajar de plan a una agencia?', 'answer' => 'Sus usuarios, sedes y almacenamiento deben caber en el plan nuevo. El mensaje indica qué sobra; la agencia debe reducirlo antes del cambio.'],
             ['question' => '¿Qué pasa si cambio el subdominio?', 'answer' => 'La dirección anterior deja de funcionar. Avisa a la agencia antes de hacerlo.'],
             ['question' => '¿Por qué no puedo cambiar la moneda base?', 'answer' => 'La agencia ya tiene reservas o pagos registrados en esa moneda. La moneda alterna, el idioma, el país y la zona horaria sí se pueden cambiar.'],
             ['question' => '¿Por qué no se crea la agencia?', 'answer' => 'El subdominio o el RUC ya los usa otra agencia, o el correo del administrador ya pertenece a un usuario de otra agencia.'],
+            ['question' => '¿La agencia puede cambiar el correo de su administrador?', 'answer' => 'Sí: otro administrador de la agencia lo hace desde Usuarios › «Cambiar correo». Nadie cambia su propio correo; si la agencia tiene un solo administrador, lo cambias desde aquí.'],
             ['question' => '¿El administrador entra sin más pasos?', 'answer' => 'No. Crea su contraseña desde el correo de invitación y debe activar la verificación en dos pasos al ingresar.'],
         ],
-        'keywords' => ['alta', 'agencia', 'suspender', 'reactivar', 'subdominio', 'tenant'],
+        'keywords' => ['alta', 'agencia', 'suspender', 'reactivar', 'subdominio', 'tenant', 'correo', 'administrador'],
         'roles' => [],
     ],
     [

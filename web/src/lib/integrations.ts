@@ -40,8 +40,12 @@ export interface MailProviderOption {
   encryption: "ssl" | "tls" | "none" | null;
 }
 
+export type AgencyMailUse = "plataforma" | "propio";
+
 export interface AgencyMailSummary {
   status: "conectado" | "sin_configurar";
+  use: AgencyMailUse;
+  platform_ready: boolean;
   provider: MailProvider | null;
   address: string;
   from_name: string;

@@ -23,7 +23,7 @@ final class AuditLogger
         'descuento_override', 'emitir', 'otorgar_permiso', 'revocar_permiso', 'suspender', 'reactivar', 'alta',
         'desactivar', 'resetear_mfa', 'exportar', 'acceso_denegado', 'cambio_plan', 'crear_rol', 'cambio_rol',
         'facturar', 'exportar_denegado', 'restaurar', 'respaldo_solicitado', 'respaldo_descargado',
-        'destino_respaldo_cambiado', 'claves_respaldo_generadas', 'extraer_agencia', 'descargar_copia_plataforma',
+        'destino_respaldo_cambiado', 'claves_respaldo_generadas', 'extraer_agencia', 'descargar_copia_plataforma', 'cambio_correo_admin', 'cambio_correo',
     ];
 
     public function __construct(

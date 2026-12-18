@@ -42,7 +42,7 @@ final class TenantDirectory
             ->join('model_has_roles as mr', 'mr.model_id', '=', 'u.id')
             ->join('roles as r', 'r.id', '=', 'mr.role_id')
             ->where('u.tenant_id', $tenant->getKey())->where('r.name', 'tenant_admin')->whereNull('u.deleted_at')
-            ->get(['u.name', 'u.email', 'u.status', 'u.last_login_at']);
+            ->orderBy('u.name')->get(['u.code', 'u.name', 'u.email', 'u.status', 'u.last_login_at']);
 
         $summary = $this->summary($tenant, $this->counts());
 

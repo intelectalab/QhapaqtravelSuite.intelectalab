@@ -63,7 +63,7 @@ final class AgencyIntegrations
     private function state(string $key): array
     {
         return match ($key) {
-            'email' => [$this->mailbox->active() ? 'conectado' : 'sin_configurar', null],
+            'email' => [$this->mailbox->ready() ? 'conectado' : 'sin_configurar', $this->mailbox->use() === 'plataforma' && $this->mailbox->ready() ? ProductName::text('Sale con el correo de {producto} y el nombre de tu agencia.') : null],
             'whatsapp' => [$this->whatsapp->connected() !== null ? 'conectado' : 'sin_configurar', null],
             'ose' => $this->oseState(),
             'payments' => [DB::table('fin_gateway_accounts')->where('status', 'activa')->whereNotNull('credentials_ref')->exists() ? 'conectado' : 'sin_configurar', null],

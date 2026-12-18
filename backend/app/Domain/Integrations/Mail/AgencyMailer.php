@@ -13,9 +13,9 @@ class AgencyMailer
 {
     public function __construct(private readonly SmtpConnector $smtp, private readonly OutgoingMail $platform) {}
 
-    public function deliver(array $connection, string $to, ?string $name, string $subject, string $body, ?string $html = null): ?string
+    public function deliver(array $connection, string $to, ?string $name, string $subject, string $body, ?string $html = null, bool $followRedirect = true): ?string
     {
-        $redirect = $this->platform->redirect();
+        $redirect = $followRedirect ? $this->platform->redirect() : null;
         $fromName = (string) ($connection['from_name'] ?? '');
 
         if ($redirect !== null && $redirect['to'] === null) {

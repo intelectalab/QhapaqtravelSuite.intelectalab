@@ -60,7 +60,7 @@ export function ConnectionRow({ item, mail, manage, openMail = false, compact = 
             {status.label}
           </Badge>
         </p>
-        <p className="mt-0.5 text-[12.5px] text-fg-3">{item.status === "conectado" && item.key === "email" && mail?.address ? `Sale desde ${mail.address}${mail.verified_at ? ` · probado el ${formatDateTime(mail.verified_at, false)}` : ""}` : compact || item.status === "conectado" ? (item.detail ?? item.description) : item.description}</p>
+        <p className="mt-0.5 text-[12.5px] text-fg-3">{item.status === "conectado" && item.key === "email" && mail?.use === "propio" && mail.address ? `Sale desde ${mail.address}${mail.verified_at ? ` · probado el ${formatDateTime(mail.verified_at, false)}` : ""}` : compact || item.status === "conectado" ? (item.detail ?? item.description) : item.description}</p>
         {!compact && item.status !== "conectado" && item.detail && <p className="mt-1 text-[12.5px] font-medium text-fg-2">{item.detail}</p>}
       </div>
       <div className="flex items-center gap-1.5">
