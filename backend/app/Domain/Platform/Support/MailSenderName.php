@@ -32,7 +32,7 @@ final class MailSenderName
 
         return [
             'mode' => $this->mode(),
-            'modes' => collect(self::MODES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => ProductName::text($label), 'example' => $this->name($value, ProductName::current()->name(), 'Andes Horizonte')])->values()->all(),
+            'modes' => collect(self::MODES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => ProductName::text($label), 'example' => $this->name($value, ProductName::current()->name(), 'Su agencia')])->values()->all(),
             'updated_at' => $raw['updated_at'] ?? null,
         ];
     }

@@ -32,7 +32,7 @@ export function MailSenderCard({ data, index }: { data: MailSenderOverview; inde
         {data.modes.map((mode) => (
           <li key={mode.value} data-testid={`mail-sender:${mode.value}`} className={cn("rounded-[12px] border px-3.5 py-3 transition-colors", mode.value === data.mode ? "border-accent bg-accent/[0.06]" : "border-line text-fg-3")}>
             <span className="block text-[12px] font-medium">{mode.label}</span>
-            <span className="mt-1 block truncate font-mono text-[12.5px]">{mode.example}</span>
+            <span className="mt-1 block truncate text-[12.5px]"><span className="text-fg-3">Ejemplo: </span><span className="font-mono">{mode.example}</span></span>
           </li>
         ))}
       </ul>

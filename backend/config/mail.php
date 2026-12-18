@@ -22,6 +22,7 @@ return [
             'transport' => 'platform',
             'fallback' => env('MAIL_PLATFORM_FALLBACK', 'log'),
             'redirect_to' => env('MAIL_REDIRECT_TO'),
+            'send_real' => (bool) env('MAIL_SEND_REAL', false),
         ],
 
         'ses' => [

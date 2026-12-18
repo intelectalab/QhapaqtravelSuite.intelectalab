@@ -98,7 +98,7 @@ final class OutgoingMail
 
     public function redirect(): ?array
     {
-        if (app()->isProduction()) {
+        if (app()->isProduction() || config('mail.mailers.platform.send_real') === true) {
             return null;
         }
 

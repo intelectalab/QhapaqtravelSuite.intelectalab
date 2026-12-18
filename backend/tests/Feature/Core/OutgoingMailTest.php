@@ -177,6 +177,20 @@ it('fuera de producción y sin dirección de desvío, nada sale por la cuenta re
         ->and(app(OutgoingMail::class)->summary()['redirect'])->toBe(['to' => null]);
 });
 
+it('fuera de producción con MAIL_SEND_REAL, los correos salen por la cuenta al destinatario real sin desvío', function () {
+    $smtp = fakeSmtp();
+    activeOutgoingMail();
+    config(['mail.mailers.platform.redirect_to' => 'desvio@ejemplo.test', 'mail.mailers.platform.send_real' => true]);
+
+    Mail::mailer('platform')->raw('Hola', fn ($message) => $message->to('cliente@ejemplo.test')->subject('Aviso'));
+
+    $sent = $smtp->sent->messages()->first();
+    expect($smtp->sent->messages())->toHaveCount(1)
+        ->and(array_map(fn ($address) => $address->getAddress(), $sent->getEnvelope()->getRecipients()))->toBe(['cliente@ejemplo.test'])
+        ->and($sent->getOriginalMessage()->getSubject())->toBe('Aviso')
+        ->and(app(OutgoingMail::class)->summary()['redirect'])->toBeNull();
+});
+
 it('apagado o sin configurar, el correo se entrega al respaldo y no falla', function () {
     $smtp = fakeSmtp();
     config(['mail.mailers.platform.fallback' => 'array']);
