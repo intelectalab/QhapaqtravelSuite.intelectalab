@@ -22,6 +22,18 @@ it('todo correo sale marcado como transaccional para que el servicio no le agreg
         ->and($email->getHeaders()->has(MailHeaders::UNSUBSCRIBE))->toBeFalse();
 });
 
+it('todo correo en texto plano sale también en HTML para que el pie del servicio se vea como un enlace con nombre', function () {
+    $email = MailHeaders::apply((new Email)->to('a@example.com')->subject('Invitación')->text("Hola Ana:\n\nDefine tu contraseña aquí:\nhttps://kipucontrol.com/invitacion/abc"));
+
+    expect($email->getHtmlBody())->toContain('Hola Ana:<br>')
+        ->and($email->getHtmlBody())->toContain('<a href="https://kipucontrol.com/invitacion/abc">')
+        ->and($email->getHtmlBody())->not->toContain('<img')
+        ->and($email->getTextBody())->toContain('https://kipucontrol.com/invitacion/abc');
+
+    $propio = MailHeaders::apply((new Email)->to('a@example.com')->subject('x')->text('y')->html('<p>Diseño propio</p>'));
+    expect($propio->getHtmlBody())->toBe('<p>Diseño propio</p>');
+});
+
 it('solo las promociones llevan el enlace corto Darse de baja y el encabezado List-Unsubscribe', function () {
     $link = 'https://andes.kipucontrol.com/baja?t=abc123';
     $promo = RoutedMessagingChannel::promotional(new OutboundMessage('email', 'cliente@example.com', 'Ofertas', "Hola\n\nNo quieres más correos: {$link}", variables: ['enlace_baja' => $link]));
