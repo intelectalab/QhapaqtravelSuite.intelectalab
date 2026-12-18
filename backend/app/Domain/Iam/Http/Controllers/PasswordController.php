@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Iam\Http\Controllers;
 
 use App\Domain\Iam\Actions\ResetPassword;
+use App\Domain\Iam\Support\PasswordRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,14 +24,11 @@ final class PasswordController
         $data = $request->validate([
             'email' => ['required', 'string', 'email:rfc', 'max:190'],
             'token' => ['required', 'string', 'max:120'],
-            'password' => ['required', 'string', 'min:10', 'max:72', 'regex:/[A-Za-z]/', 'regex:/\d/', 'confirmed'],
+            'password' => PasswordRules::staff(),
         ], [
             'email.*' => 'Escribe un correo válido.',
             'token.*' => 'El enlace no es válido.',
-            'password.required' => 'Escribe una contraseña.',
-            'password.min' => 'La contraseña necesita al menos 10 caracteres.',
-            'password.regex' => 'Usa letras y números en la contraseña.',
-            'password.confirmed' => 'Las contraseñas no coinciden.',
+            ...PasswordRules::staffMessages(),
         ]);
 
         return response()->json(['data' => ['email' => $reset->reset($data['email'], $data['token'], $data['password']), 'message' => 'Listo: ya puedes iniciar sesión con tu nueva contraseña.']]);

@@ -12,6 +12,7 @@ use App\Domain\Iam\Actions\ResetPassword;
 use App\Domain\Iam\Models\Role;
 use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\LoginLockout;
+use App\Domain\Iam\Support\PasswordCheck;
 use App\Domain\Iam\Support\UserCodes;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -19,7 +20,6 @@ use App\Domain\Shared\Mail\QueuedMail;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Site\Support\WebClients;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\PermissionRegistrar;
@@ -85,7 +85,7 @@ final class SiteAccount
         $user = User::query()->with('roles')->whereRaw('lower(email) = ?', [$email])->first();
         $allowed = $user !== null && $user->client_id !== null && in_array($user->primaryRole()?->name, self::PORTAL_ROLES, true);
 
-        if (! $allowed || ! Hash::check($password, (string) $user->password) || ! $user->isActive()) {
+        if (! PasswordCheck::matches($password, $allowed ? (string) $user->password : null) || ! $allowed || ! $user->isActive()) {
             $this->audit->logOutsideTransaction('Cuenta web', $email, 'login_fallido');
             $this->lockout->fail($key, fn () => $this->audit->logOutsideTransaction('Cuenta web', $email, 'cuenta_bloqueada', after: $this->lockout->minutes($key).' min'), $allowed ? $email : null, $allowed ? $user->name : null);
 

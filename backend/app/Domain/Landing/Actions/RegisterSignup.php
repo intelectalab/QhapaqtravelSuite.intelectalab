@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Landing\Actions;
 
+use App\Domain\Iam\Support\PasswordRules;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Landing\Contracts\RucLookup;
 use App\Domain\Landing\Support\GoogleSignupFlow;
@@ -51,7 +52,7 @@ final class RegisterSignup
             'cycle' => ['required', Rule::in(array_keys(SignupQuote::CYCLES))],
             'admin_name' => ['required', 'string', 'min:3', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:150'],
-            'password' => ['required', 'string', 'min:10', 'max:120'],
+            'password' => ['required', 'string', 'min:10', 'max:'.PasswordRules::MAX, PasswordRules::notLeaked()],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s-]{6,30}$/'],
             'commercial_name' => ['required', 'string', 'min:2', 'max:150'],
             'ruc' => ['required', 'string'],
@@ -78,7 +79,9 @@ final class RegisterSignup
             'admin_name.*' => 'Escribe tu nombre completo.',
             'email.*' => 'Escribe un correo válido.',
             'password.min' => 'La contraseña debe tener 10 caracteres o más.',
-            'password.*' => 'Escribe una contraseña de 10 caracteres o más.',
+            'password.max' => 'La contraseña puede tener hasta '.PasswordRules::MAX.' caracteres.',
+            'password.required' => 'Escribe una contraseña de 10 caracteres o más.',
+            'password.string' => 'Escribe una contraseña de 10 caracteres o más.',
             'phone.*' => 'Escribe un teléfono válido.',
             'commercial_name.*' => 'Escribe el nombre comercial de tu agencia.',
             'ruc.*' => 'Escribe el RUC de tu agencia.',

@@ -8,6 +8,7 @@ use App\Domain\Documents\Support\QrImage;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Support\LoginLockout;
 use App\Domain\Iam\Support\MfaPolicy;
+use App\Domain\Iam\Support\PasswordCheck;
 use App\Domain\Iam\Support\TotpVerifier;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ProductName;
@@ -15,7 +16,6 @@ use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
@@ -44,7 +44,7 @@ final class PlatformSession
         $this->lockout->ensureOpen($lockKey);
         $user = $this->find($email);
 
-        if ($user === null || ! Hash::check($password, (string) $user->password) || ! $user->isActive()) {
+        if (! PasswordCheck::matches($password, $user === null ? null : (string) $user->password) || $user === null || ! $user->isActive()) {
             $this->log('Sesión de plataforma', Str::lower($email), 'login_fallido');
             $this->recordFailure($lockKey, Str::lower($email), null, $user);
             throw new ApiException(401, 'UNAUTHENTICATED', null, 'El correo o la contraseña no son correctos.');

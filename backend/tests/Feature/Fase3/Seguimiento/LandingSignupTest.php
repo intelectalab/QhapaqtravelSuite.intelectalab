@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Iam\Support\PasswordRules;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -100,6 +101,8 @@ it('LND-03, LND-04 y LND-08: correo de otra agencia, RUC usado y Enterprise se r
     expect($this->postJson('/api/v1/public/signups', segSignupBody(['ruc' => segRuc('2060777000')]), critical()))->toBeApiError(422, 'RUC_INVALID');
     expect($this->postJson('/api/v1/public/signups', segSignupBody(['plan' => 'enterprise', 'cycle' => 'mensual']), critical()))->toBeApiError(422, 'PLAN_NOT_SELF_SERVICE');
     expect($this->postJson('/api/v1/public/signups', segSignupBody(['password' => '1234567890']), critical()))->toBeApiError(422);
+    expect(json_encode($this->postJson('/api/v1/public/signups', segSignupBody(['password' => 'Qwerty123456']), critical())->assertStatus(422)->json(), JSON_UNESCAPED_UNICODE))->toContain(PasswordRules::LEAKED);
+    expect(json_encode($this->postJson('/api/v1/public/signups', segSignupBody(['password' => str_repeat('Kipu2026', 10)]), critical())->assertStatus(422)->json(), JSON_UNESCAPED_UNICODE))->toContain('hasta 72 caracteres');
 });
 
 it('LND-02: si el total enviado no coincide con el recalculado responde 422 SIGNUP_TOTAL_CHANGED', function () {

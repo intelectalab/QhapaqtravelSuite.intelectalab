@@ -8,6 +8,7 @@ use App\Domain\Integrations\Adapters\BcrpFxRateProvider;
 use App\Domain\Integrations\Adapters\ClamAvMalwareScanner;
 use App\Domain\Integrations\Adapters\ExpoPushSender;
 use App\Domain\Integrations\Adapters\FileAccountingGateway;
+use App\Domain\Integrations\Adapters\HibpLeakedPasswords;
 use App\Domain\Integrations\Adapters\HotelbedsTravelInventory;
 use App\Domain\Integrations\Adapters\HttpSiteProbe;
 use App\Domain\Integrations\Adapters\MetaWhatsappChannel;
@@ -26,6 +27,7 @@ use App\Domain\Integrations\Contracts\FiscalGateway;
 use App\Domain\Integrations\Contracts\FxRateProvider;
 use App\Domain\Integrations\Contracts\HelpAssistant;
 use App\Domain\Integrations\Contracts\LandingChat;
+use App\Domain\Integrations\Contracts\LeakedPasswords;
 use App\Domain\Integrations\Contracts\MalwareScanner;
 use App\Domain\Integrations\Contracts\MessagingChannel;
 use App\Domain\Integrations\Contracts\OtaConnector;
@@ -45,6 +47,7 @@ use App\Domain\Integrations\Fake\FakeFiscalGateway;
 use App\Domain\Integrations\Fake\FakeFxRateProvider;
 use App\Domain\Integrations\Fake\FakeHelpAssistant;
 use App\Domain\Integrations\Fake\FakeLandingChat;
+use App\Domain\Integrations\Fake\FakeLeakedPasswords;
 use App\Domain\Integrations\Fake\FakeMalwareScanner;
 use App\Domain\Integrations\Fake\FakeMessagingChannel;
 use App\Domain\Integrations\Fake\FakeOtaConnector;
@@ -98,6 +101,7 @@ final class IntegrationServiceProvider extends ServiceProvider
         AccountingGateway::class => ['config' => 'integrations.drivers.accounting', 'drivers' => ['fake' => FakeAccountingGateway::class, 'archivo' => FileAccountingGateway::class]],
         TravelInventory::class => ['config' => 'integrations.drivers.travel_inventory', 'drivers' => ['fake' => FakeTravelInventory::class, 'hotelbeds' => HotelbedsTravelInventory::class]],
         DnsResolver::class => ['config' => 'integrations.drivers.dns', 'drivers' => ['dns' => SystemDnsResolver::class, 'fake' => FakeDnsResolver::class]],
+        LeakedPasswords::class => ['config' => 'integrations.drivers.leaked_passwords', 'drivers' => ['hibp' => HibpLeakedPasswords::class, 'fake' => FakeLeakedPasswords::class]],
         SiteProbe::class => ['config' => 'integrations.drivers.site_probe', 'drivers' => ['http' => HttpSiteProbe::class, 'fake' => FakeSiteProbe::class]],
         SnsMessageVerifier::class => ['config' => 'integrations.drivers.ses_events', 'drivers' => ['fake' => FakeSnsMessageVerifier::class]],
         DomainProvisioner::class => ['config' => 'integrations.drivers.domains', 'drivers' => ['fake' => FakeDomainProvisioner::class, 'acme' => AcmeDomainProvisioner::class]],

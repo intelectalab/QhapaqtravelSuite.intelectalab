@@ -10,6 +10,7 @@ import { SITE_AGENCY_HEADER, UNKNOWN_HOST_PATH, platformOrigin, routeForHost, ty
 import { paymentSources } from "@/lib/payment-csp";
 import { tagSources } from "@/lib/tag-csp";
 import { widgetAncestors } from "@/lib/widget-ancestors";
+import { privateCookie } from "@/lib/cookie-options";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -102,7 +103,7 @@ function route(request: NextRequest, nonce: string, policy: string, site: SiteRo
   }
   const response = site?.kind === "rewrite" ? NextResponse.rewrite(new URL(`${site.path}${search}`, request.url), { request: { headers } }) : NextResponse.next({ request: { headers } });
   if (locale) response.cookies.set(SITE_LOCALE_COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
-  if (preview) response.cookies.set(TEMPLATE_PREVIEW_COOKIE, preview, { path: "/", maxAge: TEMPLATE_PREVIEW_SECONDS, sameSite: "lax", httpOnly: true });
+  if (preview) response.cookies.set(TEMPLATE_PREVIEW_COOKIE, preview, privateCookie(TEMPLATE_PREVIEW_SECONDS));
   return response;
 }
 

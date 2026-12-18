@@ -12,6 +12,7 @@ import type { AttributionPair } from "@/lib/attribution";
 import { captchaHeaders } from "@/lib/server/captcha";
 import { apiFetch } from "@/lib/server/api";
 import { accountFetch, accountToken, cartHeaders, readSite, sendSite, siteBase, siteRequestHeaders } from "@/lib/server/site";
+import { preferenceCookie, privateCookie } from "@/lib/cookie-options";
 
 function text(form: FormData, key: string): string | undefined {
   const value = form.get(key);
@@ -155,7 +156,7 @@ export async function addToCart(agencia: string, input: { product: string; date:
   const { extras, ...rest } = input;
   const result = await sendSite<{ token: string }>(agencia, "/carts/current/items", { ...rest, ...(extras ?? NO_EXTRAS) }, cartHeaders(token));
   if (!result.ok || !result.data) return { ok: false, message: result.error?.message ?? "No pudimos agregar el producto al carrito." };
-  (await cookies()).set(cartCookie(agencia), result.data.token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: CART_DAYS * 86_400 });
+  (await cookies()).set(cartCookie(agencia), result.data.token, privateCookie(CART_DAYS * 86_400));
   return { ok: true, message: null };
 }
 
@@ -221,7 +222,7 @@ export async function placeOrder(agencia: string, _state: SiteFormState, form: F
     return { status: "error", message: Object.keys(errors).length > 0 ? "Revisa los datos marcados." : (result.status === 404 ? "Tu carrito expiró. Vuelve a elegir tus fechas." : (result.error?.message ?? "No pudimos crear tu pedido.")), errors };
   }
   const store = await cookies();
-  store.set(orderCookie(result.data.code), result.data.token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: CART_DAYS * 86_400 });
+  store.set(orderCookie(result.data.code), result.data.token, privateCookie(CART_DAYS * 86_400));
   store.delete(cartCookie(agencia));
   redirect(`${await siteBase(agencia)}/confirmacion/${result.data.code}`);
 }
@@ -262,13 +263,13 @@ export async function openReceivablePaymentSession(agencia: string, code: string
 }
 
 export async function setSiteLocale(locale: string): Promise<void> {
-  (await cookies()).set(SITE_LOCALE_COOKIE, parseSiteLocale(locale), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  (await cookies()).set(SITE_LOCALE_COOKIE, parseSiteLocale(locale), preferenceCookie(60 * 60 * 24 * 365));
 }
 
 export async function setSiteCurrency(agencia: string, currency: string): Promise<void> {
   if (!/^[A-Z]{3}$/.test(currency)) return;
   const store = await cookies();
-  store.set(SITE_CURRENCY_COOKIE, currency, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  store.set(SITE_CURRENCY_COOKIE, currency, preferenceCookie(60 * 60 * 24 * 365));
   const token = store.get(cartCookie(agencia))?.value;
   if (token && (currency === "PEN" || currency === "USD")) await sendSite(agencia, "/carts/current/preferences", { currency }, cartHeaders(token), "PUT");
 }
@@ -334,7 +335,7 @@ export async function forgotAccount(agencia: string, _state: SiteFormState, form
 export async function lookupOrder(agencia: string, _state: SiteFormState, form: FormData): Promise<SiteFormState> {
   const result = await sendSite<{ code: string; token: string }>(agencia, "/orders/lookup", { email: text(form, "email"), code: text(form, "code") });
   if (!result.ok || !result.data) return accountFailure(result.status, result.error, "No encontramos tu compra.");
-  (await cookies()).set(orderCookie(result.data.code), result.data.token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 86_400 });
+  (await cookies()).set(orderCookie(result.data.code), result.data.token, privateCookie(86_400));
   redirect(siteHref(await siteBase(agencia), `/confirmacion/${result.data.code}`));
 }
 
@@ -414,7 +415,7 @@ export async function openSiteChat(agencia: string, input: { name: string; conta
   const email = contact.includes("@") ? contact : null;
   const result = await sendSite<{ session: string; token: string; messages: ChatMessage[] }>(agencia, "/chat/sessions", { name: input.name, email, whatsapp: email ? null : contact, message: input.message, consent: input.consent, attribution: input.attribution ?? undefined });
   if (!result.ok || !result.data) return { messages: null, message: result.status === 429 ? "Recibimos muchos mensajes seguidos. Intenta en un minuto." : (result.error?.message ?? "No pudimos abrir el chat."), errors: fieldErrors(result.error?.errors) };
-  (await cookies()).set(chatCookie(agencia), `${result.data.session}.${result.data.token}`, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 7 * 86_400 });
+  (await cookies()).set(chatCookie(agencia), `${result.data.session}.${result.data.token}`, privateCookie(7 * 86_400));
   return { messages: result.data.messages, message: null };
 }
 

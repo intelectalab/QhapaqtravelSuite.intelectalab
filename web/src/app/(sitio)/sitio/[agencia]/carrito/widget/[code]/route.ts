@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/server/api";
 import { redirectTo } from "@/lib/server/redirect";
 import { cartHeaders, siteBase, siteRequestHeaders } from "@/lib/server/site";
 import { cartCookie, siteHref } from "@/lib/site";
+import { privateCookie } from "@/lib/cookie-options";
 
 const CART_DAYS = 30;
 
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/sitio
 
   if (!result?.ok || !result.data) return redirectTo(request, siteHref(base, "/carrito"));
 
-  store.set(cartCookie(agencia), result.data.token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: CART_DAYS * 86_400 });
+  store.set(cartCookie(agencia), result.data.token, privateCookie(CART_DAYS * 86_400));
   const mode = result.data.payment_mode;
   return redirectTo(request, siteHref(base, mode && mode !== "total" ? `/checkout?modo=${encodeURIComponent(mode)}` : "/checkout"));
 }

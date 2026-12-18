@@ -59,6 +59,9 @@ function MfaEditorFields({ roles, off, mode, consoleCode }: { roles: MfaRole[]; 
       {mode && <ChoiceGroup label="Quién decide los roles" name="mode" options={MFA_MODES} defaultValue={mode} hint="Con «Cada agencia», el administrador de cada una elige sus roles en Configuración. Esta lista es su punto de partida." />}
       <fieldset className={cn("flex flex-col gap-3", nobody && "pointer-events-none")} aria-disabled={nobody}>
         <legend className="mb-1 text-[13px] font-semibold text-fg">Roles que piden código al entrar</legend>
+        <div className="rounded-xl border border-line-2 p-3">
+          <SwitchField label="Todos los roles" name="all_roles" checked={!nobody && roles.every((role) => chosen[role.code])} disabled={nobody} onCheckedChange={(checked) => setChosen(Object.fromEntries(roles.map((role) => [role.code, checked])))} testId="field:mfa-all-roles" hint="Enciende o apaga de una vez todos los roles de abajo. Encendido, todo el personal entra con código." />
+        </div>
         {roles.map((role) => (
           <SwitchField key={role.code} label={role.name} name={`role_${role.code}`} checked={!nobody && Boolean(chosen[role.code])} disabled={nobody} onCheckedChange={(checked) => setChosen((current) => ({ ...current, [role.code]: checked }))} testId={`field:mfa-role-${role.code}`} hint={role.mobile ? "App de guías y conductores" : role.custom ? "Rol propio de la agencia" : undefined} />
         ))}

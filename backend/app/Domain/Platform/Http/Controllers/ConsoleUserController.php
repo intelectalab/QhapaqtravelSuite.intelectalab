@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Http\Controllers;
 
+use App\Domain\Iam\Support\PasswordRules;
 use App\Domain\Platform\Actions\ConsoleUsers;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Shared\Errors\ApiException;
@@ -69,13 +70,8 @@ final class ConsoleUserController
     public function acceptInvitation(Request $request, string $token): JsonResponse
     {
         $data = $request->validate([
-            'password' => ['required', 'string', 'min:10', 'max:72', 'regex:/[A-Za-z]/', 'regex:/\d/', 'confirmed'],
-        ], [
-            'password.required' => 'Escribe una contraseña.',
-            'password.min' => 'La contraseña necesita al menos 10 caracteres.',
-            'password.regex' => 'Usa letras y números en la contraseña.',
-            'password.confirmed' => 'Las contraseñas no coinciden.',
-        ]);
+            'password' => PasswordRules::staff(),
+        ], PasswordRules::staffMessages());
 
         return response()->json(['data' => $this->users->acceptInvitation($token, $data['password'])]);
     }

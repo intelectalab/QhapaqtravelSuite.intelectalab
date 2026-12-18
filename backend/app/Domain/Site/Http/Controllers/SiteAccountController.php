@@ -7,6 +7,7 @@ namespace App\Domain\Site\Http\Controllers;
 use App\Domain\Documents\Actions\ClientDocuments;
 use App\Domain\Documents\Support\DocumentStore;
 use App\Domain\Iam\Models\User;
+use App\Domain\Iam\Support\PasswordRules;
 use App\Domain\Portal\Actions\PortalProfile;
 use App\Domain\Portal\Support\PortalAccount;
 use App\Domain\Shared\Audit\AuditLogger;
@@ -34,7 +35,7 @@ final class SiteAccountController
             'country' => ['required', 'string', 'max:60'],
             'doc_type' => ['required', Rule::in(array_keys(WebClients::DOC_TYPES))],
             'doc_number' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[A-Za-z0-9-]+$/'],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
+            'password' => PasswordRules::customer(),
             'accept' => ['accepted'],
             'newsletter' => ['nullable', 'boolean'],
             'wishlist' => ['nullable', 'array', 'max:50'],

@@ -14,6 +14,7 @@ use App\Domain\Iam\Http\Resources\MeResource;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\AccessMap;
+use App\Domain\Iam\Support\PasswordRules;
 use App\Domain\Platform\Actions\PlatformSession;
 use App\Domain\Shared\Audit\AuditLogger;
 use Illuminate\Http\JsonResponse;
@@ -82,13 +83,8 @@ final class SessionController
     public function acceptInvitation(Request $request, string $token, AcceptInvitation $invitations): JsonResponse
     {
         $data = $request->validate([
-            'password' => ['required', 'string', 'min:10', 'max:72', 'regex:/[A-Za-z]/', 'regex:/\d/', 'confirmed'],
-        ], [
-            'password.required' => 'Escribe una contraseña.',
-            'password.min' => 'La contraseña necesita al menos 10 caracteres.',
-            'password.regex' => 'Usa letras y números en la contraseña.',
-            'password.confirmed' => 'Las contraseñas no coinciden.',
-        ]);
+            'password' => PasswordRules::staff(),
+        ], PasswordRules::staffMessages());
 
         return response()->json(['data' => $invitations->accept($token, $data['password'])]);
     }
