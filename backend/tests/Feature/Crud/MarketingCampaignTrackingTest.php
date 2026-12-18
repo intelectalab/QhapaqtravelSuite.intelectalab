@@ -99,7 +99,8 @@ it('sin correo propio de la agencia el mensaje sale sin seguimiento propio', fun
         ->and($fakeSent)->not->toBeEmpty()
         ->and($fakeSent[0]->body)->toContain(SEGUIMIENTO_OFERTA)
         ->and($fakeSent[0]->body)->not->toContain('/api/v1/public/campaigns/')
-        ->and($fakeSent[0]->html)->toBeNull();
+        ->and($fakeSent[0]->html)->not->toContain('/api/v1/public/campaigns/')
+        ->and($fakeSent[0]->html)->toContain('>Darse de baja</a>');
 });
 
 it('el píxel registra solo la primera apertura y la métrica de la campaña la cuenta', function () {
