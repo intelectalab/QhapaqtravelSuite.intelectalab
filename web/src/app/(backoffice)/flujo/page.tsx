@@ -41,11 +41,18 @@ export default async function FlujoPage() {
         <ProcessFlow data={data} />
       </Card>
       <RoleChain role={me.role.name} roleName={me.role.display_name ?? me.role.name} can={can} />
-      <section className="mb-5 grid items-start gap-5 xl:grid-cols-2">
-        <StateMachines />
-        <DomainsAndCases can={can} />
-      </section>
-      <HandoffMatrix />
+      {me.role.name === "tenant_admin" && (
+        <details className="mb-5 rounded-tile border border-line bg-surface">
+          <summary className="cursor-pointer px-4 py-3 text-[13.5px] font-semibold">Referencia técnica de procesos</summary>
+          <div className="border-t border-line px-4 pb-4 pt-4">
+            <section className="mb-5 grid items-start gap-5 xl:grid-cols-2">
+              <StateMachines />
+              <DomainsAndCases can={can} />
+            </section>
+            <HandoffMatrix />
+          </div>
+        </details>
+      )}
     </>
   );
 }
