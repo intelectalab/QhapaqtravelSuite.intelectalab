@@ -17,7 +17,7 @@ SaaS multi-tenant de gestión integral para agencias de viajes y tour operadores
 
 - Windows con WSL 2 (Ubuntu 24.04) y Docker Desktop con la integración de WSL activada.
 - Dentro de Ubuntu: `make`, `git`, `python3` y Node 22 (con nvm).
-- El proyecto se trabaja dentro de Linux (`~/QhapaqTravelSuite`), no en `C:\`.
+- El proyecto se trabaja dentro de Linux (`~/kipucontrol`), no en `C:\`.
 
 ## Primeros pasos
 
