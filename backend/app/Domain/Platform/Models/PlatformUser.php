@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Models;
 
+use App\Domain\Iam\Support\MfaPolicy;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
@@ -36,6 +37,11 @@ final class PlatformUser extends Authenticatable
     public function isMfaExempt(): bool
     {
         return (bool) $this->mfa_exempt;
+    }
+
+    public function asksForCode(): bool
+    {
+        return ! $this->isMfaExempt() && ($this->roleName() === self::SUPER_ADMIN || app(MfaPolicy::class)->platform()['console']);
     }
 
     public function isActive(): bool

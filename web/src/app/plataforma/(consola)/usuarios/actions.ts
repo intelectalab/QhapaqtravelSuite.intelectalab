@@ -14,11 +14,11 @@ async function finish(result: Promise<ConsoleResult>): Promise<ConsoleResult> {
 }
 
 export async function inviteConsoleUser(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
-  return finish(platformSend("/console-users", "POST", { name: text(form, "name"), email: text(form, "email"), role: text(form, "role") }, "No pudimos enviar la invitación."));
+  return finish(platformSend("/console-users", "POST", { name: text(form, "name"), email: text(form, "email"), role: text(form, "role"), mfa_exempt: form.get("mfa_exempt") === "on" }, "No pudimos enviar la invitación."));
 }
 
 export async function updateConsoleUser(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {
-  return finish(platformSend(userPath(form), "PATCH", { name: text(form, "name"), role: text(form, "role") }, "No pudimos guardar los cambios."));
+  return finish(platformSend(userPath(form), "PATCH", { name: text(form, "name"), role: text(form, "role"), mfa_exempt: form.get("mfa_exempt") === "on" }, "No pudimos guardar los cambios."));
 }
 
 export async function setConsoleUserStatus(_state: ConsoleResult, form: FormData): Promise<ConsoleResult> {

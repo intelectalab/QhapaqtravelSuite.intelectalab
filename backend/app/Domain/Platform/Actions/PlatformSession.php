@@ -7,7 +7,6 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Documents\Support\QrImage;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Support\LoginLockout;
-use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Iam\Support\PasswordCheck;
 use App\Domain\Iam\Support\TotpVerifier;
 use App\Domain\Platform\Models\PlatformUser;
@@ -51,7 +50,7 @@ final class PlatformSession
         }
 
         $plain = Str::random(48);
-        $withCode = ! $user->isMfaExempt() && ($user->roleName() === PlatformUser::SUPER_ADMIN || app(MfaPolicy::class)->platform()['console']);
+        $withCode = $user->asksForCode();
         $token = $user->tokens()->create([
             'tenant_id' => null,
             'name' => 'plataforma',

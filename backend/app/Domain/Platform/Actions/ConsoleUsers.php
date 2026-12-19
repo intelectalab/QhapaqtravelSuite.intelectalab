@@ -55,11 +55,12 @@ final class ConsoleUsers
                 'password' => Hash::make(Str::random(40)),
                 'role' => $data['role'],
                 'status' => 'invitado',
+                'mfa_exempt' => (bool) ($data['mfa_exempt'] ?? false),
                 'created_by' => $actor->getKey(),
                 'updated_by' => $actor->getKey(),
             ]);
             $token = $this->invitations->create($user, $actor);
-            $this->session->log(self::ENTITY, $email, 'invitar', null, $user->roleLabel(), $actor);
+            $this->session->log(self::ENTITY, $email, 'invitar', null, $user->roleLabel().' · '.self::codeLabel($user->isMfaExempt()), $actor);
 
             return [$user, $token];
         });
@@ -74,19 +75,29 @@ final class ConsoleUsers
             $user = $this->find($id, lock: true);
             $role = (string) ($data['role'] ?? $user->roleName());
             $name = trim((string) ($data['name'] ?? $user->name));
+            $exempt = (bool) ($data['mfa_exempt'] ?? $user->isMfaExempt());
+            $exemptChanged = $exempt !== $user->isMfaExempt();
 
             if ($role !== $user->roleName()) {
                 $this->ensureNotSelf($user, $actor, 'No puedes cambiar tu propio rol. Pide a otro Super Admin que lo haga.');
                 $this->ensureAnotherSuperAdmin($user, 'Debe quedar al menos un Super Admin activo.');
             }
 
-            if ($role === $user->roleName() && $name === $user->name) {
+            if ($role === $user->roleName() && $name === $user->name && ! $exemptChanged) {
                 throw ApiException::unprocessable('CFG-BR-01', 'No hay cambios que guardar.');
             }
 
             $before = "{$user->name} · {$user->roleLabel()}";
-            $user->forceFill(['name' => $name, 'role' => $role, 'updated_by' => $actor->getKey()])->save();
-            $this->session->log(self::ENTITY, (string) $user->email, 'editar', $before, "{$user->name} · {$user->roleLabel()}", $actor);
+            $profileChanged = $role !== $user->roleName() || $name !== $user->name;
+            $user->forceFill(['name' => $name, 'role' => $role, 'mfa_exempt' => $exempt, 'updated_by' => $actor->getKey()])->save();
+
+            if ($profileChanged) {
+                $this->session->log(self::ENTITY, (string) $user->email, 'editar', $before, "{$user->name} · {$user->roleLabel()}", $actor);
+            }
+
+            if ($exemptChanged) {
+                $this->session->log(self::ENTITY, (string) $user->email, $exempt ? 'quitar_codigo' : 'exigir_codigo', self::codeLabel(! $exempt), self::codeLabel($exempt), $actor);
+            }
 
             return $this->row($user, $actor);
         });
@@ -217,6 +228,11 @@ final class ConsoleUsers
             'is_me' => $user->getKey() === $viewer->getKey(),
             'created_at' => Carbon::parse($user->created_at)->toIso8601String(),
         ];
+    }
+
+    private static function codeLabel(bool $exempt): string
+    {
+        return $exempt ? 'sin código' : 'con código';
     }
 
     private function find(string $id, bool $lock = false): PlatformUser

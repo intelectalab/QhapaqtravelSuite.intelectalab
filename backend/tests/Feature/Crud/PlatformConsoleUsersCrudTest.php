@@ -31,6 +31,54 @@ function consoleInvite(string $email = 'blog@kipucontrol.com', string $role = 'c
     return [$user, (string) $token];
 }
 
+function consoleInvitationBody(string $email): string
+{
+    $body = '';
+    Queue::assertPushed(SendPlainMail::class, function (SendPlainMail $mail) use ($email, &$body): bool {
+        $body = $mail->body;
+
+        return $mail->to === $email;
+    });
+
+    return $body;
+}
+
+it('el correo de invitación solo menciona la aplicación de autenticación si a esa persona se le pedirá el código', function () {
+    consoleInvite('con-codigo@kipucontrol.com');
+    expect(consoleInvitationBody('con-codigo@kipucontrol.com'))->toContain('Google Authenticator')->not->toContain('solo necesitarás tu correo');
+
+    test()->putJson('/api/v1/platform/settings/mfa-policy', ['off' => false, 'mode' => 'obligatoria', 'roles' => ['tenant_admin'], 'console' => false])->assertOk();
+    consoleInvite('sin-codigo@kipucontrol.com');
+    expect(consoleInvitationBody('sin-codigo@kipucontrol.com'))->toContain('solo necesitarás tu correo y la contraseña que crees')->not->toContain('Authenticator');
+
+    consoleInvite('jefe@kipucontrol.com', 'super_admin');
+    expect(consoleInvitationBody('jefe@kipucontrol.com'))->toContain('Google Authenticator');
+});
+
+it('invita a un Super Admin con «Entrar sin código», entra solo con su contraseña y luego se le vuelve a pedir el código', function () {
+    Queue::fake();
+    actingAsPlatform();
+    $user = $this->postJson('/api/v1/platform/console-users', ['name' => 'Jefe Quispe', 'email' => 'jefe@kipucontrol.com', 'role' => 'super_admin', 'mfa_exempt' => true])->assertCreated()->assertJsonPath('data.mfa_exempt', true)->json('data');
+    $body = consoleInvitationBody('jefe@kipucontrol.com');
+    expect($body)->toContain('solo necesitarás tu correo')->not->toContain('Authenticator');
+    preg_match('#/invitacion/consola/([A-Za-z0-9]+)#', $body, $match);
+
+    app('auth')->forgetGuards();
+    $this->flushHeaders();
+    $this->postJson("/api/v1/platform/auth/invitations/{$match[1]}/accept", ['password' => 'ClaveJefe2026', 'password_confirmation' => 'ClaveJefe2026'])->assertOk();
+    $this->postJson('/api/v1/auth/login', ['email' => 'jefe@kipucontrol.com', 'password' => 'ClaveJefe2026'])->assertOk()->assertJsonPath('data.mfa_required', false);
+
+    app('auth')->forgetGuards();
+    actingAsPlatform();
+    $this->patchJson("/api/v1/platform/console-users/{$user['id']}", ['mfa_exempt' => false])->assertOk()->assertJsonPath('data.mfa_exempt', false);
+    expect(consoleAudit('jefe@kipucontrol.com', 'exigir_codigo'))->toBeTrue()->and(consoleAudit('jefe@kipucontrol.com', 'editar'))->toBeFalse();
+    expect($this->patchJson("/api/v1/platform/console-users/{$user['id']}", ['mfa_exempt' => false]))->toBeApiError(422, 'CFG-BR-01');
+
+    app('auth')->forgetGuards();
+    $this->flushHeaders();
+    $this->postJson('/api/v1/auth/login', ['email' => 'jefe@kipucontrol.com', 'password' => 'ClaveJefe2026'])->assertOk()->assertJsonPath('data.mfa_required', true);
+});
+
 function consoleActivate(string $token, string $email): string
 {
     app('auth')->forgetGuards();

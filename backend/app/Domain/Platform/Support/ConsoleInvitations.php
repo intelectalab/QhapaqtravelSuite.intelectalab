@@ -34,7 +34,7 @@ final class ConsoleInvitations
 
     public function send(PlatformUser $user, string $token): void
     {
-        $body = ProductName::text("Hola {$user->name}:\n\nTe dieron acceso a la consola de {producto} con el rol «{$user->roleLabel()}».\n\nCrea tu contraseña aquí (el enlace vence en ").self::HOURS." horas):\n{$this->link($token)}\n\nAl entrar por primera vez configurarás la verificación en dos pasos con Google Authenticator o Microsoft Authenticator. Nunca te enviaremos tu contraseña por correo.";
+        $body = ProductName::text("Hola {$user->name}:\n\nTe dieron acceso a la consola de {producto} con el rol «{$user->roleLabel()}».\n\nCrea tu contraseña aquí (el enlace vence en ").self::HOURS." horas):\n{$this->link($token)}\n\n".($user->asksForCode() ? 'Al entrar por primera vez configurarás la verificación en dos pasos con Google Authenticator o Microsoft Authenticator.' : 'Para entrar solo necesitarás tu correo y la contraseña que crees.').' Nunca te enviaremos tu contraseña por correo.';
 
         app(QueuedMail::class)->send((string) $user->email, (string) $user->name, ProductName::text('Tu acceso a la consola de {producto}'), $body);
     }

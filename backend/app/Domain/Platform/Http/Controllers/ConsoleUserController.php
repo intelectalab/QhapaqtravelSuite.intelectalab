@@ -27,6 +27,7 @@ final class ConsoleUserController
             'name' => ['required', 'string', 'min:3', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:190'],
             'role' => ['required', Rule::in(array_keys((array) config('access.platform_roles')))],
+            'mfa_exempt' => ['sometimes', 'boolean'],
         ], $this->messages());
 
         return response()->json(['data' => $this->users->invite($data, $this->actor($request))], 201);
@@ -37,6 +38,7 @@ final class ConsoleUserController
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'min:3', 'max:150'],
             'role' => ['sometimes', Rule::in(array_keys((array) config('access.platform_roles')))],
+            'mfa_exempt' => ['sometimes', 'boolean'],
         ], $this->messages());
 
         return response()->json(['data' => $this->users->update($id, $data, $this->actor($request))]);

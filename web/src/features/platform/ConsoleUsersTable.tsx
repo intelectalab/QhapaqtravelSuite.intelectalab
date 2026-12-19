@@ -9,6 +9,7 @@ import { RowActions } from "@/components/table/RowActions";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
 import { Badge } from "@/components/ui/Badge";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
+import { SwitchField } from "@/components/ui/SwitchField";
 import { TextField } from "@/components/ui/TextField";
 import { formatDate, formatDateTime } from "@/lib/format";
 import type { ConsoleRole, ConsoleUser, ConsoleUsersOverview } from "@/lib/platform";
@@ -66,6 +67,19 @@ function RolePicker({ roles, defaultValue }: { roles: RoleOption[]; defaultValue
   );
 }
 
+function CodeExemptionField({ defaultValue }: { defaultValue: boolean }) {
+  const [exempt, setExempt] = useState(defaultValue);
+  return (
+    <SwitchField
+      label="Entrar sin código"
+      name="mfa_exempt"
+      checked={exempt}
+      onCheckedChange={setExempt}
+      hint={exempt ? "Entra solo con su correo y contraseña. Apágalo cuando quieras que vuelva a pedirle el código de su aplicación de autenticación." : "Se le pide el código de Google Authenticator o Microsoft Authenticator al entrar, según su rol."}
+    />
+  );
+}
+
 export function ConsoleUserFormAction({ roles, user }: { roles: RoleOption[]; user?: ConsoleUser }) {
   return (
     <ConsoleAction
@@ -83,6 +97,7 @@ export function ConsoleUserFormAction({ roles, user }: { roles: RoleOption[]; us
       <TextField label="Nombre" name="name" required minLength={3} maxLength={150} defaultValue={user?.name ?? ""} placeholder="Nombre y apellido" />
       {!user && <TextField label="Correo" name="email" type="email" required maxLength={190} placeholder="persona@kipucontrol.com" hint="No puede ser un correo que ya entra a una agencia." />}
       {user?.is_me ? <RoleScope role={user.role} /> : <RolePicker roles={roles} defaultValue={user?.role ?? "contenidos"} />}
+      <CodeExemptionField defaultValue={user?.mfa_exempt ?? false} />
     </ConsoleAction>
   );
 }
@@ -150,7 +165,7 @@ export function ConsoleUsersTable({ overview }: { overview: ConsoleUsersOverview
       id: "mfa",
       header: "Código",
       wideOnly: true,
-      cell: (user) => (user.mfa_exempt ? <span className="inline-flex items-center gap-1.5 text-[13px] text-warn" title="Entra solo con correo y contraseña. La excepción se quita desde el servidor."><KeyRound size={15} />Sin código</span> : user.has_mfa ? <span className="inline-flex items-center gap-1.5 text-[13px] text-ok"><ShieldCheck size={15} />Configurado</span> : <span className="inline-flex items-center gap-1.5 text-[13px] text-fg-3"><ShieldOff size={15} />Pendiente</span>),
+      cell: (user) => (user.mfa_exempt ? <span className="inline-flex items-center gap-1.5 text-[13px] text-warn" title="Entra solo con correo y contraseña. Para volver a pedirle el código, edítalo y apaga «Entrar sin código»."><KeyRound size={15} />Sin código</span> : user.has_mfa ? <span className="inline-flex items-center gap-1.5 text-[13px] text-ok"><ShieldCheck size={15} />Configurado</span> : <span className="inline-flex items-center gap-1.5 text-[13px] text-fg-3"><ShieldOff size={15} />Pendiente</span>),
     },
     { id: "login", header: "Último ingreso", wideOnly: true, cell: (user) => <span className="text-[12.5px] text-fg-2">{user.last_login_at ? formatDateTime(user.last_login_at) : "Nunca"}</span> },
     {
