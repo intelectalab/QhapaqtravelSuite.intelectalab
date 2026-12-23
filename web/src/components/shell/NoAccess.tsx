@@ -9,23 +9,24 @@ interface NoAccessProps {
   path?: string;
   permissions?: string[];
   requestable?: boolean;
+  platform?: boolean;
 }
 
-export function NoAccess({ home, path, permissions = [], requestable = false }: NoAccessProps) {
+export function NoAccess({ home, path, permissions = [], requestable = false, platform = false }: NoAccessProps) {
   return (
     <div className="pt-8" data-testid="forbidden-page">
       <Card>
         <EmptyState
           icon={<Lock size={22} />}
           title="Esta sección no está disponible para tu rol"
-          description="Si la necesitas para tu trabajo, pide a la administración de tu agencia que te dé acceso."
+          description={platform ? "Si la necesitas para tu trabajo, pide a un Super Admin que cambie tu rol en Usuarios de la consola." : "Si la necesitas para tu trabajo, pide a la administración de tu agencia que te dé acceso."}
           action={
             <Button href={home} variant="primary">
               Ir al inicio
             </Button>
           }
         />
-        {(path || permissions.length > 0) && (
+        {!platform && (path || permissions.length > 0) && (
           <dl className="mx-auto mb-8 grid max-w-sm gap-1.5 text-center text-[12.5px] text-fg-3">
             {path && (
               <div>

@@ -318,7 +318,7 @@ final class SiteDesignStudio
     public function purgeDeletedImages(Carbon $before): int
     {
         $keep = $this->publishedImages();
-        $rows = DB::table('site_design_images')->whereNotNull('deleted_at')->where('deleted_at', '<', $before->copy()->utc())->whereNotIn('id', $keep === [] ? [''] : $keep)->get(['id', 'file_name', 'storage_disk', 'storage_path']);
+        $rows = DB::table('site_design_images')->whereNotNull('deleted_at')->where('deleted_at', '<', $before->copy()->utc())->when($keep !== [], fn ($query) => $query->whereNotIn('id', $keep))->get(['id', 'file_name', 'storage_disk', 'storage_path']);
 
         foreach ($rows as $row) {
             Storage::disk((string) $row->storage_disk)->delete((string) $row->storage_path);

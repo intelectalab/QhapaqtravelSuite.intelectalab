@@ -11,6 +11,7 @@ use App\Domain\Inbox\Support\MessageCipher;
 use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Tracking\Support\SiteConversions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -81,6 +82,7 @@ final class ReceiveWebContact
         $this->audit->log('Conversación', $code, 'crear', after: 'form');
 
         app(InboxNotices::class)->created($id);
+        app(SiteConversions::class)->contact('lead_contacto', $id, $email);
 
         return ['code' => $code, 'lead' => $lead['code'] ?? null];
     }

@@ -14,6 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       title={typeof restablecida === "string" ? "Contraseña actualizada" : ready ? "Tu cuenta está lista" : undefined}
       description={ready ? "Entra con tu correo y la contraseña que acabas de crear." : undefined}
       recoverHref="/recuperar"
+      email={typeof activada === "string" && activada.includes("@") ? activada : undefined}
     />
   );
 }

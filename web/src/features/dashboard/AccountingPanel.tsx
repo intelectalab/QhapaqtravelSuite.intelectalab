@@ -77,7 +77,7 @@ export function AccountingPanel({ data, can }: { data: AccountingData; can: CanO
         <PanelCard icon={Receipt} title="Cobros sin comprobante" className="lg:col-span-6" aside={<PanelLink href="/finanzas/facturacion" can={can}>Emitir</PanelLink>}>
           <RowList
             empty="Todos los cobros aplicados tienen comprobante."
-            items={data.undocumented.map((row) => ({ key: row.code, icon: Receipt, tone: "sun", title: `${row.code} · ${row.method}`, detail: [row.reservation, shortDate(row.date)].filter(Boolean).join(" · "), aside: <b className="font-mono">{formatMoney(row.amount, row.currency)}</b> }))}
+            items={data.undocumented.map((row) => ({ key: row.code, icon: Receipt, tone: "sun", title: `${row.code} · ${row.method}`, detail: [row.reservation, row.date ? shortDate(row.date) : null].filter(Boolean).join(" · "), aside: <b className="font-mono">{formatMoney(row.amount, row.currency)}</b> }))}
           />
         </PanelCard>
         <PanelCard icon={Wallet} title="Cuentas por cobrar" className="lg:col-span-6" aside={<PanelLink href="/finanzas/cobros" can={can}>Cobros</PanelLink>}>

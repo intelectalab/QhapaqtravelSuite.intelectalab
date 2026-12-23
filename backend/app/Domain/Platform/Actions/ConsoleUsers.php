@@ -172,7 +172,7 @@ final class ConsoleUsers
     {
         $invitation = $this->invitation($token);
 
-        return ['name' => $invitation->name, 'email' => $invitation->email, 'role_label' => (string) config('access.platform_roles.'.$invitation->role.'.label', $invitation->role), 'expires_at' => Carbon::parse($invitation->expires_at)->toIso8601String()];
+        return ['name' => $invitation->name, 'email' => $invitation->email, 'role_label' => (string) config('access.platform_roles.'.$invitation->role.'.label', $invitation->role), 'require_mfa' => ! (bool) $invitation->mfa_exempt, 'expires_at' => Carbon::parse($invitation->expires_at)->toIso8601String()];
     }
 
     public function acceptInvitation(string $token, string $password): array
@@ -192,7 +192,7 @@ final class ConsoleUsers
     {
         $invitation = $this->db()->table('platform_user_invitations as i')->join('platform_users as u', 'u.id', '=', 'i.user_id')
             ->where('i.token_hash', hash('sha256', $token))
-            ->first(['i.id', 'i.user_id', 'i.expires_at', 'i.accepted_at', 'u.name', 'u.email', 'u.role', 'u.status'])
+            ->first(['i.id', 'i.user_id', 'i.expires_at', 'i.accepted_at', 'u.name', 'u.email', 'u.role', 'u.status', 'u.mfa_exempt'])
             ?? throw ApiException::notFound('Este enlace de invitación no existe.');
 
         if ($invitation->accepted_at !== null) {

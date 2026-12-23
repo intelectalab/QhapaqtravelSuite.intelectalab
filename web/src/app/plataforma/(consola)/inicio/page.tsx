@@ -11,7 +11,7 @@ export default async function InicioPage() {
 
   return (
     <>
-      <PageHeader title={`Hola, ${me.name.split(" ")[0]}`} subtitle="Estado de la plataforma: agencias, ingresos y lo que necesita tu atención hoy." />
+      <PageHeader title={`Hola, ${me.name.split(" ")[0]}`} subtitle={home.mrr === null ? "Estado de las agencias y lo que necesita tu atención hoy." : "Estado de la plataforma: agencias, ingresos y lo que necesita tu atención hoy."} />
       <PlatformHomeView home={home} />
     </>
   );

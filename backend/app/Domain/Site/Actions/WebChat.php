@@ -14,6 +14,7 @@ use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Time\BusinessHours;
 use App\Domain\Site\Support\SiteLocale;
+use App\Domain\Tracking\Support\SiteConversions;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -71,6 +72,7 @@ final class WebChat
         $this->audit->log('Conversación', $code, 'crear', after: 'webchat');
 
         app(InboxNotices::class)->created($id);
+        app(SiteConversions::class)->contact('chat_web', $id, $email);
 
         return ['session' => $code, 'token' => self::token($id), 'messages' => $this->visible($id)];
     }

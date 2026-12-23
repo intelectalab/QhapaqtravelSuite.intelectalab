@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { FormError } from "@/features/auth/AuthForms";
 import { PanelHelpButton } from "@/features/help/PanelHelpButton";
+import { actionNotice } from "@/lib/actionNotice";
 import type { ErrorHelp } from "@/lib/help";
 import { Button } from "./Button";
 import { SidePanel } from "./SidePanel";
@@ -38,9 +39,7 @@ interface PanelActionProps<S extends PanelActionState> {
   submitDisabled?: boolean;
 }
 
-const DEFAULT_TOAST = "Cambios guardados.";
-
-export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast = DEFAULT_TOAST, help, submitDisabled = false }: PanelActionProps<S>) {
+export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast, help, submitDisabled = false }: PanelActionProps<S>) {
   const [open, setOpen] = useState(defaultOpen);
   const [formKey, setFormKey] = useState(0);
   const [showError, setShowError] = useState(true);
@@ -56,7 +55,7 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
     if (next.done) {
       setOpen(false);
       setFormKey((key) => key + 1);
-      const text = typeof successToast === "function" ? successToast(next) : successToast;
+      const text = typeof successToast === "function" ? successToast(next) : (successToast ?? actionNotice(submitLabel));
       if (text) toast(text, "ok");
       if (next.warning) toast(next.warning, "warn");
       onDone?.(next);

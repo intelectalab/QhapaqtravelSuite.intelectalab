@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Support;
 
+use App\Domain\Platform\Models\PlatformUser;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -21,8 +22,9 @@ final class PlatformHome
         private readonly PlatformAudit $audit,
     ) {}
 
-    public function overview(): array
+    public function overview(?PlatformUser $user = null): array
     {
+        $billing = PlatformAccess::opens($user, '/plataforma/facturacion');
         $live = $this->metrics->snapshot();
         $series = $this->metrics->series($live);
         $previous = $series->slice(-2, 1)->first();
@@ -33,24 +35,24 @@ final class PlatformHome
         return [
             'tenants' => [
                 'active' => (int) ($status['activo'] ?? 0),
-                'trial' => (int) ($status['prueba'] ?? 0),
+                'trial' => $this->db()->table('tenants as t')->join('subscriptions as s', 's.tenant_id', '=', 't.id')->where('t.status', 'prueba')->where('s.status', 'trialing')->distinct()->count('t.id'),
                 'suspended' => (int) ($status['suspendido'] ?? 0),
                 'total' => (int) $status->sum(),
                 'users' => $this->db()->table('iam_users')->whereNotNull('tenant_id')->whereNull('deleted_at')->where('status', 'activo')->count(),
             ],
-            'mrr' => $live['mrr'],
-            'arr' => $live['arr'],
-            'arpa' => $live['arpa'],
-            'mrr_change' => $previous && $previous['mrr'] > 0 ? round(($live['mrr'] - $previous['mrr']) / $previous['mrr'] * 100, 1) : null,
-            'series' => $series->map(fn (array $point) => ['month' => $point['month'], 'mrr' => $point['mrr']])->values(),
-            'failed' => $this->metrics->failed(),
+            'mrr' => $billing ? $live['mrr'] : null,
+            'arr' => $billing ? $live['arr'] : null,
+            'arpa' => $billing ? $live['arpa'] : null,
+            'mrr_change' => $billing && $previous && $previous['mrr'] > 0 ? round(($live['mrr'] - $previous['mrr']) / $previous['mrr'] * 100, 1) : null,
+            'series' => ($billing ? $series : collect())->map(fn (array $point) => ['month' => $point['month'], 'mrr' => $point['mrr']])->values(),
+            'failed' => $billing ? $this->metrics->failed() : null,
             'plans' => $plans->map(fn (object $plan) => ['code' => $plan->code, 'name' => $plan->name, 'rank' => (int) $plan->rank, 'tenants' => (int) $plan->tenants])->values(),
-            'alerts' => $this->alerts(),
-            'activity' => $this->audit->recent(6)->values(),
+            'alerts' => $this->alerts($user),
+            'activity' => PlatformAccess::opens($user, '/plataforma/auditoria') ? $this->audit->recent(6)->values() : [],
         ];
     }
 
-    public function alerts(): Collection
+    public function alerts(?PlatformUser $user = null): Collection
     {
         $today = Carbon::today('America/Lima');
         $alerts = collect();
@@ -68,6 +70,10 @@ final class PlatformHome
         foreach ($this->db()->table('subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('s.status', 'trialing')->where('s.trial_ends_at', '<=', $today->copy()->addDays(7))->get(['t.commercial_name', 's.trial_ends_at']) as $row) {
             $days = (int) $today->diffInDays(Carbon::parse($row->trial_ends_at, 'America/Lima'), false);
             $alerts->push(['tone' => 'warn', 'kind' => 'prueba', 'title' => "Prueba de {$row->commercial_name}", 'detail' => $days < 0 ? 'Venció hace '.abs($days).' días' : ($days === 0 ? 'Vence hoy' : "Vence en {$days} ".($days === 1 ? 'día' : 'días')), 'href' => '/plataforma/facturacion/trials']);
+        }
+
+        foreach ($this->db()->table('subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.status', 'prueba')->where('s.status', 'suspended')->whereNotNull('s.trial_ends_at')->get(['t.code', 't.commercial_name', 's.trial_ends_at']) as $row) {
+            $alerts->push(['tone' => 'warn', 'kind' => 'prueba', 'title' => "La prueba de {$row->commercial_name} terminó", 'detail' => 'Venció el '.Carbon::parse($row->trial_ends_at, 'America/Lima')->format('d/m/Y').' y la cuenta quedó en solo lectura', 'href' => "/plataforma/agencias/{$row->code}"]);
         }
 
         foreach ($this->db()->table('tenants')->where('status', 'suspendido')->get(['code', 'commercial_name', 'suspended_at']) as $row) {
@@ -98,7 +104,7 @@ final class PlatformHome
 
         $order = ['bad' => 0, 'warn' => 1, 'info' => 2, 'mute' => 3];
 
-        return $alerts->sortBy(fn (array $alert) => $order[$alert['tone']] ?? 9)->values();
+        return $alerts->filter(fn (array $alert): bool => PlatformAccess::opens($user, $alert['href']))->sortBy(fn (array $alert) => $order[$alert['tone']] ?? 9)->values();
     }
 
     private function db(): ConnectionInterface

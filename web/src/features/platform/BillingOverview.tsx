@@ -38,7 +38,7 @@ export function BillingKpis({ overview }: { overview: Overview }) {
           change === null ? `${overview.paying_tenants} agencias que pagan` : (
             <span className="inline-flex items-center gap-1">
               {change >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
-              {formatPercent(Math.abs(change))} frente al mes anterior
+              {formatPercent(Math.abs(change))} {change >= 0 ? "más" : "menos"} que el mes anterior
             </span>
           )
         }
@@ -47,14 +47,14 @@ export function BillingKpis({ overview }: { overview: Overview }) {
       />
       <KpiTile label="Ingreso anualizado" value={formatMoney(overview.arr)} note="Ingreso mensual por 12" />
       <KpiTile label="Ingreso por agencia" value={formatMoney(overview.arpa)} note={`Promedio de ${overview.paying_tenants} agencias que pagan`} />
-      <KpiTile label="Bajas en 90 días" value={overview.churn.logo_pct === null ? "—" : formatPercent(overview.churn.logo_pct)} note={`${overview.churn.churned} ${overview.churn.churned === 1 ? "agencia" : "agencias"} · ${formatMoney(overview.churn.lost_mrr)} al mes`} />
+      <KpiTile label="Bajas en 90 días" value={overview.churn.logo_pct === null ? "—" : formatPercent(overview.churn.logo_pct)} note={`${overview.churn.churned} ${overview.churn.churned === 1 ? "agencia" : "agencias"} · ${formatMoney(overview.churn.lost_mrr)} al mes`} info={<p>Agencias que cancelaron en los últimos 90 días. Las suspendidas no se cuentan aquí; sí en el gráfico de altas y bajas.</p>} />
       <Link href="/plataforma/facturacion/cobranza" className="rounded-tile focus-visible:outline-2">
         <TintTile
           variant="bento"
           icon={CircleAlert}
-          label="Cobros fallidos"
+          label="Cobros fallidos acumulados"
           value={formatMoney(overview.failed.amount)}
-          note={overview.failed.count === 0 ? "Sin deuda pendiente" : `${overview.failed.count} ${overview.failed.count === 1 ? "factura" : "facturas"} · ${overview.failed.in_dunning} en reintento`}
+          note={overview.failed.count === 0 ? "Sin deuda pendiente" : `${overview.failed.in_dunning} en reintento · ${overview.failed.count - overview.failed.in_dunning} ${overview.failed.count - overview.failed.in_dunning === 1 ? "incobrable" : "incobrables"}`}
         />
       </Link>
     </section>
@@ -87,7 +87,7 @@ export function GrowthFlow({ series }: { series: MetricsPoint[] }) {
 
   return (
     <Card>
-      <TintCardTitle icon={Users} title="Altas y bajas" aside={`${totals.new} altas · ${totals.lost} bajas`} />
+      <TintCardTitle icon={Users} title="Altas y bajas" aside={`${totals.new} ${totals.new === 1 ? "alta" : "altas"} · ${totals.lost} ${totals.lost === 1 ? "baja o suspensión" : "bajas y suspensiones"} en ${series.length} meses`} />
       <div className="grid h-[150px] items-end gap-3" style={{ gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))` }} onPointerLeave={() => setActive(null)}>
         {series.map((point, index) => {
           const lost = point.churned + point.suspended;
@@ -111,7 +111,7 @@ export function GrowthFlow({ series }: { series: MetricsPoint[] }) {
       </div>
       <div className="mt-3 flex gap-4 text-[12px] text-fg-3">
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-ok" />Altas</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-bad" />Bajas y suspensiones</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-bad" />Bajas y suspensiones de cada mes</span>
       </div>
     </Card>
   );

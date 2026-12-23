@@ -330,6 +330,7 @@ final class B2bPortalDirectory
             'currency' => $account->agency->credit_currency,
             'limit' => $account->limit(),
             'used' => $account->used(),
+            'adjusted' => ChannelKit::money(DB::table('channel_b2b_credit_movements')->where('agency_id', $account->agency->id)->where('movement_type', 'ajuste')->sum('amount')),
             'available' => $account->available(),
             'pct' => $account->usagePct(),
             'status' => $account->status(),

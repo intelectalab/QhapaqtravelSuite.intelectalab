@@ -13,6 +13,9 @@ use App\Domain\Showcase\Support\PgArray;
 use App\Domain\Showcase\Support\ShowcaseDirectory;
 use App\Domain\Showcase\Support\ShowcaseRules;
 use App\Domain\Showcase\Support\ShowcaseSequence;
+use App\Domain\Tracking\Actions\ConversionWorkflow;
+use App\Domain\Tracking\Support\SiteConversions;
+use App\Domain\Tracking\Support\TagScope;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -79,7 +82,20 @@ final class ShowcaseBookings
             return ['code' => $code, 'cancel_token' => $token, 'status' => 'confirmada', 'listing' => ['code' => $listing->code, 'title' => $listing->title], 'date' => $data['date'], 'time' => $data['time'], 'pax' => (int) $data['pax'], 'free' => $listing->model === 'propina', 'amount' => $fee['amount'], 'currency' => $listing->currency];
         });
 
+        rescue(fn () => $this->conversion($result['code']));
+
         return $result;
+    }
+
+    private function conversion(string $code): void
+    {
+        $booking = $this->db()->table('platform_showcase_bookings as b')->join('platform_showcase_listings as l', 'l.id', '=', 'b.listing_id')->join('platform_showcase_agencies as a', 'a.id', '=', 'l.agency_id')
+            ->where('b.code', $code)->first(['b.id', 'b.amount', 'b.currency', 'b.marketing_consent', 'l.agency_id', 'a.tenant_id']);
+        app(ConversionWorkflow::class)->record(TagScope::platform(), 'reserva_vitrina', SiteConversions::eventId('platform', 'reserva_vitrina', (string) $booking->id), $booking->amount, $booking->currency, (bool) $booking->marketing_consent, ['agency_id' => $booking->agency_id, 'reference' => $code]);
+
+        if ($booking->tenant_id !== null) {
+            app(SiteConversions::class)->showcase((string) $booking->tenant_id, (string) $booking->id, $booking->amount, (string) $booking->currency, (bool) $booking->marketing_consent);
+        }
     }
 
     public function cancel(string $token): array

@@ -236,7 +236,7 @@ final class BillingDirectory
     {
         $month = Carbon::today('America/Lima')->startOfMonth();
         $limits = $this->db()->table('plan_limits')->get(['plan_id', 'metric', 'value'])->groupBy('plan_id');
-        $monthly = $this->db()->table('usage_monthly')->where('month', $month->toDateString())->get(['tenant_id', 'metric', 'value'])->groupBy('tenant_id');
+        $monthly = UsageMeter::byTenant();
         $users = $this->db()->table('iam_users')->whereNull('deleted_at')->where('status', 'activo')->selectRaw('tenant_id, count(*) as total')->groupBy('tenant_id')->pluck('total', 'tenant_id');
         $sedes = $this->db()->table('iam_sedes')->whereNull('deleted_at')->where('status', 'activa')->selectRaw('tenant_id, count(*) as total')->groupBy('tenant_id')->pluck('total', 'tenant_id');
         $grants = $this->grants();
@@ -246,7 +246,7 @@ final class BillingDirectory
             ->map(function (object $tenant) use ($limits, $monthly, $users, $sedes, $grants): array {
                 $planLimits = ($limits[$tenant->plan_id] ?? collect())->pluck('value', 'metric')
                     ->map(fn ($value, string $metric) => $value === null ? null : (int) $value + (int) ($grants[$tenant->id][$metric] ?? 0));
-                $values = ($monthly[$tenant->id] ?? collect())->pluck('value', 'metric');
+                $values = $monthly[$tenant->id] ?? collect();
                 $current = [
                     'users' => (float) ($users[$tenant->id] ?? 0),
                     'sedes' => (float) ($sedes[$tenant->id] ?? 0),

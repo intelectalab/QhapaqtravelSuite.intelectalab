@@ -36,6 +36,15 @@ export function MaybeLink({ href, can, children, className }: { href: string; ca
   );
 }
 
+export function TileLink({ href, can, children }: { href: string; can: CanOpen; children: ReactNode }) {
+  if (!can(href)) return <>{children}</>;
+  return (
+    <Link href={href} className="rounded-tile [&>*]:h-full">
+      {children}
+    </Link>
+  );
+}
+
 export function PanelCard({ icon, title, aside, className, children }: { icon: LucideIcon; title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <Card className={cn("lift", className)}>

@@ -28,6 +28,7 @@ use App\Domain\Site\Support\SiteQuote;
 use App\Domain\Site\Support\TransferDeadlines;
 use App\Domain\Site\Support\TransferProofs;
 use App\Domain\Site\Support\WebClients;
+use App\Domain\Tracking\Support\SiteConversions;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Carbon;
@@ -217,6 +218,7 @@ final class SiteCheckout
                 default => 'pago total',
             });
             $order = DB::table('channel_ecom_orders')->where('id', $orderId)->first();
+            app(SiteConversions::class)->order('inicio_pago', $orderId);
             $attempt = empty($payment['method']) || ($payment['method'] === 'tarjeta' && empty($payment['card_token'])) ? null : $this->charge($order, $payment);
 
             return ['code' => $orderCode, 'token' => $accessToken, 'payment' => $attempt];
@@ -439,6 +441,10 @@ final class SiteCheckout
 
         if ($result === 'por_validar') {
             app(TransferDeadlines::class)->emailPending($order, $method, $amount);
+
+            if (! $balanceOnly) {
+                app(SiteConversions::class)->order('compra_pendiente', (string) $order->id);
+            }
         }
 
         return ['result' => $result, 'message' => $result === 'aprobado' ? 'Pago aprobado.' : 'Recibimos tu número de operación. Validamos el pago en un plazo de 4 horas hábiles.'];

@@ -145,7 +145,7 @@ function BookingPanel({ data, quote }: { data: AgencyProduct; quote: PriceQuote 
         </button>
       )}
     >
-      {(state) => (
+      {() => (
         <>
           <input type="hidden" name="date" value={quote.date} />
           <input type="hidden" name="adults" value={quote.adults} />
@@ -196,7 +196,6 @@ function BookingPanel({ data, quote }: { data: AgencyProduct; quote: PriceQuote 
             ))}
           </fieldset>
           <TextArea label="Indicaciones" name="notes" rows={3} maxLength={500} placeholder="Opcional: dietas, recojo, observaciones" />
-          {state.message && <p className="text-[13px] font-medium text-bad">{state.message}</p>}
         </>
       )}
     </PanelAction>

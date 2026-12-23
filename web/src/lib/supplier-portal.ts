@@ -397,7 +397,7 @@ export const SERVICE_KINDS: Record<string, string> = {
   traslado: "Traslado",
   tour: "Tour",
   tren_entrada: "Pasajes y entradas",
-  libre: "Servicio",
+  libre: "Otros servicios",
 };
 
 export const PAX_TYPES: Record<string, string> = { ADT: "Adulto", CHD: "Niño", INF: "Infante" };

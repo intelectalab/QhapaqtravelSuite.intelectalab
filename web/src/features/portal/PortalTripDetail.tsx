@@ -235,7 +235,7 @@ export function PortalTripDetail({ trip, passenger, extra }: { trip: PortalTrip;
                         {formatDate(invoice.date)} · {formatMoney(invoice.total, invoice.currency)}
                       </span>
                     </span>
-                    <PortalBadge status={invoice.status} />
+                    <PortalBadge status={invoice.status} scope="invoice" />
                   </li>
                 ))}
               </ul>

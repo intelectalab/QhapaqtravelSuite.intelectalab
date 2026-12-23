@@ -10,7 +10,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { AuditActivity, TopEntities } from "@/features/admin/Audit";
 import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
-import { actionMeta, type AuditEvent } from "@/lib/platformBilling";
+import { actionMeta, type AuditEvent, auditText } from "@/lib/platformBilling";
 
 const DAY = 86_400_000;
 
@@ -25,8 +25,8 @@ const GROUPS: { id: AuditEvent["group"]; label: string }[] = [
 ];
 
 const detail = (event: AuditEvent) => {
-  if (event.before && event.after) return `${event.before} → ${event.after}`;
-  return event.after ?? event.before ?? "";
+  if (event.before && event.after) return `${auditText(event.before)} → ${auditText(event.after)}`;
+  return auditText(event.after ?? event.before);
 };
 
 const columns: Column<AuditEvent>[] = [

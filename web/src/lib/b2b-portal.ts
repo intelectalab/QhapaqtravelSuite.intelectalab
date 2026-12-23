@@ -27,6 +27,7 @@ export interface AgencyCredit {
   currency: string;
   limit: number;
   used: number;
+  adjusted?: number;
   available: number;
   pct: number | null;
   status: string;

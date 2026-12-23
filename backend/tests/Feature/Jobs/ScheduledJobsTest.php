@@ -146,6 +146,22 @@ it('JOB-03 encola el recordatorio de pago con la plantilla de la agencia y no lo
     Queue::assertPushedOn('notifications', SendNotificationEmail::class);
 });
 
+it('no recuerda una cuota cuyo pago ya está en validación', function () {
+    Queue::fake([SendNotificationEmail::class]);
+    $receivable = rowOf('fin_receivables', 'CXC-00714');
+    inTenantA(function () use ($receivable): void {
+        DB::table('fin_receivables')->where('id', $receivable->id)->update(['due_date' => '2026-09-30', 'last_reminder_at' => null]);
+        DB::table('fin_payments')->insert([
+            'id' => (string) Str::uuid7(), 'tenant_id' => tenantA()->getKey(), 'code' => 'PAG-99901', 'reservation_id' => $receivable->reservation_id, 'receivable_id' => $receivable->id,
+            'kind' => 'cobro', 'source' => 'backoffice', 'method' => 'transferencia_bcp', 'amount' => $receivable->amount, 'currency' => $receivable->currency, 'fx_rate' => '3.75', 'paid_on' => '2026-09-29', 'status' => 'pendiente',
+        ]);
+    });
+
+    runTenantJob(new SendPaymentReminders);
+
+    expect(inTenantA(fn () => DB::table('notif_messages')->where('event_code', 'pago.recordatorio')->where('source_id', $receivable->id)->count()))->toBe(0);
+});
+
 it('el correo de una notificación se envía desde la cola y queda como enviado', function () {
     Mail::fake();
     $id = (string) Str::uuid7();

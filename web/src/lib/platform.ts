@@ -185,6 +185,7 @@ export interface TenantSummary {
   mrr: string;
   storage_used_bytes: number;
   trial_ends_at: string | null;
+  trial_ended?: boolean;
   suspend_reason: string | null;
   suspended_at: string | null;
   created_at: string | null;

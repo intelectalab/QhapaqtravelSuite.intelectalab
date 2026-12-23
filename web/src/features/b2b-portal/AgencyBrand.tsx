@@ -23,7 +23,7 @@ function BrandForm({ brand }: { brand: AgencyBrand }) {
   const [removeLogo, setRemoveLogo] = useState(false);
   return (
     <PanelAction label="Editar marca" icon={<Palette size={15} />} formId="marca-blanca" title="Tu marca en los documentos" description="Así ve tu pasajero el itinerario y los vouchers que descargas con tu marca." submitLabel="Guardar marca" action={saveBrand} initial={initial} successToast="Marca guardada.">
-      {(state) => (
+      {() => (
         <>
           <TextField label="Nombre de tu marca" name="name" minLength={2} maxLength={120} defaultValue={brand.name ?? ""} placeholder={brand.fallback_name} hint="Vacío: se usa la razón social de tu convenio." />
           <input type="hidden" name="color" value={color} />
@@ -36,7 +36,6 @@ function BrandForm({ brand }: { brand: AgencyBrand }) {
           {brand.logo && !newLogo && <SwitchField label="Quitar el logo actual" name="remove_logo" checked={removeLogo} onCheckedChange={setRemoveLogo} />}
           <SwitchField label={brand.logo ? "Subir otro logo" : "Subir tu logo"} name="logo_toggle" checked={newLogo} onCheckedChange={setNewLogo} />
           {newLogo && <FilePicker label="Logo" name="logo" accept="image/png,image/jpeg" formats="PNG o JPG" maxKb={1024} />}
-          {state.message && <p className="text-[13px] font-medium text-bad">{state.message}</p>}
         </>
       )}
     </PanelAction>

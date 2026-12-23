@@ -13,6 +13,7 @@ use App\Domain\Marketing\Support\Attribution;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Site\Support\SiteCatalog;
+use App\Domain\Tracking\Support\SiteConversions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -98,6 +99,10 @@ final class CaptureWebLead
 
         if ($open === null) {
             app(CommercialWebhooks::class)->lead('lead.created', $id);
+        }
+
+        if ($origin !== 'contacto') {
+            app(SiteConversions::class)->contact('lead_cotizacion', $id, $email);
         }
 
         return ['code' => $code, 'sla_due_at' => $slaDue->toIso8601String(), 'duplicate' => $open !== null];

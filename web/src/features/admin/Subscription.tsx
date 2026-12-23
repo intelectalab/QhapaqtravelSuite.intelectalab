@@ -34,7 +34,7 @@ export function UsageGrid({ usage, columns = 3 }: { usage: SubscriptionOverview[
     <div className={columns === 3 ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-3 sm:grid-cols-2"}>
       {usage.map((metric, index) => (
         <div key={metric.metric} style={{ animationDelay: `${index * 50}ms` }} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
-          <UsageBar used={metric.used} limit={metric.limit} label={metric.label} unit={metric.unit} note={metric.limit !== null && metric.used >= metric.limit * 0.8 ? (metric.hard ? "Cerca del límite: al llegar se bloquea" : "Cerca del límite") : undefined} />
+          <UsageBar used={metric.used} limit={metric.limit} label={metric.label} unit={metric.unit} note={metric.limit !== null && metric.limit > 0 && metric.used >= metric.limit * 0.8 ? (metric.hard ? "Cerca del límite: al llegar se bloquea" : "Cerca del límite") : undefined} />
         </div>
       ))}
     </div>

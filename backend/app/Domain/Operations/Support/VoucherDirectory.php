@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Operations\Support;
 
 use App\Domain\Iam\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -108,17 +109,14 @@ final class VoucherDirectory
         ];
     }
 
+    public function pendingServiceIds(): Collection
+    {
+        return $this->pendingQuery()->pluck('s.id');
+    }
+
     public function pending(): Collection
     {
-        return DB::table('booking_reservation_services as s')
-            ->join('booking_reservations as r', 'r.id', '=', 's.reservation_id')
-            ->leftJoin('catalog_products as pr', 'pr.id', '=', 's.product_id')
-            ->leftJoin('catalog_providers as p', 'p.id', '=', DB::raw('coalesce(s.provider_id, pr.main_provider_id)'))
-            ->whereNull('r.deleted_at')
-            ->whereNotIn('r.status', ['cancelada', 'borrador', 'completada'])
-            ->whereIn('s.status', ['confirmado', 'completado'])
-            ->where('s.service_kind', '<>', 'libre')
-            ->whereNotExists(fn ($query) => $query->from('ops_vouchers as v')->whereColumn('v.reservation_service_id', 's.id')->whereIn('v.status', ['emitido', 'utilizado']))
+        return $this->pendingQuery()
             ->orderBy('s.service_date')->orderBy('s.service_time')
             ->get(['s.code', 's.name', 's.service_date', 's.service_time', 's.status', 's.service_kind', 's.confirmation_code', 'r.code as reservation_code', 'r.title as reservation_title', 'p.id as provider_id', 'p.name as provider_name'])
             ->map(fn (object $row): array => [
@@ -132,5 +130,18 @@ final class VoucherDirectory
                 'reservation' => ['code' => $row->reservation_code, 'title' => $row->reservation_title],
                 'provider' => $row->provider_id ? ['id' => $row->provider_id, 'name' => $row->provider_name] : null,
             ])->values();
+    }
+
+    private function pendingQuery(): Builder
+    {
+        return DB::table('booking_reservation_services as s')
+            ->join('booking_reservations as r', 'r.id', '=', 's.reservation_id')
+            ->leftJoin('catalog_products as pr', 'pr.id', '=', 's.product_id')
+            ->leftJoin('catalog_providers as p', 'p.id', '=', DB::raw('coalesce(s.provider_id, pr.main_provider_id)'))
+            ->whereNull('r.deleted_at')
+            ->whereNotIn('r.status', ['cancelada', 'borrador', 'completada'])
+            ->whereIn('s.status', ['confirmado', 'completado'])
+            ->where('s.service_kind', '<>', 'libre')
+            ->whereNotExists(fn ($query) => $query->from('ops_vouchers as v')->whereColumn('v.reservation_service_id', 's.id')->whereIn('v.status', ['emitido', 'utilizado']));
     }
 }

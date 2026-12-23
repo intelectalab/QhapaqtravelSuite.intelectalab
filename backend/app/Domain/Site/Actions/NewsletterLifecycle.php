@@ -8,6 +8,7 @@ use App\Domain\Marketing\Support\UnsubscribeConfirmation;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Tracking\Support\SiteConversions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
@@ -53,6 +54,7 @@ final class NewsletterLifecycle
             DB::table('mkt_consents')->where('id', $consent->id)->update(['source' => 'Newsletter del sitio web (doble opt-in confirmado)', 'evidence' => 'Enlace de confirmación abierto · '.$now->format('Y-m-d H:i')]);
             $this->event((string) $consent->id, 'otorgado', 'Confirmación del correo (doble opt-in)', $now);
             $this->audit->log('Suscriptor', (string) $subscriber->email, 'confirmar', after: 'doble opt-in');
+            app(SiteConversions::class)->contact('suscripcion_boletin', (string) $subscriber->id, (string) $subscriber->email, true);
         }
 
         return ['email' => $subscriber->email, 'status' => 'confirmado'];

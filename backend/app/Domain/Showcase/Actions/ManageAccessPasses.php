@@ -157,6 +157,34 @@ final class ManageAccessPasses
         return ['code' => $code, 'status' => 'revocado'];
     }
 
+    public function expire(string $code, Carbon $today): bool
+    {
+        $expired = $this->db()->transaction(function () use ($code, $today): bool {
+            $pass = $this->db()->table('platform_access_passes')->where('code', $code)->where('status', 'activo')->where('ends_on', '<', $today->toDateString())->lock('for no key update')->first();
+
+            if ($pass === null) {
+                return false;
+            }
+
+            $this->db()->table('platform_access_passes')->where('id', $pass->id)->update(['status' => 'vencido', 'expired_on' => $today->toDateString(), 'updated_at' => now()]);
+            $this->db()->table('feature_overrides')->where('tenant_id', $pass->tenant_id)->where('reason', $this->reason($code))->delete();
+            $this->session->log('Pase', $code, 'vencer', 'activo', 'vencido · terminó el '.Carbon::parse($pass->ends_on)->format('d/m/Y'));
+
+            return true;
+        });
+
+        if ($expired) {
+            Entitlements::flush();
+        }
+
+        return $expired;
+    }
+
+    public function close(string $code): void
+    {
+        $this->session->log('Pase', $code, 'cerrar', 'solo lectura', 'agencia suspendida · sin plan');
+    }
+
     public function billing(string $addonCode, array $data, PlatformUser $actor): array
     {
         $addon = $this->db()->table('addons')->where('code', $addonCode)->first() ?? throw ApiException::notFound('El add-on no existe.');

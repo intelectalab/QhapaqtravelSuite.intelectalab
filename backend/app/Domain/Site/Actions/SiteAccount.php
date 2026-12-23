@@ -19,6 +19,7 @@ use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Mail\QueuedMail;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Site\Support\WebClients;
+use App\Domain\Tracking\Support\SiteConversions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -72,6 +73,7 @@ final class SiteAccount
         $this->audit->log('Cuenta web', (string) $user->code, 'registrar', after: "{$email} · cliente {$client?->code}");
         $this->attach($user, $wishlist, $cartToken);
         $this->sendVerification($user);
+        app(SiteConversions::class)->contact('registro_cliente', (string) $user->getKey(), $email, (bool) ($data['newsletter'] ?? false));
 
         return $this->session($user);
     }

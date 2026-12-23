@@ -88,7 +88,7 @@ final class OrderDirectory
 
         return [
             'running' => (clone $orders)->where('status', 'en_ejecucion')->count(),
-            'pending_assignment' => $assignments->where('status', 'pendiente')->count(),
+            'pending_assignment' => $assignments->where('status', 'pendiente')->where('service_date', '>=', $today)->count(),
             'services_today' => $assignments->where('service_date', $today)->count(),
             'services_tomorrow' => $assignments->where('service_date', $tomorrow)->count(),
             'open_incidents' => $incidents->count(),

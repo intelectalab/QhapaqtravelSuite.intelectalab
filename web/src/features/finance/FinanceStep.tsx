@@ -32,9 +32,10 @@ interface FinanceStepProps {
   successToast?: string;
   testId?: string;
   button?: StepButton;
+  submitDisabled?: boolean;
 }
 
-export function FinanceStep({ step, itemKey = "", label, icon, variant = "secondary", title, description, submitLabel, trigger, action = financeStep, children, successToast, testId, button }: FinanceStepProps) {
+export function FinanceStep({ step, itemKey = "", label, icon, variant = "secondary", title, description, submitLabel, trigger, action = financeStep, children, successToast, testId, button, submitDisabled }: FinanceStepProps) {
   const router = useRouter();
   return (
     <PanelAction<StepResult>
@@ -50,6 +51,7 @@ export function FinanceStep({ step, itemKey = "", label, icon, variant = "second
       trigger={button ? (open) => <Button variant={button.variant ?? "secondary"} icon={button.icon} onClick={open} data-testid={button.testId}>{button.label}</Button> : trigger}
       testId={testId}
       successToast={successToast}
+      submitDisabled={submitDisabled}
       onDone={() => router.refresh()}
     >
       {() => (

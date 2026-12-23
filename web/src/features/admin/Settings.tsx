@@ -113,7 +113,7 @@ const PRICE_LIMIT_OPTIONS = [
 
 const PRICING_RULES: { key: "b2b_net_follows_season" | "b2b_pvp_web_rules" | "quote_b2b_agency_rules"; label: string; hint: string; on: string; off: string }[] = [
   { key: "b2b_net_follows_season", label: "El neto de las agencias aliadas sigue la temporada", hint: "Encendido, el neto pactado se multiplica por el factor de la temporada de la fecha, como pide la especificación 16. Apagado, el neto queda fijo todo el año, como en el prototipo.", on: "Sigue la temporada", off: "Fijo todo el año" },
-  { key: "b2b_pvp_web_rules", label: "El precio sugerido de venta lleva las reglas del sitio web", hint: "Encendido, el precio sugerido que ve la agencia aliada suma las reglas de precio dinámico del canal Sitio web. Apagado, es la tarifa pública con su temporada.", on: "Con reglas del sitio", off: "Tarifa pública" },
+  { key: "b2b_pvp_web_rules", label: "El precio sugerido de venta lleva las reglas del sitio web", hint: "Encendido, el precio sugerido que ve la agencia aliada suma las reglas de precio dinámico del canal Sitio web. Apagado, es la tarifa pública con su temporada y el mismo recargo que suba el neto de la agencia.", on: "Con reglas del sitio", off: "Tarifa pública" },
   { key: "quote_b2b_agency_rules", label: "La cotización para una agencia aliada usa las reglas del canal agencias", hint: "Encendido, si el cliente de la cotización es una agencia aliada se aplican las reglas de precio dinámico del canal Agencias, como en la reserva directa. Apagado, usa las reglas internas como cualquier cotización.", on: "Reglas de agencias", off: "Reglas internas" },
 ];
 

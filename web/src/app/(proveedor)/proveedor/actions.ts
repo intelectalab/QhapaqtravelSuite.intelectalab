@@ -73,6 +73,7 @@ export async function observeRoom(id: string, _state: StepResult, form: FormData
 export async function redeemVoucher(_state: StepResult, form: FormData): Promise<StepResult> {
   const body = { ...formValues(form, ["code"]), confirm_future: ["1", "on"].includes(String(form.get("confirm_future") ?? "")) };
   const result = await sendStep("/supplier/vouchers/redeem", "POST", body, "No pudimos validar el voucher.");
+  if (!result.done && result.message === "El recurso no existe.") return { ...result, message: "Ese código no corresponde a un voucher emitido a tu establecimiento. Revísalo e inténtalo otra vez." };
   if (result.done) refresh("/proveedor/vouchers");
   return result;
 }

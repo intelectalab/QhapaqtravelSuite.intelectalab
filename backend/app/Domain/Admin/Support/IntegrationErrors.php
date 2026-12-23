@@ -63,6 +63,19 @@ final class IntegrationErrors
         return class_basename($e).': '.mb_substr($e->getMessage(), 0, 500);
     }
 
+    public static function readable(?string $error): ?string
+    {
+        if ($error === null || $error === '') {
+            return $error;
+        }
+
+        if (preg_match('/SQLSTATE|stack trace|\.php\b/i', $error) === 1) {
+            return 'Error interno de la plataforma. El detalle técnico quedó guardado para soporte.';
+        }
+
+        return preg_replace('/^[A-Z]\w*(?:Exception|Error): /', '', $error);
+    }
+
     private static function nextCode(): string
     {
         $last = DB::table('integration_errors')->where('code', 'like', 'ERR-%')->pluck('code')->map(fn (string $code): int => (int) substr($code, 4))->max() ?? 0;

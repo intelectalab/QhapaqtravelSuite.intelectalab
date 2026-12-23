@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Platform\Support;
 
 use DateTimeInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -35,6 +37,24 @@ final class UsageMeter
         $consolidated = $withMonthly ? (int) $db->table('usage_monthly')->where('tenant_id', $tenantId)->where('metric', $metric)->where('month', $month->toDateString())->value('value') : 0;
 
         return max($counted, $consolidated) + $pending;
+    }
+
+    public static function byTenant(): Collection
+    {
+        $db = DB::connection('pgsql_platform');
+        $month = Carbon::today('America/Lima')->startOfMonth()->toDateString();
+        $sum = fn (Builder $query): Collection => $query->where('day', '>=', $month)->selectRaw('tenant_id, metric, sum(value) as total')->groupBy('tenant_id', 'metric')->get();
+        $shape = fn (Collection $rows, string $column): Collection => $rows->groupBy('tenant_id')->map(fn (Collection $metrics): Collection => $metrics->pluck($column, 'metric')->map(fn (mixed $value): int => (int) $value));
+        $counted = $shape($sum($db->table('usage_counters')), 'total');
+        $pending = $shape($sum($db->table('usage_events')->whereNull('processed_at')), 'total');
+        $consolidated = $shape($db->table('usage_monthly')->where('month', $month)->get(['tenant_id', 'metric', 'value']), 'value');
+
+        return $counted->keys()->merge($pending->keys())->merge($consolidated->keys())->unique()->mapWithKeys(function (string $tenantId) use ($counted, $pending, $consolidated): array {
+            $of = fn (Collection $source): Collection => $source[$tenantId] ?? collect();
+            $metrics = $of($counted)->keys()->merge($of($pending)->keys())->merge($of($consolidated)->keys())->unique();
+
+            return [$tenantId => $metrics->mapWithKeys(fn (string $metric): array => [$metric => max($of($counted)[$metric] ?? 0, $of($consolidated)[$metric] ?? 0) + ($of($pending)[$metric] ?? 0)])];
+        });
     }
 
     public static function exhausted(string $tenantId, string $planId, string $metric, int $more = 1): bool

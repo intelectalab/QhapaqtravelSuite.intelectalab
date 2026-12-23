@@ -128,6 +128,20 @@ it('PVP sugerido: por defecto es la tarifa pública; con el ajuste lleva las reg
         ->and($web['net_unit'])->toBe($base['net_unit']);
 });
 
+it('PVP sugerido: sube con el recargo de agencias y no baja con un descuento', function () {
+    actingAsSeed('U13');
+    $base = h5B2bPrice();
+    h5DynamicRule('PDN-H5-UP', '15.00', ['b2b']);
+    $raised = h5B2bPrice();
+
+    expect($raised['pvp_total'])->toBe(bcmul(h5Times(bcdiv($base['pvp_total'], '2', 2), '1.15'), '2', 2))
+        ->and((float) $raised['margin'])->toBeGreaterThan((float) $base['margin']);
+
+    withinTenant(tenantA(), fn () => DB::table('catalog_dynamic_price_rules')->where('code', 'PDN-H5-UP')->update(['adjust_pct' => '-10.00']));
+    app()->forgetScopedInstances();
+    expect(h5B2bPrice()['pvp_total'])->toBe($base['pvp_total']);
+});
+
 it('cotización para una agencia aliada: por defecto usa las reglas internas; con el ajuste, las del canal agencias', function () {
     actingAsSeed('U01');
     $base = h5QuoteUnit('CLI-0007');

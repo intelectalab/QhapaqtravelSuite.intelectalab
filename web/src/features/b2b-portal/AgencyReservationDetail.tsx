@@ -41,7 +41,7 @@ function PassengerPanel({ code, passenger, docTypes }: { code: string; passenger
         </button>
       )}
     >
-      {(state) => (
+      {() => (
         <>
           <TextField label="Nombre completo" name="full_name" defaultValue={placeholder ? "" : passenger.name} required minLength={3} maxLength={145} />
           <div className="grid gap-3 sm:grid-cols-[140px_minmax(0,1fr)]">
@@ -50,7 +50,6 @@ function PassengerPanel({ code, passenger, docTypes }: { code: string; passenger
           </div>
           <TextField label="Nacionalidad" name="nationality" defaultValue={passenger.nationality ?? ""} maxLength={60} />
           <DateField label="Fecha de nacimiento" name="birth_date" defaultValue={passenger.birth_date} />
-          {state.message && <p className="text-[13px] font-medium text-bad">{state.message}</p>}
         </>
       )}
     </PanelAction>
@@ -70,12 +69,11 @@ function CancelPanel({ reservation, open }: { reservation: AgencyReservation; op
       initial={initial}
       defaultOpen={open}
     >
-      {(state) => (
+      {() => (
         <>
           <p className="rounded-tile bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">Tu ejecutivo revisa la solicitud y te confirma la penalidad según la política del producto. La reserva sigue vigente hasta que la aprobemos.</p>
           <SelectField label="Motivo" name="reason" placeholder="Elige el motivo" options={reservation.cancel.reasons.map((value) => ({ value, label: value }))} />
           <TextArea label="Detalle" name="detail" rows={4} minLength={5} maxLength={500} required placeholder="Cuéntanos qué pasó con el cliente o la fecha" />
-          {state.message && <p className="text-[13px] font-medium text-bad">{state.message}</p>}
         </>
       )}
     </PanelAction>

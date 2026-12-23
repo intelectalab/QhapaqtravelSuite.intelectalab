@@ -27,6 +27,7 @@ use App\Domain\Platform\Support\ProductName;
 use App\Domain\Shared\Data\SensitiveModels;
 use App\Domain\Shared\Outbox\OutboxMessagePublished;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Tracking\Listeners\RecordOrderPurchase;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -61,6 +62,7 @@ final class AppServiceProvider extends ServiceProvider
         Event::listen(PublishOperationalWebhooks::EVENTS, PublishOperationalWebhooks::class);
         Event::listen(SalesTargetClosed::class, CreateTargetBonus::class);
         Event::listen(PaymentApplied::class, SettleInTripOffer::class);
+        Event::listen(PaymentApplied::class, RecordOrderPurchase::class);
         Event::listen(QueueOtaAvailabilityPush::EVENTS, QueueOtaAvailabilityPush::class);
         Event::listen(ReservationCancelled::class, FlagOtaCancellation::class);
         Sanctum::usePersonalAccessTokenModel(AccessToken::class);

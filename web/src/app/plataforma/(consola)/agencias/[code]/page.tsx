@@ -56,7 +56,7 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
         title={tenant.name}
         info={
           <span className="ml-2 flex-none">
-            <StatusBadge status={tenant.status} />
+            {tenant.trial_ended ? <Badge tone="warn">Prueba vencida</Badge> : <StatusBadge status={tenant.status} />}
           </span>
         }
         subtitle={[tenant.code, `${tenant.subdomain}.kipucontrol.com`, tenant.created_at ? `Alta el ${formatDate(tenant.created_at)}` : null].filter(Boolean).join(" · ")}
@@ -79,14 +79,14 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
           <div>
             <p className="text-[13px] font-medium text-white/70">Ingreso mensual</p>
             <p className="mt-1 text-[40px] font-bold leading-none tracking-[-0.03em]">{formatMoney(tenant.mrr)}</p>
-            <p className="mt-2 text-[13.5px] text-white/75">{tenant.status === "prueba" && tenant.trial_ends_at ? `En prueba hasta el ${formatDate(tenant.trial_ends_at)}` : `${formatMoney(Number(tenant.mrr) * 12)} al año`}</p>
+            <p className="mt-2 text-[13.5px] text-white/75">{tenant.status === "prueba" && tenant.trial_ends_at ? tenant.trial_ended ? `La prueba terminó el ${formatDate(tenant.trial_ends_at)} · cuenta en solo lectura` : `En prueba hasta el ${formatDate(tenant.trial_ends_at)}` : `${formatMoney(Number(tenant.mrr) * 12)} al año`}</p>
             <div className="mt-5 flex flex-wrap gap-2">
               {tenant.plan && (
                 <Link href={`/plataforma/planes/${tenant.plan.code}`} className="rounded-full transition hover:brightness-110">
                   <HeroChip icon={<Ticket size={14} />}>Plan {tenant.plan.name}</HeroChip>
                 </Link>
               )}
-              {tenant.subscription && tenant.subscription.status !== "trialing" && (
+              {tenant.subscription && tenant.subscription.status !== "trialing" && !tenant.trial_ended && (
                 <HeroChip icon={<CalendarClock size={14} />}>
                   Pago {CYCLE_LABEL[tenant.subscription.cycle].toLowerCase()} · renueva el {formatDate(tenant.subscription.period_end)}
                 </HeroChip>

@@ -5,6 +5,7 @@ import { RowIcon } from "@/components/table/RowActions";
 import { BlockedNotice } from "@/components/ui/BlockedNotice";
 import { Button } from "@/components/ui/Button";
 import { PanelAction } from "@/components/ui/PanelAction";
+import { actionNotice } from "@/lib/actionNotice";
 import type { ConsoleResult } from "@/lib/server/platformConsole";
 import { useConsoleReadOnly } from "./ConsoleReadOnly";
 
@@ -44,7 +45,7 @@ export function ConsoleAction({ id, label, icon, title, description, submitLabel
       action={action}
       initial={initial}
       submitDisabled={blocked !== null}
-      successToast={(state) => state.notice ?? "Cambios guardados."}
+      successToast={(state) => state.notice ?? actionNotice(submitLabel)}
       trigger={
         rowTone
           ? (open) => <RowIcon tone={rowTone} label={label} icon={icon} onClick={open} />

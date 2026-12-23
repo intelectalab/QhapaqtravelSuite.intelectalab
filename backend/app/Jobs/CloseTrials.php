@@ -71,7 +71,7 @@ final class CloseTrials extends PlatformJob
                 continue;
             }
 
-            if (! ReadOnlyWindow::expired($trial, $today)) {
+            if (! ReadOnlyWindow::expired($trial, $today) || ReadOnlyWindow::pass((string) $trial->tenant_id, $today) !== null) {
                 continue;
             }
 

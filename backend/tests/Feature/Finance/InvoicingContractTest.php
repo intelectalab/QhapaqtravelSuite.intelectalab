@@ -46,7 +46,7 @@ it('getFinanceReceivablesInvoiceDraft propone boleta, importe y domicilio según
         ->and($draft['amount'])->toBe('1896.66')
         ->and($draft['maximum'])->toBe('1896.66')
         ->and($draft['domiciled'])->toBeTrue();
-    expect($this->getJson('/api/v1/finance/receivables/CXC-00713/invoice-draft')->json('data.amount'))->toBe('400.00');
+    expect($this->getJson('/api/v1/finance/receivables/CXC-00713/invoice-draft')->json('data.amount'))->toBe('510.00');
 });
 
 it('financeInvoicesValidate revisa RUC, documento de boleta e importe máximo', function () {

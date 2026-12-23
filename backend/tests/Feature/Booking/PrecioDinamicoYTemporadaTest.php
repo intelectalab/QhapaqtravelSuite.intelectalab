@@ -179,7 +179,7 @@ it('portal B2B: el neto sale del motor con la regla de agencias y la reserva con
     $quote = $this->postJson('/api/v1/b2b/reservations/quote-price', $body)->assertOk()->json('data');
     expect($quote['net_unit'])->toBe(pdtTimes($base['net_list'], '1.10'))
         ->and($quote['net_total'])->toBe(bcmul($quote['net_unit'], '2', 2))
-        ->and($quote['pvp_total'])->toBe($base['pvp_total'])
+        ->and($quote['pvp_total'])->toBe(bcmul(pdtTimes(bcdiv($base['pvp_total'], '2', 2), '1.10'), '2', 2))
         ->and($quote['pricing']['dynamic']['rules'][0]['code'])->toBe('PDN-T08');
 
     $card = collect($this->getJson('/api/v1/b2b/catalog')->assertOk()->json('data.products'))->firstWhere('code', 'CUS-HUM-FD');

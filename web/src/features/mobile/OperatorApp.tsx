@@ -58,6 +58,7 @@ export function OperatorPhone({ preview }: { preview: OperatorDay }) {
       footer={<AppTabBar active="day" items={[{ id: "day", label: "Mi día", icon: <Home size={16} /> }, { id: "list", label: "Servicios", icon: <ListChecks size={16} /> }, { id: "alerts", label: "Incidencias", icon: <TriangleAlert size={16} /> }, { id: "sync", label: "Sincronizar", icon: <RefreshCw size={16} /> }]} />}
     >
       <p className="text-[12px] font-semibold text-fg-3">{formatDate(preview.date, "long")}</p>
+      {preview.date !== preview.today && <p className="mt-0.5 text-[12px] text-warn">Este no es el día de hoy.</p>}
       <p className="text-[20px] font-bold tracking-tight">{who ? `Hola, ${who.name.split(" ")[0]}` : "Servicios del día"}</p>
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[

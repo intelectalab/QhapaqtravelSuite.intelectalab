@@ -52,7 +52,9 @@ final class RenewSubscriptions extends PlatformJob
             ->get(['s.status', 's.tenant_id', 's.trial_ends_at', 's.current_period_end']);
 
         foreach ($closed as $subscription) {
-            if (! ReadOnlyWindow::expired($subscription, Carbon::parse($today, 'America/Lima'))) {
+            $day = Carbon::parse($today, 'America/Lima');
+
+            if (! ReadOnlyWindow::expired($subscription, $day) || ReadOnlyWindow::pass((string) $subscription->tenant_id, $day) !== null) {
                 continue;
             }
 

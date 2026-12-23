@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Support;
 
+use App\Domain\Admin\Support\IntegrationErrors;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -57,7 +58,7 @@ final class PlatformOperations
                 'last_run_at' => $job->last_run_at ? Carbon::parse($job->last_run_at)->toIso8601String() : null,
                 'next_run_at' => $job->next_run_at ? Carbon::parse($job->next_run_at)->toIso8601String() : null,
                 'last_status' => $job->last_status,
-                'last_result' => $job->last_result,
+                'last_result' => IntegrationErrors::readable($job->last_result),
                 'runnable' => class_exists((string) $job->job_class),
                 'runs' => $this->runs($runs->get($job->id, collect())),
             ])->values(),
@@ -72,7 +73,7 @@ final class PlatformOperations
                     'ref' => $error->ref_code,
                     'target' => $error->target,
                     'connection' => IntegrationConnections::for((string) $error->target, $error->source === 'integration' ? ($kinds["{$error->tenant_id}|{$error->ref_code}"] ?? null) : null),
-                    'error' => $error->error,
+                    'error' => IntegrationErrors::readable($error->error),
                     'class' => $error->error_class,
                     'attempt' => (int) $error->attempt,
                     'max_attempts' => (int) $error->max_attempts,

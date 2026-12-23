@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Finance\Actions;
 
 use App\Domain\Finance\Support\Consolidation;
+use App\Domain\Finance\Support\InvoiceDirectory;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -109,7 +110,7 @@ final class PeriodCloseWorkflow
         $observed = DB::table('fin_invoices')->where('period', $period)->where('status', 'observado')->count();
         $uninvoiced = DB::table('fin_payments as p')->join('fin_payment_applications as a', 'a.payment_id', '=', 'p.id')
             ->where('p.status', 'aplicado')->whereBetween('p.paid_on', [$from, $to])->whereNull('a.reversed_at')
-            ->whereNotExists(fn ($query) => $query->from('fin_invoices as i')->whereColumn('i.receivable_id', 'a.receivable_id')->whereNotIn('i.status', ['rechazado', 'anulado']))
+            ->whereIn('a.receivable_id', app(InvoiceDirectory::class)->collectedToInvoice()->pluck('id'))
             ->distinct()->count('a.receivable_id');
         $reversals = DB::table('fin_payments as p')->where('p.status', 'revertido')->whereBetween('p.reverted_at', ["{$from} 00:00:00", "{$to} 23:59:59"])
             ->whereExists(fn ($query) => $query->from('fin_invoices as i')->whereColumn('i.reservation_id', 'p.reservation_id')->whereIn('i.doc_type', ['01', '03'])->whereNotIn('i.status', ['rechazado', 'anulado']))

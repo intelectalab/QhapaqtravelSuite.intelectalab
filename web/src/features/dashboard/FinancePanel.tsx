@@ -4,7 +4,7 @@ import { SimpleTable } from "@/components/ui/SimpleTable";
 import { TintTile } from "@/components/ui/Tinted";
 import type { FinanceData } from "@/lib/dashboard";
 import { capitalize, formatMoney, formatPercent } from "@/lib/format";
-import { HBars, MaybeLink, PanelCard, PanelLink, RowList, SubHeading, shortDate, type CanOpen } from "./DashboardBlocks";
+import { HBars, MaybeLink, PanelCard, PanelLink, RowList, SubHeading, TileLink, shortDate, type CanOpen } from "./DashboardBlocks";
 import { closedMonths, money, plural } from "./panelFormat";
 import { TrendBars } from "./TrendBars";
 
@@ -25,7 +25,9 @@ export function FinancePanel({ data, can }: { data: FinanceData; can: CanOpen })
       <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <TintTile icon={Wallet} label={`Caja de ${data.month}`} value={money(kpis.cash.amount)} note={plural(kpis.cash.count, "cobro validado", "cobros validados")} info={<p>Pagos confirmados o aplicados con fecha de pago en el mes, en soles al tipo de cambio de cada pago.</p>} />
         <TintTile icon={Receipt} label="Por cobrar" value={money(kpis.receivable.open)} note={kpis.receivable.overdue_count > 0 ? `${kpis.receivable.overdue_count} vencidas · ${money(kpis.receivable.overdue)}` : "Nada vencido"} info={<p>Saldo de las cuentas por cobrar que no están pagadas ni canceladas. Debajo, las que ya pasaron su vencimiento.</p>} />
-        <TintTile icon={CreditCard} label="Pagos por validar" value={kpis.to_validate.count} note={kpis.to_validate.count > 0 ? money(kpis.to_validate.amount) : "Todo validado"} info={<p>Pagos reportados por asesores, clientes o agencias que siguen pendientes. No reducen la deuda hasta que se validan.</p>} />
+        <TileLink href="/finanzas/pagos" can={can}>
+          <TintTile icon={CreditCard} label="Pagos por validar" value={kpis.to_validate.count} note={kpis.to_validate.count > 0 ? money(kpis.to_validate.amount) : "Todo validado"} info={<p>Pagos reportados por asesores, clientes o agencias que siguen pendientes. No reducen la deuda hasta que se validan.</p>} />
+        </TileLink>
         <TintTile icon={HandCoins} label="Por pagar a 7 días" value={money(kpis.payables.amount)} note={plural(kpis.payables.count, "documento", "documentos")} info={<p>Saldo de las cuentas por pagar a proveedores que vencen en los próximos 7 días, incluidas las ya vencidas.</p>} />
         <TintTile icon={Percent} label="Margen bruto del mes" value={kpis.margin.value === null ? "—" : formatPercent(kpis.margin.value)} note={kpis.margin.previous === null ? "Sin mes anterior" : `${formatPercent(kpis.margin.previous)} el mes anterior`} info={<p>Ventas del mes menos el costo de sus servicios no cancelados, dividido entre las ventas.</p>} />
       </section>

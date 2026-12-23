@@ -292,7 +292,7 @@ export function DataTable<T>({
           <div className="p-3.5 max-md:px-0" data-testid={`table-view:${view.id}`}>{view.render(visible)}</div>
         ) : visible.length === 0 ? (
           <div data-testid="table-empty">
-            <EmptyState icon={<SearchX size={22} />} title={emptyTitle} description="Prueba con otra búsqueda o quita algún filtro." />
+            <EmptyState icon={<SearchX size={22} />} title={emptyTitle} description={rows.length === 0 ? "Los registros aparecerán aquí cuando existan." : "Prueba con otra búsqueda o quita algún filtro."} />
           </div>
         ) : (
           <>

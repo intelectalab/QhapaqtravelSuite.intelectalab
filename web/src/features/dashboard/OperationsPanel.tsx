@@ -17,7 +17,7 @@ export function OperationsPanel({ data, can }: { data: OperationsData; can: CanO
         <TintTile icon={ClipboardList} label="Servicios hoy y mañana" value={kpis.soon.services} note={plural(kpis.soon.pax, "pasajero", "pasajeros")} info={<p>Servicios con proveedor, no cancelados, de reservas vigentes, con fecha hoy o mañana.</p>} />
         <TintTile icon={Building2} label="Sin confirmar por proveedor" value={kpis.unconfirmed.services} note={plural(kpis.unconfirmed.providers, "proveedor", "proveedores")} info={<p>Servicios próximos solicitados, pendientes o rechazados por el proveedor.</p>} />
         <TintTile icon={Truck} label="Asignaciones pendientes" value={kpis.assignments.pending} note={`${kpis.assignments.within3} en 3 días o menos`} info={<p>Asignaciones de órdenes operativas abiertas que aún no tienen guía, conductor o vehículo confirmados.</p>} />
-        <TintTile icon={Ticket} label="Vouchers por emitir" value={kpis.vouchers.to_issue} note="Servicios confirmados" info={<p>Servicios próximos confirmados por el proveedor que todavía no tienen un voucher vigente.</p>} />
+        <TintTile icon={Ticket} label="Vouchers por emitir" value={kpis.vouchers.to_issue} note="Servicios confirmados" info={<p>Servicios próximos confirmados por el proveedor que todavía no tienen un voucher vigente. Los de fechas pasadas se ven en Vouchers.</p>} />
         <TintTile icon={TriangleAlert} label="Incidencias abiertas" value={kpis.incidents.open} note={kpis.incidents.by_severity.map((row) => `${row.count} ${statusLabel(row.severity).toLowerCase()}`).join(" · ") || "Ninguna"} info={<p>Incidencias que no están resueltas ni cerradas, por severidad.</p>} />
       </section>
 

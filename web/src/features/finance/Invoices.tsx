@@ -322,7 +322,7 @@ const DOC_OPTIONS = [
   { value: "SIN_DOC", label: "Sin documento" },
 ];
 
-function IssueInvoiceFields({ code }: { code: string }) {
+function IssueInvoiceFields({ code, onReady }: { code: string; onReady: (ready: boolean) => void }) {
   const [draft, setDraft] = useState<InvoiceDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
@@ -336,6 +336,7 @@ function IssueInvoiceFields({ code }: { code: string }) {
         setError(result.message);
         if (!result.draft) return;
         setDraft(result.draft);
+        onReady(true);
         setForm({ receivable_id: code, doc_type: result.draft.doc_type, customer_doc_type: result.draft.customer_doc_type, customer_doc_number: result.draft.customer_doc_number, customer_name: result.draft.customer_name, domiciled: result.draft.domiciled ? "1" : "0", amount: result.draft.amount, description: result.draft.description, fx_rate: result.draft.fx_rate ?? "" });
       })
       .catch(() => {
@@ -343,8 +344,9 @@ function IssueInvoiceFields({ code }: { code: string }) {
       });
     return () => {
       alive = false;
+      onReady(false);
     };
-  }, [code]);
+  }, [code, onReady]);
 
   useEffect(() => {
     if (!form.receivable_id) return;
@@ -400,27 +402,29 @@ function IssueInvoiceFields({ code }: { code: string }) {
 }
 
 export function IssueInvoiceAction({ code, trigger, button }: { code: string; trigger?: (open: () => void) => ReactNode; button?: StepButton }) {
+  const [ready, setReady] = useState(false);
   return (
-    <FinanceStep button={button} step="invoice_issue" itemKey={code} label="Emitir comprobante" title="Emitir comprobante" description="Se numera con la serie del tipo elegido y se envía al OSE. La respuesta llega en segundos." submitLabel="Validar y emitir" successToast="Comprobante enviado al OSE. Su estado se actualiza en segundos." trigger={trigger ?? ((open) => <Button size="sm" variant="secondary" icon={<FilePlus2 size={15} />} onClick={open} data-testid={`invoice-issue:${code}`}>Emitir</Button>)}>
-      <IssueInvoiceFields code={code} />
+    <FinanceStep button={button} step="invoice_issue" itemKey={code} submitDisabled={!ready} label="Emitir comprobante" title="Emitir comprobante" description="Se numera con la serie del tipo elegido y se envía al OSE. La respuesta llega en segundos." submitLabel="Validar y emitir" successToast="Comprobante enviado al OSE. Su estado se actualiza en segundos." trigger={trigger ?? ((open) => <Button size="sm" variant="secondary" icon={<FilePlus2 size={15} />} onClick={open} data-testid={`invoice-issue:${code}`}>Emitir</Button>)}>
+      <IssueInvoiceFields code={code} onReady={setReady} />
     </FinanceStep>
   );
 }
 
-function IssueAnyFields({ options }: { options: InvoiceInvoiceable[] }) {
+function IssueAnyFields({ options, onReady }: { options: InvoiceInvoiceable[]; onReady: (ready: boolean) => void }) {
   const [code, setCode] = useState("");
   return (
     <>
       <SelectField label="Cuenta por cobrar" name="pick_receivable" options={options.map((option) => ({ value: option.value, label: option.label, hint: option.hint }))} defaultValue="" onChange={setCode} placeholder="Busca por código o cliente" searchable hint="Incluye anticipos sin cobrar y cargos puntuales con importe pendiente de facturar." />
-      {code ? <IssueInvoiceFields key={code} code={code} /> : <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-3">Elige la cuenta por cobrar para preparar el comprobante.</p>}
+      {code ? <IssueInvoiceFields key={code} code={code} onReady={onReady} /> : <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-3">Elige la cuenta por cobrar para preparar el comprobante.</p>}
     </>
   );
 }
 
 export function IssueAnyInvoiceAction({ options }: { options: InvoiceInvoiceable[] }) {
+  const [ready, setReady] = useState(false);
   return (
-    <FinanceStep step="invoice_issue" itemKey="libre" label="Emitir comprobante" icon={<FilePlus2 size={16} />} variant="primary" title="Emitir comprobante" description="Para cualquier cuenta por cobrar con importe pendiente de facturar. Se numera con la serie del tipo elegido y se envía al OSE." submitLabel="Validar y emitir" successToast="Comprobante enviado al OSE. Su estado se actualiza en segundos.">
-      {options.length === 0 ? <p className="text-[13px] text-fg-3">No hay cuentas por cobrar con importe pendiente de facturar.</p> : <IssueAnyFields options={options} />}
+    <FinanceStep step="invoice_issue" itemKey="libre" submitDisabled={!ready} label="Emitir comprobante" icon={<FilePlus2 size={16} />} variant="primary" title="Emitir comprobante" description="Para cualquier cuenta por cobrar con importe pendiente de facturar. Se numera con la serie del tipo elegido y se envía al OSE." submitLabel="Validar y emitir" successToast="Comprobante enviado al OSE. Su estado se actualiza en segundos.">
+      {options.length === 0 ? <p className="text-[13px] text-fg-3">No hay cuentas por cobrar con importe pendiente de facturar.</p> : <IssueAnyFields options={options} onReady={setReady} />}
     </FinanceStep>
   );
 }

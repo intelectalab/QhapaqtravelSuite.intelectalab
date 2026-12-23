@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reports\Support\Dashboards;
 
+use App\Domain\Operations\Support\VoucherDirectory;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +12,7 @@ final class OperationsPanel
 {
     private const UNCONFIRMED = ['solicitado', 'pendiente', 'rechazado'];
 
-    public function __construct(private readonly PanelData $data) {}
+    public function __construct(private readonly PanelData $data, private readonly VoucherDirectory $vouchers) {}
 
     public function build(): array
     {
@@ -22,7 +23,7 @@ final class OperationsPanel
         $soon = $upcoming->filter(fn (object $row): bool => (string) $row->service_date <= $tomorrow)->values();
         $unconfirmed = $upcoming->filter(fn (object $row): bool => in_array($row->status, self::UNCONFIRMED, true));
         $assignments = $this->pendingAssignments($today);
-        $vouchers = $this->vouchersToIssue($upcoming);
+        $vouchers = $this->vouchersToIssue($today);
         $incidents = $this->data->openIncidents();
         $soonAssignments = $this->assignmentsFor($soon->pluck('id'));
         $orders = $this->ordersFor($soon->pluck('reservation'));
@@ -71,12 +72,11 @@ final class OperationsPanel
             ]);
     }
 
-    private function vouchersToIssue(Collection $upcoming): Collection
+    private function vouchersToIssue(string $today): Collection
     {
-        $confirmed = $upcoming->where('status', 'confirmado');
-        $issued = DB::table('ops_vouchers')->whereIn('reservation_service_id', $confirmed->pluck('id'))->where('status', '<>', 'anulado')->pluck('reservation_service_id')->flip();
+        $pending = $this->vouchers->pendingServiceIds()->flip();
 
-        return $confirmed->reject(fn (object $row): bool => $issued->has($row->id))->values();
+        return $this->data->services($today, '9999-12-31')->filter(fn (object $row): bool => $pending->has($row->id))->values();
     }
 
     private function assignmentsFor(Collection $serviceIds): array

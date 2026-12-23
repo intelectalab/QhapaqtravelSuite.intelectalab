@@ -19,6 +19,20 @@ final class PlatformAccess
         ];
     }
 
+    public static function opens(?PlatformUser $user, string $href): bool
+    {
+        if ($user === null) {
+            return true;
+        }
+
+        $path = strtok($href, '?#');
+        $required = collect((array) config('access.platform_routes'))
+            ->filter(fn (array $permissions, string $route): bool => $path === $route || str_starts_with((string) $path, $route.'/'))
+            ->sortByDesc(fn (array $permissions, string $route): int => strlen($route))->first();
+
+        return $required !== null && array_intersect($required, $user->platformPermissions()) !== [];
+    }
+
     public static function grantsFor(?string $route): array
     {
         if ($route === null) {

@@ -192,8 +192,7 @@ final class InvoiceDirectory
 
     private function invoicedByReceivable(): Collection
     {
-        return DB::table('fin_invoices')->whereNotIn('status', self::VOID)->whereNotNull('receivable_id')->get(['receivable_id', 'doc_type', 'total_amount'])
-            ->groupBy('receivable_id')->map(fn (Collection $items): BigDecimal => $items->reduce(fn (BigDecimal $sum, object $row): BigDecimal => $row->doc_type === '07' ? $sum->minus(Decimal::of($row->total_amount)) : $sum->plus(Decimal::of($row->total_amount)), BigDecimal::zero()));
+        return InvoicedAmounts::byReceivable();
     }
 
     private static function leftToInvoice(mixed $ceiling, ?BigDecimal $invoiced): BigDecimal
@@ -210,16 +209,21 @@ final class InvoiceDirectory
 
     private function pendingReceivables(): array
     {
+        return $this->collectedToInvoice()->map(fn (array $row): array => collect($row)->except(['id', 'fx_rate'])->all())->all();
+    }
+
+    public function collectedToInvoice(): Collection
+    {
         $invoiced = $this->invoicedByReceivable();
 
         return DB::table('fin_receivables as x')->join('booking_reservations as b', 'b.id', '=', 'x.reservation_id')->join('crm_clients as c', 'c.id', '=', 'x.client_id')
             ->whereNull('x.deleted_at')->where('x.status', '<>', 'cancelada')->where('x.paid_amount', '>', 0)
-            ->orderBy('x.code')->get(['x.id', 'x.code', 'x.concept', 'x.amount', 'x.paid_amount', 'x.currency', 'b.code as reservation_code', 'c.name as client_name'])
+            ->orderBy('x.code')->get(['x.id', 'x.code', 'x.concept', 'x.amount', 'x.paid_amount', 'x.currency', 'x.fx_rate', 'b.code as reservation_code', 'c.name as client_name'])
             ->map(function (object $row) use ($invoiced): ?array {
                 $pending = self::leftToInvoice($row->paid_amount, $invoiced[$row->id] ?? null);
 
-                return $pending->isGreaterThan('0.5') ? ['code' => $row->code, 'concept' => $row->concept, 'client' => $row->client_name, 'reservation' => $row->reservation_code, 'currency' => $row->currency, 'paid' => (string) $row->paid_amount, 'pending' => (string) $pending] : null;
-            })->filter()->values()->all();
+                return $pending->isGreaterThan('0.5') ? ['id' => $row->id, 'fx_rate' => $row->fx_rate, 'code' => $row->code, 'concept' => $row->concept, 'client' => $row->client_name, 'reservation' => $row->reservation_code, 'currency' => $row->currency, 'paid' => (string) $row->paid_amount, 'pending' => (string) $pending] : null;
+            })->filter()->values();
     }
 
     private function invoiceableReceivables(): array
@@ -244,11 +248,6 @@ final class InvoiceDirectory
 
     public function uninvoiced(): float
     {
-        $collected = DB::table('fin_payments')->where('status', 'aplicado')->where('kind', 'cobro')->get(['reservation_id', 'amount', 'currency', 'fx_rate'])
-            ->groupBy('reservation_id')->map(fn ($items): float => $items->sum(fn (object $row): float => $this->money->pen($row->amount, $row->currency, $row->fx_rate)));
-        $invoiced = DB::table('fin_invoices')->whereIn('doc_type', ['01', '03'])->whereNotIn('status', self::VOID)->get(['reservation_id', 'total_amount', 'currency', 'fx_rate'])
-            ->groupBy('reservation_id')->map(fn ($items): float => $items->sum(fn (object $row): float => $this->money->pen($row->total_amount, $row->currency, $row->fx_rate)));
-
-        return round($collected->map(fn (float $pen, string $reservation): float => max(0, $pen - ($invoiced[$reservation] ?? 0)))->filter(fn (float $gap): bool => $gap > 0.5)->sum(), 2);
+        return round($this->collectedToInvoice()->sum(fn (array $row): float => $this->money->pen($row['pending'], $row['currency'], $row['fx_rate'])), 2);
     }
 }

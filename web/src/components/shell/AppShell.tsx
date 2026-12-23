@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
     >
       <main className="relative w-full flex-1 px-4 pb-12 sm:px-6 xl:px-8">
-        {!allows(pathname) ? <NoAccess home={home} path={pathname} permissions={requiredFor(pathname)} requestable={navigation === "agency"} /> : locked ? <FeatureLocked feature={locked} home={home} canManagePlan={allows("/admin/suscripcion")} /> : children}
+        {!allows(pathname) ? <NoAccess home={home} path={pathname} permissions={requiredFor(pathname)} requestable={navigation === "agency"} platform={navigation === "platform"} /> : locked ? <FeatureLocked feature={locked} home={home} canManagePlan={allows("/admin/suscripcion")} /> : children}
       </main>
     </ShellFrame>
   );

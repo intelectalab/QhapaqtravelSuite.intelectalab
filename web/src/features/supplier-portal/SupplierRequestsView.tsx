@@ -86,7 +86,7 @@ export function SupplierRequestsView({ data, contact }: { data: SupplierRequests
           <RowIcon tone="view" label="Ver solicitud" href={`/proveedor/solicitudes/${row.code}`} />
           {(row.state === "por_responder" || row.state === "alternativa_propuesta") && (
             <>
-              <ConfirmPanel row={row} contact={contact} asIcon />
+              <ConfirmPanel row={row} contact={contact} today={data.today} asIcon />
               <RejectPanel row={row} reasons={data.reasons} today={data.today} asIcon />
               {row.state === "por_responder" && <AlternativePanel row={row} kinds={data.alternative_kinds} catalog={data.catalog} today={data.today} asIcon />}
             </>

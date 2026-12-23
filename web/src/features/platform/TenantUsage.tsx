@@ -26,7 +26,7 @@ export function TenantUsage({ tenant }: { tenant: TenantDetail }) {
             const info = PLAN_LIMITS.find((item) => item.metric === metric.metric);
             return (
               <div key={metric.metric} style={{ animationDelay: `${index * 50}ms` }} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
-                <UsageBar used={metric.used} limit={metric.limit} label={info?.label ?? metric.metric} unit={info?.unit ?? ""} note={metric.limit !== null && metric.limit > 0 && metric.used >= metric.limit ? "Llegó al límite del plan" : metric.limit !== null && metric.used >= metric.limit * 0.8 ? "Cerca del límite" : undefined} />
+                <UsageBar used={metric.used} limit={metric.limit} label={info?.label ?? metric.metric} unit={info?.unit ?? ""} note={metric.limit !== null && metric.limit > 0 && metric.used >= metric.limit ? "Llegó al límite del plan" : metric.limit !== null && metric.limit > 0 && metric.used >= metric.limit * 0.8 ? "Cerca del límite" : undefined} />
               </div>
             );
           })}

@@ -180,7 +180,7 @@ export interface AccountingData {
   observed: { number: string; detail: string | null }[];
   invoices: { number: string; type: string; client: string; date: string; total: number; currency: string; credit: boolean; status: string }[];
   close: { period: string; label: string; status: string; done: number; total: number; checks: { label: string; ok: boolean; manual: boolean }[] };
-  undocumented: { code: string; method: string; reservation: string | null; date: string; amount: number; currency: string }[];
+  undocumented: { code: string; method: string; reservation: string | null; date: string | null; amount: number; currency: string }[];
   receivables: { code: string; client: string; concept: string | null; due: string; overdue: boolean; balance: number; currency: string; status: string }[];
 }
 

@@ -163,6 +163,11 @@ final class PlatformAudit
 
         if (str_contains((string) $event->entity_id, '@')) {
             [$key, $target] = explode('@', (string) $event->entity_id, 2);
+
+            if (! isset($lookups['tenants'][$target]) && str_contains($target, '.')) {
+                return (string) $event->entity_id;
+            }
+
             $label = $event->entity === 'Feature flag' ? ($lookups['features'][$key] ?? $key) : $key;
 
             return $label.' · '.($lookups['tenants'][$target]['name'] ?? ucfirst($target));

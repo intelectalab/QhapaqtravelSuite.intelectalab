@@ -69,7 +69,7 @@ export function CouponFormAction({ coupon, plans }: { coupon?: Coupon; plans: Pl
       action={saveCoupon}
       fields={coupon ? { original: coupon.code } : {}}
     >
-      {!coupon && <TextField label="Código" name="code" required minLength={4} maxLength={20} pattern="[A-Za-z0-9_\-]{4,20}" placeholder="VERANO26" hint="De 4 a 20 letras, números o guiones. Se guarda en mayúsculas." className="uppercase" />}
+      {!coupon && <TextField label="Código" name="code" required minLength={4} maxLength={20} pattern="[A-Za-z0-9_\-]{4,20}" placeholder="VERANO26" hint="De 4 a 20 letras, números o guiones. Se guarda en mayúsculas." />}
       <ChoiceGroup
         label="Tipo de descuento"
         name="type"

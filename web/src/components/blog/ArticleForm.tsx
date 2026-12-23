@@ -116,8 +116,8 @@ export function ArticleForm({ formId, action, hidden, title, titleLimits, summar
             onChange={(event) => setSummaryText(event.target.value)}
             hint={
               <span className="flex justify-between gap-3">
-                <span>{summary.hint}</span>
-                <span className={cn("font-mono", summaryText.length > summary.maxLength * 0.95 && "text-warn")}>{summaryText.length}/{summary.maxLength}</span>
+                <span>{summary.minLength ? `Mínimo ${summary.minLength} caracteres. ` : ""}{summary.hint}</span>
+                <span className={cn("font-mono", (summaryText.length > summary.maxLength * 0.95 || (summaryText.length > 0 && summaryText.trim().length < (summary.minLength ?? 0))) && "text-warn")}>{summaryText.length}/{summary.maxLength}</span>
               </span>
             }
           />

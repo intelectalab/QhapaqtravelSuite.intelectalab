@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Showcase\Support;
 
+use App\Domain\Platform\Support\ReadOnlyWindow;
 use App\Domain\Shared\Money\Decimal;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -72,7 +73,7 @@ final class AccessPassDirectory
                     'price_once' => $a->price_once === null ? null : Decimal::toApi(Decimal::money($a->price_once)),
                     'price_month' => $a->billing_mode === 'unico' || $a->price_month === null ? null : Decimal::toApi(Decimal::money($a->price_month)),
                 ])->values()->all(),
-            'rules' => ['max_days' => ShowcaseRules::PASS_MAX_DAYS, 'default_days' => 30, 'default_price' => '149.00', 'read_only_days' => 15],
+            'rules' => ['max_days' => ShowcaseRules::PASS_MAX_DAYS, 'default_days' => 30, 'default_price' => '149.00', 'read_only_days' => ReadOnlyWindow::PASS_DAYS],
         ];
     }
 

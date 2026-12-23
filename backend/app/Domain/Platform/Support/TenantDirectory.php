@@ -89,9 +89,9 @@ final class TenantDirectory
             'users' => (float) $summary['users'],
             'sedes' => (float) $summary['sedes'],
             'storage_gb' => round(((int) $tenant->storage_used_bytes) / 1024 ** 3, 4),
-            'reservations_month' => (float) UsageMeter::used($tenantId, 'reservations_month'),
-            'whatsapp_month' => (float) UsageMeter::used($tenantId, 'whatsapp_month'),
-            'email_month' => (float) UsageMeter::used($tenantId, 'email_month'),
+            'reservations_month' => (float) UsageMeter::used($tenantId, 'reservations_month', true),
+            'whatsapp_month' => (float) UsageMeter::used($tenantId, 'whatsapp_month', true),
+            'email_month' => (float) UsageMeter::used($tenantId, 'email_month', true),
             'api_calls_month' => (float) app(ApiQuota::class)->used($tenantId),
         ];
 
@@ -148,6 +148,7 @@ final class TenantDirectory
             'sedes' => DB::connection(self::CONNECTION)->table('iam_sedes')->whereNull('deleted_at')
                 ->selectRaw('tenant_id, count(*) as total')->groupBy('tenant_id')->pluck('total', 'tenant_id')->all(),
             'plans' => Plan::on(self::CONNECTION)->get()->keyBy('id'),
+            'trialing' => DB::connection(self::CONNECTION)->table('subscriptions')->where('status', 'trialing')->pluck('tenant_id', 'tenant_id')->all(),
             'mrr' => app(BillingMetrics::class)->subscriptions()->whereIn('status', BillingMetrics::BILLABLE)->pluck('mrr', 'tenant_id')->all(),
         ];
     }
@@ -173,6 +174,7 @@ final class TenantDirectory
             'mrr' => number_format((float) ($counts['mrr'][$tenant->getKey()] ?? 0), 2, '.', ''),
             'storage_used_bytes' => $tenant->storage_used_bytes,
             'trial_ends_at' => $tenant->trial_ends_at?->toIso8601String(),
+            'trial_ended' => $tenant->status === 'prueba' && ! isset($counts['trialing'][$tenant->getKey()]),
             'suspend_reason' => $tenant->suspend_reason,
             'suspended_at' => $tenant->suspended_at?->toIso8601String(),
             'created_at' => $tenant->created_at?->toIso8601String(),

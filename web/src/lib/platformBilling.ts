@@ -352,12 +352,12 @@ export interface TenantHealthOverview {
 
 export interface PlatformHomeOverview {
   tenants: { active: number; trial: number; suspended: number; total: number; users: number };
-  mrr: number;
-  arr: number;
-  arpa: number;
+  mrr: number | null;
+  arr: number | null;
+  arpa: number | null;
   mrr_change: number | null;
   series: { month: string; mrr: number }[];
-  failed: FailedSummary;
+  failed: FailedSummary | null;
   plans: { code: string; name: string; rank: number; tenants: number }[];
   alerts: HomeAlert[];
   activity: AuditEvent[];
@@ -431,6 +431,7 @@ export const monthLabel = (month: string) => new Intl.DateTimeFormat("es-PE", { 
 export const invoicePeriod = (invoice: Pick<InvoiceSummary, "period_from" | "period_to">) => `${invoice.period_from.slice(8, 10)}/${invoice.period_from.slice(5, 7)} al ${invoice.period_to.slice(8, 10)}/${invoice.period_to.slice(5, 7)}`;
 
 export const AUDIT_ACTIONS: Record<string, { label: string; tone: Tone }> = {
+  cerrar_trial: { label: "Fin de la prueba", tone: "warn" },
   login: { label: "Inicio de sesión", tone: "info" },
   login_fallido: { label: "Ingreso fallido", tone: "warn" },
   cuenta_bloqueada: { label: "Cuenta bloqueada", tone: "bad" },
@@ -468,6 +469,23 @@ export const AUDIT_ACTIONS: Record<string, { label: string; tone: Tone }> = {
   reanudar: { label: "Tarea reanudada", tone: "ok" },
   acceso_denegado: { label: "Acceso bloqueado", tone: "warn" },
 };
+
+const RAW_STATES: Record<string, string> = {
+  open: "por cobrar",
+  paid: "pagada",
+  failed: "cobro fallido",
+  uncollectible: "incobrable",
+  void: "anulada",
+  refunded: "reembolsada",
+  active: "activa",
+  trialing: "en prueba",
+  suspended: "suspendida",
+  past_due: "con cobro pendiente",
+  canceled: "cancelada",
+  cancel_scheduled: "con baja programada",
+};
+
+export const auditText = (text: string | null | undefined): string => (text ?? "").replace(/(^|[\s(→:·])([a-z_]+)(?=$|[\s).,·→])/g, (match, before: string, word: string) => (Object.hasOwn(RAW_STATES, word) ? `${before}${RAW_STATES[word]}` : match));
 
 export const actionMeta = (action: string) => AUDIT_ACTIONS[action] ?? { label: capitalize(action.replace(/_/g, " ")), tone: "mute" as Tone };
 

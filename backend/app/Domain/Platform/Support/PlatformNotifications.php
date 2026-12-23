@@ -31,7 +31,7 @@ final class PlatformNotifications
 
     public function feed(PlatformUser $user): array
     {
-        $alerts = $this->alerts();
+        $alerts = $this->alerts($user);
         $state = $this->state($user);
         $now = now()->toIso8601String();
         $seen = [];
@@ -66,14 +66,14 @@ final class PlatformNotifications
     public function readAll(PlatformUser $user): int
     {
         $state = $this->state($user);
-        $keys = $this->alerts()->pluck('key')->all();
+        $keys = $this->alerts($user)->pluck('key')->all();
         $marked = count(array_diff($keys, $state['read']));
         $this->store($user, ['seen' => $state['seen'], 'read' => $keys]);
 
         return $marked;
     }
 
-    private function alerts(): Collection
+    private function alerts(PlatformUser $user): Collection
     {
         $demos = DB::connection('pgsql_platform')->table('platform_demo_requests')->where('status', 'nueva')->orderByDesc('created_at')->limit(20)
             ->get(['code', 'kind', 'full_name', 'company', 'created_at'])
@@ -116,7 +116,7 @@ final class PlatformNotifications
 
         return $this->home->alerts()->map(fn (array $alert): array => [...$alert, 'at' => null])->concat($backups)->concat($certificates)->concat($demos)->concat($comments)
             ->map(fn (array $alert): array => [...$alert, 'key' => substr(hash('sha256', $alert['kind'].'|'.$alert['title']), 0, 24)])
-            ->unique('key')->values();
+            ->filter(fn (array $alert): bool => PlatformAccess::opens($user, $alert['href']))->unique('key')->values();
     }
 
     private function state(PlatformUser $user): array

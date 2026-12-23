@@ -42,7 +42,7 @@ export function SupplierRequestDetailView({ detail }: { detail: SupplierRequestD
               {deadline && <p className={cn("mt-4 text-[13.5px] font-semibold", detail.overdue ? "text-white" : "text-white/85")}>{deadline}</p>}
               {open && (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <ConfirmPanel row={detail} contact={detail.contact} />
+                  <ConfirmPanel row={detail} contact={detail.contact} today={detail.today} />
                   <RejectPanel row={detail} reasons={detail.reasons} today={detail.today} />
                   {detail.state === "por_responder" && <AlternativePanel row={detail} kinds={detail.alternative_kinds} catalog={detail.catalog} today={detail.today} />}
                 </div>

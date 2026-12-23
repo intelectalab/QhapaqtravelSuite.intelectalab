@@ -23,12 +23,12 @@ Route::middleware('permission:admin.settings.manage')->prefix('admin')->name('ad
 });
 
 Route::middleware('permission:admin.settings.manage')->name('admin.')->group(function (): void {
-    Route::get('notifications/pax-templates', [PaxTemplateController::class, 'index'])->name('pax-templates.index');
     Route::post('notifications/pax-templates', [PaxTemplateController::class, 'store'])->name('pax-templates.store');
     Route::patch('notifications/pax-templates/{code}', [PaxTemplateController::class, 'update'])->name('pax-templates.update');
     Route::delete('notifications/pax-templates/{code}', [PaxTemplateController::class, 'destroy'])->name('pax-templates.destroy');
 });
 
+Route::get('notifications/pax-templates', [PaxTemplateController::class, 'index'])->middleware('permission:admin.settings.manage|operations.assign')->name('admin.pax-templates.index');
 Route::get('notifications/pax-messages', [PaxTemplateController::class, 'messages'])->middleware('permission:admin.settings.manage|operations.assign')->name('admin.pax-messages.index');
 
 Route::get('settings/fx-rates', [SettingsController::class, 'fxRates'])->middleware('permission:admin.settings.manage|finance.treasury')->name('settings.fx-rates.index');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shared\Jobs;
 
+use App\Jobs\AccessPassReminder;
 use App\Jobs\AggregatePlatformWebAnalytics;
 use App\Jobs\AggregateWebAnalytics;
 use App\Jobs\AiCreditsLow;
@@ -19,6 +20,7 @@ use App\Jobs\DeliverGiftCards;
 use App\Jobs\DetectPendingSupplierServices;
 use App\Jobs\DispatchScheduledCampaigns;
 use App\Jobs\EvaluateMinimumGroup;
+use App\Jobs\ExpireAccessPasses;
 use App\Jobs\ExpireAiPacks;
 use App\Jobs\ExpireApiKeys;
 use App\Jobs\ExpireAvailabilityHolds;
@@ -58,7 +60,9 @@ use App\Jobs\RenewCertificates;
 use App\Jobs\RenewSubscriptions;
 use App\Jobs\ResourceDocumentAlerts;
 use App\Jobs\RetryFailedCharges;
+use App\Jobs\RetryFailedConversions;
 use App\Jobs\RetryIntegrationErrors;
+use App\Jobs\RetryPlatformConversions;
 use App\Jobs\RunAutomations;
 use App\Jobs\RunQuoteFollowUps;
 use App\Jobs\RunScheduledTenantBackups;
@@ -151,6 +155,7 @@ final class JobCatalog
         'JOB-B2B-2' => ['class' => RecalculateB2bCredit::class, 'name' => 'Cuadrar el crédito B2B con sus movimientos', 'cron' => '40 0 * * *', 'label' => 'diario 00:40', 'queue' => 'low'],
         'JOB-SAL-1' => ['class' => SharedDepartureMinimum::class, 'name' => 'Avisar salidas compartidas sin el mínimo de pasajeros', 'cron' => '15 * * * *', 'label' => 'cada hora, minuto 15', 'queue' => 'notifications'],
         'JOB-INV-1' => ['class' => ReconcileThirdPartyBookings::class, 'name' => 'Conciliar reservas con proveedores externos', 'cron' => '20 5 * * *', 'label' => 'diario 05:20', 'queue' => 'integrations'],
+        'JOB-SEG-1' => ['class' => RetryFailedConversions::class, 'name' => 'Reintentar conversiones y depurar envíos antiguos', 'cron' => '*/15 * * * *', 'label' => 'cada 15 minutos', 'queue' => 'integrations'],
         'JOB-OTA-1' => ['class' => PublishOtaAvailability::class, 'name' => 'Publicar disponibilidad y precios en las OTAs', 'cron' => '*/30 * * * *', 'label' => 'cada 30 minutos', 'queue' => 'integrations'],
     ];
 
@@ -169,6 +174,9 @@ final class JobCatalog
         'PLT-LND-1' => ['class' => SendLandingNewsletter::class, 'name' => 'Enviar el boletín mensual de la landing', 'cron' => '0 10 1 * *', 'label' => 'mensual, día 1 10:00', 'queue' => 'notifications'],
         'PLT-LND-2' => ['class' => PurgeChatSessions::class, 'name' => 'Borrar conversaciones vencidas del chatbot', 'cron' => '50 0 * * *', 'label' => 'diario 00:50', 'queue' => 'low'],
         'PLT-VIT-2' => ['class' => ShowcaseReminder::class, 'name' => 'Recordar salidas de mañana de la vitrina', 'cron' => '0 18 * * *', 'label' => 'diario 18:00', 'queue' => 'notifications'],
+        'PLT-VIT-3' => ['class' => ExpireAccessPasses::class, 'name' => 'Vencer pases y cerrar su solo lectura', 'cron' => '20 0 * * *', 'label' => 'diario 00:20', 'queue' => 'default'],
+        'PLT-VIT-4' => ['class' => AccessPassReminder::class, 'name' => 'Avisar pases por terminar', 'cron' => '15 9 * * *', 'label' => 'diario 09:15', 'queue' => 'notifications'],
+        'PLT-SEG-1' => ['class' => RetryPlatformConversions::class, 'name' => 'Reintentar conversiones de la vitrina', 'cron' => '*/15 * * * *', 'label' => 'cada 15 minutos', 'queue' => 'integrations'],
         'PLT-WEB-1' => ['class' => CheckPlatformCertificates::class, 'name' => 'Revisar el vencimiento de los certificados', 'cron' => '0 7 * * *', 'label' => 'diario 07:00', 'queue' => 'low'],
         'PLT-MKP-1' => ['class' => MarketplaceSettlements::class, 'name' => 'Liquidar el marketplace y facturar su tarifa', 'cron' => '30 4 * * *', 'label' => 'diario 04:30; liquida los periodos ya cerrados', 'queue' => 'critical'],
     ];

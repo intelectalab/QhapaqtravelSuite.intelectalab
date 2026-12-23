@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { DataTable } from "@/components/table/DataTable";
 import { RowActions, RowIcon } from "@/components/table/RowActions";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
-import { StatusBadge } from "@/components/ui/Badge";
+import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DownloadButton } from "@/components/ui/DownloadButton";
@@ -112,11 +112,13 @@ function VoucherRowActions({ voucher, canIssue }: { voucher: Voucher; canIssue: 
 
 export function PendingVouchers({ data }: { data: VoucherOverview }) {
   if (data.pending.length === 0) return null;
+  const next = data.pending.filter((service) => service.date >= data.today);
+  const past = data.pending.filter((service) => service.date < data.today);
   return (
     <Card className="mb-5">
-      <TintCardTitle icon={FileClock} title="Servicios confirmados sin voucher" aside={String(data.pending.length)} />
+      <TintCardTitle icon={FileClock} title="Servicios confirmados sin voucher" aside={`${next.length} ${next.length === 1 ? "próximo" : "próximos"}${past.length > 0 ? ` · ${past.length} de fechas pasadas` : ""}`} />
       <ul className="scroll-thin flex max-h-[360px] flex-col gap-1.5 overflow-y-auto pr-1">
-        {data.pending.map((service, index) => {
+        {[...next, ...past].map((service, index) => {
           const kind = SERVICE_KIND[service.kind] ?? SERVICE_KIND.tour;
           const Icon = kind.icon;
           return (
@@ -130,6 +132,7 @@ export function PendingVouchers({ data }: { data: VoucherOverview }) {
                   {formatDate(service.date)} · <TimeSlot time={service.time} className="min-w-0 text-xs" /> · {service.reservation.code}
                 </span>
               </span>
+              {service.date < data.today && <Badge tone="warn">Fecha pasada</Badge>}
               <StatusBadge status={service.status} />
               {data.can.issue && <IssueAction service={service} providers={data.providers} />}
             </li>

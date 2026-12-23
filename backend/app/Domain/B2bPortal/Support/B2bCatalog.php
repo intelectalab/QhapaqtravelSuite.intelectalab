@@ -348,16 +348,26 @@ final class B2bCatalog
         }
 
         $companions = $rates->filter(fn (stdClass $other): bool => $other->segment === 'Niño' && LineRates::valid($other, $date) && in_array($other->channel, [$rate->channel, RateResolver::FALLBACK_CHANNEL], true));
-        $web = app(PricingPolicy::class)->pvpWithWebRules();
-        $adult = $web ? $this->lineRates->salePrice((string) $row->id, $rate, 'Adulto', $date, $currency, $companions, self::WEB_CHANNEL) : $this->lineRates->price((string) $row->id, $rate, 'Adulto', $date, $currency, $companions);
+        $adult = $this->suggested($row, $rate, 'Adulto', $date, $currency, $companions);
 
         if ($adult === null) {
             return null;
         }
 
-        $kid = ! $child ? null : ($web ? $this->lineRates->salePrice((string) $row->id, $rate, 'Niño', $date, $currency, $companions, self::WEB_CHANNEL) : $this->lineRates->price((string) $row->id, $rate, 'Niño', $date, $currency, $companions));
+        $kid = $child ? $this->suggested($row, $rate, 'Niño', $date, $currency, $companions) : null;
 
         return ['adult' => Decimal::round2($adult['price']), 'child' => Decimal::round2(($kid ?? $adult)['price'])];
+    }
+
+    private function suggested(stdClass $row, stdClass $rate, string $segment, string $date, string $currency, Collection $companions): ?array
+    {
+        if (app(PricingPolicy::class)->pvpWithWebRules()) {
+            return $this->lineRates->salePrice((string) $row->id, $rate, $segment, $date, $currency, $companions, self::WEB_CHANNEL);
+        }
+
+        $raised = $this->lineRates->salePrice((string) $row->id, $rate, $segment, $date, $currency, $companions, self::DYNAMIC_CHANNEL);
+
+        return (float) ($raised['dynamic']['pct'] ?? 0) > 0 ? $raised : $this->lineRates->price((string) $row->id, $rate, $segment, $date, $currency, $companions);
     }
 
     private function reason(stdClass $row, B2bAccount $account): ?string

@@ -46,6 +46,11 @@ export function CreditMeter({ credit, compact = false }: { credit: AgencyCredit;
         <span>{credit.pct ?? 0} % usado</span>
         <span>Alerta al 80 %</span>
       </div>
+      {(credit.adjusted ?? 0) > 0 && (
+        <p className="mt-2 text-[12.5px] text-fg-3">
+          Lo usado incluye <b className="text-fg-2">{formatMoney(credit.adjusted ?? 0, credit.currency)}</b> de saldo anterior o ajustes de tu convenio, que no figuran como cuotas.
+        </p>
+      )}
       {credit.block && <p className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-bad"><Lock size={13} /> {credit.block}</p>}
     </div>
   );

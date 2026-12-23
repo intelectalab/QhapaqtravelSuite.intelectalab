@@ -38,13 +38,16 @@ final class SendPaymentReminders extends TenantJob
             ->lock('for update of r')
             ->get(['r.id', 'r.code', 'r.amount', 'r.paid_amount', 'r.currency', 'r.client_id', 'r.reservation_id', 'c.name as client_name', 'c.email', 'c.phone', 'b.code as reservation_code', 'b.travel_from', 'u.name as owner_name']);
 
+        $validating = DB::table('fin_payments')->where('kind', 'cobro')->whereIn('status', ['pendiente', 'confirmado'])->whereIn('receivable_id', $rows->pluck('id'))
+            ->groupBy('receivable_id', 'currency')->get(['receivable_id', 'currency', DB::raw('sum(amount) as amount')])
+            ->mapWithKeys(fn (object $row): array => [$row->receivable_id.$row->currency => (string) $row->amount]);
         $whatsapp = app(PaymentReminderWhatsapp::class);
         $sent = 0;
         $missing = 0;
         $byWhatsapp = 0;
 
         foreach ($rows as $row) {
-            $pending = BigDecimal::of((string) $row->amount)->minus((string) $row->paid_amount);
+            $pending = BigDecimal::of((string) $row->amount)->minus((string) $row->paid_amount)->minus($validating[$row->id.$row->currency] ?? '0');
 
             if (! $pending->isPositive()) {
                 continue;

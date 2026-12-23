@@ -42,8 +42,9 @@ final class InvoiceRules
 
     public function invoiced(string $receivableId): BigDecimal
     {
-        return DB::table('fin_invoices')->where('receivable_id', $receivableId)->whereNotIn('status', InvoiceDirectory::VOID)->get(['doc_type', 'total_amount'])
-            ->reduce(fn (BigDecimal $sum, object $row): BigDecimal => $row->doc_type === '07' ? $sum->minus((string) $row->total_amount) : $sum->plus((string) $row->total_amount), BigDecimal::zero());
+        $reservation = DB::table('fin_receivables')->where('id', $receivableId)->value('reservation_id');
+
+        return InvoicedAmounts::byReceivable($reservation === null ? null : (string) $reservation)[$receivableId] ?? BigDecimal::zero();
     }
 
     public function maximum(object $receivable): BigDecimal

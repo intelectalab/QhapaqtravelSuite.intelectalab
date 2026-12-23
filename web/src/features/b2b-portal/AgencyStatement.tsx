@@ -31,7 +31,7 @@ function SettlementPanel({ statement }: { statement: Statement }) {
       action={requestSettlement}
       initial={initial}
     >
-      {(state) => (
+      {() => (
         <>
           <p className="rounded-tile bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">Finanzas consolida las comisiones en soles con el tipo de cambio del día y te confirma el pago o la nota de crédito.</p>
           <ul className="flex flex-col gap-2">
@@ -47,7 +47,6 @@ function SettlementPanel({ statement }: { statement: Statement }) {
               </li>
             ))}
           </ul>
-          {state.message && <p className="text-[13px] font-medium text-bad">{state.message}</p>}
         </>
       )}
     </PanelAction>

@@ -42,7 +42,7 @@ const columns: Column<TenantSummary>[] = [
   { id: "storage", header: "Almacenamiento", align: "right", wideOnly: true, cell: (tenant) => <span className="font-mono text-[13px]">{formatBytes(tenant.storage_used_bytes)}</span> },
   { id: "mrr", header: "Ingreso mensual", align: "right", cell: (tenant) => <span className="font-mono text-[13px]">{formatMoney(tenant.mrr)}</span> },
   { id: "since", header: "Alta", wideOnly: true, cell: (tenant) => (tenant.created_at ? formatDate(tenant.created_at) : "") },
-  { id: "status", header: "Estado", cell: (tenant) => <StatusBadge status={tenant.status} /> },
+  { id: "status", header: "Estado", cell: (tenant) => (tenant.trial_ended ? <Badge tone="warn">Prueba vencida</Badge> : <StatusBadge status={tenant.status} />) },
   {
     id: "actions",
     header: "",
@@ -83,7 +83,7 @@ export function TenantsTable({ tenants, plans, initialPlan }: { tenants: TenantS
   const metrics: MetricFilter<TenantSummary>[] = [
     { id: "mrr", label: "Ingreso mensual", icon: <TrendingUp size={19} />, display: formatMoney(monthly), note: `${formatMoney(monthly * 12)} al año`, info: <p>Suma las suscripciones que se cobran (al día o con cobro pendiente) más sus complementos mensuales, sin IGV; las agencias en prueba y las suspendidas suman cero. Es la misma cifra de Inicio y Facturación.</p>, matches: (tenant) => Number(tenant.mrr) > 0 },
     { id: "active", label: "Activas", icon: <CircleCheck size={19} />, note: `${formatNumber(users)} usuarios en plataforma${tenants.length > 0 ? ` · ${formatNumber(Math.round((users / tenants.length) * 10) / 10)} por agencia` : ""}`, info: <p>Agencias con suscripción activa. La nota suma los usuarios activos de todas las agencias, sin contar los eliminados.</p>, matches: (tenant) => tenant.status === "activo" },
-    { id: "trial", label: "En prueba", icon: <Hourglass size={19} />, info: <p>Agencias que usan la plataforma en su periodo de prueba, sin cobro todavía.</p>, matches: (tenant) => tenant.status === "prueba" },
+    { id: "trial", label: "En prueba", icon: <Hourglass size={19} />, info: <p>Agencias que usan la plataforma en su periodo de prueba, sin cobro todavía.</p>, matches: (tenant) => tenant.status === "prueba" && !tenant.trial_ended },
     { id: "suspended", label: "Suspendidas", icon: <CirclePause size={19} />, info: <p>Agencias sin acceso por falta de pago o por decisión de la plataforma.</p>, matches: (tenant) => tenant.status === "suspendido" },
     { id: "storage", label: "Almacenamiento usado", icon: <Database size={19} />, display: formatBytes(used), note: contracted > 0 ? `de ${formatNumber(contracted)} GB contratados${unlimited ? " y planes ilimitados" : ""}${pct !== null ? ` · ${pct} %` : ""}` : unlimited ? "Planes sin límite de almacenamiento" : undefined, info: <p>Lo usado sale del contador de archivos de cada agencia; lo contratado suma el límite de almacenamiento del plan de las agencias activas y en prueba.</p>, matches: (tenant) => tenant.storage_used_bytes > 0 },
   ];

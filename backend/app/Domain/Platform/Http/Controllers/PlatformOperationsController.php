@@ -16,9 +16,9 @@ use Illuminate\Http\Request;
 
 final class PlatformOperationsController
 {
-    public function home(PlatformHome $home): JsonResponse
+    public function home(Request $request, PlatformHome $home): JsonResponse
     {
-        return response()->json(['data' => $home->overview()]);
+        return response()->json(['data' => $home->overview($this->user($request))]);
     }
 
     public function operations(PlatformOperations $operations): JsonResponse

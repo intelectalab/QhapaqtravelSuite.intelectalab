@@ -3,6 +3,7 @@
 import { CircleCheck, CircleX, ClipboardList, Flag, PlaneTakeoff, Receipt, Send, UserRoundCog } from "lucide-react";
 import { reservationStep } from "@/app/(backoffice)/reservas/actions";
 import { RowIcon } from "@/components/table/RowActions";
+import { BlockedNotice } from "@/components/ui/BlockedNotice";
 import { Button } from "@/components/ui/Button";
 import { useQuickAction } from "@/components/ui/QuickAction";
 import { SelectField } from "@/components/ui/SelectField";
@@ -10,7 +11,7 @@ import { TextArea } from "@/components/ui/TextArea";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { TimeField } from "@/components/ui/TimeField";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import type { Advisor } from "@/lib/leads";
 import type { ReservationDetail, ReservationService } from "@/lib/reservations";
 import { Step } from "./ReservationActions";
@@ -21,8 +22,20 @@ const LIFT = "transition-transform duration-300 hover:-translate-y-0.5";
 
 const OPEN_SERVICE = ["pendiente", "solicitado"];
 
-export function ReservationStateActions({ reservation }: { reservation: Pick<ReservationDetail, "code" | "can" | "travel_from"> }) {
+function startWarnings({ receivables = [], services }: Pick<ReservationDetail, "receivables" | "services">): string[] {
+  const owed = receivables.filter((item) => item.status !== "cancelada" && Number(item.amount) - Number(item.paid_amount) > 0.009);
+  const balance = new Map<string, number>();
+  for (const item of owed) balance.set(item.currency, (balance.get(item.currency) ?? 0) + Number(item.amount) - Number(item.paid_amount));
+  const open = services.filter((service) => OPEN_SERVICE.includes(service.status)).length;
+  return [
+    ...(balance.size > 0 ? [`el cliente aún debe ${[...balance].map(([currency, amount]) => formatMoney(amount, currency)).join(" y ")}`] : []),
+    ...(open > 0 ? [open === 1 ? "falta confirmar 1 servicio con el proveedor" : `faltan confirmar ${open} servicios con el proveedor`] : []),
+  ];
+}
+
+export function ReservationStateActions({ reservation }: { reservation: Pick<ReservationDetail, "code" | "can" | "travel_from" | "receivables" | "services"> }) {
   const { code, can } = reservation;
+  const pending = startWarnings(reservation);
   return (
     <>
       {can.confirm && (
@@ -31,7 +44,9 @@ export function ReservationStateActions({ reservation }: { reservation: Pick<Res
         </Step>
       )}
       {can.start_operation && (
-        <Step code={code} step="start_operation" label="Iniciar operación" icon={<PlaneTakeoff size={16} />} variant="primary" title="Iniciar operación" description={`El viaje empieza el ${formatDate(reservation.travel_from)}. La reserva pasa a En operación y Operaciones la sigue día a día.`} submitLabel="Iniciar operación" testId="action:start-operation" />
+        <Step code={code} step="start_operation" label="Iniciar operación" icon={<PlaneTakeoff size={16} />} variant="primary" title="Iniciar operación" description={`El viaje empieza el ${formatDate(reservation.travel_from)}. La reserva pasa a En operación y Operaciones la sigue día a día.`} submitLabel="Iniciar operación" testId="action:start-operation">
+          {pending.length > 0 && <BlockedNotice text={`Puedes continuar, pero ten en cuenta que ${pending.join(" y ")}.`} />}
+        </Step>
       )}
       {can.complete && (
         <Step code={code} step="complete" label="Completar viaje" icon={<Flag size={16} />} variant="primary" title="Completar viaje" description="La reserva queda completada y ya no admite cambios de pasajeros, servicios ni fechas." submitLabel="Completar viaje" testId="action:complete" />

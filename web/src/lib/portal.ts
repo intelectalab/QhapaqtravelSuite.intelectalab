@@ -351,7 +351,7 @@ const CUSTOMER_STATUS: Record<string, { label: string; tone: Tone }> = {
   cerrada: { label: "Cerrada", tone: "mute" },
 };
 
-export type PortalStatusScope = "message" | "trip" | "service";
+export type PortalStatusScope = "message" | "trip" | "service" | "invoice";
 
 const TRIP_STATUS: Record<string, { label: string; tone: Tone }> = {
   parcial: { label: "Cancelado en parte", tone: "warn" },
@@ -367,6 +367,13 @@ const SERVICE_STATUS: Record<string, { label: string; tone: Tone }> = {
   cancelado: { label: "Cancelado", tone: "bad" },
 };
 
+const INVOICE_STATUS: Record<string, { label: string; tone: Tone }> = {
+  aceptado: { label: "Emitido", tone: "ok" },
+  observado: { label: "En revisión", tone: "info" },
+  rechazado: { label: "En corrección", tone: "warn" },
+  anulado: { label: "Anulado", tone: "mute" },
+};
+
 export function portalStatus(status: string, scope?: PortalStatusScope): { label: string; tone: Tone } {
   if (scope === "message") {
     if (status === "abierta") return { label: "Esperando respuesta", tone: "warn" };
@@ -374,6 +381,7 @@ export function portalStatus(status: string, scope?: PortalStatusScope): { label
   }
   if (scope === "trip" && TRIP_STATUS[status]) return TRIP_STATUS[status];
   if (scope === "service" && SERVICE_STATUS[status]) return SERVICE_STATUS[status];
+  if (scope === "invoice") return INVOICE_STATUS[status] ?? { label: "En proceso", tone: "info" };
   return CUSTOMER_STATUS[status] ?? channelStatus(status);
 }
 

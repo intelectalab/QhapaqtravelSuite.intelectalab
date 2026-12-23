@@ -35,7 +35,7 @@ function ReportPanel({ row, methods, today }: { row: AgencyInstallment; methods:
       action={reportPayment.bind(null, row.code, row.reservation)}
       initial={initial}
     >
-      {(state) => (
+      {() => (
         <>
           <p className="rounded-tile bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">Finanzas valida el pago con el banco. Al aplicarlo se libera el crédito usado por esta reserva.</p>
           <TextField label={`Monto pagado (${row.currency})`} name="amount" type="number" step="0.01" min="0.01" max={available} defaultValue={available.toFixed(2)} required />
@@ -43,7 +43,6 @@ function ReportPanel({ row, methods, today }: { row: AgencyInstallment; methods:
           <TextField label="Número de operación" name="reference" minLength={3} maxLength={60} required hint={method ? "Lo encuentras en la constancia del banco." : undefined} />
           <DateField label="Fecha del pago" name="paid_on" defaultValue={today} max={today} />
           <TextArea label="Comentario" name="note" rows={3} maxLength={500} placeholder="Opcional" />
-          {state.message && <p className="text-[13px] font-medium text-bad">{state.message}</p>}
         </>
       )}
     </PanelAction>

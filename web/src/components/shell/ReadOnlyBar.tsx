@@ -9,6 +9,7 @@ import { useWorkspace } from "./Workspace";
 const COPY = {
   trial: { title: "Tu prueba terminó", action: "Registrar tarjeta" },
   canceled: { title: "Tu suscripción terminó", action: "Reactivar plan" },
+  pass: { title: "Tu pase terminó", action: "Elegir plan" },
 } as const;
 
 function daysLeft(until: string): number {

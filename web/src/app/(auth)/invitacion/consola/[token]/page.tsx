@@ -12,6 +12,7 @@ interface ConsoleInvitation {
   name: string;
   email: string;
   role_label: string;
+  require_mfa?: boolean;
 }
 
 export default async function ConsoleInvitationPage({ params }: PageProps<"/invitacion/consola/[token]">) {
@@ -33,5 +34,5 @@ export default async function ConsoleInvitationPage({ params }: PageProps<"/invi
     );
   }
 
-  return <InvitationForm action={acceptConsoleInvitation} token={token} name={result.data.name} email={result.data.email} agency={await productText("la consola de {producto}")} role={result.data.role_label} />;
+  return <InvitationForm action={acceptConsoleInvitation} token={token} name={result.data.name} email={result.data.email} agency={await productText("la consola de {producto}")} role={result.data.role_label} requireMfa={result.data.require_mfa ?? true} />;
 }

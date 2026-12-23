@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tracking\Actions;
 
+use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Tracking\Contracts\ConversionGateway;
@@ -157,8 +158,21 @@ final class ConversionWorkflow
         });
     }
 
+    public function redeliver(TagScope $scope, int $id): ?string
+    {
+        return $scope->db()->transaction(function () use ($scope, $id): ?string {
+            $dispatch = $scope->db()->table($scope->dispatches)->where('id', $id)->whereIn('status', ['fallido', 'pendiente'])->lock('for no key update skip locked')->first(['id', 'event_id']);
+
+            return $dispatch === null ? null : $this->deliver($scope, (int) $dispatch->id, (string) $dispatch->event_id);
+        });
+    }
+
     private function deliver(TagScope $scope, int $id, string $reference): string
     {
+        if (IntegrationReadiness::unavailable('tracking') !== null) {
+            return 'pendiente';
+        }
+
         $row = $scope->db()->table($scope->dispatches.' as d')->join($scope->mappings.' as m', 'm.id', '=', 'd.mapping_id')->join($scope->tags.' as t', 't.id', '=', 'm.tag_id')
             ->where('d.id', $id)->first(['d.*', 'm.provider_event', 'm.conversion_label', 't.provider', 't.measurement_id', 't.secret_ref']);
         $result = $this->gateway->send((string) $row->provider, [

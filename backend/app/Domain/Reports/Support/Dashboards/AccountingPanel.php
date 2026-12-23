@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reports\Support\Dashboards;
 
 use App\Domain\Finance\Actions\PeriodCloseWorkflow;
+use App\Domain\Finance\Support\InvoiceDirectory;
 use App\Domain\Finance\Support\PaymentMethods;
 use App\Domain\Iam\Models\User;
 use Illuminate\Support\Collection;
@@ -16,7 +17,7 @@ final class AccountingPanel
 
     private const OBSERVED = ['observado', 'rechazado'];
 
-    public function __construct(private readonly PanelData $data, private readonly PeriodCloseWorkflow $closes, private readonly PaymentMethods $methods) {}
+    public function __construct(private readonly PanelData $data, private readonly PeriodCloseWorkflow $closes, private readonly PaymentMethods $methods, private readonly InvoiceDirectory $invoices) {}
 
     public function build(User $viewer): array
     {
@@ -61,23 +62,18 @@ final class AccountingPanel
     private function undocumented(): Collection
     {
         $labels = $this->methods->labels();
-        $payments = DB::table('fin_payments as p')->leftJoin('booking_reservations as r', 'r.id', '=', 'p.reservation_id')->where('p.kind', 'cobro')->whereIn('p.status', ['aplicado', 'confirmado'])
-            ->orderByDesc('p.paid_on')->get(['p.code', 'p.method', 'p.amount', 'p.currency', 'p.fx_rate', 'p.paid_on', 'p.reservation_id', 'r.code as reservation']);
-        $invoices = DB::table('fin_invoices')->whereIn('reservation_id', $payments->pluck('reservation_id')->filter())->where('doc_type', '<>', self::CREDIT_NOTE)->whereNotIn('status', ['anulado', 'rechazado'])
-            ->get(['reservation_id', 'total_amount', 'fx_rate'])->groupBy('reservation_id');
+        $pending = $this->invoices->collectedToInvoice();
+        $payments = DB::table('fin_payments as p')->join('fin_payment_applications as a', 'a.payment_id', '=', 'p.id')->whereNull('a.reversed_at')->whereIn('p.status', ['aplicado', 'confirmado'])
+            ->whereIn('a.receivable_id', $pending->pluck('id'))->orderByDesc('p.paid_on')->get(['a.receivable_id', 'p.method', 'p.paid_on'])->unique('receivable_id')->keyBy('receivable_id');
 
-        return $payments->filter(function (object $payment) use ($invoices): bool {
-            $amount = $this->data->pen((float) $payment->amount, $payment->fx_rate);
-
-            return ! collect($invoices->get($payment->reservation_id, []))->contains(fn (object $invoice): bool => abs($this->data->pen((float) $invoice->total_amount, $invoice->fx_rate) - $amount) < 0.5);
-        })->map(fn (object $row): array => [
-            'code' => $row->code,
-            'method' => PaymentMethods::display((string) $row->method, $labels),
-            'reservation' => $row->reservation,
-            'date' => $row->paid_on,
-            'amount' => round((float) $row->amount, 2),
-            'currency' => $row->currency,
-            'amount_pen' => $this->data->pen((float) $row->amount, $row->fx_rate),
-        ])->values();
+        return $pending->map(fn (array $row): array => [
+            'code' => $row['code'],
+            'method' => isset($payments[$row['id']]) ? PaymentMethods::display((string) $payments[$row['id']]->method, $labels) : 'Cobro registrado',
+            'reservation' => $row['reservation'],
+            'date' => $payments[$row['id']]->paid_on ?? null,
+            'amount' => round((float) $row['pending'], 2),
+            'currency' => $row['currency'],
+            'amount_pen' => $this->data->pen((float) $row['pending'], $row['fx_rate']),
+        ])->sortByDesc('date')->values();
     }
 }

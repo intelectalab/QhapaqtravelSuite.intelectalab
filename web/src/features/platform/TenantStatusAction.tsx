@@ -7,6 +7,7 @@ import { RowIcon } from "@/components/table/RowActions";
 import { Button } from "@/components/ui/Button";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { TextArea } from "@/components/ui/TextArea";
+import { toast } from "@/components/ui/Toast";
 import { FormError } from "@/features/auth/AuthForms";
 import type { TenantSummary } from "@/lib/platform";
 
@@ -36,7 +37,10 @@ export function TenantStatusAction({ tenant, iconOnly = false }: { tenant: Tenan
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(async (previous: StatusState, form: FormData) => {
     const result = await changeTenantStatus(previous, form);
-    if (result.done) setOpen(false);
+    if (result.done) {
+      setOpen(false);
+      toast(mode === "suspend" ? `${tenant.name} quedó suspendida.` : `${tenant.name} volvió a estar activa.`, "ok");
+    }
     return result;
   }, initial);
 

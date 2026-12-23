@@ -273,7 +273,7 @@ final class IntegrationDirectory
             'source' => $row->source,
             'ref_code' => $row->ref_code,
             'target' => $row->target,
-            'error' => $row->error,
+            'error' => IntegrationErrors::readable($row->error),
             'error_class' => $row->error_class,
             'attempt' => (int) $row->attempt,
             'max_attempts' => (int) $row->max_attempts,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reports\Support\Dashboards;
 
+use App\Domain\Crm\Support\CrmCatalog;
 use App\Domain\Crm\Support\LeadConversion;
 use App\Domain\Iam\Models\User;
 use Illuminate\Support\Carbon;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 final class SalesPanel
 {
-    public function __construct(private readonly PanelData $data) {}
+    public function __construct(private readonly PanelData $data, private readonly CrmCatalog $catalog) {}
 
     public function build(User $viewer): array
     {
@@ -88,7 +89,7 @@ final class SalesPanel
     {
         return DB::table('crm_leads')->whereNull('deleted_at')->whereNull('owner_id')->whereIn('status', ['nuevo', 'contactado'])
             ->orderBy('created_at')->limit(5)->get(['code', 'full_name', 'source_code', 'destination_label', 'pax', 'lock_version'])
-            ->map(fn (object $row): array => ['code' => $row->code, 'name' => $row->full_name, 'source' => $row->source_code, 'destination' => $row->destination_label, 'pax' => $row->pax === null ? null : (int) $row->pax, 'lock_version' => (int) $row->lock_version])->all();
+            ->map(fn (object $row): array => ['code' => $row->code, 'name' => $row->full_name, 'source' => $this->catalog->label('lead_source', $row->source_code), 'destination' => $row->destination_label, 'pax' => $row->pax === null ? null : (int) $row->pax, 'lock_version' => (int) $row->lock_version])->all();
     }
 
     private function trips(string $me): array
