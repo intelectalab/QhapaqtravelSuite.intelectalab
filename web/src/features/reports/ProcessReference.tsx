@@ -9,7 +9,7 @@ import { toneStyle, type Tone } from "@/lib/tone";
 type CanOpen = (href: string) => boolean;
 
 const CHAIN: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: "Lead", href: "/crm/leads", icon: Funnel },
+  { label: "Consulta", href: "/crm/leads", icon: Funnel },
   { label: "Oportunidad", href: "/crm/oportunidades", icon: Target },
   { label: "Actividad", href: "/crm/actividades", icon: CalendarCheck },
   { label: "Cotización", href: "/cotizaciones", icon: FileText },
@@ -29,7 +29,7 @@ const CHAIN: { label: string; href: string; icon: LucideIcon }[] = [
 ];
 
 const ROLE_STAGES: Record<string, string[]> = {
-  sales: ["Lead", "Oportunidad", "Actividad", "Cotización", "Reserva", "Postventa"],
+  sales: ["Consulta", "Oportunidad", "Actividad", "Cotización", "Reserva", "Postventa"],
   manager: ["Oportunidad", "Aprobación", "Reserva", "Rentabilidad", "Reporte", "Postventa"],
   operations: ["Reserva", "Disponibilidad", "Orden operativa", "Asignación", "Voucher", "Ejecución"],
   finance: ["Cobro", "Costo", "Rentabilidad", "Reporte"],
@@ -52,7 +52,7 @@ const DOMAINS: { name: string; range: string; detail: string; href: string }[] =
   { name: "Catálogo", range: "PROC-011 a 020", detail: "Destinos, proveedores, servicios, productos, itinerarios, tarifas, temporadas y disponibilidad", href: "/catalogo/productos" },
   { name: "Cotización", range: "PROC-021 a 024", detail: "Creación, versiones, envío con enlace y aprobación o rechazo", href: "/cotizaciones" },
   { name: "Reservas", range: "PROC-025 a 030", detail: "Conversión, reserva, modificación, cancelación, reprogramación, grupos y B2B", href: "/reservas" },
-  { name: "Operaciones", range: "PROC-031 a 039", detail: "Orden operativa, proveedor, asignación, rooming, voucher, ejecución, incidencias y cierre", href: "/operaciones/ordenes" },
+  { name: "Operaciones", range: "PROC-031 a 039", detail: "Orden operativa, proveedor, asignación, habitaciones, voucher, ejecución, incidencias y cierre", href: "/operaciones/ordenes" },
   { name: "Finanzas", range: "PROC-040 a 050", detail: "Cobros, anticipos, pagos, costos, comisiones, rentabilidad, conciliación y facturación", href: "/finanzas/cobros" },
   { name: "Canales", range: "PROC-051 a 055", detail: "Portal del cliente y del pasajero, B2B, tienda en línea y contenidos", href: "/canales/b2b" },
   { name: "Móvil", range: "PROC-056 a 058", detail: "App del operador, app del pasajero y trabajo sin conexión", href: "/mobile/operador" },
@@ -60,7 +60,7 @@ const DOMAINS: { name: string; range: string; detail: string; href: string }[] =
 ];
 
 const E2E: { code: string; path: string; href: string }[] = [
-  { code: "E2E-01", path: "Lead → oportunidad → actividad → cotización → aprobación", href: "/crm/leads" },
+  { code: "E2E-01", path: "Consulta → oportunidad → actividad → cotización → aprobación", href: "/crm/leads" },
   { code: "E2E-02", path: "Cotización aprobada → reserva", href: "/cotizaciones" },
   { code: "E2E-03", path: "Reserva → servicios → proveedor → asignación → voucher", href: "/reservas" },
   { code: "E2E-04", path: "Asignación → check-in → ejecución → evidencia → fin", href: "/mobile/operador" },
@@ -73,7 +73,7 @@ const E2E: { code: string; path: string; href: string }[] = [
 ];
 
 const HANDOFF: { from: string; to: string; deliverable: string }[] = [
-  { from: "Canales y marketing", to: "CRM", deliverable: "Lead" },
+  { from: "Canales y marketing", to: "CRM", deliverable: "Consulta" },
   { from: "CRM", to: "Comercial", deliverable: "Oportunidad" },
   { from: "Comercial", to: "Cotización", deliverable: "Contexto y requerimiento" },
   { from: "Cotización", to: "Reserva", deliverable: "Versión aprobada con su copia del catálogo" },
@@ -133,7 +133,7 @@ export function RoleChain({ role, roleName, can }: { role: string; roleName: str
 export function StateMachines() {
   return (
     <Card className="h-full">
-      <TintCardTitle icon={ClipboardList} title="Máquinas de estado" aside={<InfoTip label="Qué muestra">El camino principal de cada entidad, de izquierda a derecha. Debajo, los estados alternativos.</InfoTip>} />
+      <TintCardTitle icon={ClipboardList} title="Estados de cada documento" aside={<InfoTip label="Qué muestra">El camino principal de cada entidad, de izquierda a derecha. Debajo, los estados alternativos.</InfoTip>} />
       <ul className="flex flex-col gap-4">
         {MACHINES.map((machine) => (
           <li key={machine.entity} style={toneStyle(machine.tone)}>
@@ -158,7 +158,7 @@ export function DomainsAndCases({ can }: { can: CanOpen }) {
   return (
     <div className="flex flex-col gap-5">
       <Card>
-        <TintCardTitle icon={Target} title="Dominios y procesos" />
+        <TintCardTitle icon={Target} title="Áreas y procesos" />
         <ul className="grid gap-2 sm:grid-cols-2">
           {DOMAINS.map((domain) => {
             const open = can(domain.href);

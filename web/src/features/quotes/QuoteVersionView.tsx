@@ -26,7 +26,7 @@ export function QuoteVersionView({ version, currency, current, seeMargin }: { ve
   const [open, setOpen] = useState(false);
   const chips = [
     { icon: Coins, label: currency === "PEN" ? "Soles" : `${currency}${version.fx_rate ? ` · TC ${version.fx_rate}` : ""}` },
-    ...(seeMargin && version.markup_pct ? [{ icon: TrendingUp, label: `Markup ${Number(version.markup_pct)} %` }] : []),
+    ...(seeMargin && version.markup_pct ? [{ icon: TrendingUp, label: `Ganancia sobre costo ${Number(version.markup_pct)} %` }] : []),
     { icon: version.frozen_at || version.status !== "borrador" ? Lock : PencilLine, label: version.frozen_at ? `Congelada el ${formatDateTime(version.frozen_at)}` : version.status === "borrador" ? "Aún editable" : "Congelada al enviarse" },
     { icon: Camera, label: version.snapshot },
     { icon: ShieldCheck, label: version.internal_status ? `Gerencia: ${statusLabel(version.internal_status).toLowerCase()}` : "Sin aprobación interna" },

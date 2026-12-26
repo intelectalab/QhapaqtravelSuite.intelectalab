@@ -25,11 +25,11 @@ function DuplicateNotice({ state }: { state: LeadActionState }) {
       <ul className="mb-2 flex flex-col gap-1 text-fg-2">
         {(state.matches ?? []).map((match) => (
           <li key={match.code}>
-            {match.type === "client" ? "Cliente" : "Lead"} <b className="text-fg">{match.name}</b> · {match.code}
+            {match.type === "client" ? "Cliente" : "Consulta"} <b className="text-fg">{match.name}</b> · {match.code}
           </li>
         ))}
       </ul>
-      <p className="text-fg-3">{mergeTarget(state) ? "Si es la misma persona, fusiónalo con el lead abierto: se completan sus datos vacíos sin crear otro registro." : "Si es otra persona, regístralo igual. Si es la misma, márcalo como duplicado."}</p>
+      <p className="text-fg-3">{mergeTarget(state) ? "Si es la misma persona, fusiónala con la consulta abierta: se completan sus datos vacíos sin crear otro registro." : "Si es otra persona, regístrala igual. Si es la misma, márcala como duplicada."}</p>
       <input type="hidden" name="duplicate_resolution" value="create_new" />
       {mergeTarget(state) && <input type="hidden" name="merge_into" value={mergeTarget(state)} />}
     </div>
@@ -47,7 +47,7 @@ const duplicateButton = (formId: string, allowMerge = false) =>
     return (
       <>
         <Button type="submit" form={formId} name="duplicate_resolution" value="mark_duplicate" variant="ghost" disabled={pending}>
-          Marcar como duplicado
+          Marcar como duplicada
         </Button>
         {target && (
           <Button type="submit" form={formId} name="duplicate_resolution" value="merge" variant="secondary" disabled={pending}>
@@ -63,13 +63,13 @@ export function LeadCreateAction({ catalogs, advisors, defaultOpen = false, requ
 
   return (
     <PanelAction<LeadActionState>
-      label="Nuevo lead"
+      label="Nueva consulta"
       icon={<Plus size={16} strokeWidth={2.4} />}
       variant="primary"
       formId="panel-nuevo-lead"
-      title="Nuevo lead"
-      description="Registra a la persona interesada. Revisamos si ya existe como lead o cliente antes de guardarla."
-      submitLabel="Registrar lead"
+      title="Nueva consulta"
+      description="Registra a la persona interesada. Revisamos si ya existe como consulta o cliente antes de guardarla."
+      submitLabel="Registrar consulta"
       action={createLead}
       initial={{ message: null, done: false }}
       onDone={(state) => state.result?.code && router.push(`/crm/leads/${state.result.code}`)}
@@ -92,12 +92,12 @@ export function ConversationLeadAction({ conversation, catalogs, advisors, defau
 
   return (
     <PanelAction<LeadActionState>
-      label="Crear lead"
+      label="Crear consulta"
       icon={<Target size={15} />}
       size="sm"
       formId={formId}
-      title="Crear lead desde la conversación"
-      description="Toma los datos del contacto y deja el lead vinculado a esta conversación."
+      title="Crear consulta desde la conversación"
+      description="Toma los datos del contacto y deja la consulta vinculada a esta conversación."
       submitLabel="Crear y vincular"
       action={createLeadFromConversation}
       initial={{ message: null, done: false }}

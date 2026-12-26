@@ -1,3 +1,4 @@
+import { auditEntityName } from "@/lib/auditEntity";
 import { Activity, Briefcase, ChevronDown, IdCard, KeyRound, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
@@ -139,7 +140,7 @@ export function UserActivityCard({ user }: { user: UserDetail }) {
               <Link href={`/admin/auditoria/${event.code}`} className="group flex items-center gap-3 rounded-[11px] px-2 py-2.5 transition-colors hover:bg-surface-2">
                 <span className={event.critical ? "h-2 w-2 flex-none rounded-full bg-bad" : "h-2 w-2 flex-none rounded-full bg-accent"} />
                 <span className="min-w-0 flex-1 truncate text-[13px] font-semibold group-hover:text-accent">
-                  {actionLabel(event.action)} <span className="font-normal text-fg-3">· {event.entity} {event.entity_id}</span>
+                  {actionLabel(event.action)} <span className="font-normal text-fg-3">· {auditEntityName(event.entity)} {event.entity_id}</span>
                 </span>
                 <span className="flex-none text-[11.5px] text-fg-3">{formatDateTime(event.at, false)}</span>
               </Link>

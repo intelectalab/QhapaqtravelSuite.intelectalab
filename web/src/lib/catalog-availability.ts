@@ -50,7 +50,7 @@ export const RANGE_STATUS: Record<RangeStatus, { label: string; tone: Tone }> = 
 };
 
 export const HOLD_STATUS: Record<HoldStatus, { label: string; tone: Tone }> = {
-  hold: { label: "En hold", tone: "sun" },
+  hold: { label: "Separados", tone: "sun" },
   confirmada: { label: "Confirmado", tone: "ok" },
   liberada: { label: "Liberado", tone: "mute" },
   expirada: { label: "Expirado", tone: "bad" },

@@ -1,65 +1,62 @@
-import { CalendarCheck, CloudOff, Headset, MessagesSquare } from "lucide-react";
-import { productText } from "@/lib/server/brand";
-import { ProductText } from "@/components/shell/BrandMark";
+import { CloudOff } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { landingAlternates } from "@/lib/landing-seo";
 import { softwareOrigin } from "@/lib/server/landing-content";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getDemoOptions, getPlansCatalog } from "@/features/software/data";
+import { getLandingSite } from "@/features/software/content/server";
+import { TitleLines } from "@/features/software/content/TitleLines";
+import { getDemoOptions } from "@/features/software/data";
 import { DemoForm } from "@/features/software/DemoForm";
+import { Knot } from "@/features/software/home/knots";
 import { Eyebrow } from "@/features/software/Section";
-import { formatMoney } from "@/lib/format";
-import { trialDays } from "@/lib/software";
-import { toneStyle, type Tone } from "@/lib/tone";
 import { requestDemo } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const seo = (await getLandingSite()).section("contacto", "buscadores");
   return {
-    title: "Solicitar demo",
-    description: await productText("Solicita una demo de {producto} o empieza tu prueba gratuita para tu agencia de viajes."),
+    title: seo.text("titulo"),
+    description: seo.text("descripcion"),
     alternates: landingAlternates(`${await softwareOrigin()}/software/contacto`),
   };
 }
 
 export default async function ContactoPage({ searchParams }: PageProps<"/software/contacto">) {
-  const [{ tipo, plan, ciclo }, options, catalog] = await Promise.all([searchParams, getDemoOptions(), getPlansCatalog()]);
-  const days = catalog ? trialDays(catalog.plans) : 0;
-  const entry = catalog?.plans[0];
+  const [{ tipo, plan, ciclo }, options, site] = await Promise.all([searchParams, getDemoOptions(), getLandingSite()]);
   const planCode = typeof plan === "string" && options?.plans.some((item) => item.code === plan) ? plan : undefined;
 
-  const steps: { icon: typeof Headset; tone: Tone; title: string; text: string }[] = [
-    { icon: MessagesSquare, tone: "t3", title: "Te escribimos", text: "Un asesor revisa tu solicitud y te contacta en menos de un día hábil." },
-    { icon: Headset, tone: "t1", title: "Conocemos tu operación", text: "Vemos cómo vendes, operas y cobras hoy para mostrarte lo que te ahorra tiempo." },
-    { icon: CalendarCheck, tone: "t4", title: "Pruebas con tu equipo", text: days > 0 ? `Activamos tu espacio con ${days} días de prueba${entry ? `; después, desde ${formatMoney(entry.price_month, entry.currency)} al mes` : ""}.` : "Activamos tu espacio para que pruebes con tu equipo." },
-  ];
+  const hero = site.section("contacto", "portada");
+  const photo = hero.photo("foto");
+  const steps = site.shows("contacto", "pasos") ? site.section("contacto", "pasos").rows<{ title: string; text: string }>("lista") : [];
 
   return (
-    <section className="relative isolate overflow-hidden">
-      <span aria-hidden className="ambient-glow absolute inset-0 -z-10" />
-      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div className="animate-[rise-in_620ms_cubic-bezier(0.22,1,0.36,1)_backwards] lg:sticky lg:top-28 lg:self-start">
-          <Eyebrow>Contacto</Eyebrow>
-          <h1 className="site-display mt-5 text-[36px] font-bold leading-[1.04] tracking-[-0.045em] text-fg sm:text-[50px]">
-            <ProductText text="Veamos {producto} con tu propia operación." />
+    <section>
+      <div className="mx-auto grid max-w-[1152px] gap-x-14 gap-y-9 px-5 py-9 sm:px-8 sm:py-11 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <Eyebrow>{hero.text("etiqueta")}</Eyebrow>
+          <h1 className="mt-3 text-[31px] leading-[1.17] text-title sm:text-[38px]">
+            <TitleLines lines={hero.lines("titulo")} />
           </h1>
-          <p className="mt-5 text-[16px] leading-relaxed text-fg-2 sm:text-[17px]">Pide una demo guiada o empieza tu prueba. Sin tarjeta y sin compromiso.</p>
-          <ol className="mt-10 grid gap-3">
-            {steps.map((step, index) => (
-              <li key={step.title} style={{ ...toneStyle(step.tone), animationDelay: `${180 + index * 90}ms` }} className="lift group flex gap-4 rounded-[18px] border border-line bg-surface p-4 animate-[rise-in_520ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
-                <span className="relative grid h-11 w-11 flex-none place-items-center rounded-[13px] bg-[var(--tint)] text-white shadow-[0_10px_20px_-12px_var(--tint)] transition-transform duration-300 group-hover:-rotate-6">
-                  <step.icon size={19} />
-                </span>
-                <span>
-                  <span className="block text-[12px] font-semibold text-[var(--tint)]">Paso {index + 1}</span>
-                  <span className="block text-[15px] font-bold text-fg">{step.title}</span>
-                  <span className="mt-1 block text-[13.5px] leading-relaxed text-fg-2">{step.text}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <p className="mt-4 text-[17px] leading-[1.6] text-fg-2">{hero.text("texto")}</p>
+          <div className="relative mt-7 aspect-[3/2] overflow-hidden rounded-[6px] max-lg:hidden">
+            <Image src={photo.src} alt={photo.alt} fill priority sizes="430px" className="object-cover" />
+          </div>
+          {steps.length > 0 && (
+            <ol className="mt-7">
+              {steps.map((step, index) => (
+                <li key={index} className="relative grid grid-cols-[14px_minmax(0,1fr)] gap-x-4 pb-5 last:pb-0">
+                  {index < steps.length - 1 && <span aria-hidden className="absolute bottom-0 left-[6px] top-2 w-0.5 translate-y-1.5 bg-line" />}
+                  <Knot state={index === 0 ? "current" : "pending"} className="mt-1" />
+                  <div>
+                    <h2 className="text-[16px] leading-snug text-title">{step.title}</h2>
+                    <p className="mt-0.5 text-[15px] leading-[1.55] text-fg-2">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
-        <div className="relative overflow-hidden rounded-[24px] border border-line bg-surface p-5 shadow-[0_40px_80px_-50px_rgb(14_17_32/0.5)] animate-[rise-in_720ms_cubic-bezier(0.22,1,0.36,1)_backwards] [animation-delay:120ms] sm:p-8">
-          <span aria-hidden className="brand-band absolute inset-x-0 top-0 h-1.5" />
+        <div className="self-start rounded-[6px] border border-line bg-surface p-5 sm:p-7">
           {options ? (
             <DemoForm options={options} action={requestDemo} initialKind={tipo === "prueba" ? "trial" : "demo"} initialPlan={planCode} initialCycle={ciclo === "anual" ? "year" : "month"} />
           ) : (

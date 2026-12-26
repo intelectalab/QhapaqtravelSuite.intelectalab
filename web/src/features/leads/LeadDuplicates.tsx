@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { PanelAction } from "@/components/ui/PanelAction";
 import { TintCardTitle } from "@/components/ui/Tinted";
 import type { LeadDetail, LeadMatch } from "@/lib/leads";
+import { leadStatusLabel } from "@/lib/leads";
 
 const initial: LeadActionState = { message: null, done: false };
 
@@ -23,8 +24,8 @@ function MergeAction({ lead, match }: { lead: LeadDetail; match: LeadMatch }) {
       icon={<Merge size={15} />}
       size="sm"
       formId={`fusionar-${match.code}`}
-      title="Fusionar en este lead"
-      description={`${match.name} (${match.code}) pasa a ser duplicado de ${lead.code}.`}
+      title="Fusionar en esta consulta"
+      description={`${match.name} (${match.code}) pasa a ser duplicada de ${lead.code}.`}
       submitLabel="Fusionar"
       action={mergeLead}
       initial={initial}
@@ -35,9 +36,9 @@ function MergeAction({ lead, match }: { lead: LeadDetail; match: LeadMatch }) {
           <input type="hidden" name="code" value={lead.code} />
           <input type="hidden" name="source_lead_id" value={match.id} />
           <ul className="flex flex-col gap-2 rounded-xl bg-surface-2 p-3.5 text-[13px] text-fg-2">
-            <li>Se conservan los datos de este lead y se completan los que estén vacíos con los de {match.code}.</li>
-            <li>Sus actividades pasan a este lead y quedan marcadas como fusionadas.</li>
-            <li>Se queda el puntaje más alto. La calificación BANT de este lead no cambia.</li>
+            <li>Se conservan los datos de esta consulta y se completan los que estén vacíos con los de {match.code}.</li>
+            <li>Sus actividades pasan a esta consulta y quedan marcadas como fusionadas.</li>
+            <li>Se queda el puntaje más alto. La calificación de esta consulta no cambia.</li>
           </ul>
           <p className="text-[12.5px] text-fg-3">La fusión no se deshace. Si te equivocas, puedes reabrir {match.code}, pero sus actividades se quedan aquí.</p>
         </>
@@ -50,14 +51,14 @@ function MarkAction({ lead, match }: { lead: LeadDetail; match: LeadMatch }) {
   const router = useRouter();
   return (
     <PanelAction
-      label="Es duplicado"
+      label="Es duplicada"
       icon={<CopyX size={15} />}
       variant="ghost"
       size="sm"
       formId={`duplicado-${match.code}`}
-      title="Marcar como duplicado"
-      description={`${lead.name} queda como duplicado de ${match.name} (${match.code}) y sale de la cola comercial.`}
-      submitLabel="Marcar como duplicado"
+      title="Marcar como duplicada"
+      description={`${lead.name} queda como duplicada de ${match.name} (${match.code}) y sale de la cola comercial.`}
+      submitLabel="Marcar como duplicada"
       action={markLeadDuplicate}
       initial={initial}
       onDone={() => router.refresh()}
@@ -68,7 +69,7 @@ function MarkAction({ lead, match }: { lead: LeadDetail; match: LeadMatch }) {
           <input type="hidden" name="lock_version" value={lead.lock_version} />
           <input type="hidden" name="duplicate_of_type" value={match.type} />
           <input type="hidden" name="duplicate_of_id" value={match.id} />
-          <p className="text-[13.5px] text-fg-2">Úsalo cuando es la misma persona y no hace falta fusionar datos. Puedes reabrirlo después.</p>
+          <p className="text-[13.5px] text-fg-2">Úsalo cuando es la misma persona y no hace falta fusionar datos. Puedes reabrirla después.</p>
         </>
       )}
     </PanelAction>
@@ -90,7 +91,7 @@ export function LeadDuplicates({ lead, canAct }: { lead: LeadDetail; canAct: boo
                 {match.name}
               </Link>
               <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-fg-3">
-                {match.type === "client" ? "Cliente" : "Lead"} · {match.code}
+                {match.type === "client" ? "Cliente" : "Consulta"} · {match.code}
                 {match.by.includes("email") && (
                   <span className="inline-flex items-center gap-1">
                     <Mail size={12} />
@@ -105,7 +106,7 @@ export function LeadDuplicates({ lead, canAct }: { lead: LeadDetail; canAct: boo
                 )}
               </span>
             </span>
-            {match.type === "lead" && <StatusBadge status={match.status} />}
+            {match.type === "lead" && <StatusBadge status={match.status} label={leadStatusLabel(match.status)} />}
             {canManage && (
               <span className="flex gap-1.5">
                 <MarkAction lead={lead} match={match} />

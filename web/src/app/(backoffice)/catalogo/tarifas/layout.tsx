@@ -28,7 +28,7 @@ export default async function TarifasLayout({ children }: { children: ReactNode 
         tabs={[
           { href: "/catalogo/tarifas", label: "Tarifas consolidadas" },
           { href: "/catalogo/tarifas/temporadas", label: "Temporadas" },
-          ...(pricing ? [{ href: "/catalogo/tarifas/reglas", label: "Reglas de pricing" }] : []),
+          ...(pricing ? [{ href: "/catalogo/tarifas/reglas", label: "Reglas de precio" }] : []),
         ]}
       >
         {children}

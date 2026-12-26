@@ -47,7 +47,7 @@ final class LeadWorkflow
         $resolution = $matches === [] ? null : ($data['duplicate_resolution'] ?? null);
 
         if ($matches !== [] && $resolution === null) {
-            throw ApiException::conflict('CRM-BR-04', 'Ya existe un lead o cliente con ese correo o teléfono. Elige qué hacer.', ['matches' => $matches]);
+            throw ApiException::conflict('CRM-BR-04', 'Ya existe una consulta o cliente con ese correo o teléfono. Elige qué hacer.', ['matches' => $matches]);
         }
 
         if ($resolution === 'merge') {
@@ -159,7 +159,7 @@ final class LeadWorkflow
     {
         $lead = $this->lead($code, $actor);
         $this->assertOpen($lead);
-        $label = ['travel_date' => 'Fecha de viaje', 'pax' => 'Pasajeros'][$field] ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'Ese dato se edita desde el panel del lead.');
+        $label = ['travel_date' => 'Fecha de viaje', 'pax' => 'Pasajeros'][$field] ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'Ese dato se edita desde el panel de la consulta.');
 
         if ((string) $lead->{$field} === (string) $value) {
             return;
@@ -184,7 +184,7 @@ final class LeadWorkflow
         }
 
         if (! $actor->can('crm.records.reassign')) {
-            throw ApiException::forbidden('CRM-BR-09', 'Solo Gerencia o la Administración pueden asignar leads.', ['crm.records.reassign']);
+            throw ApiException::forbidden('CRM-BR-09', 'Solo Gerencia o la Administración pueden asignar consultas.', ['crm.records.reassign']);
         }
 
         if (! $this->advisors->has($requested)) {
@@ -197,7 +197,7 @@ final class LeadWorkflow
     public function assign(string $code, string $ownerId, bool $firstContact, ?string $reason, User $actor): void
     {
         if (! $actor->can('crm.records.reassign')) {
-            throw ApiException::forbidden('CRM-BR-09', 'Solo Gerencia o la Administración pueden asignar o reasignar leads.', ['crm.records.reassign']);
+            throw ApiException::forbidden('CRM-BR-09', 'Solo Gerencia o la Administración pueden asignar o reasignar consultas.', ['crm.records.reassign']);
         }
 
         $lead = $this->lead($code, $actor);
@@ -241,7 +241,7 @@ final class LeadWorkflow
             ->update(['owner_id' => $actor->getKey(), 'taken_by' => $actor->getKey(), 'assigned_at' => now(), 'lock_version' => DB::raw('lock_version + 1'), 'updated_by' => $actor->getKey()]);
 
         if ($taken === 0) {
-            throw ApiException::conflict('LEAD_TAKEN', 'Otro asesor tomó este lead antes que tú.');
+            throw ApiException::conflict('LEAD_TAKEN', 'Otro asesor tomó esta consulta antes que tú.');
         }
 
         $this->audit->log('Lead', $code, 'tomar_lead', after: $actor->name);
@@ -256,7 +256,7 @@ final class LeadWorkflow
         $this->assertOpen($lead);
 
         if ($status !== 'nuevo' && $lead->owner_id === null) {
-            throw ApiException::conflict('CRM-BR-11', 'Asigna un responsable antes de avanzar el lead.');
+            throw ApiException::conflict('CRM-BR-11', 'Asigna un responsable antes de avanzar la consulta.');
         }
 
         if ($status === 'calificado' && CrmCatalog::missing($lead) !== []) {
@@ -264,7 +264,7 @@ final class LeadWorkflow
         }
 
         if ($status === 'calificado' && $lead->score < 50) {
-            throw ApiException::conflict('CRM-BR-10', 'Para marcarlo como calificado el puntaje debe ser 50 o más. Califícalo primero.');
+            throw ApiException::conflict('CRM-BR-10', 'Para marcarla como calificada el puntaje debe ser 50 o más. Califícala primero.');
         }
 
         $this->save($lead, $version, [
@@ -286,7 +286,7 @@ final class LeadWorkflow
         $score = (int) $bant['budget'] + (int) $bant['authority'] + (int) $bant['need'] + (int) $bant['timeline'];
 
         if ($markQualified && $score < 50) {
-            throw ApiException::conflict('CRM-BR-10', "El puntaje BANT es {$score}; para calificar el lead debe ser 50 o más.");
+            throw ApiException::conflict('CRM-BR-10', "El puntaje de calificación es {$score}; para calificar la consulta debe ser 50 o más.");
         }
 
         DB::transaction(function () use ($lead, $bant, $score, $version, $markQualified, $classification, $actor): void {
@@ -346,7 +346,7 @@ final class LeadWorkflow
             ], $actor);
             DB::table('crm_activities')->where('related_type', 'lead')->where('related_id', $lead->id)->whereIn('status', ['pendiente', 'vencida'])->update([
                 'status' => 'completada',
-                'result' => 'Cerrada automáticamente: lead descartado',
+                'result' => 'Cerrada automáticamente: consulta descartada',
                 'auto_closed' => true,
                 'completed_at' => now(),
                 'updated_by' => $actor->getKey(),
@@ -362,7 +362,7 @@ final class LeadWorkflow
         $lead = $this->lead($code, $actor);
 
         if (! in_array($lead->status, ['descartado', 'duplicado'], true)) {
-            throw ApiException::conflict('LEAD_NOT_CLOSED', 'Solo se reabren leads descartados o marcados como duplicados.');
+            throw ApiException::conflict('LEAD_NOT_CLOSED', 'Solo se reabren consultas descartadas o marcadas como duplicadas.');
         }
 
         $this->save($lead, $version, ['status' => 'nuevo', 'duplicate_of_type' => null, 'duplicate_of_id' => null], $actor);
@@ -387,21 +387,21 @@ final class LeadWorkflow
     {
         $target = $this->lead($code, $actor);
         $this->assertOpen($target);
-        $found = DB::table('crm_leads')->where('id', $sourceId)->whereNull('deleted_at')->value('code') ?? throw ApiException::notFound('El lead que quieres fusionar no existe.');
+        $found = DB::table('crm_leads')->where('id', $sourceId)->whereNull('deleted_at')->value('code') ?? throw ApiException::notFound('La consulta que quieres fusionar no existe.');
         $source = $this->lead((string) $found, $actor);
 
         if ($source->id === $target->id) {
-            throw ApiException::unprocessable('CRM-BR-04', 'Elige otro lead para fusionar.');
+            throw ApiException::unprocessable('CRM-BR-04', 'Elige otra consulta para fusionar.');
         }
 
         if (in_array($source->status, ['convertido', 'duplicado'], true)) {
-            throw ApiException::conflict('CRM-BR-04', 'Ese lead ya está convertido o marcado como duplicado y no se puede fusionar.');
+            throw ApiException::conflict('CRM-BR-04', 'Esa consulta ya está convertida o marcada como duplicada y no se puede fusionar.');
         }
 
         $coincides = collect($this->duplicates($target->email, $target->phone, $target->id))->contains(fn (array $item) => $item['type'] === 'lead' && $item['id'] === $source->id);
 
         if (! $coincides) {
-            throw ApiException::unprocessable('CRM-BR-04', 'Solo se fusionan leads que coinciden por correo o teléfono.');
+            throw ApiException::unprocessable('CRM-BR-04', 'Solo se fusionan consultas que coinciden por correo o teléfono.');
         }
 
         return DB::transaction(function () use ($target, $source, $actor): array {
@@ -458,7 +458,7 @@ final class LeadWorkflow
 
     private static function unclassified(array $missing): ApiException
     {
-        return ApiException::conflict('LEAD_UNCLASSIFIED', 'Para calificarlo, completa '.CrmCatalog::missingText($missing).' del lead.', ['missing' => $missing])->withHelp('crm-leads', 'marcarlo como calificado');
+        return ApiException::conflict('LEAD_UNCLASSIFIED', 'Para calificarla, completa '.CrmCatalog::missingText($missing).' de la consulta.', ['missing' => $missing])->withHelp('crm-leads', 'marcarla como calificada');
     }
 
     private function absorbIncoming(array $data, array $matches, User $actor): array
@@ -467,7 +467,7 @@ final class LeadWorkflow
         $chosen = ! empty($data['merge_into']) ? $candidates->firstWhere('code', $data['merge_into']) : $candidates->first();
 
         if ($chosen === null) {
-            throw ApiException::unprocessable('CRM-BR-04', 'Solo se fusiona con un lead abierto que coincida por correo o teléfono.');
+            throw ApiException::unprocessable('CRM-BR-04', 'Solo se fusiona con una consulta abierta que coincida por correo o teléfono.');
         }
 
         $target = $this->lead($chosen['code'], $actor);
@@ -535,7 +535,7 @@ final class LeadWorkflow
         $lead = $this->lead($code, $actor);
 
         if ($lead->status !== 'calificado') {
-            throw ApiException::conflict('CRM-BR-12', 'Solo se convierten leads calificados.');
+            throw ApiException::conflict('CRM-BR-12', 'Solo se convierten consultas calificadas.');
         }
 
         return DB::transaction(function () use ($lead, $data, $version, $actor): array {
@@ -705,10 +705,10 @@ final class LeadWorkflow
 
     private function lead(string $code, User $actor): object
     {
-        $lead = DB::table('crm_leads')->where('code', $code)->whereNull('deleted_at')->first() ?? throw ApiException::notFound('El lead no existe.');
+        $lead = DB::table('crm_leads')->where('code', $code)->whereNull('deleted_at')->first() ?? throw ApiException::notFound('La consulta no existe.');
 
         if (Portfolio::ownOnly($actor) && $lead->owner_id !== null && $lead->owner_id !== $actor->getKey()) {
-            throw ApiException::forbidden('SCOPE_OWNERSHIP', 'Este lead pertenece a otro asesor.');
+            throw ApiException::forbidden('SCOPE_OWNERSHIP', 'Esta consulta pertenece a otro asesor.');
         }
 
         return $lead;
@@ -717,7 +717,7 @@ final class LeadWorkflow
     private function assertOpen(object $lead): void
     {
         if (! in_array($lead->status, self::OPEN, true)) {
-            throw ApiException::conflict('LEAD_CLOSED', 'Este lead ya está cerrado y no admite cambios.');
+            throw ApiException::conflict('LEAD_CLOSED', 'Esta consulta ya está cerrada y no admite cambios.');
         }
     }
 
@@ -727,7 +727,7 @@ final class LeadWorkflow
             ->update([...$values, 'lock_version' => $version + 1, 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
 
         if ($updated === 0) {
-            throw ApiException::conflict('STALE_VERSION', 'Alguien cambió este lead mientras lo veías. Recarga la página e inténtalo de nuevo.');
+            throw ApiException::conflict('STALE_VERSION', 'Alguien cambió esta consulta mientras la veías. Recarga la página e inténtalo de nuevo.');
         }
     }
 

@@ -89,9 +89,9 @@ export function QuoteCompare({ code, versions, currency }: { code: string; versi
                     </p>
                     {(line.before || line.after) && (
                       <p className="mt-0.5 font-mono text-[12px] text-fg-2">
-                        {line.before ? `${formatDate(line.before.date)} · ${line.before.pax} pax · ${formatMoney(line.before.total, currency)}` : "—"}
+                        {line.before ? `${formatDate(line.before.date)} · ${line.before.pax} pasajeros · ${formatMoney(line.before.total, currency)}` : "—"}
                         <ArrowRight size={12} className="mx-1.5 inline" />
-                        {line.after ? `${formatDate(line.after.date)} · ${line.after.pax} pax · ${formatMoney(line.after.total, currency)}` : "—"}
+                        {line.after ? `${formatDate(line.after.date)} · ${line.after.pax} pasajeros · ${formatMoney(line.after.total, currency)}` : "—"}
                       </p>
                     )}
                   </li>

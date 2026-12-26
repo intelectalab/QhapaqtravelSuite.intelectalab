@@ -15,8 +15,8 @@ export function ConsultModeNotice({ permissions, what, need, className }: { perm
       <Eye size={16} className="mt-0.5 flex-none text-info" />
       <span className="min-w-0 flex-1">
         <b className="font-semibold">Modo consulta ({roleLabel(me.role)}).</b> <span className="text-fg-2">Tu rol puede revisar esta información, pero no puede {what}.</span>
-        <span className="mt-0.5 block text-[12px] text-fg-3">
-          Permiso necesario: <code className="font-mono">{need ?? permissions.join(" o ")}</code>
+        <span className="mt-0.5 block text-[12px] text-fg-3" title={`Permiso: ${need ?? permissions.join(" o ")}`}>
+          Si lo necesitas, pide el acceso a quien administra tu agencia.
         </span>
       </span>
     </p>

@@ -3,7 +3,7 @@
 import { CircleCheck, CircleOff, Hourglass, Infinity as InfinityIcon, Ticket } from "lucide-react";
 import Link from "next/link";
 import { DataTable } from "@/components/table/DataTable";
-import { RowIcon } from "@/components/table/RowActions";
+import { RowActions, RowIcon } from "@/components/table/RowActions";
 import type { Column, MetricFilter, SortOption } from "@/components/table/types";
 import { Badge } from "@/components/ui/Badge";
 import { formatMoney } from "@/lib/format";
@@ -78,7 +78,9 @@ const columns: Column<PlanSummary>[] = [
     mobile: "hidden",
     align: "right",
     cell: (plan) => (
-      <RowIcon tone="view" label={`Ver el plan ${plan.name}`} href={planHref(plan)} />
+      <RowActions>
+        <RowIcon tone="view" label={`Ver el plan ${plan.name}`} href={planHref(plan)} />
+      </RowActions>
     ),
   },
 ];

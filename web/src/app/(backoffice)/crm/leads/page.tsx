@@ -13,12 +13,11 @@ import { LeadSettingsAction } from "@/features/leads/LeadSettingsAction";
 import { formatPercent } from "@/lib/format";
 import { leadConversion } from "@/lib/reports";
 import { ReportChartView } from "@/features/reports/ReportCharts";
-import { formatMinutes, type LeadRow, type ResponseFigure } from "@/lib/leads";
+import { leadStatusLabel, formatMinutes, type LeadRow, type ResponseFigure } from "@/lib/leads";
 import { getAdvisors, getCatalogs, getLeadSettings, getResponseTimes, listLeads } from "@/lib/server/leads";
 import { getSavedViews } from "@/lib/server/savedViews";
-import { statusLabel } from "@/lib/tone";
 
-export const metadata: Metadata = { title: "Leads" };
+export const metadata: Metadata = { title: "Consultas" };
 
 const tally = (leads: LeadRow[], key: (lead: LeadRow) => string) =>
   [...leads.reduce((counts, lead) => counts.set(key(lead), (counts.get(key(lead)) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }));
@@ -33,8 +32,8 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
   return (
     <>
       <PageHeader
-        title="Leads"
-        subtitle={`${leads.length} leads · ${formatPercent(conversion.rate ?? 0)} convertidos en cliente y oportunidad`}
+        title="Consultas"
+        subtitle={`${leads.length} consultas · ${formatPercent(conversion.rate ?? 0)} convertidas en cliente y oportunidad`}
         actions={
           catalogs ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -45,16 +44,16 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
         }
         info={
           <>
-            <InfoTip>Cada lead se revisa contra los leads y clientes que ya existen, se asigna, se contacta y se califica antes de convertirlo en cliente y oportunidad. Los duplicados no cuentan para la conversión.</InfoTip>
-            <ChartsPanel title="Gráficos de leads" description="Todos los leads de la lista, por fuente y por estado, y cuánto tardan en recibir el primer contacto.">
+            <InfoTip>Cada consulta se compara con las consultas y clientes que ya existen, se asigna, se contacta y se califica antes de convertirla en cliente y oportunidad. Los duplicados no cuentan para la conversión.</InfoTip>
+            <ChartsPanel title="Gráficos de consultas" description="Todas las consultas de la lista, por fuente y por estado, y cuánto tardan en recibir el primer contacto.">
               <section className="grid gap-4 lg:grid-cols-2">
                 <Card className="lift">
-                  <TintCardTitle icon={Megaphone} title="Leads por fuente" aside={<InfoTip label="De dónde sale">Todos los leads que ves en la lista, agrupados por la fuente con la que se registraron.</InfoTip>} />
-                  <ReportChartView tone="t1" chart={{ key: "source", title: "Leads por fuente", type: "hbar", format: "number", series: tally(leads, (lead) => lead.source) }} />
+                  <TintCardTitle icon={Megaphone} title="Consultas por fuente" aside={<InfoTip label="De dónde sale">Todas las consultas que ves en la lista, agrupadas por la fuente con la que se registraron.</InfoTip>} />
+                  <ReportChartView tone="t1" chart={{ key: "source", title: "Consultas por fuente", type: "hbar", format: "number", series: tally(leads, (lead) => lead.source) }} />
                 </Card>
                 <Card className="lift">
-                  <TintCardTitle icon={ChartPie} title="Leads por estado" aside={<InfoTip label="De dónde sale">Los mismos leads, según el estado en que están hoy. Pasa el cursor por la dona para ver el detalle.</InfoTip>} />
-                  <ReportChartView tone="t4" chart={{ key: "status", title: "Leads por estado", type: "donut", format: "number", series: tally(leads, (lead) => statusLabel(lead.status)) }} />
+                  <TintCardTitle icon={ChartPie} title="Consultas por estado" aside={<InfoTip label="De dónde sale">Las mismas consultas, según el estado en que están hoy. Pasa el cursor por la dona para ver el detalle.</InfoTip>} />
+                  <ReportChartView tone="t4" chart={{ key: "status", title: "Consultas por estado", type: "donut", format: "number", series: tally(leads, (lead) => leadStatusLabel(lead.status)) }} />
                 </Card>
                 {times && (
                   <>
@@ -62,12 +61,12 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
                       <TintCardTitle
                         icon={UserRoundCheck}
                         title={`Primera respuesta por asesor · ${formatMinutes(times.response.median_minutes)}`}
-                        aside={<InfoTip label="De dónde sale">Mediana de minutos entre la asignación y el primer contacto registrado, en los leads de los últimos {times.days} días. La mediana no se deja arrastrar por un caso aislado. Despachar tomó {formatMinutes(times.dispatch.median_minutes)} en la mediana.</InfoTip>}
+                        aside={<InfoTip label="De dónde sale">Mediana de minutos entre la asignación y el primer contacto registrado, en las consultas de los últimos {times.days} días. La mediana no se deja arrastrar por un caso aislado. Despachar tomó {formatMinutes(times.dispatch.median_minutes)} en la mediana.</InfoTip>}
                       />
                       <ReportChartView tone="t2" chart={{ key: "response-advisor", title: "Minutos hasta el primer contacto, por asesor", type: "hbar", format: "number", series: medianSeries(times.by_advisor) }} />
                     </Card>
                     <Card className="lift">
-                      <TintCardTitle icon={Timer} title="Primera respuesta por canal" aside={<InfoTip label="De dónde sale">La misma mediana, separada por el canal por el que llegó el lead. Sirve para afinar los plazos por canal en Ajustes.</InfoTip>} />
+                      <TintCardTitle icon={Timer} title="Primera respuesta por canal" aside={<InfoTip label="De dónde sale">La misma mediana, separada por el canal por el que llegó la consulta. Sirve para afinar los plazos por canal en Ajustes.</InfoTip>} />
                       <ReportChartView tone="t3" chart={{ key: "response-channel", title: "Minutos hasta el primer contacto, por canal", type: "hbar", format: "number", series: medianSeries(times.by_channel) }} />
                     </Card>
                   </>
@@ -77,7 +76,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
           </>
         }
       />
-      <ConsultModeNotice permissions={["crm.leads.manage"]} what="registrar ni gestionar leads" />
+      <ConsultModeNotice permissions={["crm.leads.manage"]} what="registrar ni gestionar consultas" />
       <LeadJourney leads={leads} />
       <LeadsTable leads={leads} catalogs={catalogs} savedViews={savedViews} />
     </>

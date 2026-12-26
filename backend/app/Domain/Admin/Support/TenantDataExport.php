@@ -23,7 +23,7 @@ final class TenantDataExport
 
     public const LABELS = [
         'crm_clients' => 'Clientes',
-        'crm_leads' => 'Leads',
+        'crm_leads' => 'Consultas',
         'crm_opportunities' => 'Oportunidades',
         'quote_quotes' => 'Cotizaciones',
         'booking_reservations' => 'Reservas',

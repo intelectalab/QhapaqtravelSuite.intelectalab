@@ -1,8 +1,20 @@
 import type { ActivityItem } from "./activities";
 import type { AttributionView } from "./attribution";
 import type { RecordEvent } from "./history";
+import { statusLabel } from "./tone";
 
 export type LeadStatus = "nuevo" | "contactado" | "calificado" | "convertido" | "duplicado" | "descartado";
+
+const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
+  nuevo: "Nueva",
+  contactado: "Contactada",
+  calificado: "Calificada",
+  convertido: "Convertida",
+  duplicado: "Duplicada",
+  descartado: "Descartada",
+};
+
+export const leadStatusLabel = (status: string): string => LEAD_STATUS_LABEL[status as LeadStatus] ?? statusLabel(status);
 
 export interface LeadRow {
   code: string;
@@ -65,7 +77,8 @@ export const CLASSIFICATION_LABEL: Record<ClassificationField, string> = { chann
 
 export const missingText = (fields: ClassificationField[]) => {
   const labels = fields.map((field) => CLASSIFICATION_LABEL[field]);
-  return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} y ${labels[labels.length - 1]}` : (labels[0] ?? "");
+  const last = labels[labels.length - 1] ?? "";
+  return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} ${/^h?i/i.test(last) ? "e" : "y"} ${last}` : last;
 };
 
 export interface ResponseClock {

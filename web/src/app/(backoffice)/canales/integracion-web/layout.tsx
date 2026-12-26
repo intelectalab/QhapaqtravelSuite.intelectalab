@@ -9,13 +9,13 @@ export default async function WebIntegrationLayout({ children }: { children: Rea
   const overview = await getCachedResource<WebOverview>("/channels/widget", "No pudimos cargar la integración web.");
 
   if (!overview) {
-    return <PageHeader title="Integración web y CMS" subtitle="Tu rol no tiene acceso a esta sección." />;
+    return <PageHeader title="Conectar tu web" subtitle="Tu rol no tiene acceso a esta sección." />;
   }
 
   return (
     <>
       <PageHeader
-        title="Integración web y CMS"
+        title="Conectar tu web"
         subtitle="Lleva el motor de reservas a tu sitio, tu blog o el de un aliado."
         info={<InfoTip>El widget usa la clave pública y solo responde en dominios verificados por DNS. Los precios y la disponibilidad salen del mismo motor que la tienda.</InfoTip>}
       />

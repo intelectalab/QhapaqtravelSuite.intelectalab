@@ -40,8 +40,8 @@ final class LeadResponseController
             'intent_weights.*' => ['required', 'integer', 'between:0,'.LeadIntent::MAX_WEIGHT],
             'lock_version' => ['nullable', 'integer'],
         ], [
-            'capture_mode.*' => 'Elige qué datos pedir al registrar un lead.',
-            'sla_enabled.*' => 'Indica si se avisa cuando un lead pasa el plazo.',
+            'capture_mode.*' => 'Elige qué datos pedir al registrar una consulta.',
+            'sla_enabled.*' => 'Indica si se avisa cuando una consulta pasa el plazo.',
             'dispatch_minutes.*' => 'El plazo para despachar va de '.LeadSettings::MIN_MINUTES.' a '.LeadSettings::MAX_MINUTES.' minutos.',
             'response_minutes.*' => 'El plazo para el primer contacto va de '.LeadSettings::MIN_MINUTES.' a '.LeadSettings::MAX_MINUTES.' minutos.',
             'escalate.*' => 'Indica si se avisa al jefe al doble del plazo.',

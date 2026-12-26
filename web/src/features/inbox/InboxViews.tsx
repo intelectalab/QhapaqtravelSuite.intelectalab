@@ -11,6 +11,7 @@ import { formatDate, formatDateTime, formatMoney, normalize } from "@/lib/format
 import { CHANNEL_TONES, DELIVERY_LABELS, LINK_KINDS, SLA_STATE, slaCountdown, type ConversationSummary, type ConversationThread, type LinkKind } from "@/lib/inbox";
 import { ConversationLinkAction, ConversationUnlinkAction } from "./InboxActions";
 import { toneStyle } from "@/lib/tone";
+import { leadStatusLabel } from "@/lib/leads";
 
 const CHANNEL_ICONS: Record<string, typeof Mail> = { whatsapp: MessageCircle, email: Mail, webchat: MessagesSquare, form: FileText, portal: TicketCheck };
 
@@ -253,7 +254,7 @@ export function ContactCard({ thread, canLink = [], canQuote = false }: { thread
                 <Link href={LINK_KINDS[kind].href(code)} className="lift min-w-0 flex-1 rounded-xl border border-line px-3 py-2.5 hover:border-accent/40">
                   <span className="flex items-center justify-between gap-2">
                     <b className="truncate text-[13px]">{title}</b>
-                    {status && <StatusBadge status={status} />}
+                    {status && <StatusBadge status={status} label={kind === "lead" ? leadStatusLabel(status) : undefined} />}
                   </span>
                   <span className="block truncate text-[12px] text-fg-3">{detail}</span>
                 </Link>

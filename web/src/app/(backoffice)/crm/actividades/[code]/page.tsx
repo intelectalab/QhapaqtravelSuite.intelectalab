@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
-import { SOFT_TINT, TintCardTitle, ToneScope } from "@/components/ui/Tinted";
+import { SOFT_TINT, TintCardTitle, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { ActivityRowActions } from "@/features/activities/ActivityForms";
 import { activityHref } from "@/features/activities/ActivityRow";
 import { RecordHistory } from "@/features/crm/RecordHistory";
@@ -36,9 +36,9 @@ export default async function ActividadPage({ params }: PageProps<"/crm/activida
         back={{ href: "/crm/actividades", label: "Actividades" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <Icon size={24} />
-          </span>
+          </RecordBadge>
         }
         title={activity.subject}
         info={
@@ -69,7 +69,7 @@ export default async function ActividadPage({ params }: PageProps<"/crm/activida
                   ),
                 },
                 ...(activity.merged_from
-                  ? [{ label: "Fusión", value: <Link href={`/crm/leads/${activity.merged_from.code}`} className="hover:underline">Vino del lead {activity.merged_from.name} ({activity.merged_from.code})</Link> }]
+                  ? [{ label: "Fusión", value: <Link href={`/crm/leads/${activity.merged_from.code}`} className="hover:underline">Vino de la consulta {activity.merged_from.name} ({activity.merged_from.code})</Link> }]
                   : []),
                 { label: "Agendada", value: `${formatDateTime(activity.created_at, false)}${activity.created_by ? ` por ${activity.created_by}` : ""}` },
                 ...(done

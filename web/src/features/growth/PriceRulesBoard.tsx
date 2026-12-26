@@ -106,9 +106,7 @@ function ToggleRule({ rule }: { rule: PriceRule }) {
       <input type="hidden" name="code" value={rule.code} />
       <input type="hidden" name="lock_version" value={rule.lock_version} />
       <input type="hidden" name="active" value={rule.active ? "0" : "1"} />
-      <button type="submit" disabled={pending} title={state.message ?? (rule.active ? "Desactivar regla" : "Activar regla")} aria-label={rule.active ? "Desactivar regla" : "Activar regla"} className="grid h-8 w-8 place-items-center rounded-[9px] bg-surface-2 text-fg-2 transition hover:-translate-y-0.5">
-        {rule.active ? <Pause size={15} /> : <Play size={15} />}
-      </button>
+      <RowIcon tone="neutral" submit pending={pending} notice={state.message} label={rule.active ? "Desactivar regla" : "Activar regla"} icon={rule.active ? <Pause size={15} /> : <Play size={15} />} />
     </form>
   );
 }
@@ -222,7 +220,7 @@ export function PriceRulesBoard({ page }: { page: PriceRulesPage }) {
                     { id: "adjust", header: "Ajuste", cell: (rule) => <div className="text-[13px]"><Pct value={rule.adjust_pct} /><p className="text-[11.5px] text-fg-3">entre {rule.floor_pct} % y {rule.ceiling_pct} %</p></div> },
                     { id: "scope", header: "Alcance", wideOnly: true, cell: (rule) => <div className="text-[12.5px] text-fg-2"><p>{rule.product?.name ?? "Todo el catálogo"}</p><p className="text-fg-3">{rule.channels.map((channel) => catalogs.channels[channel] ?? channel).join(", ")}{rule.valid_from || rule.valid_to ? ` · ${rule.valid_from ? formatDate(rule.valid_from) : "…"} al ${rule.valid_to ? formatDate(rule.valid_to) : "…"}` : ""}</p></div> },
                     { id: "status", header: "Estado", cell: (rule) => <StatusPill status={rule.active ? "activa" : "pausada"} label={rule.active ? "Activa" : "Inactiva"} /> },
-                    { id: "actions", header: "", align: "right", cell: (rule) => <RowActions><ToggleRule rule={rule} /><RuleForm page={page} rule={rule} /></RowActions> },
+                    { id: "actions", header: "", align: "right", cell: (rule) => <RowActions><RuleForm page={page} rule={rule} /><ToggleRule rule={rule} /></RowActions> },
                   ]}
                 />
               ),

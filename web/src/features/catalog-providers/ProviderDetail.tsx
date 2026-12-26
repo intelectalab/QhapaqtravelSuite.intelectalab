@@ -171,7 +171,7 @@ export function ProviderReservationsTable({ detail }: { detail: ProviderDetail }
         </Link>
       ),
     },
-    { id: "service", header: "Servicio", cell: (row) => <span className="block max-w-[280px] truncate text-[13px]">{row.service}<small className="block text-xs text-fg-3">{row.pax} pax</small></span> },
+    { id: "service", header: "Servicio", cell: (row) => <span className="block max-w-[280px] truncate text-[13px]">{row.service}<small className="block text-xs text-fg-3">{row.pax} pasajeros</small></span> },
     { id: "date", header: "Fecha", cell: (row) => <span className="text-[13px]">{formatDate(row.date)}</span> },
     { id: "confirmation", header: "Confirmación", wideOnly: true, cell: (row) => <span className="font-mono text-[12.5px] text-fg-2">{row.confirmation_code ?? "—"}</span> },
     ...(seesCost ? [{ id: "cost", header: "Costo", align: "right" as const, cell: (row: ReservationItem) => <b className="font-mono text-[13px]">{row.cost === null ? "—" : formatMoney(Number(row.cost), row.currency)}</b> }] : []),
@@ -203,7 +203,7 @@ export function ProviderReservationsTable({ detail }: { detail: ProviderDetail }
           { header: "Cliente", value: (row) => row.client },
           { header: "Servicio", value: (row) => row.service },
           { header: "Fecha", value: (row) => row.date },
-          { header: "Pax", value: (row) => row.pax },
+          { header: "Pasajeros", value: (row) => row.pax },
           { header: "Confirmación", value: (row) => row.confirmation_code },
           ...(seesCost ? [{ header: "Costo", value: (row: ReservationItem) => row.cost }, { header: "Moneda", value: (row: ReservationItem) => row.currency }] : []),
           { header: "Estado", value: (row) => row.status },

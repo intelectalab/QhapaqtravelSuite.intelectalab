@@ -42,7 +42,7 @@ function QuoteLines({ origin }: { origin: Extract<ApprovalOriginData, { kind: "q
             <span className="min-w-0">
               <b className="block truncate font-medium">{item.product.name}</b>
               <span className="text-[12px] text-fg-3">
-                {formatDate(item.date)} · {item.pax} pax · {item.segment}
+                {formatDate(item.date)} · {item.pax} pasajeros · {item.segment}
               </span>
             </span>
             <span className="flex flex-none flex-col items-end gap-1">

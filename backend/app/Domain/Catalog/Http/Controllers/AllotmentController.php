@@ -192,7 +192,7 @@ final class AllotmentController
             'valid_to.after_or_equal' => 'La vigencia debe terminar después de empezar y no puede estar ya vencida.',
             'valid_to.*' => 'Indica hasta cuándo rige.',
             'base_qty.*' => 'El bloqueo base va de 1 a 500 unidades por fecha.',
-            'release_days.*' => 'Los días de release van de 0 a 120.',
+            'release_days.*' => 'Los días para devolver van de 0 a 120.',
             'net_rate.*' => 'Indica la tarifa neta.',
             'currency.*' => 'Elige la moneda.',
             'penalty_pct.*' => 'La penalidad va de 0 a 100 %.',

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DataTable } from "@/components/table/DataTable";
-import { RowActions } from "@/components/table/RowActions";
+import { RowActions, RowIcon } from "@/components/table/RowActions";
 import type { Column, FilterConfig, MetricFilter, SortOption } from "@/components/table/types";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Sparkline } from "@/components/ui/Charts";
@@ -157,9 +157,7 @@ export function CountsTable({ data, editable }: { data: TreasuryOverview; editab
       align: "right",
       cell: (count) => (
         <RowActions>
-          <a href={`/finanzas/tesoreria/arqueos/${encodeURIComponent(count.code)}/acta`} target="_blank" rel="noreferrer" title="Acta del arqueo en PDF" aria-label={`Acta del arqueo ${count.code}`} className="grid h-8 w-8 place-items-center rounded-[9px] bg-accent/10 text-accent transition hover:-translate-y-0.5">
-            <FileText size={15} />
-          </a>
+          <RowIcon tone="neutral" label="Acta en PDF" icon={<FileText size={15} />} href={`/finanzas/tesoreria/arqueos/${encodeURIComponent(count.code)}/acta`} newTab />
           {editable && <CountDecisionActions count={count} viewerId={data.viewer_id} />}
         </RowActions>
       ),

@@ -28,7 +28,7 @@ final class Fase4CrmController
             },
             'lock_version' => ['nullable', 'integer'],
         ], [
-            'field.*' => 'Ese dato se edita desde el panel del lead.',
+            'field.*' => 'Ese dato se edita desde el panel de la consulta.',
             'value.required' => $field === 'owner_id' ? 'Elige el asesor.' : 'Elige el estado.',
             'value.uuid' => 'Elige un asesor de la lista.',
             'value.in' => 'Ese estado se cambia con su propia acción.',
@@ -39,7 +39,7 @@ final class Fase4CrmController
         $version = $request->header('If-Match') ?? $data['lock_version'] ?? null;
 
         if ($version === null || ! is_numeric(trim((string) $version, '"W/'))) {
-            throw ApiException::preconditionRequired('LOCK_REQUIRED', 'Falta la versión del lead. Recarga la página.');
+            throw ApiException::preconditionRequired('LOCK_REQUIRED', 'Falta la versión de la consulta. Recarga la página.');
         }
 
         $value = match ($data['field']) {
@@ -54,7 +54,7 @@ final class Fase4CrmController
 
     public function views(Request $request, SavedViews $views): JsonResponse
     {
-        $data = $request->validate(['list' => ['required', 'string', 'in:'.implode(',', array_keys(SavedViews::LISTS))]], ['list.*' => 'Elige leads, oportunidades o actividades.']);
+        $data = $request->validate(['list' => ['required', 'string', 'in:'.implode(',', array_keys(SavedViews::LISTS))]], ['list.*' => 'Elige consultas, oportunidades o actividades.']);
 
         return response()->json(['data' => $views->overview($data['list'], $this->user($request))]);
     }
@@ -102,7 +102,7 @@ final class Fase4CrmController
         $data = $request->validate([
             'list' => ['required', 'string', 'in:'.implode(',', array_keys(SavedViews::LISTS))],
             'view' => ['nullable', 'string', 'max:60'],
-        ], ['list.*' => 'Elige leads, oportunidades o actividades.', 'view.*' => 'Elige una vista de la lista.']);
+        ], ['list.*' => 'Elige consultas, oportunidades o actividades.', 'view.*' => 'Elige una vista de la lista.']);
 
         return response()->json(['data' => ['list' => $data['list'], 'default' => $views->setDefault($data['list'], $data['view'] ?? null, $this->user($request))]]);
     }
@@ -110,7 +110,7 @@ final class Fase4CrmController
     private function messages(): array
     {
         return [
-            'list.*' => 'Elige leads, oportunidades o actividades.',
+            'list.*' => 'Elige consultas, oportunidades o actividades.',
             'name.required' => 'Ponle un nombre a la vista.',
             'name.*' => 'Ponle a la vista un nombre de hasta 60 caracteres.',
             'scope.*' => 'Elige si la vista es solo tuya o del equipo.',

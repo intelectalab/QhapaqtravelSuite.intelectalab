@@ -1,3 +1,4 @@
+import type { AccountPreferences } from "@/lib/preferences";
 import type { AuditEntry, MfaPolicyMode, MfaRole } from "@/lib/admin";
 import type { Branding } from "@/lib/me";
 export type TenantStatus = "activo" | "prueba" | "suspendido";
@@ -69,6 +70,7 @@ export interface PlatformMe {
   permissions: string[];
   home: string;
   branding: Branding;
+  preferences?: AccountPreferences;
   console_access: { screens: Record<string, boolean>; required: Record<string, string[]> };
   agency_access: { screens: Record<string, boolean>; required: Record<string, string[]> };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { MoreActions } from "@/components/table/RowActions";
 import { ArrowRightLeft, Hand, RotateCcw, Target, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -31,9 +32,9 @@ const BANT = [
 ] as const;
 
 const STATUS_OPTIONS = [
-  { value: "nuevo", label: "Nuevo" },
-  { value: "contactado", label: "Contactado" },
-  { value: "calificado", label: "Calificado" },
+  { value: "nuevo", label: "Nueva" },
+  { value: "contactado", label: "Contactada" },
+  { value: "calificado", label: "Calificada" },
 ];
 
 function Hidden({ lead }: { lead: LeadDetail }) {
@@ -56,7 +57,7 @@ function ClassificationFields({ lead, catalogs }: { lead: LeadDetail; catalogs: 
   if (fields.length === 0) return null;
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line-2 p-3.5" data-testid="lead-qualify:classification">
-      <p className="text-[12.5px] text-fg-2">Para calificarlo falta {missingText(lead.unclassified)}. Elige de la lista lo que ya sabes del cliente.</p>
+      <p className="text-[12.5px] text-fg-2">Para calificarla falta {missingText(lead.unclassified)}. Elige de la lista lo que ya sabes del cliente.</p>
       <div className={cn("grid gap-3", fields.length > 1 && "sm:grid-cols-2")}>
         {fields.map((item) => (
           <SelectField key={item.field} label={item.label} name={item.field} options={classifiedOptions(catalogs[item.catalog])} placeholder="Elegir" />
@@ -84,13 +85,13 @@ function BantForm({ lead, catalogs }: { lead: LeadDetail; catalogs: CrmCatalogs 
       <div className={cn("flex items-center gap-4 rounded-xl p-4", enough ? "bg-ok/10" : "bg-surface-2")}>
         <span className={cn("text-[34px] font-bold tracking-tight", enough ? "text-ok" : "text-fg")}>{score}</span>
         <span className="text-[13px] text-fg-2">
-          <b className="block text-fg">Puntaje BANT de 100</b>
-          {enough ? "Alcanza para calificarlo." : "Necesita 50 o más para calificarlo."}
+          <b className="block text-fg">Puntaje sobre 100</b>
+          {enough ? "Alcanza para calificarla." : "Necesita 50 o más para calificarla."}
         </span>
       </div>
       {!lead.bant && lead.score > 0 && (
         <p className="-mt-1 text-[12.5px] text-fg-3">
-          Hoy tiene <b className="text-fg-2">{lead.score} de 100</b> por los datos con que llegó (contacto, fecha, pasajeros, producto y fuente). Aún no tiene calificación BANT; al guardarla, su puntaje pasa a ser el de estas cuatro preguntas.
+          Hoy tiene <b className="text-fg-2">{lead.score} de 100</b> por los datos con que llegó (contacto, fecha, pasajeros, producto y fuente). Aún no tiene calificación; al guardarla, su puntaje pasa a ser el de estas cuatro preguntas.
         </p>
       )}
       {BANT.map((criterion) => (
@@ -111,8 +112,8 @@ function BantForm({ lead, catalogs }: { lead: LeadDetail; catalogs: CrmCatalogs 
       </div>
       <TextArea label="Notas" name="notes" rows={2} defaultValue={lead.bant?.notes ?? ""} />
       <SwitchField
-        label="Marcar el lead como calificado"
-        hint={enough ? "Queda listo para convertirlo en cliente." : "Se activa cuando el puntaje llega a 50."}
+        label="Marcar la consulta como calificada"
+        hint={enough ? "Queda lista para convertirla en cliente." : "Se activa cuando el puntaje llega a 50."}
         name="mark_qualified"
         checked={enough && markWanted}
         onCheckedChange={setMarkWanted}
@@ -178,7 +179,7 @@ function ConvertForm({ lead, catalogs, options, canReassign }: { lead: LeadDetai
               <SelectField key={kind} label="Documento" name="doc_type" options={DOCUMENTS} defaultValue={company ? "RUC" : "DNI"} />
               <TextField label="Número" name="doc_number" required autoComplete="off" />
             </div>
-            <SelectField key="segment" label="Segmento" name="segment" options={segments} defaultValue={segment} hint="Sugerido por el interés y la cantidad de pasajeros del lead." />
+            <SelectField key="segment" label="Segmento" name="segment" options={segments} defaultValue={segment} hint="Sugerido por el interés y la cantidad de pasajeros de la consulta." />
             <div className="grid grid-cols-2 gap-3">
               <TextField label="Ciudad" name="city" />
               <TextField label="País" name="country" defaultValue="Perú" />
@@ -195,7 +196,7 @@ function ConvertForm({ lead, catalogs, options, canReassign }: { lead: LeadDetai
         </div>
         <DateField label="Cierre esperado" name="expected_close_date" min={today()} required />
         {canReassign && options && options.advisors.length > 0 && (
-          <SelectField label="Responsable" name="owner_id" options={options.advisors.map((advisor) => ({ value: advisor.id, label: advisor.name }))} defaultValue={lead.owner_id ?? ""} placeholder="El del lead" />
+          <SelectField label="Responsable" name="owner_id" options={options.advisors.map((advisor) => ({ value: advisor.id, label: advisor.name }))} defaultValue={lead.owner_id ?? ""} placeholder="El de la consulta" />
         )}
         <SwitchField label="Programar la reunión de descubrimiento" hint="Agenda una reunión para el siguiente día hábil a las 10:00." name="schedule_discovery_meeting" checked={discovery} onCheckedChange={setDiscovery} />
       </FormSection>
@@ -221,8 +222,8 @@ export function LeadActions({ lead, catalogs, viewerId, advisors, opportunityOpt
         label="Reabrir"
         icon={<RotateCcw size={16} />}
         variant="primary"
-        title="Reabrir lead"
-        description={lead.status === "duplicado" ? "Vuelve a la cola como nuevo y deja de figurar como duplicado. Si fue fusionado, sus actividades se quedan en el lead que lo absorbió." : "Vuelve a la cola como nuevo para retomar la atención."}
+        title="Reabrir consulta"
+        description={lead.status === "duplicado" ? "Vuelve a la cola como nueva y deja de figurar como duplicada. Si fue fusionada, sus actividades se quedan en la consulta que la absorbió." : "Vuelve a la cola como nueva para retomar la atención."}
         submitLabel="Reabrir"
         action={reopenLead}
         initial={initial}
@@ -260,7 +261,7 @@ export function LeadActions({ lead, catalogs, viewerId, advisors, opportunityOpt
             })
           }
         >
-          {taking ? "Un momento…" : "Tomar lead"}
+          {taking ? "Un momento…" : "Tomar consulta"}
         </Button>
         </div>
         {takeError && <FormError message={takeError} />}
@@ -271,27 +272,16 @@ export function LeadActions({ lead, catalogs, viewerId, advisors, opportunityOpt
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <LeadEditAction lead={lead} catalogs={catalogs} advisors={advisors} defaultOpen={editOpen} />
-      {canReassign && <LeadAssignAction lead={lead} advisors={advisors} />}
-      <PanelAction label="Estado" icon={<ArrowRightLeft size={16} />} title="Cambiar estado" description="Para convertirlo o descartarlo usa sus propias acciones." submitLabel="Guardar" action={changeLeadStatus} initial={initial} testId="lead-status">
-        {() => (
-          <>
-            <Hidden lead={lead} />
-            <ChoiceGroup label="Nuevo estado" name="status" options={STATUS_OPTIONS} defaultValue={lead.status} />
-            <TextArea label="Comentario (opcional)" name="note" rows={2} maxLength={300} placeholder="Por ejemplo: respondió por WhatsApp y pidió fechas." />
-          </>
-        )}
-      </PanelAction>
-      <PanelAction label="Calificar" icon={<Target size={16} />} title="Calificar (BANT)" description="Cuatro preguntas para saber qué tan listo está para comprar." submitLabel="Guardar calificación" action={qualifyLead} initial={initial} testId="lead-qualify">
+      <PanelAction label="Calificar" icon={<Target size={16} />} title="Calificar" description="Cuatro preguntas para saber qué tan listo está para comprar." submitLabel="Guardar calificación" action={qualifyLead} initial={initial} testId="lead-qualify">
         {() => <BantForm lead={lead} catalogs={catalogs} />}
       </PanelAction>
-      <LeadDiscardAction lead={lead} catalogs={catalogs} />
       {lead.status === "calificado" && canConvert && (
         <PanelAction
           label="Convertir"
           icon={<Wand2 size={16} />}
           variant="primary"
           title="Convertir en cliente"
-          description="Creamos o vinculamos el cliente y abrimos su oportunidad de venta en un solo paso. El lead queda como historial."
+          description="Creamos o vinculamos el cliente y abrimos su oportunidad de venta en un solo paso. La consulta queda como historial."
           submitLabel="Convertir"
           action={convertLead}
           initial={initial}
@@ -301,6 +291,19 @@ export function LeadActions({ lead, catalogs, viewerId, advisors, opportunityOpt
           {() => <ConvertForm lead={lead} catalogs={catalogs} options={opportunityOptions} canReassign={canReassign} />}
         </PanelAction>
       )}
+      <MoreActions>
+      {canReassign && <LeadAssignAction lead={lead} advisors={advisors} />}
+      <PanelAction label="Estado" icon={<ArrowRightLeft size={16} />} title="Cambiar estado" description="Para convertirla o descartarla usa sus propias acciones." submitLabel="Guardar" action={changeLeadStatus} initial={initial} testId="lead-status">
+        {() => (
+          <>
+            <Hidden lead={lead} />
+            <ChoiceGroup label="Nuevo estado" name="status" options={STATUS_OPTIONS} defaultValue={lead.status} />
+            <TextArea label="Comentario (opcional)" name="note" rows={2} maxLength={300} placeholder="Por ejemplo: respondió por WhatsApp y pidió fechas." />
+          </>
+        )}
+      </PanelAction>
+      <LeadDiscardAction lead={lead} catalogs={catalogs} />
+      </MoreActions>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { MoreActions } from "@/components/table/RowActions";
 import { ConsultModeNotice, LockedButton } from "@/components/ui/ConsultMode";
 import { CalendarDays, ClipboardCheck, ClipboardList, FileText, History, LayoutDashboard, MapPin, MessageSquareText, Receipt, Route, Scale, Signpost, Sparkles, TriangleAlert, UserRound, Users, Wallet } from "lucide-react";
 import type { Metadata } from "next";
@@ -9,7 +10,7 @@ import { DownloadButton } from "@/components/ui/DownloadButton";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { SectionLayout, SectionNav } from "@/components/ui/SectionNav";
 import { resolveSections } from "@/lib/sections";
-import { HeroBand, HeroChip, HeroPanel, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { RecordBand, RecordChip, RecordPanel, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
 import { amountAttr, formatDate, formatDateTime, formatMargin, formatMoney, shortName } from "@/lib/format";
 import { PendingChanges, ReservationModifyAction, ReservationRescheduleAction } from "@/features/reservations/ReservationChangeActions";
@@ -76,17 +77,17 @@ function OperationsFigures({ services, currency }: { services: ReservationServic
   return (
     <div className="grid max-w-md grid-cols-2 gap-5">
       <div>
-        <p className="flex items-center gap-1.5 text-[13px] font-medium text-white/70">
+        <p className="flex items-center gap-1.5 text-[13px] font-medium text-fg-2">
           Costo de proveedores
           <InfoTip label="Vista de Operaciones">Servicios, pasajeros y costo de proveedores. Los importes de venta y los cobros los lleva Finanzas.</InfoTip>
         </p>
-        <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">{formatMoney(cost, currency)}</p>
+        <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em]">{formatMoney(cost, currency)}</p>
       </div>
       <div>
-        <p className="text-[13px] font-medium text-white/70">Servicios confirmados</p>
-        <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">
+        <p className="text-[13px] font-medium text-fg-2">Servicios confirmados</p>
+        <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em]">
           {confirmed}
-          <span className="text-[18px] font-semibold text-white/60"> de {live.length}</span>
+          <span className="text-[18px] font-semibold text-fg-2"> de {live.length}</span>
         </p>
         <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/20">
           <span className="block h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
@@ -188,9 +189,9 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
           back={{ href: "/reservas", label: "Reservas" }}
           jump={false}
           leading={
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+            <RecordBadge>
               <Route size={24} />
-            </span>
+            </RecordBadge>
           }
           title={reservation.title}
           info={
@@ -208,15 +209,17 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
                   <>
                     <ReservationStateActions reservation={reservation} />
                     {reservation.can.modify && <ReservationEditAction reservation={reservation} defaultOpen={one(query.editar) === "1"} />}
-                    {reservation.can.reassign && advisors.length > 0 && <ReservationReassignAction reservation={reservation} advisors={advisors} />}
-                    {orderAction}
-                    {changeOptions && <ReservationModifyAction code={reservation.code} currency={reservation.currency} options={changeOptions} />}
-                    {changeOptions && <ReservationRescheduleAction code={reservation.code} />}
-                    {!reservation.can.modify && reservation.view.mode !== "operations" && <LockedButton reason="Requiere el permiso reservations.modify" testId="reservation-modify-locked">Modificar</LockedButton>}
-                    {!reservation.can.cancel && !reservation.can.request_cancel && reservation.view.mode !== "operations" && <LockedButton reason="Requiere el permiso reservations.cancel" testId="reservation-cancel-locked">Cancelar</LockedButton>}
-                    {preview && reservation.can.cancel && ["confirmada", "en_operacion", "parcial"].includes(reservation.status) && <ReservationPartialCancelAction reservation={reservation} preview={preview} />}
-                    {preview && reservation.can.cancel && <ReservationCancelAction reservation={reservation} preview={preview} defaultOpen={one(query.cancelar) === "1"} />}
-                    {preview && reservation.can.request_cancel && !reservation.cancel_request && <ReservationRequestCancelAction reservation={reservation} preview={preview} defaultOpen={one(query.cancelar) === "1"} />}
+                    <MoreActions>
+                      {reservation.can.reassign && advisors.length > 0 && <ReservationReassignAction reservation={reservation} advisors={advisors} />}
+                      {orderAction}
+                      {changeOptions && <ReservationModifyAction code={reservation.code} currency={reservation.currency} options={changeOptions} />}
+                      {changeOptions && <ReservationRescheduleAction code={reservation.code} />}
+                      {!reservation.can.modify && reservation.view.mode !== "operations" && <LockedButton reason="Requiere el permiso reservations.modify" testId="reservation-modify-locked">Modificar</LockedButton>}
+                      {!reservation.can.cancel && !reservation.can.request_cancel && reservation.view.mode !== "operations" && <LockedButton reason="Requiere el permiso reservations.cancel" testId="reservation-cancel-locked">Cancelar</LockedButton>}
+                      {preview && reservation.can.cancel && ["confirmada", "en_operacion", "parcial"].includes(reservation.status) && <ReservationPartialCancelAction reservation={reservation} preview={preview} />}
+                      {preview && reservation.can.cancel && <ReservationCancelAction reservation={reservation} preview={preview} defaultOpen={one(query.cancelar) === "1"} />}
+                      {preview && reservation.can.request_cancel && !reservation.cancel_request && <ReservationRequestCancelAction reservation={reservation} preview={preview} defaultOpen={one(query.cancelar) === "1"} />}
+                    </MoreActions>
                   </>
                 )}
               </div>
@@ -225,28 +228,28 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
         />
         <ConsultModeNotice permissions={["reservations.modify", "operations.view"]} what="modificar, reprogramar ni cancelar reservas" need="reservations.modify" />
 
-        <HeroBand>
+        <RecordBand>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
             <div>
               {reservation.total !== undefined ? (
                 <>
-                  <p className="text-[13px] font-medium text-white/70">Total del viaje</p>
-                  <p data-testid="reservation-total" data-amount={amountAttr(reservation.total)} className="mt-1 text-[38px] font-bold leading-none tracking-[-0.03em]">{formatMoney(reservation.total, reservation.currency)}</p>
-                  {reservation.currency !== "PEN" && reservation.total_pen !== undefined && <p className="mt-2 text-[13.5px] text-white/75">{formatMoney(reservation.total_pen)} al cambio de la reserva</p>}
+                  <p className="text-[13px] font-medium text-fg-2">Total del viaje</p>
+                  <p data-testid="reservation-total" data-amount={amountAttr(reservation.total)} className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em]">{formatMoney(reservation.total, reservation.currency)}</p>
+                  {reservation.currency !== "PEN" && reservation.total_pen !== undefined && <p className="mt-2 text-[13.5px] text-fg-2">{formatMoney(reservation.total_pen)} al cambio de la reserva</p>}
                 </>
               ) : (
                 <OperationsFigures services={reservation.services} currency={reservation.currency} />
               )}
               <div className="mt-4 flex flex-wrap gap-2">
-                <HeroChip icon={<CalendarDays size={14} />}>
+                <RecordChip icon={<CalendarDays size={14} />}>
                   {formatDate(reservation.travel_from).replace(/ \d{4}$/, "")} al {formatDate(reservation.travel_to)}
-                </HeroChip>
-                <HeroChip icon={<Users size={14} />}>{reservation.passengers.length === 1 ? "1 pasajero" : `${reservation.passengers.length} pasajeros`}</HeroChip>
-                <HeroChip icon={<MapPin size={14} />}>{reservation.channel}</HeroChip>
+                </RecordChip>
+                <RecordChip icon={<Users size={14} />}>{reservation.passengers.length === 1 ? "1 pasajero" : `${reservation.passengers.length} pasajeros`}</RecordChip>
+                <RecordChip icon={<MapPin size={14} />}>{reservation.channel}</RecordChip>
               </div>
             </div>
             {receivables && (
-              <HeroPanel solid>
+              <RecordPanel solid>
                 <div className="mb-2.5 flex items-center justify-between">
                   <p className="text-[13.5px] font-semibold">Cobros</p>
                   <span className={cn("text-[13px] font-semibold", overdue ? "text-bad" : totalPaid >= totalCharged && totalCharged > 0 ? "text-ok" : "text-fg-2")}>
@@ -266,10 +269,10 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
                     <b className={cn("font-semibold", overdue && "text-bad")}>{formatMoney(Math.max(0, totalCharged - totalPaid), reservation.currency)}</b>
                   </span>
                 </div>
-              </HeroPanel>
+              </RecordPanel>
             )}
           </div>
-        </HeroBand>
+        </RecordBand>
 
         {reservation.status === "cancelada" && reservation.cancel_reason && (
           <p className="mb-5 rounded-card border border-line bg-surface-2 px-4 py-3 text-[13.5px] text-fg-2">
@@ -283,7 +286,7 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
 
         {!closed && reservation.cancel_request && (
           <div className="mb-5 flex animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] flex-wrap items-center gap-3 rounded-card border border-[color-mix(in_srgb,var(--warn)_35%,transparent)] bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-4 py-3 text-[13.5px]">
-            <span className="min-w-0 flex-1">
+            <span className="min-w-[220px] flex-1">
               <b className="font-semibold">Anulación solicitada</b> el {formatDate(reservation.cancel_request.requested_at)} · {reservation.cancel_request.reason}
             </span>
             {reservation.can.cancel ? (

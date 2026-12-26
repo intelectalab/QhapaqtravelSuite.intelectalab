@@ -92,7 +92,7 @@ final class AnonymizeClient
 
         $leadIds = array_filter([$client->source_lead_id ?? null]);
         $leads = DB::table('crm_leads')->where(fn (Builder $query) => $query->where('converted_client_id', $client->id)->orWhere('matched_client_id', $client->id)->orWhereIn('id', $leadIds))
-            ->update(['full_name' => 'Lead anonimizado', 'company' => null, 'email' => null, 'phone' => null, 'phone_norm' => null, 'notes' => null, 'web_request' => null, 'updated_by' => $by, 'updated_at' => $now]);
+            ->update(['full_name' => 'Consulta anonimizada', 'company' => null, 'email' => null, 'phone' => null, 'phone_norm' => null, 'notes' => null, 'web_request' => null, 'updated_by' => $by, 'updated_at' => $now]);
 
         DB::table('mkt_contacts_subscribers')->where('client_id', $client->id)->whereNull('deleted_at')
             ->update(['full_name' => 'Suscriptor anonimizado', 'email' => $placeholder, 'phone' => null, 'phone_e164' => null, 'deleted_at' => $now, 'updated_by' => $by, 'updated_at' => $now]);

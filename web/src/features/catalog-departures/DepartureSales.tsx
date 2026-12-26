@@ -16,7 +16,7 @@ export type SellableDeparture = { id: string; available: number };
 
 const heading = (departure: DepartureRow) => `${departure.product.name} · ${formatDate(departure.date)} ${departure.time}`;
 
-function blockedHint(departure: DepartureRow, sellable: SellableDeparture | undefined): string | undefined {
+export function blockedHint(departure: DepartureRow, sellable: SellableDeparture | undefined): string | undefined {
   if (departure.status === "cancelada" || departure.status === "cerrada") return "Salida cerrada o cancelada";
   if (!departure.future) return "La salida ya pasó";
   if (!sellable) return departure.product.status === "ACTIVE" ? "La salida no está abierta" : "El producto no está activo";
@@ -35,12 +35,12 @@ function Snapshot({ departure }: { departure: DepartureRow }) {
 export function DepartureHoldAction({ departure, sellable }: { departure: DepartureRow; sellable?: SellableDeparture }) {
   const router = useRouter();
   const hint = blockedHint(departure, sellable);
-  if (hint || !sellable) return <RowIcon tone="neutral" label="Hold" icon={<Lock size={15} />} disabledHint={hint} />;
+  if (hint || !sellable) return <RowIcon tone="neutral" label="Separación" icon={<Lock size={15} />} disabledHint={hint} />;
   return (
     <PanelAction<StepResult>
-      label="Hold"
+      label="Separación"
       formId={`departure-hold-${departure.ref}`}
-      trigger={(open) => <RowIcon tone="neutral" label="Retener cupos (hold)" icon={<Lock size={15} />} onClick={open} opensRow={false} />}
+      trigger={(open) => <RowIcon tone="neutral" label="Separar cupos" icon={<Lock size={15} />} onClick={open} opensRow={false} />}
       title="Retener cupos"
       description={`${heading(departure)}. Los cupos quedan apartados hasta que se confirmen, se liberen o venza el plazo.`}
       submitLabel="Retener"
@@ -67,14 +67,14 @@ export function DepartureHoldAction({ departure, sellable }: { departure: Depart
 export function DepartureSellAction({ departure, sellable }: { departure: DepartureRow; sellable?: SellableDeparture }) {
   const router = useRouter();
   const hint = blockedHint(departure, sellable);
-  if (hint || !sellable) return <RowIcon tone="neutral" label="Confirmar" icon={<Ticket size={15} />} disabledHint={hint} />;
+  if (hint || !sellable) return <RowIcon tone="neutral" label="Vender cupos" icon={<Ticket size={15} />} disabledHint={hint} />;
   return (
     <PanelAction<StepResult>
       label="Confirmar"
       formId={`departure-sell-${departure.ref}`}
-      trigger={(open) => <RowIcon tone="neutral" label="Confirmar cupos (venta directa)" icon={<Ticket size={15} />} onClick={open} opensRow={false} />}
+      trigger={(open) => <RowIcon tone="neutral" label="Vender cupos" icon={<Ticket size={15} />} onClick={open} opensRow={false} />}
       title="Confirmar cupos"
-      description={`${heading(departure)}. Venta directa sin hold previo: los cupos pasan a vendidos y quedan registrados en Holds como confirmados.`}
+      description={`${heading(departure)}. Venta directa sin separación previa: los cupos pasan a vendidos y quedan registrados en Cupos separados como confirmados.`}
       submitLabel="Confirmar venta"
       action={sellSeats}
       initial={STEP_INITIAL}

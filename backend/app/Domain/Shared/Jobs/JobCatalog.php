@@ -92,7 +92,7 @@ use App\Jobs\WarnExpiringCards;
 final class JobCatalog
 {
     public const TENANT = [
-        'JOB-01' => ['class' => ExpireAvailabilityHolds::class, 'name' => 'Expirar holds de disponibilidad', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'critical'],
+        'JOB-01' => ['class' => ExpireAvailabilityHolds::class, 'name' => 'Liberar cupos separados vencidos', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'critical'],
         'JOB-02' => ['class' => ExpireQuotes::class, 'name' => 'Marcar cotizaciones vencidas', 'cron' => '5 0 * * *', 'label' => 'diario 00:05', 'queue' => 'default'],
         'JOB-03' => ['class' => SendPaymentReminders::class, 'name' => 'Recordatorios de pago', 'cron' => '0 9 * * *', 'label' => 'diario 09:00', 'queue' => 'notifications'],
         'JOB-04' => ['class' => RemindCrmActivities::class, 'name' => 'Recordatorio de actividades CRM', 'cron' => '0 * * * *', 'label' => 'cada hora', 'queue' => 'notifications'],
@@ -101,7 +101,7 @@ final class JobCatalog
         'JOB-07' => ['class' => SyncSupplierAdapters::class, 'name' => 'Sincronizar proveedores (adapters)', 'cron' => '0 */6 * * *', 'label' => 'cada 6 h', 'queue' => 'integrations'],
         'JOB-08' => ['class' => SendScheduledReports::class, 'name' => 'Reportes programados (gerencia)', 'cron' => '0 7 * * 1', 'label' => 'lunes 07:00', 'queue' => 'reports'],
         'JOB-09' => ['class' => ExpireUnconfirmedAssignments::class, 'name' => 'Expirar asignaciones no confirmadas', 'cron' => '*/30 * * * *', 'label' => 'cada 30 min', 'queue' => 'default'],
-        'JOB-10' => ['class' => ReleaseAllotments::class, 'name' => 'Liberar cupos en release (allotments)', 'cron' => '15 0 * * *', 'label' => 'diario 00:15', 'queue' => 'default'],
+        'JOB-10' => ['class' => ReleaseAllotments::class, 'name' => 'Liberar cupos con plazo de devolución vencido', 'cron' => '15 0 * * *', 'label' => 'diario 00:15', 'queue' => 'default'],
         'JOB-11' => ['class' => RemindTravelDocuments::class, 'name' => 'Recordatorio de documentos de viaje', 'cron' => '0 8 * * *', 'label' => 'diario 08:00', 'queue' => 'notifications'],
         'JOB-12' => ['class' => MarkOverdueReceivables::class, 'name' => 'Marcar cuentas por cobrar vencidas', 'cron' => '5 0 * * *', 'label' => 'diario 00:05', 'queue' => 'low'],
         'JOB-13' => ['class' => RelayOutbox::class, 'name' => 'Publicar eventos del outbox', 'cron' => '* * * * *', 'label' => 'cada minuto', 'queue' => 'integrations'],
@@ -120,7 +120,7 @@ final class JobCatalog
         'JOB-26' => ['class' => RemindPendingSupplierRequests::class, 'name' => 'Recordar solicitudes a proveedores', 'cron' => '0 9,15 * * *', 'label' => 'diario 09:00 y 15:00', 'queue' => 'notifications'],
         'JOB-27' => ['class' => ApprovalSlaCheck::class, 'name' => 'Plazos de aprobaciones', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'notifications'],
         'JOB-28' => ['class' => InboxFirstResponseSla::class, 'name' => 'Primera respuesta de la bandeja', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'notifications'],
-        'JOB-LEAD-1' => ['class' => LeadResponseSla::class, 'name' => 'Primera respuesta de los leads', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'notifications'],
+        'JOB-LEAD-1' => ['class' => LeadResponseSla::class, 'name' => 'Primera respuesta de las consultas', 'cron' => '*/5 * * * *', 'label' => 'cada 5 min', 'queue' => 'notifications'],
         'JOB-29' => ['class' => RunAutomations::class, 'name' => 'Ejecutar automatizaciones de marketing', 'cron' => '15 * * * *', 'label' => 'cada hora', 'queue' => 'notifications'],
         'JOB-32' => ['class' => VoucherDeadlineAlerts::class, 'name' => 'Servicios próximos sin voucher', 'cron' => '0 8 * * *', 'label' => 'diario 08:00', 'queue' => 'notifications'],
         'JOB-31' => ['class' => CashDepositAlerts::class, 'name' => 'Efectivo sin depositar', 'cron' => '0 10 * * *', 'label' => 'diario 10:00', 'queue' => 'notifications'],

@@ -23,12 +23,12 @@ const WAIVER_TONES: Record<ManifestPassenger["waiver"], Tone> = { no_aplica: "mu
 export function DayServices({ day, selected }: { day: CheckinDay; selected?: string }) {
   if (day.services.length === 0) return <p className="rounded-xl bg-surface-2 px-4 py-6 text-center text-[13px] text-fg-3">No hay tours ni traslados con pasajeros para el {formatDate(day.date)}.</p>;
   return (
-    <ul className="grid gap-2">
+    <ul className="grid grid-cols-1 gap-2">
       {day.services.map((service, index) => {
         const pct = service.total > 0 ? Math.round((service.checked_in / service.total) * 100) : 0;
         return (
           <li key={service.id} style={{ animationDelay: `${index * 50}ms` }} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
-            <Link href={`/operaciones/checkin?servicio=${service.code}`} scroll={false} className={cn("lift grid gap-1.5 rounded-xl border px-3.5 py-3 transition", service.code === selected ? "border-accent bg-accent/5" : "border-line bg-surface hover:border-accent/40")}>
+            <Link href={`/operaciones/checkin?servicio=${service.code}`} scroll={false} className={cn("lift grid grid-cols-1 gap-1.5 rounded-xl border px-3.5 py-3 transition", service.code === selected ? "border-accent bg-accent/5" : "border-line bg-surface hover:border-accent/40")}>
               <span className="flex items-baseline justify-between gap-2 text-[13px]">
                 <b className="min-w-0 truncate font-semibold">{service.name}</b>
                 <span className="flex-none font-mono text-[12px] text-fg-3">{service.time ?? "--:--"}</span>

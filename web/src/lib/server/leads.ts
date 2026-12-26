@@ -12,7 +12,7 @@ async function leadGet<T>(path: string): Promise<T | null> {
   if (result.status === 403 && result.error?.code === "MFA_REQUIRED") redirect(REALMS.agency.mfaPage);
   if (result.status === 404) notFound();
   if (result.status === 403) return null;
-  if (!result.ok || !result.data) throw new Error(result.error?.message ?? "No pudimos cargar los leads.");
+  if (!result.ok || !result.data) throw new Error(result.error?.message ?? "No pudimos cargar las consultas.");
   return result.data;
 }
 
@@ -20,7 +20,7 @@ export async function listLeads(): Promise<LeadRow[]> {
   return (await leadGet<LeadRow[]>("/crm/leads")) ?? [];
 }
 
-export const getLead = cache(async (code: string): Promise<LeadDetail | OutOfPortfolio> => getDetail<LeadDetail>(`/crm/leads/${encodeURIComponent(code)}`, "No pudimos cargar el lead."));
+export const getLead = cache(async (code: string): Promise<LeadDetail | OutOfPortfolio> => getDetail<LeadDetail>(`/crm/leads/${encodeURIComponent(code)}`, "No pudimos cargar la consulta."));
 
 export const getCatalogs = cache(async (): Promise<CrmCatalogs | null> => leadGet<CrmCatalogs>("/crm/catalogs"));
 

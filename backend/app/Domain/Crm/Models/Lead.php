@@ -50,6 +50,6 @@ final class Lead extends Model
 
     protected function lockVersionLabel(): string
     {
-        return 'El lead';
+        return 'La consulta';
     }
 }

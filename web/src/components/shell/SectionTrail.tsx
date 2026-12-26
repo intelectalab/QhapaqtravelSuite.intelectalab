@@ -10,8 +10,8 @@ export function SectionBadge() {
   if (!screen) return null;
   const Icon = screen.icon;
   return (
-    <span className="grid h-14 w-14 flex-none place-items-center rounded-2xl bg-t1 text-white shadow-[0_10px_24px_-12px_var(--t1)]">
-      <Icon size={26} strokeWidth={1.9} />
+    <span className="grid h-11 w-11 flex-none place-items-center rounded-[12px] bg-[color-mix(in_srgb,var(--t1)_9%,var(--surface))] text-t1">
+      <Icon size={21} strokeWidth={1.9} />
     </span>
   );
 }

@@ -109,7 +109,7 @@ final class ManageAgencyInbox
         }
 
         if (mb_strtolower((string) $row->mailbox) !== $address) {
-            throw ApiException::unprocessable('INB-IMAP-02', 'La Bandeja recibe los correos de '.$row->mailbox.'. Cambia ese buzón en Bandeja › Canales por '.$address.' o conecta ese otro correo.');
+            throw ApiException::unprocessable('INB-IMAP-02', 'Mensajes recibe los correos de '.$row->mailbox.'. Cambia ese buzón en Mensajes › Canales por '.$address.' o conecta ese otro correo.');
         }
 
         if ($row->status === 'inactivo') {

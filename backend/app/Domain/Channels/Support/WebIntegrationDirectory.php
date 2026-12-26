@@ -18,7 +18,7 @@ final class WebIntegrationDirectory
         'reservation.cancelled' => 'Reserva cancelada',
         'payment.applied' => 'Pago de adelanto o de saldo aplicado',
         'voucher.issued' => 'Voucher emitido para un servicio de la reserva',
-        'lead.created' => 'Lead nuevo desde el sitio, el widget o cualquier otra vía, con su origen y campaña',
+        'lead.created' => 'Consulta nueva desde el sitio, el widget o cualquier otra vía, con su origen y campaña',
     ];
 
     private function webhooks(): array

@@ -19,9 +19,9 @@ const initial: RecoveryState = { message: null };
 function Heading({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <>
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/12 text-accent motion-safe:animate-[pop-in_420ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]">{icon}</span>
+      <span className="grid h-12 w-12 place-items-center rounded-[6px] bg-accent/12 text-accent motion-safe:animate-[pop-in_420ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]">{icon}</span>
       <div className="mb-2">
-        <h2 className="text-[28px] font-bold tracking-[-0.035em]">{title}</h2>
+        <h1 className="text-[27px] text-title">{title}</h1>
         <p className="mt-1.5 text-fg-3">{children}</p>
       </div>
     </>
@@ -30,7 +30,7 @@ function Heading({ icon, title, children }: { icon: React.ReactNode; title: stri
 
 function BackToLogin() {
   return (
-    <Link href="/login" prefetch={false} className="text-center text-[13px] font-semibold text-fg-3 hover:text-fg">
+    <Link href="/login" prefetch={false} className="text-center text-[15px] font-semibold text-fg-3 hover:text-fg">
       Volver a iniciar sesión
     </Link>
   );
@@ -57,7 +57,7 @@ export function ForgotPasswordForm({ action: submit }: { action: RecoveryAction 
       </Heading>
       <FormError message={state.message} />
       <TextField label="Correo" name="email" type="email" autoComplete="email" required autoFocus defaultValue={state.fields?.email} placeholder="tu@empresa.pe" icon={<Mail size={17} />} />
-      <Button type="submit" variant="primary" disabled={pending} className="h-12 w-full text-[15px]">
+      <Button type="submit" variant="primary" disabled={pending} className="h-12 w-full text-[16px]">
         {pending ? "Un momento…" : "Enviar enlace"}
       </Button>
       <BackToLogin />
@@ -78,7 +78,7 @@ export function ResetPasswordForm({ action: submit, token, email }: { action: Re
       <input type="hidden" name="email" value={email} />
       <TextField label="Contraseña nueva" name="password" revealable autoComplete="new-password" required minLength={10} autoFocus hint="Al menos 10 caracteres, con letras y números." icon={<Lock size={17} />} />
       <TextField label="Repite la contraseña" name="password_confirmation" revealable autoComplete="new-password" required minLength={10} icon={<Lock size={17} />} />
-      <Button type="submit" variant="primary" disabled={pending} className="h-12 w-full text-[15px]">
+      <Button type="submit" variant="primary" disabled={pending} className="h-12 w-full text-[16px]">
         {pending ? "Un momento…" : "Guardar contraseña"}
       </Button>
       <BackToLogin />

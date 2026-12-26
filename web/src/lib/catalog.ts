@@ -293,8 +293,8 @@ export const CHANNEL_INFO: Record<string, { label: string; hint: string }> = {
   b2b: { label: "B2B", hint: "Visible para agencias asociadas con su lista de precios." },
   portal: { label: "Portal cliente", hint: "Visible en el portal de autoservicio del cliente." },
   portal_pax: { label: "Portal pasajero", hint: "Itinerario y documentos del viaje del pasajero." },
-  cms: { label: "CMS", hint: "Ficha publicable en el sitio web." },
-  ecommerce: { label: "E-commerce", hint: "Compra en línea con pasarela de pagos." },
+  cms: { label: "Páginas del sitio", hint: "Ficha publicable en el sitio web." },
+  ecommerce: { label: "Tienda en línea", hint: "Compra en línea con pasarela de pagos." },
   mobile: { label: "Mobile", hint: "Apps de operador y pasajero." },
 };
 

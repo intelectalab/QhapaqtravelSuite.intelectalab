@@ -14,13 +14,13 @@ $article = fn (string $slug, string $module, string $screen, string $title, stri
 ];
 
 return [
-    $article('crm-metas-equipos', 'Comercial · CRM', '/crm/metas/equipos', 'Equipos de ventas y política de bonos', 'Arma los equipos de ventas que comparten metas y define cómo se calcula el bono cuando se cumplen.', [
+    $article('crm-metas-equipos', 'Clientes y consultas', '/crm/metas/equipos', 'Equipos de ventas y política de bonos', 'Arma los equipos de ventas que comparten metas y define cómo se calcula el bono cuando se cumplen.', [
         ['Crear un equipo', 'Pulsa «Nuevo equipo», ponle nombre y elige a sus integrantes y a su líder.'],
         ['Política de bonos', 'En «Política de bonos» define desde qué porcentaje de cumplimiento se paga y cuánto. Guardarla pide permiso de configuración.'],
     ], [
         ['¿Puedo quitar un equipo?', 'Solo si no tiene metas asignadas. Si las tiene, primero reasígnalas.'],
     ], ['metas', 'equipos', 'bonos', 'ranking']),
-    $article('crm-cuentas-corporativas', 'Comercial · CRM', '/crm/cuentas-corporativas', 'Cuentas corporativas', 'Gestiona a las empresas que compran viajes a crédito: condiciones, centros de costo, viajeros y quiénes usan su panel en el portal.', [
+    $article('crm-cuentas-corporativas', 'Clientes y consultas', '/crm/cuentas-corporativas', 'Cuentas corporativas', 'Gestiona a las empresas que compran viajes a crédito: condiciones, centros de costo, viajeros y quiénes usan su panel en el portal.', [
         ['Dar de alta una cuenta', 'Elige el cliente empresa, los días de crédito y si exige aprobación desde un monto.'],
         ['Centros de costo y viajeros', 'En sus pestañas registra los centros de costo con su presupuesto y los viajeros, uno por uno o desde un archivo CSV o Excel.'],
         ['Usuarios del panel', 'Invita a las personas de la empresa con su rol: administrador, aprobador, pagador o viajero.'],
@@ -44,7 +44,7 @@ return [
     ], ['precio', 'dinamico', 'ocupacion', 'simulador']),
     $article('asistente-ia', 'General', '/asistente', 'Asistente con IA', 'Pide al asistente borradores de cotizaciones, respuestas o resúmenes. Nada se aplica sin que lo revises.', [
         ['Hacer un pedido', 'Escribe qué necesitas y elige sobre qué registro trabajar. El borrador se prepara en segundo plano: la tarjeta dice «Procesando» y se completa sola, normalmente en menos de un minuto, mientras sigues trabajando.'],
-        ['Desde la cotización, el lead o la bandeja', 'Pulsa «Asistente» en la ficha de la cotización, en la del lead o en la conversación de la bandeja. El panel lateral ya trae los datos del registro (nombre del cliente, pasajeros, fechas, destinos, servicios o los últimos mensajes) y te propone un pedido que puedes cambiar. Correos, teléfonos y notas internas no se envían.'],
+        ['Desde la cotización, la consulta o la bandeja', 'Pulsa «Asistente» en la ficha de la cotización, en la de la consulta o en la conversación de la bandeja. El panel lateral ya trae los datos del registro (nombre del cliente, pasajeros, fechas, destinos, servicios o los últimos mensajes) y te propone un pedido que puedes cambiar. Correos, teléfonos y notas internas no se envían.'],
         ['Responder en la bandeja', 'En una conversación, «Responder» pega el borrador en la caja de respuesta. Revísalo y envíalo tú: el asistente nunca envía solo.'],
         ['Aplicar o descartar', 'Revisa el borrador y aplícalo o descártalo. Los datos sensibles del cliente no se envían al asistente.'],
         ['Si se acaba el cupo', 'Al agotar los pedidos del mes, el cupo se renueva el 1 del mes siguiente. Si la plataforma ofrece un paquete extra para tu plan, quien administra la suscripción lo compra desde el aviso del asistente y vale para ese mes.'],
@@ -77,7 +77,7 @@ return [
         ['¿Y si ya no hay cupo?', 'La OTA recibe «sin disponibilidad» y no se crea nada. Si la OTA la cancela después de confirmada, la reserva se cancela con su política.'],
         ['¿Perdí el token de Civitatis?', 'Pulsa «Nuevo token» en la conexión. El anterior deja de funcionar al instante; entrégale el nuevo a Civitatis.'],
     ], ['ota', 'canal', 'mapeo', 'reservas externas', 'convertir', 'viator', 'getyourguide', 'civitatis', 'cupo', 'disponibilidad']),
-    $article('canales-marketplace', 'Canales', '/canales/marketplace', 'Marketplace B2B', 'Publica tus tours para que otros operadores los revendan y vende los de tus aliados, con comisión acordada.', [
+    $article('canales-marketplace', 'Canales', '/canales/marketplace', 'Mercado entre agencias', 'Publica tus tours para que otros operadores los revendan y vende los de tus aliados, con comisión acordada.', [
         ['Publicar', 'En «Mis publicaciones» elige qué productos ofreces y con qué comisión.'],
         ['Alianzas', 'Acepta o rechaza las solicitudes de otros operadores.'],
         ['Vender', 'En «Red de operadores», con la alianza activa, pulsa «Vender», elige a tu cliente, la fecha y los pasajeros.'],
@@ -97,7 +97,7 @@ return [
         ['Número', 'Registra el número de la agencia. Mientras no se conecte el proveedor, funciona en modo de prueba.'],
         ['Plantillas', 'Crea las plantillas y envíalas a revisión. Solo las aprobadas se pueden usar.'],
         ['Avisos del equipo', 'Pulsa «Avisos del equipo» para agregar en borrador las plantillas de los avisos a guías, conductores y gerencia: servicio asignado, reasignado o liberado e incidencia crítica. Al conectar el número se agregan solas. Revisa el texto y envíalas a Meta con el botón de enviar de cada fila.'],
-        ['Fotos, audios y documentos', 'En la Bandeja puedes adjuntar fotos y documentos a una respuesta de WhatsApp. Lo que envía el cliente se descarga, pasa por el antivirus y se guarda cifrado en la conversación; si un archivo no pasa la revisión, queda una nota y no se guarda.'],
+        ['Fotos, audios y documentos', 'En Mensajes puedes adjuntar fotos y documentos a una respuesta de WhatsApp. Lo que envía el cliente se descarga, pasa por el antivirus y se guarda cifrado en la conversación; si un archivo no pasa la revisión, queda una nota y no se guarda.'],
     ], [
         ['¿Puedo escribir a cualquier cliente?', 'Solo con una plantilla aprobada y si el cliente aceptó recibir mensajes.'],
         ['¿Por qué un aviso al guía figura como no enviado?', 'Pasaron más de 24 horas desde el último mensaje de esa persona y la plantilla del aviso aún no está aprobada por Meta. El motivo queda en el aviso; envía la plantilla a revisión para que la próxima vez salga.'],
@@ -148,7 +148,7 @@ return [
         ['¿Tiene costo?', 'Hay un número de reservas gratuitas al mes; las siguientes se cobran según tu plan.'],
         ['¿Qué pasa si marco no-show después de la factura?', 'El cargo ya facturado se mantiene. Marca la asistencia antes de fin de mes para que un no-show no se cobre.'],
     ], ['vitrina', 'free tour', 'rutas libres', 'factura', 'comisión']),
-    $article('canales-seo', 'Canales', '/canales/seo', 'Dominio y SEO', 'Tu sitio funciona en tu subdominio de {producto} y, si quieres, también en tu propio dominio con certificado; además mejora cómo aparece en Google.', [
+    $article('canales-seo', 'Canales', '/canales/seo', 'Dominio y buscadores', 'Tu sitio funciona en tu subdominio de {producto} y, si quieres, también en tu propio dominio con certificado; además mejora cómo aparece en Google.', [
         ['Tu subdominio', 'La primera tarjeta muestra tu subdominio incluido. Siempre está activo y con certificado, aunque agregues un dominio propio.'],
         ['Dominio propio', 'Pulsa «Agregar dominio», escribe el dominio y elige su uso (sitio principal, reservas, blog o aventuras). Cada registro muestra su tipo, nombre y valor: haz clic en cada uno para copiarlo y créalo en tu proveedor de dominio. El TXT prueba que el dominio es tuyo; el CNAME (o A si es un dominio raíz) hace que muestre tu sitio.'],
         ['Verificación y certificado', 'Revisamos el DNS cada 10 minutos durante 72 horas y la pantalla se actualiza sola. Si ya creaste los registros, pulsa «Revisar ahora». Al verificarse emitimos el certificado, que se renueva solo 30 días antes de vencer. Si el certificado falla, el motivo aparece en la tarjeta y puedes pulsar «Reintentar certificado».'],

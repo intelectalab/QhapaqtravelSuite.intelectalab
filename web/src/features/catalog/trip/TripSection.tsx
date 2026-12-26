@@ -138,7 +138,7 @@ function TransportAction({ data, option }: { data: TripCatalogView; option?: Tri
             {slots.map((slot, index) => (
               <div key={slot} className="grid grid-cols-[minmax(0,1fr)_90px_110px] gap-2">
                 <TextField label={index === 0 ? "Vehículo" : ""} name={`vehicle_name_${slot}`} maxLength={60} defaultValue={option?.vehicles[index]?.name ?? ""} placeholder={index === 0 ? "Auto (1–3)" : index === 1 ? "Van (4–10)" : "Bus (11–30)"} />
-                <TextField label={index === 0 ? "Máx. pax" : ""} name={`vehicle_pax_${slot}`} type="number" min={1} max={60} defaultValue={option?.vehicles[index]?.max_pax ?? ""} />
+                <TextField label={index === 0 ? "Máx. pasajeros" : ""} name={`vehicle_pax_${slot}`} type="number" min={1} max={60} defaultValue={option?.vehicles[index]?.max_pax ?? ""} />
                 <TextField label={index === 0 ? "Precio" : ""} name={`vehicle_price_${slot}`} type="number" step="0.01" min={0} defaultValue={option?.vehicles[index]?.price ?? ""} />
               </div>
             ))}

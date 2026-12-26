@@ -287,7 +287,7 @@ final class SharedDepartures
         return DB::table('ops_shared_departures')->where('status', 'abierta')->where('product_id', $productId)->where('service_kind', $kind)->where('service_date', $date)
             ->when($time === null, fn ($query) => $query->whereNull('service_time'), fn ($query) => $query->where('service_time', $time))
             ->when($language !== null, fn ($query) => $query->where('language', $language))
-            ->orderBy('created_at')->lockForUpdate()->get();
+            ->orderBy('created_at')->orderBy('id')->lockForUpdate()->get();
     }
 
     private function lock(string $productId, string $kind, string $date, ?string $time, ?string $language): void

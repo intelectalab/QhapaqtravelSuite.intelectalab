@@ -19,7 +19,7 @@ return [
             ['title' => 'Buscar y ordenar', 'text' => 'Busca por código de cuota, cliente o reserva. Filtra por «Estado» o «Moneda» y ordena por «Vencimiento», «Saldo en soles» o «Cliente». El ojo de cada fila abre la reserva.'],
         ],
         'faqs' => [
-            ['question' => '¿De dónde salen las cuotas?', 'answer' => 'Se generan con el plan de pagos de cada reserva, sea de venta directa, e-commerce o B2B. Los cambios y reprogramaciones de la reserva también generan o ajustan sus cuotas.'],
+            ['question' => '¿De dónde salen las cuotas?', 'answer' => 'Se generan con el plan de pagos de cada reserva, sea de venta directa, tienda en línea o B2B. Los cambios y reprogramaciones de la reserva también generan o ajustan sus cuotas.'],
             ['question' => '¿Por qué no puedo anular una cuota?', 'answer' => 'Una cuota pagada no se anula: primero revierte sus pagos en «Pagos y aplicaciones». Una cuota ya anulada tampoco puede volver a anularse.'],
             ['question' => '¿Puedo registrar un pago mayor al saldo?', 'answer' => 'No. El monto no puede exceder el saldo pendiente de la cuota. Si el cliente pagó de más, registra el saldo exacto y trata la diferencia aparte.'],
             ['question' => 'No veo el botón «Registrar pago»', 'answer' => 'Solo aparece para los roles que pueden registrar pagos. Si la cuota está pagada o anulada, el botón se muestra desactivado con el motivo.'],
@@ -133,7 +133,7 @@ return [
             ['title' => 'Leer los indicadores', 'text' => 'Las tarjetas muestran ingresos y costos, margen bruto, margen promedio y utilidad neta después de comisiones. Todo se expresa en soles.'],
             ['title' => 'Detectar reservas bajo mínimo', 'text' => 'Usa las tarjetas «En meta», «Vigilar» y «Bajo mínimo». La meta (25 % por defecto) y el mínimo (15 %) se configuran en Tesorería, sección Parámetros. Por debajo del mínimo la reserva queda bajo mínimo y la columna «Semáforo» la marca en rojo.'],
             ['title' => 'Comparar productos y asesores', 'text' => 'Los bloques «Por tipo de servicio» y «Por asesor» ordenan el margen en soles y en porcentaje. «Margen por mes de viaje» muestra la evolución mensual.'],
-            ['title' => 'Analizar una reserva', 'text' => 'Filtra por «Asesor», «Canal» o «Estado», ordena por «Ingreso», «Margen bruto» o «Margen %» y abre la reserva con el ojo para revisar sus servicios. El ícono de la balanza abre la rentabilidad de esa reserva: ingresos, costos, margen y utilidad, y cómo se pasa de la venta a la utilidad.'],
+            ['title' => 'Analizar una reserva', 'text' => 'Filtra por «Asesor», «Canal» o «Estado», ordena por «Ingreso», «Margen bruto» o «Margen %» y abre la reserva para revisar sus servicios. El ícono de la balanza abre la rentabilidad de esa reserva: ingresos, costos, margen y utilidad, y cómo se pasa de la venta a la utilidad.'],
             ['title' => 'Registrar y aprobar un costo de la reserva', 'text' => 'En la rentabilidad de la reserva, «Registrar costo» abre el formulario con la reserva ya puesta y propone al proveedor con mayor costo. El costo nace por aprobar y no resta margen. En «Costos por aprobar», «Aprobar» lo hace restar en el momento. «Liquidación» abre el estado de resultados completo y los puntos para cerrar.'],
         ],
         'faqs' => [
@@ -232,7 +232,7 @@ return [
         'audience' => 'agency',
         'module' => 'Canales',
         'screen' => '/canales/b2b',
-        'title' => 'B2B agencias',
+        'title' => 'Agencias aliadas (B2B)',
         'summary' => 'Las agencias aliadas que revenden tus servicios con lista de precios propia, comisión y línea de crédito.',
         'steps' => [
             ['title' => 'Registrar una agencia', 'text' => 'Pulsa «Nueva agencia» y completa razón social, RUC, contacto y correo de reservas. En «Convenio» elige la lista de precios, la comisión y la vigencia; en «Línea de crédito», la moneda y el límite. Confirma con «Registrar agencia».'],
@@ -251,7 +251,7 @@ return [
             ['question' => '¿Qué límites tiene el convenio?', 'answer' => 'La comisión va de 0 a 30 % y el fin de vigencia no puede ser anterior al inicio. No puede haber dos agencias con el mismo RUC.'],
             ['question' => '¿Qué comisión se liquida, la del convenio o la de la lista de precios?', 'answer' => 'La de la lista de precios de cada producto: manda sobre el convenio y queda fija en cada reserva. La del convenio se usa solo si la reserva no tiene una.'],
         ],
-        'keywords' => ['agencia aliada', 'convenio', 'línea de crédito', 'mayorista', 'ruc', 'bloqueo'],
+        'keywords' => ['b2b', 'agencia aliada', 'convenio', 'línea de crédito', 'mayorista', 'ruc', 'bloqueo'],
         'roles' => [],
     ],
     [
@@ -259,7 +259,7 @@ return [
         'audience' => 'agency',
         'module' => 'Canales',
         'screen' => '/canales/ecommerce',
-        'title' => 'E-commerce',
+        'title' => 'Tienda en línea',
         'summary' => 'Las ventas en línea del sitio web y del widget: pedidos, estado de su pago, embudo de conversión y productos publicados en la tienda.',
         'steps' => [
             ['title' => 'Seguir los pedidos', 'text' => 'En la pestaña «Pedidos web» filtra con «Pagados», «Pago pendiente» o «Pago rechazado». Pulsa «Ver pedido» para ver producto, pasajeros, total, código promocional, reserva y datos del comprador.'],
@@ -274,7 +274,7 @@ return [
             ['question' => '¿Por qué no puedo anular un pedido pagado?', 'answer' => 'Solo se anulan pedidos con el pago pendiente o rechazado. Un pedido pagado se gestiona desde su reserva.'],
             ['question' => 'No puedo publicar un producto', 'answer' => 'Solo se publican productos activos en el catálogo. Actívalo primero en «Productos».'],
         ],
-        'keywords' => ['tienda online', 'pedidos web', 'checkout', 'conversión', 'publicar'],
+        'keywords' => ['e-commerce', 'ecommerce', 'tienda online', 'pedidos web', 'checkout', 'conversión', 'publicar'],
         'roles' => [],
     ],
     [
@@ -282,7 +282,7 @@ return [
         'audience' => 'agency',
         'module' => 'Canales',
         'screen' => '/canales/cms',
-        'title' => 'CMS',
+        'title' => 'Páginas del sitio',
         'summary' => 'Páginas, banners, landings y textos legales del sitio web y los portales, con un flujo de revisión antes de publicar. Los artículos del blog están en Canales › Blog.',
         'steps' => [
             ['title' => 'Crear un contenido', 'text' => 'Pulsa «Nuevo contenido», escribe el título, elige tipo y canal, y redacta el cuerpo. Usa ## para subtítulos y - para listas. Si dejas la URL vacía, se genera desde el título. Se guarda como borrador con «Crear borrador».'],
@@ -296,7 +296,7 @@ return [
             ['question' => 'No puedo archivar un contenido', 'answer' => 'Un contenido publicado no se archiva. Despublícalo antes y luego archívalo.'],
             ['question' => '¿Para qué sirve la vigencia?', 'answer' => 'En banners y landings define desde y hasta cuándo se muestran. En el resto puedes dejarla vacía y queda sin límite.'],
         ],
-        'keywords' => ['página', 'banner', 'legal', 'seo', 'publicar', 'contenido'],
+        'keywords' => ['cms', 'página', 'banner', 'legal', 'seo', 'publicar', 'contenido'],
         'roles' => [],
     ],
     [
@@ -330,7 +330,7 @@ return [
         'audience' => 'agency',
         'module' => 'Canales',
         'screen' => '/canales/integracion-web',
-        'title' => 'Integración web y CMS',
+        'title' => 'Conectar tu web',
         'summary' => 'El widget de reservas para tu sitio, tu blog o el de un aliado: su código, los dominios autorizados y los eventos que llegan desde la web.',
         'steps' => [
             ['title' => 'Configurar el widget', 'text' => 'En «Widget de reservas» pulsa «Configurar». Elige si muestra un producto o el catálogo por categoría, el método (web component, iframe, script con botón o enlace directo), idioma, moneda, color, radio de esquinas y si se muestran reseñas verificadas. Guarda con «Guardar».'],
@@ -344,12 +344,12 @@ return [
         'faqs' => [
             ['question' => 'El widget no aparece en mi sitio', 'answer' => 'Solo responde en dominios verificados. Revisa que el dominio figure como verificado en la tabla y que el código copiado sea el actual.'],
             ['question' => '¿Por qué mi dominio sigue pendiente si ya creé el registro TXT?', 'answer' => 'Los cambios de DNS pueden tardar en propagarse. Revisa que el registro esté en el mismo nombre del dominio agregado y que el valor sea idéntico al de la tabla. Si en tu DNS ese nombre ya es un CNAME, el proveedor no admite un TXT en el mismo nombre: créalo en _kipucontrol.tu-dominio, que también lo revisamos.'],
-            ['question' => '¿Qué productos puedo mostrar?', 'answer' => 'Solo los publicados en la tienda. Publícalos desde «E-commerce».'],
+            ['question' => '¿Qué productos puedo mostrar?', 'answer' => 'Solo los publicados en la tienda. Publícalos desde «Tienda en línea».'],
             ['question' => 'El plugin de WordPress dice que la clave no es válida', 'answer' => 'La clave se regeneró o se revocó. Pulsa «Regenerar clave» en la tarjeta de WordPress y pégala de nuevo en Ajustes › Widget de reservas. Los dominios ya verificados siguen funcionando mientras tanto.'],
             ['question' => 'El plugin conectó, pero el dominio sigue pendiente', 'answer' => 'Para verificarlo leemos una dirección de la API de WordPress del sitio. Si un plugin de seguridad o un firewall la bloquea, permite /?rest_route=/kipucontrol/v1/verificacion y pulsa «Verificar de nuevo» en el plugin, o verifica el dominio con el registro TXT.'],
             ['question' => '¿Los cambios llegan a las páginas que ya usan el widget?', 'answer' => 'Sí. Las páginas que ya usan el widget toman la nueva configuración al recargar.'],
         ],
-        'keywords' => ['widget', 'motor de reservas', 'dominio', 'dns', 'iframe', 'wordpress', 'plugin', 'shortcode', 'bloque', 'utm'],
+        'keywords' => ['integración web', 'cms', 'widget', 'motor de reservas', 'dominio', 'dns', 'iframe', 'wordpress', 'plugin', 'shortcode', 'bloque', 'utm'],
         'roles' => [],
     ],
     [
@@ -434,7 +434,7 @@ return [
         'faqs' => [
             ['question' => '¿Cómo ingresa el pasajero?', 'answer' => 'Con el correo y la contraseña de su usuario de pasajero, por el mismo ingreso que el resto. Solo ve su viaje: inicio, mi viaje, mensajes, comentarios, «Califica tu viaje» y sus datos.'],
             ['question' => '¿El pasajero puede pedir sus datos o que los borren?', 'answer' => 'Sí. En «Mis datos», la tarjeta «Tus derechos sobre tus datos» le deja pedir acceso, rectificación, cancelación u oposición sobre sus propios datos (Ley 29733). Llega como caso ARCO en Postventa con el nombre del pasajero y el plazo legal, y él solo ve sus propias solicitudes.'],
-            ['question' => '¿Qué hago si el comentario es un reclamo?', 'answer' => 'Un reclamo o una incidencia llega además como conversación en la Bandeja omnicanal (al asesor o al coordinador) y queda «En atención». Respóndelo y, si el viajero quiere un reclamo formal, el portal le muestra el enlace al Libro de reclamaciones.'],
+            ['question' => '¿Qué hago si el comentario es un reclamo?', 'answer' => 'Un reclamo o una incidencia llega además como conversación en Mensajes (al asesor o al coordinador) y queda «En atención». Respóndelo y, si el viajero quiere un reclamo formal, el portal le muestra el enlace al Libro de reclamaciones.'],
             ['question' => '¿Dónde quedan las reseñas que deja el pasajero?', 'answer' => 'En «Reseñas de clientes». Si autorizó publicarla, sin alertas y con nota alta, se publica sola cuando la moderación está apagada; si no, queda por moderar. Sin autorización solo la lee la agencia.'],
             ['question' => '¿Por qué un mensaje figura como fallido?', 'answer' => 'No se pudo entregar. Abre el mensaje con «Ver mensaje» para leer el error y revisa el contacto del pasajero.'],
             ['question' => '¿En qué idioma ve el portal el pasajero?', 'answer' => 'En el idioma que eligió: si compró en tu sitio en inglés o cambió el idioma con el selector ES/EN del portal, lo ve en ese idioma y sus correos llegan igual. Si no eligió, se usa «Idioma del portal del pasajero y de los correos al cliente» de Administración › Configuración (español por defecto). Los correos internos de tu equipo siguen en español.'],
@@ -488,22 +488,22 @@ return [
         'audience' => 'agency',
         'module' => 'Inteligencia',
         'screen' => '/reportes',
-        'title' => 'Reportes y KPIs',
+        'title' => 'Reportes e indicadores',
         'summary' => 'Los indicadores comerciales y de cobranza de los últimos seis meses: ventas, margen, reservas, conversión, cobranza y ventas por canal y asesor.',
         'steps' => [
             ['title' => 'Leer los indicadores del mes', 'text' => 'Las tarjetas superiores muestran ventas del mes frente al anterior, margen bruto, reservas con su ticket promedio y saldo por cobrar. Pasa el cursor por las líneas de tendencia para ver cada mes.'],
-            ['title' => 'Ver la evolución', 'text' => '«Ventas por mes» compara los seis meses y destaca el actual. «Leads y cotizaciones por mes» muestra cuántos se crearon en cada uno.'],
-            ['title' => 'Revisar la conversión', 'text' => 'Los indicadores «Conversión de leads», «Cotizaciones ganadas» y «Cobranza» resumen la eficiencia del embudo. «Embudo de cotizaciones» reparte propuestas y leads por estado.'],
+            ['title' => 'Ver la evolución', 'text' => '«Ventas por mes» compara los seis meses y destaca el actual. «Consultas y cotizaciones por mes» muestra cuántas se crearon en cada uno.'],
+            ['title' => 'Revisar la conversión', 'text' => 'Los indicadores «Conversión de consultas», «Cotizaciones ganadas» y «Cobranza» resumen la eficiencia del embudo. «Embudo de cotizaciones» reparte propuestas y consultas por estado.'],
             ['title' => 'Analizar canales y deuda', 'text' => '«Antigüedad de la deuda» muestra lo vencido por tramos, y «Ventas por canal» y «Ventas por asesor» reparten la venta del período.'],
-            ['title' => 'Medir el ingreso por campaña', 'text' => 'La pestaña «Campañas» suma, por cada campaña, los leads que trajo, cuántos terminaron en una reserva vendida, el ticket promedio y el ingreso cerrado. La tabla usa el último contacto; la columna «Ingreso primer contacto» y el gráfico comparan cuánto se lleva cada campaña si el crédito va al anuncio con que la persona llegó la primera vez.'],
+            ['title' => 'Medir el ingreso por campaña', 'text' => 'La pestaña «Campañas» suma, por cada campaña, las consultas que trajo, cuántas terminaron en una reserva vendida, el ticket promedio y el ingreso cerrado. La tabla usa el último contacto; la columna «Ingreso primer contacto» y el gráfico comparan cuánto se lleva cada campaña si el crédito va al anuncio con que la persona llegó la primera vez.'],
         ],
         'faqs' => [
             ['question' => '¿Cómo se calculan ventas y margen?', 'answer' => 'Ventas son las reservas confirmadas en soles, con el tipo de cambio de cada reserva. Margen es la venta menos el costo de los servicios no cancelados.'],
             ['question' => '¿Por qué solo veo mis números?', 'answer' => 'Los asesores ven los indicadores de su propia cartera y no tienen el bloque «Ventas por asesor». Gerencia ve toda la agencia.'],
             ['question' => '¿Puedo cambiar el período?', 'answer' => 'No. El reporte cubre siempre los últimos seis meses. Para el detalle por reserva usa «Rentabilidad».'],
-            ['question' => '¿De dónde sale la campaña de cada lead?', 'answer' => 'Del enlace con que la persona llegó al sitio, al widget o al chat: los parámetros utm del anuncio, el identificador de clic de Google, Meta o TikTok, o la página de procedencia. Se guarda el primer y el último contacto en el lead, y la oportunidad y la reserva lo heredan. Los leads cargados a mano o por teléfono quedan como «Sin origen registrado».'],
+            ['question' => '¿De dónde sale la campaña de cada consulta?', 'answer' => 'Del enlace con que la persona llegó al sitio, al widget o al chat: los parámetros utm del anuncio, el identificador de clic de Google, Meta o TikTok, o la página de procedencia. Se guarda el primer y el último contacto en la consulta, y la oportunidad y la reserva lo heredan. Las consultas cargadas a mano o por teléfono quedan como «Sin origen registrado».'],
         ],
-        'keywords' => ['kpi', 'indicadores', 'ventas', 'conversión', 'dashboard', 'estadísticas', 'campañas', 'atribución', 'utm'],
+        'keywords' => ['kpis', 'kpi', 'indicadores', 'ventas', 'conversión', 'dashboard', 'estadísticas', 'campañas', 'atribución', 'utm'],
         'roles' => [],
     ],
 ];

@@ -1,3 +1,4 @@
+import { MoreActions } from "@/components/table/RowActions";
 import { CalendarDays, FileCode2, FileText, History, ReceiptText, Route, ScrollText, UserRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DownloadButton } from "@/components/ui/DownloadButton";
-import { TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { InvoiceFlow, InvoiceRowActions } from "@/features/finance/Invoices";
 import { cn } from "@/lib/cn";
 import type { FinanceOption, InvoiceDetail } from "@/lib/finance";
@@ -53,9 +54,9 @@ export default async function ComprobantePage({ params }: PageProps<"/finanzas/f
         back={{ href: "/finanzas/facturacion", label: "Facturación" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <ReceiptText size={24} />
-          </span>
+          </RecordBadge>
         }
         title={<span className="font-mono">{invoice.number}</span>}
         info={
@@ -79,7 +80,11 @@ export default async function ComprobantePage({ params }: PageProps<"/finanzas/f
                 </a>
               ) : null;
             })}
-            {invoice.can.issue && <InvoiceRowActions row={invoice} reasons={invoice.reasons} debitReasons={invoice.debit_reasons ?? []} />}
+            {invoice.can.issue && (
+              <MoreActions>
+                <InvoiceRowActions row={invoice} reasons={invoice.reasons} debitReasons={invoice.debit_reasons ?? []} />
+              </MoreActions>
+            )}
           </div>
         }
       />

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 final class ExecutivePanel
 {
     private const FUNNEL = [
-        'leads' => 'Leads recibidos',
+        'leads' => 'Consultas recibidas',
         'qualified' => 'Calificados',
         'quoted' => 'Con cotización',
         'approved' => 'Aprobadas',

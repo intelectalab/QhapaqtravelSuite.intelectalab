@@ -20,11 +20,11 @@ const STATUS: Record<string, string> = { borrador: "Borrador", en_revision: "En 
 function Expired({ message }: { message: string }) {
   return (
     <section className="mx-auto grid max-w-[560px] justify-items-center gap-3 px-5 py-24 text-center">
-      <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-surface-2 text-fg-3">
+      <span className="grid h-12 w-12 place-items-center rounded-[6px] bg-surface-2 text-fg-3">
         <Link2Off size={22} />
       </span>
-      <h1 className="site-display text-[26px] font-bold tracking-[-0.02em] text-fg">La vista previa ya no está disponible</h1>
-      <p className="text-[15px] text-fg-2">{message}</p>
+      <h1 className="text-[26px] font-semibold text-fg">La vista previa ya no está disponible</h1>
+      <p className="text-[16px] text-fg-2">{message}</p>
     </section>
   );
 }
@@ -41,7 +41,7 @@ export default async function PreviewPage({ params, searchParams }: PageProps<"/
   return (
     <article lang={BLOG_LOCALES[post.locale].hreflang}>
       <div className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-[13px] text-fg-2 sm:px-8">
+        <div className="mx-auto flex max-w-[1152px] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-[15px] text-fg-2 sm:px-8">
           <span className="inline-flex items-center gap-1.5 font-semibold text-fg">
             <Eye size={15} />
             Vista previa del blog de {post.site_label}
@@ -55,15 +55,15 @@ export default async function PreviewPage({ params, searchParams }: PageProps<"/
         </div>
       </div>
       <header className="mx-auto max-w-[860px] px-5 pb-8 pt-12 sm:px-8">
-        <p className="text-[13px] font-semibold text-fg-3">{[post.category_label, post.city, `${post.words} palabras`].filter(Boolean).join(" · ")}</p>
-        <h1 className="site-display mt-3 text-[34px] font-bold leading-[1.06] tracking-[-0.045em] text-fg sm:text-[46px]">
+        <p className="text-[15px] font-semibold text-fg-3">{[post.category_label, post.city, `${post.words} palabras`].filter(Boolean).join(" · ")}</p>
+        <h1 className="site-display mt-3 text-[34px] font-semibold leading-[1.06] text-fg sm:text-[46px]">
           {post.title} {post.title_accent && <span className="text-t3">{post.title_accent}</span>}
         </h1>
         <p className="mt-5 text-[17px] leading-relaxed text-fg-2">{post.excerpt}</p>
-        {post.author && <p className="mt-4 text-[13.5px] text-fg-3">{post.author}</p>}
+        {post.author && <p className="mt-4 text-[15px] text-fg-3">{post.author}</p>}
       </header>
       <div className="mx-auto max-w-[860px] px-5 pb-20 sm:px-8">
-        {post.cover && <ArticleFigure src={blogImageHref(post.cover.id)} alt={post.cover.alt ?? post.title} ratio="cover" priority className="mb-10 rounded-[20px]" />}
+        {post.cover && <ArticleFigure src={blogImageHref(post.cover.id)} alt={post.cover.alt ?? post.title} ratio="cover" priority className="mb-10 rounded-[6px]" />}
         {post.body ? <ArticleBody body={post.body} /> : <p className="text-fg-3">El artículo todavía no tiene texto.</p>}
       </div>
     </article>

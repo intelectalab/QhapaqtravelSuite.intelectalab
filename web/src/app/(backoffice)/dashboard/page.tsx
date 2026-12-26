@@ -1,14 +1,17 @@
 import { BarChart3, CalendarDays, Compass, FilePlus2, Landmark, ReceiptText, Scale, Truck, UserPlus, Wallet } from "lucide-react";
+import { AttentionList, Figures, type Figure } from "@/features/dashboard/AttentionList";
+import { accountingAttention, executiveAttention, financeAttention, operationsAttention, salesAttention, setupAttention, type AttentionItem } from "@/features/dashboard/attention";
+import { HomeBoard, type HomeBlock } from "@/features/dashboard/HomeBoard";
+import { accountingBlocks, accountingFigures } from "@/features/dashboard/AccountingPanel";
+import { executiveBlocks, executiveFigures } from "@/features/dashboard/ExecutivePanel";
+import { financeBlocks, financeFigures } from "@/features/dashboard/FinancePanel";
+import { operationsBlocks, operationsFigures } from "@/features/dashboard/OperationsPanel";
+import { salesBlocks, salesFigures } from "@/features/dashboard/SalesPanel";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { AccountingPanel } from "@/features/dashboard/AccountingPanel";
 import type { CanOpen } from "@/features/dashboard/DashboardBlocks";
-import { ExecutivePanel } from "@/features/dashboard/ExecutivePanel";
-import { FinancePanel } from "@/features/dashboard/FinancePanel";
-import { OperationsPanel } from "@/features/dashboard/OperationsPanel";
-import { SalesPanel } from "@/features/dashboard/SalesPanel";
 import { FirstStepsCard } from "@/features/help/FirstStepsCard";
 import { SetupChecklist } from "@/features/integrations/SetupChecklist";
 import { isAllowed } from "@/lib/access";
@@ -29,12 +32,12 @@ interface PanelLook {
 }
 
 const LOOK: Record<PanelName, PanelLook> = {
-  executive: { name: "Panel ejecutivo", scope: "Resumen comercial y operativo de la agencia, en soles.", actions: [{ href: "/reportes", label: "Reportes", icon: <BarChart3 size={16} /> }, { href: "/cotizaciones/nueva", label: "Nueva cotización", icon: <FilePlus2 size={16} />, primary: true }] },
-  manager: { name: "Panel de gerencia", scope: "Resumen de la agencia, aprobaciones y desempeño del equipo, en soles.", actions: [{ href: "/reportes", label: "Reportes", icon: <BarChart3 size={16} /> }, { href: "/cotizaciones/nueva", label: "Nueva cotización", icon: <FilePlus2 size={16} />, primary: true }] },
-  sales: { name: "Panel de ventas", scope: "Solo tu cartera: tus leads, oportunidades, cotizaciones y actividades.", actions: [{ href: "/crm/leads/nuevo", label: "Nuevo lead", icon: <UserPlus size={16} /> }, { href: "/cotizaciones/nueva", label: "Nueva cotización", icon: <FilePlus2 size={16} />, primary: true }] },
-  operations: { name: "Panel de operaciones", scope: "Servicios, proveedores, asignaciones y vouchers. Sin montos de venta ni márgenes.", actions: [{ href: "/operaciones/calendario", label: "Calendario", icon: <CalendarDays size={16} /> }, { href: "/operaciones/asignaciones", label: "Asignaciones", icon: <Truck size={16} />, primary: true }] },
-  finance: { name: "Panel de finanzas", scope: "Caja, cuentas por cobrar y por pagar, comisiones y margen, en soles.", actions: [{ href: "/finanzas/conciliacion", label: "Conciliación", icon: <Scale size={16} /> }, { href: "/finanzas/pagos", label: "Pagos", icon: <Wallet size={16} />, primary: true }] },
-  accounting: { name: "Panel de contabilidad", scope: "Comprobantes electrónicos, cobranza documentada y cierre del periodo.", actions: [{ href: "/finanzas/cobros", label: "Cobros", icon: <Landmark size={16} /> }, { href: "/finanzas/facturacion", label: "Facturación", icon: <ReceiptText size={16} />, primary: true }] },
+  executive: { name: "Panel ejecutivo", scope: "Qué se vende, qué sale esta semana y qué falta cobrar.", actions: [{ href: "/reportes", label: "Reportes", icon: <BarChart3 size={16} /> }, { href: "/cotizaciones/nueva", label: "Nueva cotización", icon: <FilePlus2 size={16} />, primary: true }] },
+  manager: { name: "Panel de gerencia", scope: "Lo que espera tu decisión y cómo avanza el equipo.", actions: [{ href: "/reportes", label: "Reportes", icon: <BarChart3 size={16} /> }, { href: "/cotizaciones/nueva", label: "Nueva cotización", icon: <FilePlus2 size={16} />, primary: true }] },
+  sales: { name: "Panel de ventas", scope: "A quién responder, qué cotización seguir y quién está por viajar.", actions: [{ href: "/crm/leads/nuevo", label: "Nueva consulta", icon: <UserPlus size={16} /> }, { href: "/cotizaciones/nueva", label: "Nueva cotización", icon: <FilePlus2 size={16} />, primary: true }] },
+  operations: { name: "Panel de operaciones", scope: "Qué sale hoy y mañana, y qué falta para que todo esté listo.", actions: [{ href: "/operaciones/calendario", label: "Calendario", icon: <CalendarDays size={16} /> }, { href: "/operaciones/asignaciones", label: "Asignaciones", icon: <Truck size={16} />, primary: true }] },
+  finance: { name: "Panel de finanzas", scope: "Qué entró, qué falta cobrar y qué toca pagar.", actions: [{ href: "/finanzas/conciliacion", label: "Conciliación", icon: <Scale size={16} /> }, { href: "/finanzas/pagos", label: "Pagos", icon: <Wallet size={16} />, primary: true }] },
+  accounting: { name: "Panel de contabilidad", scope: "Qué falta documentar y cómo va el cierre del mes.", actions: [{ href: "/finanzas/cobros", label: "Cobros", icon: <Landmark size={16} /> }, { href: "/finanzas/facturacion", label: "Facturación", icon: <ReceiptText size={16} />, primary: true }] },
   general: { name: "Inicio", scope: "Tu rol todavía no tiene un panel con datos.", actions: [] },
 };
 
@@ -43,27 +46,34 @@ function greeting(): string {
   return hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
 }
 
-function PanelBody({ home, can }: { home: HomePanel; can: CanOpen }) {
+interface PanelContent {
+  attention: AttentionItem[];
+  figures: Figure[];
+  blocks: HomeBlock[];
+}
+
+function contentOf(home: HomePanel, can: CanOpen): PanelContent | null {
   switch (home.panel) {
     case "executive":
     case "manager":
-      return <ExecutivePanel data={home.data} can={can} />;
+      return { attention: executiveAttention(home.data), figures: executiveFigures(home.data), blocks: executiveBlocks(home.data, can) };
     case "sales":
-      return <SalesPanel data={home.data} can={can} />;
+      return { attention: salesAttention(home.data), figures: salesFigures(home.data), blocks: salesBlocks(home.data, can) };
     case "operations":
-      return <OperationsPanel data={home.data} can={can} />;
+      return { attention: operationsAttention(home.data), figures: operationsFigures(home.data), blocks: operationsBlocks(home.data, can) };
     case "finance":
-      return <FinancePanel data={home.data} can={can} />;
+      return { attention: financeAttention(home.data), figures: financeFigures(home.data), blocks: financeBlocks(home.data, can) };
     case "accounting":
-      return <AccountingPanel data={home.data} can={can} />;
+      return { attention: accountingAttention(home.data), figures: accountingFigures(home.data), blocks: accountingBlocks(home.data, can) };
     default:
-      return <EmptyState icon={<Compass size={20} />} title="Aún no hay un panel para tu rol" description="Usa el menú para entrar a los módulos que tienes habilitados. Si necesitas un panel, pídeselo al administrador de la agencia." />;
+      return null;
   }
 }
 
 export default async function InicioPage() {
   const [me, home, access, readiness, firstSteps] = await Promise.all([currentUser(), getHomeDashboard(), getAccess(), getReadiness(), getFirstSteps()]);
   const can: CanOpen = (href) => isAllowed(access?.screens ?? null, href);
+  const content = contentOf(home, can);
   const look = LOOK[home.panel];
   const today = home.data?.today ?? new Date().toISOString().slice(0, 10);
 
@@ -93,9 +103,21 @@ export default async function InicioPage() {
             ))}
         </div>
       </div>
-      <SetupChecklist readiness={readiness} />
       <FirstStepsCard list={firstSteps} dismiss={dismissFirstSteps} />
-      <PanelBody home={home} can={can} />
+      {content ? (
+        <>
+          <div className="grid gap-4">
+            <AttentionList items={[...content.attention, ...setupAttention(readiness)]} can={can} />
+            <Figures items={content.figures} can={can} />
+          </div>
+          <HomeBoard panel={home.panel} blocks={content.blocks} />
+        </>
+      ) : (
+        <EmptyState icon={<Compass size={20} />} title="Aún no hay un panel para tu rol" description="Usa el menú para entrar a los módulos que tienes habilitados. Si necesitas un panel, pídeselo al administrador de la agencia." />
+      )}
+      <div className="mt-6">
+        <SetupChecklist readiness={readiness} />
+      </div>
     </>
   );
 }

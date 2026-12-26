@@ -72,8 +72,9 @@ function PriceBlock({ plan, cycle, dense = false }: { plan: PublicPlan; cycle: B
 
 export function PlanCard({ plan, cycle, featured, index, compact = false, action, current = false }: { plan: PublicPlan; cycle: BillingCycle; featured: boolean; index: number; compact?: boolean; action?: ReactNode; current?: boolean }) {
   const tone = planTone(plan.rank);
-  const shown = plan.highlights.slice(0, compact ? 4 : HIGHLIGHTS);
-  const rest = plan.highlights.slice(shown.length);
+  const highlights = plan.highlights.map((item) => (item === "Varias sedes" && plan.limits.sedes === null ? "Sedes sin límite" : item));
+  const shown = highlights.slice(0, compact ? 4 : HIGHLIGHTS);
+  const rest = highlights.slice(shown.length);
   const rulesShare = plan.rules_total > 0 ? (plan.rules_included / plan.rules_total) * 100 : 0;
 
   return (
@@ -96,11 +97,6 @@ export function PlanCard({ plan, cycle, featured, index, compact = false, action
           )}
         </div>
         {current && <span className="rounded-full bg-[var(--tint)] px-2.5 py-1 text-[11.5px] font-semibold text-white">Tu plan</span>}
-        {action === undefined && plan.agencies > 0 && (
-          <span className={cn("rounded-full px-2.5 py-1 text-[11.5px] font-semibold", featured ? "bg-[var(--tint)] text-white" : "bg-[color-mix(in_srgb,var(--tint)_12%,transparent)] text-[var(--tint)]")}>
-            {plan.agencies} {plan.agencies === 1 ? "agencia" : "agencias"}
-          </span>
-        )}
       </div>
 
       <PriceBlock plan={plan} cycle={cycle} dense={action !== undefined} />

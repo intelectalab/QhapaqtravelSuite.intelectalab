@@ -27,16 +27,16 @@ export function RoomingPrefillAction({ reservation, legs }: { reservation: strin
     <OpsStep
       step="rooming_prefill"
       formKey={`prefill-${reservation}`}
-      label="Prellenar rooming desde la reserva web"
+      label="Llenar habitaciones desde la reserva web"
       icon={<Wand2 size={15} />}
       size="sm"
       variant="primary"
-      title="Prellenar rooming desde la reserva web"
+      title="Llenar habitaciones desde la reserva web"
       description={`${reservation} · ${legs === 1 ? "1 ciudad" : `${legs} ciudades`} con alojamiento`}
       submitLabel="Prellenar"
     >
       <input type="hidden" name="reservation" value={reservation} />
-      <ConfirmNote>Se crea una rooming list en borrador por ciudad, con las habitaciones que eligió el cliente y numeración provisional. Los adultos se reparten primero, luego los niños; cada infante va con un adulto. Revisa los números de habitación y confírmala antes de enviarla.</ConfirmNote>
+      <ConfirmNote>Se crea una lista de habitaciones en borrador por ciudad, con las habitaciones que eligió el cliente y numeración provisional. Los adultos se reparten primero, luego los niños; cada infante va con un adulto. Revisa los números de habitación y confírmala antes de enviarla.</ConfirmNote>
     </OpsStep>
   );
 }
@@ -52,7 +52,7 @@ export function RoomingPrefillNotice({ items, canModify }: { items: RoomingOverv
           </span>
           <span className="min-w-0 flex-1 text-[13px]">
             <b className="block font-semibold">
-              Reserva web <Link href={`/reservas/${item.reservation}`} className="hover:underline">{item.reservation}</Link> sin rooming list
+              Reserva web <Link href={`/reservas/${item.reservation}`} className="hover:underline">{item.reservation}</Link> sin lista de habitaciones
             </b>
             <span className="text-fg-2">{item.legs.map((leg) => `${leg.city} · ${leg.hotel} (${leg.rooms} hab.)`).join(" · ")}</span>
           </span>
@@ -67,7 +67,7 @@ export function RoomingCreateAction({ candidates, hotels }: { candidates: Roomin
   const [reservation, setReservation] = useState(candidates[0]?.value ?? "");
   const picked = candidates.find((item) => item.value === reservation);
   return (
-    <OpsStep step="rooming_create" label="Nueva rooming list" icon={<Plus size={16} strokeWidth={2.4} />} variant="primary" title="Nueva rooming list" description="Empieza en borrador. Agrega las habitaciones, confírmala y envíala al hotel." submitLabel="Crear rooming list">
+    <OpsStep step="rooming_create" label="Nueva lista de habitaciones" icon={<Plus size={16} strokeWidth={2.4} />} variant="primary" title="Nueva lista de habitaciones" description="Empieza en borrador. Agrega las habitaciones, confírmala y envíala al hotel." submitLabel="Crear lista de habitaciones">
       <SelectField label="Reserva" name="reservation_code" options={candidates} defaultValue={reservation} onChange={setReservation} />
       <SelectField label="Hotel" name="hotel_id" options={hotels} placeholder="Elegir hotel" />
       <div key={reservation} className="grid grid-cols-2 gap-3">
@@ -147,7 +147,7 @@ function RoomingSendAction({ list }: { list: RoomingList }) {
   const recipients = list.recipients ?? [];
   const resend = list.status === "enviada";
   return (
-    <OpsStep step="rooming_send" target={list.id} version={list.lock_version} label={resend ? "Reenviar al hotel" : "Enviar al hotel"} icon={<Send size={15} />} variant="primary" size="sm" title={resend ? "Reenviar al hotel" : "Enviar al hotel"} description={`${list.hotel} · versión ${list.sent_version + 1}`} submitLabel={channel === "manual" ? "Registrar envío" : "Enviar"} successToast={channel === "manual" ? "Envío registrado." : "Rooming list enviada."}>
+    <OpsStep step="rooming_send" target={list.id} version={list.lock_version} label={resend ? "Reenviar al hotel" : "Enviar al hotel"} icon={<Send size={15} />} variant="primary" size="sm" title={resend ? "Reenviar al hotel" : "Enviar al hotel"} description={`${list.hotel} · versión ${list.sent_version + 1}`} submitLabel={channel === "manual" ? "Registrar envío" : "Enviar"} successToast={channel === "manual" ? "Envío registrado." : "Lista de habitaciones enviada."}>
       <ChoiceGroup label="Cómo llega al hotel" name="channel" options={[{ value: "correo", label: "Por correo" }, { value: "manual", label: "Ya la entregué" }]} defaultValue="correo" onChange={(value) => setChannel(value === "manual" ? "manual" : "correo")} hint={channel === "manual" ? "Registra que la entregaste en mano, por WhatsApp o por la extranet del hotel. Queda en el historial con la versión." : "Sale con el PDF y el enlace de la extranet. Descarga el Excel si el hotel lo pide en ese formato."} />
       {channel === "correo" && (recipients.length > 0 ? <SelectField label="Para" name="recipient_email" options={recipients} defaultValue={recipients[0]?.value ?? ""} searchable hint="Correo del hotel o uno de sus contactos registrados en el proveedor." /> : <TextField label="Correo del hotel" name="recipient_email" type="email" required maxLength={190} icon={<Mail size={16} />} placeholder="reservas@hotel.com" hint="El hotel no tiene correo registrado en el catálogo." />)}
       <TextField label="Nombre del contacto (opcional)" name="recipient_name" maxLength={150} placeholder="Recepción" />
@@ -196,7 +196,7 @@ function ListActions({ list }: { list: RoomingList }) {
     <div className="flex flex-col items-end">
       <div className="flex flex-wrap justify-end gap-2">
         {list.status !== "enviada" && (
-          <OpsStep step="rooming_delete" target={list.id} label="Eliminar" icon={<Trash2 size={15} />} size="sm" variant="ghost" title="Eliminar rooming list" description={`${list.hotel} · ${list.reservation.code}`} submitLabel="Eliminar">
+          <OpsStep step="rooming_delete" target={list.id} label="Eliminar" icon={<Trash2 size={15} />} size="sm" variant="ghost" title="Eliminar lista de habitaciones" description={`${list.hotel} · ${list.reservation.code}`} submitLabel="Eliminar">
             <ConfirmNote tone="warn">Se eliminan la lista y sus habitaciones. Los pasajeros quedan libres para otra distribución.</ConfirmNote>
           </OpsStep>
         )}
@@ -221,7 +221,7 @@ export function RoomingBoard({ data }: { data: RoomingOverview }) {
   if (!list) {
     return (
       <Card>
-        <EmptyState icon={<BedDouble size={22} />} title="Aún no hay rooming lists" description="Crea la primera desde una reserva con hotel para distribuir a los pasajeros por habitación." />
+        <EmptyState icon={<BedDouble size={22} />} title="Aún no hay listas de habitaciones" description="Crea la primera desde una reserva con hotel para distribuir a los pasajeros por habitación." />
       </Card>
     );
   }
@@ -231,7 +231,7 @@ export function RoomingBoard({ data }: { data: RoomingOverview }) {
 
   return (
     <>
-      <nav aria-label="Rooming lists" className="mb-4 flex flex-wrap gap-2">
+      <nav aria-label="Listas de habitaciones" className="mb-4 flex flex-wrap gap-2">
         {data.items.map((item, index) => (
           <button
             key={item.id}

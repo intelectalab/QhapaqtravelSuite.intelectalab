@@ -36,7 +36,7 @@ export async function getSavedViews(list: SavedViewList): Promise<SavedViewsOver
 
 export async function saveSavedView(_state: StepResult, form: FormData): Promise<StepResult> {
   const list = field(form, "list");
-  if (!isList(list)) return { message: "Elige leads, oportunidades o actividades.", done: false };
+  if (!isList(list)) return { message: "Elige consultas, oportunidades o actividades.", done: false };
   const id = field(form, "id");
   const body = {
     name: field(form, "name"),

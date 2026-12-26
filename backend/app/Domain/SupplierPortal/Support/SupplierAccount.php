@@ -97,7 +97,7 @@ final class SupplierAccount
     {
         $list = Str::isUuid($id) ? $this->roomingLists()->where('l.id', $id)->lock('for update of l')->first(['l.*', 'r.code as reservation_code']) : null;
 
-        return $list ?? throw ApiException::notFound('Esa rooming list no corresponde a tu hotel.');
+        return $list ?? throw ApiException::notFound('Esa lista de habitaciones no corresponde a tu hotel.');
     }
 
     public function roomingRoom(string $id): object

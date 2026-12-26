@@ -177,7 +177,7 @@ export function DomainsPanel({ domains }: { domains: DomainsOverview }) {
 function PageSeoAction({ page }: { page: SeoPage }) {
   const [indexable, setIndexable] = useState(page.indexable);
   return (
-    <PanelAction<StepResult> label="Editar SEO" formId={`seo-page-${page.id}`} title={`SEO de ${page.path}`} description="Al guardar se recalcula el puntaje. El contenido de la página sigue en el CMS." submitLabel="Guardar" action={savePage} initial={initialStep} trigger={(open) => <QuickTrigger onClick={open} />}>
+    <PanelAction<StepResult> label="Editar SEO" formId={`seo-page-${page.id}`} title={`SEO de ${page.path}`} description="Al guardar se recalcula el puntaje. El contenido de la página sigue en Páginas del sitio." submitLabel="Guardar" action={savePage} initial={initialStep} trigger={(open) => <QuickTrigger onClick={open} />}>
       {() => (
         <>
           <input type="hidden" name="id" value={page.id} />

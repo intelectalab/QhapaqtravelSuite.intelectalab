@@ -80,6 +80,7 @@ export const T = {
   reservationTotal: 'reservation-total',
   reservationService: dyn('reservation-service'), // :SRV-… o índice
   reservationReceivable: dyn('reservation-receivable'), // :anticipo|:saldo|:penalidad
+  moreActions: 'more-actions',
   reservationCancel: 'reservation-cancel',
   cancellationPenalty: 'cancellation-penalty',
   cancellationRefund: 'cancellation-refund',

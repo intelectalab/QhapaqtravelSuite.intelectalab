@@ -17,14 +17,14 @@ export default async function CuposLayout({ children }: { children: ReactNode })
     <>
       <PageHeader
         title="Cupos y bloqueos"
-        subtitle="Cupos contratados con hoteles, tren y entradas: bloqueo por fecha, release, consumo y penalidades."
-        info={<InfoTip>El consumo sale de las reservas con el servicio confirmado. Lo que no se vende ni se retiene antes del release vuelve al proveedor, y lo retenido sin usar genera penalidad.</InfoTip>}
+        subtitle="Cupos contratados con hoteles, tren y entradas: bloqueo por fecha, plazo de devolución, consumo y penalidades."
+        info={<InfoTip>El consumo sale de las reservas con el servicio confirmado. Lo que no se vende ni se retiene antes del plazo de devolución vuelve al proveedor, y lo retenido sin usar genera penalidad.</InfoTip>}
         actions={overview.can.manage ? <ContractCreateAction options={overview.options} today={overview.today} /> : undefined}
       />
       <SupplyAlerts
         alerts={[
           ...(pending.length
-            ? [{ key: "release", tone: "warn" as const, text: <><b className="font-semibold">{pending.length === 1 ? "1 fecha con release vencido sin liberar" : `${pending.length} fechas con release vencido sin liberar`}</b> ({[...new Set(pending.map((alert) => alert.contract))].join(", ")}). El release automático las devuelve al proveedor en su próxima ejecución.</> }]
+            ? [{ key: "release", tone: "warn" as const, text: <><b className="font-semibold">{pending.length === 1 ? "1 fecha con plazo de devolución vencido sin liberar" : `${pending.length} fechas con plazo de devolución vencido sin liberar`}</b> ({[...new Set(pending.map((alert) => alert.contract))].join(", ")}). La devolución automática las devuelve al proveedor en su próxima ejecución.</> }]
             : []),
           ...(oversold.length
             ? [{ key: "over", tone: "bad" as const, text: <><b className="font-semibold">Sobreventa detectada:</b> {oversold.map((alert) => `${alert.contract} ${formatDate(alert.date)} (+${alert.units})`).join(", ")}. Pide una ampliación al proveedor o reubica las reservas.</> }]
@@ -35,7 +35,7 @@ export default async function CuposLayout({ children }: { children: ReactNode })
         tabs={[
           { href: "/catalogo/cupos", label: "Grilla por fecha" },
           { href: "/catalogo/cupos/contratos", label: "Contratos" },
-          { href: "/catalogo/cupos/release", label: "Alertas de release" },
+          { href: "/catalogo/cupos/release", label: "Cupos por devolver" },
           { href: "/catalogo/cupos/pickup", label: "Ritmo de ventas" },
         ]}
       >

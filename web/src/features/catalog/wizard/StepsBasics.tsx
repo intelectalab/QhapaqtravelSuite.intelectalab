@@ -96,7 +96,7 @@ const FLAGS: { key: keyof Pick<ProductMaster, "is_bookable" | "is_quoteable" | "
   { key: "is_bookable", label: "Permite reserva", hint: "Se puede reservar directamente." },
   { key: "is_quoteable", label: "Permite cotización", hint: "Aparece en el cotizador de Ventas." },
   { key: "is_b2b", label: "Disponible B2B", hint: "Lo ven las agencias asociadas." },
-  { key: "is_ecommerce", label: "Publicable en e-commerce", hint: "Se vende en la tienda en línea." },
+  { key: "is_ecommerce", label: "Publicable en la tienda en línea", hint: "El cliente puede comprarlo por su cuenta." },
   { key: "is_featured", label: "Destacado", hint: "Sale primero en el sitio y en el catálogo." },
 ];
 

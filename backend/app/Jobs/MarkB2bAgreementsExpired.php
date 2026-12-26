@@ -50,8 +50,8 @@ final class MarkB2bAgreementsExpired extends TenantJob
 
             foreach ($executives as $userId) {
                 $sent += $this->notify($event, $userId, $agency, $windowStart, $this->subject($stage, $days, (string) $agency->legal_name), $stage === 0
-                    ? "Venció el {$date}. La agencia no puede reservar hasta que renueves la vigencia en Canales › B2B agencias."
-                    : "Vence el {$date}. Renueva la vigencia en Canales › B2B agencias para que la agencia siga reservando.");
+                    ? "Venció el {$date}. La agencia no puede reservar hasta que renueves la vigencia en Canales › Agencias aliadas (B2B)."
+                    : "Vence el {$date}. Renueva la vigencia en Canales › Agencias aliadas (B2B) para que la agencia siga reservando.");
             }
 
             foreach ($recipients->agencyUsers((string) $agency->id) as $userId) {

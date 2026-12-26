@@ -48,19 +48,19 @@ function TrialCapture({ popup, onConvert }: { popup: PublicPopup; onConvert: () 
       }}
       className="grid gap-2"
     >
-      <div className="flex items-center gap-1.5 rounded-[14px] border border-line bg-surface p-1.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+      <div className="flex items-center gap-1.5 rounded-[6px] border border-line bg-surface p-1.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
         <Mail size={17} className="ml-2 flex-none text-fg-3" />
         <label htmlFor={`popup-${popup.code}`} className="sr-only">
           Correo electrónico
         </label>
-        <input id={`popup-${popup.code}`} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="tu@agencia.pe" className="h-10 min-w-0 flex-1 bg-transparent px-1.5 text-[14px] text-fg outline-none placeholder:text-fg-3" />
-        <button type="submit" className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[10px] bg-action px-3.5 text-[13.5px] font-semibold text-white transition hover:brightness-110">
+        <input id={`popup-${popup.code}`} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="tu@agencia.pe" className="h-10 min-w-0 flex-1 bg-transparent px-1.5 text-[15px] text-fg outline-none placeholder:text-fg-3" />
+        <button type="submit" className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[6px] bg-action px-3.5 text-[15px] font-semibold text-white transition hover:brightness-110">
           {popup.cta_label}
           <ArrowRight size={15} />
         </button>
       </div>
       {error && (
-        <p role="alert" className="text-[12.5px] font-medium text-bad">
+        <p role="alert" className="text-[14px] font-medium text-bad">
           {error}
         </p>
       )}
@@ -78,7 +78,7 @@ function PopupBody({ popup, onConvert, onClose }: { popup: PublicPopup; onConver
         onConvert();
         onClose();
       }}
-      className="inline-flex h-11 w-fit items-center gap-2 rounded-[12px] bg-action px-5 text-[14px] font-semibold text-white transition hover:gap-3 hover:brightness-110"
+      className="inline-flex h-11 w-fit items-center gap-2 rounded-[6px] bg-action px-5 text-[15px] font-semibold text-white transition hover:brightness-110"
     >
       {popup.cta_label}
       <ArrowRight size={16} />
@@ -164,20 +164,18 @@ function PopupHost({ page }: { page: PopupPage }) {
   const slide = current.trigger === "scroll_60";
 
   const card = (
-    <div ref={dialog} role="dialog" aria-modal={!slide} aria-labelledby={`popup-title-${current.code}`} className={cn("relative isolate overflow-hidden rounded-[24px] border border-line bg-surface p-6 shadow-[0_30px_80px_-30px_rgb(14_17_32/0.55)]", slide ? "w-[min(380px,calc(100vw-32px))] animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" : "w-[min(480px,calc(100vw-32px))] animate-[rise-in_520ms_cubic-bezier(0.22,1,0.36,1)_backwards] sm:p-8")}>
-      <span aria-hidden className="brand-band absolute inset-x-0 top-0 h-1.5" />
-      <span aria-hidden className="ambient-glow absolute inset-0 -z-10 opacity-70" />
-      <button type="button" data-close onClick={close} aria-label="Cerrar" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-fg-3 transition hover:rotate-90 hover:bg-surface-2 hover:text-fg">
+    <div ref={dialog} role="dialog" aria-modal={!slide} aria-labelledby={`popup-title-${current.code}`} className={cn("relative isolate overflow-hidden rounded-[6px] border border-line bg-surface p-6 shadow-[0_30px_80px_-30px_rgb(14_17_32/0.55)]", slide ? "w-[min(380px,calc(100vw-32px))]" : "w-[min(480px,calc(100vw-32px))] sm:p-8")}>
+      <button type="button" data-close onClick={close} aria-label="Cerrar" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-fg-3 transition hover:bg-surface-2 hover:text-fg">
         <X size={17} />
       </button>
-      {current.eyebrow && <p className="text-[12px] font-semibold tracking-[0.08em] text-t3">{current.eyebrow}</p>}
-      <h2 id={`popup-title-${current.code}`} className={cn("site-display mt-2 pr-8 font-bold leading-tight tracking-[-0.03em] text-fg", slide ? "text-[19px]" : "text-[25px]")}>
+      {current.eyebrow && <p className="text-[14px] font-semibold text-t3">{current.eyebrow}</p>}
+      <h2 id={`popup-title-${current.code}`} className={cn("site-display mt-2 pr-8 font-semibold leading-tight text-fg", slide ? "text-[19px]" : "text-[25px]")}>
         {current.title}
       </h2>
-      <p className="mb-5 mt-2 text-[14px] leading-relaxed text-fg-2">{current.body}</p>
+      <p className="mb-5 mt-2 text-[15px] leading-relaxed text-fg-2">{current.body}</p>
       <PopupBody popup={current} onConvert={convert} onClose={close} />
       {!slide && (
-        <button type="button" data-close onClick={close} className="mt-4 text-[13px] font-semibold text-fg-3 transition hover:text-fg">
+        <button type="button" data-close onClick={close} className="mt-4 text-[15px] font-semibold text-fg-3 transition hover:text-fg">
           No, gracias
         </button>
       )}

@@ -94,4 +94,4 @@ export const SHARED_MOVABLE = ["pendiente", "asignada", "confirmada"];
 
 export const sharedHref = (code: string) => `/operaciones/salidas-compartidas/${encodeURIComponent(code)}`;
 
-export const seatsLabel = (row: Pick<SharedDepartureRow, "seats_taken" | "capacity">) => (row.capacity === null ? `${row.seats_taken} pax` : `${row.seats_taken} de ${row.capacity} plazas`);
+export const seatsLabel = (row: Pick<SharedDepartureRow, "seats_taken" | "capacity">) => (row.capacity === null ? `${row.seats_taken} pasajeros` : `${row.seats_taken} de ${row.capacity} plazas`);

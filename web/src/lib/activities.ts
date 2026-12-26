@@ -73,4 +73,4 @@ export const BUCKETS:{ id: ActivityBucket; title: string; tone: Tone }[] = [
   { id: "done", title: "Completadas", tone: "ok" },
 ];
 
-export const RELATION_LABEL: Record<string, string> = { lead: "Lead", opportunity: "Oportunidad", client: "Cliente", quote: "Cotización", reservation: "Reserva" };
+export const RELATION_LABEL: Record<string, string> = { lead: "Consulta", opportunity: "Oportunidad", client: "Cliente", quote: "Cotización", reservation: "Reserva" };

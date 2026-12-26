@@ -70,5 +70,5 @@ export async function respondExpansion(_state: StepResult, form: FormData): Prom
 }
 
 export async function runReleaseJob(): Promise<StepResult> {
-  return run("/catalog/allotments/jobs/release", "POST", {}, "No pudimos ejecutar el release.");
+  return run("/catalog/allotments/jobs/release", "POST", {}, "No pudimos devolver los cupos.");
 }

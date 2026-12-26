@@ -1,5 +1,6 @@
 "use client";
 
+import { auditEntityName } from "@/lib/auditEntity";
 import { Activity, Ban, Boxes, CalendarDays, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { DataTable } from "@/components/table/DataTable";
@@ -45,7 +46,7 @@ export function AuditTable({ data, initialSearch }: { data: AuditOverview; initi
             {event.critical && <Badge tone="bad">Crítico</Badge>}
           </p>
           <p className="truncate text-[11.5px] text-fg-3">
-            {event.entity} · <span className="font-mono">{event.entity_id}</span>
+            {auditEntityName(event.entity)} · <span className="font-mono">{event.entity_id}</span>
           </p>
         </Link>
       ),
@@ -115,7 +116,7 @@ export function AuditTable({ data, initialSearch }: { data: AuditOverview; initi
       id: "top",
       label: "Lo más registrado",
       icon: <Boxes size={19} />,
-      display: top?.label ?? "Sin eventos",
+      display: (top && auditEntityName(top.label)) ?? "Sin eventos",
       note: top && data.kpis.total > 0 ? `${Math.round((top.total / data.kpis.total) * 100)} % de los eventos` : undefined,
       info: (
         <>
@@ -131,7 +132,7 @@ export function AuditTable({ data, initialSearch }: { data: AuditOverview; initi
   const unique = (pick: (event: AuditEntry) => string, format: (value: string) => string = (value) => value) =>
     [...new Set(data.events.map(pick))].sort((a, b) => a.localeCompare(b, "es")).map((value) => ({ value, label: format(value) }));
   const filters: FilterConfig<AuditEntry>[] = [
-    { id: "entity", label: "Entidad", options: unique((event) => event.entity), value: (event) => event.entity },
+    { id: "entity", label: "Entidad", options: unique((event) => auditEntityName(event.entity)), value: (event) => auditEntityName(event.entity) },
     { id: "action", label: "Acción", options: unique((event) => event.action, actionLabel), value: (event) => event.action },
     { id: "actor", label: "Usuario", options: unique((event) => event.actor), value: (event) => event.actor },
   ];
@@ -146,7 +147,7 @@ export function AuditTable({ data, initialSearch }: { data: AuditOverview; initi
       { header: "Fecha", value: (event: AuditEntry) => event.at, type: "datetime" as const },
       { header: "Usuario", value: (event: AuditEntry) => event.actor },
       { header: "Rol", value: (event: AuditEntry) => event.role },
-      { header: "Entidad", value: (event: AuditEntry) => event.entity },
+      { header: "Entidad", value: (event: AuditEntry) => auditEntityName(event.entity) },
       { header: "Registro", value: (event: AuditEntry) => event.entity_id },
       { header: "Acción", value: (event: AuditEntry) => actionLabel(event.action) },
       { header: "Crítico", value: (event: AuditEntry) => event.critical },
@@ -156,7 +157,7 @@ export function AuditTable({ data, initialSearch }: { data: AuditOverview; initi
       { header: "Correlación", value: (event: AuditEntry) => event.correlation },
     ],
   };
-  return <DataTable screen="admin-auditoria" initialSearch={initialSearch} rows={data.events} columns={columns} getKey={(event) => String(event.code)} entityLabel="eventos" searchText={(event) => `${event.entity} ${event.entity_id} ${event.action} ${event.actor} ${event.before ?? ""} ${event.after ?? ""} ${event.ip ?? ""} ${event.correlation ?? ""}`} searchPlaceholder="Buscar documento, usuario, IP o valor" metrics={metrics} filters={filters} sorts={sorts} csv={csv} />;
+  return <DataTable screen="admin-auditoria" initialSearch={initialSearch} rows={data.events} columns={columns} getKey={(event) => String(event.code)} entityLabel="eventos" searchText={(event) => `${event.entity} ${auditEntityName(event.entity)} ${event.entity_id} ${event.action} ${event.actor} ${event.before ?? ""} ${event.after ?? ""} ${event.ip ?? ""} ${event.correlation ?? ""}`} searchPlaceholder="Buscar documento, usuario, IP o valor" metrics={metrics} filters={filters} sorts={sorts} csv={csv} />;
 }
 
 export function AuditActivity({ daily }: { daily: AuditOverview["daily"] }) {

@@ -30,17 +30,17 @@ function SettingsFields({ settings }: { settings: LeadSettings }) {
   return (
     <>
       <input type="hidden" name="lock_version" value={settings.lock_version} />
-      <FormSection title="Al registrar un lead">
+      <FormSection title="Al registrar una consulta">
         <ChoiceGroup
           label="Datos obligatorios"
           name="capture_mode"
           options={settings.options.capture_mode}
           defaultValue={values.capture_mode}
-          hint="Con lo mínimo, quien atiende el teléfono guarda el contacto en segundos y el lead queda sin clasificar hasta que alguien complete canal, fuente e interés. Para calificarlo siempre hacen falta los tres."
+          hint="Con lo mínimo, quien atiende el teléfono guarda el contacto en segundos y la consulta queda sin clasificar hasta que alguien complete canal, fuente e interés. Para calificarla siempre hacen falta los tres."
         />
       </FormSection>
       <FormSection title="Primera respuesta">
-        <SwitchField label="Avisar cuando un lead pasa el plazo" hint="Llega a la campana: a la coordinación si nadie lo asignó, al asesor si no lo contactó." name="sla_enabled" checked={alerts} onCheckedChange={setAlerts} />
+        <SwitchField label="Avisar cuando una consulta pasa el plazo" hint="Llega a la campana: a la coordinación si nadie lo asignó, al asesor si no lo contactó." name="sla_enabled" checked={alerts} onCheckedChange={setAlerts} />
         <div className="grid grid-cols-2 gap-3">
           <TextField
             label="Plazo para despachar (min)"
@@ -50,7 +50,7 @@ function SettingsFields({ settings }: { settings: LeadSettings }) {
             max={limits.max}
             required
             defaultValue={values.dispatch_minutes}
-            tip={<p>Desde que el lead entra hasta que alguien lo toma o lo asigna. Si se vence, avisa a la administración y la gerencia. Por defecto {defaults.dispatch_minutes} min.</p>}
+            tip={<p>Desde que la consulta entra hasta que alguien la toma o la asigna. Si se vence, avisa a la administración y la gerencia. Por defecto {defaults.dispatch_minutes} min.</p>}
           />
           <TextField
             label="Plazo para el primer contacto (min)"
@@ -110,13 +110,13 @@ export function LeadSettingsAction({ settings }: { settings: LeadSettings }) {
     <PanelAction<StepResult>
       label="Ajustes"
       icon={<SlidersHorizontal size={16} />}
-      title="Ajustes de leads"
-      description="Qué se pide al registrar un lead, en cuánto tiempo debe despacharse y contactarse, y cómo se calcula el puntaje de intención."
+      title="Ajustes de consultas"
+      description="Qué se pide al registrar una consulta, en cuánto tiempo debe asignarse y contactarse, y cómo se calcula el puntaje de intención."
       submitLabel="Guardar ajustes"
       action={saveLeadSettings}
       initial={initial}
       testId="lead-settings"
-      successToast="Ajustes de leads guardados"
+      successToast="Ajustes de consultas guardados"
       help="/crm/leads"
     >
       {() => <SettingsFields settings={settings} />}

@@ -45,7 +45,7 @@ function tccSignupBody(array $overrides = []): array
         'city' => 'Puno',
         'business_type' => 'Operador turístico',
         'accept_terms' => true,
-        'terms_version' => 'TYC-2026.1',
+        'terms_version' => '0.9',
     ], ...$overrides];
 }
 

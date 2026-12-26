@@ -53,7 +53,7 @@ export function DetailSection({ quote }: { quote: QuoteDetail }) {
                 {[
                   { icon: Coins, label: quote.currency === "PEN" ? "Soles" : `${quote.currency} · TC ${current.fx_rate ?? quote.fx_rate}` },
                   { icon: Users, label: [quote.pax.adt && `${quote.pax.adt} adultos`, quote.pax.chd && `${quote.pax.chd} niños`, quote.pax.inf && `${quote.pax.inf} infantes`].filter(Boolean).join(" · ") },
-                  ...(current.markup_pct ? [{ icon: TrendingUp, label: `Markup ${Number(current.markup_pct)} %` }] : []),
+                  ...(current.markup_pct ? [{ icon: TrendingUp, label: `Ganancia sobre costo ${Number(current.markup_pct)} %` }] : []),
                   { icon: current.frozen_at || current.status !== "borrador" ? Lock : PencilLine, label: current.frozen_at ? `Congelada el ${formatDateTime(current.frozen_at)}` : current.status === "borrador" ? "Aún editable" : "Congelada al enviarse" },
                   { icon: Camera, label: current.snapshot },
                 ].map((chip) => (

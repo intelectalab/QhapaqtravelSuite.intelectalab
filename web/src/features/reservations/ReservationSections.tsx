@@ -1,3 +1,4 @@
+import { auditEntityName } from "@/lib/auditEntity";
 import { BedDouble, CalendarClock, ClipboardCheck, ClipboardList, Coins, FileText, History, MessageSquareText, Plane, Receipt, Route, ScrollText, Send, Sparkles, Star, TicketCheck, TriangleAlert, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -937,7 +938,7 @@ export function HistorySection({ events, labels }: { events: ReservationHistoryE
               <AuditWho actor={event.actor} ip={event.ip} />
             </td>
             <td className="text-xs">
-              {ENTITY_LABEL[event.entity] ?? event.entity}
+              {ENTITY_LABEL[event.entity] ?? auditEntityName(event.entity)}
               <span className="block font-mono text-fg-3">{event.entity_id}</span>
             </td>
             <td className="font-semibold">{labels[event.action] ?? statusLabel(event.action.replaceAll("_", " "))}</td>

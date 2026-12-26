@@ -25,7 +25,7 @@ final class AssistantWorkflow
 {
     public const KINDS = ['itinerary' => 'Itinerario', 'quote_draft' => 'Borrador de cotización', 'reply_draft' => 'Respuesta al cliente', 'summary' => 'Resumen'];
 
-    public const SOURCES = ['quote' => 'Cotización', 'lead' => 'Lead', 'conversation' => 'Conversación'];
+    public const SOURCES = ['quote' => 'Cotización', 'lead' => 'Consulta', 'conversation' => 'Conversación'];
 
     public const KIND_LABELS = [...self::KINDS, 'product_import' => 'Importar catálogo'];
 

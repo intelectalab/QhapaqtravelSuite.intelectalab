@@ -181,16 +181,16 @@ function OrdersTable({ rows, canManage, kpis, funnel }: { rows: EcomOrder[]; can
       ),
     },
     { id: "product", header: "Producto", cell: (row) => <span className="text-[13px]">{row.product?.name ?? "—"}</span> },
-    { id: "pax", header: "Pax", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.pax}</span> },
+    { id: "pax", header: "Pasajeros", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.pax}</span> },
     { id: "total", header: "Total", align: "right", cell: (row) => <b className="text-[13.5px] font-semibold">{formatMoney(row.total, row.currency)}</b> },
     { id: "status", header: "Estado", mobile: "detail", cell: (row) => <OrderStatus order={row} /> },
     {
       id: "actions",
       header: "",
       cell: (row) => (
-        <RowActions>
+        <RowActions main={canManage && row.can_send_link && <SendLinkAction order={row} />}>
           <OrderDetail order={row} />
-          {canManage && (row.can_send_link ? <SendLinkAction order={row} /> : <RowIcon tone="view" label="Enviar enlace de pago" icon={<Send size={15} />} disabledHint="Solo para pedidos con pago pendiente o rechazado" />)}
+          {canManage && !row.can_send_link && <RowIcon tone="view" label="Enviar enlace de pago" icon={<Send size={15} />} disabledHint="Solo para pedidos con pago pendiente o rechazado" />}
           {canManage && (row.can_cancel ? <CancelOrderAction order={row} /> : <RowIcon tone="delete" label="Anular" icon={<CircleX size={15} />} disabledHint="Solo se anulan pedidos con pago pendiente o rechazado" />)}
         </RowActions>
       ),

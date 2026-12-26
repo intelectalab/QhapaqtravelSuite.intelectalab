@@ -65,7 +65,7 @@ function Breakdown({ rates }: { rates: Rate[] }) {
       <SelectField label="Tarifa analizada" name="pf_rate" value={rate.id} onChange={setRateId} options={live.map((row) => ({ value: row.id, label: `${row.ref} · ${row.rate_type} ${row.segment}`, hint: `${row.channel} · venta ${formatMoney(row.price, row.currency)}` }))} />
       <div className="grid grid-cols-3 gap-3">
         <TextField label="Pasajeros" type="number" min={1} max={500} value={pax} onChange={(event) => setPax(event.target.value)} />
-        <TextField label="Otros costos por pax" type="number" min={0} step="0.01" value={other} onChange={(event) => setOther(event.target.value)} />
+        <TextField label="Otros costos por pasajero" type="number" min={0} step="0.01" value={other} onChange={(event) => setOther(event.target.value)} />
         <TextField label="Comisión (%)" type="number" min={0} max={100} step="0.1" value={commission} onChange={(event) => setCommission(event.target.value)} />
       </div>
       <div className="rounded-tile border border-line px-3.5 py-2">
@@ -123,7 +123,7 @@ function Simulator({ code, rates, today, markup, canSave }: { code: string; rate
         </div>
         <div className="grid grid-cols-2 gap-3">
           <TextField label="Costos adicionales" type="number" min={0} step="0.01" value={values.extra} onChange={(event) => set("extra")(event.target.value)} />
-          <TextField label="Markup (%)" type="number" min={0} max={300} step="0.1" value={values.markup_pct} placeholder="Según regla" onChange={(event) => set("markup_pct")(event.target.value)} />
+          <TextField label="Ganancia sobre costo (%)" type="number" min={0} max={300} step="0.1" value={values.markup_pct} placeholder="Según regla" onChange={(event) => set("markup_pct")(event.target.value)} />
         </div>
         {canSave && (
           <div className="flex flex-wrap items-center gap-2">
@@ -133,10 +133,10 @@ function Simulator({ code, rates, today, markup, canSave }: { code: string; rate
               disabled={saving || values.markup_pct === "" || Number(values.markup_pct) === markup}
               onClick={() => startSave(async () => {
                 const response = await saveReferenceMarkup(code, Number(values.markup_pct));
-                setSaved(response.ok ? "Markup de referencia guardado." : response.message);
+                setSaved(response.ok ? "Ganancia de referencia guardada." : response.message);
               })}
             >
-              Guardar markup de referencia
+              Guardar ganancia de referencia
             </Button>
             {saved && <span className="text-[12.5px] text-fg-3">{saved}</span>}
           </div>
@@ -162,7 +162,7 @@ export function ProductProfitability({ code, rates, today, markup, componentsCos
         </section>
         <section className="lift rounded-tile border border-line p-4">
           <TintCardTitle icon={Calculator} title="Simulador del motor de precios" />
-          <p className="mb-3 text-[12.5px] text-fg-3">Usa las reglas activas de pricing. El precio válido es el que calcula el servidor.</p>
+          <p className="mb-3 text-[12.5px] text-fg-3">Usa las reglas de precio activas. El precio válido es el que calcula el servidor.</p>
           <Simulator code={code} rates={rates} today={today} markup={markup} canSave={canSave} />
         </section>
       </div>

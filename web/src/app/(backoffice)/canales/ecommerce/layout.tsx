@@ -8,12 +8,12 @@ import { getEcommerce } from "@/lib/server/ecommerce";
 
 export default async function EcommerceLayout({ children }: { children: ReactNode }) {
   const { overview, promotions } = await getEcommerce();
-  if (!overview) return <PageHeader title="E-commerce" subtitle="Tu rol no tiene acceso a esta sección." />;
+  if (!overview) return <PageHeader title="Tienda en línea" subtitle="Tu rol no tiene acceso a esta sección." />;
 
   return (
     <>
       <PageHeader
-        title="E-commerce"
+        title="Tienda en línea"
         subtitle="Ventas en línea desde el sitio web y el widget: pedidos, pagos y productos a la venta."
         info={<InfoTip>Cada pedido crea su reserva y su cuenta por cobrar al primer intento de pago. Solo se anulan pedidos con el pago pendiente o rechazado.</InfoTip>}
         actions={

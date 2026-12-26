@@ -274,7 +274,7 @@ final class ProductSubresourceController
 
     public function markup(Request $request, string $id): JsonResponse
     {
-        $data = $request->validate(['markup_pct' => ['required', 'numeric', 'min:0', 'max:300']], ['markup_pct.*' => 'El markup de referencia va de 0 a 300 %.']);
+        $data = $request->validate(['markup_pct' => ['required', 'numeric', 'min:0', 'max:300']], ['markup_pct.*' => 'La ganancia de referencia va de 0 a 300 %.']);
         $code = $this->code($id);
         $this->subresources->markup($code, $this->lock($request), $this->actor($request), round((float) $data['markup_pct'], 2));
         $product = $this->views->product($code);

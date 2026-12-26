@@ -137,9 +137,9 @@ export function IncidentsTable({ data }: { data: IncidentList }) {
       mobile: "hidden",
       align: "right",
       cell: (row) => (
-        <RowActions>
+        <RowActions main={data.can.manage && OPEN_INCIDENT.includes(row.status) && <RowIcon tone="edit" label="Gestionar" href={href(row.code)} icon={<Pencil size={15} />} />}>
           <RowIcon tone="view" label="Ver incidencia" href={href(row.code)} />
-          {data.can.manage && (OPEN_INCIDENT.includes(row.status) ? <RowIcon tone="edit" label="Gestionar" href={href(row.code)} icon={<Pencil size={15} />} /> : <RowIcon tone="edit" label="Gestionar" disabledHint="Ya está atendida" />)}
+          {data.can.manage && !OPEN_INCIDENT.includes(row.status) && <RowIcon tone="edit" label="Gestionar" disabledHint="Ya está atendida" />}
           {data.can.manage && (row.status !== "cerrada" ? <RowIcon tone="delete" label="Cerrar" href={href(row.code)} icon={<Lock size={15} />} /> : <RowIcon tone="delete" label="Cerrar" icon={<Lock size={15} />} disabledHint="Ya está cerrada" />)}
         </RowActions>
       ),

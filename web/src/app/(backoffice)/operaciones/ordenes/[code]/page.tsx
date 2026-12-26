@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { SectionLayout, SectionNav } from "@/components/ui/SectionNav";
-import { HeroBand, HeroChip, HeroPanel, Journey, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { RecordBand, RecordChip, RecordPanel, Journey, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { OrderAdvanceActions } from "@/features/operations/OrderActions";
 import { CloseSection, EvidenceTab, IncidentsSection, PassengersSection, RoomingSection, ServicesSection, TasksSection, VouchersSection } from "@/features/operations/OrderSections";
 import { Notice } from "@/features/operations/OpsBits";
@@ -55,7 +55,7 @@ export default async function OrdenPage({ params, searchParams }: PageProps<"/op
       { group: "Operación", id: "servicios", label: "Servicios", icon: <Route size={15} />, count: order.services.length },
       { group: "Operación", id: "tareas", label: "Tareas", icon: <ListChecks size={15} />, count: order.tasks.filter((task) => !task.done).length || undefined },
       { group: "Operación", id: "pasajeros", label: "Pasajeros", icon: <Users size={15} />, count: order.passengers.length },
-      { group: "Proveedores", id: "rooming", label: "Rooming", icon: <BedDouble size={15} />, count: order.rooming.length || undefined },
+      { group: "Proveedores", id: "rooming", label: "Habitaciones", icon: <BedDouble size={15} />, count: order.rooming.length || undefined },
       { group: "Proveedores", id: "vouchers", label: "Vouchers", icon: <TicketCheck size={15} />, count: liveVouchers || undefined },
       { group: "Seguimiento", id: "incidencias", label: "Incidencias", icon: <Siren size={15} />, count: openIncidents.length || undefined },
       { group: "Seguimiento", id: "evidencias", label: "Evidencias", icon: <Camera size={15} />, count: order.evidence_files.length || undefined },
@@ -91,9 +91,9 @@ export default async function OrdenPage({ params, searchParams }: PageProps<"/op
         back={{ href: "/operaciones/ordenes", label: "Órdenes operativas" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <ClipboardList size={24} />
-          </span>
+          </RecordBadge>
         }
         title={order.title}
         info={
@@ -131,28 +131,28 @@ export default async function OrdenPage({ params, searchParams }: PageProps<"/op
         </Notice>
       )}
 
-      <HeroBand>
+      <RecordBand>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
-            <p className="text-[13px] font-medium text-white/70">Reserva</p>
+            <p className="text-[13px] font-medium text-fg-2">Reserva</p>
             <Link href={`/reservas/${order.reservation.code}`} className="mt-1 block text-[26px] font-bold leading-tight tracking-[-0.02em] hover:underline">
               {order.reservation.code}
             </Link>
-            <p className="mt-1 text-[13.5px] text-white/80">{order.reservation.client}</p>
+            <p className="mt-1 text-[13.5px] text-fg-2">{order.reservation.client}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <HeroChip icon={<CalendarDays size={14} />}>
+              <RecordChip icon={<CalendarDays size={14} />}>
                 {formatDate(order.date_from).replace(/ \d{4}$/, "")} al {formatDate(order.date_to)}
-              </HeroChip>
-              <HeroChip icon={<Users size={14} />}>{order.passengers.length === 1 ? "1 pasajero" : `${order.passengers.length} pasajeros`}</HeroChip>
-              <HeroChip icon={<UserRound size={14} />}>{shortName(order.coordinator.name)}</HeroChip>
+              </RecordChip>
+              <RecordChip icon={<Users size={14} />}>{order.passengers.length === 1 ? "1 pasajero" : `${order.passengers.length} pasajeros`}</RecordChip>
+              <RecordChip icon={<UserRound size={14} />}>{shortName(order.coordinator.name)}</RecordChip>
             </div>
           </div>
-          <HeroPanel solid>
+          <RecordPanel solid>
             <p className="mb-3 text-[13.5px] font-semibold">Avance de la operación</p>
             {order.status === "cancelada" ? <p className="text-[13px] text-fg-3">La orden se canceló y sus recursos quedaron libres.</p> : <Journey steps={steps} skippedLabel="Omitida" formatAt={(iso) => formatDate(iso)} />}
-          </HeroPanel>
+          </RecordPanel>
         </div>
-      </HeroBand>
+      </RecordBand>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <TintTile icon={Truck} label="Con recursos" value={`${assigned} de ${order.assignments.length}`} note="Tours y traslados" info="Asignaciones de la orden que ya tienen guía, conductor o vehículo." />

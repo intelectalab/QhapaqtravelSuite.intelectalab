@@ -31,6 +31,8 @@ final class PlatformAudit
         'Solicitud comercial' => 'agencias',
         'Configuración de plataforma' => 'configuracion',
         'Personalización de plataforma' => 'configuracion',
+        'Web pública' => 'configuracion',
+        'Textos legales' => 'configuracion',
     ];
 
     private const CONNECTION = 'pgsql_platform';
@@ -48,8 +50,9 @@ final class PlatformAudit
     public function entries(array $entities, int $limit = 8): array
     {
         return $this->base()->whereIn('a.entity', $entities)->orderByDesc('a.occurred_at')->limit($limit)
-            ->get(['a.code', 'a.occurred_at', 'a.entity', 'a.entity_id', 'a.action', 'a.before_value', 'a.after_value', 'a.is_critical', 'a.actor_type', 'a.ip', 'u.name as actor'])
+            ->get(['a.id', 'a.code', 'a.occurred_at', 'a.entity', 'a.entity_id', 'a.action', 'a.before_value', 'a.after_value', 'a.is_critical', 'a.actor_type', 'a.ip', 'u.name as actor'])
             ->map(fn (object $event): array => [
+                'id' => $event->id,
                 'code' => (int) $event->code,
                 'at' => Carbon::parse($event->occurred_at)->toIso8601String(),
                 'entity' => $event->entity,

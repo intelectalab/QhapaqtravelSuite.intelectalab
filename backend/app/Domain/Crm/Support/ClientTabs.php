@@ -200,7 +200,7 @@ final class ClientTabs
         $events = [self::event('alta', $client->created_at, 'Se registró como cliente', $client->code, null)];
 
         foreach ($this->leads($client->id) as $lead) {
-            $events[] = self::event('lead', $lead->created_at, "Lead {$lead->code}", $lead->code, "/crm/leads/{$lead->code}");
+            $events[] = self::event('lead', $lead->created_at, "Consulta {$lead->code}", $lead->code, "/crm/leads/{$lead->code}");
         }
 
         foreach (DB::table('crm_opportunities')->where('client_id', $client->id)->whereNull('deleted_at')->get(['code', 'title', 'stage', 'created_at', 'closed_at']) as $opp) {

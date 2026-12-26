@@ -380,7 +380,7 @@ export function DomainsTable({ rows, canManage }: { rows: WebDomain[]; canManage
       ),
     },
     { id: "token", header: "Registro TXT", wideOnly: true, cell: (row) => <span className="font-mono text-[12px] text-fg-2">{row.token}</span> },
-    { id: "added", header: "Agregado", cell: (row) => <span className="text-[12.5px] text-fg-2">{row.added_by ?? "—"} · {formatDateTime(row.added_at)}</span> },
+    { id: "added", header: "Agregado", wrap: true, cell: (row) => <span className="text-[12.5px] text-fg-2">{row.added_by ?? "—"} · {formatDateTime(row.added_at)}</span> },
     {
       id: "status",
       header: "Estado",
@@ -473,7 +473,7 @@ function IntegrationEvents({ overview }: { overview: WebOverview }) {
               <li key={handoff.code} style={{ animationDelay: `${index * 40}ms` }} className="lift flex animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards] items-center justify-between gap-3 rounded-tile border border-line px-3.5 py-2.5">
                 <span className="min-w-0">
                   <b className="block truncate text-[13px] font-semibold">{handoff.product ?? "Producto"}</b>
-                  <span className="block text-[12px] text-fg-3">{handoff.code} · {formatDateTime(handoff.at, false)} · viaje {formatDate(handoff.date)} · {handoff.pax} pax{handoff.origin ? ` · ${handoff.origin}` : ""}</span>
+                  <span className="block text-[12px] text-fg-3">{handoff.code} · {formatDateTime(handoff.at, false)} · viaje {formatDate(handoff.date)} · {handoff.pax} pasajeros{handoff.origin ? ` · ${handoff.origin}` : ""}</span>
                 </span>
                 <span className="flex flex-none flex-col items-end gap-1">
                   {handoff.total !== null && <b className="text-[13px]">{formatMoney(Number(handoff.total), handoff.currency)}</b>}

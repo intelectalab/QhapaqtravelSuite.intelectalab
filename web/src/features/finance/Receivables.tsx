@@ -251,9 +251,9 @@ export function ReceivablesTable({ data, reservation }: { data: ReceivablesOverv
       mobile: "hidden",
       align: "right",
       cell: (row) => (
-        <RowActions>
+        <RowActions main={can.register && !closed(row) && <RegisterPaymentAction row={row} methods={methods} today={today} usdRate={usdRate} />}>
           <RowIcon tone="view" label="Ver cuota" href={`/finanzas/cobros/${row.code}`} />
-          {can.register && (closed(row) ? <RowIcon tone="edit" label="Registrar pago" icon={<Wallet size={15} />} disabledHint={row.status === "pagada" ? "La cuota ya está pagada" : "La cuota está anulada"} /> : <RegisterPaymentAction row={row} methods={methods} today={today} usdRate={usdRate} />)}
+          {can.register && closed(row) && <RowIcon tone="edit" label="Registrar pago" icon={<Wallet size={15} />} disabledHint={row.status === "pagada" ? "La cuota ya está pagada" : "La cuota está anulada"} />}
           {can.register && !closed(row) && <RemindAction row={row} />}
           {can.invoice && row.paid > 0 && row.status !== "cancelada" && <IssueInvoiceAction code={row.code} trigger={(open) => <RowIcon tone="neutral" label="Emitir comprobante" icon={<FilePlus2 size={15} />} onClick={open} />} />}
           {can.cancel && (closed(row) ? <RowIcon tone="delete" label="Anular cuota" icon={<Ban size={15} />} disabledHint={row.status === "pagada" ? "Una cuota pagada no se anula" : "Ya está anulada"} /> : <CancelReceivableAction row={row} />)}
@@ -273,6 +273,8 @@ export function ReceivablesTable({ data, reservation }: { data: ReceivablesOverv
     { id: "paid", label: "Pagadas", icon: <CircleCheck size={19} />, note: `Cobrado este mes: ${formatMoney(kpis.collected_month_pen, "PEN", { compact: true })}`, info: <p>Cuotas pagadas por completo. La nota suma los pagos de clientes aplicados desde el día 1 del mes, al tipo de cambio de cada pago.</p>, matches: (row) => row.status === "pagada" },
   ];
 
+  const pendingFirst = [...rows].sort((a, b) => Number(closed(a)) - Number(closed(b)) || (closed(a) ? b.due_date.localeCompare(a.due_date) : a.due_date.localeCompare(b.due_date)));
+
   const filters: FilterConfig<ReceivableRow>[] = [
     { id: "status", label: "Estado", options: unique(rows.map((row) => row.status)).map((value) => ({ value, label: statusLabel(value) })), value: (row) => row.status },
     { id: "currency", label: "Moneda", options: unique(rows.map((row) => row.currency)).map((value) => ({ value, label: value })), value: (row) => row.currency },
@@ -288,7 +290,7 @@ export function ReceivablesTable({ data, reservation }: { data: ReceivablesOverv
     <DataTable
       screen="finanzas-cobros"
       csv={RECEIVABLES_CSV}
-      rows={rows}
+      rows={pendingFirst}
       columns={columns}
       getKey={(row) => row.code}
       rowData={(row) => ({ "data-amount": amountAttr(row.amount), "data-status": row.status })}

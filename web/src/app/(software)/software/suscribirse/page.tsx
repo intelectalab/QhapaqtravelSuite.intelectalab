@@ -1,10 +1,11 @@
 import { CloudOff } from "lucide-react";
-import { productText } from "@/lib/server/brand";
-import { ProductText } from "@/components/shell/BrandMark";
 import type { Metadata } from "next";
 import { landingAlternates } from "@/lib/landing-seo";
 import { softwareOrigin } from "@/lib/server/landing-content";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { getLegalStatus } from "@/features/software/content/legal-server";
+import { getLandingSite } from "@/features/software/content/server";
+import { TitleLines } from "@/features/software/content/TitleLines";
 import { getDemoOptions, getLandingCatalog } from "@/features/software/data";
 import { Eyebrow } from "@/features/software/Section";
 import { SignupWizard, type SignupGoogle } from "@/features/software/SignupWizard";
@@ -13,9 +14,10 @@ import type { SignupCycle } from "@/lib/landing";
 import { apiFetch } from "@/lib/server/api";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const seo = (await getLandingSite()).section("suscripcion", "buscadores");
   return {
-    title: "Suscribirse",
-    description: await productText("Crea la cuenta de tu agencia en {producto} en tres pasos: plan, datos de la empresa y pago. Prueba de 14 días sin tarjeta."),
+    title: seo.text("titulo"),
+    description: seo.text("descripcion"),
     alternates: landingAlternates(`${await softwareOrigin()}/software/suscribirse`),
   };
 }
@@ -33,22 +35,22 @@ async function googleState(param: string | undefined): Promise<SignupGoogle> {
 }
 
 export default async function SuscribirsePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const [params, catalog, options] = await Promise.all([searchParams, getLandingCatalog(), getDemoOptions()]);
+  const [params, catalog, options, site, legal] = await Promise.all([searchParams, getLandingCatalog(), getDemoOptions(), getLandingSite(), getLegalStatus()]);
+  const hero = site.section("suscripcion", "portada");
   const google = await googleState(params.google);
   const cycle = CYCLES.includes(params.ciclo as SignupCycle) ? (params.ciclo as SignupCycle) : "prueba";
   const attribution = Object.fromEntries(Object.entries({ utm_source: params.utm_source, utm_medium: params.utm_medium, utm_campaign: params.utm_campaign, gclid: params.gclid, fbclid: params.fbclid }).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""));
 
   return (
-    <section className="relative isolate overflow-hidden">
-      <span aria-hidden className="ambient-glow absolute inset-0 -z-10" />
-      <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 sm:py-16">
-        <Eyebrow>Suscripción</Eyebrow>
-        <h1 className="site-display mt-4 text-[32px] font-bold leading-[1.05] tracking-[-0.04em] sm:text-[44px]">
-          <ProductText text="Activa {producto} para tu agencia." />
+    <section>
+      <div className="mx-auto max-w-[1152px] px-5 py-9 sm:px-8 sm:py-11">
+        <Eyebrow>{hero.text("etiqueta")}</Eyebrow>
+        <h1 className="mt-3 text-[31px] leading-[1.17] text-title sm:text-[38px]">
+          <TitleLines lines={hero.lines("titulo")} />
         </h1>
-        <p className="mb-10 mt-3 max-w-2xl text-[15.5px] text-fg-2">Tres pasos y tu equipo empieza hoy. Los precios no incluyen IGV; el resumen lo calcula antes de pagar.</p>
+        <p className="mb-9 mt-3 max-w-[62ch] text-[17px] leading-[1.6] text-fg-2">{hero.text("texto")}</p>
         {catalog && options ? (
-          <SignupWizard catalog={catalog} businessTypes={options.business_types} leadOptions={options} initialPlan={params.plan} initialCycle={cycle} attribution={attribution} google={google} />
+          <SignupWizard catalog={catalog} businessTypes={options.business_types} leadOptions={options} initialPlan={params.plan} initialCycle={cycle} attribution={attribution} google={google} legal={{ terms: legal.terminos.version, privacy: legal.privacidad.version }} />
         ) : (
           <EmptyState icon={<CloudOff size={22} />} title="La suscripción no está disponible" description="Vuelve a intentarlo en unos segundos." />
         )}

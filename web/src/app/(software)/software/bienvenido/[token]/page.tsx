@@ -15,7 +15,6 @@ export default async function BienvenidoPage({ params }: { params: Promise<{ tok
 
   return (
     <section className="relative isolate overflow-hidden">
-      <span aria-hidden className="ambient-glow absolute inset-0 -z-10" />
       <div className="mx-auto max-w-[1100px] px-5 py-12 sm:px-8 sm:py-16">
         <SignupStatusView token={decodeURIComponent(token)} status={status} />
       </div>

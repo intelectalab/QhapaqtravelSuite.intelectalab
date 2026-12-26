@@ -37,7 +37,7 @@ function UsefulButton({ comment }: { comment: BlogComment }) {
           if (!result.counted) toast(result.message, "warn");
         })
       }
-      className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold transition", done ? "bg-ok/12 text-ok" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}
+      className={cn("inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[14px] font-semibold transition", done ? "bg-ok/12 text-ok" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}
     >
       <ThumbsUp size={13} />
       Útil <span className="font-mono">{count}</span>
@@ -48,23 +48,23 @@ function UsefulButton({ comment }: { comment: BlogComment }) {
 function CommentItem({ comment, onReply, nested = false }: { comment: BlogComment; onReply?: () => void; nested?: boolean }) {
   const product = useProduct();
   return (
-    <article className={cn("group flex gap-3", nested && "rounded-[16px] bg-surface-2/70 p-3.5")}>
+    <article className={cn("group flex gap-3", nested && "rounded-[6px] bg-surface-2/70 p-3.5")}>
       <AuthorAvatar name={comment.name} size={nested ? 30 : 36} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <b className="text-[14px] text-fg">{comment.name}</b>
+          <b className="text-[15px] text-fg">{comment.name}</b>
           {comment.staff && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--t1)_12%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-t1">
+            <span className="inline-flex items-center gap-1 rounded-[4px] bg-[color-mix(in_srgb,var(--t1)_12%,transparent)] px-2 py-0.5 text-[14px] font-semibold text-t1">
               <BadgeCheck size={12} />
               Equipo {product.name}
             </span>
           )}
-          <span className="text-[12px] text-fg-3">{formatDate(comment.created_at)}</span>
+          <span className="text-[14px] text-fg-3">{formatDate(comment.created_at)}</span>
         </p>
-        <p className="mt-1.5 whitespace-pre-line text-[14.5px] leading-relaxed text-fg-2">{comment.body}</p>
+        <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-fg-2">{comment.body}</p>
         <div className="mt-2 flex items-center gap-1">
           {onReply && (
-            <button type="button" onClick={onReply} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-fg-2 transition hover:bg-surface-2 hover:text-fg">
+            <button type="button" onClick={onReply} className="inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[14px] font-semibold text-fg-2 transition hover:bg-surface-2 hover:text-fg">
               <CornerDownRight size={13} />
               Responder
             </button>
@@ -94,11 +94,11 @@ function CommentForm({ slug, replyTo, onCancel }: { slug: string; replyTo: BlogT
 
   const errors = state?.errors ?? {};
   return (
-    <form ref={form} action={action} noValidate className="rounded-[20px] border border-line bg-surface p-5 sm:p-6">
+    <form ref={form} action={action} noValidate className="rounded-[6px] border border-line bg-surface p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[15px] font-bold text-fg">{replyTo ? `Responder a ${replyTo.name}` : "Deja tu consulta"}</p>
-          <p className="mt-1 text-[13px] text-fg-3">El equipo responde en menos de 24 horas. Revisamos cada comentario antes de publicarlo.</p>
+          <p className="text-[16px] font-semibold text-fg">{replyTo ? `Responder a ${replyTo.name}` : "Deja tu consulta"}</p>
+          <p className="mt-1 text-[15px] text-fg-3">El equipo responde en menos de 24 horas. Revisamos cada comentario antes de publicarlo.</p>
         </div>
         {replyTo && (
           <button type="button" onClick={onCancel} aria-label="Cancelar respuesta" className="grid h-8 w-8 flex-none place-items-center rounded-full text-fg-3 transition hover:bg-surface-2 hover:text-fg">
@@ -116,7 +116,7 @@ function CommentForm({ slug, replyTo, onCancel }: { slug: string; replyTo: BlogT
       <TextArea className="mt-4" label="Comentario" name="body" rows={4} required maxLength={1500} error={errors.body} />
       <div className="mt-4">
         <SwitchField name="consent" label="Acepto que se publique mi nombre y el tratamiento de mis datos (Ley 29733)" hint={errors.consent} checked={consent} onCheckedChange={setConsent} />
-        <p className="ml-[52px] mt-1 text-[12px] text-fg-3">
+        <p className="ml-[52px] mt-1 text-[14px] text-fg-3">
           Más detalle en la{" "}
           <Link href="/software/legal/privacidad" className="font-semibold text-accent hover:underline">
             política de privacidad
@@ -125,7 +125,7 @@ function CommentForm({ slug, replyTo, onCancel }: { slug: string; replyTo: BlogT
         </p>
       </div>
       {state && !state.ok && Object.keys(errors).length === 0 && (
-        <p role="alert" className="mt-4 text-[13px] font-medium text-bad">
+        <p role="alert" className="mt-4 text-[15px] font-medium text-bad">
           {state.message}
         </p>
       )}
@@ -152,13 +152,13 @@ export function CommentThread({ slug, comments, count, open }: { slug: string; c
   return (
     <section id="comentarios" aria-labelledby="comentarios-titulo" className="scroll-mt-28">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="comentarios-titulo" className="site-display text-[25px] font-bold tracking-[-0.025em] text-fg">
+        <h2 id="comentarios-titulo" className="text-[25px] font-semibold text-fg">
           Comentarios <span className="font-mono text-[18px] text-fg-3">{count}</span>
         </h2>
         {comments.length > 1 && (
-          <span className="inline-flex rounded-[12px] border border-line bg-surface p-1 text-[12.5px]">
+          <span className="inline-flex rounded-[6px] border border-line bg-surface p-1 text-[14px]">
             {(["utiles", "recientes"] as Order[]).map((value) => (
-              <button key={value} type="button" onClick={() => setOrder(value)} aria-pressed={order === value} className={cn("rounded-[9px] px-3 py-1 font-semibold transition", order === value ? "bg-surface-2 text-fg" : "text-fg-2 hover:text-fg")}>
+              <button key={value} type="button" onClick={() => setOrder(value)} aria-pressed={order === value} className={cn("rounded-[6px] px-3 py-1 font-semibold transition", order === value ? "bg-surface-2 text-fg" : "text-fg-2 hover:text-fg")}>
                 {value === "utiles" ? "Más útiles" : "Más recientes"}
               </button>
             ))}
@@ -166,7 +166,7 @@ export function CommentThread({ slug, comments, count, open }: { slug: string; c
         )}
       </div>
       {sorted.length === 0 ? (
-        <p className="mt-5 rounded-[16px] border border-dashed border-line px-5 py-6 text-center text-[14px] text-fg-3">Todavía no hay comentarios. Cuéntanos cómo lo resuelve tu agencia.</p>
+        <p className="mt-5 rounded-[6px] border border-dashed border-line px-5 py-6 text-center text-[15px] text-fg-3">Todavía no hay comentarios. Cuéntanos cómo lo resuelve tu agencia.</p>
       ) : (
         <div className="mt-6 grid gap-6">
           {sorted.map((comment) => (
@@ -184,7 +184,7 @@ export function CommentThread({ slug, comments, count, open }: { slug: string; c
         </div>
       )}
       <div ref={anchor} className="mt-8">
-        {open ? <CommentForm slug={slug} replyTo={replyTo} onCancel={() => setReplyTo(null)} /> : <p className="text-[13.5px] text-fg-3">Los comentarios de este artículo están cerrados.</p>}
+        {open ? <CommentForm slug={slug} replyTo={replyTo} onCancel={() => setReplyTo(null)} /> : <p className="text-[15px] text-fg-3">Los comentarios de este artículo están cerrados.</p>}
       </div>
     </section>
   );

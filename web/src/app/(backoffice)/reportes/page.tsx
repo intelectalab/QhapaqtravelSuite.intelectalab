@@ -5,11 +5,12 @@ import { BarChart, PairedBarChart } from "@/components/ui/Charts";
 import { KpiTile } from "@/components/ui/KpiTile";
 import { TintCardTitle } from "@/components/ui/Tinted";
 import { Ratio, ShareBars, StatusStrip } from "@/features/reports/ReportBlocks";
+import { leadStatusLabel } from "@/lib/leads";
 import { formatMoney, formatPercent } from "@/lib/format";
 import { leadConversionText, type KpiOverview } from "@/lib/reports";
 import { getResource } from "@/lib/server/resource";
 
-export const metadata: Metadata = { title: "Reportes y KPIs" };
+export const metadata: Metadata = { title: "Reportes e indicadores" };
 
 export default async function ReportesPage() {
   const report = await getResource<KpiOverview>("/reports/kpis", "No pudimos cargar los reportes.");
@@ -39,7 +40,7 @@ export default async function ReportesPage() {
           <BarChart data={months.map((month) => ({ label: month.label, value: month.sales, caption: formatMoney(month.sales, "PEN", { compact: true }), detail: `${formatMoney(month.sales)} · ${month.reservations} reservas${month.margin_pct !== null ? ` · margen ${formatPercent(month.margin_pct, 0)}` : ""}`, highlight: month.key === months[months.length - 1]?.key }))} height={150} />
         </Card>
         <div className="grid gap-3">
-          <Ratio label="Conversión de leads" value={report.leads.rate} note={leadConversionText(report.leads)} tone="violet" info={<p>Leads creados {period} que pasaron a cliente y oportunidad, entre los leads que no son duplicados.{mine}</p>} />
+          <Ratio label="Conversión de consultas" value={report.leads.rate} note={leadConversionText(report.leads)} tone="violet" info={<p>Consultas creadas {period} que pasaron a cliente y oportunidad, entre las consultas que no son duplicadas.{mine}</p>} />
           <Ratio label="Cotizaciones ganadas" value={report.quotes.win_rate} note={`${report.quotes.won} aprobadas o convertidas · ${report.quotes.open} abiertas`} tone="ok" info={<p>Cotizaciones creadas {period} aprobadas o convertidas en reserva, entre las ya cerradas (aprobadas, convertidas, rechazadas, vencidas o canceladas).{mine}</p>} />
           <Ratio label="Cobranza" value={collection.rate} note={`${formatMoney(collection.collected)} cobrados de ${formatMoney(collection.billed)}`} tone="t1" info={<p>Lo cobrado entre lo emitido en las cuentas por cobrar no canceladas, en soles al tipo de cambio de cada cuenta.{mine}</p>} />
         </div>
@@ -47,8 +48,8 @@ export default async function ReportesPage() {
 
       <section className="mb-5 grid gap-4 lg:grid-cols-2">
         <Card>
-          <TintCardTitle icon={UsersRound} title="Leads y cotizaciones por mes" />
-          <PairedBarChart data={months.map((month) => ({ label: month.label, first: month.leads, second: month.quotes }))} labels={["Leads", "Cotizaciones"]} />
+          <TintCardTitle icon={UsersRound} title="Consultas y cotizaciones por mes" />
+          <PairedBarChart data={months.map((month) => ({ label: month.label, first: month.leads, second: month.quotes }))} labels={["Consultas", "Cotizaciones"]} />
         </Card>
         <Card>
           <TintCardTitle icon={FileText} title="Embudo de cotizaciones" aside={report.quotes.avg_margin !== null ? `Margen promedio ${formatPercent(report.quotes.avg_margin)}` : undefined} />
@@ -57,8 +58,8 @@ export default async function ReportesPage() {
             Propuestas abiertas por <b>{formatMoney(report.quotes.pipeline_pen)}</b> en soles.
           </p>
           <div className="mt-4 border-t border-line-2 pt-4">
-            <p className="mb-2 text-[12.5px] font-semibold text-fg-3">Leads por estado</p>
-            <StatusStrip items={report.leads.by_status} />
+            <p className="mb-2 text-[12.5px] font-semibold text-fg-3">Consultas por estado</p>
+            <StatusStrip items={report.leads.by_status} label={leadStatusLabel} />
           </div>
         </Card>
       </section>

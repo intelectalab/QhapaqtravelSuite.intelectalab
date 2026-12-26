@@ -41,7 +41,7 @@ export function AuditTrail({ entries, title = "Últimos cambios", empty = "Aún 
                   </p>
                 )}
               </div>
-              <Link href={`/admin/auditoria/${entry.code}`} className="flex-none self-start font-mono text-[11.5px] text-fg-3 hover:text-accent">
+              <Link href={`${href}/${entry.id ?? entry.code}`} className="flex-none self-start font-mono text-[11.5px] text-fg-3 hover:text-accent">
                 {formatDateTime(entry.at, false)}
               </Link>
             </li>

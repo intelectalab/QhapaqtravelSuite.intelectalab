@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
 import { MiniTable, ProgressBar } from "@/components/ui/MiniTable";
-import { TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { AuditCard } from "@/features/finance/FinanceDetailParts";
 import { IssueInvoiceAction } from "@/features/finance/Invoices";
 import { RegisterPaymentAction, RemindAction } from "@/features/finance/Receivables";
@@ -38,9 +38,9 @@ export default async function CuotaPage({ params }: PageProps<"/finanzas/cobros/
         back={{ href: "/finanzas/cobros", label: "Cuentas por cobrar" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <HandCoins size={24} />
-          </span>
+          </RecordBadge>
         }
         title={row.concept}
         info={

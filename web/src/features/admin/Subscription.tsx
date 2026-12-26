@@ -168,7 +168,7 @@ export function InvoicesTable({ invoices, manage = false }: { invoices: Platform
       ),
     },
     { id: "kind", header: "Concepto", wideOnly: true, cell: (invoice) => <span className="text-[13px] text-fg-2">{INVOICE_KIND[invoice.kind] ?? invoice.kind}</span> },
-    { id: "period", header: "Periodo", cell: (invoice) => <span className="text-[13px]">{formatDate(invoice.period_from)} – {formatDate(invoice.period_to)}</span> },
+    { id: "period", header: "Periodo", wrap: true, cell: (invoice) => <span className="text-[13px]">{formatDate(invoice.period_from)} – {formatDate(invoice.period_to)}</span> },
     { id: "total", header: "Total", align: "right", cell: (invoice) => <b className="font-semibold">{formatMoney(invoice.total, invoice.currency)}</b> },
     { id: "status", header: "Estado", cell: (invoice) => <Badge tone={INVOICE_STATUS[invoice.status]?.tone ?? "mute"}>{INVOICE_STATUS[invoice.status]?.label ?? invoice.status}</Badge> },
     { id: "sunat", header: "SUNAT", wideOnly: true, cell: (invoice) => <span className="text-[12.5px] text-fg-3">{SUNAT[invoice.sunat] ?? invoice.sunat}</span> },

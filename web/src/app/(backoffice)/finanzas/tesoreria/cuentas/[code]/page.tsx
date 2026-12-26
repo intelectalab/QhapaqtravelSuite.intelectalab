@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
-import { TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { RecordMovementAction } from "@/features/finance/Treasury";
 import { AccountFormAction, CountAction, ExpenseAction, OpenSessionAction, ReplenishmentRequestAction, SettleGatewayAction, TransferAction } from "@/features/finance/TreasuryOps";
 import { LedgerTable } from "@/features/finance/TreasuryTables";
@@ -37,9 +37,9 @@ export default async function CuentaPage({ params }: PageProps<"/finanzas/tesore
         back={{ href: "/finanzas/tesoreria?seccion=cuentas", label: "Tesorería" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <Icon size={24} />
-          </span>
+          </RecordBadge>
         }
         title={ledger.name}
         info={

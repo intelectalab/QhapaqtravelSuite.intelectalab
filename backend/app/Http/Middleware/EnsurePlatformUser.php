@@ -16,7 +16,7 @@ final class EnsurePlatformUser
 {
     public const DEFAULT_PERMISSION = 'admin.tenant.manage';
 
-    public const OPEN_ROUTES = ['platform.me', 'platform.help.screen', 'platform.notifications.index', 'platform.notifications.read-all'];
+    public const OPEN_ROUTES = ['platform.me', 'platform.me.preferences.update', 'platform.help.screen', 'platform.notifications.index', 'platform.notifications.read-all'];
 
     public function handle(Request $request, Closure $next, string $stage = 'verified', ?string $permission = null): Response
     {

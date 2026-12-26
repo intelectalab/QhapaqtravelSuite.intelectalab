@@ -38,7 +38,7 @@ function AlternativeCard({ row, canReview, index }: { row: SupplierAlternative; 
         <span className="min-w-0">
           <b className="block truncate text-[13.5px] font-semibold">{row.current.name}</b>
           <span className="block truncate text-xs text-fg-3">
-            {row.provider.name} · {row.order ? <Link href={`/operaciones/ordenes/${row.order}`} className="hover:text-accent hover:underline">{row.order}</Link> : <Link href={`/reservas/${row.reservation.code}`} className="hover:text-accent hover:underline">{row.reservation.code}</Link>} · {row.current.pax} pax
+            {row.provider.name} · {row.order ? <Link href={`/operaciones/ordenes/${row.order}`} className="hover:text-accent hover:underline">{row.order}</Link> : <Link href={`/reservas/${row.reservation.code}`} className="hover:text-accent hover:underline">{row.reservation.code}</Link>} · {row.current.pax} pasajeros
           </span>
         </span>
         <span className="flex-none rounded-full bg-[var(--tint)] px-2 py-0.5 text-[11px] font-semibold text-white">{row.kind}</span>

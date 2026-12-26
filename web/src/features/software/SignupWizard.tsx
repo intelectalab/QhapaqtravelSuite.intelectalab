@@ -19,8 +19,8 @@ import { formatMoney } from "@/lib/format";
 import { CYCLE_LABEL, SUNAT_RUC_GUIDE, type LandingCatalog, type LandingPlan, type SignupCycle, type SignupTotals, type Taxpayer } from "@/lib/landing";
 import { signupEmail } from "@/lib/landing-content";
 import type { DemoOptions } from "@/lib/software";
-import { planTone } from "@/lib/platform";
-import { toneStyle } from "@/lib/tone";
+
+const LEGAL_CHANGED = "LND-LEG-04";
 
 const STEPS = ["Plan y ciclo", "Tu agencia", "Pago"];
 
@@ -44,7 +44,7 @@ function GoogleMark() {
 function GoogleBlock({ google, onStart, pending }: { google: SignupGoogle; onStart: () => void; pending: boolean }) {
   if (google.profile) {
     return (
-      <p className="flex items-center gap-2.5 rounded-[14px] border border-[color-mix(in_srgb,var(--ok)_35%,var(--line))] bg-[color-mix(in_srgb,var(--ok)_7%,var(--surface))] px-4 py-3 text-[13px]">
+      <p className="flex items-center gap-2.5 rounded-[6px] border border-[color-mix(in_srgb,var(--ok)_35%,var(--line))] bg-[color-mix(in_srgb,var(--ok)_7%,var(--surface))] px-4 py-3 text-[15px]">
         <GoogleMark />
         <span>
           <b className="block">Correo verificado con Google</b>
@@ -59,7 +59,7 @@ function GoogleBlock({ google, onStart, pending }: { google: SignupGoogle; onSta
       <Button type="button" variant="secondary" onClick={onStart} disabled={pending} icon={<GoogleMark />} className="h-12 justify-center">
         Continuar con Google Workspace
       </Button>
-      <p className="flex items-center gap-3 text-[12px] text-fg-3">
+      <p className="flex items-center gap-3 text-[14px] text-fg-3">
         <span className="h-px flex-1 bg-line" />o completa tus datos<span className="h-px flex-1 bg-line" />
       </p>
     </div>
@@ -74,9 +74,9 @@ export function SignupStepper({ current }: { current: number }) {
         const active = index === current;
         return (
           <li key={label} className="flex flex-col gap-2">
-            <span className={cn("h-1.5 rounded-full transition-colors duration-500", done || active ? "bg-accent" : "bg-surface-2")} />
-            <span className={cn("flex items-center gap-1.5 text-[12.5px] font-semibold", active ? "text-fg" : "text-fg-3")}>
-              <span className={cn("grid h-5 w-5 place-items-center rounded-full text-[11px]", done ? "bg-ok text-white" : active ? "bg-accent text-white" : "bg-surface-2")}>{done ? <Check size={11} strokeWidth={3} /> : index + 1}</span>
+            <span className={cn("h-1.5 rounded-full transition-colors", done || active ? "bg-accent" : "bg-surface-2")} />
+            <span className={cn("flex items-center gap-1.5 text-[14px] font-semibold", active ? "text-fg" : "text-fg-3")}>
+              <span className={cn("grid h-5 w-5 place-items-center rounded-full text-[14px]", done ? "bg-ok text-white" : active ? "bg-accent text-white" : "bg-surface-2")}>{done ? <Check size={11} strokeWidth={3} /> : index + 1}</span>
               {label}
             </span>
           </li>
@@ -121,9 +121,9 @@ export function OrderSummary({ totals, compact = false }: { totals: SignupTotals
     [`IGV ${Number(totals.igv_pct)} %`, formatMoney(totals.igv)],
   ];
   return (
-    <div className={cn("rounded-[18px] border border-line bg-surface p-5", !compact && "lg:sticky lg:top-28")}>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-3">Resumen</p>
-      <dl className="mt-3 grid gap-2 text-[13.5px]">
+    <div className={cn("rounded-[6px] border border-line bg-surface p-5", !compact && "self-start lg:sticky lg:top-24")}>
+      <p className="text-[14px] font-semibold text-fg-3">Resumen</p>
+      <dl className="mt-3 grid gap-2 text-[15px]">
         {rows.map(([label, value, good]) => (
           <div key={label} className="flex items-baseline justify-between gap-3">
             <dt className="text-fg-2">{label}</dt>
@@ -132,10 +132,10 @@ export function OrderSummary({ totals, compact = false }: { totals: SignupTotals
         ))}
       </dl>
       <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-        <span className="text-[14px] font-semibold">Total</span>
-        <span className="whitespace-nowrap font-mono text-[24px] font-bold tracking-tight">{formatMoney(totals.total)}</span>
+        <span className="text-[15px] font-semibold">Total</span>
+        <span className="whitespace-nowrap font-mono text-[24px] font-semibold tracking-tight">{formatMoney(totals.total)}</span>
       </div>
-      <p className="mt-2 flex items-center gap-1.5 text-[12px] text-fg-3">
+      <p className="mt-2 flex items-center gap-1.5 text-[14px] text-fg-3">
         <Lock size={12} /> {totals.cycle === "prueba" ? "No pedimos tarjeta para la prueba." : `Los datos de la tarjeta los captura la pasarela; nunca pasan por ${product.name}.`}
       </p>
     </div>
@@ -145,7 +145,7 @@ export function OrderSummary({ totals, compact = false }: { totals: SignupTotals
 function NoRucNotice({ onWrite }: { onWrite: () => void }) {
   const product = useProduct();
   return (
-    <div className="lift flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-line bg-surface px-4 py-3 text-[13px]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[6px] border border-line bg-surface px-4 py-3 text-[15px]">
       <p className="min-w-0 flex-1 text-fg-2">
         <b className="block text-fg">¿No tienes RUC?</b>
         Para usar {product.name} necesitas RUC activo. Si eres persona natural, puedes sacarlo en línea con tu DNI en SUNAT.
@@ -162,7 +162,7 @@ function NoRucNotice({ onWrite }: { onWrite: () => void }) {
   );
 }
 
-export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan, initialCycle, attribution, google }: { catalog: LandingCatalog; businessTypes: string[]; leadOptions: DemoOptions; initialPlan?: string; initialCycle: SignupCycle; attribution: Record<string, string>; google: SignupGoogle }) {
+export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan, initialCycle, attribution, google, legal }: { catalog: LandingCatalog; businessTypes: string[]; leadOptions: DemoOptions; initialPlan?: string; initialCycle: SignupCycle; attribution: Record<string, string>; google: SignupGoogle; legal: { terms: string; privacy: string } }) {
   const product = useProduct();
   const [initialEmail] = useState(signupEmail);
   const router = useRouter();
@@ -226,6 +226,7 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
       }
       setErrors(result.errors ?? {});
       setMessage(result.message ?? "Revisa los datos.");
+      if (result.code === LEGAL_CHANGED) router.refresh();
     });
   };
 
@@ -237,14 +238,13 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
           <div className="flex flex-col gap-6">
             <div className="grid gap-3 sm:grid-cols-2">
               {plans.map((item) => (
-                <button key={item.code} type="button" onClick={() => setPlanCode(item.code)} style={toneStyle(planTone(item.rank))} className={cn("lift relative overflow-hidden rounded-[18px] border bg-surface p-5 text-left transition", item.code === plan.code ? "border-[var(--tint)] shadow-[0_20px_40px_-30px_var(--tint)]" : "border-line hover:border-[color-mix(in_srgb,var(--tint)_45%,transparent)]")}>
-                  <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[var(--tint)]" />
+                <button key={item.code} type="button" onClick={() => setPlanCode(item.code)} className={cn("relative overflow-hidden rounded-[6px] border bg-surface p-5 text-left transition", item.code === plan.code ? "border-[var(--accent)]" : "border-line hover:border-[color-mix(in_srgb,var(--accent)_45%,transparent)]")}>
                   <span className="flex items-center justify-between">
                     <b className="text-[17px]">{item.name}</b>
-                    {item.code === plan.code && <BadgeCheck size={18} className="text-[var(--tint)]" />}
+                    {item.code === plan.code && <BadgeCheck size={18} className="text-[var(--accent)]" />}
                   </span>
-                  <span className="mt-2 block whitespace-nowrap font-mono text-[22px] font-bold">{formatMoney(item.price_month)}</span>
-                  <span className="text-[12.5px] text-fg-3">al mes, sin IGV · {item.modules} módulos</span>
+                  <span className="mt-2 block whitespace-nowrap font-mono text-[22px] font-semibold">{formatMoney(item.price_month)}</span>
+                  <span className="text-[14px] text-fg-3">al mes, sin IGV · {item.modules} módulos</span>
                 </button>
               ))}
             </div>
@@ -259,11 +259,11 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
                     Aplicar
                   </Button>
                 </div>
-                {couponTotals && couponTotals.plan === plan.code && couponTotals.cycle === cycle && <p className="mt-1.5 text-[12.5px] font-semibold text-ok">Cupón aplicado: − {formatMoney(couponTotals.discount)} sobre el plan.</p>}
+                {couponTotals && couponTotals.plan === plan.code && couponTotals.cycle === cycle && <p className="mt-1.5 text-[14px] font-semibold text-ok">Cupón aplicado: − {formatMoney(couponTotals.discount)} sobre el plan.</p>}
               </div>
             )}
             <div className="flex justify-end">
-              <Button type="button" onClick={() => setStep(1)} icon={<ArrowRight size={16} />}>
+              <Button type="button" variant="primary" className="h-12 px-6 text-[16px]" onClick={() => setStep(1)} icon={<ArrowRight size={16} />}>
                 Continuar
               </Button>
             </div>
@@ -299,7 +299,7 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
             )}
             {rucLookup && !taxpayer && <NoRucNotice onWrite={() => setLeadOpen(true)} />}
             {taxpayer && (
-              <p className="rounded-[14px] border border-[color-mix(in_srgb,var(--ok)_35%,var(--line))] bg-[color-mix(in_srgb,var(--ok)_7%,var(--surface))] px-4 py-3 text-[13px]">
+              <p className="rounded-[6px] border border-[color-mix(in_srgb,var(--ok)_35%,var(--line))] bg-[color-mix(in_srgb,var(--ok)_7%,var(--surface))] px-4 py-3 text-[15px]">
                 <b className="block">{taxpayer.legal_name}</b>
                 <span className="text-fg-2">{taxpayer.address} · {taxpayer.status}</span>
               </p>
@@ -310,7 +310,7 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label="Tipo de agencia" name="business_type" defaultValue={businessTypes[0]} options={businessTypes.map((value) => ({ value, label: value }))} error={errors.business_type} />
-              <p className="flex items-center gap-2 self-end rounded-[12px] bg-surface-2 px-3.5 py-3 text-[12.5px] text-fg-2">
+              <p className="flex items-center gap-2 self-end rounded-[6px] bg-surface-2 px-3.5 py-3 text-[14px] text-fg-2">
                 <Receipt size={15} className="shrink-0 text-fg-3" />
                 Te enviamos factura electrónica a este RUC.
               </p>
@@ -323,15 +323,17 @@ export function SignupWizard({ catalog, businessTypes, leadOptions, initialPlan,
               <TextField label="Correo de trabajo" name="email" type="email" required defaultValue={google.profile?.email ?? initialEmail} readOnly={google.profile !== null} icon={google.profile ? <Lock size={16} /> : <Mail size={16} />} error={errors.email} />
               <TextField label="Contraseña" name="password" type="password" revealable required minLength={10} hint="10 caracteres o más." error={errors.password} />
             </div>
-            <ConsentSwitch name="accept_terms" label="Acepto los términos del servicio y la política de privacidad" hint={errors.accept_terms ?? <TermsLinks />} />
+            <input type="hidden" name="terms_version" value={legal.terms} />
+            <input type="hidden" name="privacy_version" value={legal.privacy} />
+            <ConsentSwitch key={`${legal.terms}|${legal.privacy}`} name="accept_terms" label="Acepto los términos del servicio y la política de privacidad" hint={errors.accept_terms ?? <TermsLinks />} />
             <ConsentSwitch name="marketing_consent" label={`Quiero recibir novedades y guías de ${product.name}`} />
             <Captcha />
-            {message && <p className="rounded-[12px] bg-[color-mix(in_srgb,var(--bad)_9%,transparent)] px-4 py-2.5 text-[13px] font-medium text-bad">{message}</p>}
+            {message && <p className="rounded-[6px] bg-[color-mix(in_srgb,var(--bad)_9%,transparent)] px-4 py-2.5 text-[15px] font-medium text-bad">{message}</p>}
             <div className="flex flex-wrap justify-between gap-2">
               <Button type="button" variant="ghost" icon={<ArrowLeft size={16} />} onClick={() => setStep(0)}>
                 Volver
               </Button>
-              <Button type="submit" disabled={pending} icon={pending ? <LoaderCircle size={16} className="animate-spin" /> : <ArrowRight size={16} />}>
+              <Button type="submit" variant="primary" className="h-12 px-6 text-[16px]" disabled={pending} icon={pending ? <LoaderCircle size={16} className="animate-spin" /> : <ArrowRight size={16} />}>
                 {cycle === "prueba" ? "Crear mi cuenta y empezar la prueba" : "Crear mi cuenta y pagar"}
               </Button>
             </div>

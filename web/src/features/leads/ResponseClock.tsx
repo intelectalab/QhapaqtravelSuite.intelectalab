@@ -11,7 +11,7 @@ const dueText = (iso: string) =>
 export const clockStageLabel = (clock: ResponseClock) => (clock.stage === "despacho" ? "Sin despachar" : "Sin primer contacto");
 
 export function clockSummary(clock: ResponseClock) {
-  const what = clock.stage === "despacho" ? "asignarlo a un asesor" : "el primer contacto";
+  const what = clock.stage === "despacho" ? "asignarla a un asesor" : "el primer contacto";
   return `${clock.late ? "Pasó el plazo de" : "Tiene"} ${formatMinutes(clock.minutes)} para ${what}${clock.late ? "" : `: vence el ${formatDateTime(clock.due_at, false)}`}.`;
 }
 
@@ -21,7 +21,8 @@ export function ResponseClockBadge({ clock }: { clock: ResponseClock | null }) {
     <span title={clockSummary(clock)} className="inline-flex">
       <Badge tone={clock.late ? "bad" : "sun"} dot={false} testId={`lead-clock:${clock.stage}`}>
         {clock.late ? <TimerOff size={12} /> : <Timer size={12} />}
-        {clock.late ? (clock.escalated ? "Fuera de plazo, escalado" : "Fuera de plazo") : `Vence ${dueText(clock.due_at)}`}
+        {clock.late ? "Fuera de plazo" : `Vence ${dueText(clock.due_at)}`}
+        {clock.late && clock.escalated && <span className="-ml-1 max-sm:hidden">, escalada</span>}
       </Badge>
     </span>
   );

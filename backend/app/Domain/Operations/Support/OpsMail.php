@@ -72,10 +72,10 @@ final class OpsMail
             ->map(fn (object $room): string => "Habitación {$room->room_number} ({$room->room_type}): ".collect($guests[$room->id] ?? [])->map(fn (object $guest): string => filled($guest->paternal_surname) ? mb_strtoupper(trim($guest->paternal_surname.' '.$guest->maternal_surname)).', '.$guest->given_names : (string) $guest->full_name)->implode('; '));
         $agency = $this->notices->agency();
         $hotel = $list->hotel_name ?: $list->provider;
-        $body = "Hola, {$hotel}:\n\nTe enviamos la rooming list de la reserva {$list->reservation} (versión {$list->sent_version}).\nIngreso: ".Carbon::parse($list->check_in)->format('d/m/Y').' · Salida: '.Carbon::parse($list->check_out)->format('d/m/Y')."\n\n".$rooms->implode("\n")."\n\nConfírmanos la recepción en la extranet de proveedores.\n\n{$agency}";
+        $body = "Hola, {$hotel}:\n\nTe enviamos la lista de habitaciones de la reserva {$list->reservation} (versión {$list->sent_version}).\nIngreso: ".Carbon::parse($list->check_in)->format('d/m/Y').' · Salida: '.Carbon::parse($list->check_out)->format('d/m/Y')."\n\n".$rooms->implode("\n")."\n\nConfírmanos la recepción en la extranet de proveedores.\n\n{$agency}";
 
-        app(SupplierNotices::class)->toProvider($list->hotel_provider_id, 'rooming.enviado', ((int) $list->sent_version > 1 ? 'Rooming list reenviada' : 'Nueva rooming list')." · reserva {$list->reservation}", 'Versión '.$list->sent_version.' · ingreso '.Carbon::parse($list->check_in)->format('d/m/Y').' · '.$rooms->count().' '.($rooms->count() === 1 ? 'habitación' : 'habitaciones').'. Acuse recibo y confirme las habitaciones.', 'ops_rooming_list', (string) $list->id, (string) $list->reservation_id);
+        app(SupplierNotices::class)->toProvider($list->hotel_provider_id, 'rooming.enviado', ((int) $list->sent_version > 1 ? 'Lista de habitaciones reenviada' : 'Nueva lista de habitaciones')." · reserva {$list->reservation}", 'Versión '.$list->sent_version.' · ingreso '.Carbon::parse($list->check_in)->format('d/m/Y').' · '.$rooms->count().' '.($rooms->count() === 1 ? 'habitación' : 'habitaciones').'. Acuse recibo y confirme las habitaciones.', 'ops_rooming_list', (string) $list->id, (string) $list->reservation_id);
 
-        return $this->notices->email($to ?? $list->email, 'rooming.enviado', "Rooming list {$list->reservation} · {$agency}", $body, 'ops_rooming_list', $list->id, 'provider', ['reservation_id' => $list->reservation_id]);
+        return $this->notices->email($to ?? $list->email, 'rooming.enviado', "Lista de habitaciones {$list->reservation} · {$agency}", $body, 'ops_rooming_list', $list->id, 'provider', ['reservation_id' => $list->reservation_id]);
     }
 }

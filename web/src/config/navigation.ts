@@ -5,6 +5,7 @@ export interface Screen {
   label: string;
   icon: LucideIcon;
   countKey?: NavCountKey;
+  also?: string;
 }
 
 export interface NavGroup {
@@ -23,18 +24,16 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: LayoutDashboard,
     screens: [
       { href: "/dashboard", label: "Panel de control", icon: LayoutDashboard },
-      { href: "/flujo", label: "Mapa de procesos", icon: Route },
       { href: "/aprobaciones", label: "Bandeja de aprobaciones", icon: CircleCheck },
-      { href: "/inbox", label: "Bandeja omnicanal", icon: MessagesSquare },
-      { href: "/ayuda", label: "Centro de ayuda", icon: LifeBuoy },
+      { href: "/inbox", label: "Mensajes", icon: MessagesSquare, also: "bandeja omnicanal whatsapp chat inbox" },
     ],
   },
   {
     id: "crm",
-    label: "Comercial · CRM",
+    label: "Clientes y consultas",
     icon: Users,
     screens: [
-      { href: "/crm/leads", label: "Leads", icon: Filter, countKey: "leads" },
+      { href: "/crm/leads", label: "Consultas", icon: Filter, countKey: "leads", also: "leads interesados prospectos" },
       { href: "/crm/oportunidades", label: "Oportunidades", icon: Target },
       { href: "/crm/actividades", label: "Actividades", icon: CalendarDays, countKey: "activities" },
       { href: "/crm/clientes", label: "Clientes", icon: Users },
@@ -61,9 +60,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/catalogo/productos", label: "Productos", icon: Box },
       { href: "/catalogo/carruseles", label: "Carruseles", icon: Images },
       { href: "/catalogo/categorias", label: "Tipos y categorías", icon: Layers3 },
-      { href: "/catalogo/salidas", label: "Salidas y disponibilidad", icon: CalendarDays },
+      { href: "/catalogo/salidas", label: "Salidas y disponibilidad", icon: CalendarDays, also: "holds separaciones" },
       { href: "/catalogo/tarifas", label: "Tarifas y temporadas", icon: Tag },
-      { href: "/catalogo/cupos", label: "Cupos y bloqueos", icon: Grid3x3 },
+      { href: "/catalogo/cupos", label: "Cupos y bloqueos", icon: Grid3x3, also: "allotment release bloqueos" },
       { href: "/catalogo/servicios", label: "Servicios", icon: Layers },
       { href: "/catalogo/proveedores", label: "Proveedores", icon: Building2 },
       { href: "/catalogo/destinos", label: "Destinos", icon: Map },
@@ -90,7 +89,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/operaciones/salidas-compartidas", label: "Salidas compartidas", icon: UsersRound },
       { href: "/operaciones/calendario", label: "Calendario operativo", icon: CalendarClock },
       { href: "/operaciones/asignaciones", label: "Asignaciones y recursos", icon: Truck },
-      { href: "/operaciones/rooming", label: "Rooming list", icon: BedDouble },
+      { href: "/operaciones/rooming", label: "Lista de habitaciones", icon: BedDouble, also: "rooming list hoteles" },
       { href: "/operaciones/viaticos", label: "Viáticos de guías", icon: Coins },
       { href: "/operaciones/vouchers", label: "Vouchers", icon: Ticket },
       { href: "/operaciones/documentos-viaje", label: "Documentos de viaje", icon: FileCheck2 },
@@ -125,21 +124,21 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Canales",
     icon: Radio,
     screens: [
-      { href: "/canales/b2b", label: "B2B agencias", icon: Handshake },
-      { href: "/canales/ecommerce", label: "E-commerce", icon: ShoppingCart },
-      { href: "/canales/cms", label: "CMS", icon: LayoutTemplate },
+      { href: "/canales/b2b", label: "Agencias aliadas (B2B)", icon: Handshake, also: "b2b agencias minoristas" },
+      { href: "/canales/ecommerce", label: "Tienda en línea", icon: ShoppingCart, also: "e-commerce ecommerce" },
+      { href: "/canales/cms", label: "Páginas del sitio", icon: LayoutTemplate, also: "cms contenidos" },
       { href: "/canales/blog", label: "Blog", icon: Newspaper },
       { href: "/canales/plantillas", label: "Plantillas del sitio", icon: Palette },
       { href: "/canales/contenido-ia", label: "Contenido con IA", icon: Sparkles },
-      { href: "/canales/integracion-web", label: "Integración web y CMS", icon: Link2 },
+      { href: "/canales/integracion-web", label: "Conectar tu web", icon: Link2, also: "integración web cms wordpress widget" },
       { href: "/canales/seguimiento", label: "Seguimiento y píxeles", icon: Target },
       { href: "/canales/resenas-propias", label: "Reseñas de clientes", icon: Award },
       { href: "/canales/resenas", label: "Reseñas externas", icon: Star },
       { href: "/canales/portal-cliente", label: "Portal del cliente", icon: Globe },
       { href: "/canales/portal-pasajero", label: "Portal del pasajero", icon: User },
       { href: "/canales/ota", label: "OTAs", icon: Share2 },
-      { href: "/canales/marketplace", label: "Marketplace B2B", icon: Network },
-      { href: "/canales/seo", label: "Dominio y SEO", icon: SlidersHorizontal },
+      { href: "/canales/marketplace", label: "Mercado entre agencias", icon: Network, also: "marketplace b2b" },
+      { href: "/canales/seo", label: "Dominio y buscadores", icon: SlidersHorizontal, also: "seo google" },
       { href: "/canales/aventuras", label: "Blog de aventuras", icon: Heart },
       { href: "/canales/vitrina", label: "Vitrina Rutas Libres", icon: Ticket },
     ],
@@ -158,7 +157,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Inteligencia",
     icon: Brain,
     screens: [
-      { href: "/reportes", label: "Reportes y KPIs", icon: BarChart3 },
+      { href: "/reportes", label: "Reportes e indicadores", icon: BarChart3, also: "kpis" },
       { href: "/reportes/alertas", label: "Alertas de rentabilidad", icon: BellRing },
       { href: "/reportes/visitas", label: "Visitas del sitio", icon: TrendingUp },
     ],
@@ -183,6 +182,15 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/integraciones", label: "Integraciones y tareas", icon: Plug },
       { href: "/admin/respaldos", label: "Respaldos", icon: DatabaseBackup },
       { href: "/admin/auditoria", label: "Auditoría", icon: ShieldCheck },
+    ],
+  },
+  {
+    id: "ayuda",
+    label: "Ayuda y guías",
+    icon: LifeBuoy,
+    screens: [
+      { href: "/flujo", label: "Cómo trabaja tu agencia", icon: Route },
+      { href: "/ayuda", label: "Guías y respuestas", icon: LifeBuoy },
     ],
   },
 ];

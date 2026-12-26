@@ -7,6 +7,7 @@ import { opsStep } from "@/app/(backoffice)/operaciones/actions";
 import { previewAssignment } from "@/app/(backoffice)/operaciones/assignment-preview";
 import { RowIcon } from "@/components/table/RowActions";
 import { Badge } from "@/components/ui/Badge";
+import { toast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { SelectField } from "@/components/ui/SelectField";
@@ -36,6 +37,7 @@ export function useQuickStep() {
       for (const [key, value] of Object.entries(fields)) form.set(key, value);
       const result = await opsStep({ message: null, done: false }, form);
       setError(result.done ? null : result.message);
+      if (!result.done) toast(result.message ?? "No pudimos completar la acción.", "bad");
       if (result.done) router.refresh();
     });
   return { run, pending, error };
@@ -210,7 +212,7 @@ export function AssignAction({ assignment, options, trigger }: { assignment: Ass
       icon={<Truck size={16} />}
       size="sm"
       title={assignment.status === "pendiente" ? "Asignar recursos" : "Reasignar recursos"}
-      description={`${assignment.label} · ${formatDate(assignment.date)}${assignment.time ? ` ${assignment.time}` : ""} · ${assignment.passengers} pax`}
+      description={`${assignment.label} · ${formatDate(assignment.date)}${assignment.time ? ` ${assignment.time}` : ""} · ${assignment.passengers} pasajeros`}
       submitLabel="Guardar asignación"
       confirmTestId="assign-save"
       successToast={assignment.status === "pendiente" ? "Asignación guardada." : "Asignación actualizada."}

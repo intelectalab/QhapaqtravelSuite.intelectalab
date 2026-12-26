@@ -11,7 +11,7 @@ interface ViewPanelProps {
   testId?: string;
   title: string;
   description?: ReactNode;
-  size?: "default" | "wide";
+  size?: "default" | "medium" | "large" | "wide";
   children: ReactNode;
 }
 

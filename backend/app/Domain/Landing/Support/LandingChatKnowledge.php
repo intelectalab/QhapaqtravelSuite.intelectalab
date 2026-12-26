@@ -15,7 +15,7 @@ final class LandingChatKnowledge
     private const TTL_SECONDS = 600;
 
     private const PRODUCT = [
-        'que_es' => '{producto} es un software de gestión para agencias de viaje y operadores turísticos del Perú: leads, cotizaciones, reservas, operación y cobranza en un solo sistema, con permisos por rol y auditoría.',
+        'que_es' => '{producto} es un software de gestión para agencias de viaje y operadores turísticos del Perú: consultas, cotizaciones, reservas, operación y cobranza en un solo sistema, con permisos por rol y auditoría.',
         'rutas_libres' => 'Rutas Libres es la vitrina pública de free tours: agencias y guías publican sus free tours sin costo. Una agencia que ya publica en Rutas Libres se suscribe a un plan sin crear otra cuenta y conserva sus tours, reservas y reseñas.',
         'alta' => 'El alta se hace en línea desde la página de planes. Para usar {producto} la agencia necesita un RUC activo; la factura de la suscripción se emite a ese RUC.',
         'seguridad' => 'Cada agencia trabaja en su propio espacio, aislado en la base de datos, con verificación en dos pasos y auditoría de cada cambio importante.',
@@ -26,11 +26,14 @@ final class LandingChatKnowledge
         ['ruta' => '/software/planes', 'contenido' => 'Planes, precios en soles, comparativo de funciones y adicionales.'],
         ['ruta' => '/software/contacto', 'contenido' => 'Solicitar una demo o hablar con ventas.'],
         ['ruta' => '/software/blog', 'contenido' => 'Guías de ventas, SUNAT, operación, SEO e IA para agencias.'],
-        ['ruta' => '/software/legal/terminos', 'contenido' => 'Términos del servicio de {producto} (versión provisional).'],
-        ['ruta' => '/software/legal/privacidad', 'contenido' => 'Política de privacidad según la Ley 29733 (versión provisional).'],
     ];
 
-    public function __construct(private readonly LandingPlans $plans, private readonly LandingBlog $blog) {}
+    private const LEGAL = [
+        LandingLegalTexts::TERMS => 'Términos del servicio de {producto}',
+        LandingLegalTexts::PRIVACY => 'Política de privacidad según la Ley 29733',
+    ];
+
+    public function __construct(private readonly LandingPlans $plans, private readonly LandingBlog $blog, private readonly LandingLegalTexts $legal) {}
 
     public function get(): array
     {
@@ -76,8 +79,15 @@ final class LandingChatKnowledge
             'reglas_de_reserva' => collect($catalog['rules'])->map(fn (array $group): array => ['grupo' => $group['group'], 'reglas' => collect($group['rules'])->map(fn (array $rule): string => $rule['name'].($rule['from'] ? ' (desde '.$rule['from'].')' : ''))->values()->all()])->values()->all(),
             'articulos_del_blog' => collect($this->blog->list(['site' => LandingBlog::SITE])['items'])->take(12)->map(fn (array $post): array => ['titulo' => $post['title'], 'resumen' => $post['excerpt'], 'ruta' => $post['href']])->values()->all(),
             'preguntas_frecuentes' => $this->faq(),
-            'paginas' => array_map(fn (array $page): array => [...$page, 'contenido' => ProductName::text($page['contenido'])], self::PAGES),
+            'paginas' => array_map(fn (array $page): array => [...$page, 'contenido' => ProductName::text($page['contenido'])], [...self::PAGES, ...$this->legalPages()]),
         ];
+    }
+
+    private function legalPages(): array
+    {
+        $status = $this->legal->status();
+
+        return array_map(fn (string $document, string $text): array => ['ruta' => "/software/legal/{$document}", 'contenido' => $text.($status[$document]['provisional'] ? ' (versión provisional).' : " (versión {$status[$document]['version']}).")], array_keys(self::LEGAL), self::LEGAL);
     }
 
     private function faq(): array

@@ -1,19 +1,11 @@
 import { AuthFrame } from "@/components/shell/AuthFrame";
+import { getLandingSite } from "@/features/software/content/server";
+import { TitleLines } from "@/features/software/content/TitleLines";
 
-export default function AuthLayout({ children }: LayoutProps<"/">) {
+export default async function AuthLayout({ children }: LayoutProps<"/">) {
+  const panel = (await getLandingSite()).section("ingreso", "panel");
   return (
-    <AuthFrame
-      headline={
-        <>
-          Toda tu agencia,
-          <br />
-          del primer contacto
-          <br />
-          <span className="text-t2">al regreso del viaje.</span>
-        </>
-      }
-      description="Clientes, cotizaciones, reservas, operaciones y cobros en un solo lugar, con la información de tu equipo siempre al día."
-    >
+    <AuthFrame photos={[panel.photo("foto_1"), panel.photo("foto_2"), panel.photo("foto_3")]} headline={<TitleLines lines={panel.lines("titulo")} />} description={panel.text("texto")} points={panel.rows<{ title: string; text: string }>("puntos")}>
       {children}
     </AuthFrame>
   );

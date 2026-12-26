@@ -24,7 +24,7 @@ function DepartureFields({ overview, departure }: { overview: DeparturesOverview
         {departure ? (
           <div className="rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13px]">
             <b className="block font-semibold">{departure.product.name}</b>
-            <span className="text-fg-3">{departure.ref} · {departure.sold} vendidos, {departure.held} en hold</span>
+            <span className="text-fg-3">{departure.ref} · {departure.sold} vendidos, {departure.held} separados</span>
           </div>
         ) : (
           <SelectField label="Producto" name="product_id" options={options.products.map((product) => ({ value: product.id, label: product.name, hint: product.status === "ACTIVE" ? product.code : `${product.code} · aún no activo` }))} placeholder="Elegir producto" />

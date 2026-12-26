@@ -21,7 +21,7 @@ final class CrmExportController
             'format' => ['nullable', 'string', 'in:CSV,XLSX,csv,xlsx'],
         ], [
             'resource.required' => 'Indica qué quieres exportar.',
-            'resource.in' => 'Solo se pueden exportar leads, oportunidades, clientes, casos de postventa o segmentos de fidelización.',
+            'resource.in' => 'Solo se pueden exportar consultas, oportunidades, clientes, casos de postventa o segmentos de fidelización.',
             'filters.array' => 'Los filtros deben enviarse como una lista de campo y valor.',
             'filters.*.string' => 'Cada filtro debe ser un texto.',
             'filters.*.max' => 'Cada filtro admite hasta 200 caracteres.',

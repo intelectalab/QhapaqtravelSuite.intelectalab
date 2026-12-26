@@ -352,7 +352,7 @@ export function AiPacksTable({ packs }: { packs: AiPack[] }) {
     },
     { id: "kind", header: "Tipo", cell: (pack) => <span className="text-[13px]">{pack.is_plan ? `Plan de ${pack.kind_label.toLowerCase()}` : pack.kind_label}</span> },
     { id: "credits", header: "Créditos", align: "right", cell: (pack) => <span className="font-mono text-[13px]">{pack.credits}{pack.image_bonus ? ` + ${pack.image_bonus} img.` : ""}</span> },
-    { id: "billing", header: "Cobro", cell: (pack) => <span className="text-[13px]">{pack.billing === "mensual" ? "Mensual" : "Pago único"}</span> },
+    { id: "billing", header: "Cobro", wideOnly: true, cell: (pack) => <span className="text-[13px]">{pack.billing === "mensual" ? "Mensual" : "Pago único"}</span> },
     { id: "price", header: "Precio", align: "right", cell: (pack) => <span className="font-mono text-[13px]">{formatMoney(pack.price, pack.currency)}</span> },
     { id: "status", header: "Estado", cell: (pack) => <Badge tone={pack.active ? "ok" : "mute"}>{pack.active ? "A la venta" : "Pausado"}</Badge> },
     { id: "actions", header: "", mobile: "hidden", align: "right", cell: (pack) => <RowActions><PackAction pack={pack} /></RowActions> },

@@ -7,7 +7,7 @@ import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
-import { HeroBand, HeroChip, HeroPanel, Journey, SOFT_TINT, TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { RecordBand, RecordChip, RecordPanel, Journey, SOFT_TINT, TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { ActivityCreateAction } from "@/features/activities/ActivityForms";
 import { RelatedActivities } from "@/features/activities/ActivityRow";
 import { RecordHistory } from "@/features/crm/RecordHistory";
@@ -53,9 +53,9 @@ export default async function OportunidadPage({ params }: PageProps<"/crm/oportu
         back={{ href: "/crm/oportunidades", label: "Oportunidades" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <Filter size={24} />
-          </span>
+          </RecordBadge>
         }
         title={opportunity.title}
         info={
@@ -81,24 +81,24 @@ export default async function OportunidadPage({ params }: PageProps<"/crm/oportu
         </p>
       )}
 
-      <HeroBand>
+      <RecordBand>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div>
-            <p className="text-[13px] font-medium text-white/70">Monto estimado</p>
-            <p className="mt-1 text-[38px] font-bold leading-none tracking-[-0.03em]">{formatMoney(opportunity.amount, opportunity.currency)}</p>
-            {opportunity.currency !== "PEN" && <p className="mt-2 text-[13.5px] text-white/75">{formatMoney(opportunity.amount_pen)} al cambio de hoy</p>}
+            <p className="text-[13px] font-medium text-fg-2">Monto estimado</p>
+            <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em]">{formatMoney(opportunity.amount, opportunity.currency)}</p>
+            {opportunity.currency !== "PEN" && <p className="mt-2 text-[13.5px] text-fg-2">{formatMoney(opportunity.amount_pen)} al cambio de hoy</p>}
             <div className="mt-4 flex flex-wrap gap-2">
-              <HeroChip icon={<CalendarClock size={14} />}>{opportunity.closed_at ? `Cerrada el ${formatDate(opportunity.closed_at)}` : `Cierre esperado el ${formatDate(opportunity.expected_close_date)}`}</HeroChip>
-              {opportunity.destination && <HeroChip icon={<MapPin size={14} />}>{opportunity.destination}</HeroChip>}
-              {opportunity.pax > 0 && <HeroChip icon={<Users size={14} />}>{opportunity.pax} pasajeros</HeroChip>}
+              <RecordChip icon={<CalendarClock size={14} />}>{opportunity.closed_at ? `Cerrada el ${formatDate(opportunity.closed_at)}` : `Cierre esperado el ${formatDate(opportunity.expected_close_date)}`}</RecordChip>
+              {opportunity.destination && <RecordChip icon={<MapPin size={14} />}>{opportunity.destination}</RecordChip>}
+              {opportunity.pax > 0 && <RecordChip icon={<Users size={14} />}>{opportunity.pax} pasajeros</RecordChip>}
               {opportunity.product && (
                 <Link href={`/catalogo/productos/${encodeURIComponent(opportunity.product.code)}`} className="transition hover:brightness-110">
-                  <HeroChip icon={<Package size={14} />}>{opportunity.product.name}</HeroChip>
+                  <RecordChip icon={<Package size={14} />}>{opportunity.product.name}</RecordChip>
                 </Link>
               )}
             </div>
           </div>
-          <HeroPanel solid>
+          <RecordPanel solid>
             <p className="mb-3.5 text-[13.5px] font-semibold">{lost ? "Se perdió" : "Avance de la venta"}</p>
             {lost ? (
               <p className="flex items-start gap-2 text-[13.5px] text-fg-2">
@@ -115,19 +115,19 @@ export default async function OportunidadPage({ params }: PageProps<"/crm/oportu
                 {catalogs && <OpportunityStageButtons opportunity={opportunity} />}
               </>
             )}
-          </HeroPanel>
+          </RecordPanel>
         </div>
-      </HeroBand>
+      </RecordBand>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <TintTile icon={Percent} label="Probabilidad" value={`${opportunity.probability} %`} note={`${formatMoney(weighted, "PEN", { compact: true })} ponderado`} info={<p>Probabilidad por defecto de la etapa, o la que se fijó al editar. El ponderado es el monto en soles por esa probabilidad.</p>} />
-        <TintTile icon={CalendarCheck} label="Actividades pendientes" value={opportunity.pending_activities} info={<p>Llamadas, reuniones y tareas sin completar de la oportunidad, de su lead de origen y de sus cotizaciones.</p>} />
+        <TintTile icon={CalendarCheck} label="Actividades pendientes" value={opportunity.pending_activities} info={<p>Llamadas, reuniones y tareas sin completar de la oportunidad, de su consulta de origen y de sus cotizaciones.</p>} />
         <TintTile icon={Users} label="Responsable" value={<span className="text-[16px]">{shortName(opportunity.owner.name)}</span>} info={<p>Asesor dueño de la oportunidad. Solo la gerencia la reasigna.</p>} />
         <TintTile
           icon={Filter}
           label="Origen"
-          value={<span className="text-[16px]">{opportunity.lead ? <Link href={`/crm/leads/${opportunity.lead.code}`} className="hover:underline">Lead {opportunity.lead.code}</Link> : opportunity.origin === "fidelizacion" ? "Recompra" : "Venta directa"}</span>}
-          info={<p>De dónde nació: la conversión de un lead, una recompra desde postventa o el alta manual.</p>}
+          value={<span className="text-[16px]">{opportunity.lead ? <Link href={`/crm/leads/${opportunity.lead.code}`} className="hover:underline">Consulta {opportunity.lead.code}</Link> : opportunity.origin === "fidelizacion" ? "Recompra" : "Venta directa"}</span>}
+          info={<p>De dónde nació: la conversión de una consulta, una recompra desde postventa o el alta manual.</p>}
         />
       </section>
 
@@ -208,11 +208,11 @@ export default async function OportunidadPage({ params }: PageProps<"/crm/oportu
             </ul>
           )}
         </Card>
-        <AttributionCard attribution={opportunity.attribution} note="La oportunidad lo hereda de su lead y lo pasa a la reserva que se genere al convertir la cotización." />
+        <AttributionCard attribution={opportunity.attribution} note="La oportunidad lo hereda de su consulta y lo pasa a la reserva que se genere al convertir la cotización." />
         <RelatedActivities
           activities={opportunity.activities}
           options={activityOptions}
-          empty="Sin actividades de la oportunidad, de su lead ni de sus cotizaciones."
+          empty="Sin actividades de la oportunidad, de su consulta ni de sus cotizaciones."
           action={activityOptions ? <ActivityCreateAction options={activityOptions} preset={{ type: "opportunity", code: opportunity.code, name: opportunity.title }} label="Actividad" size="sm" variant="secondary" /> : undefined}
         />
         <RecordHistory events={opportunity.history} current={opportunity.code} translate={translate} />

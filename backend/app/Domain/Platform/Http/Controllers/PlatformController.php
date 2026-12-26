@@ -8,6 +8,7 @@ use App\Domain\Iam\Http\Requests\LoginRequest;
 use App\Domain\Iam\Http\Requests\MfaVerifyRequest;
 use App\Domain\Iam\Models\AccessToken;
 use App\Domain\Iam\Support\AccessMap;
+use App\Domain\Iam\Support\UserPreferences;
 use App\Domain\Platform\Actions\ChangeTenantStatus;
 use App\Domain\Platform\Actions\ManageTenant;
 use App\Domain\Platform\Actions\PlatformSession;
@@ -69,9 +70,19 @@ final class PlatformController
             'permissions' => $user->platformPermissions(),
             'home' => $user->home(),
             'branding' => app(PlatformBranding::class)->current(),
+            'preferences' => UserPreferences::present($user),
             'console_access' => PlatformAccess::for($user),
             'agency_access' => app(AccessMap::class)->outsideAgency(),
         ]]);
+    }
+
+    public function updatePreferences(Request $request): JsonResponse
+    {
+        $user = $this->user($request);
+        $data = $request->validate(UserPreferences::themeRules(), UserPreferences::messages());
+        $user->update(['preferences' => ['theme' => $data['theme']]]);
+
+        return response()->json(['data' => UserPreferences::present($user)]);
     }
 
     public function startMfaSetup(Request $request): JsonResponse

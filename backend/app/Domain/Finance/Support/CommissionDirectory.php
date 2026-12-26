@@ -23,7 +23,7 @@ final class CommissionDirectory
 
     public const RESERVATION_COLUMNS = ['b.id', 'b.code', 'b.channel', 'b.owner_id', 'b.currency', 'b.fx_rate', 'b.total_amount', 'c.segment_code', 'a.id as agency_id', 'a.commission_pct', 'b.b2b_terms'];
 
-    public const CONDITIONS = ['directo_ecommerce' => 'Venta directa y e-commerce', 'corporativo_grupos' => 'Corporativo y grupos', 'b2b_convenio' => 'Agencia B2B con convenio'];
+    public const CONDITIONS = ['directo_ecommerce' => 'Venta directa y tienda en línea', 'corporativo_grupos' => 'Corporativo y grupos', 'b2b_convenio' => 'Agencia B2B con convenio'];
 
     private const KIND_LABELS = ['vendedor' => 'Vendedor', 'agencia_b2b' => 'Agencia B2B', 'Bono por meta' => 'Bono por meta'];
 

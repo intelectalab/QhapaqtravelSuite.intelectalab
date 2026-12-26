@@ -60,7 +60,7 @@ export function TravelDocsTable({ data }: { data: TravelDocList }) {
         </span>
       ),
     },
-    { id: "pax", header: "Pax", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.passengers}</span> },
+    { id: "pax", header: "Pasajeros", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.passengers}</span> },
     { id: "owner", header: "Asesor", wideOnly: true, cell: (row) => <span className="text-[13px]">{row.owner}</span> },
     { id: "trip", header: "Viaje", cell: (row) => (<span><DateRange from={row.travel_from} to={row.travel_to} /><span className="block text-xs text-fg-3">{row.days_to_travel > 0 ? `Sale en ${row.days_to_travel} días` : row.days_to_travel === 0 ? "Sale hoy" : "En curso o terminado"}</span></span>) },
     { id: "progress", header: "Documentos", cell: (row) => <Meter value={row.documents.complete} total={row.documents.total} tone={row.progress === 100 ? "ok" : row.documents.observed > 0 ? "bad" : "warn"} label={`${row.documents.received} por revisar · ${row.documents.pending} pendientes · ${row.documents.observed} observados`} /> },

@@ -23,7 +23,7 @@ function segSignupBody(array $overrides = []): array
         'business_type' => 'Operador turístico',
         'doc_type' => 'factura',
         'accept_terms' => true,
-        'terms_version' => 'TYC-2026.1',
+        'terms_version' => '0.9',
         'marketing_consent' => true,
         'utm' => ['source' => 'google', 'campaign' => 'agencias-cusco'],
     ], ...$overrides];
@@ -175,4 +175,12 @@ it('el Super Admin ve las altas de la landing con su estado, origen y embudo', f
         ->and($row['campaign'])->toBe('agencias-cusco')
         ->and($data['kpis']['trials'])->toBeGreaterThanOrEqual(1)
         ->and($data['funnel'])->toHaveCount(4);
+});
+
+it('el alta guarda la versión legal vigente y rechaza una que ya cambió', function () {
+    expect($this->postJson('/api/v1/public/signups', segSignupBody(['terms_version' => '0.1']), critical()))->toBeApiError(409, 'LND-LEG-04');
+    expect($this->postJson('/api/v1/public/signups', segSignupBody(['privacy_version' => '0.1']), critical()))->toBeApiError(409, 'LND-LEG-04');
+
+    $signup = json_decode((string) DB::connection('pgsql_platform')->table('tenants')->where('code', segSignup()['tenant'])->value('settings'), true)['signup'];
+    expect($signup)->toMatchArray(['terms_version' => '0.9', 'privacy_version' => '0.9']);
 });

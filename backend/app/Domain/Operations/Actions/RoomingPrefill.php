@@ -28,13 +28,13 @@ final class RoomingPrefill
             ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'Elige una reserva.');
 
         if (in_array($reservation->status, ['cancelada', 'completada', 'borrador'], true)) {
-            throw ApiException::unprocessable('OPS-BR-36', 'La reserva no admite rooming list en su estado actual.');
+            throw ApiException::unprocessable('OPS-BR-36', 'La reserva no admite lista de habitaciones en su estado actual.');
         }
 
         $legs = $this->pending($reservation->id);
 
         if ($legs->isEmpty()) {
-            throw ApiException::conflict('OPS-V21-02', $this->legs($reservation->id)->isEmpty() ? 'La reserva web no trae alojamiento para prellenar.' : 'Las rooming lists de esta reserva ya existen.');
+            throw ApiException::conflict('OPS-V21-02', $this->legs($reservation->id)->isEmpty() ? 'La reserva web no trae alojamiento para prellenar.' : 'Las listas de habitaciones de esta reserva ya existen.');
         }
 
         $passengers = DB::table('booking_passengers')->where('reservation_id', $reservation->id)->orderBy('seq')->get(['id', 'pax_type']);

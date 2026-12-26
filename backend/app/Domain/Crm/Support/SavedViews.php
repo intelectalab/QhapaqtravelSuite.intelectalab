@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 final class SavedViews
 {
-    public const LISTS = ['leads' => 'Leads', 'opportunities' => 'Oportunidades', 'activities' => 'Actividades'];
+    public const LISTS = ['leads' => 'Consultas', 'opportunities' => 'Oportunidades', 'activities' => 'Actividades'];
 
     public const SCOPES = ['private' => 'Solo para mí', 'team' => 'Compartida con el equipo'];
 
@@ -24,10 +24,10 @@ final class SavedViews
 
     public const FACTORY = [
         'leads' => [
-            'mis-sin-contacto' => ['name' => 'Mis leads sin primer contacto', 'query' => ['filters' => ['owner' => self::ME, 'status' => 'nuevo'], 'sortId' => 'received', 'sortDir' => 'asc']],
-            'hoy' => ['name' => 'Leads que entraron hoy', 'query' => ['metric' => 'today', 'sortId' => 'received', 'sortDir' => 'desc']],
+            'mis-sin-contacto' => ['name' => 'Mis consultas sin primer contacto', 'query' => ['filters' => ['owner' => self::ME, 'status' => 'nuevo'], 'sortId' => 'received', 'sortDir' => 'asc']],
+            'hoy' => ['name' => 'Consultas que entraron hoy', 'query' => ['metric' => 'today', 'sortId' => 'received', 'sortDir' => 'desc']],
             'mayor-intencion' => ['name' => 'Mayor intención de compra', 'query' => ['filters' => ['open' => 'abierto'], 'sortId' => 'intent', 'sortDir' => 'desc']],
-            'sin-clasificar' => ['name' => 'Leads sin clasificar', 'query' => ['metric' => 'unclassified']],
+            'sin-clasificar' => ['name' => 'Consultas sin clasificar', 'query' => ['metric' => 'unclassified']],
         ],
         'opportunities' => [
             'cierran-semana' => ['name' => 'Oportunidades que cierran esta semana', 'query' => ['filters' => ['situation' => 'abierta', 'closing' => 'semana'], 'sortId' => 'close', 'sortDir' => 'asc']],
@@ -244,7 +244,7 @@ final class SavedViews
     private function assertList(string $list): void
     {
         if (! array_key_exists($list, self::LISTS)) {
-            throw ApiException::unprocessable('CRM-VIEW', 'Elige leads, oportunidades o actividades.');
+            throw ApiException::unprocessable('CRM-VIEW', 'Elige consultas, oportunidades o actividades.');
         }
     }
 

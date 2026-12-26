@@ -8,6 +8,7 @@ use App\Domain\Admin\Support\Branding;
 use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Iam\Support\RoleExperience;
+use App\Domain\Iam\Support\UserPreferences;
 use App\Domain\Platform\Support\ReadOnlyWindow;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Http\Request;
@@ -46,6 +47,7 @@ final class MeResource extends JsonResource
                 'timezone' => $tenant->timezone,
                 'branding' => app(Branding::class)->current(),
             ],
+            'preferences' => UserPreferences::present($user),
             'read_only' => ReadOnlyWindow::state((string) $tenant->getKey()),
             'permissions' => $user->getAllPermissions()->pluck('name')->sort()->values(),
         ];

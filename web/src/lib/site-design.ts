@@ -637,7 +637,7 @@ export const TEXT_GROUPS: { title: string; hint: string; keys: { key: string; la
   },
   {
     title: "Nosotros",
-    hint: "El encabezado de la página Nosotros y los títulos de sus bloques. El texto principal se escribe en el CMS.",
+    hint: "El encabezado de la página Nosotros y los títulos de sus bloques. El texto principal se escribe en Páginas del sitio.",
     keys: [
       { key: "about.eyebrow", label: "Etiqueta" },
       { key: "about.title", label: "Título" },

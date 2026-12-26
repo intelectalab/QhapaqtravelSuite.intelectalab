@@ -70,7 +70,7 @@ export function RecalculateCommissionAction({ code, lockVersion, status, summary
 }
 
 const CONDITIONS = [
-  { value: "directo_ecommerce", label: "Venta directa y e-commerce" },
+  { value: "directo_ecommerce", label: "Venta directa y tienda en línea" },
   { value: "corporativo_grupos", label: "Corporativo y grupos" },
   { value: "b2b_convenio", label: "Agencia B2B con convenio" },
 ];
@@ -175,10 +175,8 @@ export function CommissionsTable({ data }: { data: CommissionsOverview }) {
       mobile: "hidden",
       align: "right",
       cell: (row) => (
-        <RowActions>
+        <RowActions main={(can.approve && row.status === "calculada" && <ApproveCommissionAction row={row} />) || (can.operate && row.status === "aprobada" && <PayCommissionAction row={row} />)}>
           <RowIcon tone="view" label="Ver comisión" href={`/finanzas/comisiones/${row.code}`} />
-          {can.approve && row.status === "calculada" && <ApproveCommissionAction row={row} />}
-          {can.operate && row.status === "aprobada" && <PayCommissionAction row={row} />}
           {can.operate && row.reservation && (row.status === "calculada" || row.status === "aprobada") && <RecalculateCommissionAction code={row.code} lockVersion={row.lock_version} status={row.status} summary={commissionSummary(row)} />}
           {can.approve && (row.status === "calculada" ? <AnnulCommissionAction row={row} /> : <RowIcon tone="delete" label="Anular" icon={<Ban size={15} />} disabledHint={`Una comisión ${statusLabel(row.status).toLowerCase()} se ajusta en el siguiente periodo`} />)}
         </RowActions>

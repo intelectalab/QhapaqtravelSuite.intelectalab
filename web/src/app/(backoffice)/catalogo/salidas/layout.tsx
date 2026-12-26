@@ -18,7 +18,7 @@ export default async function SalidasLayout({ children }: { children: ReactNode 
       <PageHeader
         title="Salidas y disponibilidad"
         subtitle="Fechas programadas con su capacidad, lo vendido, lo retenido y lo que queda libre."
-        info={<InfoTip>Libres = capacidad − vendidos − bloqueos en hold. Las reservas confirmadas suman a vendidos y una salida abierta pasa sola a completa cuando se llena.</InfoTip>}
+        info={<InfoTip>Libres = capacidad − vendidos − cupos separados. Las reservas confirmadas suman a vendidos y una salida abierta pasa sola a completa cuando se llena.</InfoTip>}
         actions={
           <>
             {availability?.can.manage_holds && expired > 0 && <ExpireHoldsAction count={expired} />}
@@ -34,7 +34,7 @@ export default async function SalidasLayout({ children }: { children: ReactNode 
           { href: "/catalogo/salidas/calendario", label: "Calendario" },
           ...(availability
             ? [
-                { href: "/catalogo/salidas/holds", label: "Holds de disponibilidad" },
+                { href: "/catalogo/salidas/holds", label: "Cupos separados" },
                 { href: "/catalogo/salidas/rangos", label: "Rangos de venta" },
               ]
             : []),

@@ -152,7 +152,7 @@ export function PendingChanges({ code, currency, changes, canApprove }: { code: 
                 {change.description}
                 {change.product ? ` · ${change.product}` : ""}
                 {change.service_date ? ` el ${formatDate(change.service_date)}` : ""}
-                {change.extra_pax ? ` · +${change.extra_pax} pax` : ""} · {amount >= 0 ? "+" : "−"}
+                {change.extra_pax ? ` · +${change.extra_pax} pasajeros` : ""} · {amount >= 0 ? "+" : "−"}
                 {formatMoney(Math.abs(amount), currency)} · pedida por {change.requested_by}
               </span>
             </span>

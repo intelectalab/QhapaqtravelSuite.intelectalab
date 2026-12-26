@@ -13,7 +13,7 @@ export const leadConversion = (statuses: string[]): LeadConversion => {
 
 export const leadConversionText = ({ total, valid, converted }: Pick<LeadConversion, "total" | "valid" | "converted">): string => {
   const duplicates = total - valid;
-  return `${converted} de ${valid} ${valid === 1 ? "lead" : "leads"} se convirtieron en cliente y oportunidad${duplicates > 0 ? ` · ${duplicates} ${duplicates === 1 ? "duplicado no cuenta" : "duplicados no cuentan"}` : ""}`;
+  return `${converted} de ${valid} ${valid === 1 ? "consulta" : "consultas"} se convirtieron en cliente y oportunidad${duplicates > 0 ? ` · ${duplicates} ${duplicates === 1 ? "duplicado no cuenta" : "duplicados no cuentan"}` : ""}`;
 };
 
 export interface ReportMonth {

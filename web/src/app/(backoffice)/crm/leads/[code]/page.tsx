@@ -7,10 +7,10 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
-import { HeroBand, HeroChip, HeroPanel, Journey, SOFT_TINT, TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { RecordBand, RecordChip, RecordPanel, Journey, SOFT_TINT, TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatMoney, initials, shortName } from "@/lib/format";
-import { formatMinutes, INTENT_LEVEL, missingText, type LeadDetail } from "@/lib/leads";
+import { leadStatusLabel, formatMinutes, INTENT_LEVEL, missingText, type LeadDetail } from "@/lib/leads";
 import { ActivityCreateAction } from "@/features/activities/ActivityForms";
 import { RelatedActivities } from "@/features/activities/ActivityRow";
 import { RecordHistory } from "@/features/crm/RecordHistory";
@@ -39,20 +39,20 @@ function firstResponse(lead: LeadDetail) {
   if (lead.first_contact_at) {
     const from = new Date(lead.assigned_at ?? lead.created_at).getTime();
     const minutes = Math.max(0, (new Date(lead.first_contact_at).getTime() - from) / 60000);
-    return { value: formatMinutes(minutes), note: `Contactado el ${formatDateTime(lead.first_contact_at, false)}`, late: false };
+    return { value: formatMinutes(minutes), note: `Contactada el ${formatDateTime(lead.first_contact_at, false)}`, late: false };
   }
   if (lead.response_clock) return { value: clockStageLabel(lead.response_clock), note: clockSummary(lead.response_clock), late: lead.response_clock.late };
-  return { value: "—", note: "Sin reloj: el lead está cerrado", late: false };
+  return { value: "—", note: "Sin reloj: la consulta está cerrada", late: false };
 }
 
 function journey(lead: LeadDetail) {
   const order = ["nuevo", "contactado", "calificado", "convertido"];
   const reached = order.indexOf(lead.status);
   return [
-    { label: "Nuevo", at: lead.validated_at ?? lead.created_at, done: true },
-    { label: "Contactado", at: lead.first_contact_at, done: reached >= 1 },
-    { label: "Calificado", at: lead.bant?.qualified_at ?? null, done: reached >= 2 },
-    { label: "Convertido", at: lead.converted?.at ?? null, done: reached >= 3 },
+    { label: "Nueva", at: lead.validated_at ?? lead.created_at, done: true },
+    { label: "Contactada", at: lead.first_contact_at, done: reached >= 1 },
+    { label: "Calificada", at: lead.bant?.qualified_at ?? null, done: reached >= 2 },
+    { label: "Convertida", at: lead.converted?.at ?? null, done: reached >= 3 },
   ];
 }
 
@@ -60,7 +60,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
   const { code } = await params;
   const { editar } = await searchParams;
   const [found, catalogs, me, advisors, opportunityOptions, activityOptions] = await Promise.all([getLead(code), getCatalogs(), currentUser(), getAdvisors(), getOpportunityFormOptions(), getRelatedOptions()]);
-  if (isOutOfPortfolio(found)) return <ScopeDenied message={found.outOfPortfolio} back={{ href: "/crm/leads", label: "Ver mis leads" }} />;
+  if (isOutOfPortfolio(found)) return <ScopeDenied message={found.outOfPortfolio} back={{ href: "/crm/leads", label: "Ver mis consultas" }} />;
   const lead = found;
   const mine = lead.owner_id === null || lead.owner_id === me.id || me.permissions.includes("crm.records.reassign");
   const closed = lead.status === "descartado" || lead.status === "duplicado";
@@ -70,13 +70,13 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
   return (
     <ToneScope tone={closed ? "mute" : statusTone(lead.status)}>
       <PageHeader
-        back={{ href: "/crm/leads", label: "Leads" }}
+        back={{ href: "/crm/leads", label: "Consultas" }}
         jump={false}
-        leading={<span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-lg font-bold text-white shadow-[0_10px_24px_-12px_var(--tint)]">{initials(lead.name)}</span>}
+        leading={<RecordBadge>{initials(lead.name)}</RecordBadge>}
         title={lead.name}
         info={
           <span className="ml-2 flex-none">
-            <StatusBadge status={lead.status} primary />
+            <StatusBadge status={lead.status} label={leadStatusLabel(lead.status)} primary />
           </span>
         }
         subtitle={[lead.code, lead.company].filter(Boolean).join(" · ")}
@@ -87,37 +87,37 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
           </div>
         }
       />
-      <ConsultModeNotice permissions={["crm.leads.manage"]} what="gestionar leads" />
+      <ConsultModeNotice permissions={["crm.leads.manage"]} what="gestionar consultas" />
 
-      <HeroBand>
+      <RecordBand>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <div>
-            <p className="text-[13px] font-medium text-white/70">Interés</p>
-            <p className="mt-1 text-[32px] font-bold leading-tight tracking-[-0.03em]">
+            <p className="text-[13px] font-medium text-fg-2">Interés</p>
+            <p className="mt-1 text-[28px] font-bold leading-tight tracking-[-0.03em]">
               {lead.interest}
               {lead.destination ? ` · ${lead.destination}` : ""}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {lead.travel_date && <HeroChip icon={<CalendarDays size={14} />}>Viaja el {formatDate(lead.travel_date)}</HeroChip>}
-              {lead.pax > 0 && <HeroChip icon={<Users size={14} />}>{lead.pax} {lead.pax === 1 ? "pasajero" : "pasajeros"}</HeroChip>}
+              {lead.travel_date && <RecordChip icon={<CalendarDays size={14} />}>Viaja el {formatDate(lead.travel_date)}</RecordChip>}
+              {lead.pax > 0 && <RecordChip icon={<Users size={14} />}>{lead.pax} {lead.pax === 1 ? "pasajero" : "pasajeros"}</RecordChip>}
               {lead.product && (
                 <Link href={`/catalogo/productos/${encodeURIComponent(lead.product.code)}`} className="transition hover:brightness-110">
-                  <HeroChip icon={<Package size={14} />}>{lead.product.name}</HeroChip>
+                  <RecordChip icon={<Package size={14} />}>{lead.product.name}</RecordChip>
                 </Link>
               )}
-              <HeroChip icon={<Route size={14} />}>
+              <RecordChip icon={<Route size={14} />}>
                 {lead.source} · {lead.channel}
-              </HeroChip>
+              </RecordChip>
             </div>
           </div>
-          <HeroPanel solid>
-            <p className="mb-3.5 text-[13.5px] font-semibold text-fg">{closed ? statusLabel(lead.status) : "Recorrido del lead"}</p>
+          <RecordPanel solid>
+            <p className="mb-3.5 text-[13.5px] font-semibold text-fg">{closed ? leadStatusLabel(lead.status) : "Recorrido de la consulta"}</p>
             {closed ? (
               <p className="flex items-start gap-2 text-[13.5px] text-fg-2">
                 <CircleSlash size={16} className="mt-0.5 flex-none" />
                 {lead.status === "duplicado" && lead.duplicate_of ? (
                   <span>
-                    {lead.duplicate_of.type === "client" ? "Ya existe como cliente: " : "Duplicado del lead "}
+                    {lead.duplicate_of.type === "client" ? "Ya existe como cliente: " : "Duplicado de la consulta "}
                     <Link href={lead.duplicate_of.type === "client" ? `/crm/clientes/${lead.duplicate_of.code}` : `/crm/leads/${lead.duplicate_of.code}`} className="font-semibold text-fg hover:underline">
                       {lead.duplicate_of.name} ({lead.duplicate_of.code})
                     </Link>
@@ -125,7 +125,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
                   </span>
                 ) : (
                   <span>
-                    {["Se descartó", lead.discarded_from ? `estando en ${statusLabel(lead.discarded_from)}` : null, lead.discarded_at ? `el ${formatDate(lead.discarded_at)}` : null].filter(Boolean).join(" ")}
+                    {["Se descartó", lead.discarded_from ? `estando en ${leadStatusLabel(lead.discarded_from)}` : null, lead.discarded_at ? `el ${formatDate(lead.discarded_at)}` : null].filter(Boolean).join(" ")}
                     {lead.discard_reason ? (
                       <>
                         {": "}
@@ -139,9 +139,9 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
             ) : (
               <Journey steps={steps} formatAt={(iso) => formatDateTime(iso, false)} />
             )}
-          </HeroPanel>
+          </RecordPanel>
         </div>
-      </HeroBand>
+      </RecordBand>
 
       <LeadDuplicates lead={lead} canAct={mine} />
 
@@ -163,14 +163,14 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
           info={<p>Qué tan cerca está de comprar: cuándo viaja, cuántos son, si ya es cliente, el ticket típico del destino y la fuente. Ordena la cola comercial; el detalle está en «Por qué tiene esta intención».</p>}
         />
         {lead.bant ? (
-          <TintTile icon={Target} label="Puntaje BANT" value={`${lead.score} / 100`} note={lead.score >= 50 ? "Alcanza para calificar" : "No alcanza para calificar"} info={<p>Suma de las cuatro respuestas BANT de la última calificación. Desde 50 el lead puede pasar a calificado. Una fusión conserva el puntaje más alto.</p>} />
+          <TintTile icon={Target} label="Puntaje de calificación" value={`${lead.score} / 100`} note={lead.score >= 50 ? "Alcanza para calificar" : "No alcanza para calificar"} info={<p>Suma de las cuatro respuestas de la última calificación. Desde 50 la consulta puede pasar a calificada. Una fusión conserva el puntaje más alto.</p>} />
         ) : (
           <TintTile
             icon={Target}
             label="Calidad del dato"
             value={`${lead.quality} / 70`}
             note={lead.quality >= 55 ? "Registro completo" : lead.quality >= 40 ? "Faltan algunos datos" : "Difícil de trabajar"}
-            info={<p>Qué tan completo está el registro: correo, teléfono, fecha, pasajeros y empresa. No dice si comprará: eso lo mide la intención. Antes de la calificación BANT es también el puntaje con el que se puede marcar calificado (50 o más).</p>}
+            info={<p>Qué tan completo está el registro: correo, teléfono, fecha, pasajeros y empresa. No dice si comprará: eso lo mide la intención. Antes de la calificación es también el puntaje con el que se puede marcar como calificada (50 o más).</p>}
           />
         )}
         <TintTile
@@ -178,7 +178,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
           label="Primera respuesta"
           value={<span className={cn("text-[16px]", response.late && "text-bad")}>{response.value}</span>}
           note={response.note}
-          info={<p>Minutos desde que se asignó hasta el primer contacto con el cliente: una llamada, mensaje, correo o reunión registrados. Si nadie lo ha despachado, cuenta el plazo para asignarlo. Los plazos se cambian en Leads › Ajustes.</p>}
+          info={<p>Minutos desde que se asignó hasta el primer contacto con el cliente: una llamada, mensaje, correo o reunión registrados. Si nadie la ha tomado, cuenta el plazo para asignarla. Los plazos se cambian en Consultas › Ajustes.</p>}
         />
       </section>
 
@@ -203,7 +203,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/crm
           </div>
         </Card>
         <LeadIntentCard intent={lead.intent} />
-        <AttributionCard attribution={lead.attribution} note="La oportunidad y la reserva que nazcan de este lead lo heredan, y Reportes › Campañas suma su ingreso." />
+        <AttributionCard attribution={lead.attribution} note="La oportunidad y la reserva que nazcan de esta consulta lo heredan, y Reportes › Campañas suma su ingreso." />
 
         <Card>
           {lead.converted ? (
@@ -276,7 +276,7 @@ const BANT_ROWS = [
 function BantCard({ bant }: { bant: NonNullable<LeadDetail["bant"]> }) {
   return (
     <Card>
-      <TintCardTitle icon={Gauge} title="Calificación BANT" aside={<span className="text-[12.5px] text-fg-3">{formatDateTime(bant.qualified_at, false)}{bant.qualified_by ? ` · ${shortName(bant.qualified_by)}` : ""}</span>} />
+      <TintCardTitle icon={Gauge} title="Calificación" aside={<span className="text-[12.5px] text-fg-3">{formatDateTime(bant.qualified_at, false)}{bant.qualified_by ? ` · ${shortName(bant.qualified_by)}` : ""}</span>} />
       <ul className="flex flex-col gap-2.5">
         {BANT_ROWS.map((row) => (
           <li key={row.key} className="group grid grid-cols-[96px_1fr_32px] items-center gap-3 text-[13px]">

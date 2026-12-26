@@ -16,6 +16,7 @@ export interface Option {
 }
 
 export interface AuditEntry {
+  id?: string;
   code: number;
   at: string;
   entity: string;

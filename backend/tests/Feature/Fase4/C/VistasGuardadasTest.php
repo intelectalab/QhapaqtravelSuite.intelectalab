@@ -11,7 +11,7 @@ it('trae vistas de fábrica en las tres listas', function () {
     actingAsSeed('U03');
 
     $leads = f4cVistas($this);
-    expect(collect($leads['views'])->pluck('name')->all())->toContain('Mis leads sin primer contacto', 'Leads que entraron hoy', 'Leads sin clasificar')
+    expect(collect($leads['views'])->pluck('name')->all())->toContain('Mis consultas sin primer contacto', 'Consultas que entraron hoy', 'Consultas sin clasificar')
         ->and($leads['default'])->toBeNull()
         ->and(collect($leads['views'])->firstWhere('key', 'fabrica:mis-sin-contacto')['query']['filters'])->toBe(['owner' => '__me', 'status' => 'nuevo'])
         ->and(collect(f4cVistas($this, 'opportunities')['views'])->pluck('name'))->toContain('Oportunidades que cierran esta semana')
@@ -36,7 +36,7 @@ it('un asesor guarda un filtro con nombre, lo marca por defecto y nadie más lo 
         ->and(f4cVistas($this)['default'])->toBe($view['key']);
 
     expect($this->postJson('/api/v1/crm/saved-views', ['list' => 'leads', 'name' => 'mis referidos de la semana'], critical()))->toBeApiError(409, 'CRM-VIEW-NAME');
-    expect($this->postJson('/api/v1/crm/saved-views', ['list' => 'leads', 'name' => 'Leads que entraron hoy'], critical()))->toBeApiError(409, 'CRM-VIEW-NAME');
+    expect($this->postJson('/api/v1/crm/saved-views', ['list' => 'leads', 'name' => 'Consultas que entraron hoy'], critical()))->toBeApiError(409, 'CRM-VIEW-NAME');
 
     $this->patchJson("/api/v1/crm/saved-views/{$view['id']}", ['name' => 'Referidos', 'lock_version' => 0], critical())->assertOk()->assertJsonPath('data.name', 'Referidos');
     expect($this->patchJson("/api/v1/crm/saved-views/{$view['id']}", ['name' => 'Otro', 'lock_version' => 0], critical()))->toBeApiError(409, 'VERSION_CONFLICT');

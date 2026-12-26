@@ -1,9 +1,11 @@
 "use client";
 
 import { Download, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { ActionPlaceContext } from "@/components/table/place";
 import { cn } from "@/lib/cn";
 import { Button } from "./Button";
+import { toast } from "./Toast";
 
 interface DownloadButtonProps {
   href: string;
@@ -28,6 +30,10 @@ function fileNameFrom(disposition: string | null): string | null {
 export function DownloadButton({ href, label = "Descargar PDF", pendingLabel = "Preparando…", variant = "secondary", size = "md", iconOnly = false, iconOnlyOnMobile = false, className, testId }: DownloadButtonProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const place = useContext(ActionPlaceContext);
+  const main = place === "main";
+  const text = main && /^Descargar [A-Z]+-/.test(label) ? "Descargar" : label;
+  const fail = (message: string) => (place === "menu" ? void toast(message, "bad") : setError(message));
 
   useEffect(() => {
     if (!error) return;
@@ -42,7 +48,7 @@ export function DownloadButton({ href, label = "Descargar PDF", pendingLabel = "
       const response = await fetch(href, { cache: "no-store" });
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { message?: string } | null;
-        setError(payload?.message ?? "No pudimos descargar el documento.");
+        fail(payload?.message ?? "No pudimos descargar el documento.");
         return;
       }
       const url = URL.createObjectURL(await response.blob());
@@ -54,7 +60,7 @@ export function DownloadButton({ href, label = "Descargar PDF", pendingLabel = "
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch {
-      setError("No pudimos conectar con el servidor. Inténtalo de nuevo.");
+      fail("No pudimos conectar con el servidor. Inténtalo de nuevo.");
     } finally {
       setPending(false);
     }
@@ -63,18 +69,19 @@ export function DownloadButton({ href, label = "Descargar PDF", pendingLabel = "
   return (
     <span className={cn("relative inline-flex", className)}>
       <Button
-        variant={variant}
+        variant={main ? "secondary" : variant}
         size={size}
-        iconOnly={iconOnly}
+        iconOnly={iconOnly && !main}
         iconOnlyOnMobile={iconOnlyOnMobile}
         label={label}
         data-testid={testId}
+        aria-label={main ? label : undefined}
         aria-busy={pending}
         disabled={pending}
         onClick={download}
         icon={pending ? <LoaderCircle size={size === "sm" ? 14 : 16} className="animate-spin" /> : <Download size={size === "sm" ? 14 : 16} />}
       >
-        {pending ? pendingLabel : label}
+        {pending ? pendingLabel : text}
       </Button>
       {error && (
         <span role="alert" className="absolute right-0 top-full z-10 mt-1.5 w-max max-w-[280px] rounded-[10px] border border-[color-mix(in_srgb,var(--bad)_30%,transparent)] bg-surface px-3 py-2 text-left text-[12px] leading-snug text-bad shadow-card">

@@ -306,7 +306,7 @@ function ConvertForm({ booking, clients }: { booking: OtaBooking; clients: Optio
             <p className="font-semibold">{booking.product?.name ?? "Sin mapeo"}</p>
             <p className="mt-0.5 text-fg-3">
               {booking.connection.ota_label} · {booking.travel_date ? formatDate(booking.travel_date) : "Sin fecha"}
-              {booking.pax ? ` · ${booking.pax} pax` : ""}
+              {booking.pax ? ` · ${booking.pax} pasajeros` : ""}
             </p>
           </div>
           <dl className="grid grid-cols-3 gap-2 text-center">
@@ -377,7 +377,7 @@ function BookingsTable({ bookings, overview }: { bookings: OtaBooking[]; overvie
       columns={[
         { id: "ref", header: "Referencia", mobile: "title", cell: (booking) => <div><p className="font-mono font-semibold">{booking.ota_booking_ref}</p><p className="text-[12px] text-fg-3">{booking.connection.ota_label}</p></div> },
         { id: "product", header: "Producto", cell: (booking) => <span className="text-[13px]">{booking.product?.name ?? "Sin mapeo"}</span> },
-        { id: "travel", header: "Viaje", cell: (booking) => <span className="text-[13px] text-fg-2">{booking.travel_date ? formatDate(booking.travel_date) : "—"}{booking.pax ? ` · ${booking.pax} pax` : ""}</span> },
+        { id: "travel", header: "Viaje", cell: (booking) => <span className="text-[13px] text-fg-2">{booking.travel_date ? formatDate(booking.travel_date) : "—"}{booking.pax ? ` · ${booking.pax} pasajeros` : ""}</span> },
         { id: "amount", header: "Monto", align: "right", cell: (booking) => (booking.gross_amount ? <span className="text-[13px] font-semibold">{formatMoney(booking.gross_amount, booking.currency ?? "USD")}</span> : <span className="text-fg-3">—</span>) },
         {
           id: "status",

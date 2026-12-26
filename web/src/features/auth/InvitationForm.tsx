@@ -25,11 +25,11 @@ export function InvitationForm({ action: submit, token, name, email, agency, por
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-t2/15 text-t2 motion-safe:animate-[pop-in_420ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]">
+      <span className="grid h-12 w-12 place-items-center rounded-[6px] bg-t2/15 text-t2 motion-safe:animate-[pop-in_420ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]">
         <PartyPopper size={24} />
       </span>
       <div className="mb-2">
-        <h2 className="text-[28px] font-bold tracking-[-0.035em]">Hola, {name.split(" ")[0]}</h2>
+        <h1 className="text-[27px] text-title">Hola, {name.split(" ")[0]}</h1>
         <p className="mt-1.5 text-fg-3">
           {role ? (
             <>
@@ -50,13 +50,13 @@ export function InvitationForm({ action: submit, token, name, email, agency, por
       <input type="hidden" name="token" value={token} />
       <TextField label="Contraseña" name="password" revealable autoComplete="new-password" required minLength={10} autoFocus hint="Al menos 10 caracteres, con letras y números." icon={<Lock size={17} />} />
       <TextField label="Repite la contraseña" name="password_confirmation" revealable autoComplete="new-password" required minLength={10} icon={<Lock size={17} />} />
-      <Button type="submit" variant="primary" disabled={pending} className="h-12 w-full text-[15px]">
+      <Button type="submit" variant="primary" disabled={pending} className="h-12 w-full text-[16px]">
         {pending ? "Un momento…" : portal ? "Activar mi portal" : "Activar mi cuenta"}
       </Button>
       {requireMfa ? (
-        <p className="text-center text-[12.5px] text-fg-3">Después te pediremos configurar la verificación en dos pasos.</p>
+        <p className="text-center text-[14px] text-fg-3">Después te pediremos configurar la verificación en dos pasos.</p>
       ) : portal ? (
-        <p className="text-center text-[12.5px] text-fg-3">Después inicias sesión con tu correo y esta contraseña, y entras directo a tu portal.</p>
+        <p className="text-center text-[14px] text-fg-3">Después inicias sesión con tu correo y esta contraseña, y entras directo a tu portal.</p>
       ) : null}
     </form>
   );

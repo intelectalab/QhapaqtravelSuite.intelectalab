@@ -1,12 +1,22 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { type AccessRequestState, SEARCH_MIN, type SearchHit, type SearchResult } from "@/lib/account";
+import type { PreferencesPatch } from "@/lib/preferences";
+import type { Realm } from "@/lib/realms";
 import { apiFetch } from "@/lib/server/api";
 
 export async function readAllNotifications(): Promise<number | null> {
   const result = await apiFetch<{ marked: number }>("/me/notifications/read-all", { method: "POST", body: {} });
   return result.ok && result.data ? result.data.marked : null;
+}
+
+export async function savePreferences(patch: PreferencesPatch, realm: Realm = "agency"): Promise<string | null> {
+  const result = await apiFetch(realm === "platform" ? "/platform/me/preferences" : "/me/preferences", { realm, method: "PATCH", body: patch, headers: { "Idempotency-Key": randomUUID() } });
+  if (result.ok) return null;
+  const firstError = result.error?.errors ? Object.values(result.error.errors)[0]?.[0] : undefined;
+  return firstError ?? result.error?.message ?? "No pudimos guardar tu cambio. Inténtalo de nuevo en unos segundos.";
 }
 
 export async function searchEverything(query: string, path?: string): Promise<SearchResult> {

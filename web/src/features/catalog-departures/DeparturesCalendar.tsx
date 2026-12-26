@@ -84,7 +84,7 @@ export function DeparturesCalendar({ overview, holds = [] }: { overview: Departu
                               type="button"
                               onClick={open}
                               style={toneStyle(occupancyTone(departure))}
-                              title={`${departure.product.name} · ${departure.time} · ${departure.sold} vendidos, ${departure.held} en hold de ${departure.capacity}`}
+                              title={`${departure.product.name} · ${departure.time} · ${departure.sold} vendidos, ${departure.held} separados de ${departure.capacity}`}
                               className="flex w-full items-center justify-between gap-1 rounded-md bg-[color-mix(in_srgb,var(--tint)_14%,var(--surface))] px-1.5 py-1 text-left text-[11px] font-semibold transition hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--tint)_24%,var(--surface))]"
                             >
                               <span className="min-w-0 truncate">{departure.time} {departure.product.name}</span>

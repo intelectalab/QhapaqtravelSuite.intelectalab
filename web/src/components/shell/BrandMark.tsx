@@ -14,6 +14,10 @@ export function ProductProvider({ product, children }: { product: ProductBrand; 
   return <ProductContext.Provider value={product}>{children}</ProductContext.Provider>;
 }
 
+export function useLogoMark() {
+  return useContext(LogoContext);
+}
+
 export function useProduct() {
   return useContext(ProductContext);
 }

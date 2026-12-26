@@ -146,7 +146,7 @@ function ApprovalTable({ rows, screen, overview, csv, decided = false }: { rows:
     { id: "rejected", label: "Rechazadas", icon: <CircleX size={19} />, matches: (row) => row.status === "rechazada", info: <p>Solicitudes de esta lista que fueron rechazadas.</p> },
   ];
   const openMetrics: MetricFilter<ApprovalItem>[] = [
-    { id: "overdue", label: "Vencidas", icon: <AlarmClock size={19} />, note: "Plazo de respuesta vencido", info: <p>Solicitudes pendientes cuyo plazo de respuesta (SLA de la regla de aprobación) ya venció.</p>, matches: (row) => row.sla === "overdue" },
+    { id: "overdue", label: "Vencidas", icon: <AlarmClock size={19} />, note: "Plazo de respuesta vencido", info: <p>Solicitudes pendientes cuyo plazo de respuesta, según la regla de aprobación, ya venció.</p>, matches: (row) => row.sla === "overdue" },
     { id: "warning", label: "Por vencer", icon: <Hourglass size={19} />, matches: (row) => row.sla === "warning", info: <p>Solicitudes pendientes a las que les quedan 4 horas o menos de plazo de respuesta.</p> },
     { id: "decide", label: "Puedo decidir", icon: <ShieldCheck size={19} />, matches: (row) => row.can_decide, info: <p>Solicitudes pendientes que puedes aprobar o rechazar con tus permisos.</p> },
     { id: "answer", label: "Consultas por responder", icon: <MessageSquareReply size={19} />, matches: (row) => row.can_answer, info: <p>Solicitudes con una consulta de quien aprueba que espera tu respuesta.</p> },

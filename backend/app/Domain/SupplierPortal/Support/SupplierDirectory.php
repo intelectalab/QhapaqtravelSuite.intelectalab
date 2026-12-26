@@ -377,7 +377,7 @@ final class SupplierDirectory
 
         $rooming = $this->operations->pendingRooming($account);
         if ($rooming > 0) {
-            $alerts[] = ['kind' => 'rooming', 'tone' => 'warn', 'title' => $rooming === 1 ? 'Una rooming list espera tu respuesta' : "{$rooming} rooming lists esperan tu respuesta", 'detail' => 'Acusa recibo y confirma las habitaciones para que la agencia cierre la distribución.', 'href' => '/proveedor/rooming'];
+            $alerts[] = ['kind' => 'rooming', 'tone' => 'warn', 'title' => $rooming === 1 ? 'Una lista de habitaciones espera tu respuesta' : "{$rooming} listas de habitaciones esperan tu respuesta", 'detail' => 'Acusa recibo y confirma las habitaciones para que la agencia cierre la distribución.', 'href' => '/proveedor/rooming'];
         }
 
         $withoutInvoice = $open->where('can_invoice', true);

@@ -338,7 +338,7 @@ it('sin consulta del RUC la agencia se inscribe declarando su razón social y do
     require_once __DIR__.'/../Fase3/Seguimiento/SeguimientoHelpers.php';
     segCleanSlate();
     idpEnforceReal();
-    $body = ['plan' => 'starter', 'cycle' => 'prueba', 'admin_name' => 'Lucía Quispe', 'email' => 'lucia@andesnuevos.pe', 'password' => 'Machu-Picchu-2026', 'commercial_name' => 'Andes Nuevos', 'ruc' => segRuc('2060777111'), 'city' => 'Cusco', 'business_type' => 'Operador turístico', 'doc_type' => 'factura', 'accept_terms' => true, 'terms_version' => 'TYC-2026.1'];
+    $body = ['plan' => 'starter', 'cycle' => 'prueba', 'admin_name' => 'Lucía Quispe', 'email' => 'lucia@andesnuevos.pe', 'password' => 'Machu-Picchu-2026', 'commercial_name' => 'Andes Nuevos', 'ruc' => segRuc('2060777111'), 'city' => 'Cusco', 'business_type' => 'Operador turístico', 'doc_type' => 'factura', 'accept_terms' => true, 'terms_version' => '0.9'];
 
     expect($this->postJson('/api/v1/public/signups', $body, critical()))->toBeApiError(422, 'VALIDATION_ERROR');
     $this->postJson('/api/v1/public/signups', [...$body, 'ruc' => '20601234560', 'legal_name' => 'Andes Nuevos S.A.C.', 'fiscal_address' => 'Av. El Sol 120, Cusco'], critical())->assertStatus(422);

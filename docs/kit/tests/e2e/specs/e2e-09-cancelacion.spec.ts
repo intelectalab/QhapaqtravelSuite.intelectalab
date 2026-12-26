@@ -16,6 +16,7 @@ test.describe('E2E-09 · Cancelación con penalidad @fase1 @e2e09', () => {
 
     const mgr = await pageAs('manager');
     await mgr.goto(R.reservation(E2E09.reservation));
+    await mgr.getByTestId(T.moreActions).click();
     await mgr.getByTestId(T.reservationCancel).click();
 
     await expect(mgr.getByTestId(T.cancellationPenalty)).toHaveAttribute('data-amount', preview.penalty);

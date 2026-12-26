@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { TintTile } from "@/components/ui/Tinted";
 import { EmptyLine, PortalTitle, RISE, rise } from "@/features/portal/PortalUi";
 import { cn } from "@/lib/cn";
-import { capitalize, monthName } from "@/lib/format";
+import { capitalize, monthName, plural } from "@/lib/format";
 import type { SupplierCalendar, SupplierRequest } from "@/lib/supplier-portal";
 import { toneStyle } from "@/lib/tone";
 import { KindIcon, RequestItem } from "./SupplierUi";
@@ -34,7 +34,7 @@ function cells(month: string): (string | null)[] {
 
 function Chip({ row }: { row: SupplierRequest }) {
   return (
-    <Link href={`/proveedor/solicitudes/${row.code}`} style={toneStyle(row.status === "completado" ? "t1" : "ok")} title={`${row.service} · ${row.holder} · ${row.pax} pax`} className="group flex items-center gap-1.5 truncate rounded-[8px] bg-[color-mix(in_srgb,var(--tint)_12%,var(--surface))] px-1.5 py-1 text-[11.5px] font-semibold text-[var(--tint)] transition hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--tint)_20%,var(--surface))]">
+    <Link href={`/proveedor/solicitudes/${row.code}`} style={toneStyle(row.status === "completado" ? "t1" : "ok")} title={`${row.service} · ${row.holder} · ${plural(row.pax, "pasajero", "pasajeros")}`} className="group flex items-center gap-1.5 truncate rounded-[8px] bg-[color-mix(in_srgb,var(--tint)_12%,var(--surface))] px-1.5 py-1 text-[11.5px] font-semibold text-[var(--tint)] transition hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--tint)_20%,var(--surface))]">
       <KindIcon kind={row.kind} size={12} />
       <span className="truncate">
         {row.time ?? ""} {row.holder.replace(/^(Grupo|Titular): /, "")}

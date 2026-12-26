@@ -6,7 +6,7 @@ import { cache } from "react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { SOFT_TINT, TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { SOFT_TINT, TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { AttentionAction, ContactAction, RequestDocsAction } from "@/features/operations/TravelDocActions";
 import { DocumentActions } from "@/features/operations/TravelDocs";
 import { cn } from "@/lib/cn";
@@ -39,9 +39,9 @@ export default async function DocumentosReservaPage({ params }: PageProps<"/oper
         back={{ href: "/operaciones/documentos-viaje", label: "Documentos de viaje" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <FileCheck2 size={24} />
-          </span>
+          </RecordBadge>
         }
         title={data.title}
         info={

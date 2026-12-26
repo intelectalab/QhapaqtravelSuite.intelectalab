@@ -9,7 +9,7 @@ final class RoleProfiles
     public const DATA_SCOPES = [
         'tenant_admin' => 'Toda la agencia.',
         'manager' => 'Todo el equipo, con filtros por asesor y sede.',
-        'sales' => 'Su cartera: leads, oportunidades, cotizaciones y reservas propias.',
+        'sales' => 'Su cartera: consultas, oportunidades, cotizaciones y reservas propias.',
         'operations' => 'Reservas en ejecución y proveedores de la agencia; ve costos, no márgenes.',
         'finance' => 'La información financiera de toda la agencia.',
         'accounting' => 'Comprobantes, cobros y pagos de la agencia; los pagos, en lectura.',

@@ -5,7 +5,7 @@ import { BrandTabs } from "@/features/vitrina/SiteBrand";
 import { getResource } from "@/lib/server/resource";
 import type { DomainsOverview, RedirectsOverview, SeoOverview } from "@/lib/vitrina";
 
-export const metadata: Metadata = { title: "Dominio y SEO" };
+export const metadata: Metadata = { title: "Dominio y buscadores" };
 
 export default async function SiteBrandPage() {
   const [domains, seo, redirects] = await Promise.all([
@@ -15,13 +15,13 @@ export default async function SiteBrandPage() {
   ]);
 
   if (!domains || !seo || !redirects) {
-    return <PageHeader title="Dominio y SEO" subtitle="Tu rol no tiene acceso a esta sección." />;
+    return <PageHeader title="Dominio y buscadores" subtitle="Tu rol no tiene acceso a esta sección." />;
   }
 
   return (
     <>
       <PageHeader
-        title="Dominio y SEO"
+        title="Dominio y buscadores"
         subtitle="Tu sitio con tu dominio, certificado SSL automático, auditoría por página, redirecciones y sitemap."
         info={<InfoTip>Incluido en Enterprise; en Starter y Professional con el add-on «SEO y blog de aventuras». Un dominio pertenece a una sola agencia.</InfoTip>}
       />

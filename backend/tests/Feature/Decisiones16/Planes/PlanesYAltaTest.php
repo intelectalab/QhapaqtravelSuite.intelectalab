@@ -249,7 +249,7 @@ it('O7: el alta de la landing es solo con RUC y factura; no acepta boleta', func
         'city' => 'Puno',
         'business_type' => 'Operador turístico',
         'accept_terms' => true,
-        'terms_version' => 'TYC-2026.1',
+        'terms_version' => '0.9',
     ];
 
     expect($this->postJson('/api/v1/public/signups', [...$body, 'doc_type' => 'boleta'], critical()))->toBeApiError(422);

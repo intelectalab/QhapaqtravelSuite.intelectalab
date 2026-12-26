@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PricingChain, PricingRulesBoard } from "@/features/catalog-rates/PricingRules";
 import { getPricing } from "@/lib/server/catalog-board";
 
-export const metadata: Metadata = { title: "Reglas de pricing" };
+export const metadata: Metadata = { title: "Reglas de precio" };
 
 export default async function ReglasPage() {
   const pricing = await getPricing();

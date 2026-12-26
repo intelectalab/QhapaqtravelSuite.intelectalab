@@ -35,7 +35,7 @@ export function VisitTiles({ overview, conversionLabel = "Conversiones", showRev
     <TileGrid>
       <TintTile icon={Eye} label="Visitas" value={formatNumber(kpis.visits)} note={deltaNote(kpis.visits, previous?.visits, `${overview.period.days} días`)} info={<p>Visitas contadas sin cookies (hash diario, sin IP ni datos personales). Una visita termina tras 30 minutos sin actividad; se excluyen bots.</p>} />
       <TintTile icon={Users} label="Visitantes" value={formatNumber(kpis.visitors)} note={`${kpis.pages_per_visit.toLocaleString("es-PE")} páginas por visita`} info={<p>Personas distintas en el día, agregadas por página de entrada. El hash cambia cada día, así que no se sigue a nadie entre días.</p>} />
-      <TintTile icon={Target} label={conversionLabel} value={formatNumber(kpis.conversions)} note={`${formatPercent(kpis.conversion_rate, 2)} de las visitas`} info={<p>Conversiones registradas por el sitio (compras, leads y clics configurados) en el periodo, del agregado diario de visitas.</p>} />
+      <TintTile icon={Target} label={conversionLabel} value={formatNumber(kpis.conversions)} note={`${formatPercent(kpis.conversion_rate, 2)} de las visitas`} info={<p>Conversiones registradas por el sitio (compras, consultas y clics configurados) en el periodo, del agregado diario de visitas.</p>} />
       {showRevenue ? (
         <TintTile icon={Coins} label="Ingresos atribuidos" value={formatMoney(kpis.revenue)} note={`Rebote ${formatPercent(kpis.bounce_rate, 0)}`} info={<p>Valor de las conversiones con monto, en soles, del agregado diario. El rebote es la visita de una sola página sin interacción en 10 segundos.</p>} />
       ) : (

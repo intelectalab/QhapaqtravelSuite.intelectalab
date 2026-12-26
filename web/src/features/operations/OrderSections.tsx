@@ -119,7 +119,7 @@ export function ServicesSection({ order, editable }: { order: OrderDetail; edita
                         <>
                           {" · "}
                           <Link href={sharedHref(assignment.shared_departure.code)} className="font-semibold text-[var(--tint)] hover:underline">
-                            Salida compartida {assignment.shared_departure.code} · {assignment.shared_departure.passengers} pax
+                            Salida compartida {assignment.shared_departure.code} · {assignment.shared_departure.passengers} pasajeros
                           </Link>
                         </>
                       )}
@@ -248,18 +248,18 @@ export function RoomingSection({ order }: { order: OrderDetail }) {
   const canPrefill = order.can.rooming && order.lodging_pending.length > 0 && !["completada", "cancelada"].includes(order.status);
   return (
     <Card>
-      <TintCardTitle icon={BedDouble} title="Rooming" aside={<Link href="/operaciones/rooming" className="text-[12.5px] font-semibold text-[var(--tint)] hover:underline">Gestionar rooming</Link>} />
+      <TintCardTitle icon={BedDouble} title="Habitaciones" aside={<Link href="/operaciones/rooming" className="text-[12.5px] font-semibold text-[var(--tint)] hover:underline">Gestionar habitaciones</Link>} />
       {order.lodging_pending.length > 0 && (
         <div className={cn("mb-4 flex flex-wrap items-center gap-3 rounded-tile px-3.5 py-3", SOFT_TINT)}>
           <span className="min-w-0 flex-1 text-[13px]">
-            <b className="block font-semibold">La reserva web trae alojamiento sin rooming list</b>
+            <b className="block font-semibold">La reserva web trae alojamiento sin lista de habitaciones</b>
             <span className="text-fg-2">{order.lodging_pending.map((leg) => `${leg.city}: ${leg.rooms} hab. en ${leg.hotel} (${formatDate(leg.check_in).replace(/ \d{4}$/, "")} al ${formatDate(leg.check_out)})`).join(" · ")}</span>
           </span>
           {canPrefill && <RoomingPrefillAction reservation={order.reservation.code} legs={order.lodging_pending.length} />}
         </div>
       )}
       {order.rooming.length === 0 ? (
-        <p className="text-[13.5px] text-fg-3">La reserva no tiene listas de habitaciones. Créalas en Rooming cuando el viaje incluya hoteles.</p>
+        <p className="text-[13.5px] text-fg-3">La reserva no tiene listas de habitaciones. Créalas en Lista de habitaciones cuando el viaje incluya hoteles.</p>
       ) : (
         <MiniTable head={["Hotel", "Fechas", "Habitaciones", "Huéspedes", "Enviada", "Estado"]} align={["left", "left", "right", "right", "left", "left"]}>
           {order.rooming.map((list) => (
@@ -295,7 +295,7 @@ export function VouchersSection({ order, overview }: { order: OrderDetail; overv
         {order.vouchers.length === 0 ? (
           <p className="text-[13.5px] text-fg-3">Todavía no se emitieron vouchers. Se emiten cuando el proveedor confirma cada servicio.</p>
         ) : (
-          <MiniTable head={["Voucher", "Servicio", "Proveedor", "Pax", "Versión", "Estado", ""]} align={["left", "left", "left", "right", "right", "left", "right"]} minWidth={680}>
+          <MiniTable head={["Voucher", "Servicio", "Proveedor", "Pasajeros", "Versión", "Estado", ""]} align={["left", "left", "left", "right", "right", "left", "right"]} minWidth={680}>
             {order.vouchers.map((voucher) => (
               <tr key={voucher.code}>
                 <td className="font-mono text-xs">{voucher.code}</td>

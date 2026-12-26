@@ -555,10 +555,10 @@ function BannersForm({ studio }: { studio: StudioContext }) {
       <Card>
         <CardHeader title="Aviso superior" subtitle="La franja delgada sobre el menú, en todas las páginas del sitio." />
         <div className="grid gap-4">
-          <Segmented label="Qué mostrar" value={announcement.mode} options={data.catalog.announcement_modes.map((mode) => ({ ...mode, label: { cms: "Banner del CMS", propio: "Aviso propio", oculto: "Nada" }[mode.value] }))} onChange={(value) => change((draft) => void (draft.announcement.mode = value))} testId="site-announcement-mode" />
+          <Segmented label="Qué mostrar" value={announcement.mode} options={data.catalog.announcement_modes.map((mode) => ({ ...mode, label: { cms: "Banner de Páginas del sitio", propio: "Aviso propio", oculto: "Nada" }[mode.value] }))} onChange={(value) => change((draft) => void (draft.announcement.mode = value))} testId="site-announcement-mode" />
           {announcement.mode === "cms" && (
             <p className="text-[12.5px] text-fg-3">
-              Se muestra el banner vigente publicado para el canal Web en <Link href="/canales/cms" className="font-semibold text-accent">CMS</Link>. Si no hay ninguno, no aparece la franja.
+              Se muestra el banner vigente publicado para el canal Web en <Link href="/canales/cms" className="font-semibold text-accent">Páginas del sitio</Link>. Si no hay ninguno, no aparece la franja.
             </p>
           )}
           {announcement.mode === "propio" && (

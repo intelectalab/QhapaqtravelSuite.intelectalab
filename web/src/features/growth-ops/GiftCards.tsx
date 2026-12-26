@@ -117,8 +117,8 @@ export function GiftCardsTable({ rows, targets, kpis }: { rows: GiftCardRow[]; t
       mobile: "hidden",
       align: "right",
       cell: (row) => (
-        <RowActions>
-          {row.status === "activa" ? <RedeemCardAction row={row} targets={targets} /> : <RowIcon tone="edit" label="Canjear" icon={<HandCoins size={15} />} disabledHint={`El vale está ${row.status_label.toLowerCase()}`} />}
+        <RowActions main={row.status === "activa" && <RedeemCardAction row={row} targets={targets} />}>
+          {row.status !== "activa" && <RowIcon tone="edit" label="Canjear" icon={<HandCoins size={15} />} disabledHint={`El vale está ${row.status_label.toLowerCase()}`} />}
           {row.status === "activa" || row.status === "pendiente" ? <VoidCardAction row={row} /> : <RowIcon tone="delete" label="Anular" icon={<Ban size={15} />} disabledHint={`El vale está ${row.status_label.toLowerCase()}`} />}
         </RowActions>
       ),

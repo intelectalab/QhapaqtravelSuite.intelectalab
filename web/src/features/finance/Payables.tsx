@@ -153,12 +153,10 @@ const withoutInvoice = (row: PayableRow) => !closed(row) && row.supplier_invoice
 function PayableRowActions({ row, data }: { row: PayableRow; data: PayablesOverview }) {
   const { can, today, usd_rate: usdRate, options } = data;
   return (
-    <RowActions>
+    <RowActions main={(can.manage && !closed(row) && !row.approved && <ApprovePayableAction row={row} />) || (can.operate && !closed(row) && row.approved && <PayPayableAction row={row} methods={options.payout_methods} banks={options.bank_accounts} today={today} usdRate={usdRate} />)}>
       <RowIcon tone="view" label="Ver obligación" href={`/finanzas/proveedores/${row.code}`} />
       {can.manage && (closed(row) ? <RowIcon tone="edit" label="Editar" disabledHint={`La obligación está ${statusLabel(row.status).toLowerCase()}`} /> : <EditPayableAction row={row} data={data} />)}
-      {can.manage && !closed(row) && !row.approved && <ApprovePayableAction row={row} />}
       {can.operate && !closed(row) && row.approved && <SchedulePayableAction row={row} banks={options.bank_accounts} today={today} />}
-      {can.operate && !closed(row) && row.approved && <PayPayableAction row={row} methods={options.payout_methods} banks={options.bank_accounts} today={today} usdRate={usdRate} />}
       {can.manage && (closed(row) || row.paid > 0 ? <RowIcon tone="delete" label="Anular" icon={<Ban size={15} />} disabledHint={row.paid > 0 ? "Ya tiene pagos registrados" : `La obligación está ${statusLabel(row.status).toLowerCase()}`} /> : <CancelPayableAction row={row} />)}
     </RowActions>
   );

@@ -37,7 +37,7 @@ function ServiceCard({ service, index }: { service: OperatorService; index: numb
         </span>
       </div>
       <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11.5px]">
-        <span className="flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1"><Users size={12} /> {service.pax} pax</span>
+        <span className="flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1"><Users size={12} /> {service.pax} pasajeros</span>
         <span className="flex items-center gap-1 truncate rounded-lg bg-surface-2 px-2 py-1"><User size={12} /> {service.lead?.name.split(" ").slice(0, 2).join(" ") ?? "Sin titular"}</span>
         {service.vehicle && <span className="col-span-2 flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1"><Bus size={12} /> {service.vehicle}</span>}
         {(service.guide || service.driver) && <span className="col-span-2 flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1"><Users size={12} /> {[service.guide, service.driver].filter(Boolean).join(" · ")}</span>}
@@ -122,7 +122,7 @@ export function OperatorSide({ preview }: { preview: OperatorPreview }) {
                   <b className="block truncate text-[13px] font-semibold">{service.time ?? "—"} · {service.name}</b>
                   <span className="text-[12px] text-fg-3">{service.reservation}{service.confirmation ? ` · ${service.confirmation}` : ""}</span>
                 </span>
-                <span className="flex flex-none items-center gap-2">
+                <span className="flex flex-none items-center gap-2 max-sm:flex-wrap max-sm:flex-initial">
                   {service.order && (
                     <Link href={`/operaciones/ordenes/${encodeURIComponent(service.order)}`} className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11.5px] font-semibold text-link transition-colors hover:border-accent/50">
                       <ExternalLink size={12} /> Ver orden {service.order}

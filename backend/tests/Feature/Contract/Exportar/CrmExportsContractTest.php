@@ -30,7 +30,7 @@ it('exporta los leads en segundo plano, deja el archivo listo, lo audita y avisa
         ->and((int) $row->rows_count)->toBe($expected)
         ->and(Storage::disk('local')->exists($row->file_path))->toBeTrue()
         ->and(exportarAudited(['entity' => 'Exportación', 'entity_id' => $row->code, 'action' => 'solicitar']))->toBeTrue()
-        ->and(exportarAudited(['entity' => 'Exportación', 'entity_id' => $row->code, 'action' => 'exportar', 'after_value' => "{$expected} filas · CRM Leads · CSV"]))->toBeTrue()
+        ->and(exportarAudited(['entity' => 'Exportación', 'entity_id' => $row->code, 'action' => 'exportar', 'after_value' => "{$expected} filas · CRM Consultas · CSV"]))->toBeTrue()
         ->and(withinTenant(tenantA(), fn () => DB::table('notif_messages')->where(['event_code' => 'exportacion.lista', 'recipient_user_id' => $admin->getKey(), 'source_id' => $row->id])->exists()))->toBeTrue();
 
     $csv = Storage::disk('local')->get($row->file_path);

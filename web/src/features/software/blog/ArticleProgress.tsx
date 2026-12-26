@@ -100,35 +100,35 @@ export function ArticleOutline({ slug, outline, targetId, useful }: { slug: stri
   };
 
   return (
-    <nav aria-label="En este artículo" className="rounded-[20px] border border-line bg-surface p-5">
+    <nav aria-label="En este artículo" className="rounded-[6px] border border-line bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-bold text-fg">En este artículo</p>
-        <span className="font-mono text-[12px] text-fg-3">{progress} %</span>
+        <p className="text-[15px] font-semibold text-fg">En este artículo</p>
+        <span className="font-mono text-[14px] text-fg-3">{progress} %</span>
       </div>
       <span aria-hidden className="mt-3 block h-1.5 overflow-hidden rounded-full bg-surface-2">
-        <span className="brand-line block h-full origin-left rounded-full transition-transform duration-200" style={{ transform: `scaleX(${progress / 100})` }} />
+        <span className="brand-line block h-full origin-left rounded-full duration-200" style={{ transform: `scaleX(${progress / 100})` }} />
       </span>
       <ol className="mt-4 grid gap-0.5">
         {outline.map((item, index) => (
           <li key={item.id}>
-            <a href={`#${item.id}`} onClick={() => setActive(item.id)} aria-current={active === item.id ? "location" : undefined} className={cn("group flex gap-2.5 rounded-[10px] px-2 py-1.5 text-[13px] leading-snug transition", active === item.id ? "bg-surface-2 font-semibold text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}>
-              <span className={cn("font-mono text-[11.5px] leading-5", active === item.id ? "text-t3" : "text-fg-3")}>{String(index + 1).padStart(2, "0")}</span>
+            <a href={`#${item.id}`} onClick={() => setActive(item.id)} aria-current={active === item.id ? "location" : undefined} className={cn("group flex gap-2.5 rounded-[6px] px-2 py-1.5 text-[15px] leading-snug transition", active === item.id ? "bg-surface-2 font-semibold text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg")}>
+              <span className={cn("font-mono text-[14px] leading-5", active === item.id ? "text-t3" : "text-fg-3")}>{String(index + 1).padStart(2, "0")}</span>
               {item.text}
             </a>
           </li>
         ))}
       </ol>
       <div className="mt-5 border-t border-line pt-4">
-        <p className="text-[12.5px] font-semibold text-fg">¿Te sirvió este artículo?</p>
+        <p className="text-[14px] font-semibold text-fg">¿Te sirvió este artículo?</p>
         <div className="mt-2.5 flex gap-2">
-          <button type="button" disabled={pending || voted} onClick={() => rate(true)} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-line text-[13px] font-semibold text-fg-2 transition hover:-translate-y-px hover:border-ok hover:text-ok disabled:translate-y-0 disabled:opacity-60">
+          <button type="button" disabled={pending || voted} onClick={() => rate(true)} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-line text-[15px] font-semibold text-fg-2 transition hover:border-ok hover:text-ok disabled:translate-y-0 disabled:opacity-60">
             <ThumbsUp size={15} />
-            Útil <span className="font-mono text-[11.5px]">{votes.yes}</span>
+            Útil <span className="font-mono text-[14px]">{votes.yes}</span>
           </button>
-          <button type="button" aria-label="No me sirvió" disabled={pending || voted} onClick={() => rate(false)} className="inline-flex h-9 w-11 items-center justify-center rounded-[10px] border border-line text-fg-2 transition hover:-translate-y-px hover:border-bad hover:text-bad disabled:translate-y-0 disabled:opacity-60">
+          <button type="button" aria-label="No me sirvió" disabled={pending || voted} onClick={() => rate(false)} className="inline-flex h-9 w-11 items-center justify-center rounded-[6px] border border-line text-fg-2 transition hover:border-bad hover:text-bad disabled:translate-y-0 disabled:opacity-60">
             <ThumbsDown size={15} />
           </button>
-          <button type="button" aria-label="Copiar enlace" onClick={copy} className="inline-flex h-9 w-11 items-center justify-center rounded-[10px] border border-line text-fg-2 transition hover:-translate-y-px hover:border-accent hover:text-accent">
+          <button type="button" aria-label="Copiar enlace" onClick={copy} className="inline-flex h-9 w-11 items-center justify-center rounded-[6px] border border-line text-fg-2 transition hover:border-accent hover:text-accent">
             <Link2 size={15} />
           </button>
         </div>

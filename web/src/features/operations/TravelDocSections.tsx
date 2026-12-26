@@ -126,7 +126,7 @@ export function MapiTable({ data }: { data: TravelDocList }) {
     },
     { id: "service", header: "Servicio", cell: (entry) => <span className="text-[13px]">{entry.service.name}</span> },
     { id: "date", header: "Ingreso", cell: (entry) => <span className="text-[13px]">{formatDate(entry.service.date)}</span> },
-    { id: "pax", header: "Pax", align: "right", wideOnly: true, cell: (entry) => <span className="font-mono text-[13px]">{entry.service.pax ?? entry.row.passengers}</span> },
+    { id: "pax", header: "Pasajeros", align: "right", wideOnly: true, cell: (entry) => <span className="font-mono text-[13px]">{entry.service.pax ?? entry.row.passengers}</span> },
     { id: "state", header: "Emisión", mobile: "detail", cell: (entry) => <Badge tone={state(entry).tone}>{state(entry).label}</Badge> },
     { id: "missing", header: "Pasajeros con faltantes", cell: (entry) => (entry.mapi.missing.length ? <span className="block max-w-[260px] text-[12.5px] text-fg-2">{entry.mapi.missing.map((item) => `${item.name}: ${item.documents.join(" y ").toLowerCase()}`).join(" · ")}</span> : <span className="text-[12.5px] text-ok">Todos listos</span>) },
   ];

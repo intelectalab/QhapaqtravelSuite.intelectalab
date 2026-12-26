@@ -56,9 +56,9 @@ final class CampaignReport extends ReportBuilder
 
         return [
             'kpis' => [
-                S::kpi('attributed', 'Leads con origen', $attributed, 'number', $leadRows->count() > 0 ? S::rate($attributed, $leadRows->count()).' % de '.$leadRows->count().' leads' : null),
-                S::kpi('campaigns', 'Campañas con leads', $campaigns),
-                S::kpi('conversion', 'Conversión a venta', S::rate($wonCount, $leadRows->count()), 'percent', "{$wonCount} leads con reserva vendida"),
+                S::kpi('attributed', 'Consultas con origen', $attributed, 'number', $leadRows->count() > 0 ? S::rate($attributed, $leadRows->count()).' % de '.$leadRows->count().' consultas' : null),
+                S::kpi('campaigns', 'Campañas con consultas', $campaigns),
+                S::kpi('conversion', 'Conversión a venta', S::rate($wonCount, $leadRows->count()), 'percent', "{$wonCount} consultas con reserva vendida"),
                 S::kpi('ticket', 'Ticket promedio', $saleRows->count() > 0 ? $total / $saleRows->count() : null, 'money', $saleRows->count().' reservas vendidas'),
                 S::kpi('revenue', 'Ingreso con campaña', $withCampaign, 'money', $total > 0 ? S::rate($withCampaign, $total).' % del ingreso del periodo' : null),
             ],
@@ -69,7 +69,7 @@ final class CampaignReport extends ReportBuilder
             'table' => S::table([
                 S::column('campaign', 'Campaña'),
                 S::column('origin', 'Fuente / medio'),
-                S::column('leads', 'Leads', 'number'),
+                S::column('leads', 'Consultas', 'number'),
                 S::column('won', 'Con venta', 'number'),
                 S::column('conversion', 'Conversión', 'percent'),
                 S::column('reservations', 'Reservas', 'number'),

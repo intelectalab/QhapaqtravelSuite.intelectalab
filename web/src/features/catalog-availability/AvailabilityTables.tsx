@@ -83,7 +83,7 @@ export function RangesTable({ overview, toolbarEnd }: { overview: AvailabilityOv
 
 const HOLD_FLOW: { status: HoldStatus | "disponible"; label: string }[] = [
   { status: "disponible", label: "Disponible" },
-  { status: "hold", label: "En hold" },
+  { status: "hold", label: "Separados" },
   { status: "confirmada", label: "Confirmado" },
   { status: "consumida", label: "Usado" },
 ];
@@ -92,7 +92,7 @@ export function HoldFlow({ holds }: { holds: HoldRow[] }) {
   const count = (status: HoldStatus) => holds.filter((hold) => hold.status === status && !(status === "hold" && hold.expired)).length;
   const side: HoldStatus[] = ["liberada", "expirada"];
   return (
-    <section className="mb-5 rounded-tile border border-line bg-surface-2/50 px-4 py-3.5" aria-label="Estados de un hold">
+    <section className="mb-5 rounded-tile border border-line bg-surface-2/50 px-4 py-3.5" aria-label="Estados de una separación">
       <ol className="flex flex-wrap items-center gap-2">
         {HOLD_FLOW.map((step, index) => (
           <li key={step.status} className="flex items-center gap-2">
@@ -109,7 +109,7 @@ export function HoldFlow({ holds }: { holds: HoldRow[] }) {
         {side.map((status) => (
           <Badge key={status} tone={HOLD_STATUS[status].tone}>{HOLD_STATUS[status].label} · {count(status)}</Badge>
         ))}
-        <span>Un hold retiene cupos sin venderlos; se libera a mano o al cancelar, y expira solo al pasar su hora límite.</span>
+        <span>Una separación guarda cupos sin venderlos; se libera a mano o al cancelar, y vence sola al pasar su hora límite.</span>
       </p>
     </section>
   );
@@ -166,7 +166,7 @@ export function HoldsTable({ overview }: { overview: AvailabilityOverview }) {
   const isActive = (hold: HoldRow) => hold.status === "hold" && !hold.expired;
   const active = overview.holds.filter(isActive);
   const metrics: MetricFilter<HoldRow>[] = [
-    { id: "hold", label: "En hold", icon: <Hourglass size={19} />, note: `${active.reduce((sum, hold) => sum + hold.quantity, 0)} cupos retenidos`, info: <p>Bloqueos vigentes que retienen cupos sin confirmar; la nota suma sus cupos. Restan de los libres hasta que se confirman, se liberan o vencen.</p>, matches: isActive },
+    { id: "hold", label: "Separados", icon: <Hourglass size={19} />, note: `${active.reduce((sum, hold) => sum + hold.quantity, 0)} cupos retenidos`, info: <p>Bloqueos vigentes que retienen cupos sin confirmar; la nota suma sus cupos. Restan de los libres hasta que se confirman, se liberan o vencen.</p>, matches: isActive },
     { id: "expired", label: "Vencidos sin liberar", icon: <TimerOff size={19} />, info: <p>Bloqueos que pasaron su hora límite y siguen restando cupos hasta que se expiran.</p>, matches: (hold) => hold.status === "hold" && hold.expired },
     { id: "confirmed", label: "Confirmados", icon: <CircleCheck size={19} />, info: <p>Bloqueos que se confirmaron como venta y ya suman a los vendidos de su salida.</p>, matches: (hold) => hold.status === "confirmada" },
     { id: "released", label: "Liberados", icon: <Undo2 size={19} />, info: <p>Bloqueos liberados a mano o al cancelar, que devolvieron sus cupos a la salida.</p>, matches: (hold) => hold.status === "liberada" },
@@ -175,7 +175,7 @@ export function HoldsTable({ overview }: { overview: AvailabilityOverview }) {
   return <DataTable screen="cupos-holds" rows={overview.holds} columns={columns} getKey={(hold) => hold.ref} entityLabel="bloqueos" searchText={(hold) => `${hold.ref} ${hold.reference} ${hold.product.name ?? ""} ${hold.departure?.ref ?? ""}`} searchPlaceholder="Buscar referencia o salida" metrics={metrics} filters={filters} csv={{
     fileName: "holds",
     columns: [
-      { header: "Hold", value: (hold) => hold.ref },
+      { header: "Separación", value: (hold) => hold.ref },
       { header: "Referencia", value: (hold) => hold.reference },
       { header: "Producto", value: (hold) => hold.product.name },
       { header: "Salida", value: (hold) => hold.departure?.ref },

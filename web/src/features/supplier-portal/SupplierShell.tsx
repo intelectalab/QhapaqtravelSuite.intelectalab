@@ -11,7 +11,7 @@ function navFor(session: SupplierSession): ExternalNavItem[] {
   return [
     { href: "/proveedor", label: "Inicio", icon: Home },
     { href: "/proveedor/solicitudes", label: "Solicitudes", icon: ClipboardList, count: session.counts.pending },
-    { href: "/proveedor/rooming", label: "Rooming", icon: BedDouble, count: session.counts.rooming },
+    { href: "/proveedor/rooming", label: "Habitaciones", icon: BedDouble, count: session.counts.rooming },
     { href: "/proveedor/vouchers", label: "Vouchers", icon: Ticket },
     { href: "/proveedor/calendario", label: "Calendario", icon: CalendarDays },
     { href: "/proveedor/pagos", label: "Pagos", icon: Wallet },

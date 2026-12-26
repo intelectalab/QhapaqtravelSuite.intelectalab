@@ -16,7 +16,7 @@ import { SidePanel } from "@/components/ui/SidePanel";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { ConfirmAction, HiddenFields, PanelSection, STEP_INITIAL } from "@/features/catalog-shared/CatalogPanels";
-import { RESIDENCY_LABEL, ruleValue, type PriceRule, type PricingOverview, type PricingResult } from "@/lib/catalog-pricing";
+import { RESIDENCY_LABEL, priceRuleKindLabel, ruleValue, type PriceRule, type PricingOverview, type PricingResult } from "@/lib/catalog-pricing";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { StepResult } from "@/lib/server/resource";
@@ -28,7 +28,7 @@ const addDays = (iso: string, days: number) => {
 };
 
 function conditions(rule: PriceRule): string[] {
-  return [rule.channel ? `Canal ${rule.channel}` : null, rule.min_pax ? `${rule.min_pax}+ pax` : null, rule.residency ? RESIDENCY_LABEL[rule.residency] : null, rule.product ? rule.product.name : null, rule.currency].filter((item): item is string => Boolean(item));
+  return [rule.channel ? `Canal ${rule.channel}` : null, rule.min_pax ? `${rule.min_pax}+ pasajeros` : null, rule.residency ? RESIDENCY_LABEL[rule.residency] : null, rule.product ? rule.product.name : null, rule.currency].filter((item): item is string => Boolean(item));
 }
 
 function RuleFields({ overview, rule }: { overview: PricingOverview; rule?: PriceRule }) {
@@ -38,7 +38,7 @@ function RuleFields({ overview, rule }: { overview: PricingOverview; rule?: Pric
       <PanelSection title="Regla">
         <TextField label="Nombre" name="name" required minLength={3} maxLength={120} defaultValue={rule?.name} />
         <div className="grid grid-cols-2 gap-3">
-          <SelectField label="Tipo" name="kind" defaultValue={rule?.kind ?? "Markup %"} options={options.kinds.map((kind) => ({ value: kind, label: kind }))} />
+          <SelectField label="Tipo" name="kind" defaultValue={rule?.kind ?? "Markup %"} options={options.kinds.map((kind) => ({ value: kind, label: priceRuleKindLabel(kind) }))} />
           <TextField label="Valor" name="value" type="number" step="0.0001" min={0} required defaultValue={rule?.value} />
         </div>
         <TextField label="Cuándo aplica" name="scope" required minLength={3} maxLength={200} defaultValue={rule?.scope} placeholder="Por ejemplo: canal corporativo con 30 días de anticipación" />
@@ -62,7 +62,7 @@ function RuleFields({ overview, rule }: { overview: PricingOverview; rule?: Pric
 function RuleCreateAction({ overview }: { overview: PricingOverview }) {
   const router = useRouter();
   return (
-    <PanelAction<StepResult> label="Nueva regla" icon={<Plus size={16} />} formId="price-rule-create" title="Nueva regla de pricing" description="Se aplica en el cálculo del precio cuando se cumplen sus condiciones." submitLabel="Crear regla" action={createPriceRule} initial={STEP_INITIAL} onDone={() => router.refresh()}>
+    <PanelAction<StepResult> label="Nueva regla" icon={<Plus size={16} />} formId="price-rule-create" title="Nueva regla de precio" description="Se aplica en el cálculo del precio cuando se cumplen sus condiciones." submitLabel="Crear regla" action={createPriceRule} initial={STEP_INITIAL} onDone={() => router.refresh()}>
       {() => <RuleFields overview={overview} />}
     </PanelAction>
   );
@@ -137,7 +137,7 @@ function Simulator({ overview }: { overview: PricingOverview }) {
   return (
     <>
       <Button icon={<Calculator size={16} />} onClick={() => setOpen(true)}>Simular precio</Button>
-      <SidePanel open={open} onOpenChange={setOpen} size="wide" title="Simulador de precio" description="Costo, temporada, markup, descuentos, impuestos y redondeo con las reglas activas. El cálculo lo hace el servidor.">
+      <SidePanel open={open} onOpenChange={setOpen} size="wide" title="Simulador de precio" description="Costo, temporada, ganancia, descuentos, impuestos y redondeo con las reglas activas. El cálculo lo hace el servidor.">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <PanelSection title="Datos de la venta">
             <SelectField label="Tarifa" name="rate_id" searchable value={values.rate_id} onChange={set("rate_id")} options={rates.map((rate) => ({ value: rate.id, label: `${overview.options.products.find((product) => product.id === rate.product_id)?.name ?? rate.ref}`, hint: `${rate.ref} · ${rate.rate_type} ${rate.segment} · ${rate.channel} · costo ${formatMoney(rate.cost, rate.currency)}` }))} />
@@ -154,7 +154,7 @@ function Simulator({ overview }: { overview: PricingOverview }) {
               <TextField label="Descuento fijo" type="number" min={0} step="0.01" value={values.discount_fixed} onChange={(event) => set("discount_fixed")(event.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <TextField label="Markup manual (%)" type="number" min={0} step="0.1" value={values.markup_pct} placeholder="Según regla" onChange={(event) => set("markup_pct")(event.target.value)} />
+              <TextField label="Ganancia manual (%)" type="number" min={0} step="0.1" value={values.markup_pct} placeholder="Según regla" onChange={(event) => set("markup_pct")(event.target.value)} />
               <TextField label="Descuento manual (%)" type="number" min={0} max={100} step="0.1" value={values.discount_pct} placeholder="Según regla" onChange={(event) => set("discount_pct")(event.target.value)} />
             </div>
           </PanelSection>
@@ -169,7 +169,7 @@ function Simulator({ overview }: { overview: PricingOverview }) {
 
 const CHAIN: { label: string; tip: string }[] = [
   { label: "Tarifa", tip: "La tarifa vigente del producto para el segmento y el canal." },
-  { label: "Reglas", tip: "Markup, comisión y utilidad que aplican al producto o al canal." },
+  { label: "Reglas", tip: "Ganancia, comisión y utilidad que aplican al producto o al canal." },
   { label: "Temporada", tip: "El factor de la temporada activa de menor prioridad que cubre la fecha." },
   { label: "Segmento", tip: "Adulto, niño, infante, pasajero o grupo." },
   { label: "Ocupación", tip: "Precio por persona, por grupo, por habitación o por unidad." },
@@ -195,7 +195,7 @@ export function PricingChain() {
           </li>
         ))}
       </ol>
-      <p className="mt-2.5 text-[12.5px] text-fg-3">Costo más costos adicionales más markup, menos descuentos, más impuestos: el precio final. El simulador recorre la misma cadena.</p>
+      <p className="mt-2.5 text-[12.5px] text-fg-3">Costo más costos adicionales más ganancia, menos descuentos, más impuestos: el precio final. El simulador recorre la misma cadena.</p>
     </section>
   );
 }
@@ -204,7 +204,7 @@ export function PricingRulesBoard({ overview }: { overview: PricingOverview }) {
   const manage = overview.can.manage;
   const columns: Column<PriceRule>[] = [
     { id: "name", header: "Regla", mobile: "title", cell: (rule) => <span className="min-w-0"><b className="block truncate font-semibold">{rule.name}</b><small className="block truncate text-xs text-fg-3">{rule.ref} · {rule.scope}</small></span> },
-    { id: "kind", header: "Tipo", cell: (rule) => <span className="text-[13px]">{rule.kind}</span> },
+    { id: "kind", header: "Tipo", cell: (rule) => <span className="text-[13px]">{priceRuleKindLabel(rule.kind)}</span> },
     { id: "value", header: "Valor", align: "right", cell: (rule) => <b className="font-mono text-[13.5px]">{ruleValue(rule)}</b> },
     { id: "conditions", header: "Condiciones", wideOnly: true, cell: (rule) => (conditions(rule).length ? <span className="flex flex-wrap gap-1">{conditions(rule).map((item) => <span key={item} className="rounded-full bg-surface-2 px-2 py-0.5 text-[11.5px] text-fg-2">{item}</span>)}</span> : <span className="text-[12.5px] text-fg-3">Siempre</span>) },
     { id: "priority", header: "Prioridad", align: "right", wideOnly: true, cell: (rule) => <span className="font-mono text-[13px]">{rule.priority}</span> },
@@ -231,7 +231,7 @@ export function PricingRulesBoard({ overview }: { overview: PricingOverview }) {
     { id: "active", label: "Activas", icon: <CircleCheck size={19} />, info: <p>Reglas que hoy entran en la cadena de cálculo del precio, en orden de prioridad.</p>, matches: (rule) => rule.status === "activa" },
     { id: "inactive", label: "Inactivas", icon: <CirclePause size={19} />, info: <p>Reglas guardadas que no se aplican a los precios nuevos hasta que las actives.</p>, matches: (rule) => rule.status === "inactiva" },
   ];
-  const filters: FilterConfig<PriceRule>[] = [{ id: "kind", label: "Tipo", options: overview.options.kinds.map((kind) => ({ value: kind, label: kind })), value: (rule) => rule.kind }];
+  const filters: FilterConfig<PriceRule>[] = [{ id: "kind", label: "Tipo", options: overview.options.kinds.map((kind) => ({ value: kind, label: priceRuleKindLabel(kind) })), value: (rule) => rule.kind }];
   return (
     <DataTable
       screen="tarifas-reglas"
@@ -239,7 +239,7 @@ export function PricingRulesBoard({ overview }: { overview: PricingOverview }) {
       columns={columns}
       getKey={(rule) => rule.ref}
       entityLabel="reglas"
-      searchText={(rule) => `${rule.ref} ${rule.name} ${rule.scope} ${rule.kind}`}
+      searchText={(rule) => `${rule.ref} ${rule.name} ${rule.scope} ${rule.kind} ${priceRuleKindLabel(rule.kind)}`}
       searchPlaceholder="Buscar regla"
       metrics={metrics}
       filters={filters}
@@ -249,7 +249,7 @@ export function PricingRulesBoard({ overview }: { overview: PricingOverview }) {
           {manage && <RuleCreateAction overview={overview} />}
         </span>
       }
-      emptyTitle="Sin reglas de pricing"
+      emptyTitle="Sin reglas de precio"
     />
   );
 }

@@ -191,7 +191,7 @@ export function SharedAssignAction({ departure, options, trigger }: { departure:
       icon={<Truck size={16} />}
       variant="primary"
       title={label}
-      description={`${departure.label} · ${when(departure)} · ${departure.seats_taken} pax en ${departure.reservations === 1 ? "1 reserva" : `${departure.reservations} reservas`}`}
+      description={`${departure.label} · ${when(departure)} · ${departure.seats_taken} pasajeros en ${departure.reservations === 1 ? "1 reserva" : `${departure.reservations} reservas`}`}
       submitLabel="Guardar asignación"
       successToast="Recursos asignados a toda la salida."
       trigger={(open) => {
@@ -296,7 +296,7 @@ export function SharedSplitAction({ departure }: { departure: SharedDepartureDet
       )}
     >
       <ConfirmNote>Las reservas que elijas pasan a una salida nueva del mismo tour, fecha y hora, sin recursos. Asígnale después su propio vehículo.</ConfirmNote>
-      <ToggleChips label="Reservas que pasan a la salida nueva" name="assignment_ids" options={movable.map((member) => ({ value: member.assignment_id, label: `${member.reservation.code} · ${member.pax} pax`, hint: member.reservation.client }))} />
+      <ToggleChips label="Reservas que pasan a la salida nueva" name="assignment_ids" options={movable.map((member) => ({ value: member.assignment_id, label: `${member.reservation.code} · ${member.pax} pasajeros`, hint: member.reservation.client }))} />
     </OpsStep>
   );
 }
@@ -306,7 +306,7 @@ export function SharedMoveAction({ departure, member }: { departure: SharedDepar
   if (!SHARED_MOVABLE.includes(member.status)) return <RowIcon tone="edit" label="Mover" icon={<ArrowLeftRight size={15} />} disabledHint="El servicio ya empezó o terminó" />;
   const options = [
     { value: "", label: "Servicio privado", hint: "Sale de la salida y se asigna por separado" },
-    ...departure.targets.map((target) => ({ value: target.code, label: `${target.code}${target.time ? ` · ${target.time}` : ""}`, hint: `${target.capacity === null ? `${target.seats_taken} pax` : `${target.seats_taken} de ${target.capacity} plazas`}${target.language ? ` · ${target.language}` : ""}` })),
+    ...departure.targets.map((target) => ({ value: target.code, label: `${target.code}${target.time ? ` · ${target.time}` : ""}`, hint: `${target.capacity === null ? `${target.seats_taken} pasajeros` : `${target.seats_taken} de ${target.capacity} plazas`}${target.language ? ` · ${target.language}` : ""}` })),
   ];
   return (
     <OpsStep
@@ -316,7 +316,7 @@ export function SharedMoveAction({ departure, member }: { departure: SharedDepar
       label="Mover"
       icon={<ArrowLeftRight size={16} />}
       title="Mover reserva"
-      description={`${member.reservation.code} · ${member.reservation.client} · ${member.pax} pax`}
+      description={`${member.reservation.code} · ${member.reservation.client} · ${member.pax} pasajeros`}
       submitLabel="Mover"
       successToast="Reserva movida."
       trigger={(open) => <RowIcon tone="edit" label="Mover o desenganchar" icon={<ArrowLeftRight size={15} />} onClick={open} />}

@@ -75,7 +75,7 @@ it('la administración ve las búsquedas sin resultado, las pantallas y los art�
 
     expect(collect($all['searches'])->pluck('query')->all())->toContain('facturar en euros', 'caja en dolares rotos')
         ->and($all['screens'][0])->toMatchArray(['path' => '/crm/leads', 'hits' => 1])
-        ->and($all['screens'][0]['title'])->toBe('Leads')
+        ->and($all['screens'][0]['title'])->toBe('Consultas')
         ->and($all['articles'][0])->toMatchArray(['slug' => 'crm-leads', 'opens' => 1, 'quick' => 1, 'rate' => 100])
         ->and($all['period']['days'])->toBe(30)
         ->and(collect($all['roles'])->pluck('value')->all())->toContain('sales', 'finance')

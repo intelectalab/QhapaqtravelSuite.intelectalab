@@ -28,9 +28,9 @@ final class ConversationDirectory
     public const PRIORITIES = ['baja' => 'Baja', 'media' => 'Media', 'alta' => 'Alta', 'critica' => 'Crítica'];
 
     public const LINKS = [
-        'client' => ['table' => 'crm_clients', 'column' => 'client_id', 'permission' => 'crm.clients.manage', 'name' => 'name', 'label' => 'cliente', 'entity' => 'El cliente'],
-        'lead' => ['table' => 'crm_leads', 'column' => 'lead_id', 'permission' => 'crm.leads.manage', 'name' => 'full_name', 'label' => 'lead', 'entity' => 'El lead'],
-        'reservation' => ['table' => 'booking_reservations', 'column' => 'reservation_id', 'permission' => 'reservations.view', 'name' => 'title', 'label' => 'reserva', 'entity' => 'La reserva'],
+        'client' => ['table' => 'crm_clients', 'column' => 'client_id', 'permission' => 'crm.clients.manage', 'name' => 'name', 'label' => 'cliente', 'audit' => 'cliente', 'entity' => 'El cliente'],
+        'lead' => ['table' => 'crm_leads', 'column' => 'lead_id', 'permission' => 'crm.leads.manage', 'name' => 'full_name', 'label' => 'consulta', 'audit' => 'lead', 'entity' => 'La consulta'],
+        'reservation' => ['table' => 'booking_reservations', 'column' => 'reservation_id', 'permission' => 'reservations.view', 'name' => 'title', 'label' => 'reserva', 'audit' => 'reserva', 'entity' => 'La reserva'],
     ];
 
     private const AGENT_ROLES = ['tenant_admin', 'manager', 'sales', 'operations'];

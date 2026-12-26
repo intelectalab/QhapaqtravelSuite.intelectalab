@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { HoldFlow, HoldsTable } from "@/features/catalog-availability/AvailabilityTables";
 import { getDepartures } from "@/lib/server/catalog-board";
 
-export const metadata: Metadata = { title: "Holds de disponibilidad" };
+export const metadata: Metadata = { title: "Cupos separados" };
 
 export default async function SalidasHoldsPage() {
   const { availability } = await getDepartures();

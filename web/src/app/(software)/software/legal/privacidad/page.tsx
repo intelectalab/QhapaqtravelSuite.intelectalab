@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import { productText } from "@/lib/server/brand";
+import { getLegalText } from "@/features/software/content/legal-server";
 import { LegalDocument } from "@/features/software/LegalDocument";
-import { PRIVACY } from "@/features/software/legal-texts";
 import { landingAlternates } from "@/lib/landing-seo";
 import { softwareOrigin } from "@/lib/server/landing-content";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: PRIVACY.title, description: await productText(PRIVACY.summary), alternates: landingAlternates(`${await softwareOrigin()}/software/legal/privacidad`) };
+const VERSION = /^[\d.]{1,20}$/;
+
+type Search = PageProps<"/software/legal/privacidad">["searchParams"];
+
+const versionOf = async (search: Search) => {
+  const { version } = await search;
+  return typeof version === "string" && VERSION.test(version) ? version : undefined;
+};
+
+export async function generateMetadata({ searchParams }: PageProps<"/software/legal/privacidad">): Promise<Metadata> {
+  const text = await getLegalText("privacidad", await versionOf(searchParams));
+  return { title: text.title, description: await productText(text.summary), alternates: landingAlternates(`${await softwareOrigin()}/software/legal/privacidad`), ...(text.is_current ? {} : { robots: { index: false } }) };
 }
 
-export default function PrivacyPage() {
-  return <LegalDocument text={PRIVACY} current="/software/legal/privacidad" />;
+export default async function PrivacyPage({ searchParams }: PageProps<"/software/legal/privacidad">) {
+  return <LegalDocument text={await getLegalText("privacidad", await versionOf(searchParams))} current="privacidad" />;
 }

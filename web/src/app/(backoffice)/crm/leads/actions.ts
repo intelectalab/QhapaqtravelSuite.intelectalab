@@ -192,7 +192,7 @@ export async function saveLeadSettings(_state: StepResult, form: FormData): Prom
       intent_weights: Object.fromEntries([...form.keys()].filter((key) => key.startsWith("intent_weights.")).map((key) => [key.slice("intent_weights.".length), number(form, key) ?? 0])),
       lock_version: number(form, "lock_version"),
     },
-    "No pudimos guardar los ajustes de leads.",
+    "No pudimos guardar los ajustes de consultas.",
   );
   if (result.done) revalidatePath("/", "layout");
   return result;

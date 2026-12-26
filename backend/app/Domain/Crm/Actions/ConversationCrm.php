@@ -42,7 +42,7 @@ final class ConversationCrm
         $conversation = $this->conversations->find($code, $actor);
 
         if ($conversation->lead_id !== null) {
-            throw ApiException::conflict('INB-BR-06', 'La conversación ya tiene un lead vinculado. Quítalo antes de crear otro.');
+            throw ApiException::conflict('INB-BR-06', 'La conversación ya tiene una consulta vinculada. Quítala antes de crear otra.');
         }
 
         return DB::transaction(function () use ($conversation, $data, $version, $actor): array {
@@ -70,7 +70,7 @@ final class ConversationCrm
         $related = $this->relation($conversation, $data);
 
         if (! in_array($related['related_type'], ['lead', 'client'], true) && ! ($related['related_type'] === 'quote' && $conversation->client_id !== null)) {
-            throw ApiException::unprocessable('INB-BR-07', 'Vincula la conversación a un lead o a un cliente antes de agendar la actividad.');
+            throw ApiException::unprocessable('INB-BR-07', 'Vincula la conversación a una consulta o a un cliente antes de agendar la actividad.');
         }
 
         return DB::transaction(function () use ($conversation, $data, $related, $actor): array {

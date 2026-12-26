@@ -77,6 +77,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'perm
         Route::get('me/permissions', [MeController::class, 'permissions'])->name('me.permissions');
         Route::get('me/notifications', [MeController::class, 'notifications'])->name('me.notifications.index');
         Route::post('me/notifications/read-all', [MeController::class, 'readNotifications'])->name('me.notifications.read-all');
+        Route::patch('me/preferences', [MeController::class, 'updatePreferences'])->name('me.preferences.update');
         Route::get('me/tenant', [MeController::class, 'tenant'])->name('me.tenant');
         Route::get('search', [MeController::class, 'search'])->name('search');
         Route::post('access-requests', [MeController::class, 'requestAccess'])->name('access-requests.store');
@@ -285,6 +286,7 @@ Route::prefix('platform')->name('platform.')->group(function (): void {
 
         Route::middleware('platform.user')->group(function (): void {
             Route::get('me', [PlatformController::class, 'me'])->name('me');
+            Route::patch('me/preferences', [PlatformController::class, 'updatePreferences'])->name('me.preferences.update');
             Route::middleware('platform.user:verified,admin.tenant.manage')->group(function (): void {
                 Route::get('tenants', [PlatformController::class, 'tenants'])->name('tenants.index');
                 Route::post('tenants', [PlatformController::class, 'provision'])->name('tenants.store');

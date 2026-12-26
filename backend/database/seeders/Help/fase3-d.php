@@ -17,7 +17,7 @@ return [
             ['title' => 'Subdominios reservados', 'text' => 'www, api, app, admin, cdn, mail, static y los demás de la lista no se pueden usar como subdominio de una agencia. La lista se cambia en el servidor con SITES_RESERVED_SUBDOMAINS.'],
         ],
         'faqs' => [
-            ['question' => '¿Por qué un dominio propio quedó con el certificado fallido?', 'answer' => 'Casi siempre porque el dominio aún no apunta al servidor o hay un registro AAAA viejo. El motivo exacto sale en «Requieren atención»; cuando la agencia lo corrige, puede pulsar «Reintentar certificado» en Canales › Dominio y SEO.'],
+            ['question' => '¿Por qué un dominio propio quedó con el certificado fallido?', 'answer' => 'Casi siempre porque el dominio aún no apunta al servidor o hay un registro AAAA viejo. El motivo exacto sale en «Requieren atención»; cuando la agencia lo corrige, puede pulsar «Reintentar certificado» en Canales › Dominio y buscadores.'],
             ['question' => '¿Hay que recargar Nginx al emitir un certificado de agencia?', 'answer' => 'No. Cada certificado se lee al conectarse; solo el comodín recarga Nginx cuando se renueva.'],
         ],
         'keywords' => ['certificado', 'ssl', 'tls', 'acme', 'lets encrypt', 'comodin', 'wildcard', 'subdominio', 'dominio propio'],

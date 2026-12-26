@@ -1,3 +1,4 @@
+import { auditEntityName } from "@/lib/auditEntity";
 import { ArrowRight, ExternalLink, Fingerprint, GitCompareArrows, Link2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,7 +39,7 @@ export default async function AuditEventPage({ params }: { params: Promise<{ cod
         back={{ href: "/admin/auditoria", label: "Auditoría" }}
         leading={<Avatar name={event.actor} size="lg" />}
         title={actionLabel(event.action)}
-        subtitle={`${event.actor} · ${event.entity} ${event.entity_id} · ${formatDateTime(event.at)}`}
+        subtitle={`${event.actor} · ${auditEntityName(event.entity)} ${event.entity_id} · ${formatDateTime(event.at)}`}
         jump={false}
         actions={
           event.critical || target ? (
@@ -89,7 +90,7 @@ export default async function AuditEventPage({ params }: { params: Promise<{ cod
                       <span className={item.critical ? "h-2 w-2 flex-none rounded-full bg-bad" : "h-2 w-2 flex-none rounded-full bg-accent"} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13px] font-semibold group-hover:text-accent">
-                          {actionLabel(item.action)} <span className="font-normal text-fg-3">· {item.entity} {item.entity_id}</span>
+                          {actionLabel(item.action)} <span className="font-normal text-fg-3">· {auditEntityName(item.entity)} {item.entity_id}</span>
                         </span>
                         <AuditChange before={item.before} after={item.after} compact />
                       </span>
@@ -114,10 +115,10 @@ export default async function AuditEventPage({ params }: { params: Promise<{ cod
                 label: "Entidad",
                 value: target ? (
                   <Link href={target} className="font-semibold text-accent hover:underline">
-                    {event.entity} · {event.entity_id}
+                    {auditEntityName(event.entity)} · {event.entity_id}
                   </Link>
                 ) : (
-                  `${event.entity} · ${event.entity_id}`
+                  `${auditEntityName(event.entity)} · ${event.entity_id}`
                 ),
               },
               { label: "Fecha y hora", value: formatDateTime(event.at) },

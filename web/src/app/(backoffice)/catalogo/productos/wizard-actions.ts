@@ -118,7 +118,7 @@ export async function saveReferenceMarkup(code: string, markup: number): Promise
     method: "PATCH",
     body: { ...draft.master, markup_pct: markup, provider_id: draft.main_provider_id, secondary_destination_ids: draft.secondary_destination_ids, child_ratio: draft.child_ratio, lock_version: draft.lock_version },
   });
-  if (!result.ok) return { ok: false, message: failure(result, "No pudimos guardar el markup.").error.message };
+  if (!result.ok) return { ok: false, message: failure(result, "No pudimos guardar la ganancia de referencia.").error.message };
   revalidatePath("/catalogo/productos", "layout");
   return { ok: true, message: null };
 }

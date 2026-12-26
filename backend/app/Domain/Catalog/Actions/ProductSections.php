@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
 
 final class ProductSections
 {
-    public const CHANNEL_LABELS = ['erp' => 'ERP', 'crm' => 'CRM', 'quotes' => 'Cotizaciones', 'b2b' => 'B2B', 'portal' => 'Portal cliente', 'portal_pax' => 'Portal pasajero', 'cms' => 'CMS', 'ecommerce' => 'E-commerce', 'mobile' => 'Mobile'];
+    public const CHANNEL_LABELS = ['erp' => 'ERP', 'crm' => 'CRM', 'quotes' => 'Cotizaciones', 'b2b' => 'B2B', 'portal' => 'Portal cliente', 'portal_pax' => 'Portal pasajero', 'cms' => 'Páginas del sitio', 'ecommerce' => 'Tienda en línea', 'mobile' => 'Mobile'];
 
     private const POLICY_LABELS = ['cancellation' => 'cancelación', 'modification' => 'cambios', 'no_show' => 'no-show', 'refund' => 'reembolsos', 'penalties' => 'penalidades', 'date_change' => 'cambio de fecha'];
 

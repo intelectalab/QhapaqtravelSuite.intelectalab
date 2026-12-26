@@ -34,12 +34,12 @@ final class ProcessMap
         $stages = [
             [
                 'id' => 'lead',
-                'title' => 'Lead',
+                'title' => 'Consulta',
                 'description' => 'Contacto interesado que aún no se califica.',
                 'href' => '/crm/leads',
                 'value' => $sum(['nuevo', 'contactado', 'calificado'], $leads),
                 'value_label' => 'en gestión',
-                'facts' => [['label' => 'Nuevos', 'value' => (int) ($leads['nuevo'] ?? 0)], ['label' => 'Calificados', 'value' => (int) ($leads['calificado'] ?? 0)], ['label' => 'Convertidos', 'value' => (int) ($leads['convertido'] ?? 0)]],
+                'facts' => [['label' => 'Nuevas', 'value' => (int) ($leads['nuevo'] ?? 0)], ['label' => 'Calificadas', 'value' => (int) ($leads['calificado'] ?? 0)], ['label' => 'Convertidas', 'value' => (int) ($leads['convertido'] ?? 0)]],
                 'alert' => ($leads['nuevo'] ?? 0) > 0 ? ($leads['nuevo'].' sin primer contacto') : null,
             ],
             [

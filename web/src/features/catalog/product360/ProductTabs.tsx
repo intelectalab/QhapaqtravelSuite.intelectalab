@@ -174,7 +174,7 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
                 { label: "Pasajeros", value: `${product.pax.min} a ${product.pax.max}` },
                 { label: "Edades", value: `${product.age.min} a ${product.age.max} años` },
                 { label: "Anticipación", value: `${product.advance_days.min} a ${product.advance_days.max} días` },
-                { label: "Indicadores", value: [editor.master.is_bookable && "Reservable", editor.master.is_quoteable && "Cotizable", editor.master.is_b2b && "B2B", editor.master.is_ecommerce && "E-commerce", editor.master.is_featured && "Destacado"].filter(Boolean).join(" · ") || "—" },
+                { label: "Indicadores", value: [editor.master.is_bookable && "Reservable", editor.master.is_quoteable && "Cotizable", editor.master.is_b2b && "B2B", editor.master.is_ecommerce && "Tienda en línea", editor.master.is_featured && "Destacado"].filter(Boolean).join(" · ") || "—" },
               ]}
             />
           </Panel>
@@ -380,12 +380,12 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
           />
           {editor.availability.source === "externa" && <p role="status" className="mt-4 rounded-xl border border-warn/35 bg-warn/[0.09] px-3.5 py-2.5 text-[13px]">Fuente externa: la disponibilidad que informa el proveedor es referencial. Confírmala con él antes de confirmar la reserva.</p>}
         </Panel>
-        <Panel title="Situación actual" hint="Salidas futuras abiertas: cupos, ventas y bloqueos en hold." action={<ModuleLink href="/catalogo/salidas/holds" label="Holds" />}>
+        <Panel title="Situación actual" hint="Salidas futuras abiertas: cupos, ventas y cupos separados." action={<ModuleLink href="/catalogo/salidas/holds" label="Cupos separados" />}>
           <div className="mb-4 grid gap-3 sm:grid-cols-3">
             {[
               { label: "Cupos disponibles", value: futureDepartures.reduce((sum, row) => sum + row.available, 0), note: `de ${futureDepartures.reduce((sum, row) => sum + row.capacity, 0)} en ${futureDepartures.length} salidas` },
               { label: "Vendidos", value: futureDepartures.reduce((sum, row) => sum + row.sold, 0), note: "en salidas futuras" },
-              { label: "Holds activos", value: heldNow, note: heldNow ? "cupos retenidos sin vender" : "ningún cupo retenido" },
+              { label: "Separaciones activas", value: heldNow, note: heldNow ? "cupos retenidos sin vender" : "ningún cupo retenido" },
             ].map((tile) => (
               <div key={tile.label} className="lift rounded-tile border border-line px-4 py-3">
                 <p className="text-[12px] text-fg-3">{tile.label}</p>
@@ -418,7 +418,7 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
       render: () => (
         <Panel title="Salidas programadas" action={<span className="flex flex-wrap gap-2">{manageDepartures && ctx.departures && product.status !== "ARCHIVED" && <DepartureCreateAction overview={ctx.departures} />}<ModuleLink href="/catalogo/salidas" label="Todas las salidas" /></span>}>
           <SimpleTable
-            columns={[{ header: "Salida" }, { header: "Fecha" }, { header: "Hora" }, { header: "Ocupación" }, { header: "Hold", align: "right" }, { header: "Disponibles", align: "right" }, { header: "Guía" }, { header: "Transporte" }, { header: "Estado" }, ...(manageDepartures ? [{ header: "" }] : [])]}
+            columns={[{ header: "Salida" }, { header: "Fecha" }, { header: "Hora" }, { header: "Ocupación" }, { header: "Separación", align: "right" }, { header: "Disponibles", align: "right" }, { header: "Guía" }, { header: "Transporte" }, { header: "Estado" }, ...(manageDepartures ? [{ header: "" }] : [])]}
             rows={overview.departures.map((row) => {
               const editable = manageDepartures && ctx.departures ? ctx.departures.departures.find((item) => item.ref === row.ref) : undefined;
               return {

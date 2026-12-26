@@ -3,8 +3,8 @@
 return [
     'codes' => [
         'CRM-BR-04' => ['slug' => 'crm-leads'],
-        'CRM-BR-10' => ['slug' => 'crm-leads', 'section' => 'marcarlo como calificado'],
-        'CRM-BR-12' => ['slug' => 'crm-leads', 'section' => 'marcarlo como calificado'],
+        'CRM-BR-10' => ['slug' => 'crm-leads', 'section' => 'marcarla como calificada'],
+        'CRM-BR-12' => ['slug' => 'crm-leads', 'section' => 'marcarla como calificada'],
         'CRM-BR-15' => ['slug' => 'crm-clientes', 'section' => 'documento ya está registrado'],
         'CRM-BR-16' => ['slug' => 'crm-clientes', 'section' => 'documento ya está registrado'],
         'CRM-BR-17' => ['slug' => 'crm-clientes'],
@@ -22,7 +22,7 @@ return [
         'MET-BR-05' => ['slug' => 'crm-metas', 'section' => 'reducir una meta'],
         'MET-BR-08' => ['slug' => 'crm-metas-equipos'],
         'CUP-BR-003' => ['slug' => 'catalogo-cupos', 'section' => 'eliminar un contrato'],
-        'CUP-BR-005' => ['slug' => 'catalogo-cupos', 'section' => 'release a tiempo'],
+        'CUP-BR-005' => ['slug' => 'catalogo-cupos', 'section' => 'cupos a tiempo'],
         'PRD-BR-002' => ['slug' => 'catalogo-productos', 'section' => 'para venderlo falta'],
         'PRD-BR-003' => ['slug' => 'catalogo-servicios', 'section' => 'activar un servicio'],
         'PRD-BR-005' => ['slug' => 'catalogo-tarifas', 'section' => 'no aparece al cotizar'],
@@ -174,6 +174,8 @@ return [
         'CAT-RL' => 'catalogo-productos',
         'CAT-RT' => 'catalogo-productos',
         'CFG-BR' => 'admin-configuracion',
+        'LND-CNT' => 'plataforma-personalizacion',
+        'LND-LEG' => 'plataforma-textos-legales',
         'CMS-BR' => 'canales-cms',
         'CMS-CAT' => 'canales-cms',
         'CRM-BR' => 'crm-leads',

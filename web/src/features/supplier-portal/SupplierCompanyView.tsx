@@ -34,7 +34,7 @@ function ContactPanel({ contact }: { contact?: SupplierContact }) {
       formId={`contacto-${contact?.id ?? "nuevo"}`}
       trigger={contact ? (open) => <RowIcon tone="edit" label="Editar contacto" onClick={open} /> : undefined}
       title={contact ? "Editar contacto" : "Agregar contacto"}
-      description="La agencia usa estos contactos para solicitudes, rooming lists y pagos."
+      description="La agencia usa estos contactos para solicitudes, listas de habitaciones y pagos."
       submitLabel={contact ? "Guardar" : "Agregar"}
       action={saveContact.bind(null, contact?.id ?? null)}
       initial={STEP_INITIAL}

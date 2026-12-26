@@ -23,14 +23,14 @@ final class RoomingWorkflow
             ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'Elige una reserva.');
 
         if (in_array($reservation->status, ['cancelada', 'completada', 'borrador'], true)) {
-            throw ApiException::unprocessable('OPS-BR-36', 'La reserva no admite rooming list en su estado actual.');
+            throw ApiException::unprocessable('OPS-BR-36', 'La reserva no admite lista de habitaciones en su estado actual.');
         }
 
         $hotel = DB::table('catalog_providers')->whereNull('deleted_at')->where('id', $data['hotel_id'])->where('type', 'Hotel')->where('status', 'activo')->first(['id', 'name'])
             ?? throw ApiException::unprocessable('OPS-BR-36', 'Elige un hotel activo.');
 
         if (DB::table('ops_rooming_lists')->where('reservation_id', $reservation->id)->where('hotel_provider_id', $hotel->id)->whereNull('deleted_at')->exists()) {
-            throw ApiException::conflict('OPS-BR-36', 'Esta reserva ya tiene una rooming list en ese hotel.');
+            throw ApiException::conflict('OPS-BR-36', 'Esta reserva ya tiene una lista de habitaciones en ese hotel.');
         }
 
         $values = ['source' => 'manual', 'check_in' => $data['check_in'], 'check_out' => $data['check_out'], 'status' => 'borrador'];
@@ -95,7 +95,7 @@ final class RoomingWorkflow
         } catch (QueryException $exception) {
             throw match ($exception->getCode()) {
                 '23505' => ApiException::conflict('OPS-BR-31', 'Ya existe esa habitación en la lista.'),
-                '23P01' => ApiException::conflict('OPS-BR-31', 'Esa habitación o algún pasajero ya está ocupado en esas fechas en otra rooming list.'),
+                '23P01' => ApiException::conflict('OPS-BR-31', 'Esa habitación o algún pasajero ya está ocupado en esas fechas en otra lista de habitaciones.'),
                 default => $exception,
             };
         }
@@ -127,7 +127,7 @@ final class RoomingWorkflow
         $list = $this->list($listId);
 
         if (! in_array($list->status, ['confirmada', 'enviada'], true)) {
-            throw ApiException::conflict('OPS-BR-34', 'Confirma la rooming list antes de enviarla al hotel.');
+            throw ApiException::conflict('OPS-BR-34', 'Confirma la lista de habitaciones antes de enviarla al hotel.');
         }
 
         $this->ensureConsistent($list);
@@ -201,11 +201,11 @@ final class RoomingWorkflow
     private function list(string $id): object
     {
         if (! Str::isUuid($id)) {
-            throw ApiException::notFound('La rooming list no existe.');
+            throw ApiException::notFound('La lista de habitaciones no existe.');
         }
 
         return DB::table('ops_rooming_lists as l')->join('booking_reservations as r', 'r.id', '=', 'l.reservation_id')->whereNull('l.deleted_at')->where('l.id', $id)
-            ->first(['l.*', 'r.code as reservation_code']) ?? throw ApiException::notFound('La rooming list no existe.');
+            ->first(['l.*', 'r.code as reservation_code']) ?? throw ApiException::notFound('La lista de habitaciones no existe.');
     }
 
     private function room(string $id, string $listId): object

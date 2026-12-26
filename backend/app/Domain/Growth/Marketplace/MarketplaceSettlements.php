@@ -166,8 +166,8 @@ final class MarketplaceSettlements
         if ($settled !== null) {
             $names = $this->db()->table('tenants')->whereIn('id', [$settled['seller'], $settled['reseller']])->pluck('commercial_name', 'id');
             $net = Decimal::display($settled['net'], $settled['currency']);
-            $this->notice->send($settled['seller'], "Liquidación {$settled['code']} del marketplace", "Cerramos la liquidación {$settled['code']} de {$settled['label']} con {$names[$settled['reseller']]}: {$settled['orders_count']} ventas por {$net} que te debe la agencia aliada. Cada venta ya tiene su cuenta por cobrar en Finanzas. Puedes ver el detalle en Canales › Marketplace B2B › Ventas y liquidaciones.");
-            $this->notice->send($settled['reseller'], "Liquidación {$settled['code']} del marketplace", "Cerramos la liquidación {$settled['code']} de {$settled['label']} con {$names[$settled['seller']]}: {$settled['orders_count']} ventas por {$net} que le debes a la agencia que opera. Cada venta ya tiene su cuenta por pagar en Finanzas. Puedes ver el detalle en Canales › Marketplace B2B › Ventas y liquidaciones.");
+            $this->notice->send($settled['seller'], "Liquidación {$settled['code']} del marketplace", "Cerramos la liquidación {$settled['code']} de {$settled['label']} con {$names[$settled['reseller']]}: {$settled['orders_count']} ventas por {$net} que te debe la agencia aliada. Cada venta ya tiene su cuenta por cobrar en Finanzas. Puedes ver el detalle en Canales › Mercado entre agencias › Ventas y liquidaciones.");
+            $this->notice->send($settled['reseller'], "Liquidación {$settled['code']} del marketplace", "Cerramos la liquidación {$settled['code']} de {$settled['label']} con {$names[$settled['seller']]}: {$settled['orders_count']} ventas por {$net} que le debes a la agencia que opera. Cada venta ya tiene su cuenta por pagar en Finanzas. Puedes ver el detalle en Canales › Mercado entre agencias › Ventas y liquidaciones.");
         }
 
         return $settled;
@@ -192,7 +192,7 @@ final class MarketplaceSettlements
 
             if ($outcome['result'] === 'invoiced') {
                 $count['invoiced_total'] = $count['invoiced_total']->plus(Decimal::money($outcome['invoice']['total']));
-                $this->notice->send((string) $seller, "Factura {$outcome['invoice']['number']} de la tarifa del marketplace", 'Facturamos la tarifa de plataforma del marketplace por las liquidaciones '.implode(', ', $outcome['codes']).'. Total: '.Decimal::display($outcome['invoice']['total'], 'PEN').' (incluye IGV). La factura está en Configuración › Suscripción y el detalle en Canales › Marketplace B2B › Ventas y liquidaciones.');
+                $this->notice->send((string) $seller, "Factura {$outcome['invoice']['number']} de la tarifa del marketplace", 'Facturamos la tarifa de plataforma del marketplace por las liquidaciones '.implode(', ', $outcome['codes']).'. Total: '.Decimal::display($outcome['invoice']['total'], 'PEN').' (incluye IGV). La factura está en Configuración › Suscripción y el detalle en Canales › Mercado entre agencias › Ventas y liquidaciones.');
             }
         }
 

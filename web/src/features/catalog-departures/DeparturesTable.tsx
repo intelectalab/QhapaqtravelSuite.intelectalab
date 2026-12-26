@@ -14,7 +14,7 @@ import { DEPARTURE_STATUS, type DepartureRow, type DeparturesOverview } from "@/
 import type { CsvExport } from "@/lib/csv";
 import { capitalize, formatDate, monthName } from "@/lib/format";
 import { DepartureCloseAction, DepartureEditAction } from "./DepartureForms";
-import { DepartureHoldAction, DepartureSellAction, type SellableDeparture } from "./DepartureSales";
+import { DepartureHoldAction, DepartureSellAction, blockedHint, type SellableDeparture } from "./DepartureSales";
 
 const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, "es")).map((value) => ({ value, label: value }));
 
@@ -41,7 +41,7 @@ export function DepartureDetail({ departure, trigger, holds = [] }: { departure:
       />
       {departure.notes && <p className="whitespace-pre-line rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">{departure.notes}</p>}
       {holds.length > 0 && (
-        <PanelSection title="Holds y ventas de esta salida">
+        <PanelSection title="Separaciones y ventas de esta salida">
           <ul className="flex flex-col gap-1.5">
             {holds.map((hold) => (
               <li key={hold.ref} className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-[13px] transition hover:bg-surface-2">
@@ -53,7 +53,7 @@ export function DepartureDetail({ departure, trigger, holds = [] }: { departure:
               </li>
             ))}
           </ul>
-          <Link href="/catalogo/salidas/holds" className="self-start text-[12.5px] font-semibold text-accent hover:underline">Gestionar en Holds de disponibilidad</Link>
+          <Link href="/catalogo/salidas/holds" className="self-start text-[12.5px] font-semibold text-accent hover:underline">Gestionar en Cupos separados</Link>
         </PanelSection>
       )}
     </DetailPanel>
@@ -95,10 +95,10 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
       mobile: "hidden",
       align: "right",
       cell: (departure) => (
-        <RowActions>
+        <RowActions main={overview.can.manage && !blockedHint(departure, sellable.get(departure.ref)) && <DepartureSellAction departure={departure} sellable={sellable.get(departure.ref)} />}>
           <DepartureDetail departure={departure} holds={holdsOf(departure)} />
           {availability?.can.manage_holds && <DepartureHoldAction departure={departure} sellable={sellable.get(departure.ref)} />}
-          {overview.can.manage && <DepartureSellAction departure={departure} sellable={sellable.get(departure.ref)} />}
+          {overview.can.manage && blockedHint(departure, sellable.get(departure.ref)) && <DepartureSellAction departure={departure} sellable={sellable.get(departure.ref)} />}
           {overview.can.manage && <DepartureEditAction overview={overview} departure={departure} />}
           {overview.can.manage && <DepartureCloseAction departure={departure} />}
         </RowActions>
@@ -107,6 +107,8 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
   ];
   const isUpcoming = (departure: DepartureRow) => departure.future && departure.status !== "cancelada";
   const upcoming = overview.departures.filter(isUpcoming);
+  const byDate = (a: DepartureRow, b: DepartureRow) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`);
+  const rows = [...overview.departures.filter((departure) => departure.future).sort(byDate), ...overview.departures.filter((departure) => !departure.future).sort((a, b) => byDate(b, a))];
   const capacity = upcoming.reduce((sum, departure) => sum + departure.capacity, 0);
   const sold = upcoming.reduce((sum, departure) => sum + departure.sold, 0);
   const free = upcoming.reduce((sum, departure) => sum + departure.available, 0);
@@ -139,8 +141,8 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
       ),
       matches: (departure) => isUpcoming(departure) && departure.sold > 0,
     },
-    { id: "open", label: "Libres", icon: <Ticket size={19} />, display: free, note: `En ${upcoming.filter((departure) => departure.available > 0).length} salidas con cupo`, info: <p>Capacidad menos vendidos y holds en las próximas salidas.</p>, matches: (departure) => isUpcoming(departure) && departure.available > 0 },
-    { id: "full", label: "Completas", icon: <CircleDot size={19} />, info: <p>Salidas que se llenaron: una salida abierta pasa sola a completa cuando vendidos y holds alcanzan su capacidad.</p>, matches: (departure) => departure.status === "completa" },
+    { id: "open", label: "Libres", icon: <Ticket size={19} />, display: free, note: `En ${upcoming.filter((departure) => departure.available > 0).length} salidas con cupo`, info: <p>Capacidad menos vendidos y separados en las próximas salidas.</p>, matches: (departure) => isUpcoming(departure) && departure.available > 0 },
+    { id: "full", label: "Completas", icon: <CircleDot size={19} />, info: <p>Salidas que se llenaron: una salida abierta pasa sola a completa cuando vendidos y separados alcanzan su capacidad.</p>, matches: (departure) => departure.status === "completa" },
     { id: "cancelled", label: "Canceladas", icon: <CalendarX size={19} />, info: <p>Salidas canceladas; no cuentan en las próximas salidas ni en los cupos.</p>, matches: (departure) => departure.status === "cancelada" },
   ];
   const filters: FilterConfig<DepartureRow>[] = [
@@ -164,7 +166,7 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
       { header: "Hora", value: (departure) => departure.time },
       { header: "Capacidad", value: (departure) => departure.capacity },
       { header: "Vendidos", value: (departure) => departure.sold },
-      { header: "En hold", value: (departure) => departure.held },
+      { header: "Separados", value: (departure) => departure.held },
       { header: "Libres", value: (departure) => departure.available },
       { header: "Ocupación %", value: (departure) => Math.round(((departure.sold + departure.held) / Math.max(departure.capacity, 1)) * 100) },
       { header: "Estado", value: (departure) => DEPARTURE_STATUS[departure.status].label },
@@ -178,7 +180,7 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
     <DataTable
       csv={csv}
       screen="salidas"
-      rows={overview.departures}
+      rows={rows}
       columns={columns}
       getKey={(departure) => departure.ref}
       entityLabel="salidas"

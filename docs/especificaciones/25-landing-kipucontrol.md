@@ -179,7 +179,7 @@ No hay permisos nuevos de KipuControl. El catálogo sigue en 94.
 ## 9. Auditoría
 
 Se auditan:
-- las altas (creación, pago, fallo y abandono), con IP truncada y aceptación de términos con su versión;
+- las altas (creación, pago, fallo y abandono), con IP truncada y aceptación de términos y privacidad con la versión vigente que fija el servidor (si cambió durante el alta → 409 `LND-LEG-04`; ver spec 13);
 - los canjes de cupón;
 - la moderación de comentarios (quién, cuándo y estado anterior);
 - los cambios de popups;

@@ -157,3 +157,8 @@ Seguir la convención: `subscription-*` (`/admin/suscripcion`: `subscription-cha
 
 - `npm run test:smoke` falla si falta un id usado por las pruebas; Playwright muestra el id no encontrado.
 - Regla de revisión de PR del frontend: todo botón de acción de negocio y todo monto visible llevan `data-testid` y, si es monto, `data-amount`.
+
+## Menús de acciones
+
+- `row-more`: abre «Más acciones» de una fila. Antes de pulsar una acción que no sea la principal de la fila, hay que abrirlo.
+- `more-actions`: abre «Más» en la cabecera de una ficha. Ahí están, por ejemplo, `reservation-cancel`, `action:reassign` y `action:duplicate`.

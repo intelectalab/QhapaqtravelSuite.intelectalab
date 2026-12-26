@@ -59,7 +59,7 @@ function ActivityFields({ options, activity, preset, relationNote, defaults }: {
       ) : relationNote ? (
         <p className="rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13px] text-fg-2">{relationNote}</p>
       ) : (
-        <SelectField label="Relacionada con (opcional)" name="related" options={related} defaultValue={current} placeholder="Buscar lead, oportunidad, cliente o cotización" searchable clearable />
+        <SelectField label="Relacionada con (opcional)" name="related" options={related} defaultValue={current} placeholder="Buscar consulta, oportunidad, cliente o cotización" searchable clearable />
       )}
       <DateTimeField label="Fecha y hora" name="due_at" required defaultValue={activity ? localDateTime(activity.due_at) : defaults?.due_at} icon={<CalendarClock size={17} />} />
       {options.owners.length > 0 && <SelectField label="Responsable" name="owner_id" options={options.owners.map((owner) => ({ value: owner.id, label: owner.name }))} defaultValue={activity?.owner.id ?? ""} placeholder="Tú" />}

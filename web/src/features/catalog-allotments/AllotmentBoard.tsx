@@ -116,7 +116,7 @@ export function ContractsTable({ overview }: { overview: AllotmentsOverview }) {
     { id: "kind", header: "Tipo", cell: (row) => <span className="text-[13px]">{KIND_LABEL[row.kind]}</span> },
     { id: "validity", header: "Vigencia", wideOnly: true, cell: (row) => <span className="text-[13px]">{formatDate(row.valid_from)} – {formatDate(row.valid_to)}</span> },
     { id: "base", header: "Bloqueo", align: "right", cell: (row) => <span className="font-mono text-[13px]"><b>{row.base_qty}</b> <small className="text-fg-3">{row.unit}</small></span> },
-    { id: "release", header: "Release", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.release_days} d</span> },
+    { id: "release", header: "Plazo de devolución", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.release_days} d</span> },
     { id: "rate", header: "Tarifa neta", align: "right", cell: (row) => <span className="text-[13px]">{formatMoney(row.net_rate, row.currency)}<small className="block text-xs text-fg-3">{row.penalty_pct ? `Penalidad ${row.penalty_pct} %` : "Sin penalidad"}</small></span> },
     {
       id: "utilization",
@@ -153,10 +153,10 @@ export function ContractsTable({ overview }: { overview: AllotmentsOverview }) {
   const exposure = open.reduce((sum, row) => sum + row.exposure_pen, 0);
   const penalties = overview.contracts.reduce((sum, row) => sum + row.penalties_pen, 0);
   const metrics: MetricFilter<AllotmentRow>[] = [
-    { id: "vigentes", label: "Contratos vigentes", icon: <CircleCheck size={19} />, note: `de ${overview.contracts.length} contratos`, info: <p>Contratos activos o en release. Los liberados y vencidos se ven con el filtro de estado.</p>, matches: isOpen },
-    { id: "en_release", label: "En release", icon: <Hourglass size={19} />, info: <p>Contratos con una fecha futura que venció su plazo de release sin venderse ni retenerse. El release automático la devuelve al proveedor.</p>, matches: (row) => row.status === "en_release" },
+    { id: "vigentes", label: "Contratos vigentes", icon: <CircleCheck size={19} />, note: `de ${overview.contracts.length} contratos`, info: <p>Contratos activos o por devolver. Los liberados y vencidos se ven con el filtro de estado.</p>, matches: isOpen },
+    { id: "en_release", label: "Por devolver", icon: <Hourglass size={19} />, info: <p>Contratos con una fecha futura que venció su plazo de devolución sin venderse ni retenerse. La devolución automática la devuelve al proveedor.</p>, matches: (row) => row.status === "en_release" },
     { id: "uso", label: "Uso en 30 días", icon: <Gauge size={19} />, display: `${utilization} %`, note: `${formatNumber(used)} de ${formatNumber(capacity)} unidades`, info: <p>Unidades consumidas por reservas confirmadas sobre el cupo vigente (bloqueado menos liberado) de los próximos 30 días, en los contratos vigentes.</p>, matches: (row) => isOpen(row) && row.utilization !== null },
-    { id: "exposicion", label: "Exposición a penalidad", icon: <ShieldAlert size={19} />, display: formatMoney(exposure, "PEN"), note: "Retenido después del release", info: <p>Lo que se pagaría si las unidades retenidas después del release no se venden: unidades × tarifa neta × penalidad del contrato. Los montos en dólares se pasan a soles al tipo de cambio {overview.usd_rate.toFixed(3)}.</p>, matches: (row) => isOpen(row) && row.exposure_pen > 0 },
+    { id: "exposicion", label: "Exposición a penalidad", icon: <ShieldAlert size={19} />, display: formatMoney(exposure, "PEN"), note: "Retenido después del plazo de devolución", info: <p>Lo que se pagaría si las unidades retenidas después del plazo de devolución no se venden: unidades × tarifa neta × penalidad del contrato. Los montos en dólares se pasan a soles al tipo de cambio {overview.usd_rate.toFixed(3)}.</p>, matches: (row) => isOpen(row) && row.exposure_pen > 0 },
     {
       id: "penalidades",
       label: "Penalidades devengadas",
@@ -165,7 +165,7 @@ export function ContractsTable({ overview }: { overview: AllotmentsOverview }) {
       note: "Cargos por no uso",
       info: (
         <div>
-          <p>Cargos que registró el release por fechas pasadas con unidades sin usar ni liberar. Cada cargo con monto genera una cuenta por pagar al proveedor.</p>
+          <p>Cargos que registró la devolución por fechas pasadas con unidades sin usar ni liberar. Cada cargo con monto genera una cuenta por pagar al proveedor.</p>
           <ul className="mt-2 flex flex-col gap-1">
             {overview.contracts
               .filter((row) => row.penalties > 0)
@@ -202,7 +202,7 @@ export function ContractsTable({ overview }: { overview: AllotmentsOverview }) {
       { header: "Vigente desde", value: (row) => row.valid_from },
       { header: "Vigente hasta", value: (row) => row.valid_to },
       { header: "Bloqueo base", value: (row) => row.base_qty },
-      { header: "Release (días)", value: (row) => row.release_days },
+      { header: "Devolución (días antes)", value: (row) => row.release_days },
       { header: "Tarifa neta", value: (row) => row.net_rate },
       { header: "Moneda", value: (row) => row.currency },
       { header: "Penalidad %", value: (row) => row.penalty_pct },
@@ -218,7 +218,7 @@ export function ReleaseAlertsTable({ overview }: { overview: AllotmentsOverview 
   const columns: Column<AllotmentAlert>[] = [
     { id: "contract", header: "Contrato", mobile: "title", cell: (alert) => <ContractName contract={{ code: alert.contract, name: alert.name, provider: { id: "", code: "", name: alert.provider }, unit: "" }} /> },
     { id: "date", header: "Fecha de servicio", cell: (alert) => <span className="text-[13px]">{weekday(alert.date)} {formatDate(alert.date)}</span> },
-    { id: "deadline", header: "Release", cell: (alert) => <span className="text-[13px]">{formatDate(alert.deadline)}<small className="block text-xs text-fg-3">{alert.to_deadline < 0 ? `Venció hace ${-alert.to_deadline} días` : alert.to_deadline === 0 ? "Vence hoy" : `Vence en ${alert.to_deadline} días`}</small></span> },
+    { id: "deadline", header: "Plazo de devolución", cell: (alert) => <span className="text-[13px]">{formatDate(alert.deadline)}<small className="block text-xs text-fg-3">{alert.to_deadline < 0 ? `Venció hace ${-alert.to_deadline} días` : alert.to_deadline === 0 ? "Vence hoy" : `Vence en ${alert.to_deadline} días`}</small></span> },
     { id: "units", header: "Unidades", align: "right", cell: (alert) => <b className="font-mono text-[13.5px]">{alert.units}</b> },
     { id: "penalty", header: "Penalidad si se retiene", align: "right", wideOnly: true, cell: (alert) => (alert.penalty ? <span className="text-[13px] font-semibold text-bad">{formatMoney(alert.penalty, alert.currency)}</span> : <span className="text-[12.5px] text-fg-3">Sin penalidad</span>) },
     { id: "type", header: "Situación", cell: (alert) => <span><Badge tone={ALERT_TYPE[alert.type].tone}>{ALERT_TYPE[alert.type].label}</Badge>{alert.reason && <small className="mt-1 block max-w-[220px] truncate text-xs text-fg-3">{alert.reason}</small>}</span> },
@@ -236,9 +236,9 @@ export function ReleaseAlertsTable({ overview }: { overview: AllotmentsOverview 
   ];
   const units = (type: AllotmentAlert["type"]) => formatNumber(overview.alerts.filter((alert) => alert.type === type).reduce((sum, alert) => sum + alert.units, 0));
   const metrics: MetricFilter<AllotmentAlert>[] = [
-    { id: "vencido", label: "Release vencido", icon: <TimerOff size={19} />, note: `${units("vencido")} unidades sin liberar`, info: <p>Fechas cuyo plazo de release ya venció con unidades sin vender ni liberar. El release automático las devuelve al proveedor en su próxima ejecución.</p>, matches: (alert) => alert.type === "vencido" },
-    { id: "proximo", label: "Release en 3 días", icon: <CalendarClock size={19} />, note: `${units("proximo")} unidades por vencer`, info: <p>Fechas con unidades sin vender cuyo plazo de release vence en los próximos tres días. Si no se venden ni se retienen, el release automático las devuelve al proveedor.</p>, matches: (alert) => alert.type === "proximo" },
-    { id: "retenido", label: "Retenidas", icon: <Lock size={19} />, note: `${units("retenido")} unidades`, info: <p>Fechas con unidades retenidas después del release: si no se venden, generan penalidad.</p>, matches: (alert) => alert.type === "retenido" },
+    { id: "vencido", label: "Plazo vencido", icon: <TimerOff size={19} />, note: `${units("vencido")} unidades sin liberar`, info: <p>Fechas cuyo plazo de devolución ya venció con unidades sin vender ni liberar. La devolución automática las devuelve al proveedor en su próxima ejecución.</p>, matches: (alert) => alert.type === "vencido" },
+    { id: "proximo", label: "Se devuelven en 3 días", icon: <CalendarClock size={19} />, note: `${units("proximo")} unidades por vencer`, info: <p>Fechas con unidades sin vender cuyo plazo de devolución vence en los próximos tres días. Si no se venden ni se retienen, la devolución automática las devuelve al proveedor.</p>, matches: (alert) => alert.type === "proximo" },
+    { id: "retenido", label: "Retenidas", icon: <Lock size={19} />, note: `${units("retenido")} unidades`, info: <p>Fechas con unidades retenidas después del plazo de devolución: si no se venden, generan penalidad.</p>, matches: (alert) => alert.type === "retenido" },
     { id: "sobreventa", label: "Sobreventa", icon: <AlertTriangle size={19} />, note: `${units("sobreventa")} unidades de más`, info: <p>Fechas con más unidades vendidas que el cupo vigente. Pide una ampliación al proveedor o reubica las reservas.</p>, matches: (alert) => alert.type === "sobreventa" },
   ];
   const job = overview.job;
@@ -337,7 +337,7 @@ export function PickupReport({ pickup }: { pickup: AllotmentPickup }) {
   const sold = (recommendation: PickupRow["recommendation"]) => pickup.rows.filter((row) => row.recommendation === recommendation).reduce((sum, row) => sum + row.window.used, 0);
   const metrics: MetricFilter<PickupRow>[] = [
     { id: "ampliar", label: RECOMMENDATION.ampliar.label, icon: <TrendingUp size={19} />, note: `${sold("ampliar")} unidades vendidas`, info: <p>Contratos con un uso del 85 % o más del cupo vigente para estadías de los próximos {pickup.horizon} días: conviene pedir más cupo al proveedor. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "ampliar" },
-    { id: "reducir", label: RECOMMENDATION.reducir.label, icon: <TrendingDown size={19} />, note: `${sold("reducir")} unidades vendidas`, info: <p>Contratos con cupo que usan menos del 25 %: conviene liberar unidades antes del release para no pagar penalidad. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "reducir" },
+    { id: "reducir", label: RECOMMENDATION.reducir.label, icon: <TrendingDown size={19} />, note: `${sold("reducir")} unidades vendidas`, info: <p>Contratos con cupo que usan menos del 25 %: conviene liberar unidades antes del plazo de devolución para no pagar penalidad. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "reducir" },
     { id: "mantener", label: RECOMMENDATION.mantener.label, icon: <Eye size={19} />, note: `${sold("mantener")} unidades vendidas`, info: <p>Los demás contratos sin liberar, con un uso entre el 25 % y el 85 % del cupo o sin cupo en el periodo: se mantienen y se vigilan. La nota suma lo vendido.</p>, matches: (row) => row.recommendation === "mantener" },
   ];
   return (

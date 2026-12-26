@@ -153,7 +153,7 @@ export function StatLine({ label, value, tone }: { label: string; value: ReactNo
 export function ServicesTable({ rows, empty, can, extra }: { rows: ServiceRow[]; empty: string; can: CanOpen; extra?: { header: string; cell: (row: ServiceRow) => ReactNode } }) {
   return (
     <SimpleTable
-      columns={[{ header: "Fecha" }, { header: "Servicio" }, { header: "Reserva" }, { header: "Pax", align: "right" }, { header: "Estado" }, ...(extra ? [{ header: extra.header }] : [])]}
+      columns={[{ header: "Fecha" }, { header: "Servicio" }, { header: "Reserva" }, { header: "Pasajeros", align: "right" }, { header: "Estado" }, ...(extra ? [{ header: extra.header }] : [])]}
       empty={empty}
       rows={rows.map((row) => ({
         key: row.id,

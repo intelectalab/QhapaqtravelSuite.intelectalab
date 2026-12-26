@@ -4,9 +4,7 @@ import type { FaqItem } from "./Faq";
 
 type Node = Record<string, unknown>;
 
-export const SOFTWARE_DESCRIPTION = "Software de gestión para agencias de viaje y operadores turísticos del Perú: leads, cotizaciones, reservas, operación y cobranza en un solo sistema.";
-
-export function organizationNode(origin: string, product: ProductBrand): Node {
+export function organizationNode(origin: string, product: ProductBrand, description: string): Node {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -14,13 +12,13 @@ export function organizationNode(origin: string, product: ProductBrand): Node {
     name: product.name,
     legalName: product.legal_name,
     url: origin,
-    logo: `${origin}/marca/prototipo.svg`,
-    description: SOFTWARE_DESCRIPTION,
+    logo: `${origin}/marca/kipucontrol-horizontal.png`,
+    description,
     areaServed: "PE",
   };
 }
 
-export function softwareNode(origin: string, catalog: PlansCatalog, product: ProductBrand): Node {
+export function softwareNode(origin: string, catalog: PlansCatalog, product: ProductBrand, description: string): Node {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -28,7 +26,7 @@ export function softwareNode(origin: string, catalog: PlansCatalog, product: Pro
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web, Android, iOS",
     url: origin,
-    description: SOFTWARE_DESCRIPTION,
+    description,
     publisher: { "@id": `${origin}#kipucontrol` },
     offers: catalog.plans.map((plan) => ({
       "@type": "Offer",
@@ -51,6 +49,6 @@ export function faqPageNode(items: FaqItem[]): Node | null {
   };
 }
 
-export function softwareNodes(origin: string, catalog: PlansCatalog | null, faq: FaqItem[], product: ProductBrand): Node[] {
-  return [organizationNode(origin, product), ...(catalog ? [softwareNode(origin, catalog, product)] : []), ...[faqPageNode(faq)].filter((node): node is Node => node !== null)];
+export function softwareNodes(origin: string, catalog: PlansCatalog | null, faq: FaqItem[], product: ProductBrand, description: string): Node[] {
+  return [organizationNode(origin, product, description), ...(catalog ? [softwareNode(origin, catalog, product, description)] : []), ...[faqPageNode(faq)].filter((node): node is Node => node !== null)];
 }

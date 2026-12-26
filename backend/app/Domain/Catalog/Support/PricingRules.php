@@ -121,7 +121,7 @@ final class PricingRules
                 ['id' => 'cost', 'label' => 'Costo del proveedor', 'amount' => $money($cost), 'note' => number_format((float) $rate->cost, 2).' × '.$pax.' pax', 'rule' => null],
                 ['id' => 'season', 'label' => 'Ajuste de temporada', 'amount' => $money($seasonAdjust), 'note' => $season ? "{$season->name} ×".number_format($factor, 2) : 'Sin temporada', 'rule' => $season?->ref],
                 ['id' => 'extra', 'label' => 'Costos adicionales', 'amount' => $money($extra), 'note' => null, 'rule' => null],
-                ['id' => 'markup', 'label' => 'Markup', 'amount' => $money($markup), 'note' => number_format($markupPct, 1).' %', 'rule' => isset($input['markup_pct']) ? null : $markupRule?->ref],
+                ['id' => 'markup', 'label' => 'Ganancia sobre costo', 'amount' => $money($markup), 'note' => number_format($markupPct, 1).' %', 'rule' => isset($input['markup_pct']) ? null : $markupRule?->ref],
                 ['id' => 'subtotal', 'label' => 'Subtotal', 'amount' => $money($subtotal), 'note' => null, 'rule' => null, 'total' => true],
                 ['id' => 'discount', 'label' => 'Descuentos', 'amount' => -$money($discount), 'note' => $discountPct ? number_format($discountPct, 1).' %' : null, 'rule' => isset($input['discount_pct']) ? null : $discountRule?->ref],
                 ['id' => 'net', 'label' => 'Valor neto', 'amount' => $money($net), 'note' => null, 'rule' => null, 'total' => true],

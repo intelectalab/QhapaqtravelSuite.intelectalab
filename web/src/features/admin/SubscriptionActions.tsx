@@ -334,11 +334,11 @@ export function AddonsTable({ data, manage }: { data: SubscriptionOverview; mana
                     {state === "active" && <Badge tone="ok">Activo{offer.quantity_allowed ? ` × ${active!.quantity}` : ""}</Badge>}
                     {state === "leaving" && <Badge tone="sun">Se retira el {formatDate(active!.ends_at!)}</Badge>}
                     {state === "offer" && <span className="text-[12.5px] text-fg-3">No contratado</span>}
-                    {state === "locked" && <Badge tone="mute">{requirement(offer)}</Badge>}
+                    {state === "locked" && <Badge tone="mute" className="h-auto! min-h-6 whitespace-normal! py-0.5">{requirement(offer)}</Badge>}
                   </td>
                   <td className="py-3 text-right">
                     {manage && (
-                      <span className="inline-flex gap-1.5">
+                      <span className="flex flex-wrap justify-end gap-1.5">
                         {state === "offer" && (
                           <PanelAction<AdminActionState> label="Contratar" icon={<Plus size={15} />} size="sm" variant="primary" formId={`addon-add-${offer.code}`} title={`Contratar ${offer.label}`} description="Se cobra hoy la parte proporcional del periodo y luego cada mes con tu plan." submitLabel="Contratar" action={addAddon} initial={ADMIN_INITIAL}>
                             {() => <AddonFields offer={offer} subscription={subscription} currency={currency} current={0} />}

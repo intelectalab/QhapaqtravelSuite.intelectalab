@@ -45,7 +45,7 @@ final class ContactBook
 
     private const NO_VALUE = ['none', 'null'];
 
-    private const TYPES = ['client' => 'Cliente', 'lead' => 'Lead', 'subscriber' => 'Suscriptor'];
+    private const TYPES = ['client' => 'Cliente', 'lead' => 'Consulta', 'subscriber' => 'Suscriptor'];
 
     private ?Collection $contacts = null;
 
@@ -163,7 +163,7 @@ final class ContactBook
             }
 
             if ($rule['f'] === 'type' && ! isset(self::TYPES[$value])) {
-                return "La regla {$position} debe indicar cliente, lead o suscriptor.";
+                return "La regla {$position} debe indicar cliente, consulta o suscriptor.";
             }
 
             if ($rule['f'] === 'nps' && (float) $value > 10) {

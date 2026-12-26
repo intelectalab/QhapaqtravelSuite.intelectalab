@@ -22,7 +22,7 @@ final class PlatformUser extends Authenticatable
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
-    protected $hidden = ['password', 'mfa_secret'];
+    protected $hidden = ['password', 'mfa_secret', 'preferences'];
 
     protected function casts(): array
     {
@@ -31,6 +31,7 @@ final class PlatformUser extends Authenticatable
             'mfa_secret' => 'encrypted',
             'last_login_at' => 'immutable_datetime',
             'mfa_exempt' => 'boolean',
+            'preferences' => 'array',
         ];
     }
 

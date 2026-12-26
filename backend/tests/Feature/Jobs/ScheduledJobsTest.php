@@ -115,7 +115,7 @@ it('JOB-01 expira los holds vencidos y el pedido web impago que los retenía', f
 
     expect(inTenantA(fn () => DB::table('catalog_availability_holds')->where('id', $holdId)->value('status')))->toBe('expirada')
         ->and(rowOf('channel_ecom_orders', 'WEB-10433')->status)->toBe('expirado')
-        ->and(scheduledJob('JOB-01')->last_result)->toMatch('/holds? expirados?/')
+        ->and(scheduledJob('JOB-01')->last_result)->toMatch('/separaci(ón|ones) vencidas?/')
         ->and(scheduledJob('JOB-01')->last_result)->toContain('pedido web vencido');
 });
 

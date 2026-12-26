@@ -90,8 +90,8 @@ export function StoriesTable({ overview }: { overview: StoriesOverview }) {
         </span>
       ),
     },
-    { id: "client", header: "Cliente y reserva", cell: (row) => <span className="text-[13px]">{row.client.name}<span className="block font-mono text-[12px] text-fg-3">{row.reservation ?? "—"}</span></span> },
-    { id: "consent", header: "Consentimiento", cell: (row) => (row.consent ? <span className="flex items-center gap-1.5 text-[12.5px]"><ShieldCheck size={14} className={row.consent.valid ? "text-ok" : "text-bad"} />{row.consent.valid ? `${CHANNELS[row.consent.channel] ?? row.consent.channel} · ${NAME_MODES[row.consent.name_mode] ?? ""}` : "Retirado"}</span> : <span className="text-[12.5px] text-fg-3">Sin consentimiento</span>) },
+    { id: "client", header: "Cliente y reserva", wrap: true, cell: (row) => <span className="text-[13px]">{row.client.name}<span className="block font-mono text-[12px] text-fg-3">{row.reservation ?? "—"}</span></span> },
+    { id: "consent", header: "Consentimiento", wrap: true, cell: (row) => (row.consent ? <span className="flex items-center gap-1.5 text-[12.5px]"><ShieldCheck size={14} className={row.consent.valid ? "text-ok" : "text-bad"} />{row.consent.valid ? `${CHANNELS[row.consent.channel] ?? row.consent.channel} · ${NAME_MODES[row.consent.name_mode] ?? ""}` : "Retirado"}</span> : <span className="text-[12.5px] text-fg-3">Sin consentimiento</span>) },
     { id: "views", header: "Lecturas", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{formatNumber(row.views)}</span> },
     { id: "status", header: "Estado", mobile: "detail", cell: (row) => <VitrinaBadge status={row.status} /> },
     {

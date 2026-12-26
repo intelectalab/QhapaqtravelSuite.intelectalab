@@ -53,7 +53,7 @@ final class DepartureRegistry
             }
 
             if ($values['capacity'] < $departure->sold + $held) {
-                throw ApiException::unprocessable('CAT-BR-20', "La capacidad no puede ser menor que lo vendido y retenido ({$departure->sold} vendidos y {$held} en hold).");
+                throw ApiException::unprocessable('CAT-BR-20', "La capacidad no puede ser menor que lo vendido y separado ({$departure->sold} vendidos y {$held} separados).");
             }
 
             $this->guardResources($values);

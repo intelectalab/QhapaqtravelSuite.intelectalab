@@ -14,19 +14,19 @@ final class CrmNotices
     public function leadAssigned(string $code, string $ownerId, string $actorId): void
     {
         $lead = $this->lead($code);
-        $this->notices->toUser($ownerId, 'lead.asignado', "{$code} · lead asignado a ti", $lead->name, 'lead', $lead->id, null, $actorId);
+        $this->notices->toUser($ownerId, 'lead.asignado', "{$code} · consulta asignada a ti", $lead->name, 'lead', $lead->id, null, $actorId);
     }
 
     public function leadTaken(string $code, string $actorId, string $actorName): void
     {
         $lead = $this->lead($code);
-        $this->notices->toManagers('lead.tomado', "{$code} · {$actorName} tomó el lead", $lead->name, 'lead', $lead->id, null, $actorId);
+        $this->notices->toManagers('lead.tomado', "{$code} · {$actorName} tomó la consulta", $lead->name, 'lead', $lead->id, null, $actorId);
     }
 
     public function leadConverted(string $code, ?string $ownerId, string $opportunityCode, string $actorId): void
     {
         $lead = $this->lead($code);
-        $this->notices->toRoles(StaffNotices::MANAGERS, 'lead.convertido', "{$code} · convertido en {$opportunityCode}", $lead->name, 'lead', $lead->id, null, [$ownerId], $actorId);
+        $this->notices->toRoles(StaffNotices::MANAGERS, 'lead.convertido', "{$code} · convertida en {$opportunityCode}", $lead->name, 'lead', $lead->id, null, [$ownerId], $actorId);
     }
 
     public function opportunityAssigned(string $code, string $ownerId, string $actorId): void

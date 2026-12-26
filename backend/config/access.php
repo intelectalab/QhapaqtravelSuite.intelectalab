@@ -84,7 +84,7 @@ return [
     ],
 
     'experience_routes' => [
-        'shared' => ['me', 'me.access', 'me.counts', 'me.permissions', 'me.notifications.index', 'me.notifications.read-all', 'ops.evidences.presign', 'mobile.devices.', 'documents.download', 'crecimiento-a.ops.checkin.', 'ops.travel-docs.files'],
+        'shared' => ['me', 'me.access', 'me.counts', 'me.permissions', 'me.notifications.index', 'me.notifications.read-all', 'me.preferences.update', 'ops.evidences.presign', 'mobile.devices.', 'documents.download', 'crecimiento-a.ops.checkin.', 'ops.travel-docs.files'],
         'portal' => ['b2b.', 'supplier.', 'portal.', 'public.me.', 'mobile.passenger.', 'fase4-o.b2b.', 'fase4-o.supplier.'],
         'mobile' => ['mobile.operator.'],
     ],

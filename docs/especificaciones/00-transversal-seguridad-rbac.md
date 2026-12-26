@@ -50,6 +50,7 @@
 | mfa_secret | text | no | cifrado (`encrypted` cast); MFA obligatorio |
 | status | varchar(20) | no | CHECK (`activo`,`inactivo`) |
 | last_login_at | timestamptz | sí | |
+| preferences | jsonb | no | default `{}`. Tema de la consola; solo presentación |
 | created_at, updated_at | timestamptz | no | |
 Guard `platform`, rol `super_admin`. Nunca tiene filas en `iam_users`.
 
@@ -81,6 +82,7 @@ Guard `platform`, rol `super_admin`. Nunca tiene filas en `iam_users`.
 | deactivated_at | timestamptz | sí | |
 | deactivated_reason | text | sí | obligatorio si `inactivo` por baja |
 | locale | varchar(10) | sí | |
+| preferences | jsonb | no | default `{}`. Tema, menú de cada día y bloques del inicio por panel; solo presentación, nunca da permisos |
 | created_by, updated_by | uuid | sí | |
 | created_at, updated_at, deleted_at | timestamptz | | nunca borrado físico (regla 24) |
 Índices: `(tenant_id, status)`, `(tenant_id, sede_id)`, FKs de vínculo. Validación de servicio: cada rol externo exige su vínculo (SEC-BR-12).
@@ -313,6 +315,7 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 | GET | `/api/v1/me/counts` | autenticado | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
 | GET | `/api/v1/me/realtime` | autenticado | Dice si el tiempo real está encendido (broadcaster `reverb` con clave), el canal del usuario y el evento `notification.created` que refresca la campana. | — |
 | GET | `/api/v1/platform/auth/invitations/{token}` | Público | Lectura de pantalla propia del producto (`platform.auth.invitations.show`, ConsoleUserController@invitation). | — |
+| PATCH | `/api/v1/me/preferences` | autenticado | Guarda en la cuenta del usuario el tema (light o dark), su menú de cada día y los bloques de su inicio por panel. Cambia solo lo enviado; null vuelve a lo recomendado. GET /me lo devuelve en preferences. Desde un portal solo se guarda el tema. | — |
 | POST | `/api/v1/help/articles/{slug}/archive` | `admin.settings.manage` | Archiva el artículo solo para la agencia. | — |
 | POST | `/api/v1/help/articles/{slug}/restore` | `admin.settings.manage` | Reactiva un artículo archivado. | — |
 | POST | `/api/v1/help/articles` | `admin.settings.manage` | La agencia crea un artículo propio. | — |

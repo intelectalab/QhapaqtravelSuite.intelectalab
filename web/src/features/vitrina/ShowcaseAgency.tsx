@@ -142,7 +142,7 @@ export function BookingsTable({ rows, data }: { rows: ShowcaseBooking[]; data: A
     { id: "code", header: "Reserva", mobile: "title", cell: (row) => <span><b className="font-mono text-[12.5px]">{row.code}</b><span className="block text-[12px] text-fg-3">{row.listing.title}</span></span> },
     { id: "date", header: "Salida", cell: (row) => <span className="whitespace-nowrap text-[13px]">{formatDate(row.service_date)} · {row.start_time}</span> },
     { id: "traveler", header: "Viajero", cell: (row) => <span className="text-[13px]">{row.traveler_name}<span className="block text-[12px] text-fg-3">{row.traveler_email} · {LANGUAGE_LABELS[row.language] ?? row.language}</span></span> },
-    { id: "pax", header: "Pax", align: "right", cell: (row) => <span className="font-mono text-[13px]">{row.pax}</span> },
+    { id: "pax", header: "Pasajeros", align: "right", cell: (row) => <span className="font-mono text-[13px]">{row.pax}</span> },
     { id: "fee", header: "Cargo", align: "right", wideOnly: true, cell: (row) => <span className="text-[13px]">{Number(row.fee_amount) > 0 ? formatMoney(row.fee_amount, "PEN") : "—"}<span className="block text-[11.5px] text-fg-3">{FEE_BASIS[row.fee_basis]}{row.commission_pct ? ` · ${row.commission_pct} %` : ""}</span></span> },
     { id: "status", header: "Estado", mobile: "detail", cell: (row) => <VitrinaBadge status={row.status} /> },
     {

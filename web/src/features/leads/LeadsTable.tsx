@@ -10,13 +10,13 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { formatDate, shortName, TIME_ZONE } from "@/lib/format";
 import type { CsvExport } from "@/lib/csv";
-import { INTENT_LEVEL, missingText, scoreTone, type CrmCatalogs, type LeadRow } from "@/lib/leads";
+import { leadStatusLabel, INTENT_LEVEL, missingText, scoreTone, type CrmCatalogs, type LeadRow } from "@/lib/leads";
 import { ME, type SavedViewsOverview } from "@/lib/saved-views";
 import { LeadDiscardAction } from "./LeadEditActions";
 import { ResponseClockBadge } from "./ResponseClock";
 
 const OPEN = ["nuevo", "contactado", "calificado"];
-import { statusLabel, toneStyle } from "@/lib/tone";
+import { toneStyle } from "@/lib/tone";
 
 const leadHref = (lead: LeadRow) => `/crm/leads/${lead.code}`;
 
@@ -36,7 +36,7 @@ export function ScoreMeter({ score, tone, title }: { score: number; tone?: "ok" 
 const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
   {
     id: "lead",
-    header: "Lead",
+    header: "Consulta",
     mobile: "title",
     cell: (lead) => (
       <div className="flex items-center gap-3">
@@ -50,7 +50,7 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
             {lead.company ? ` · ${lead.company}` : ""}
           </small>
           {lead.unclassified.length > 0 && (
-            <span title={`Falta ${missingText(lead.unclassified)}. Se completa al editarlo o al calificarlo.`} className="mt-1 inline-flex">
+            <span title={`Falta ${missingText(lead.unclassified)}. Se completa al editarla o al calificarla.`} className="mt-1 inline-flex">
               <Badge tone="warn" testId="lead-unclassified">
                 Sin clasificar
               </Badge>
@@ -98,13 +98,14 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
   {
     id: "interest",
     header: "Interés",
+    wrap: true,
     cell: (lead) => (
       <span className="leading-tight">
         <b className="block font-medium">{lead.interest}</b>
         <span className="text-xs text-fg-3">
           {lead.destination ?? "Sin destino"}
           {lead.travel_date ? ` · ${formatDate(lead.travel_date)}` : ""}
-          {lead.pax > 0 ? ` · ${lead.pax} pax` : ""}
+          {lead.pax > 0 ? ` · ${lead.pax} pasajeros` : ""}
         </span>
       </span>
     ),
@@ -138,7 +139,7 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
     header: "Estado",
     cell: (lead) => (
       <span className="flex flex-col items-start gap-1">
-        <StatusBadge status={lead.status} />
+        <StatusBadge status={lead.status} label={leadStatusLabel(lead.status)} />
         <ResponseClockBadge clock={lead.response_clock} />
       </span>
     ),
@@ -160,7 +161,7 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
             </>
           ) : (
             <>
-              <RowIcon tone="edit" label="Editar" disabledHint={lead.status === "convertido" ? "Ya se convirtió" : "Reábrelo desde su ficha para editarlo"} />
+              <RowIcon tone="edit" label="Editar" disabledHint={lead.status === "convertido" ? "Ya se convirtió" : "Reábrela desde su ficha para editarla"} />
               <RowIcon tone="delete" label="Descartar" disabledHint={lead.status === "convertido" ? "Ya se convirtió" : "Ya está fuera del recorrido"} />
             </>
           ))}
@@ -172,23 +173,23 @@ const buildColumns = (catalogs: CrmCatalogs | null): Column<LeadRow>[] => [
 const limaDay = (value: Date) => value.toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
 
 const buildMetrics = (today: string): MetricFilter<LeadRow>[] => [
-  { id: "today", label: "Nuevos hoy", icon: <CalendarPlus size={19} />, info: <p>Leads registrados hoy, en la hora de la agencia, por cualquier fuente.</p>, matches: (lead) => limaDay(new Date(lead.created_at)) === today },
-  { id: "new", label: "Sin contactar", icon: <PhoneCall size={19} />, info: <p>Leads en estado nuevo: nadie los contactó todavía.</p>, matches: (lead) => lead.status === "nuevo" },
+  { id: "today", label: "Nuevas hoy", icon: <CalendarPlus size={19} />, info: <p>Consultas registradas hoy, en la hora de la agencia, por cualquier fuente.</p>, matches: (lead) => limaDay(new Date(lead.created_at)) === today },
+  { id: "new", label: "Sin contactar", icon: <PhoneCall size={19} />, info: <p>Consultas nuevas: nadie las contactó todavía.</p>, matches: (lead) => lead.status === "nuevo" },
   {
     id: "late",
     label: "Fuera de plazo",
     icon: <TimerOff size={19} />,
-    info: <p>Leads abiertos que pasaron el plazo sin asignarse o, ya asignados, sin primer contacto. Los plazos se fijan en Ajustes de leads, por agencia y por canal.</p>,
+    info: <p>Consultas abiertas que pasaron el plazo sin asignarse o, ya asignadas, sin primer contacto. Los plazos se fijan en Ajustes de consultas, por agencia y por canal.</p>,
     matches: (lead) => lead.response_clock?.late === true,
   },
   {
     id: "unclassified",
     label: "Sin clasificar",
     icon: <Tags size={19} />,
-    info: <p>Leads abiertos a los que les falta canal, fuente o interés. Se registran así para no perder el contacto; hay que completarlos para calificarlos.</p>,
+    info: <p>Consultas abiertas a las que les falta canal, fuente o interés. Se registran así para no perder el contacto; hay que completarlas para calificarlas.</p>,
     matches: (lead) => lead.unclassified.length > 0 && ["nuevo", "contactado", "calificado"].includes(lead.status),
   },
-  { id: "qualified", label: "Calificados", icon: <Target size={19} />, info: <p>Leads calificados como venta posible, listos para convertirse en cliente y oportunidad.</p>, matches: (lead) => lead.status === "calificado" },
+  { id: "qualified", label: "Calificadas", icon: <Target size={19} />, info: <p>Consultas calificadas como venta posible, listas para convertirse en cliente y oportunidad.</p>, matches: (lead) => lead.status === "calificado" },
 ];
 
 const csv: CsvExport<LeadRow> = {
@@ -210,7 +211,7 @@ const csv: CsvExport<LeadRow> = {
     { header: "Calidad del dato", value: (lead) => lead.quality, type: "number" },
     { header: "Puntaje", value: (lead) => lead.score, type: "number" },
     { header: "Responsable", value: (lead) => lead.owner?.name ?? "Sin asignar" },
-    { header: "Estado", value: (lead) => statusLabel(lead.status) },
+    { header: "Estado", value: (lead) => leadStatusLabel(lead.status) },
     { header: "Recibido", value: (lead) => lead.created_at, type: "datetime" },
   ],
 };
@@ -227,8 +228,8 @@ export function LeadsTable({ leads, catalogs, savedViews }: { leads: LeadRow[]; 
   const canManage = useCan("crm.leads.manage");
   const me = useOptionalMe();
   const filters: FilterConfig<LeadRow>[] = [
-    { id: "open", label: "Situación", options: [{ value: "abierto", label: "Abiertos" }, { value: "cerrado", label: "Cerrados" }], value: (lead) => (OPEN.includes(lead.status) ? "abierto" : "cerrado") },
-    { id: "status", label: "Estado", options: unique(leads.map((lead) => lead.status)).map((option) => ({ ...option, label: statusLabel(option.value) })), value: (lead) => lead.status },
+    { id: "open", label: "Situación", options: [{ value: "abierto", label: "Abiertas" }, { value: "cerrado", label: "Cerradas" }], value: (lead) => (OPEN.includes(lead.status) ? "abierto" : "cerrado") },
+    { id: "status", label: "Estado", options: unique(leads.map((lead) => lead.status)).map((option) => ({ ...option, label: leadStatusLabel(option.value) })), value: (lead) => lead.status },
     { id: "source", label: "Fuente", options: unique(leads.map((lead) => lead.source)), value: (lead) => lead.source },
     {
       id: "owner",
@@ -244,7 +245,7 @@ export function LeadsTable({ leads, catalogs, savedViews }: { leads: LeadRow[]; 
       rows={leads}
       columns={buildColumns(canManage ? catalogs : null)}
       getKey={(lead) => lead.code}
-      entityLabel="leads"
+      entityLabel="consultas"
       searchText={(lead) => `${lead.name} ${lead.company ?? ""} ${lead.email ?? ""} ${lead.phone ?? ""} ${lead.code} ${lead.destination ?? ""}`}
       searchPlaceholder="Buscar nombre, empresa, correo o teléfono"
       metrics={buildMetrics(limaDay(new Date()))}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { PortalPreferences } from "@/components/shell/PortalPreferences";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PortalShell } from "@/features/portal/PortalShell";
@@ -20,14 +21,16 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   const locale = await portalLocale();
 
   return (
-    <PortalShell session={session} preview={preview} locale={locale}>
-      {session ? (
-        children
-      ) : (
-        <Card className="mx-auto mt-10 max-w-xl">
-          <EmptyState icon={<Link2Off size={22} />} title="Tu cuenta aún no está vinculada" description="Escríbenos o llama a tu asesor de viaje para activar tu portal. En cuanto lo vinculemos verás aquí tus viajes, pagos y documentos." />
-        </Card>
-      )}
-    </PortalShell>
+    <PortalPreferences me={me} preview={preview}>
+      <PortalShell session={session} preview={preview} locale={locale}>
+        {session ? (
+          children
+        ) : (
+          <Card className="mx-auto mt-10 max-w-xl">
+            <EmptyState icon={<Link2Off size={22} />} title="Tu cuenta aún no está vinculada" description="Escríbenos o llama a tu asesor de viaje para activar tu portal. En cuanto lo vinculemos verás aquí tus viajes, pagos y documentos." />
+          </Card>
+        )}
+      </PortalShell>
+    </PortalPreferences>
   );
 }

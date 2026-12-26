@@ -692,6 +692,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * PATCH /me/preferences — Guarda en la cuenta del usuario el tema
+         * @description Guarda en la cuenta del usuario el tema (light o dark), su menú de cada día y los bloques de su inicio por panel. Cambia solo lo enviado; null vuelve a lo recomendado. GET /me lo devuelve en preferences. Desde un portal solo se guarda el tema.
+         */
+        patch: operations["updateMePreferences"];
+        trace?: never;
+    };
     "/api/v1/help/articles/{slug}/archive": {
         parameters: {
             query?: never;
@@ -21896,6 +21916,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * PATCH /platform/me/preferences — Guarda el tema
+         * @description Guarda el tema (light o dark) en la cuenta del usuario de la consola. GET /platform/me lo devuelve en preferences.
+         */
+        patch: operations["updatePlatformMePreferences"];
+        trace?: never;
+    };
     "/api/v1/platform/me/mfa/confirm": {
         parameters: {
             query?: never;
@@ -22051,6 +22091,226 @@ export interface paths {
         put: operations["putPlatformBackupsRetention"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /platform/landing/legal — Términos y privacidad de la web del producto
+         * @description Términos y privacidad de la web del producto: versión vigente, anunciada, borrador, historial, altas que aceptaron cada una y agencias que recibirían el aviso.
+         */
+        get: operations["getPlatformLandingLegal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/legal/{document}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * PUT /platform/landing/legal/{document}/draft — Crea o edita el borrador
+         * @description Crea o edita el borrador (title, summary, sections[{title, body}], provisional) de terminos o privacidad. Sin cambios → 422 CFG-BR-01. If-Match 0 al crear; versión vieja → 409 STALE_VERSION.
+         *
+         *     **Idempotencia / lock (spec):** If-Match
+         */
+        put: operations["putPlatformLandingLegalDraft"];
+        post?: never;
+        /**
+         * DELETE /platform/landing/legal/{document}/draft — Descarta el borrador
+         * @description Descarta el borrador.
+         *
+         *     **Idempotencia / lock (spec):** If-Match
+         */
+        delete: operations["deletePlatformLandingLegalDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/legal/{document}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /platform/landing/legal/{document}/publish — Publica el borrador
+         * @description Publica el borrador (version, kind cambio o correccion, effective_on, note). Un cambio de términos rige como mínimo 15 días después → 422 LND-LEG-01. Con otra versión anunciada → 409 LND-LEG-02. Un cambio avisa a los administradores de las agencias por correo y en el sistema.
+         *
+         *     **Idempotencia / lock (spec):** If-Match
+         */
+        post: operations["platformLandingLegalPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/legal/{document}/versions/{version}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /platform/landing/legal/{document}/versions/{version}/withdraw — Retira con motivo una versión anunciada que aún n…
+         * @description Retira con motivo una versión anunciada que aún no rige y avisa a las agencias. En otro caso → 409 LND-LEG-03.
+         */
+        post: operations["platformLandingLegalVersionsWithdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /platform/landing/site — Catálogo editable de la web pública
+         * @description Catálogo editable de la web pública (páginas, secciones, campos, límites y valores originales), lo guardado, dónde se usa cada foto, historial y lock_version.
+         */
+        get: operations["getPlatformLandingSite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/site/pages/{page}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * PUT /platform/landing/site/pages/{page}/layout — Orden
+         * @description Orden (order) y secciones ocultas (hidden) de una página. Solo admite las que el catálogo marca como movibles u ocultables → 422 LND-CNT-01. Exige If-Match; versión vieja → 409 STALE_VERSION.
+         *
+         *     **Idempotencia / lock (spec):** If-Match
+         */
+        put: operations["putPlatformLandingSitePagesLayout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/site/pages/{page}/sections/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * PUT /platform/landing/site/pages/{page}/sections/{section} — Guarda los campos de una sección
+         * @description Guarda los campos de una sección (values). Valida largo, líneas, datos automáticos permitidos, listas y fotos, con el error en cada campo. Guarda solo lo que difiere del original; sin cambios → 422 CFG-BR-01. Auditado por campo como «Web pública». Exige If-Match.
+         *
+         *     **Idempotencia / lock (spec):** If-Match
+         */
+        put: operations["replacePlatformLandingSitePagesSections"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/site/pages/{page}/sections/{section}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /platform/landing/site/pages/{page}/sections/{section}/reset — Vuelve la sección a su contenido original
+         * @description Vuelve la sección a su contenido original. Exige If-Match.
+         *
+         *     **Idempotencia / lock (spec):** If-Match
+         */
+        post: operations["platformLandingSitePagesSectionsReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/site/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /platform/landing/site/photos — Agrega una foto propia
+         * @description Agrega una foto propia (file JPG, PNG o WebP de hasta 5 MB, revisada por AttachmentGuard; alt). 30/min.
+         */
+        post: operations["platformLandingSitePhotos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/landing/site/photos/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /platform/landing/site/photos/{key} — Reemplaza una foto original
+         * @description Reemplaza una foto original (file opcional) y su alt, o describe una foto agregada. Reemplazar el archivo de una agregada → 422 LND-CNT-02. 30/min.
+         */
+        post: operations["platformLandingSitePhotosByKey"];
+        /**
+         * DELETE /platform/landing/site/photos/{key} — Vuelve a la foto original o borra una agregada
+         * @description Vuelve a la foto original o borra una agregada. Si está en uso → 409 LND-CNT-03.
+         */
+        delete: operations["deletePlatformLandingSitePhotos"];
         options?: never;
         head?: never;
         patch?: never;
@@ -24976,6 +25236,66 @@ export interface paths {
          * @description Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes).
          */
         get: operations["listPublicSoftwarePlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/software/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /public/software/legal — Versión vigente de los términos y la privacidad del producto
+         * @description Versión vigente de los términos y la privacidad del producto.
+         */
+        get: operations["getPublicSoftwareLegal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/software/legal/{document}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /public/software/legal/{document} — Texto vigente de terminos o privacidad y la versión anunciada, si la hay
+         * @description Texto vigente de terminos o privacidad y la versión anunciada, si la hay. ?version= devuelve otra publicada; inexistente o retirada → 404.
+         */
+        get: operations["showPublicSoftwareLegal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/software/site-content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /public/software/site-content — Contenido guardado de la web pública del producto
+         * @description Contenido guardado de la web pública del producto: textos, orden, secciones ocultas y fotos. Vacío si todo sigue en su valor original.
+         */
+        get: operations["getPublicSoftwareSiteContent"];
         put?: never;
         post?: never;
         delete?: never;
@@ -38082,6 +38402,8 @@ export interface components {
             /** @description obligatorio si inactivo por baja */
             deactivated_reason?: string | null;
             locale?: string | null;
+            /** @description default {}. Tema, menú de cada día y bloques del inicio por panel; solo presentación, nunca da permisos */
+            preferences: Record<string, never>;
             /** Format: uuid */
             readonly created_by?: string | null;
             /** Format: uuid */
@@ -40172,6 +40494,8 @@ export interface components {
             status: string;
             /** Format: date-time */
             last_login_at?: string | null;
+            /** @description default {}. Tema de la consola; solo presentación */
+            preferences: Record<string, never>;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -44910,6 +45234,8 @@ export interface components {
             /** @description obligatorio si inactivo por baja */
             deactivated_reason?: string | null;
             locale?: string | null;
+            /** @description default {}. Tema, menú de cada día y bloques del inicio por panel; solo presentación, nunca da permisos */
+            preferences?: Record<string, never>;
         };
         /** @description Campos escribibles (sin `required`: la obligatoriedad real la fija el FormRequest; supuesto). */
         IntegrationApiKeyInput: {
@@ -47798,6 +48124,40 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateMePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -90511,6 +90871,40 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    updatePlatformMePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     platformMeMfaConfirm: {
         parameters: {
             query?: never;
@@ -90793,6 +91187,433 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPlatformLandingLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    putPlatformLandingLegalDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `lock_version` vigente del recurso (entero o ETag `W/"<lock_version>"`). Si no coincide → 409 `STALE_VERSION`. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                /** @description Parámetro de ruta `document`. */
+                document: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: unknown;
+                    body?: unknown;
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deletePlatformLandingLegalDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `lock_version` vigente del recurso (entero o ETag `W/"<lock_version>"`). Si no coincide → 409 `STALE_VERSION`. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                /** @description Parámetro de ruta `document`. */
+                document: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    platformLandingLegalPublish: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `lock_version` vigente del recurso (entero o ETag `W/"<lock_version>"`). Si no coincide → 409 `STALE_VERSION`. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                /** @description Parámetro de ruta `document`. */
+                document: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    platformLandingLegalVersionsWithdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Parámetro de ruta `document`. */
+                document: string;
+                /** @description Parámetro de ruta `version`. */
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPlatformLandingSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    putPlatformLandingSitePagesLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `lock_version` vigente del recurso (entero o ETag `W/"<lock_version>"`). Si no coincide → 409 `STALE_VERSION`. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                /** @description Parámetro de ruta `page`. */
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    replacePlatformLandingSitePagesSections: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `lock_version` vigente del recurso (entero o ETag `W/"<lock_version>"`). Si no coincide → 409 `STALE_VERSION`. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                /** @description Parámetro de ruta `page`. */
+                page: string;
+                /** @description Parámetro de ruta `section`. */
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    platformLandingSitePagesSectionsReset: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `lock_version` vigente del recurso (entero o ETag `W/"<lock_version>"`). Si no coincide → 409 `STALE_VERSION`. */
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                /** @description Parámetro de ruta `page`. */
+                page: string;
+                /** @description Parámetro de ruta `section`. */
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    platformLandingSitePhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    platformLandingSitePhotosByKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Parámetro de ruta `key`. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deletePlatformLandingSitePhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Parámetro de ruta `key`. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
             429: components["responses"]["TooManyRequests"];
@@ -96006,6 +96827,88 @@ export interface operations {
                         data: components["schemas"]["Plan"][];
                         meta?: components["schemas"]["CursorMeta"];
                         links?: components["schemas"]["CursorLinks"];
+                    };
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPublicSoftwareLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    showPublicSoftwareLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Parámetro de ruta `document`. */
+                document: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPublicSoftwareSiteContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                        meta?: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };

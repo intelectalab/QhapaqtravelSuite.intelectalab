@@ -48,7 +48,7 @@ final class WeeklyManagementReport
                 $this->kpi('Cobrado', $current['collected'], $previous['collected'], 'money'),
                 $this->kpi('Cotizaciones nuevas', $current['quotes'], $previous['quotes'], 'count'),
                 $this->kpi('Cotizaciones ganadas', $current['quotes_won'], $previous['quotes_won'], 'count'),
-                $this->kpi('Leads nuevos', $current['leads'], $previous['leads'], 'count'),
+                $this->kpi('Consultas nuevas', $current['leads'], $previous['leads'], 'count'),
             ],
             'days' => $this->days($from),
             'channels' => $this->breakdown($from, $to, 'r.channel'),

@@ -61,10 +61,10 @@ final class LeadResponseSla extends TenantJob
         }
 
         return self::summary([
-            $counts['despacho'] ? self::plural($counts['despacho'], 'lead sin despachar', 'leads sin despachar') : null,
-            $counts['respuesta'] ? self::plural($counts['respuesta'], 'lead sin primer contacto', 'leads sin primer contacto') : null,
+            $counts['despacho'] ? self::plural($counts['despacho'], 'consulta sin asignar', 'consultas sin asignar') : null,
+            $counts['respuesta'] ? self::plural($counts['respuesta'], 'consulta sin primer contacto', 'consultas sin primer contacto') : null,
             $counts['escalado'] ? self::plural($counts['escalado'], 'aviso al jefe', 'avisos al jefe') : null,
-        ], 'Leads dentro del plazo de primera respuesta');
+        ], 'Consultas dentro del plazo de primera respuesta');
     }
 
     private function notifyAll(string $event, array $recipients, object $lead, string $subject, string $body): int

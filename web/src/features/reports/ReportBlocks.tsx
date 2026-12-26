@@ -34,20 +34,20 @@ export function ShareBars({ title, icon, rows, tone, empty }: { title: string; i
   );
 }
 
-export function StatusStrip({ items }: { items: { status: string; count: number }[] }) {
+export function StatusStrip({ items, label = statusLabel }: { items: { status: string; count: number }[]; label?: (status: string) => string }) {
   const total = items.reduce((sum, item) => sum + item.count, 0) || 1;
   return (
     <div>
       <div className="flex h-3 overflow-hidden rounded-full bg-surface-2">
         {items.map((item) => (
-          <span key={item.status} title={`${statusLabel(item.status)}: ${item.count}`} style={{ ...toneStyle(statusTone(item.status)), width: `${(item.count / total) * 100}%` }} className="h-full bg-[var(--tint)] transition-[filter] hover:brightness-110" />
+          <span key={item.status} title={`${label(item.status)}: ${item.count}`} style={{ ...toneStyle(statusTone(item.status)), width: `${(item.count / total) * 100}%` }} className="h-full bg-[var(--tint)] transition-[filter] hover:brightness-110" />
         ))}
       </div>
       <ul className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1.5">
         {items.map((item) => (
           <li key={item.status} style={toneStyle(statusTone(item.status))} className="flex items-center gap-1.5 text-[12px] text-fg-2">
             <span className="h-2 w-2 rounded-full bg-[var(--tint)]" />
-            {statusLabel(item.status)} <b className="text-fg">{item.count}</b>
+            {label(item.status)} <b className="text-fg">{item.count}</b>
           </li>
         ))}
       </ul>

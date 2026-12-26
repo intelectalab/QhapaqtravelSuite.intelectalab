@@ -77,7 +77,7 @@ final class PriceRuleController
             'residency.*' => 'Indica si el cliente es domiciliado.',
             'extra.*' => 'Los costos adicionales no son válidos.',
             'discount_fixed.*' => 'El descuento fijo no es válido.',
-            'markup_pct.*' => 'El markup va de 0 a 500 %.',
+            'markup_pct.*' => 'La ganancia va de 0 a 500 %.',
             'discount_pct.*' => 'El descuento va de 0 a 100 %.',
         ]);
 

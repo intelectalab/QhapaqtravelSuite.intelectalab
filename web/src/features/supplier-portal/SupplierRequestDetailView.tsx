@@ -6,7 +6,7 @@ import { HeroBand, HeroChip, HeroPanel, ToneScope } from "@/components/ui/Tinted
 import { Timeline } from "@/features/channels/ChannelUi";
 import { EmptyLine, PortalTitle, RISE, rise, SectionCard } from "@/features/portal/PortalUi";
 import { cn } from "@/lib/cn";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney, plural } from "@/lib/format";
 import { dayDistance, deadlineLabel, PAX_TYPES, scheduleLabel, SERVICE_KINDS, supplierStatus, type SupplierRequestDetail } from "@/lib/supplier-portal";
 import { AlternativePanel, ConfirmPanel, RejectPanel } from "./RequestActions";
 import { KindIcon, requestTone, SupplierBadge } from "./SupplierUi";
@@ -35,7 +35,7 @@ export function SupplierRequestDetailView({ detail }: { detail: SupplierRequestD
                 <HeroChip icon={<TimerReset size={14} />}>
                   {formatDate(detail.date)} · {scheduleLabel(detail)}
                 </HeroChip>
-                <HeroChip icon={<Users size={14} />}>{detail.pax} pasajeros</HeroChip>
+                <HeroChip icon={<Users size={14} />}>{plural(detail.pax, "pasajero", "pasajeros")}</HeroChip>
                 {detail.rooms && <HeroChip icon={<BedDouble size={14} />}>{detail.rooms} habitaciones</HeroChip>}
                 {detail.nights && <HeroChip>{detail.nights === 1 ? "1 noche" : `${detail.nights} noches`}</HeroChip>}
               </div>
@@ -145,7 +145,7 @@ export function SupplierRequestDetailView({ detail }: { detail: SupplierRequestD
             )}
           </SectionCard>
           {detail.rooming && (
-            <SectionCard icon={BedDouble} title="Rooming list">
+            <SectionCard icon={BedDouble} title="Lista de habitaciones">
               <FieldList
                 fields={[
                   { label: "Check-in", value: formatDate(detail.rooming.check_in) },

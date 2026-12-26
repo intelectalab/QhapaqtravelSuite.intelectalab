@@ -85,7 +85,6 @@
 
 .site-display {
   font-feature-settings: "ss01", "cv11";
-  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,4 +100,36 @@
   .site-sheen:hover::after {
     animation: none;
   }
+}
+
+.landing {
+  font-family: var(--font-landing-text), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  --font-geist-mono: var(--font-landing-text);
+  --t3: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+.landing :is(h1, h2, h3, .site-display) {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.landing .rounded-control {
+  border-radius: 6px;
+}
+
+.landing :is(label, legend) {
+  font-size: 15px;
+}
+
+.landing [role="radiogroup"] > button[data-testid^="option:"] {
+  border-radius: 4px;
+  box-shadow: none;
+  font-size: 15px;
+}
+
+.landing :is([class*="text-[11.5px]"], [class*="text-[12px]"], [class*="text-[12.5px]"], [class*="text-[13px]"]) {
+  font-size: 14px;
 }

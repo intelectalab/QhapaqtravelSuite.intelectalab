@@ -20,7 +20,7 @@ final class SiteDesign
 
     public const HERO_ALIGN = ['izquierda' => 'A la izquierda', 'centro' => 'Centrado'];
 
-    public const ANNOUNCEMENT_MODES = ['cms' => 'El banner publicado en el CMS', 'propio' => 'Un aviso propio', 'oculto' => 'Sin aviso'];
+    public const ANNOUNCEMENT_MODES = ['cms' => 'El banner publicado en Páginas del sitio', 'propio' => 'Un aviso propio', 'oculto' => 'Sin aviso'];
 
     public const PROMO_TONES = ['marca' => 'Color principal', 'acento' => 'Color de acento', 'menu' => 'Color oscuro'];
 

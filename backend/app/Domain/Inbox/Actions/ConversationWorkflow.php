@@ -205,7 +205,7 @@ final class ConversationWorkflow
         }
 
         $previous = $this->linkedCode($link, $conversation->{$link['column']});
-        $this->saveLink($conversation, $values, $version, $actor, "Vinculada a {$link['label']} {$record->code} por {$actor->name}.", "vincular_{$link['label']}", $previous, $record->code);
+        $this->saveLink($conversation, $values, $version, $actor, "Vinculada a {$link['label']} {$record->code} por {$actor->name}.", "vincular_{$link['audit']}", $previous, $record->code);
     }
 
     public function unlink(string $code, string $kind, ?int $version, User $actor): void
@@ -216,10 +216,10 @@ final class ConversationWorkflow
         $previous = $this->linkedCode($link, $conversation->{$link['column']});
 
         if ($previous === null) {
-            throw ApiException::conflict('INB-BR-06', "La conversación no tiene {$link['label']} vinculado.");
+            throw ApiException::conflict('INB-BR-06', "La conversación no está vinculada a {$link['label']}.");
         }
 
-        $this->saveLink($conversation, [$link['column'] => null], $version, $actor, "Se quitó el vínculo con {$link['label']} {$previous} ({$actor->name}).", "desvincular_{$link['label']}", $previous, null);
+        $this->saveLink($conversation, [$link['column'] => null], $version, $actor, "Se quitó el vínculo con {$link['label']} {$previous} ({$actor->name}).", "desvincular_{$link['audit']}", $previous, null);
     }
 
     public function classify(string $code, array $data, User $actor): void
@@ -240,7 +240,7 @@ final class ConversationWorkflow
     private function assertLinkPermission(array $link, User $actor): void
     {
         if (! $actor->can($link['permission'])) {
-            throw ApiException::forbidden('INB-BR-06', "Tu rol no vincula conversaciones a un {$link['label']}.", [$link['permission']]);
+            throw ApiException::forbidden('INB-BR-06', "Tu rol no vincula conversaciones con {$link['label']}s.", [$link['permission']]);
         }
     }
 

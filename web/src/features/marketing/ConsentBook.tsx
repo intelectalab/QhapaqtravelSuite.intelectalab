@@ -224,7 +224,7 @@ export function ConsentBook({ overview, reach }: { overview: ConsentsOverview; r
     { id: "none", label: "Sin registro", icon: <CircleSlash size={19} />, matches: (row) => !row.email_consent && !row.whatsapp_consent, info: <p>Contactos sin ningún consentimiento registrado, ni para email ni para WhatsApp.</p> },
   ];
   const filters: FilterConfig<MarketingContact>[] = [
-    { id: "type", label: "Tipo", options: [{ value: "client", label: "Cliente" }, { value: "lead", label: "Lead" }, { value: "subscriber", label: "Suscriptor" }], value: (row) => row.type },
+    { id: "type", label: "Tipo", options: [{ value: "client", label: "Cliente" }, { value: "lead", label: "Consulta" }, { value: "subscriber", label: "Suscriptor" }], value: (row) => row.type },
     { id: "email", label: "Email", options: STATE_OPTIONS, value: (row) => stateOf(row.email_consent) },
     { id: "whatsapp", label: "WhatsApp", options: STATE_OPTIONS, value: (row) => stateOf(row.whatsapp_consent) },
   ];

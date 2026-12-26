@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
 import { MiniTable } from "@/components/ui/MiniTable";
-import { TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { AuditCard, StatusHistoryCard } from "@/features/finance/FinanceDetailParts";
 import { SchedulePayableAction } from "@/features/finance/Payables";
 import type { PayableDetail } from "@/lib/finance";
@@ -33,9 +33,9 @@ export default async function ObligacionPage({ params }: PageProps<"/finanzas/pr
         back={{ href: "/finanzas/proveedores", label: "Cuentas por pagar" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <Truck size={24} />
-          </span>
+          </RecordBadge>
         }
         title={row.concept}
         info={

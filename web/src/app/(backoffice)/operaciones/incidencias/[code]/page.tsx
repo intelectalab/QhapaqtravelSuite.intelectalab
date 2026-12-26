@@ -6,7 +6,7 @@ import { cache } from "react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { HeroBand, HeroChip, HeroPanel, Journey, TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { RecordBand, RecordChip, RecordPanel, Journey, TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { EvidenceSection } from "@/features/operations/Evidence";
 import { IncidentCommentAction, IncidentFlowActions, SeverityBadge } from "@/features/operations/Incidents";
 import { SlaBar } from "@/features/operations/OpsBits";
@@ -45,9 +45,9 @@ export default async function IncidenciaPage({ params }: PageProps<"/operaciones
         back={{ href: "/operaciones/incidencias", label: "Incidencias" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <Siren size={24} />
-          </span>
+          </RecordBadge>
         }
         title={incident.title}
         info={
@@ -60,27 +60,27 @@ export default async function IncidenciaPage({ params }: PageProps<"/operaciones
         actions={incident.can.manage ? <div className="flex flex-wrap items-center justify-end gap-2"><IncidentFlowActions incident={incident} /></div> : undefined}
       />
 
-      <HeroBand>
+      <RecordBand>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
-            <p className="text-[13px] font-medium text-white/70">Plazo de atención</p>
-            <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">{open ? (incident.overdue ? "Vencido" : formatDateTime(incident.sla_due_at, false)) : "Atendida"}</p>
-            <p className="mt-2 text-[13.5px] text-white/80">{open && incident.overdue ? `Venció el ${formatDateTime(incident.sla_due_at, false)} · plazo de ${incident.sla_hours} ${incident.sla_hours === 1 ? "hora" : "horas"}` : `Plazo de ${incident.sla_hours} ${incident.sla_hours === 1 ? "hora" : "horas"} desde el registro`}</p>
+            <p className="text-[13px] font-medium text-fg-2">Plazo de atención</p>
+            <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em]">{open ? (incident.overdue ? "Vencido" : formatDateTime(incident.sla_due_at, false)) : "Atendida"}</p>
+            <p className="mt-2 text-[13.5px] text-fg-2">{open && incident.overdue ? `Venció el ${formatDateTime(incident.sla_due_at, false)} · plazo de ${incident.sla_hours} ${incident.sla_hours === 1 ? "hora" : "horas"}` : `Plazo de ${incident.sla_hours} ${incident.sla_hours === 1 ? "hora" : "horas"} desde el registro`}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {incident.order && <HeroChip icon={<ClipboardList size={14} />}>{incident.order.code}</HeroChip>}
-              <HeroChip icon={<UserRound size={14} />}>{incident.reporter ? shortName(incident.reporter) : "Sistema"}</HeroChip>
-              <HeroChip icon={<FileText size={14} />}>{SOURCE_LABEL[incident.source] ?? incident.source}</HeroChip>
+              {incident.order && <RecordChip icon={<ClipboardList size={14} />}>{incident.order.code}</RecordChip>}
+              <RecordChip icon={<UserRound size={14} />}>{incident.reporter ? shortName(incident.reporter) : "Sistema"}</RecordChip>
+              <RecordChip icon={<FileText size={14} />}>{SOURCE_LABEL[incident.source] ?? incident.source}</RecordChip>
             </div>
           </div>
-          <HeroPanel solid>
+          <RecordPanel solid>
             <p className="mb-3 text-[13.5px] font-semibold">Seguimiento</p>
             <Journey steps={steps} skippedLabel="Omitida" formatAt={(iso) => formatDateTime(iso, false)} />
             <div className="mt-4">
               <SlaBar pct={incident.sla_pct} overdue={incident.overdue} closed={!open} />
             </div>
-          </HeroPanel>
+          </RecordPanel>
         </div>
-      </HeroBand>
+      </RecordBand>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <TintTile icon={UserRound} label="Responsable" info="Persona de Operaciones o Gerencia que atiende la incidencia; por defecto, el coordinador de la orden." value={<span className="text-[16px]">{incident.assignee ? shortName(incident.assignee.name) : "Sin asignar"}</span>} />

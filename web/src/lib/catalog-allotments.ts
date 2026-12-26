@@ -191,7 +191,7 @@ export const KIND_LABEL: Record<AllotmentKind, string> = { hotel: "Hotel", tren:
 
 export const ALLOTMENT_STATUS: Record<AllotmentStatus, { label: string; tone: Tone }> = {
   activo: { label: "Activo", tone: "ok" },
-  en_release: { label: "En release", tone: "sun" },
+  en_release: { label: "Por devolver", tone: "sun" },
   liberado: { label: "Liberado", tone: "mute" },
   vencido: { label: "Vencido", tone: "bad" },
 };
@@ -200,7 +200,7 @@ export const CELL_STATE: Record<CellState, { label: string; tone: Tone }> = {
   ok: { label: "Holgado", tone: "ok" },
   mid: { label: "50 % o más usado", tone: "info" },
   full: { label: "Completo", tone: "sun" },
-  rel: { label: "Release en 3 días o vencido", tone: "warn" },
+  rel: { label: "Plazo en 3 días o vencido", tone: "warn" },
   ret: { label: "Retenido con riesgo de penalidad", tone: "violet" },
   over: { label: "Sobreventa", tone: "bad" },
   free: { label: "Cupo liberado", tone: "mute" },
@@ -209,7 +209,7 @@ export const CELL_STATE: Record<CellState, { label: string; tone: Tone }> = {
 };
 
 export const ALERT_TYPE: Record<AlertType, { label: string; tone: Tone }> = {
-  vencido: { label: "Release vencido", tone: "bad" },
+  vencido: { label: "Plazo vencido", tone: "bad" },
   proximo: { label: "Vence pronto", tone: "warn" },
   retenido: { label: "Retenido", tone: "violet" },
   sobreventa: { label: "Sobreventa", tone: "bad" },

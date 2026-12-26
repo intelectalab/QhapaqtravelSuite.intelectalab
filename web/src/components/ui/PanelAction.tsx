@@ -37,9 +37,10 @@ interface PanelActionProps<S extends PanelActionState> {
   successToast?: string | false | ((state: S) => string | false);
   help?: string;
   submitDisabled?: boolean;
+  panelSize?: "default" | "medium" | "large" | "wide";
 }
 
-export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast, help, submitDisabled = false }: PanelActionProps<S>) {
+export function PanelAction<S extends PanelActionState>({ label, icon, variant = "secondary", size = "md", formId: explicitFormId, title, description, submitLabel, action, initial, onDone, children, footerExtra, trigger, defaultOpen = false, testId, confirmTestId = "dialog-confirm", successToast, help, submitDisabled = false, panelSize }: PanelActionProps<S>) {
   const [open, setOpen] = useState(defaultOpen);
   const [formKey, setFormKey] = useState(0);
   const [showError, setShowError] = useState(true);
@@ -84,6 +85,7 @@ export function PanelAction<S extends PanelActionState>({ label, icon, variant =
       <SidePanel
         open={open}
         onOpenChange={setOpen}
+        size={panelSize}
         title={title}
         description={description}
         headerExtra={help ? <PanelHelpButton path={help} /> : undefined}

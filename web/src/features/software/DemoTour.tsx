@@ -1,6 +1,5 @@
 "use client";
 
-import { ProductText } from "@/components/shell/BrandMark";
 import { ArrowRight, CalendarCheck, ChevronLeft, ChevronRight, FileText, MessageCircle, Pause, Play, PlayCircle, Receipt, Route, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -13,68 +12,65 @@ import { type Tone, toneStyle } from "@/lib/tone";
 const OPEN_EVENT = "kipu:demo";
 const STEP_MS = 30_000;
 
-interface TourStep {
-  icon: LucideIcon;
-  tone: Tone;
+export interface TourText {
+  id: string;
   label: string;
   title: string;
   text: string;
+}
+
+interface TourScene {
+  id: string;
+  icon: LucideIcon;
+  tone: Tone;
   rows: { label: string; value: string; state?: "ok" | "warn" }[];
   highlight: { label: string; value: string };
 }
 
-const STEPS: TourStep[] = [
+const SCENES: TourScene[] = [
   {
+    id: "captar",
     icon: MessageCircle,
     tone: "t1",
-    label: "Captar",
-    title: "Cada consulta entra como lead y nadie la pierde",
-    text: "WhatsApp, el formulario de tu web y el correo llegan a una sola bandeja. {producto} asigna al asesor de turno y agenda el primer contacto.",
     rows: [
-      { label: "Rosa H. · Cusco 5D/4N · 4 pax", value: "Nuevo", state: "warn" },
-      { label: "Luis C. · Salkantay · 2 pax", value: "Calificado", state: "ok" },
-      { label: "Ana P. · Lima gastronómica", value: "Cotizado", state: "ok" },
+      { label: "Rosa Q. · Full day Paracas · 4 personas", value: "Nueva", state: "warn" },
+      { label: "Jorge M. · Huaraz 3D/2N · 2 personas", value: "Calificada", state: "ok" },
+      { label: "Familia T. · Oxapampa 4D/3N", value: "Cotizada", state: "ok" },
     ],
     highlight: { label: "Tiempo de primera respuesta", value: "12 min" },
   },
   {
+    id: "cotizar",
     icon: FileText,
-    tone: "t3",
-    label: "Cotizar",
-    title: "La propuesta sale en minutos, con el margen a la vista",
-    text: "El cotizador toma tus tarifas vigentes, aplica el IGV que corresponde y avisa si un descuento baja el margen mínimo de tu agencia.",
+    tone: "t1",
     rows: [
-      { label: "Tren Vistadome ida y vuelta", value: "USD 177,50" },
-      { label: "Guía oficial bilingüe", value: "USD 47,25" },
-      { label: "Hotel boutique, 4 noches", value: "USD 442,00" },
+      { label: "Bus ida y vuelta", value: "S/ 140" },
+      { label: "Guía y entradas", value: "S/ 75" },
+      { label: "Hotel en Huaraz, 2 noches", value: "S/ 160" },
     ],
-    highlight: { label: "Total por pasajero · margen 29,4 %", value: "USD 845" },
+    highlight: { label: "Precio por pasajero · margen 25 %", value: "S/ 500" },
   },
   {
+    id: "operar",
     icon: Route,
     tone: "t4",
-    label: "Operar",
-    title: "La reserva confirmada arma la operación del día",
-    text: "Cupos, pasajeros, guía y vehículo quedan en la orden de servicio. El guía la ve en su teléfono, incluso sin señal.",
     rows: [
-      { label: "Salida 06:10 · Hotel Casa Andina", value: "Guía asignado", state: "ok" },
-      { label: "Tren 07:45 Ollantaytambo", value: "4 boletos", state: "ok" },
-      { label: "Ingreso Machu Picchu circuito 2", value: "Por emitir", state: "warn" },
+      { label: "Recojo 04:30 · Plaza Norte", value: "Guía asignado", state: "ok" },
+      { label: "Recojo 05:00 · Óvalo Higuereta", value: "16 pasajeros", state: "ok" },
+      { label: "Lancha a Islas Ballestas", value: "Por emitir", state: "warn" },
     ],
-    highlight: { label: "Servicios de hoy", value: "18" },
+    highlight: { label: "Pasajeros de hoy", value: "28" },
   },
   {
+    id: "cobrar",
     icon: Receipt,
     tone: "t2",
-    label: "Cobrar",
-    title: "Cobras en soles o dólares y el comprobante sale solo",
-    text: "Enlace de pago con tarjeta, Yape o transferencia. Al confirmar el pago se emite la boleta o factura y se actualiza la cuenta por cobrar.",
     rows: [
-      { label: "Anticipo 40 % · tarjeta", value: "Pagado", state: "ok" },
-      { label: "Factura F001-4291", value: "Aceptada", state: "ok" },
-      { label: "Saldo a 15 días del viaje", value: "Programado" },
+      { label: "Adelanto 50 % · Yape", value: "Pagado", state: "ok" },
+      { label: "Saldo de Rosa Q.", value: "Vence el viernes", state: "warn" },
+      { label: "Aviso de saldo al cliente", value: "Programado" },
     ],
-    highlight: { label: "Cobrado este mes", value: "S/ 148 250" },
+    highlight: { label: "Cobrado este mes", value: "S/ 46 200" },
   },
 ];
 
@@ -84,26 +80,26 @@ export function openDemoTour() {
 
 export function DemoTourButton({ className, label = "Ver recorrido de 2 min", tone = "light" }: { className?: string; label?: string; tone?: "light" | "dark" }) {
   return (
-    <button type="button" onClick={openDemoTour} className={cn("group inline-flex h-12 items-center gap-2 rounded-control px-4 text-[14.5px] font-semibold transition", tone === "dark" ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-fg-2 hover:bg-surface-2 hover:text-fg", className)}>
-      <PlayCircle size={18} className="transition-transform duration-300 group-hover:scale-110" />
+    <button type="button" onClick={openDemoTour} className={cn("group inline-flex h-12 items-center gap-2 rounded-[6px] px-4 text-[15px] font-semibold transition", tone === "dark" ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-fg-2 hover:bg-surface-2 hover:text-fg", className)}>
+      <PlayCircle size={18} />
       {label}
     </button>
   );
 }
 
-function StepMock({ step }: { step: TourStep }) {
+function StepMock({ step }: { step: TourScene }) {
   return (
-    <div style={toneStyle(step.tone)} className="rounded-[18px] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
+    <div style={toneStyle(step.tone)} className="rounded-[6px] border border-line bg-surface p-4">
       <ul className="grid gap-1.5">
         {step.rows.map((row, index) => (
-          <li key={row.label} style={{ animationDelay: `${120 + index * 110}ms` }} className="flex items-center justify-between gap-3 rounded-[10px] px-2.5 py-2 text-[13px] transition hover:bg-surface-2 animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
+          <li key={row.label} style={{ animationDelay: `${120 + index * 110}ms` }} className="flex items-center justify-between gap-3 rounded-[6px] px-2.5 py-2 text-[15px] transition hover:bg-surface-2">
             <span className="min-w-0 truncate text-fg-2">{row.label}</span>
             <span className={cn("flex-none font-semibold", row.state === "ok" ? "text-ok" : row.state === "warn" ? "text-warn" : "font-mono text-fg")}>{row.value}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-end justify-between gap-3 rounded-[14px] bg-[color-mix(in_srgb,var(--tint)_12%,var(--surface))] px-4 py-3">
-        <span className="text-[12px] text-fg-2">{step.highlight.label}</span>
+      <div className="mt-3 flex items-end justify-between gap-3 rounded-[6px] bg-[color-mix(in_srgb,var(--tint)_12%,var(--surface))] px-4 py-3">
+        <span className="text-[14px] text-fg-2">{step.highlight.label}</span>
         <b className="font-mono text-[22px] tracking-tight text-[var(--tint)]">{step.highlight.value}</b>
       </div>
     </div>
@@ -122,10 +118,11 @@ function advance(position: TourPosition, step: number): TourPosition {
   if (position.finished) return position;
   const elapsed = position.elapsed + step;
   if (elapsed < STEP_MS) return { ...position, elapsed };
-  return position.index < STEPS.length - 1 ? { index: position.index + 1, elapsed: 0, finished: false } : { ...position, elapsed: STEP_MS, finished: true };
+  return position.index < SCENES.length - 1 ? { index: position.index + 1, elapsed: 0, finished: false } : { ...position, elapsed: STEP_MS, finished: true };
 }
 
-export function DemoTour() {
+export function DemoTour({ texts }: { texts: TourText[] }) {
+  const steps = SCENES.map((scene, position) => ({ ...scene, ...texts[position] }));
   const [manual, setManual] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [position, setPosition] = useState<TourPosition>(START);
@@ -154,7 +151,7 @@ export function DemoTour() {
   }, [params, pathname, router]);
 
   const go = useCallback((next: number) => {
-    setPosition({ index: Math.max(0, Math.min(STEPS.length - 1, next)), elapsed: 0, finished: false });
+    setPosition({ index: Math.max(0, Math.min(SCENES.length - 1, next)), elapsed: 0, finished: false });
   }, []);
 
   const setPaused = useCallback((update: (value: boolean) => boolean) => {
@@ -197,37 +194,35 @@ export function DemoTour() {
   }, [open, index, close, go, setPaused]);
 
   if (!open) return null;
-  const step = STEPS[index] ?? STEPS[0]!;
-  const last = index === STEPS.length - 1;
-  const remaining = Math.ceil(((STEPS.length - index) * STEP_MS - elapsed) / 1000);
+  const step = steps[index] ?? steps[0]!;
+  const last = index === SCENES.length - 1;
+  const remaining = Math.ceil(((SCENES.length - index) * STEP_MS - elapsed) / 1000);
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-[rgb(14_17_32/0.6)] p-4 backdrop-blur-sm animate-[fade-in_240ms_ease-out_backwards]" onMouseDown={(event) => event.target === event.currentTarget && close()}>
-      <div role="dialog" aria-modal aria-labelledby="demo-title" className="relative isolate w-[min(880px,100%)] overflow-hidden rounded-[28px] border border-line bg-bg shadow-[0_40px_100px_-40px_rgb(14_17_32/0.7)] animate-[rise-in_520ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
-        <span aria-hidden className="ambient-glow absolute inset-0 -z-10" />
+      <div role="dialog" aria-modal aria-labelledby="demo-title" className="relative isolate w-[min(880px,100%)] overflow-hidden rounded-[6px] border border-line bg-bg shadow-[0_40px_100px_-40px_rgb(14_17_32/0.7)]">
         <div className="flex items-center gap-2 px-5 pt-5 sm:px-7">
-          {STEPS.map((item, position) => (
-            <button key={item.label} type="button" onClick={() => go(position)} aria-label={`Paso ${position + 1}: ${item.label}`} className="group h-6 flex-1">
+          {steps.map((item, position) => (
+            <button key={item.id} type="button" onClick={() => go(position)} aria-label={`Paso ${position + 1}: ${item.label}`} className="group h-6 flex-1">
               <span className="block h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--fg-3)_22%,transparent)] transition group-hover:h-2">
                 <span className="brand-line block h-full origin-left rounded-full" style={{ transform: `scaleX(${position < index ? 1 : position === index ? elapsed / STEP_MS : 0})` }} />
               </span>
             </button>
           ))}
-          <button ref={closeButton} type="button" onClick={close} aria-label="Cerrar recorrido" className="ml-2 grid h-9 w-9 flex-none place-items-center rounded-full text-fg-3 transition hover:rotate-90 hover:bg-surface-2 hover:text-fg">
+          <button ref={closeButton} type="button" onClick={close} aria-label="Cerrar recorrido" className="ml-2 grid h-9 w-9 flex-none place-items-center rounded-full text-fg-3 transition hover:bg-surface-2 hover:text-fg">
             <X size={18} />
           </button>
         </div>
-        <div key={step.label} className="grid gap-8 px-5 pb-6 pt-4 sm:px-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center">
-          <div className="animate-[rise-in_460ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={toneStyle(step.tone)}>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--tint)_13%,transparent)] px-3 py-1 text-[12px] font-semibold text-[var(--tint)]">
-              <step.icon size={14} />
-              {String(index + 1).padStart(2, "0")} · {step.label}
-            </span>
-            <h2 id="demo-title" className="site-display mt-4 text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-fg sm:text-[32px]">
+        <div key={step.id} className="grid gap-8 px-5 pb-6 pt-4 sm:px-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center">
+          <div style={toneStyle(step.tone)}>
+            <p className="text-[15px] font-semibold text-accent">
+              Paso {index + 1} de {SCENES.length}: {step.label.toLowerCase()}
+            </p>
+            <h2 id="demo-title" className="mt-2 text-[24px] leading-[1.25] text-title sm:text-[28px]">
               {step.title}
             </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-fg-2">
-              <ProductText text={step.text} />
+            <p className="mt-3 text-[16px] leading-relaxed text-fg-2">
+              {step.text}
             </p>
           </div>
           <StepMock step={step} />
@@ -243,10 +238,10 @@ export function DemoTour() {
             <button type="button" onClick={() => go(index + 1)} disabled={last} aria-label="Paso siguiente" className="grid h-10 w-10 place-items-center rounded-full text-fg-2 transition hover:bg-surface-2 hover:text-fg disabled:opacity-40">
               <ChevronRight size={18} />
             </button>
-            <span className="ml-2 font-mono text-[12px] text-fg-3">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</span>
+            <span className="ml-2 font-mono text-[14px] text-fg-3">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={contactHref("demo")} onClick={close} className="inline-flex h-10 items-center gap-1.5 rounded-control px-3.5 text-[13.5px] font-semibold text-fg-2 transition hover:bg-surface-2 hover:text-fg">
+            <Link href={contactHref("demo")} onClick={close} className="inline-flex h-10 items-center gap-1.5 rounded-[6px] px-3.5 text-[15px] font-semibold text-fg-2 transition hover:bg-surface-2 hover:text-fg">
               <CalendarCheck size={16} />
               Agendar demo con una persona
             </Link>

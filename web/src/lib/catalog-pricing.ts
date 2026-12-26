@@ -58,3 +58,10 @@ export function ruleValue(rule: Pick<PriceRule, "kind" | "value" | "currency">):
   if (rule.kind === "Redondeo") return `a ${rule.value.toLocaleString("es-PE", { maximumFractionDigits: 2 })}`;
   return `${rule.currency ?? ""} ${rule.value.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`.trim();
 }
+
+const PRICE_RULE_KIND_LABEL: Record<string, string> = {
+  "Markup %": "Ganancia % sobre costo",
+  "Markup fijo": "Ganancia fija sobre costo",
+};
+
+export const priceRuleKindLabel = (kind: string): string => PRICE_RULE_KIND_LABEL[kind] ?? kind;

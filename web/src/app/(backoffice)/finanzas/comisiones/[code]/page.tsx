@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
-import { TintCardTitle, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { TintCardTitle, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { RecalculateCommissionAction } from "@/features/finance/Commissions";
 import { AuditCard, StatusHistoryCard } from "@/features/finance/FinanceDetailParts";
 import { Notice } from "@/features/operations/OpsBits";
@@ -35,9 +35,9 @@ export default async function ComisionPage({ params }: PageProps<"/finanzas/comi
         back={{ href: "/finanzas/comisiones", label: "Comisiones" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <BadgePercent size={24} />
-          </span>
+          </RecordBadge>
         }
         title={row.beneficiary ?? "Comisión"}
         info={

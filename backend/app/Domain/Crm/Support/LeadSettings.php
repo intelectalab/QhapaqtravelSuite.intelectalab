@@ -31,7 +31,7 @@ final class LeadSettings
     ];
 
     public const LABELS = [
-        'capture_mode' => 'Datos obligatorios al registrar un lead',
+        'capture_mode' => 'Datos obligatorios al registrar una consulta',
         'sla_enabled' => 'Avisos de primera respuesta',
         'dispatch_minutes' => 'Plazo para despachar (minutos)',
         'response_minutes' => 'Plazo para el primer contacto (minutos)',

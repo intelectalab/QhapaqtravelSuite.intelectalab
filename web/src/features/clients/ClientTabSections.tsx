@@ -15,9 +15,10 @@ import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { DOC_TYPE, PAX_TYPE } from "@/lib/reservations";
 import { statusLabel } from "@/lib/tone";
 import { ClientContactFormAction, ClientContactRowActions } from "./ClientContactForms";
+import { leadStatusLabel } from "@/lib/leads";
 
 const ACTIVITY_TYPE: Record<string, string> = { llamada: "Llamada", reunion: "Reunión", email: "Correo", whatsapp: "WhatsApp", tarea: "Tarea", visita: "Visita" };
-const RELATED: Record<string, string> = { client: "del cliente", opportunity: "de una oportunidad", quote: "de una cotización", lead: "de un lead" };
+const RELATED: Record<string, string> = { client: "del cliente", opportunity: "de una oportunidad", quote: "de una cotización", lead: "de una consulta" };
 
 function Empty({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
   return (
@@ -170,7 +171,7 @@ export function ContactsSection({ client, canManage }: { client: ClientDetail; c
             ...(client.birth ? [{ label: "Nacimiento", value: formatDate(client.birth) }] : []),
             { label: "Segmento", value: client.segment },
             { label: "Cliente desde", value: formatDate(client.createdAt) },
-            { label: "Lead de origen", value: client.sourceLead ? <Link href={`/crm/leads/${client.sourceLead.code}`} className="hover:underline">{client.sourceLead.code}</Link> : "Alta directa" },
+            { label: "Consulta de origen", value: client.sourceLead ? <Link href={`/crm/leads/${client.sourceLead.code}`} className="hover:underline">{client.sourceLead.code}</Link> : "Alta directa" },
           ]}
         />
       </Card>
@@ -179,11 +180,11 @@ export function ContactsSection({ client, canManage }: { client: ClientDetail; c
 }
 
 export function LeadsSection({ rows }: { rows: ClientTabData["leads"] }) {
-  if (rows.length === 0) return <Empty icon={<Target size={20} />} title="Sin leads" description="No hay consultas registradas que se hayan convertido o asociado a este cliente." />;
+  if (rows.length === 0) return <Empty icon={<Target size={20} />} title="Sin consultas" description="No hay consultas registradas que se hayan convertido o asociado a este cliente." />;
   return (
     <Card>
-      <TintCardTitle icon={Target} title="Leads" aside={String(rows.length)} />
-      <MiniTable head={["Lead", "Fuente", "Interés", "Puntaje", "Estado"]} align={["left", "left", "left", "right", "left"]}>
+      <TintCardTitle icon={Target} title="Consultas" aside={String(rows.length)} />
+      <MiniTable head={["Consulta", "Fuente", "Interés", "Puntaje", "Estado"]} align={["left", "left", "left", "right", "left"]}>
         {rows.map((lead) => (
           <tr key={lead.code}>
             <td>
@@ -198,7 +199,7 @@ export function LeadsSection({ rows }: { rows: ClientTabData["leads"] }) {
             <td>{[lead.interest_code, lead.destination_label].filter(Boolean).join(" · ") || "—"}</td>
             <td className="text-right tabular-nums">{lead.score ?? "—"}</td>
             <td>
-              <StatusBadge status={lead.status} />
+              <StatusBadge status={lead.status} label={leadStatusLabel(lead.status)} />
             </td>
           </tr>
         ))}
@@ -270,7 +271,7 @@ export function ReservationsSection({ rows }: { rows: ClientTabData["reservation
   return (
     <Card>
       <TintCardTitle icon={Route} title="Reservas" aside={String(rows.length)} />
-      <MiniTable head={["Reserva", "Fechas", "Canal", "Pax", "Total", "Pagado", "Estado"]} align={["left", "left", "left", "right", "right", "right", "left"]} minWidth={720}>
+      <MiniTable head={["Reserva", "Fechas", "Canal", "Pasajeros", "Total", "Pagado", "Estado"]} align={["left", "left", "left", "right", "right", "right", "left"]} minWidth={720}>
         {rows.map((reservation) => (
           <tr key={reservation.code}>
             <td>

@@ -43,7 +43,7 @@ export function CampaignKpis({ campaign }: { campaign: CampaignDetail }) {
         icon={Coins}
         label="Ingresos atribuidos"
         value={formatMoney(attribution.revenue)}
-        note={`${plural(attribution.reservations, "reserva", "reservas")} · ${plural(attribution.leads, "lead", "leads")}`}
+        note={`${plural(attribution.reservations, "reserva", "reservas")} · ${plural(attribution.leads, "consulta", "consultas")}`}
         info={<p>Reservas creadas hasta {totals.window_days} días después del envío por quienes recibieron esta campaña como la última, sin contar las que vienen de una cotización anterior. En soles con el tipo de cambio de cada reserva.</p>}
       />
     </section>
@@ -73,7 +73,7 @@ export function CampaignResults({ campaign }: { campaign: CampaignDetail }) {
             { label: email ? "Abiertos" : "Leídos", value: totals.opens.unique },
             { label: "Clics", value: totals.clicks.unique },
             { label: "Respuestas", value: totals.replied },
-            { label: "Leads", value: attribution.leads },
+            { label: "Consultas", value: attribution.leads },
             { label: "Reservas", value: attribution.reservations },
           ]}
         />
@@ -108,7 +108,7 @@ export function CampaignResults({ campaign }: { campaign: CampaignDetail }) {
         <article className="lift rounded-xl border border-line p-4">
           <TintCardTitle icon={Users} title="Conversiones atribuidas" aside={plural(attribution.promo_uses, "uso del código", "usos del código")} />
           {attribution.items.length === 0 && attribution.lead_items.length === 0 ? (
-            <p className="text-[12.5px] text-fg-3">Sin reservas ni leads atribuidos en la ventana de {totals.window_days} días.</p>
+            <p className="text-[12.5px] text-fg-3">Sin reservas ni consultas atribuidas en la ventana de {totals.window_days} días.</p>
           ) : (
             <ul className="flex flex-col divide-y divide-line text-[12.5px]">
               {attribution.items.map((item) => (
@@ -124,7 +124,7 @@ export function CampaignResults({ campaign }: { campaign: CampaignDetail }) {
                   <span className="min-w-0 truncate">
                     <b className="font-mono">{lead.code}</b> {lead.name}
                   </span>
-                  <span className="flex-none text-fg-3">Lead · {formatDate(lead.created_at)}</span>
+                  <span className="flex-none text-fg-3">Consulta · {formatDate(lead.created_at)}</span>
                 </li>
               ))}
             </ul>

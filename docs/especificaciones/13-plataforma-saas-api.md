@@ -548,6 +548,7 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 | POST | `/api/v1/platform/landing/popups` | autenticado | Acción propia del producto (`platform.landing.popups.store`, PlatformLandingController@storePopup). | — |
 | POST | `/api/v1/platform/landing/posts/{id}/status` | autenticado | Acción propia del producto (`platform.landing.posts.status`, PlatformLandingController@postStatus). | — |
 | POST | `/api/v1/platform/landing/posts` | autenticado | Acción propia del producto (`platform.landing.posts.store`, PlatformLandingController@storePost). | — |
+| PATCH | `/api/v1/platform/me/preferences` | autenticado | Guarda el tema (light o dark) en la cuenta del usuario de la consola. GET /platform/me lo devuelve en preferences. | — |
 | POST | `/api/v1/platform/me/mfa/confirm` | autenticado | Acción propia del producto (`platform.me.mfa.confirm`, PlatformController@confirmMfaSetup). | — |
 | POST | `/api/v1/platform/me/mfa/enroll` | autenticado | Acción propia del producto (`platform.me.mfa.enroll`, PlatformController@startMfaSetup). | — |
 | POST | `/api/v1/platform/notifications/read-all` | autenticado | Marcar como leídos los avisos de la campana del Super Admin; el contrato no define la campana de la consola. | — |
@@ -558,6 +559,18 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 | POST | `/api/v1/platform/settings/subscription-gateway/test` | autenticado | Acción propia del producto (`platform.settings.subscription-gateway.test`, SubscriptionGatewayController@test). | — |
 | PUT | `/api/v1/platform/backups/destination` | autenticado | Destino externo de las copias. Guarda las claves cifradas en `platform_settings` (`backups`), nunca las devuelve, audita `destino_respaldo_cambiado` sin secretos y reescribe la configuración de pgBackRest (`backups:sync-config`). El tipo de prueba se rechaza en producción. | — |
 | PUT | `/api/v1/platform/backups/retention` | autenticado | Retención de las copias diarias (servidor y destino) y de las completas continuas, con límites, auditada campo por campo. | — |
+| GET | `/api/v1/platform/landing/legal` | `admin.tenant.manage` | Términos y privacidad de la web del producto: versión vigente, anunciada, borrador, historial, altas que aceptaron cada una y agencias que recibirían el aviso. | — |
+| PUT | `/api/v1/platform/landing/legal/{document}/draft` | `admin.tenant.manage` | Crea o edita el borrador (`title`, `summary`, `sections[{title, body}]`, `provisional`) de `terminos` o `privacidad`. Sin cambios → 422 `CFG-BR-01`. `If-Match` 0 al crear; versión vieja → 409 `STALE_VERSION`. | If-Match |
+| DELETE | `/api/v1/platform/landing/legal/{document}/draft` | `admin.tenant.manage` | Descarta el borrador. | If-Match |
+| POST | `/api/v1/platform/landing/legal/{document}/publish` | `admin.tenant.manage` | Publica el borrador (`version`, `kind` `cambio` o `correccion`, `effective_on`, `note`). Un cambio de términos rige como mínimo 15 días después → 422 `LND-LEG-01`. Con otra versión anunciada → 409 `LND-LEG-02`. Un cambio avisa a los administradores de las agencias por correo y en el sistema. | If-Match |
+| POST | `/api/v1/platform/landing/legal/{document}/versions/{version}/withdraw` | `admin.tenant.manage` | Retira con motivo una versión anunciada que aún no rige y avisa a las agencias. En otro caso → 409 `LND-LEG-03`. | — |
+| GET | `/api/v1/platform/landing/site` | `admin.tenant.manage` | Catálogo editable de la web pública (páginas, secciones, campos, límites y valores originales), lo guardado, dónde se usa cada foto, historial y `lock_version`. | — |
+| PUT | `/api/v1/platform/landing/site/pages/{page}/layout` | `admin.tenant.manage` | Orden (`order`) y secciones ocultas (`hidden`) de una página. Solo admite las que el catálogo marca como movibles u ocultables → 422 `LND-CNT-01`. Exige `If-Match`; versión vieja → 409 `STALE_VERSION`. | If-Match |
+| PUT | `/api/v1/platform/landing/site/pages/{page}/sections/{section}` | `admin.tenant.manage` | Guarda los campos de una sección (`values`). Valida largo, líneas, datos automáticos permitidos, listas y fotos, con el error en cada campo. Guarda solo lo que difiere del original; sin cambios → 422 `CFG-BR-01`. Auditado por campo como «Web pública». Exige `If-Match`. | If-Match |
+| POST | `/api/v1/platform/landing/site/pages/{page}/sections/{section}/reset` | `admin.tenant.manage` | Vuelve la sección a su contenido original. Exige `If-Match`. | If-Match |
+| POST | `/api/v1/platform/landing/site/photos` | `admin.tenant.manage` | Agrega una foto propia (`file` JPG, PNG o WebP de hasta 5 MB, revisada por `AttachmentGuard`; `alt`). 30/min. | — |
+| POST | `/api/v1/platform/landing/site/photos/{key}` | `admin.tenant.manage` | Reemplaza una foto original (`file` opcional) y su `alt`, o describe una foto agregada. Reemplazar el archivo de una agregada → 422 `LND-CNT-02`. 30/min. | — |
+| DELETE | `/api/v1/platform/landing/site/photos/{key}` | `admin.tenant.manage` | Vuelve a la foto original o borra una agregada. Si está en uso → 409 `LND-CNT-03`. | — |
 | PUT | `/api/v1/platform/branding/logo` | autenticado | Elige el logo del producto (`prototipo` o `kit`, la marca del kit 2.13) desde Personalización de la consola. Se guarda en `platform_settings` (clave `platform_logo`) y se audita. | — |
 | PUT | `/api/v1/platform/branding/product` | autenticado | Nombre comercial del producto (por defecto KipuControl), razón social y nombre del asistente de la landing, desde Personalización de la consola. Se guarda en `platform_settings` (clave `product`), se audita por campo y responde CFG-BR-01 si no hay cambios. Los textos sembrados usan los marcadores `{producto}` y `{asistente}`. | — |
 | PUT | `/api/v1/platform/branding` | autenticado | Editar, borrar o cambiar de estado un registro. Lo exige el criterio de CRUD completo de la jefatura y el contrato no siempre lo incluye. | — |
@@ -727,6 +740,26 @@ Desviaciones temporales de la implementación respecto al kit, detectadas en la 
 Los valores se guardan en `platform_settings` (claves `billing`, `branding` y `notif:{usuario}`), con auditoría bajo «Configuración de plataforma» y «Personalización de plataforma».
 
 **Desviación:** las rutas `/platform/notifications`, `/platform/settings` y `/platform/branding` son propias; el contrato no define la configuración de la consola.
+
+### v3.0 — Contenido de la web pública desde Personalización (24/12/2026)
+
+**Extensión** pedida por la usuaria. Consola › Personalización edita la web pública del producto (Portada, Funciones, Planes, Agencias, Blog, Contacto, Suscripción e Ingreso) y lo común a todas.
+
+- **Catálogo:** `backend/resources/landing/site-content.json`, idéntico a `web/src/features/software/content/catalog.json` (una prueba los compara cuando ambos están a la vista). Define cada campo, su límite y su valor original.
+- **Datos:** `platform_settings`, clave `landing_site` (textos, orden y secciones ocultas) y `landing_photos` (fotos y sus textos alternativos). Solo se guarda lo que difiere del original; sin nada guardado, la web se ve igual que antes. Los archivos usan `platform_blog_images` con `site = landing`.
+- **Datos automáticos:** `{producto}`, `{asistente}`, `{razon_social}`, `{dias}`, `{precio_desde}` y los de las preguntas frecuentes se calculan de los planes vigentes.
+- **Fuera de este editor:** precios (Planes), artículos (Blog), popups, boletín y chatbot (Marketing de la vitrina), campos de formularios, destino de los botones, pantallas de ejemplo y textos legales (sección siguiente).
+- **Auditoría:** entidad «Web pública», una entrada por campo.
+
+### v3.0 — Textos legales con versiones (25/12/2026)
+
+**Extensión** pedida por la usuaria. Consola › Personalización › Textos legales administra los términos y la privacidad de la web del producto.
+
+- **Datos:** `platform_legal_versions`, un borrador por documento. Un disparador impide modificar o borrar lo publicado. Sin versiones publicadas rige el original de `backend/resources/landing/legal.json` (0.9 provisional).
+- **Vigencia:** «cambia condiciones» avisa a las agencias, con 15 días como mínimo en los términos, porque así lo prometen. «Corrige la forma» rige al momento, sin aviso.
+- **Aceptación:** el alta guarda `terms_version` y `privacy_version` vigentes. Las altas anteriores registradas como `TYC-2026.1` cuentan como 0.9, el texto que se mostraba.
+- **Sin bloqueo:** las agencias actuales no vuelven a aceptar; pueden cancelar antes de la fecha.
+- **Auditoría:** entidad «Textos legales». Aviso: evento `plataforma.textos_legales`.
 
 ### v3.0 — Rutas propias de la API (06/11/2026)
 

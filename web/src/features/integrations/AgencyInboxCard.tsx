@@ -92,7 +92,7 @@ export function AgencyInboxCard({ inbox }: { inbox: AgencyInboxSummary }) {
         aside={
           <span className="flex items-center gap-1.5">
             <Badge tone={status.tone}>{status.label}</Badge>
-            <InfoTip>{product.name} revisa tu buzón por IMAP cada 5 minutos y cada correo de un cliente aparece en Bandeja como conversación, con sus adjuntos. Las respuestas del mismo hilo se agrupan.</InfoTip>
+            <InfoTip>{product.name} revisa tu buzón por IMAP cada 5 minutos y cada correo de un cliente aparece en Mensajes como conversación, con sus adjuntos. Las respuestas del mismo hilo se agrupan.</InfoTip>
           </span>
         }
       />

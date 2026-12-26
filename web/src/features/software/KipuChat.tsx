@@ -82,8 +82,8 @@ export function KipuChat() {
 function Bubble({ message }: { message: Message }) {
   const mine = message.role === "user";
   return (
-    <div className={cn("flex animate-[rise-in_320ms_cubic-bezier(0.22,1,0.36,1)_backwards]", mine ? "justify-end" : "justify-start")}>
-      <div className={cn("max-w-[86%] rounded-[18px] px-3.5 py-2.5 text-[13.5px] leading-relaxed", mine ? "rounded-br-[6px] bg-accent text-white" : message.error ? "rounded-bl-[6px] bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] text-bad" : "rounded-bl-[6px] border border-line bg-surface-2 text-fg")}>
+    <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
+      <div className={cn("max-w-[86%] rounded-[6px] px-3.5 py-2.5 text-[15px] leading-relaxed", mine ? "rounded-br-[6px] bg-accent text-white" : message.error ? "rounded-bl-[6px] bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] text-bad" : "rounded-bl-[6px] border border-line bg-surface-2 text-fg")}>
         {chatBlocks(message.text).map((block, index) =>
           block.kind === "list" ? (
             <ul key={index} className="my-1 grid gap-1 pl-4 [list-style:disc]">
@@ -106,7 +106,7 @@ function Typing() {
   const product = useProduct();
   return (
     <div className="flex justify-start" aria-label={`${product.assistant} está escribiendo`}>
-      <div className="flex items-center gap-1 rounded-[18px] rounded-bl-[6px] border border-line bg-surface-2 px-4 py-3.5">
+      <div className="flex items-center gap-1 rounded-[6px] rounded-bl-[6px] border border-line bg-surface-2 px-4 py-3.5">
         {[0, 160, 320].map((delay) => (
           <span key={delay} style={{ animationDelay: `${delay}ms` }} className="size-1.5 animate-bounce rounded-full bg-fg-3" />
         ))}
@@ -117,15 +117,15 @@ function Typing() {
 
 function ActionCard({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <div className="rounded-[16px] border border-line bg-surface p-3.5 shadow-[var(--shadow-card)] animate-[rise-in_360ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
-      <p className="text-[13px] font-semibold text-fg">{title}</p>
-      <p className="mt-1 text-[12.5px] leading-relaxed text-fg-2">{text}</p>
+    <div className="rounded-[6px] border border-line bg-surface p-3.5 shadow-[var(--shadow-card)]">
+      <p className="text-[15px] font-semibold text-fg">{title}</p>
+      <p className="mt-1 text-[14px] leading-relaxed text-fg-2">{text}</p>
       <div className="mt-3 flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
 
-const pill = "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition";
+const pill = "inline-flex h-9 items-center gap-1.5 rounded-[4px] px-3.5 text-[14px] font-semibold transition";
 
 function ChatWidget({ config, options }: { config: Ready; options: DemoOptions | null }) {
   const product = useProduct();
@@ -225,9 +225,9 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
         aria-expanded={open}
         aria-controls="kipu-chat"
         aria-label={open ? `Cerrar el chat con ${product.assistant}` : `Abrir el chat con ${product.assistant}`}
-        className={cn("group fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-menu text-white shadow-[0_18px_40px_-14px_rgb(14_17_32/0.7)] ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:scale-105 animate-[pop-in_520ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]", open && "max-sm:hidden")}
+        className={cn("group fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-menu text-white shadow-[0_18px_40px_-14px_rgb(14_17_32/0.7)] ring-1 ring-white/10 transition", open && "max-sm:hidden")}
       >
-        {open ? <X size={22} className="transition-transform duration-300 group-hover:rotate-90" /> : <MessageCircle size={23} className="transition-transform duration-300 group-hover:-rotate-6" />}
+        {open ? <X size={22} /> : <MessageCircle size={23} />}
         {!open && messages.length === 0 && <span aria-hidden className="absolute right-1 top-1 size-3 rounded-full bg-brand ring-2 ring-menu" />}
       </button>
 
@@ -237,27 +237,26 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
           role="dialog"
           aria-modal="false"
           aria-labelledby="kipu-chat-title"
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(620px,calc(100dvh-128px))] sm:w-[390px] sm:rounded-[24px] sm:border sm:border-line sm:shadow-[0_30px_80px_-30px_rgb(14_17_32/0.55)] animate-[rise-in_380ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(620px,calc(100dvh-128px))] sm:w-[390px] sm:rounded-[6px] sm:border sm:border-line sm:shadow-[0_30px_80px_-30px_rgb(14_17_32/0.55)]"
         >
-          <span aria-hidden className="brand-band absolute inset-x-0 top-0 h-1" />
           <header className="flex items-center gap-3 border-b border-line px-4 pb-3 pt-4">
             {lead ? (
               <button type="button" onClick={() => setLead(null)} aria-label="Volver a la conversación" className="grid size-9 place-items-center rounded-full text-fg-2 transition hover:bg-surface-2 hover:text-fg">
                 <ArrowLeft size={18} />
               </button>
             ) : (
-              <span className="relative grid size-10 flex-none place-items-center rounded-[13px] bg-menu text-[15px] font-bold text-white">
+              <span className="relative grid size-10 flex-none place-items-center rounded-[6px] bg-menu text-[16px] font-semibold text-white">
                 K
                 <span aria-hidden className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-ok ring-2 ring-surface" />
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p id="kipu-chat-title" className="text-[15px] font-semibold text-fg">
+              <p id="kipu-chat-title" className="text-[16px] font-semibold text-fg">
                 {lead ? (lead === "demo" ? "Agendar una demo" : "Hablar con ventas") : product.assistant}
               </p>
-              <p className="text-[12px] text-fg-3">{lead ? `Te respondemos en ${handoff.response_time}` : `Asistente de ${product.name} · en línea`}</p>
+              <p className="text-[14px] text-fg-3">{lead ? `Te respondemos en ${handoff.response_time}` : `Asistente de ${product.name} · en línea`}</p>
             </div>
-            <button type="button" onClick={close} aria-label="Cerrar el chat" className="grid size-9 place-items-center rounded-full text-fg-3 transition hover:rotate-90 hover:bg-surface-2 hover:text-fg">
+            <button type="button" onClick={close} aria-label="Cerrar el chat" className="grid size-9 place-items-center rounded-full text-fg-3 transition hover:bg-surface-2 hover:text-fg">
               <X size={18} />
             </button>
           </header>
@@ -276,7 +275,7 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
                 {messages.length === 0 && (
                   <div className="flex flex-wrap gap-2 pt-1">
                     {QUICK_REPLIES.map((reply, index) => (
-                      <button key={reply.label} type="button" onClick={() => quick(reply)} style={{ animationDelay: `${120 + index * 60}ms` }} className={cn(pill, "border border-line bg-surface text-fg hover:-translate-y-0.5 hover:border-accent hover:text-accent animate-[rise-in_360ms_cubic-bezier(0.22,1,0.36,1)_backwards]")}>
+                      <button key={reply.label} type="button" onClick={() => quick(reply)} style={{ animationDelay: `${120 + index * 60}ms` }} className={cn(pill, "border border-line bg-surface text-fg hover:border-accent hover:text-accent")}>
                         {reply.label}
                       </button>
                     ))}
@@ -293,7 +292,7 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
               </div>
 
               <div className="border-t border-line px-3 pb-3 pt-2.5">
-                <form onSubmit={submit} className="flex items-center gap-1.5 rounded-[14px] border border-line bg-surface-2 p-1.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+                <form onSubmit={submit} className="flex items-center gap-1.5 rounded-[6px] border border-line bg-surface-2 p-1.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
                   <label htmlFor="kipu-chat-input" className="sr-only">
                     Escribe tu pregunta
                   </label>
@@ -306,13 +305,13 @@ function ChatWidget({ config, options }: { config: Ready; options: DemoOptions |
                     disabled={left <= 0}
                     autoComplete="off"
                     placeholder={left <= 0 ? "Llegaste al límite de preguntas" : "Pregunta por planes, módulos o la prueba"}
-                    className="h-10 min-w-0 flex-1 bg-transparent px-2 text-[14px] text-fg outline-none placeholder:text-fg-3 disabled:cursor-not-allowed"
+                    className="h-10 min-w-0 flex-1 bg-transparent px-2 text-[15px] text-fg outline-none placeholder:text-fg-3 disabled:cursor-not-allowed"
                   />
-                  <button type="submit" disabled={pending || draft.trim() === "" || left <= 0} aria-label="Enviar" className="grid size-10 flex-none place-items-center rounded-[10px] bg-menu text-white transition hover:brightness-125 disabled:opacity-40">
+                  <button type="submit" disabled={pending || draft.trim() === "" || left <= 0} aria-label="Enviar" className="grid size-10 flex-none place-items-center rounded-[6px] bg-menu text-white transition hover:brightness-125 disabled:opacity-40">
                     {pending ? <LoaderCircle size={17} className="animate-spin" /> : <ArrowUp size={17} />}
                   </button>
                 </form>
-                <div className="mt-2 flex items-center justify-between gap-3 px-1 text-[11.5px] text-fg-3">
+                <div className="mt-2 flex items-center justify-between gap-3 px-1 text-[14px] text-fg-3">
                   {options ? (
                     <button type="button" onClick={() => setLead("ventas")} className="inline-flex items-center gap-1 font-semibold text-fg-2 transition hover:text-accent">
                       <Headset size={13} />

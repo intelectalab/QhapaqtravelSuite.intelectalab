@@ -52,7 +52,7 @@ export function LeadFields({ catalogs, advisors, lead, defaults, autoFocus = fal
           <SelectField label="Fuente" name="source" options={classifiedOptions(catalogs.lead_source)} defaultValue={classifiedCode(lead?.codes.source ?? defaults?.source)} placeholder={placeholder} clearable={optional} />
           <SelectField label="Canal" name="channel" options={classifiedOptions(catalogs.lead_channel)} defaultValue={classifiedCode(lead?.codes.channel ?? defaults?.channel)} placeholder={placeholder} clearable={optional} />
         </div>
-        {optional && <p className="-mt-1 text-[12.5px] text-fg-3">Si aún no lo sabes, déjalo así: el lead queda sin clasificar y lo completas al calificarlo.</p>}
+        {optional && <p className="-mt-1 text-[12.5px] text-fg-3">Si aún no lo sabes, déjalo así: la consulta queda sin clasificar y la completas al calificarla.</p>}
       </FormSection>
       <FormSection title="Qué busca">
         <SelectField label="Interés" name="interest" options={classifiedOptions(catalogs.lead_interest)} defaultValue={classifiedCode(lead?.codes.interest)} placeholder={placeholder} clearable={optional} />

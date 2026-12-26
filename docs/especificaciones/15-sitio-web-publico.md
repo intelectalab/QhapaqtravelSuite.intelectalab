@@ -448,6 +448,9 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 | GET | `/api/v1/public/software/demo-requests/options` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
 | GET | `/api/v1/public/software/overview` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
 | GET | `/api/v1/public/software/plans` | Público | Lectura agregada para pintar una pantalla en una sola llamada (inicio de portal, opciones de formulario, sesión, contadores, resúmenes). | — |
+| GET | `/api/v1/public/software/legal` | Público | Versión vigente de los términos y la privacidad del producto. | — |
+| GET | `/api/v1/public/software/legal/{document}` | Público | Texto vigente de `terminos` o `privacidad` y la versión anunciada, si la hay. `?version=` devuelve otra publicada; inexistente o retirada → 404. | — |
+| GET | `/api/v1/public/software/site-content` | Público | Contenido guardado de la web pública del producto: textos, orden, secciones ocultas y fotos. Vacío si todo sigue en su valor original. | — |
 | GET | `/api/v1/public/stories/{slug}` | Público | Detalle de una historia publicada para `/aventuras/{slug}`; suma una lectura. 404 si el cliente retiró el consentimiento. | — |
 | GET | `/api/v1/public/stories` | Público | Historias publicadas con consentimiento vigente para la página `/aventuras` del sitio de la agencia (spec 22 §2, `(sitio)/aventuras`). El nombre del viajero se muestra según `consent_name_mode`. | — |
 | GET | `/api/v1/public/widget/config` | Público | Lectura de pantalla propia del producto (`public.site.widget.config`, SiteWidgetController@config). | — |
@@ -698,6 +701,10 @@ El carrito viaja en la cookie `ah_cart`, como en el contrato. El pedido sigue co
 - `GET /public/home` y `GET /public/form-options`: lecturas de pantalla.
 - Agregar una línea crea el carrito si no existe, en lugar de exigir `POST /public/carts` antes.
 - El cuerpo de las respuestas aún no sigue los esquemas del contrato (`from_price`, cursor): se alinea cuando se trabaje el catálogo público.
+
+### v3.0 — Web del producto editable (24/12/2026)
+
+La web pública de la plataforma lee `GET /public/software/site-content` y completa con su catálogo lo que no se haya cambiado. Si la API falla, muestra el contenido original. Es independiente del sitio de cada agencia, que mantiene su propia personalización. La edición está en la especificación 13.
 
 ### v3.0 — Rutas propias de la API (06/11/2026)
 

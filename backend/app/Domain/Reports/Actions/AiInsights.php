@@ -149,7 +149,7 @@ final class AiInsights
         foreach ($quotes as $row) {
             $margin = (string) Decimal::round2((string) $row->margin_pct);
             $created += $this->store('margen_bajo', BigDecimal::of($margin)->isLessThan(self::MARGIN_CRITICAL) ? 'alta' : 'media', 'Margen bajo en '.$row->code,
-                'La cotización para '.$row->client.' deja '.$margin.' % de margen, por debajo del margen mínimo de '.$floor.' % que fijaste en Configuración. Acción sugerida: revisar proveedores o ajustar el markup antes de enviarla.',
+                'La cotización para '.$row->client.' deja '.$margin.' % de margen, por debajo del margen mínimo de '.$floor.' % que fijaste en Configuración. Acción sugerida: revisar proveedores o ajustar la ganancia antes de enviarla.',
                 'quote_quote', (string) $row->id, ['code' => $row->code, 'margin_pct' => $margin, 'floor_pct' => $floor, 'total' => (string) $row->grand_total, 'currency' => $row->currency, 'action' => 'revisar_cotizacion']);
         }
 

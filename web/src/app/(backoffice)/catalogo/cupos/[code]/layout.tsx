@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { PathSectionNav } from "@/components/ui/PathSectionNav";
 import { SectionLayout } from "@/components/ui/SectionNav";
-import { TintTile } from "@/components/ui/Tinted";
+import { TintTile, RecordBadge } from "@/components/ui/Tinted";
 import { ContractDeleteAction, ContractEditAction, ContractReleaseAction } from "@/features/catalog-allotments/AllotmentForms";
 import { ALLOTMENT_STATUS, isClosed } from "@/lib/catalog-allotments";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -31,9 +31,9 @@ export default async function CupoLayout({ children, params }: { children: React
         back={{ href: "/catalogo/cupos/contratos", label: "Contratos de cupo" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-accent text-white shadow-[0_10px_24px_-12px_var(--accent)]">
+          <RecordBadge>
             <Icon size={24} />
-          </span>
+          </RecordBadge>
         }
         title={contract.name}
         info={
@@ -57,10 +57,10 @@ export default async function CupoLayout({ children, params }: { children: React
         <TintTile icon={Gauge} label="Uso en 30 días" value={`${window.utilization} %`} note={`${window.used} usadas · ${window.pending} en trámite`} info={<p>Unidades de reservas con el servicio confirmado sobre el cupo vigente. Las solicitadas o pendientes quedan en trámite y no consumen.</p>} />
         <TintTile
           icon={TimerReset}
-          label="Release en 3 días"
+          label="Se devuelven en 3 días"
           value={detail.upcoming.length}
           note={detail.pending.length ? `${detail.pending.length} fechas vencidas, ${pendingUnits} unidades` : "Sin releases vencidos"}
-          info={<p>Fechas con unidades sin vender cuyo release vence en los próximos tres días. Las vencidas sin retención se devuelven en la próxima ejecución del release.</p>}
+          info={<p>Fechas con unidades sin vender cuyo plazo de devolución vence en los próximos tres días. Las vencidas sin retención se devuelven en la próxima ejecución de la devolución.</p>}
         />
         <TintTile
           icon={Coins}
@@ -69,7 +69,7 @@ export default async function CupoLayout({ children, params }: { children: React
           note={detail.exposure ? `${formatMoney(detail.exposure, contract.currency)} en riesgo` : `${contract.penalty_pct} % de la tarifa neta`}
           info={
             <div>
-              <p>Cargos por no uso de fechas pasadas. El riesgo son las {detail.exposure_units} unidades retenidas después del release que aún no se venden.</p>
+              <p>Cargos por no uso de fechas pasadas. El riesgo son las {detail.exposure_units} unidades retenidas después del plazo de devolución que aún no se venden.</p>
               {detail.charges.length > 0 && (
                 <ul className="mt-2 flex flex-col gap-1">
                   {detail.charges.map((charge) => (

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Support;
 
+use App\Domain\Crm\Actions\LeadInlineEdit;
 use App\Domain\Iam\Models\User;
 use Illuminate\Support\Collection;
 
@@ -14,7 +15,7 @@ final class CrmExports
     public const FORMATS = ['CSV', 'XLSX'];
 
     public const RESOURCES = [
-        'crm.leads' => ['key' => 'crm_leads', 'title' => 'Leads', 'permissions' => ['crm.leads.view']],
+        'crm.leads' => ['key' => 'crm_leads', 'title' => 'Consultas', 'permissions' => ['crm.leads.view']],
         'crm.opportunities' => ['key' => 'crm_oportunidades', 'title' => 'Oportunidades', 'permissions' => ['crm.opportunities.manage']],
         'crm.clients' => ['key' => 'crm_clientes', 'title' => 'Clientes', 'permissions' => ['crm.clients.manage', 'finance.receivables']],
         'crm.cases' => ['key' => 'crm_casos', 'title' => 'Casos de postventa', 'permissions' => ['crm.clients.manage']],
@@ -190,7 +191,7 @@ final class CrmExports
             ->when(isset($filters['q']), fn (Collection $items) => $items->filter(fn (array $lead): bool => $this->matches($filters['q'], [$lead['code'], $lead['name'], $lead['company'], $lead['email'], $lead['phone']])))
             ->map(fn (array $lead): array => [
                 ...$lead,
-                'status' => ucfirst((string) $lead['status']),
+                'status' => LeadInlineEdit::STATUS[$lead['status']] ?? ucfirst((string) $lead['status']),
                 'owner' => $lead['owner']['name'] ?? 'Sin asignar',
             ]);
     }

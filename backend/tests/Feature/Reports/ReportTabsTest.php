@@ -37,7 +37,7 @@ it('ventas solo ve comercial y cotizaciones, con su cartera, y finanzas le respo
 
     $mine = withinTenant(tenantA(), fn () => DB::table('quote_quotes')->whereNull('deleted_at')->where('owner_id', seedUser('U03')->id)->count());
     expect(count($data['table']['rows']))->toBe($mine);
-    expect($this->getJson('/api/v1/reports/comercial')->json('data.kpis.0.label'))->toBe('Mis leads');
+    expect($this->getJson('/api/v1/reports/comercial')->json('data.kpis.0.label'))->toBe('Mis consultas');
 
     expect($this->getJson('/api/v1/reports/finanzas'))->toBeApiError(403, 'REP-BR-01');
 });

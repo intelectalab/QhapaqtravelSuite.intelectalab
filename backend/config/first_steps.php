@@ -14,14 +14,14 @@ return [
 
     'steps' => [
         'lead' => [
-            'title' => 'Registra tu primer lead',
+            'title' => 'Registra tu primera consulta',
             'hint' => 'Con su nombre, cómo llegó y qué viaje busca.',
             'href' => '/crm/leads/nuevo',
             'help' => 'crm-leads',
             'audit' => [['Lead', ['crear']]],
         ],
         'calificar' => [
-            'title' => 'Califícalo',
+            'title' => 'Califícala',
             'hint' => 'Presupuesto, autoridad, necesidad y plazo. Con 50 puntos o más puede avanzar.',
             'href' => '/crm/leads',
             'help' => 'crm-leads',
@@ -70,7 +70,7 @@ return [
             'audit' => [['Voucher', ['emitir']]],
         ],
         'rooming' => [
-            'title' => 'Envía una rooming list al hotel',
+            'title' => 'Envía una lista de habitaciones al hotel',
             'hint' => 'Habitaciones y pasajeros de la reserva, con acuse del hotel.',
             'href' => '/operaciones/rooming',
             'help' => 'operaciones-rooming',

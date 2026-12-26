@@ -33,7 +33,7 @@ final class MailboxPolling
         $account = self::account($connection['address']);
 
         if ($account === null) {
-            return $this->failed('La Bandeja no tiene un canal de correo con el buzón '.$connection['address'].'. Revísalo en Bandeja › Canales.');
+            return $this->failed('Mensajes no tiene un canal de correo con el buzón '.$connection['address'].'. Revísalo en Mensajes › Canales.');
         }
 
         $state = $this->inbox->state();

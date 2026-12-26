@@ -1,3 +1,4 @@
+import { MoreActions } from "@/components/table/RowActions";
 import { ConsultModeNotice } from "@/components/ui/ConsultMode";
 import { CalendarCheck, FileText, History, LayoutDashboard, Mail, Receipt, Route, Target, Ticket, UserRound, Users, Wallet } from "lucide-react";
 import type { Metadata } from "next";
@@ -44,7 +45,7 @@ export default async function ClientePage({ params, searchParams }: PageProps<"/
     [
       { group: "Cliente", id: "resumen", label: "Resumen", icon: <LayoutDashboard size={15} /> },
       { group: "Cliente", id: "contactos", label: "Contactos y datos", icon: <UserRound size={15} />, count: client.contacts.length || undefined },
-      { group: "Comercial", id: "leads", label: "Leads", icon: <Target size={15} /> },
+      { group: "Comercial", id: "leads", label: "Consultas", icon: <Target size={15} /> },
       { group: "Comercial", id: "oportunidades", label: "Oportunidades", icon: <Target size={15} /> },
       { group: "Comercial", id: "cotizaciones", label: "Cotizaciones", icon: <FileText size={15} />, count: client.quotes.length },
       { group: "Viajes", id: "reservas", label: "Reservas", icon: <Route size={15} />, count: client.history.length },
@@ -128,7 +129,9 @@ export default async function ClientePage({ params, searchParams }: PageProps<"/
             {options.canManage && (
               <>
                 <ClientEditAction client={client} options={options} defaultOpen={editar === "1"} />
-                <ClientArchiveAction client={client} />
+                <MoreActions>
+                  <ClientArchiveAction client={client} />
+                </MoreActions>
               </>
             )}
           </>

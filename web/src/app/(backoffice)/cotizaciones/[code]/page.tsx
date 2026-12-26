@@ -8,7 +8,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { DownloadButton } from "@/components/ui/DownloadButton";
 import { SectionLayout, SectionNav } from "@/components/ui/SectionNav";
-import { HeroBand, HeroChip, HeroPanel, Journey, TintTile, ToneScope } from "@/components/ui/Tinted";
+import { RecordBand, RecordChip, RecordPanel, Journey, TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { AssistantSideAction } from "@/features/growth/AssistantSideAction";
 import { QuoteLifecycleActions } from "@/features/quotes/QuoteActions";
 import { QuoteConvertAction } from "@/features/quotes/QuoteConvertAction";
@@ -52,7 +52,7 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
     [
       { group: "Cotización", id: "detalle", label: "Detalle e ítems", icon: <ClipboardList size={15} />, count: quote.versions[0]?.items.length },
       { group: "Cotización", id: "versiones", label: "Versiones", icon: <Layers size={15} />, count: quote.versions.length },
-      { group: "Cotización", id: "pricing", label: "Pricing", icon: <TrendingUp size={15} />, show: quote.see_margin },
+      { group: "Cotización", id: "pricing", label: "Precio y margen", icon: <TrendingUp size={15} />, show: quote.see_margin },
       { group: "Cotización", id: "aereo-hotel", label: "Aéreo y hotel", icon: <Plane size={15} />, show: quote.can.external_offers === true },
       { group: "Seguimiento", id: "seguimiento", label: "Envío y seguimiento", icon: <Send size={15} />, count: quote.timeline.length },
       { group: "Control", id: "actividad", label: "Actividad", icon: <History size={15} /> },
@@ -86,9 +86,9 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
         back={{ href: "/cotizaciones", label: "Cotizaciones" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <FileText size={24} />
-          </span>
+          </RecordBadge>
         }
         title={quote.title}
         info={
@@ -102,38 +102,44 @@ export default async function CotizacionPage({ params, searchParams }: PageProps
             {editOptions && <QuoteWizardAction options={editOptions} quote={quote} defaultOpen={editar === "1"} />}
             <DownloadButton href={`/cotizaciones/${quote.code}/pdf/${quote.version}`} label="Propuesta PDF" iconOnlyOnMobile />
             <AssistantSideAction type="quote" code={quote.code} returnPath={base} />
-            <QuoteLifecycleActions quote={quote} />
-            {quote.can.duplicate && <QuoteDuplicateAction quote={quote} />}
-            {quote.can.reassign && quote.status !== "convertida" && <QuoteReassignAction quote={quote} advisors={advisors} />}
+            <QuoteLifecycleActions
+              quote={quote}
+              more={
+                <>
+                  {quote.can.duplicate && <QuoteDuplicateAction quote={quote} />}
+                  {quote.can.reassign && quote.status !== "convertida" && <QuoteReassignAction quote={quote} advisors={advisors} />}
+                </>
+              }
+            />
             {conversion && <QuoteConvertAction conversion={conversion} lockVersion={quote.lock_version} canVersion={quote.can.edit} hasOpportunity={quote.opportunity !== null} />}
           </div>
         }
       />
       <ConsultModeNotice permissions={["quotes.create", "quotes.send"]} what="editar, enviar ni aprobar cotizaciones" />
 
-      <HeroBand>
+      <RecordBand>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div>
-            <p className="text-[13px] font-medium text-white/70">Total de la versión vigente</p>
-            <p className="mt-1 text-[38px] font-bold leading-none tracking-[-0.03em]">{formatMoney(quote.total, quote.currency)}</p>
-            {quote.currency !== "PEN" && <p className="mt-2 text-[13.5px] text-white/75">{formatMoney(quote.total_pen)} al cambio de la cotización</p>}
+            <p className="text-[13px] font-medium text-fg-2">Total de la versión vigente</p>
+            <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em]">{formatMoney(quote.total, quote.currency)}</p>
+            {quote.currency !== "PEN" && <p className="mt-2 text-[13.5px] text-fg-2">{formatMoney(quote.total_pen)} al cambio de la cotización</p>}
             <div className="mt-4 flex flex-wrap gap-2">
-              <HeroChip icon={<CalendarDays size={14} />}>
+              <RecordChip icon={<CalendarDays size={14} />}>
                 {formatDate(quote.travel_from).replace(/ \d{4}$/, "")} al {formatDate(quote.travel_to)}
-              </HeroChip>
-              <HeroChip icon={<Users size={14} />}>{paxLabel(quote.pax)}</HeroChip>
+              </RecordChip>
+              <RecordChip icon={<Users size={14} />}>{paxLabel(quote.pax)}</RecordChip>
             </div>
           </div>
-          <HeroPanel solid>
+          <RecordPanel solid>
             <p className="mb-3 text-[13.5px] font-semibold">{closed ? (quote.status === "rechazada" ? "El cliente la rechazó" : quote.status === "cancelada" ? "Se canceló" : "Venció sin respuesta") : "Avance de la cotización"}</p>
             {closed ? (
               <p className="text-[13.5px] text-fg-2">{quote.status === "vencida" ? `La vigencia terminó el ${formatDate(quote.valid_until)}.` : (quote.rejected_reason ?? "Ya no sigue el flujo de venta.")}</p>
             ) : (
               <Journey steps={steps} formatAt={(iso) => formatDate(iso)} />
             )}
-          </HeroPanel>
+          </RecordPanel>
         </div>
-      </HeroBand>
+      </RecordBand>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <TintTile icon={UserRound} label="Cliente" value={<Link href={`/crm/clientes/${quote.client.code}`} className="text-[16px] hover:underline">{quote.client.name}</Link>} note={quote.client.code} info={<p>Cliente para quien se armó la cotización. Si nace de una oportunidad, debe ser el mismo cliente de esa oportunidad.</p>} />

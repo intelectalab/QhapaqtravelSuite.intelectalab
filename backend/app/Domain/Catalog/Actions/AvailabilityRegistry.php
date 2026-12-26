@@ -198,11 +198,11 @@ final class AvailabilityRegistry
             $hold = $this->hold($ref);
 
             if ($hold->status !== 'hold') {
-                throw ApiException::conflict('CAT-BR-22', 'Solo se confirman bloqueos en estado hold.');
+                throw ApiException::conflict('CAT-BR-22', 'Solo se confirman cupos separados que siguen vigentes.');
             }
 
             if ($hold->expires_at < now()) {
-                throw ApiException::conflict('CAT-BR-22', "El hold {$ref} expiró. Crea uno nuevo si aún hay cupo.");
+                throw ApiException::conflict('CAT-BR-22', "La separación {$ref} venció. Crea una nueva si aún hay cupo.");
             }
 
             $departure = $this->departureFor($hold);
@@ -212,7 +212,7 @@ final class AvailabilityRegistry
             }
 
             if ($departure->sold + $hold->quantity > $departure->capacity) {
-                throw ApiException::conflict('PRD-BR-012', 'Confirmar este hold excede la capacidad de la salida.');
+                throw ApiException::conflict('PRD-BR-012', 'Confirmar esta separación excede la capacidad de la salida.');
             }
 
             $this->moveSold($departure, $hold->quantity, $actor);

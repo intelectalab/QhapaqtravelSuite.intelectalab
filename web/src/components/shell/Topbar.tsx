@@ -16,7 +16,7 @@ const FIELD_PREFIX = "/mobile/";
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { searchHint, navigation, groups } = useWorkspace();
   const agency = navigation === "agency";
-  const screens = useMemo(() => groups.flatMap((group) => group.screens.map((screen) => ({ href: screen.href, label: screen.label, group: group.label }))), [groups]);
+  const screens = useMemo(() => groups.flatMap((group) => group.screens.map((screen) => ({ href: screen.href, label: screen.label, also: screen.also, group: group.label }))), [groups]);
   const fieldOnly = agency && screens.every((screen) => screen.href.startsWith(FIELD_PREFIX));
   return (
     <header className="sticky top-0 z-30 flex h-16 flex-none items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur-md sm:px-6 xl:px-8">

@@ -198,7 +198,7 @@ function ViewFields({ overview, view, current, hidden, columns }: { overview: Sa
       {view && <input type="hidden" name="lock_version" value={view.lock_version} />}
       <input type="hidden" name="query" value={JSON.stringify(current)} />
       <input type="hidden" name="all_columns" value={JSON.stringify(columns.map((column) => column.id))} />
-      <TextField label="Nombre" name="name" required maxLength={60} defaultValue={view?.name ?? ""} placeholder="Mis leads de Cusco sin contactar" autoFocus />
+      <TextField label="Nombre" name="name" required maxLength={60} defaultValue={view?.name ?? ""} placeholder="Mis consultas de Cusco sin contactar" autoFocus />
       {overview.can.share ? (
         <ChoiceGroup
           label="Quién la ve"

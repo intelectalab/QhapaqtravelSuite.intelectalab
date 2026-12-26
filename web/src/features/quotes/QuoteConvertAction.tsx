@@ -86,7 +86,7 @@ export function QuoteConvertAction({ conversion, lockVersion, canVersion, hasOpp
           <section className="flex flex-col gap-2" data-testid="quote-convert-preview">
             <h3 className="text-[13.5px] font-semibold">Disponibilidad por ítem</h3>
             {conversion.items.map((item, index) => (
-              <CheckItem key={item.line} tone={ITEM_TONE[item.status]} title={item.product} detail={`${formatDate(item.date)} · ${item.pax} pax · ${item.note}`} delay={index * 60} testId={`quote-convert-item-${item.line}`}>
+              <CheckItem key={item.line} tone={ITEM_TONE[item.status]} title={item.product} detail={`${formatDate(item.date)} · ${item.pax} pasajeros · ${item.note}`} delay={index * 60} testId={`quote-convert-item-${item.line}`}>
                 {item.status === "bloqueado" && item.alternatives.length > 0 && canVersion && (
                   <span className="mt-2 block" data-testid={`quote-convert-alternatives-${item.line}`}>
                     <ChoiceGroup
@@ -101,7 +101,7 @@ export function QuoteConvertAction({ conversion, lockVersion, canVersion, hasOpp
                 {item.status === "bloqueado" && item.alternatives.length > 0 && !canVersion && (
                   <span className="mt-1 block text-[12.5px] text-fg-2">Salidas con cupo: {item.alternatives.map((alternative) => `${shortDay(alternative.date)} (${alternative.free})`).join(" · ")}</span>
                 )}
-                {item.status === "bloqueado" && item.alternatives.length === 0 && <span className="mt-1 block text-[12.5px] text-fg-2">No hay otra salida con cupo para {item.pax} pax.</span>}
+                {item.status === "bloqueado" && item.alternatives.length === 0 && <span className="mt-1 block text-[12.5px] text-fg-2">No hay otra salida con cupo para {item.pax} pasajeros.</span>}
               </CheckItem>
             ))}
           </section>

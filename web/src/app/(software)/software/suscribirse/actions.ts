@@ -25,10 +25,9 @@ export async function checkCoupon(coupon: string, plan: string, cycle: SignupCyc
 
 export async function createSignup(form: FormData): Promise<ActionResult<{ token: string; state: string; totals: SignupTotals }>> {
   const body = {
-    ...formValues(form, ["plan", "cycle", "admin_name", "email", "password", "phone", "commercial_name", "ruc", "legal_name", "fiscal_address", "city", "business_type", "coupon", "expected_total"]),
+    ...formValues(form, ["plan", "cycle", "admin_name", "email", "password", "phone", "commercial_name", "ruc", "legal_name", "fiscal_address", "city", "business_type", "coupon", "expected_total", "terms_version", "privacy_version"]),
     accept_terms: form.get("accept_terms") === "on",
     marketing_consent: form.get("marketing_consent") === "on",
-    terms_version: "TYC-2026.1",
     utm: Object.fromEntries(["source", "medium", "campaign"].map((key) => [key, String(form.get(`utm_${key}`) ?? "").trim() || null]).filter(([, value]) => value !== null)),
     gclid: String(form.get("gclid") ?? "").trim() || null,
     fbclid: String(form.get("fbclid") ?? "").trim() || null,

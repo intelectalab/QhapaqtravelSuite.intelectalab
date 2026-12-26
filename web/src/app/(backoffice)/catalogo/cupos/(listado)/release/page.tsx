@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ReleaseAlertsTable } from "@/features/catalog-allotments/AllotmentBoard";
 import { getAllotments } from "@/lib/server/allotments";
 
-export const metadata: Metadata = { title: "Alertas de release" };
+export const metadata: Metadata = { title: "Cupos por devolver" };
 
 export default async function CuposReleasePage() {
   const overview = await getAllotments();

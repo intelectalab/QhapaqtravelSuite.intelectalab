@@ -133,7 +133,7 @@ final class FollowUpContractController
 
     private function roomingItem(Request $request, string $id, RoomingDirectory $directory): array
     {
-        return $directory->find($this->user($request), $id) ?? throw ApiException::notFound('La rooming list no existe.');
+        return $directory->find($this->user($request), $id) ?? throw ApiException::notFound('La lista de habitaciones no existe.');
     }
 
     private function lockedList(Request $request, string $roomId, RoomingWorkflow $workflow): object
@@ -141,7 +141,7 @@ final class FollowUpContractController
         $list = $workflow->listOfRoom($roomId);
         $body = $request->input('lock_version');
         $expected = IfMatch::from($request, ! is_numeric($body)) ?? (int) $body;
-        IfMatch::assertMatches($expected, (int) $list->lock_version, 'La rooming list');
+        IfMatch::assertMatches($expected, (int) $list->lock_version, 'La lista de habitaciones');
 
         return $list;
     }

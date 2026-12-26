@@ -26,11 +26,11 @@ export function SalesLeadForm({ options, plan, source, transcript, chatSession, 
   if (state.done) {
     return (
       <div className={cn("flex flex-col items-center text-center", compact ? "py-4" : "py-8")}>
-        <span className="grid h-14 w-14 place-items-center rounded-full bg-ok text-white animate-[pop-in_520ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-ok text-white">
           <Check size={26} strokeWidth={3} />
         </span>
-        <p className="mt-4 max-w-sm text-[14.5px] text-fg-2">{state.message}</p>
-        {state.code && <p className="mt-3 rounded-full bg-surface-2 px-4 py-1.5 text-[12.5px] text-fg-2">Código {state.code}</p>}
+        <p className="mt-4 max-w-sm text-[15px] text-fg-2">{state.message}</p>
+        {state.code && <p className="mt-3 rounded-[4px] bg-surface-2 px-4 py-1.5 text-[14px] text-fg-2">Código {state.code}</p>}
       </div>
     );
   }
@@ -54,15 +54,15 @@ export function SalesLeadForm({ options, plan, source, transcript, chatSession, 
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute left-[-9999px] h-px w-px opacity-0" />
       <SwitchField name="consent" label="Acepto que el equipo comercial me contacte" hint={errors.consent ?? "Respondemos en menos de 2 horas hábiles, de 9:00 a 19:00 (Lima)."} checked={consent} onCheckedChange={setConsent} />
       {compact && (
-        <p className="text-[12px] leading-relaxed text-fg-3">
+        <p className="text-[14px] leading-relaxed text-fg-3">
           Usamos tus datos solo para responder tu solicitud. Nunca te pediremos tarjetas ni contraseñas.{" "}
           <Link href="/software/legal/privacidad" className="font-semibold text-accent hover:underline">
             Política de privacidad
           </Link>
         </p>
       )}
-      {state.message && <p className="rounded-[12px] bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] px-4 py-2.5 text-[13px] font-medium text-bad">{state.message}</p>}
-      <Button type="submit" disabled={pending} icon={pending ? <LoaderCircle size={16} className="animate-spin" /> : <ArrowRight size={16} />} className="justify-self-end">
+      {state.message && <p className="rounded-[6px] bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] px-4 py-2.5 text-[15px] font-medium text-bad">{state.message}</p>}
+      <Button type="submit" variant="primary" disabled={pending} icon={pending ? <LoaderCircle size={16} className="animate-spin" /> : <ArrowRight size={16} />} className="h-12 px-6 text-[16px] sm:justify-self-end">
         Hablar con ventas
       </Button>
     </form>

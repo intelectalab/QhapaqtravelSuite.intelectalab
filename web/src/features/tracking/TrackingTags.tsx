@@ -69,7 +69,7 @@ export function TagsTable<S extends PanelActionState>({ screen, rows, providers,
         </span>
       ),
     },
-    ...(platform ? [{ id: "site", header: "Sitio", cell: (row: TrackingTag) => <span className="text-[13px]">{SITE_LABEL[row.site ?? "ambos"]}</span> }] : []),
+    ...(platform ? [{ id: "site", header: "Sitio", wideOnly: true, cell: (row: TrackingTag) => <span className="text-[13px]">{SITE_LABEL[row.site ?? "ambos"]}</span> }] : []),
     { id: "consent", header: "Cookies", wideOnly: true, cell: (row) => <span className="text-[13px]">{CONSENT_LABEL[row.consent_category]}</span> },
     {
       id: "pages",

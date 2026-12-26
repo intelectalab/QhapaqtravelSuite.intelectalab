@@ -11,6 +11,7 @@ export type NavigationId = "agency" | "platform";
 export interface WorkspaceInfo {
   navigation: NavigationId;
   userId: string;
+  role: string;
   account: { name: string; detail: string | null; initials: string };
   person: { name: string; email: string; detail: string; color: string | null };
   logoutHref: string;

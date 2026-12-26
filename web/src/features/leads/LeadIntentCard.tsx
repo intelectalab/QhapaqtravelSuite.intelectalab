@@ -14,7 +14,7 @@ export function LeadIntentCard({ intent }: { intent: LeadIntent }) {
         title="Por qué tiene esta intención"
         aside={
           <InfoTip label="De dónde sale">
-            <p>Suma de cinco señales que ya están en el lead y en el historial de la agencia: cuándo viaja, cuántos son, si ya compró antes, cuánto se vende típicamente a ese destino y por dónde llegó. Los pesos se ajustan en Leads › Ajustes. No reemplaza la calificación BANT.</p>
+            <p>Suma de cinco señales que ya están en la consulta y en el historial de la agencia: cuándo viaja, cuántos son, si ya compró antes, cuánto se vende típicamente a ese destino y por dónde llegó. Los pesos se ajustan en Consultas › Ajustes. No reemplaza la calificación.</p>
           </InfoTip>
         }
       />

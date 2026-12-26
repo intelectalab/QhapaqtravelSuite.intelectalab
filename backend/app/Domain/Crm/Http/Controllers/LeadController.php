@@ -106,7 +106,7 @@ final class LeadController
 
     public function merge(Request $request, string $code): JsonResponse
     {
-        $data = $request->validate(['source_lead_id' => ['required', 'uuid']], ['source_lead_id.required' => 'Elige el lead que se fusiona en este.']);
+        $data = $request->validate(['source_lead_id' => ['required', 'uuid']], ['source_lead_id.required' => 'Elige la consulta que se fusiona en esta.']);
         $result = $this->workflow->merge($code, $data['source_lead_id'], $this->user($request));
 
         return response()->json(['data' => $this->directory->find($this->user($request), $code), 'meta' => $result]);
@@ -143,7 +143,7 @@ final class LeadController
 
     public function show(Request $request, string $code): JsonResponse
     {
-        return response()->json(['data' => $this->directory->find($this->user($request), $code) ?? throw Portfolio::missing($this->user($request), 'crm_leads', $code, 'El lead no existe.', 'Este lead')]);
+        return response()->json(['data' => $this->directory->find($this->user($request), $code) ?? throw Portfolio::missing($this->user($request), 'crm_leads', $code, 'La consulta no existe.', 'Esta consulta')]);
     }
 
     private function user(Request $request): User

@@ -58,7 +58,7 @@ function KeyOwnerFields({ owners, apiKey }: { owners: KeyOwners; apiKey?: ApiKey
   const [mode, setMode] = useState<string>(apiKey?.owner_mode ?? "round_robin");
   return (
     <>
-      <ChoiceGroup label="Responsable de lo que se cree sin asesor" name="owner_mode" options={owners.modes} defaultValue={mode} onChange={setMode} hint="Clientes, cotizaciones y reservas que llegan por la API sin owner_id. Los leads sin asesor van a la cola sin asignar." />
+      <ChoiceGroup label="Responsable de lo que se cree sin asesor" name="owner_mode" options={owners.modes} defaultValue={mode} onChange={setMode} hint="Clientes, cotizaciones y reservas que llegan por la API sin owner_id. Las consultas sin asesor van a la cola sin asignar." />
       {mode === "fixed" && <SelectField label="Asesor" name="owner_id" options={owners.advisors.map((advisor) => ({ value: advisor.id, label: advisor.name }))} defaultValue={apiKey?.owner_id ?? ""} placeholder="Elige el asesor" searchable />}
     </>
   );

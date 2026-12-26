@@ -40,7 +40,7 @@ final class RecalculateB2bCredit extends TenantJob
 
             foreach ($recipients as $userId) {
                 $this->notifyOnce('b2b.credito_descuadrado', $userId, 'channel_b2b_agency', (string) $agency->id, "El crédito de {$agency->legal_name} no cuadra",
-                    'El crédito usado figura en '.Decimal::display($used, $currency).', pero sus movimientos suman '.Decimal::display($sum, $currency).' (diferencia de '.Decimal::display($gap->abs(), $currency).'). Revisa los movimientos de la línea en Canales › B2B agencias antes de aprobar más crédito.', true);
+                    'El crédito usado figura en '.Decimal::display($used, $currency).', pero sus movimientos suman '.Decimal::display($sum, $currency).' (diferencia de '.Decimal::display($gap->abs(), $currency).'). Revisa los movimientos de la línea en Canales › Agencias aliadas (B2B) antes de aprobar más crédito.', true);
             }
         }
 

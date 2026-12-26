@@ -15,16 +15,16 @@ final class LeadInlineEdit
 {
     public const FIELDS = ['owner_id', 'status', 'travel_date', 'pax'];
 
-    private const STATUS = ['nuevo' => 'Nuevo', 'contactado' => 'Contactado', 'calificado' => 'Calificado', 'convertido' => 'Convertido', 'descartado' => 'Descartado', 'duplicado' => 'Duplicado'];
+    public const STATUS = ['nuevo' => 'Nueva', 'contactado' => 'Contactada', 'calificado' => 'Calificada', 'convertido' => 'Convertida', 'descartado' => 'Descartada', 'duplicado' => 'Duplicada'];
 
     public function __construct(private readonly LeadWorkflow $workflow, private readonly TenantContext $context) {}
 
     public function apply(string $code, string $field, mixed $value, int $version, User $actor): array
     {
-        $lead = DB::table('crm_leads')->where('code', $code)->whereNull('deleted_at')->first() ?? throw ApiException::notFound('El lead no existe.');
+        $lead = DB::table('crm_leads')->where('code', $code)->whereNull('deleted_at')->first() ?? throw ApiException::notFound('La consulta no existe.');
 
         if (Portfolio::ownOnly($actor) && $lead->owner_id !== null && $lead->owner_id !== $actor->getKey()) {
-            throw ApiException::forbidden('SCOPE_OWNERSHIP', 'Este lead pertenece a otro asesor.');
+            throw ApiException::forbidden('SCOPE_OWNERSHIP', 'Esta consulta pertenece a otro asesor.');
         }
 
         if ((int) $lead->lock_version !== $version) {
@@ -67,7 +67,7 @@ final class LeadInlineEdit
             default => $label === null ? 'ahora no tiene pasajeros' : "ahora son {$label}",
         };
 
-        return ApiException::conflict('LEAD_FIELD_CHANGED', ($by ?? 'Alguien')." cambió este lead mientras lo veías: {$now}.", [
+        return ApiException::conflict('LEAD_FIELD_CHANGED', ($by ?? 'Alguien')." cambió esta consulta mientras la veías: {$now}.", [
             'field' => $field,
             'current' => ['value' => $field === 'pax' ? (int) $lead->pax : $lead->{$field}, 'label' => $label],
             'lock_version' => (int) $lead->lock_version,

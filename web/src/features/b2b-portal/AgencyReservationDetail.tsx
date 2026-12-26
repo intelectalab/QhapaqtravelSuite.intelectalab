@@ -17,7 +17,7 @@ import { EmptyLine, PortalTitle, RISE, rise, SectionCard } from "@/features/port
 import { agencyStatus, PAY_MODES, type AgencyPassenger, type AgencyReservation } from "@/lib/b2b-portal";
 import { PAX_TYPES } from "@/lib/portal";
 import { cn } from "@/lib/cn";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney, plural } from "@/lib/format";
 import { toneStyle } from "@/lib/tone";
 import { AgencyBadge } from "./AgencyUi";
 import { InstallmentList, PaymentList } from "./AgencyPayments";
@@ -173,7 +173,7 @@ export function AgencyReservationDetail({ reservation, created, openCancel, whit
                             <b className="block truncate text-[13px] font-semibold">{service.name}</b>
                             <span className="text-[12px] text-fg-3">
                               {SERVICE_KINDS[service.kind] ?? service.kind}
-                              {service.time ? ` · ${service.time}` : ""} · {service.pax} pax
+                              {service.time ? ` · ${service.time}` : ""} · {plural(service.pax, "pasajero", "pasajeros")}
                               {service.confirmation ? ` · Conf. ${service.confirmation}` : ""}
                             </span>
                           </span>
@@ -232,7 +232,7 @@ export function AgencyReservationDetail({ reservation, created, openCancel, whit
                     <span className="min-w-0">
                       <b className="block truncate text-[13px] font-semibold">{row.label}</b>
                       <span className="text-[12px] text-fg-3">
-                        {row.code} · v{row.version} · {formatDate(row.date)} · {row.pax} pax
+                        {row.code} · v{row.version} · {formatDate(row.date)} · {plural(row.pax, "pasajero", "pasajeros")}
                       </span>
                     </span>
                     <span className="flex flex-none items-center gap-2">

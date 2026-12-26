@@ -54,7 +54,7 @@ it('un error de regla con artículo trae el enlace a la ayuda y su sección', fu
         ->and($response->json('help.label'))->toBe('Por qué ocurre esto')
         ->and($response->json('help.section.kind'))->toBe('faq')
         ->and($response->json('help.section.title'))->toBe(fhSeedArticle('crm-leads')['faqs'][$response->json('help.section.index')]['question'])
-        ->and($response->json('help.section.title'))->toContain('calificado');
+        ->and($response->json('help.section.title'))->toContain('calificada');
 });
 
 it('un error sin artículo se ve exactamente como hoy', function () {

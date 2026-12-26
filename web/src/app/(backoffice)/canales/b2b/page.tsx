@@ -11,7 +11,7 @@ import type { B2bOverview, B2bProductRates } from "@/lib/channels";
 import { formatDate, formatMoney } from "@/lib/format";
 import { getResource } from "@/lib/server/resource";
 
-export const metadata: Metadata = { title: "B2B agencias" };
+export const metadata: Metadata = { title: "Agencias aliadas (B2B)" };
 
 export default async function B2bPage() {
   const [overview, rates] = await Promise.all([
@@ -20,7 +20,7 @@ export default async function B2bPage() {
   ]);
 
   if (!overview) {
-    return <PageHeader title="B2B agencias" subtitle="Tu rol no tiene acceso a esta sección." />;
+    return <PageHeader title="Agencias aliadas (B2B)" subtitle="Tu rol no tiene acceso a esta sección." />;
   }
 
   const catalogs = { price_lists: overview.price_lists, clients: overview.clients };
@@ -29,7 +29,7 @@ export default async function B2bPage() {
   return (
     <>
       <PageHeader
-        title="B2B agencias"
+        title="Agencias aliadas (B2B)"
         subtitle="Agencias aliadas que revenden tus servicios con tarifa neta, comisión y línea de crédito."
         info={<InfoTip>Una agencia con el crédito excedido o el convenio vencido no puede reservar a crédito. El crédito se libera cuando Finanzas aplica sus pagos.</InfoTip>}
         actions={overview.can_manage ? <AgencyFormAction catalogs={catalogs} /> : undefined}

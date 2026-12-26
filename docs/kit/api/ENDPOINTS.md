@@ -4,26 +4,26 @@
 
 ## Resumen
 
-- **Operaciones únicas (método + ruta):** 1833 (de 1872 filas expandidas en las §6; 39 repeticiones deduplicadas).
-- **Paths:** 1502 · **Esquemas de tabla (§3):** 192 (de 192 tablas detectadas).
-- **Por método:** GET 701 · POST 779 · PUT 121 · PATCH 130 · DELETE 102
+- **Operaciones únicas (método + ruta):** 1850 (de 1889 filas expandidas en las §6; 39 repeticiones deduplicadas).
+- **Paths:** 1517 · **Esquemas de tabla (§3):** 192 (de 192 tablas detectadas).
+- **Por método:** GET 706 · POST 784 · PUT 124 · PATCH 132 · DELETE 104
 - **Idempotency-Key:** 216 obligatorias · 3 recomendadas · 10 webhooks (idempotentes por id de evento del proveedor, sin header).
-- **If-Match (lock_version):** 246
-- **Autenticación:** customer 17 · platform 223 · public 166 · sanctum 1415 · verify-token 1 · webhook 11
+- **If-Match (lock_version):** 253
+- **Autenticación:** customer 17 · platform 236 · public 169 · sanctum 1416 · verify-token 1 · webhook 11
 - **Listados con parámetros estándar** (`filter`, `sort`, `include`, `page[size]`, `page[cursor]`): 170
 - **Aceptan API key / OAuth del tenant (scopes):** 35
 
 | Fase | Operaciones | GET | POST | PUT | PATCH | DELETE |
 |---|---:|---:|---:|---:|---:|---:|
-| Fase 0 · Fundaciones | 136 | 51 | 54 | 12 | 8 | 11 |
+| Fase 0 · Fundaciones | 137 | 51 | 54 | 12 | 9 | 11 |
 | Fase 1 · MVP | 585 | 210 | 251 | 31 | 52 | 41 |
-| Fase 2 · Canales y campo | 511 | 222 | 217 | 26 | 22 | 24 |
-| Fase 3 · SaaS y crecimiento | 601 | 218 | 257 | 52 | 48 | 26 |
-| **Total** | **1833** | **701** | **779** | **121** | **130** | **102** |
+| Fase 2 · Canales y campo | 514 | 225 | 217 | 26 | 22 | 24 |
+| Fase 3 · SaaS y crecimiento | 614 | 220 | 262 | 55 | 49 | 28 |
+| **Total** | **1850** | **706** | **784** | **124** | **132** | **104** |
 
 | Módulo (tag) | F0 | F1 | F2 | F3 | Total |
 |---|---:|---:|---:|---:|---:|
-| Núcleo | 40 | 0 | 0 | 0 | 40 |
+| Núcleo | 41 | 0 | 0 | 0 | 41 |
 | CRM | 0 | 83 | 0 | 0 | 83 |
 | Catálogo | 0 | 171 | 0 | 0 | 171 |
 | Cotizaciones | 0 | 37 | 0 | 0 | 37 |
@@ -36,9 +36,9 @@
 | Aprobaciones e inbox | 0 | 0 | 50 | 0 | 50 |
 | Cupos y documentos de viaje | 0 | 0 | 31 | 0 | 31 |
 | Tesorería y reclamaciones | 0 | 20 | 30 | 0 | 50 |
-| Plataforma SaaS y API | 0 | 0 | 0 | 232 | 232 |
+| Plataforma SaaS y API | 0 | 0 | 0 | 245 | 245 |
 | Marketing y metas | 0 | 0 | 0 | 57 | 57 |
-| Sitio web público | 0 | 0 | 110 | 4 | 114 |
+| Sitio web público | 0 | 0 | 113 | 4 | 117 |
 | Motor de reservas | 0 | 10 | 22 | 0 | 32 |
 | Reglas, comunicaciones y monedas | 0 | 0 | 66 | 11 | 77 |
 | Reseñas propias | 0 | 0 | 0 | 16 | 16 |
@@ -54,7 +54,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 
 ## Fase 0 · Fundaciones
 
-### Núcleo (40)
+### Núcleo (41)
 
 | Método | Ruta | Permiso | Spec | Marcas |
 |---|---|---|---|---|
@@ -90,6 +90,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | GET | `/api/v1/me/notifications` | autenticado | 00 §6 |  |
 | POST | `/api/v1/me/notifications/read-all` | autenticado | 00 §6 |  |
 | GET | `/api/v1/me/permissions` | autenticado | 00 §6 |  |
+| PATCH | `/api/v1/me/preferences` | autenticado | 00 §6.R |  |
 | GET | `/api/v1/me/realtime` | autenticado | 00 §6.R |  |
 | GET | `/api/v1/me/tenant` | autenticado back-office | 00 §6 |  |
 | GET | `/api/v1/platform/auth/invitations/{token}` | Público | 00 §6.R |  |
@@ -1192,7 +1193,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/treasury/sync` | finance.treasury | 12 §6 |  |
 | POST | `/api/v1/treasury/transfers` | finance.payments.register | 12 §6 | 🔑 |
 
-### Sitio web público (110)
+### Sitio web público (113)
 
 | Método | Ruta | Permiso | Spec | Marcas |
 |---|---|---|---|---|
@@ -1298,8 +1299,11 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | GET | `/api/v1/public/software/brand` | Público | 15 §6.R | 🌐 |
 | POST | `/api/v1/public/software/demo-requests` | Público | 15 §6.R | 🌐 |
 | GET | `/api/v1/public/software/demo-requests/options` | Público | 15 §6.R | 🌐 |
+| GET | `/api/v1/public/software/legal` | Público | 15 §6.R | 🌐 |
+| GET | `/api/v1/public/software/legal/{document}` | Público | 15 §6.R | 🌐 |
 | GET | `/api/v1/public/software/overview` | Público | 15 §6.R | 🌐 |
 | GET | `/api/v1/public/software/plans` | Público | 15 §6.R | 🌐 |
+| GET | `/api/v1/public/software/site-content` | Público | 15 §6.R | 🌐 |
 | GET | `/api/v1/public/stories` | Público | 15 §6.R | 🌐 |
 | GET | `/api/v1/public/stories/{slug}` | Público | 15 §6.R | 🌐 |
 | GET | `/api/v1/public/widget/config` | Público | 15 §6.R | 🌐 |
@@ -1416,7 +1420,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/reports/schedules/{id}/pause` | admin.settings.manage o reports.export | 09 §6.R |  |
 | POST | `/api/v1/reports/schedules/{id}/resume` | admin.settings.manage o reports.export | 09 §6.R |  |
 
-### Plataforma SaaS y API (232)
+### Plataforma SaaS y API (245)
 
 | Método | Ruta | Permiso | Spec | Marcas |
 |---|---|---|---|---|
@@ -1589,6 +1593,11 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/platform/landing/comments/{id}/reply` | autenticado | 13 §6.R |  |
 | GET | `/api/v1/platform/landing/crawlers` | autenticado | 13 §6.R |  |
 | PUT | `/api/v1/platform/landing/crawlers` | autenticado | 13 §6.R |  |
+| GET | `/api/v1/platform/landing/legal` | admin.tenant.manage | 13 §6.R |  |
+| PUT | `/api/v1/platform/landing/legal/{document}/draft` | admin.tenant.manage | 13 §6.R | 🔒 |
+| DELETE | `/api/v1/platform/landing/legal/{document}/draft` | admin.tenant.manage | 13 §6.R | 🔒 |
+| POST | `/api/v1/platform/landing/legal/{document}/publish` | admin.tenant.manage | 13 §6.R | 🔒 |
+| POST | `/api/v1/platform/landing/legal/{document}/versions/{version}/withdraw` | admin.tenant.manage | 13 §6.R |  |
 | GET | `/api/v1/platform/landing/newsletter-settings` | autenticado | 13 §6.R |  |
 | PUT | `/api/v1/platform/landing/newsletter-settings` | autenticado | 13 §6.R |  |
 | GET | `/api/v1/platform/landing/popups` | autenticado | 13 §6.R |  |
@@ -1601,6 +1610,13 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | PATCH | `/api/v1/platform/landing/posts/{id}` | autenticado | 13 §6.R |  |
 | DELETE | `/api/v1/platform/landing/posts/{id}` | autenticado | 13 §6.R |  |
 | POST | `/api/v1/platform/landing/posts/{id}/status` | autenticado | 13 §6.R |  |
+| GET | `/api/v1/platform/landing/site` | admin.tenant.manage | 13 §6.R | 🔒 |
+| PUT | `/api/v1/platform/landing/site/pages/{page}/layout` | admin.tenant.manage | 13 §6.R | 🔒 |
+| PUT | `/api/v1/platform/landing/site/pages/{page}/sections/{section}` | admin.tenant.manage | 13 §6.R | 🔒 |
+| POST | `/api/v1/platform/landing/site/pages/{page}/sections/{section}/reset` | admin.tenant.manage | 13 §6.R | 🔒 |
+| POST | `/api/v1/platform/landing/site/photos` | admin.tenant.manage | 13 §6.R |  |
+| POST | `/api/v1/platform/landing/site/photos/{key}` | admin.tenant.manage | 13 §6.R |  |
+| DELETE | `/api/v1/platform/landing/site/photos/{key}` | admin.tenant.manage | 13 §6.R |  |
 | GET | `/api/v1/platform/landing/subscribers` | autenticado | 13 §6.R |  |
 | GET | `/api/v1/platform/marketplace/settings` | autenticado | 13 §6.R |  |
 | PUT | `/api/v1/platform/marketplace/settings` | autenticado | 13 §6.R |  |
@@ -1608,6 +1624,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | GET | `/api/v1/platform/me` | autenticado | 13 §6.R |  |
 | POST | `/api/v1/platform/me/mfa/confirm` | autenticado | 13 §6.R |  |
 | POST | `/api/v1/platform/me/mfa/enroll` | autenticado | 13 §6.R |  |
+| PATCH | `/api/v1/platform/me/preferences` | autenticado | 13 §6.R |  |
 | GET | `/api/v1/platform/metrics` | super_admin | 13 §6 |  |
 | GET | `/api/v1/platform/notifications` | autenticado | 13 §6.R |  |
 | POST | `/api/v1/platform/notifications/read-all` | autenticado | 13 §6.R |  |

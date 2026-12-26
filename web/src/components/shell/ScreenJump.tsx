@@ -23,7 +23,7 @@ function buildGroups(navGroups: NavGroup[], query: string, recent: string[], pat
   const all = screensOf(navGroups);
   const term = normalize(query.trim());
   if (term) {
-    const found = all.filter((screen) => normalize(screen.label).includes(term));
+    const found = all.filter((screen) => normalize(`${screen.label} ${screen.also ?? ""}`).includes(term));
     return found.length ? [{ title: "Resultados", screens: found }] : [];
   }
   const recentScreens = recent

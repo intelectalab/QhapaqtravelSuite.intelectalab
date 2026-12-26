@@ -46,10 +46,11 @@ function CampaignsTable({ overview }: { overview: MarketingOverview }) {
       header: "Envío",
       cell: (row) => <span className="text-[13px]">{row.sent_at ? formatDateTime(row.sent_at, false) : row.scheduled_at ? formatDateTime(row.scheduled_at, false) : "Sin programar"}</span>,
     },
-    { id: "sent", header: "Enviados", align: "right", cell: (row) => <span className="font-mono text-[13px]">{row.metrics.recipients || row.audience?.eligible || 0}</span> },
+    { id: "sent", header: "Enviados", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.metrics.recipients || row.audience?.eligible || 0}</span> },
     {
       id: "open",
       header: "Apertura",
+      wideOnly: true,
       align: "right",
       cell: (row) => (row.status === "enviada" ? <span className="font-mono text-[13px]" title={`${row.metrics.opened} aperturas · ${row.metrics.clicked} clics`}>{formatPercent(rate(row.metrics.opened, row.metrics.delivered), 0)}</span> : <span className="text-fg-3">—</span>),
     },
@@ -109,7 +110,7 @@ function CampaignsTable({ overview }: { overview: MarketingOverview }) {
       label: "Ingresos atribuidos",
       icon: <Coins size={19} />,
       display: formatMoney(kpis.revenue),
-      note: `${kpis.reservations} reservas y ${kpis.leads} leads en 90 días`,
+      note: `${kpis.reservations} reservas y ${kpis.leads} consultas en 90 días`,
       info: <p>Reservas confirmadas de destinatarios creadas hasta {kpis.window_days} días después del envío, atribuidas solo a la última campaña que recibió cada contacto y sin contar las que vienen de una cotización anterior. En soles con el tipo de cambio de cada reserva. La ventana se cambia en Medición.</p>,
       matches: (row) => sentRecently(row) && Number(row.attribution.revenue) > 0,
     },
@@ -208,14 +209,14 @@ function SegmentsGrid({ overview }: { overview: MarketingOverview }) {
                 </div>
               </div>
               <SegmentCampaigns campaigns={overview.campaigns.filter((campaign) => campaign.segment?.code === segment.code)} />
-              <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+              <div className="mt-auto flex items-end justify-between gap-2 pt-3 flex-wrap gap-y-2">
                 <p className="text-[11.5px] text-fg-3">
                   {segment.match === "all" ? "Cumple todas las reglas" : "Cumple alguna regla"}
                   <span className="block">Actualizado {formatDate(segment.updated_at)}{segment.owner ? ` · ${segment.owner}` : ""}</span>
                 </p>
                 {manage && (
                   <RowActions>
-                    <CampaignFormAction overview={overview} segmentCode={segment.code} trigger={(open) => <RowIcon tone="neutral" label="Crear campaña con este segmento" icon={<Megaphone size={15} />} onClick={open} />} />
+                    <CampaignFormAction overview={overview} segmentCode={segment.code} trigger={(open) => <RowIcon tone="neutral" label="Usar en campaña" icon={<Megaphone size={15} />} onClick={open} />} />
                     <SegmentFormAction fields={overview.segment_fields} segment={segment} />
                     <SegmentDuplicateAction segment={segment} />
                     <SegmentDeleteAction segment={segment} />
@@ -269,7 +270,7 @@ function TemplatesTable({ overview }: { overview: MarketingOverview }) {
     { id: "category", header: "Categoría", cell: (row) => <span className="text-[12.5px] text-fg-2">{row.category_label}</span> },
     { id: "status", header: "Estado", cell: (row) => <Badge tone={TEMPLATE_STATUS[row.status].tone}>{TEMPLATE_STATUS[row.status].label}</Badge> },
     { id: "uses", header: "Uso", align: "right", cell: (row) => <span className="font-mono text-[13px]" title="Campañas que usan la plantilla">{row.uses}</span> },
-    { id: "updated", header: "Actualizada", cell: (row) => <span className="text-[12.5px] text-fg-2">{formatDate(row.updated_at)}</span> },
+    { id: "updated", header: "Actualizada", wideOnly: true, cell: (row) => <span className="text-[12.5px] text-fg-2">{formatDate(row.updated_at)}</span> },
     ...(manage
       ? [
           {

@@ -1,84 +1,112 @@
 import { CloudOff } from "lucide-react";
-import { currentProduct } from "@/lib/server/brand";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { CallToAction, HomeHero, Journey, type HeroStat } from "@/features/software/Blocks";
-import { getOverview, getPlansCatalog, hasAgencySession } from "@/features/software/data";
+import { CallToAction } from "@/features/software/Blocks";
+import { getLandingSite } from "@/features/software/content/server";
+import { TitleLines } from "@/features/software/content/TitleLines";
+import { getPlansCatalog, hasAgencySession } from "@/features/software/data";
 import { Faq } from "@/features/software/Faq";
-import { buildFaq } from "@/features/software/faq";
-import { ModuleAreas } from "@/features/software/ModuleAreas";
-import { PanelPreview } from "@/features/software/PanelPreview";
-import { PlansExplorer } from "@/features/software/PlansExplorer";
-import { ArrowLink, Section, SectionHead } from "@/features/software/Section";
+import { Band } from "@/features/software/home/Band";
+import { BusinessTypes } from "@/features/software/home/BusinessTypes";
+import { Destinations } from "@/features/software/home/Destinations";
+import { Hero } from "@/features/software/home/Hero";
+import { MessageToBooking } from "@/features/software/home/MessageToBooking";
+import { PlanTable } from "@/features/software/home/PlanTable";
+import { RoleViews, type RoleText } from "@/features/software/home/RoleViews";
+import { ToolIndex } from "@/features/software/home/ToolIndex";
+import { TripLine } from "@/features/software/home/TripLine";
+import { areaContents } from "@/features/software/ModuleAreas";
+import { ArrowLink } from "@/features/software/Section";
 import { SiteFrame } from "@/features/software/SiteFrame";
 import { softwareNodes } from "@/features/software/seo";
 import { StructuredData } from "@/features/site/StructuredData";
+import { cn } from "@/lib/cn";
 import { landingAlternates } from "@/lib/landing-seo";
+import { currentProduct } from "@/lib/server/brand";
 import { softwareOrigin } from "@/lib/server/landing-content";
-import { MODULE_AREAS, MODULE_SCREEN_COUNT, trialDays } from "@/lib/software";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const seo = (await getLandingSite()).section("inicio", "buscadores");
   return {
-    title: { absolute: `${(await currentProduct()).name} · Software para agencias de viaje` },
-    description: "Gestión integral para agencias de viaje y operadores turísticos del Perú: leads, cotizaciones, reservas, operación y cobranza en un solo sistema.",
+    title: { absolute: seo.text("titulo") },
+    description: seo.text("descripcion"),
     alternates: landingAlternates(`${await softwareOrigin()}/`),
   };
 }
 
 export default async function Home() {
-  const [catalog, overview, signedIn, origin, product] = await Promise.all([getPlansCatalog(), getOverview(), hasAgencySession(), softwareOrigin(), currentProduct()]);
-  const faq = catalog ? buildFaq(catalog) : [];
-  const days = catalog ? trialDays(catalog.plans) : 0;
-  const stats: HeroStat[] = [
-    { value: MODULE_SCREEN_COUNT, label: "pantallas en un solo sistema" },
-    ...(overview ? [{ value: overview.catalog.rules, label: "reglas de reserva configurables" }] : []),
-    ...(days > 0 ? [{ value: days, label: "días de prueba gratuita" }] : []),
-  ];
+  const [catalog, signedIn, origin, product, site] = await Promise.all([getPlansCatalog(), hasAgencySession(), softwareOrigin(), currentProduct(), getLandingSite()]);
+  const faq = catalog && site.shows("inicio", "preguntas") ? site.faq : [];
+
+  const renderBand = (key: string, tinted: boolean): ReactNode => {
+    const content = site.section("inicio", key);
+    const title = <TitleLines lines={content.lines("titulo")} />;
+    switch (key) {
+      case "mensaje":
+        return (
+          <Band key={key} tinted={tinted} title={title}>
+            <MessageToBooking content={content} />
+          </Band>
+        );
+      case "viaje":
+        return (
+          <Band key={key} tinted={tinted} title={title} lead={content.text("texto")}>
+            <TripLine content={content} catalog={catalog} />
+          </Band>
+        );
+      case "roles":
+        return (
+          <Band key={key} tinted={tinted} title={title}>
+            <RoleViews roles={content.rows<RoleText>("vistas")} closing={content.text("cierre")} />
+          </Band>
+        );
+      case "destinos":
+        return (
+          <Band key={key} tinted={tinted} title={title}>
+            <Destinations content={content} />
+          </Band>
+        );
+      case "tipos":
+        return (
+          <Band key={key} tinted={tinted} title={title} aside={<ArrowLink href="/software/agencias">{content.text("enlace")}</ArrowLink>}>
+            <BusinessTypes content={content} catalog={catalog} />
+          </Band>
+        );
+      case "planes":
+        return (
+          <Band key={key} id="planes" tinted={tinted} title={title} lead={content.text("texto")} aside={catalog && <ArrowLink href="/software/planes#comparar">{content.text("enlace")}</ArrowLink>}>
+            {catalog ? <PlanTable catalog={catalog} /> : <EmptyState icon={<CloudOff size={22} />} title="No pudimos cargar los planes" description="Vuelve a intentarlo en unos segundos." />}
+          </Band>
+        );
+      case "herramientas":
+        return (
+          <Band key={key} tinted={tinted} title={title} aside={<ArrowLink href="/software/modulos">{content.text("enlace")}</ArrowLink>}>
+            <ToolIndex areas={areaContents(site)} />
+          </Band>
+        );
+      case "preguntas":
+        return (
+          faq.length > 0 && (
+            <section key={key} className={cn("border-t border-line", tinted ? "bg-bg" : "bg-surface")}>
+              <div className="mx-auto max-w-[840px] px-5 py-12 sm:px-8 sm:py-14">
+                <h2 className="mb-6 text-[25px] leading-[1.25] text-title sm:text-[28px]">{title}</h2>
+                <Faq items={faq} />
+              </div>
+            </section>
+          )
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <SiteFrame>
-      <HomeHero signedIn={signedIn} stats={stats} preview={overview ? <PanelPreview overview={overview} /> : null} />
-
-      <Section tinted>
-        <SectionHead eyebrow="Cómo trabaja tu agencia" title="Un solo recorrido, del lead a la cobranza." description="Cada paso hereda la información del anterior. Nadie vuelve a digitar al pasajero, el precio ni la fecha del viaje." />
-        <Journey />
-      </Section>
-
-      <Section id="modulos">
-        <SectionHead
-          eyebrow="Módulos"
-          title="Todo lo que tu agencia necesita, ordenado por lo que hace."
-          description={`${MODULE_SCREEN_COUNT} pantallas agrupadas en seis áreas de trabajo, con permisos por rol para que cada persona vea solo lo suyo.`}
-          aside={<ArrowLink href="/software/modulos">Ver todos los módulos</ArrowLink>}
-        />
-        <ModuleAreas areas={MODULE_AREAS} />
-      </Section>
-
-      <Section tinted id="planes">
-        <SectionHead align="center" eyebrow="Planes" title="Precios claros, en soles y sin permanencia." description={days > 0 ? `Todos los planes incluyen ${days} días de prueba. Cambia de plan cuando tu agencia crezca.` : undefined} />
-        {catalog ? (
-          <>
-            <PlansExplorer catalog={catalog} compact />
-            <div className="mt-10 flex justify-center">
-              <ArrowLink href="/software/planes#comparar">Comparar todas las funciones</ArrowLink>
-            </div>
-          </>
-        ) : (
-          <EmptyState icon={<CloudOff size={22} />} title="No pudimos cargar los planes" description="Vuelve a intentarlo en unos segundos." />
-        )}
-      </Section>
-
-      {catalog && (
-        <Section>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <SectionHead eyebrow="Preguntas frecuentes" title="Lo que nos preguntan antes de empezar." description="¿Tienes otra duda? Escríbenos desde la página de contacto y te respondemos en el día." />
-            <Faq items={faq} />
-          </div>
-        </Section>
-      )}
-
-      <CallToAction days={days} />
-      <StructuredData data={softwareNodes(origin, catalog, faq, product)} />
+      <Hero signedIn={signedIn} content={site.section("inicio", "portada")} panelLabel={site.section("general", "menu").text("panel")} departures={site.shows("inicio", "salidas") ? site.section("inicio", "salidas") : null} />
+      {site.bands("inicio").map((band) => renderBand(band.key, band.tinted))}
+      {site.shows("inicio", "cierre") && <CallToAction common={site.section("general", "cierre")} />}
+      <StructuredData data={softwareNodes(origin, catalog, faq, product, site.section("general", "buscadores").text("descripcion"))} />
     </SiteFrame>
   );
 }

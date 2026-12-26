@@ -1,29 +1,33 @@
 "use client";
 
-import { useProduct } from "@/components/shell/BrandMark";
-import { ArrowRight, LayoutDashboard, LogIn, Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { BrandMark } from "@/components/shell/BrandMark";
+import { useState } from "react";
+import { BrandMark, useLogoMark, useProduct } from "@/components/shell/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { SITE_LINKS } from "@/lib/software";
+import { DEFAULT_LOGO, DEFAULT_PRODUCT } from "@/lib/brand";
+import { TRIAL_HREF } from "@/lib/software";
 import { applyTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 import { useStoredValue } from "@/lib/useStoredValue";
 
 const keepTheme = (theme: Theme) => theme;
 
-export function SiteBrand({ inverted = false }: { inverted?: boolean }) {
+export function SiteBrand() {
   const product = useProduct();
+  const official = useLogoMark() === DEFAULT_LOGO && product.name === DEFAULT_PRODUCT.name;
   return (
-    <Link href="/" className="group flex items-center gap-2.5" aria-label={`${product.name}, inicio`}>
-      <span className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
-        <BrandMark size={40} />
-      </span>
-      <span className="leading-tight">
-        <b className={cn("block text-[16px] font-bold tracking-tight", inverted ? "text-white" : "text-fg")}>{product.name}</b>
-      </span>
+    <Link href="/" className="flex flex-none items-center gap-2.5 rounded-[6px] bg-white dark:px-2 dark:py-1" aria-label={`${product.name}, inicio`}>
+      {official ? (
+        <Image src="/marca/kipucontrol-horizontal.png" alt="" width={540} height={105} priority className="h-[34px] w-auto sm:h-[36px]" />
+      ) : (
+        <>
+          <BrandMark size={38} />
+          <b className="text-[18px] font-bold text-[#023577]">{product.name}</b>
+        </>
+      )}
     </Link>
   );
 }
@@ -41,74 +45,74 @@ function ThemeSwitch() {
         applyTheme(next);
         storeTheme(next);
       }}
-      className="grid h-10 w-10 flex-none place-items-center rounded-xl text-fg-2 transition hover:rotate-12 hover:bg-surface-2 hover:text-fg"
+      className="grid h-10 w-10 flex-none place-items-center rounded-xl text-fg-2 transition hover:bg-surface-2 hover:text-fg"
     >
       {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
     </button>
   );
 }
 
-export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+export interface MenuTexts {
+  links: { href: string; label: string }[];
+  signIn: string;
+  panel: string;
+  trial: string;
+}
+
+export function SiteHeader({ signedIn, menu }: { signedIn: boolean; menu: MenuTexts }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const access = signedIn ? { href: "/dashboard", label: "Ir a mi panel", icon: <LayoutDashboard size={16} /> } : { href: "/login", label: "Ingresar", icon: <LogIn size={16} /> };
+  const access = signedIn ? { href: "/dashboard", label: menu.panel } : { href: "/login", label: menu.signIn };
 
   return (
-    <header className={cn("sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300", scrolled || open ? "border-b border-line bg-surface/85 shadow-[0_10px_30px_-24px_rgb(14_17_32/0.5)] backdrop-blur-md" : "border-b border-transparent")}>
-      <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-4 px-5 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+      <div className="mx-auto flex h-16 max-w-[1152px] items-center gap-4 px-5 sm:px-8">
         <SiteBrand />
         <nav aria-label="Secciones" className="ml-6 hidden items-center gap-1 lg:flex">
-          {SITE_LINKS.map((link) => {
+          {menu.links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
-              <Link key={link.href} href={link.href} className={cn("group relative rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors", active ? "text-fg" : "text-fg-2 hover:text-fg")}>
+              <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={cn("px-3 py-2 text-[15px] underline-offset-8 transition-colors hover:text-fg hover:underline", active ? "font-semibold text-title underline decoration-2" : "text-fg-2")}>
                 {link.label}
-                <span aria-hidden className={cn("brand-line absolute inset-x-3 -bottom-0.5 h-[3px] origin-left rounded-full transition-transform duration-300", active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </Link>
             );
           })}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeSwitch />
-          <Button href={access.href} variant="ghost" icon={access.icon} className="max-md:hidden">
+          <Button href={access.href} variant="ghost" className="text-[15px] max-md:hidden">
             {access.label}
           </Button>
-          <Button href="/software/contacto" variant="primary" icon={<ArrowRight size={16} />} className="site-sheen relative overflow-hidden max-sm:hidden">
-            Solicitar demo
-          </Button>
-          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"} className="grid h-10 w-10 place-items-center rounded-xl text-fg-2 transition hover:bg-surface-2 lg:hidden">
-            {open ? <X size={21} /> : <Menu size={21} />}
+          {!signedIn && (
+            <Button href={TRIAL_HREF} variant="primary" className="h-10 rounded-[6px]! text-[15px] max-sm:hidden">
+              {menu.trial}
+            </Button>
+          )}
+          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"} className="grid h-11 w-11 place-items-center rounded-[6px] text-fg-2 transition hover:bg-surface-2 lg:hidden">
+            {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </div>
       {open && (
-        <nav aria-label="Secciones" className="border-t border-line px-5 pb-5 pt-3 animate-[rise-in_320ms_cubic-bezier(0.22,1,0.36,1)_backwards] sm:px-8 lg:hidden">
-          <ul className="grid gap-1">
-            {SITE_LINKS.map((link, index) => (
-              <li key={link.href} className="animate-[rise-in_420ms_cubic-bezier(0.22,1,0.36,1)_backwards]" style={{ animationDelay: `${index * 50}ms` }}>
-                <Link href={link.href} onClick={() => setOpen(false)} className={cn("flex items-center justify-between rounded-xl px-3 py-3 text-[15px] font-semibold transition hover:bg-surface-2", pathname === link.href ? "text-fg" : "text-fg-2")}>
+        <nav aria-label="Secciones" className="border-t border-line px-5 pb-5 sm:px-8 lg:hidden">
+          <ul>
+            {menu.links.map((link) => (
+              <li key={link.href} className="border-b border-line">
+                <Link href={link.href} onClick={() => setOpen(false)} className={cn("flex min-h-[52px] items-center text-[18px]", pathname === link.href ? "font-semibold text-title" : "text-fg")}>
                   {link.label}
-                  <ArrowRight size={16} className="text-fg-3" />
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button href={access.href} variant="secondary" icon={access.icon}>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <Button href={access.href} variant="secondary" className="border-fg-3/50! h-12 rounded-[6px]! text-[16px]">
               {access.label}
             </Button>
-            <Button href="/software/contacto" variant="primary">
-              Solicitar demo
-            </Button>
+            {!signedIn && (
+              <Button href={TRIAL_HREF} variant="primary" className="h-12 rounded-[6px]! text-[16px]">
+                {menu.trial}
+              </Button>
+            )}
           </div>
         </nav>
       )}

@@ -2,16 +2,20 @@
 
 import { useProduct } from "@/components/shell/BrandMark";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ChevronDown, ChevronsUpDown, Lock, LogOut, PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
+import { ChevronDown, ChevronsUpDown, Lock, LogOut, PanelLeftClose, PanelLeftOpen, Pin, Plus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { groupFor, screenFor, type NavGroup, type Screen } from "@/config/navigation";
+import { groupFor, HOME_HREF, isUnder, screenFor, type NavGroup, type Screen } from "@/config/navigation";
 import { cn } from "@/lib/cn";
 import { initials, shortName } from "@/lib/format";
 import type { NavCounts } from "@/lib/dashboard";
+import { menuPatch } from "@/lib/preferences";
+import { DEFAULT_MENU_PREFS, menuHrefs, roleMenu, toggleScreen, type MenuPrefs, type RoleMenu } from "@/lib/roleMenu";
 import { useStoredValue } from "@/lib/useStoredValue";
 import { BrandMark } from "./BrandMark";
+import { useOptionalPreferences } from "./Preferences";
+import { ToolPicker } from "./ToolPicker";
 import { useWorkspace } from "./Workspace";
 
 const parseOpen = (raw: string | null): string[] => {
@@ -39,7 +43,13 @@ export const navKey = (href: string) => href.replace(/^\/+|\/+$/g, "").replaceAl
 export function Sidebar({ collapsed, onToggle, onExpand, onNavigate, tagged = true }: SidebarProps) {
   const product = useProduct();
   const pathname = usePathname();
-  const { groups, account, navigation } = useWorkspace();
+  const { groups, account, navigation, role, lockedFor } = useWorkspace();
+  const preferences = useOptionalPreferences();
+  const prefs = preferences?.value.menu ?? DEFAULT_MENU_PREFS;
+  const setPrefs = (next: MenuPrefs) => preferences?.save(menuPatch(next));
+  const [picking, setPicking] = useState(false);
+  const own = navigation === "agency" ? roleMenu(role, groups, prefs, (href) => lockedFor(href) !== null) : null;
+  const menu = prefs.full ? null : own;
   const activeGroup = groupFor(pathname, groups);
   const activeHref = screenFor(pathname, groups)?.href;
   const [openGroups, setOpenGroups] = useStoredValue(`kipucontrol-menu-groups:${navigation}`, parseOpen, serializeOpen);
@@ -98,26 +108,129 @@ export function Sidebar({ collapsed, onToggle, onExpand, onNavigate, tagged = tr
       </div>
 
       <nav className={cn("scroll-thin flex flex-1 flex-col overflow-y-auto pb-3", collapsed ? "items-center gap-1 px-0" : "px-2.5")} aria-label="Menú principal">
-        {groups.map((group) =>
-          collapsed ? (
-            <RailItem key={group.id} group={group} active={activeGroup?.id === group.id} onClick={() => openFromRail(group.id)} />
-          ) : (
-            <GroupBlock
-              key={group.id}
-              group={group}
-              open={isOpen(group.id)}
-              active={activeGroup?.id === group.id}
-              onToggle={() => toggleGroup(group.id)}
-              activeHref={activeHref}
-              onNavigate={onNavigate}
-              tagged={tagged}
-            />
-          ),
+        {menu ? (
+          <DailyMenu menu={menu} groups={groups} collapsed={collapsed} activeHref={activeHref} onNavigate={onNavigate} tagged={tagged} onMore={() => setPicking(true)} onPin={(href) => setPrefs(toggleScreen(prefs, href, false))} />
+        ) : (
+          groups.map((group) =>
+            collapsed ? (
+              <RailItem key={group.id} group={group} active={activeGroup?.id === group.id} onClick={() => openFromRail(group.id)} />
+            ) : (
+              <GroupBlock
+                key={group.id}
+                group={group}
+                open={isOpen(group.id)}
+                active={activeGroup?.id === group.id}
+                onToggle={() => toggleGroup(group.id)}
+                activeHref={activeHref}
+                onNavigate={onNavigate}
+                tagged={tagged}
+              />
+            ),
+          )
+        )}
+        {own && !menu && !collapsed && (
+          <button type="button" onClick={() => setPrefs({ ...prefs, full: false })} data-testid={tagged ? "menu-daily" : undefined} className="mt-2 rounded-[10px] px-3 py-2.5 text-left text-[13px] font-semibold text-white/80 underline decoration-white/40 underline-offset-4 hover:text-white">
+            Volver a mi menú de cada día
+          </button>
         )}
       </nav>
 
       <SidebarUserMenu collapsed={collapsed} tagged={tagged} />
+      {menu && (
+        <ToolPicker
+          open={picking}
+          onOpenChange={setPicking}
+          groups={groups}
+          shown={menuHrefs(menu)}
+          changed={prefs.added.length > 0 || prefs.removed.length > 0}
+          onToggle={(href, shown) => setPrefs(toggleScreen(prefs, href, shown))}
+          onReset={() => setPrefs(DEFAULT_MENU_PREFS)}
+          onFull={() => {
+            setPicking(false);
+            setPrefs({ ...prefs, full: true });
+          }}
+          onNavigate={onNavigate}
+        />
+      )}
     </aside>
+  );
+}
+
+const HELP_HREFS = ["/flujo", "/ayuda"];
+
+function MenuHeading({ children }: { children: string }) {
+  return <p className="px-3 pb-1 pt-4 text-[12px] font-semibold text-white/55">{children}</p>;
+}
+
+function DailyMenu({ menu, groups, collapsed, activeHref, onNavigate, tagged, onMore, onPin }: { menu: RoleMenu; groups: NavGroup[]; collapsed: boolean; activeHref?: string; onNavigate?: () => void; tagged: boolean; onMore: () => void; onPin: (href: string) => void }) {
+  const all = groups.flatMap((group) => group.screens);
+  const home = all.find((screen) => screen.href === HOME_HREF);
+  const help = HELP_HREFS.flatMap((href) => all.find((screen) => isUnder(screen.href, href)) ?? []);
+  const listed = [HOME_HREF, ...menuHrefs(menu), ...help.map((screen) => screen.href)];
+  const visiting = activeHref && !listed.includes(activeHref) ? all.find((screen) => screen.href === activeHref) : undefined;
+
+  if (collapsed) {
+    return (
+      <>
+        {[...(home ? [home] : []), ...menu.sections.flatMap((section) => section.screens), ...menu.added, ...(visiting ? [visiting] : [])].map((screen) => (
+          <RailLink key={screen.href} screen={screen} active={screen.href === activeHref} tagged={tagged} />
+        ))}
+        <button type="button" onClick={onMore} title="Más herramientas" aria-label="Más herramientas" className="grid h-11 w-[46px] flex-none place-items-center rounded-[10px] text-white/70 transition hover:bg-white/[0.05] hover:text-white">
+          <Plus size={20} />
+        </button>
+        {help.map((screen) => (
+          <RailLink key={screen.href} screen={screen} active={screen.href === activeHref} tagged={tagged} />
+        ))}
+      </>
+    );
+  }
+
+  const link = (screen: Screen) => <ScreenLink key={screen.href} screen={screen} active={screen.href === activeHref} onNavigate={onNavigate} tagged={tagged} />;
+  return (
+    <>
+      {home && link({ ...home, label: "Inicio" })}
+      {visiting && (
+        <div>
+          <MenuHeading>Estás viendo</MenuHeading>
+          {link(visiting)}
+          <button type="button" onClick={() => onPin(visiting.href)} className="flex items-center gap-2 px-3 py-1.5 text-[12.5px] font-semibold text-white/75 hover:text-white">
+            <Pin size={13} />
+            Dejarla en mi menú
+          </button>
+        </div>
+      )}
+      {menu.sections.map((section) => (
+        <div key={section.title}>
+          <MenuHeading>{section.title}</MenuHeading>
+          {section.screens.map(link)}
+        </div>
+      ))}
+      {menu.added.length > 0 && (
+        <div>
+          <MenuHeading>Agregadas por ti</MenuHeading>
+          {menu.added.map(link)}
+        </div>
+      )}
+      <button type="button" onClick={onMore} data-testid={tagged ? "menu-more" : undefined} className="mt-4 flex items-center gap-3 rounded-[10px] border border-white/20 px-3 py-2.5 text-left text-[13.5px] font-semibold text-white transition hover:bg-white/[0.07]">
+        <Plus size={17} className="flex-none text-t2" />
+        Más herramientas
+      </button>
+      <div className="mt-auto">
+        <MenuHeading>Ayuda y guías</MenuHeading>
+        {help.map(link)}
+      </div>
+    </>
+  );
+}
+
+function RailLink({ screen, active, tagged }: { screen: Screen; active: boolean; tagged: boolean }) {
+  const { counts } = useWorkspace();
+  const count = screen.countKey ? counts[screen.countKey] ?? 0 : 0;
+  return (
+    <Link href={screen.href} title={screen.label} aria-label={screen.label} aria-current={active ? "page" : undefined} data-testid={tagged ? `nav-item:${navKey(screen.href)}` : undefined} className={cn("relative grid h-11 w-[46px] flex-none place-items-center rounded-[10px] transition", active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/[0.05] hover:text-white")}>
+      <screen.icon size={19} strokeWidth={1.8} className={active ? "text-t2" : undefined} />
+      {count > 0 && <span className="absolute right-2 top-2 h-[7px] w-[7px] rounded-full border-2 border-menu bg-brand" />}
+    </Link>
   );
 }
 

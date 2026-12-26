@@ -1436,6 +1436,47 @@ paths:
       x-permission: Público
       x-spec: 00-transversal-seguridad-rbac.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
       x-phase: 0
+  /api/v1/me/preferences:
+    patch:
+      tags:
+      - Núcleo
+      summary: PATCH /me/preferences — Guarda en la cuenta del usuario el tema
+      description: Guarda en la cuenta del usuario el tema (light o dark), su menú de cada día y los bloques de su inicio
+        por panel. Cambia solo lo enviado; null vuelve a lo recomendado. GET /me lo devuelve en preferences. Desde un portal
+        solo se guarda el tema.
+      operationId: updateMePreferences
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: autenticado
+      x-spec: 00-transversal-seguridad-rbac.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 0
   /api/v1/help/articles/{slug}/archive:
     post:
       tags:
@@ -58144,6 +58185,47 @@ paths:
       x-permission: autenticado
       x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
       x-phase: 3
+  /api/v1/platform/me/preferences:
+    patch:
+      tags:
+      - Plataforma SaaS y API
+      summary: PATCH /platform/me/preferences — Guarda el tema
+      description: Guarda el tema (light o dark) en la cuenta del usuario de la consola. GET /platform/me lo devuelve en preferences.
+      operationId: updatePlatformMePreferences
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: autenticado
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
   /api/v1/platform/me/mfa/confirm:
     post:
       tags:
@@ -58499,6 +58581,605 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-permission: autenticado
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/legal:
+    get:
+      tags:
+      - Plataforma SaaS y API
+      summary: GET /platform/landing/legal — Términos y privacidad de la web del producto
+      description: 'Términos y privacidad de la web del producto: versión vigente, anunciada, borrador, historial, altas que
+        aceptaron cada una y agencias que recibirían el aviso.'
+      operationId: getPlatformLandingLegal
+      security:
+      - platformSanctum: []
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/legal/{document}/draft:
+    put:
+      tags:
+      - Plataforma SaaS y API
+      summary: PUT /platform/landing/legal/{document}/draft — Crea o edita el borrador
+      description: 'Crea o edita el borrador (title, summary, sections[{title, body}], provisional) de terminos o privacidad.
+        Sin cambios → 422 CFG-BR-01. If-Match 0 al crear; versión vieja → 409 STALE_VERSION.
+
+
+        **Idempotencia / lock (spec):** If-Match'
+      operationId: putPlatformLandingLegalDraft
+      parameters:
+      - name: document
+        in: path
+        required: true
+        description: Parámetro de ruta `document`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {}
+                body: {}
+              additionalProperties: true
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+    delete:
+      tags:
+      - Plataforma SaaS y API
+      summary: DELETE /platform/landing/legal/{document}/draft — Descarta el borrador
+      description: 'Descarta el borrador.
+
+
+        **Idempotencia / lock (spec):** If-Match'
+      operationId: deletePlatformLandingLegalDraft
+      parameters:
+      - name: document
+        in: path
+        required: true
+        description: Parámetro de ruta `document`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - platformSanctum: []
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/legal/{document}/publish:
+    post:
+      tags:
+      - Plataforma SaaS y API
+      summary: POST /platform/landing/legal/{document}/publish — Publica el borrador
+      description: 'Publica el borrador (version, kind cambio o correccion, effective_on, note). Un cambio de términos rige
+        como mínimo 15 días después → 422 LND-LEG-01. Con otra versión anunciada → 409 LND-LEG-02. Un cambio avisa a los administradores
+        de las agencias por correo y en el sistema.
+
+
+        **Idempotencia / lock (spec):** If-Match'
+      operationId: platformLandingLegalPublish
+      parameters:
+      - name: document
+        in: path
+        required: true
+        description: Parámetro de ruta `document`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/legal/{document}/versions/{version}/withdraw:
+    post:
+      tags:
+      - Plataforma SaaS y API
+      summary: POST /platform/landing/legal/{document}/versions/{version}/withdraw — Retira con motivo una versión anunciada
+        que aún n…
+      description: Retira con motivo una versión anunciada que aún no rige y avisa a las agencias. En otro caso → 409 LND-LEG-03.
+      operationId: platformLandingLegalVersionsWithdraw
+      parameters:
+      - name: document
+        in: path
+        required: true
+        description: Parámetro de ruta `document`.
+        schema:
+          type: string
+      - name: version
+        in: path
+        required: true
+        description: Parámetro de ruta `version`.
+        schema:
+          type: string
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/site:
+    get:
+      tags:
+      - Plataforma SaaS y API
+      summary: GET /platform/landing/site — Catálogo editable de la web pública
+      description: Catálogo editable de la web pública (páginas, secciones, campos, límites y valores originales), lo guardado,
+        dónde se usa cada foto, historial y lock_version.
+      operationId: getPlatformLandingSite
+      security:
+      - platformSanctum: []
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/site/pages/{page}/layout:
+    put:
+      tags:
+      - Plataforma SaaS y API
+      summary: PUT /platform/landing/site/pages/{page}/layout — Orden
+      description: 'Orden (order) y secciones ocultas (hidden) de una página. Solo admite las que el catálogo marca como movibles
+        u ocultables → 422 LND-CNT-01. Exige If-Match; versión vieja → 409 STALE_VERSION.
+
+
+        **Idempotencia / lock (spec):** If-Match'
+      operationId: putPlatformLandingSitePagesLayout
+      parameters:
+      - name: page
+        in: path
+        required: true
+        description: Parámetro de ruta `page`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/site/pages/{page}/sections/{section}:
+    put:
+      tags:
+      - Plataforma SaaS y API
+      summary: PUT /platform/landing/site/pages/{page}/sections/{section} — Guarda los campos de una sección
+      description: 'Guarda los campos de una sección (values). Valida largo, líneas, datos automáticos permitidos, listas
+        y fotos, con el error en cada campo. Guarda solo lo que difiere del original; sin cambios → 422 CFG-BR-01. Auditado
+        por campo como «Web pública». Exige If-Match.
+
+
+        **Idempotencia / lock (spec):** If-Match'
+      operationId: replacePlatformLandingSitePagesSections
+      parameters:
+      - name: page
+        in: path
+        required: true
+        description: Parámetro de ruta `page`.
+        schema:
+          type: string
+      - name: section
+        in: path
+        required: true
+        description: Parámetro de ruta `section`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/site/pages/{page}/sections/{section}/reset:
+    post:
+      tags:
+      - Plataforma SaaS y API
+      summary: POST /platform/landing/site/pages/{page}/sections/{section}/reset — Vuelve la sección a su contenido original
+      description: 'Vuelve la sección a su contenido original. Exige If-Match.
+
+
+        **Idempotencia / lock (spec):** If-Match'
+      operationId: platformLandingSitePagesSectionsReset
+      parameters:
+      - name: page
+        in: path
+        required: true
+        description: Parámetro de ruta `page`.
+        schema:
+          type: string
+      - name: section
+        in: path
+        required: true
+        description: Parámetro de ruta `section`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IfMatch'
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/site/photos:
+    post:
+      tags:
+      - Plataforma SaaS y API
+      summary: POST /platform/landing/site/photos — Agrega una foto propia
+      description: Agrega una foto propia (file JPG, PNG o WebP de hasta 5 MB, revisada por AttachmentGuard; alt). 30/min.
+      operationId: platformLandingSitePhotos
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+  /api/v1/platform/landing/site/photos/{key}:
+    post:
+      tags:
+      - Plataforma SaaS y API
+      summary: POST /platform/landing/site/photos/{key} — Reemplaza una foto original
+      description: Reemplaza una foto original (file opcional) y su alt, o describe una foto agregada. Reemplazar el archivo
+        de una agregada → 422 LND-CNT-02. 30/min.
+      operationId: platformLandingSitePhotosByKey
+      parameters:
+      - name: key
+        in: path
+        required: true
+        description: Parámetro de ruta `key`.
+        schema:
+          type: string
+      security:
+      - platformSanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionBody'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
+      x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 3
+    delete:
+      tags:
+      - Plataforma SaaS y API
+      summary: DELETE /platform/landing/site/photos/{key} — Vuelve a la foto original o borra una agregada
+      description: Vuelve a la foto original o borra una agregada. Si está en uso → 409 LND-CNT-03.
+      operationId: deletePlatformLandingSitePhotos
+      parameters:
+      - name: key
+        in: path
+        required: true
+        description: Parámetro de ruta `key`.
+        schema:
+          type: string
+      security:
+      - platformSanctum: []
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: admin.tenant.manage
+      x-permissions:
+      - admin.tenant.manage
       x-spec: 13-plataforma-saas-api.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
       x-phase: 3
   /api/v1/platform/branding/logo:
@@ -65295,6 +65976,99 @@ paths:
       x-spec: 15-sitio-web-publico.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
       x-phase: 2
       x-resource: plans
+  /api/v1/public/software/legal:
+    get:
+      tags:
+      - Sitio web público
+      summary: GET /public/software/legal — Versión vigente de los términos y la privacidad del producto
+      description: Versión vigente de los términos y la privacidad del producto.
+      operationId: getPublicSoftwareLegal
+      security:
+      - widgetKey: []
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: Público
+      x-spec: 15-sitio-web-publico.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 2
+  /api/v1/public/software/legal/{document}:
+    get:
+      tags:
+      - Sitio web público
+      summary: GET /public/software/legal/{document} — Texto vigente de terminos o privacidad y la versión anunciada, si la
+        hay
+      description: Texto vigente de terminos o privacidad y la versión anunciada, si la hay. ?version= devuelve otra publicada;
+        inexistente o retirada → 404.
+      operationId: showPublicSoftwareLegal
+      parameters:
+      - name: document
+        in: path
+        required: true
+        description: Parámetro de ruta `document`.
+        schema:
+          type: string
+      security:
+      - widgetKey: []
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: Público
+      x-spec: 15-sitio-web-publico.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 2
+  /api/v1/public/software/site-content:
+    get:
+      tags:
+      - Sitio web público
+      summary: GET /public/software/site-content — Contenido guardado de la web pública del producto
+      description: 'Contenido guardado de la web pública del producto: textos, orden, secciones ocultas y fotos. Vacío si
+        todo sigue en su valor original.'
+      operationId: getPublicSoftwareSiteContent
+      security:
+      - widgetKey: []
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+                  meta:
+                    type: object
+                    additionalProperties: true
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-permission: Público
+      x-spec: 15-sitio-web-publico.md §6.R Rutas propias incorporadas al contrato (incidencia 10)
+      x-phase: 2
   /api/v1/public/stories/{slug}:
     get:
       tags:
@@ -94217,6 +94991,9 @@ components:
           - string
           - 'null'
           maxLength: 10
+        preferences:
+          type: object
+          description: default {}. Tema, menú de cada día y bloques del inicio por panel; solo presentación, nunca da permisos
         created_by:
           type:
           - string
@@ -94252,6 +95029,7 @@ components:
       - status
       - mfa_enabled
       - mfa_required
+      - preferences
     IntegrationAdapter:
       type: object
       x-table: integration_adapters
@@ -98020,6 +98798,9 @@ components:
           - string
           - 'null'
           format: date-time
+        preferences:
+          type: object
+          description: default {}. Tema de la consola; solo presentación
         created_at:
           type: string
           format: date-time
@@ -98034,6 +98815,7 @@ components:
       - email
       - mfa_secret
       - status
+      - preferences
       - created_at
       - updated_at
     QuoteAccessToken:
@@ -105678,6 +106460,9 @@ components:
           - string
           - 'null'
           maxLength: 10
+        preferences:
+          type: object
+          description: default {}. Tema, menú de cada día y bloques del inicio por panel; solo presentación, nunca da permisos
     IntegrationApiKeyInput:
       type: object
       x-table: integration_api_keys

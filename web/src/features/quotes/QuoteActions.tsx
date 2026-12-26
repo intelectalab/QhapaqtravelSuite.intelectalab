@@ -1,5 +1,6 @@
 "use client";
 
+import { MoreActions } from "@/components/table/RowActions";
 import { ProductText } from "@/components/shell/BrandMark";
 import { Ban, CircleAlert, CircleCheck, CopyPlus, Eye, Handshake, MessagesSquare, RefreshCw, Send, ShieldCheck, ShieldQuestion, ThumbsUp, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -170,11 +171,12 @@ export function QuoteDeleteAction({ code, title, redirect = false, iconOnly = fa
   );
 }
 
-export function QuoteLifecycleActions({ quote }: { quote: QuoteDetail }) {
+export function QuoteLifecycleActions({ quote, more }: { quote: QuoteDetail; more?: ReactNode }) {
   const { status, internal, can, code } = quote;
   const live = ["enviada", "vista", "negociacion"].includes(status);
   const blockedInternal = internal?.required && internal.status !== "aprobada";
   const actions: ReactNode[] = [];
+  const others: ReactNode[] = [];
 
   if (status === "borrador" && blockedInternal && internal?.status !== "pendiente" && can.edit) {
     actions.push(
@@ -194,7 +196,7 @@ export function QuoteLifecycleActions({ quote }: { quote: QuoteDetail }) {
   }
 
   if ((status === "borrador" && !blockedInternal && can.send) || (live && can.send)) {
-    actions.push(
+    (status === "borrador" ? actions : others).push(
       <StepPanel key="send" code={code} lockVersion={quote.lock_version} step="send" label={status === "borrador" ? "Enviar al cliente" : "Reenviar"} icon={<Send size={16} />} variant={status === "borrador" ? "primary" : "secondary"} compact={status !== "borrador"} title={status === "borrador" ? "Enviar al cliente" : "Reenviar la cotización"} description={status === "borrador" ? "La versión queda congelada: para cambiarla después se crea una nueva versión." : `Se reenvía la versión ${quote.version}.`} submitLabel="Enviar">
         <SendFields quote={quote} />
       </StepPanel>,
@@ -216,7 +218,7 @@ export function QuoteLifecycleActions({ quote }: { quote: QuoteDetail }) {
   }
 
   if (live && can.send) {
-    actions.push(
+    others.push(
       <StepPanel key="negotiate" code={code} lockVersion={quote.lock_version} step="negotiate" label="Registrar negociación" icon={<MessagesSquare size={16} />} compact title="Registrar negociación" description="Anota lo que pidió el cliente. La oportunidad pasa a negociación." submitLabel="Registrar">
         <ChoiceGroup label="Canal" name="channel" options={[{ value: "Llamada", label: "Llamada" }, { value: "Reunión", label: "Reunión" }, { value: "WhatsApp", label: "WhatsApp" }, { value: "Email", label: "Correo" }]} defaultValue="Llamada" />
         <TextArea label="Qué pidió" name="note" rows={4} required minLength={3} maxLength={1000} placeholder="Por ejemplo: quiere hotel 4 estrellas en Cusco y bajar el total." />
@@ -226,7 +228,7 @@ export function QuoteLifecycleActions({ quote }: { quote: QuoteDetail }) {
   }
 
   if ((live || status === "vencida") && can.send) {
-    actions.push(
+    others.push(
       <StepPanel key="reject" code={code} lockVersion={quote.lock_version} step="reject" label="El cliente la rechazó" icon={<Ban size={16} />} compact title="El cliente la rechazó" description="La cotización se cierra. Si el cliente vuelve, crea una nueva versión." submitLabel="Marcar como rechazada">
         <TextArea label="Motivo" name="reason" rows={3} required minLength={3} maxLength={500} placeholder="Por ejemplo: eligió otra fecha o otra agencia." />
       </StepPanel>,
@@ -234,13 +236,13 @@ export function QuoteLifecycleActions({ quote }: { quote: QuoteDetail }) {
   }
 
   if (status !== "borrador" && status !== "convertida" && can.edit) {
-    actions.push(
+    others.push(
       <StepPanel key="version" code={code} lockVersion={quote.lock_version} step="version" label="Nueva versión" icon={<CopyPlus size={16} />} compact title="Crear una nueva versión" description={`Se copia la versión ${quote.version} como borrador para ajustarla. La actual queda como reemplazada y la vigencia se renueva.`} submitLabel="Crear versión" />,
     );
   }
 
   if (!["aprobada", "convertida"].includes(status) && can.edit) {
-    actions.push(<QuoteDeleteAction key="delete" code={code} title={quote.title} redirect compact />);
+    others.push(<QuoteDeleteAction key="delete" code={code} title={quote.title} redirect compact />);
   }
 
   if (live && can.register_approval) {
@@ -268,7 +270,13 @@ export function QuoteLifecycleActions({ quote }: { quote: QuoteDetail }) {
     );
   }
 
-  return <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>;
+  return <div className="flex flex-wrap items-center justify-end gap-2">
+      {actions}
+      <MoreActions>
+        {others}
+        {more}
+      </MoreActions>
+    </div>;
 }
 
 export function QuoteRecordViewAction({ code }: { code: string }) {

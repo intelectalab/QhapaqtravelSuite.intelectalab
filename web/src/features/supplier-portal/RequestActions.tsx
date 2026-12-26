@@ -13,7 +13,7 @@ import { TextArea } from "@/components/ui/TextArea";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { TimeField } from "@/components/ui/TimeField";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, plural } from "@/lib/format";
 import type { StepResult } from "@/lib/server/resource";
 import type { SupplierRequest } from "@/lib/supplier-portal";
 
@@ -23,7 +23,7 @@ function Summary({ row }: { row: SupplierRequest }) {
   return (
     <div className="rounded-tile bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">
       <b className="block text-[13.5px] text-fg">{row.service}</b>
-      {row.holder} · {row.pax} pax · {formatDate(row.date)} · tarifa neta {formatMoney(row.net_cost, row.currency)}
+      {row.holder} · {plural(row.pax, "pasajero", "pasajeros")} · {formatDate(row.date)} · tarifa neta {formatMoney(row.net_cost, row.currency)}
     </div>
   );
 }

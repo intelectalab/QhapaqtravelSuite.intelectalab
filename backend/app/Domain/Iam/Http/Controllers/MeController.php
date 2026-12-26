@@ -8,8 +8,10 @@ use App\Domain\Iam\Actions\DisableMfa;
 use App\Domain\Iam\Actions\RequestAccess;
 use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\GlobalSearch;
+use App\Domain\Iam\Support\RoleExperience;
 use App\Domain\Iam\Support\TenantProfile;
 use App\Domain\Iam\Support\UserNotifications;
+use App\Domain\Iam\Support\UserPreferences;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -39,6 +41,14 @@ final class MeController
     public function readNotifications(Request $request, UserNotifications $notifications): JsonResponse
     {
         return response()->json(['data' => $notifications->readAll($this->user($request))]);
+    }
+
+    public function updatePreferences(Request $request, UserPreferences $preferences): JsonResponse
+    {
+        $user = $this->user($request);
+        $rules = RoleExperience::isBackoffice($user) ? UserPreferences::rules() : UserPreferences::themeRules();
+
+        return response()->json(['data' => $preferences->save($user, $request->validate($rules, UserPreferences::messages()))]);
     }
 
     public function disableMfa(Request $request, DisableMfa $disable): Response

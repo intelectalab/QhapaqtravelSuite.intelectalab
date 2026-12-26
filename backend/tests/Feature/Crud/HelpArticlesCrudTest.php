@@ -61,7 +61,7 @@ it('el contenido sembrado es válido, sin slugs repetidos, y cubre cada pantalla
 
 it('la ayuda de la pantalla actual elige el artículo de la ruta más específica', function () {
     actingAsSeed('U01');
-    $detail = $this->postJson('/api/v1/help/articles', helpBody(['title' => 'Ficha del cliente CLI-0001', 'screen' => '/crm/clientes/cli-0001', 'module' => 'Comercial · CRM']), critical())->assertCreated()->json('data.slug');
+    $detail = $this->postJson('/api/v1/help/articles', helpBody(['title' => 'Ficha del cliente CLI-0001', 'screen' => '/crm/clientes/cli-0001', 'module' => 'Clientes y consultas']), critical())->assertCreated()->json('data.slug');
 
     $onDetail = $this->getJson('/api/v1/help/screen?path=/crm/clientes/cli-0001?tab=reservas')->assertOk()->json('data');
     $onList = $this->getJson('/api/v1/help/screen?path=/crm/clientes/')->assertOk()->json('data');
@@ -102,11 +102,11 @@ it('busca sin importar tildes ni mayúsculas y filtra por módulo', function () 
     actingAsSeed('U01');
     $slug = $this->postJson('/api/v1/help/articles', helpBody(['title' => 'Conciliación de depósitos en dólares', 'module' => 'Finanzas', 'screen' => '/finanzas/conciliacion', 'keywords' => ['extracto']]), critical())->assertCreated()->json('data.slug');
 
-    $module = $this->getJson('/api/v1/help/articles?module='.urlencode('Comercial · CRM'))->assertOk()->json('data');
+    $module = $this->getJson('/api/v1/help/articles?module='.urlencode('Clientes y consultas'))->assertOk()->json('data');
 
     expect(helpSlugs('?q=CONCILIACION%20dolares%20extracto')[0])->toBe($slug)
         ->and(helpSlugs('?q=zzzz-sin-resultados'))->toBe([])
-        ->and(collect($module['articles'])->pluck('module')->unique()->values()->all())->toBe(['Comercial · CRM'])
+        ->and(collect($module['articles'])->pluck('module')->unique()->values()->all())->toBe(['Clientes y consultas'])
         ->and(collect($module['modules'])->pluck('module'))->toContain('Finanzas');
 });
 
@@ -144,7 +144,7 @@ it('ventas no puede crear, editar, archivar ni restaurar artículos', function (
 it('editar un artículo de KipuControl crea la versión de la agencia sin tocar la original y exige la versión', function () {
     $global = helpSeeded('crm-clientes');
     actingAsSeed('U01');
-    $body = helpBody(['title' => 'Clientes en nuestra agencia', 'screen' => '/crm/clientes', 'module' => 'Comercial · CRM']);
+    $body = helpBody(['title' => 'Clientes en nuestra agencia', 'screen' => '/crm/clientes', 'module' => 'Clientes y consultas']);
 
     expect($this->putJson('/api/v1/help/articles/crm-clientes', $body, critical()))->toBeApiError(428, 'IF_MATCH_REQUIRED')
         ->and($this->putJson('/api/v1/help/articles/crm-clientes', $body, critical(99)))->toBeApiError(409, 'STALE_VERSION');

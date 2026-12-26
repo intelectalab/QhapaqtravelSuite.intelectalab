@@ -31,7 +31,7 @@ function ContractTerms({ contract, today, suggested }: { contract?: AllotmentSum
         </div>
         <div className="grid grid-cols-2 gap-3">
           <TextField label="Bloqueo base por fecha" name="base_qty" type="number" min={1} max={500} required defaultValue={contract?.base_qty ?? 4} hint="Habitaciones, asientos o entradas por día." />
-          <TextField label="Días de release" name="release_days" type="number" min={0} max={120} required defaultValue={contract?.release_days ?? 14} hint="Se libera solo esos días antes." />
+          <TextField label="Días para devolver" name="release_days" type="number" min={0} max={120} required defaultValue={contract?.release_days ?? 14} hint="Se libera solo esos días antes." />
         </div>
       </PanelSection>
       <PanelSection title="Condiciones económicas">
@@ -229,11 +229,11 @@ export function RunReleaseJobAction({ pending }: { pending: number }) {
   const router = useRouter();
   return (
     <PanelAction<StepResult>
-      label="Ejecutar release"
+      label="Devolver cupos"
       icon={<PlayCircle size={16} />}
       formId="allotment-job"
-      title="Liberar cupos en release"
-      description={pending ? `${pending} fechas ya pasaron su release sin retención. El proceso las devuelve al proveedor, registra las penalidades de fechas pasadas y vence los contratos terminados.` : "No hay fechas pendientes. El proceso igual revisa penalidades y vencimientos."}
+      title="Devolver cupos sin vender"
+      description={pending ? `${pending} fechas ya pasaron su plazo de devolución sin retención. El proceso las devuelve al proveedor, registra las penalidades de fechas pasadas y vence los contratos terminados.` : "No hay fechas pendientes. El proceso igual revisa penalidades y vencimientos."}
       submitLabel="Ejecutar ahora"
       action={runReleaseJob}
       initial={STEP_INITIAL}
@@ -277,7 +277,7 @@ export function DayActions({ contract, cell }: { contract: AllotmentSummary; cel
           size="sm"
           formId={`day-unretain-${contract.code}-${cell.date}`}
           title="Quitar retención"
-          description="El proceso de release podrá liberar lo disponible de esta fecha."
+          description="El proceso de devolución podrá liberar lo disponible de esta fecha."
           submitLabel="Quitar retención"
           action={unretainDay}
           initial={STEP_INITIAL}
@@ -292,7 +292,7 @@ export function DayActions({ contract, cell }: { contract: AllotmentSummary; cel
           size="sm"
           formId={`day-retain-${contract.code}-${cell.date}`}
           title="Retener la fecha"
-          description={contract.penalty_pct ? `El release no la liberará. Si no se vende, la penalidad sería de ${formatMoney(exposure, contract.currency)} (${contract.penalty_pct} %).` : "El release no la liberará. Este contrato no cobra penalidad."}
+          description={contract.penalty_pct ? `No se devolverá sola. Si no se vende, la penalidad sería de ${formatMoney(exposure, contract.currency)} (${contract.penalty_pct} %).` : "No se devolverá sola. Este contrato no cobra penalidad."}
           submitLabel="Retener"
           action={retainDay}
           initial={STEP_INITIAL}

@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { MiniTable } from "@/components/ui/MiniTable";
 import { TabbedCard } from "@/components/ui/RouteTabs";
-import { TintTile, ToneScope } from "@/components/ui/Tinted";
+import { TintTile, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { Notice } from "@/features/operations/OpsBits";
 import { PickupAction, PickupSummary, RouteSheetButton } from "@/features/operations/RouteSheet";
 import { SharedAssignAction, SharedEditAction, SharedMoveAction, SharedQuickActions, SharedSplitAction } from "@/features/operations/SharedDepartures";
@@ -40,9 +40,9 @@ export default async function SalidaCompartidaPage({ params, searchParams }: Pag
         back={{ href: "/operaciones/salidas-compartidas", label: "Salidas compartidas" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <UsersRound size={24} />
-          </span>
+          </RecordBadge>
         }
         title={departure.label}
         info={

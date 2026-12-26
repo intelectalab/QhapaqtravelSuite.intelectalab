@@ -219,7 +219,7 @@ export function VehicleForm({ vehicle, carriers, trigger }: { vehicle?: Vehicle;
         <TextField label="Placa" name="plate" required minLength={5} maxLength={12} defaultValue={vehicle?.plate ?? ""} placeholder="X4F-821" />
         <TextField label="Plazas" name="capacity" type="number" min="1" max="80" required defaultValue={vehicle?.capacity ?? ""} icon={<Bus size={16} />} />
       </div>
-      <TextField label="Tipo" name="vehicle_type" required minLength={3} maxLength={60} defaultValue={vehicle?.type ?? ""} placeholder="Sprinter 19 pax" />
+      <TextField label="Tipo" name="vehicle_type" required minLength={3} maxLength={60} defaultValue={vehicle?.type ?? ""} placeholder="Sprinter 19 pasajeros" />
       <SelectField label="Transportista" name="provider_id" options={carriers.map((carrier) => ({ value: carrier.id, label: carrier.name }))} defaultValue={vehicle?.provider_id ?? ""} placeholder="Flota propia" />
       <DateField label="SOAT vence" name="soat_expires_on" required defaultValue={vehicle?.soat_expires_on} />
       <StatusChoice value={vehicle?.status ?? "disponible"} options={VEHICLE_STATUS} />
@@ -293,7 +293,7 @@ export function ResourcesBoard({ data, availability }: { data: ResourceOverview;
     { id: "service", header: "Servicio", mobile: "title", cell: (row) => (<span className="block min-w-0"><b className="block truncate text-[13.5px] font-semibold">{row.label}</b><span className="text-xs text-fg-3"><Link href={`/operaciones/ordenes/${row.order_code}`} className="hover:text-accent hover:underline">{row.order_code}</Link> · {row.order_title}</span></span>) },
     { id: "when", header: "Fecha", cell: (row) => (<span className="text-[13px]">{formatDate(row.date)}<span className="block"><TimeSlot time={row.time} className="text-xs" /></span></span>) },
     { id: "resources", header: "Recursos", cell: (row) => { const people = [row.guide?.name, row.driver?.name, row.vehicle?.name].filter(Boolean); const missing = missingResources(row); return (<span className="block max-w-[260px]">{people.length > 0 && <span className="block truncate text-[12.5px] text-fg-2" title={people.join(" · ")}>{people.join(" · ")}</span>}{missing.length > 0 && <span className="block text-[12px] font-medium text-warn">{people.length === 0 ? "Sin recursos" : `Falta ${missing.join(" y ")}`}</span>}</span>); } },
-    { id: "pax", header: "Pax", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.passengers}</span> },
+    { id: "pax", header: "Pasajeros", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.passengers}</span> },
     { id: "status", header: "Estado", cell: (row) => <StatusBadge status={row.status} /> },
     {
       id: "actions",
@@ -303,9 +303,10 @@ export function ResourcesBoard({ data, availability }: { data: ResourceOverview;
       cell: (row) => {
         const open = can && data.options && !["completada", "en_curso"].includes(row.status) && !["completada", "cancelada"].includes(row.order_status);
         return (
-          <RowActions>
+          <RowActions main={open && data.options && row.status === "pendiente" && <AssignAction assignment={row} options={data.options} trigger={(trigger) => <RowIcon tone="edit" label="Asignar" icon={<Truck size={15} />} onClick={trigger} />} />}>
             <RowIcon tone="view" label="Ver orden" href={`/operaciones/ordenes/${row.order_code}`} />
-            {open && data.options ? <AssignAction assignment={row} options={data.options} trigger={(trigger) => <RowIcon tone="edit" label={row.status === "pendiente" ? "Asignar" : "Reasignar"} icon={<Truck size={15} />} onClick={trigger} />} /> : can ? <RowIcon tone="edit" label="Asignar" icon={<Truck size={15} />} disabledHint="El servicio ya se ejecutó" /> : null}
+            {open && data.options && row.status !== "pendiente" && <AssignAction assignment={row} options={data.options} trigger={(trigger) => <RowIcon tone="edit" label="Reasignar" icon={<Truck size={15} />} onClick={trigger} />} />}
+            {!(open && data.options) && can && <RowIcon tone="edit" label="Asignar" icon={<Truck size={15} />} disabledHint="El servicio ya se ejecutó" />}
             {open && <AssignmentQuickActions assignment={row} />}
           </RowActions>
         );

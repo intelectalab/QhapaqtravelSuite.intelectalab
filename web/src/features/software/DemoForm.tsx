@@ -35,15 +35,14 @@ function Success({ state }: { state: DemoFormState }) {
   return (
     <div className="flex flex-col items-center px-4 py-10 text-center">
       <span className="relative grid h-16 w-16 place-items-center">
-        <span aria-hidden className="absolute inset-0 rounded-full bg-ok opacity-30 motion-safe:animate-ping" />
-        <span className="relative grid h-16 w-16 place-items-center rounded-full bg-ok text-white animate-[pop-in_520ms_cubic-bezier(0.34,1.56,0.64,1)_backwards]">
+        <span className="relative grid h-16 w-16 place-items-center rounded-full bg-ok text-white">
           <Check size={30} strokeWidth={3} />
         </span>
       </span>
-      <h2 className="mt-6 text-[22px] font-bold tracking-tight text-fg">Solicitud enviada</h2>
-      <p className="mt-2 max-w-sm text-[14.5px] leading-relaxed text-fg-2">{state.message}</p>
+      <h2 className="mt-6 text-[22px] font-semibold tracking-tight text-fg">Solicitud enviada</h2>
+      <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-fg-2">{state.message}</p>
       {state.code && (
-        <p className="mt-4 rounded-full bg-surface-2 px-4 py-1.5 text-[13px] text-fg-2">
+        <p className="mt-4 rounded-[4px] bg-surface-2 px-4 py-1.5 text-[15px] text-fg-2">
           Código de seguimiento <b className="font-mono text-fg">{state.code}</b>
         </p>
       )}
@@ -74,7 +73,7 @@ export function DemoForm({ options, action, initialKind, initialPlan, initialCyc
   return (
     <form action={submit} className="grid gap-5" noValidate>
       <fieldset>
-        <legend className="mb-2 text-[13px] font-semibold text-fg">¿Qué prefieres?</legend>
+        <legend className="mb-2 text-[15px] font-semibold text-fg">¿Qué prefieres?</legend>
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
           {KINDS.map((item) => {
             const on = kind === item.value;
@@ -85,14 +84,14 @@ export function DemoForm({ options, action, initialKind, initialPlan, initialCyc
                 role="radio"
                 aria-checked={on}
                 onClick={() => setKind(item.value)}
-                className={cn("lift group flex items-start gap-3 rounded-[14px] border p-3.5 text-left", on ? "border-accent bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))]" : "border-line bg-surface hover:border-[color-mix(in_srgb,var(--fg-3)_40%,transparent)]")}
+                className={cn("group flex items-start gap-3 rounded-[6px] border p-3.5 text-left", on ? "border-accent bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))]" : "border-line bg-surface hover:border-[color-mix(in_srgb,var(--fg-3)_40%,transparent)]")}
               >
-                <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-[10px] transition-transform duration-300 group-hover:-rotate-6", on ? "bg-accent text-white" : "bg-surface-2 text-fg-2")}>
+                <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-[6px]", on ? "bg-accent text-white" : "bg-surface-2 text-fg-2")}>
                   <item.icon size={17} />
                 </span>
                 <span>
-                  <span className="block text-[14px] font-semibold text-fg">{item.label}</span>
-                  <span className="mt-0.5 block text-[12.5px] leading-snug text-fg-3">{item.value === "trial" && chosen ? `${chosen.trial_days} días gratis en ${chosen.name}.` : item.hint}</span>
+                  <span className="block text-[15px] font-semibold text-fg">{item.label}</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug text-fg-3">{item.value === "trial" && chosen ? `${chosen.trial_days} días gratis en ${chosen.name}.` : item.hint}</span>
                 </span>
               </button>
             );
@@ -122,7 +121,7 @@ export function DemoForm({ options, action, initialKind, initialPlan, initialCyc
           onChange={setPlan}
         />
         {plan ? (
-          <div className="animate-[rise-in_320ms_cubic-bezier(0.22,1,0.36,1)_backwards]">
+          <div>
             <ChoiceGroup
               label="Facturación"
               name="billing_cycle"
@@ -140,14 +139,14 @@ export function DemoForm({ options, action, initialKind, initialPlan, initialCyc
 
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute left-[-9999px] h-px w-px opacity-0" />
 
-      <div className="rounded-[14px] bg-surface-2 p-4">
+      <div className="rounded-[6px] bg-surface-2 p-4">
         <SwitchField label={`Acepto que ${product.name} me contacte por esta solicitud`} hint={errors.consent ?? "Usamos tus datos solo para responder a esta solicitud."} name="consent" checked={consent} onCheckedChange={setConsent} />
       </div>
 
       <Captcha />
-      {state.message && !state.done && <p className="rounded-[12px] bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] px-4 py-3 text-[13.5px] font-medium text-bad animate-[rise-in_320ms_cubic-bezier(0.22,1,0.36,1)_backwards]">{state.message}</p>}
+      {state.message && !state.done && <p className="rounded-[6px] bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] px-4 py-3 text-[15px] font-medium text-bad">{state.message}</p>}
 
-      <Button type="submit" variant="primary" disabled={pending} icon={pending ? <LoaderCircle size={17} className="animate-spin" /> : <ArrowRight size={17} />} className="site-sheen relative h-12 w-full overflow-hidden text-[15px]">
+      <Button type="submit" variant="primary" disabled={pending} icon={pending ? <LoaderCircle size={17} className="animate-spin" /> : <ArrowRight size={17} />} className="relative h-12 w-full overflow-hidden text-[16px]">
         {pending ? "Enviando" : kind === "trial" ? "Empezar mi prueba" : "Solicitar mi demo"}
       </Button>
     </form>

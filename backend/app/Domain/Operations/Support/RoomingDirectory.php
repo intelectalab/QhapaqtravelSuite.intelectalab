@@ -93,7 +93,7 @@ final class RoomingDirectory
 
         return [
             'id' => $item['id'],
-            'title' => "Rooming list {$item['reservation']['code']}",
+            'title' => "Lista de habitaciones {$item['reservation']['code']}",
             'agency' => $tenant->commercial_name,
             'hotel' => $item['hotel'],
             'city' => $item['city'],

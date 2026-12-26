@@ -91,9 +91,9 @@ export function DayPanel({ contract, cell, today, canManage, onClose }: { contra
     : cell.over
       ? { tone: "bad" as const, text: `Sobreventa: ${cell.over} ${contract.unit} confirmadas por encima del cupo vigente. Tramítalas como a solicitud con el proveedor o pide una ampliación.` }
       : cell.state === "rel" && cell.deadline
-        ? { tone: "warn" as const, text: `El release vence el ${formatDate(cell.deadline)}${cell.to_deadline === 0 ? " (hoy)" : cell.to_deadline !== undefined && cell.to_deadline > 0 ? ` (en ${cell.to_deadline} días)` : ""}. Si no se vende ni se retiene, el release automático liberará ${cell.available ?? 0} ${contract.unit}.` }
+        ? { tone: "warn" as const, text: `El plazo de devolución vence el ${formatDate(cell.deadline)}${cell.to_deadline === 0 ? " (hoy)" : cell.to_deadline !== undefined && cell.to_deadline > 0 ? ` (en ${cell.to_deadline} días)` : ""}. Si no se vende ni se retiene, la devolución automática liberará ${cell.available ?? 0} ${contract.unit}.` }
         : cell.state === "ret"
-          ? { tone: "warn" as const, text: `Retenido después del release (${cell.retained ?? "sin motivo"}).${cell.exposure ? ` Si no se usa, la penalidad sería ${formatMoney(cell.exposure, contract.currency)}.` : ""}` }
+          ? { tone: "warn" as const, text: `Retenido después del plazo de devolución (${cell.retained ?? "sin motivo"}).${cell.exposure ? ` Si no se usa, la penalidad sería ${formatMoney(cell.exposure, contract.currency)}.` : ""}` }
           : null;
   return (
     <SidePanel open={cell !== null} onOpenChange={(open) => !open && onClose()} title={contract.name} description={cell ? `${weekday(cell.date)} ${formatDate(cell.date, "long")} · ${contract.provider.name}` : undefined}>
@@ -112,7 +112,7 @@ export function DayPanel({ contract, cell, today, canManage, onClose }: { contra
               { label: "En trámite", value: cell.pending },
               { label: "Disponible", value: <b>{cell.available}</b> },
               { label: "Utilización", value: `${utilization} %` },
-              { label: "Release", value: deadlineText(cell, today) },
+              { label: "Plazo de devolución", value: deadlineText(cell, today) },
               { label: "Retención", value: cell.retained ?? "—" },
               ...(cell.charge ? [{ label: "Cargo por no uso", value: formatMoney(cell.charge, contract.currency) }] : []),
               ...(cell.exposure ? [{ label: "Exposición", value: <span className="font-semibold text-bad">{formatMoney(cell.exposure, contract.currency)}</span> }] : []),

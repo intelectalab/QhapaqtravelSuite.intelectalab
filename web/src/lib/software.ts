@@ -1,7 +1,5 @@
-import { FileText, Filter, Luggage, Target, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { NAV_GROUPS, type NavGroup } from "@/config/navigation";
 import type { PlanMetric } from "@/lib/platform";
-import type { Tone } from "@/lib/tone";
 
 export type BillingCycle = "month" | "year";
 
@@ -75,25 +73,6 @@ export interface SoftwareOverview {
 
 export type FunnelStep = "leads" | "opportunities" | "quotes" | "reservations" | "operations" | "payments";
 
-export interface FunnelInfo {
-  key: FunnelStep;
-  label: string;
-  stage: string;
-  text: string;
-  icon: LucideIcon;
-  tone: Tone;
-  href: string;
-}
-
-export const FUNNEL_STEPS: FunnelInfo[] = [
-  { key: "leads", label: "Leads", stage: "Captar", text: "Consultas de WhatsApp, web y redes en una sola bandeja, asignadas al asesor correcto.", icon: Filter, tone: "t3", href: "/crm/leads" },
-  { key: "opportunities", label: "Oportunidades", stage: "Calificar", text: "Embudo por etapas con fechas, presupuesto y próximos pasos de cada viaje.", icon: Target, tone: "t2", href: "/crm/oportunidades" },
-  { key: "quotes", label: "Cotizaciones", stage: "Cotizar", text: "Versiones, márgenes y aprobación interna antes de enviar el enlace al cliente.", icon: FileText, tone: "t1", href: "/cotizaciones" },
-  { key: "reservations", label: "Reservas", stage: "Reservar", text: "La cotización aprobada se vuelve reserva con pasajeros, cupos y cuotas.", icon: Luggage, tone: "t4", href: "/reservas" },
-  { key: "operations", label: "Órdenes operativas", stage: "Operar", text: "Proveedores, guías y movilidad confirmados, con vouchers y rooming list.", icon: Truck, tone: "violet", href: "/operaciones/ordenes" },
-  { key: "payments", label: "Pagos", stage: "Cobrar", text: "Cobros aplicados a cada cuota, comprobantes y caja conciliada con el banco.", icon: Wallet, tone: "ok", href: "/finanzas/pagos" },
-];
-
 export interface DemoOptions {
   business_types: string[];
   team_sizes: string[];
@@ -112,36 +91,34 @@ export interface DemoFormState {
 
 export const DEMO_INITIAL: DemoFormState = { message: null, done: false, code: null, errors: {}, values: {} };
 
+export const TRIAL_HREF = "/software/suscribirse?ciclo=prueba";
+
 export const SITE_LINKS = [
-  { href: "/software/modulos", label: "Módulos" },
-  { href: "/software/planes", label: "Planes" },
-  { href: "/software/agencias", label: "Agencias" },
-  { href: "/software/blog", label: "Blog" },
-  { href: "/software/contacto", label: "Contacto" },
+  { key: "funciones", href: "/software/modulos" },
+  { key: "planes", href: "/software/planes" },
+  { key: "agencias", href: "/software/agencias" },
+  { key: "blog", href: "/software/blog" },
+  { key: "contacto", href: "/software/contacto" },
 ];
 
 export interface ModuleArea {
   id: string;
-  title: string;
-  pitch: string;
   groups: NavGroup[];
 }
 
-const AREAS: { id: string; title: string; pitch: string; groups: string[] }[] = [
-  { id: "vender", title: "Vender", pitch: "Captura cada consulta, cotiza con versiones y convierte la aprobación en reserva sin volver a digitar.", groups: ["crm", "marketing", "ventas"] },
-  { id: "producto", title: "Diseñar el producto", pitch: "Tours, paquetes, tarifas por temporada, salidas y cupos en un catálogo que todo el equipo comparte.", groups: ["catalogo"] },
-  { id: "operar", title: "Operar el viaje", pitch: "Órdenes a proveedores, guías y movilidad asignados, vouchers y documentos listos para cada pasajero.", groups: ["operaciones", "movil"] },
-  { id: "cobrar", title: "Cobrar y rendir", pitch: "Cuotas, pagos, comprobantes, comisiones y caja conciliada con el banco, con la rentabilidad de cada reserva.", groups: ["finanzas"] },
-  { id: "distribuir", title: "Vender en todos los canales", pitch: "Agencias aliadas, tienda en línea, sitio web y portales para clientes y pasajeros.", groups: ["canales"] },
-  { id: "dirigir", title: "Dirigir la agencia", pitch: "Panel, aprobaciones, reportes, permisos por rol y auditoría de cada cambio.", groups: ["general", "inteligencia", "admin"] },
+const AREAS: { id: string; groups: string[] }[] = [
+  { id: "vender", groups: ["crm", "marketing", "ventas"] },
+  { id: "producto", groups: ["catalogo"] },
+  { id: "operar", groups: ["operaciones", "movil"] },
+  { id: "cobrar", groups: ["finanzas"] },
+  { id: "distribuir", groups: ["canales"] },
+  { id: "dirigir", groups: ["general", "inteligencia", "admin", "ayuda"] },
 ];
 
 export const MODULE_AREAS: ModuleArea[] = AREAS.map((area) => ({
   ...area,
   groups: area.groups.map((id) => NAV_GROUPS.find((group) => group.id === id)).filter((group): group is NavGroup => group !== undefined),
 }));
-
-export const MODULE_SCREEN_COUNT = NAV_GROUPS.reduce((total, group) => total + group.screens.length, 0);
 
 export function monthlyPrice(plan: Pick<PublicPlan, "price_month" | "price_year">, cycle: BillingCycle): number {
   return cycle === "year" ? plan.price_year / 12 : plan.price_month;

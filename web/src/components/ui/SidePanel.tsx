@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
+import { ActionPlaceContext } from "@/components/table/place";
 import { cn } from "@/lib/cn";
 
 interface SidePanelProps {
@@ -20,6 +21,7 @@ interface SidePanelProps {
 
 export function SidePanel({ open, onOpenChange, title, description, children, footer, subheader, size = "default", bodyId, headerExtra }: SidePanelProps) {
   return (
+    <ActionPlaceContext value="icon">
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgb(14_17_32/0.35)] backdrop-blur-[2px] motion-safe:data-[state=open]:animate-[fade-in_240ms_ease-out] motion-safe:data-[state=closed]:animate-[fade-out_220ms_ease-in_forwards]" />
@@ -43,5 +45,6 @@ export function SidePanel({ open, onOpenChange, title, description, children, fo
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+    </ActionPlaceContext>
   );
 }

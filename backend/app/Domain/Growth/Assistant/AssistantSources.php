@@ -85,7 +85,7 @@ final class AssistantSources
     {
         $lead = Portfolio::scope(DB::table('crm_leads'), $actor, 'owner_id')->whereNull('deleted_at')->where('code', $code)
             ->first(['id', 'full_name', 'pax', 'travel_date', 'interest_code', 'destination_id', 'destination_label', 'product_id', 'notes'])
-            ?? throw ApiException::notFound('El lead no existe o está fuera de tu cartera.');
+            ?? throw ApiException::notFound('La consulta no existe o está fuera de tu cartera.');
         $name = $this->firstName($lead->full_name);
         $destination = $lead->destination_label ?: ($lead->destination_id === null ? null : DB::table('catalog_destinations')->where('id', $lead->destination_id)->value('name'));
         $product = $lead->product_id === null ? null : DB::table('catalog_products')->where('id', $lead->product_id)->first(['code', 'name']);

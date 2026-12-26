@@ -452,3 +452,86 @@
 [data-table-grid] td .font-mono {
   white-space: nowrap;
 }
+
+[data-row-menu] :is(a, button, [role="button"]):is(.inline-flex, form > *) {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 10px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transform: none;
+}
+
+[data-row-menu] :is(a, button):is(.inline-flex, form > *):hover {
+  background: var(--surface-2);
+}
+
+[data-row-menu] :is(a, button):is(.inline-flex, form > *) > svg {
+  flex: none;
+  color: var(--fg-3);
+}
+
+[data-row-menu] :is(a, button):is(.inline-flex, form > *)[aria-label][title]::after {
+  content: attr(aria-label);
+}
+
+[data-row-menu] .max-sm\:sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: nowrap;
+}
+
+[data-row-menu] > span:not([aria-label], [role="button"]) {
+  display: block;
+}
+
+[data-row-menu] > span:not([aria-label], [role="button"]) > span:not([aria-label], .min-w-0) {
+  display: block;
+}
+
+@media (max-width: 639px) {
+  [data-page-actions] :is(a, button):has(> .max-sm\:sr-only) {
+    width: auto;
+    padding-inline: 14px;
+  }
+
+  [data-page-actions] .max-sm\:sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) {
+  main .grid > *,
+  main .flex-col > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  main :is(section, div):has(> table) {
+    overflow-x: auto;
+  }
+
+  main .w-fit.flex {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

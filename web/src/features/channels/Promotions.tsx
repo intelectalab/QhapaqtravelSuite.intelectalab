@@ -165,7 +165,7 @@ export function PromotionsTable({ catalog, canManage, showProduct = true, screen
         </span>
       ),
     },
-    { id: "discount", header: "Descuento", cell: (row) => <span className="text-[13px]"><b className="font-semibold">{row.percent ? `${row.value} %` : row.value.toFixed(2)}</b><span className="block text-[12px] text-fg-3">{row.kind}{row.min_pax ? ` · desde ${row.min_pax} pax` : ""}</span></span> },
+    { id: "discount", header: "Descuento", cell: (row) => <span className="text-[13px]"><b className="font-semibold">{row.percent ? `${row.value} %` : row.value.toFixed(2)}</b><span className="block text-[12px] text-fg-3">{row.kind}{row.min_pax ? ` · desde ${row.min_pax} pasajeros` : ""}</span></span> },
     { id: "code", header: "Código", cell: (row) => (row.promo_code ? <span className="rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[12.5px] font-semibold">{row.promo_code}</span> : <span className="text-[12.5px] text-fg-3">Automática</span>) },
     { id: "channel", header: "Canal", wideOnly: true, cell: (row) => <span className="text-[13px]">{row.channel}</span> },
     { id: "validity", header: "Vigencia", cell: (row) => <span className="text-[12.5px]">{formatDate(row.valid_from)} al {formatDate(row.valid_to)}</span> },

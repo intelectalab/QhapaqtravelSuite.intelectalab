@@ -55,16 +55,16 @@ final class CommercialReport extends ReportBuilder
 
         return [
             'kpis' => [
-                S::kpi('leads', $own ? 'Mis leads' : 'Leads recibidos', $leads->count()),
-                S::kpi('conversion', 'Conversión de leads', S::rate($converted->count(), $valid->count()), 'percent', "{$converted->count()} convertidos"),
+                S::kpi('leads', $own ? 'Mis consultas' : 'Consultas recibidas', $leads->count()),
+                S::kpi('conversion', 'Conversión de consultas', S::rate($converted->count(), $valid->count()), 'percent', "{$converted->count()} convertidas"),
                 S::kpi('pipeline', 'Pipeline abierto', round((float) $opps->whereIn('stage', self::OPEN)->sum('amount'), 2), 'money', $opps->whereIn('stage', self::OPEN)->count().' oportunidades'),
                 S::kpi('win_rate', 'Tasa de cierre', S::rate($won->count(), $decided->count()), 'percent', "{$won->count()} ganadas de {$decided->count()}"),
                 S::kpi('ticket', $own ? 'Mis ventas' : 'Ticket promedio', $own ? $salesTotal : ($sold->count() > 0 ? $salesTotal / $sold->count() : null), 'money'),
             ],
             'charts' => [
-                S::chart('months', 'Leads, cotizaciones y reservas por mes', 'lines', collect($filters->months())->map(fn (string $label, string $key): array => ['label' => $label, 'leads' => (int) ($leadMonthsTz[$key] ?? 0), 'quotes' => (int) ($quoteMonths[$key] ?? 0), 'reservations' => (int) ($soldMonths[$key] ?? 0)])->all(), 'number', ['keys' => ['leads' => 'Leads', 'quotes' => 'Cotizaciones', 'reservations' => 'Reservas']]),
+                S::chart('months', 'Consultas, cotizaciones y reservas por mes', 'lines', collect($filters->months())->map(fn (string $label, string $key): array => ['label' => $label, 'leads' => (int) ($leadMonthsTz[$key] ?? 0), 'quotes' => (int) ($quoteMonths[$key] ?? 0), 'reservations' => (int) ($soldMonths[$key] ?? 0)])->all(), 'number', ['keys' => ['leads' => 'Consultas', 'quotes' => 'Cotizaciones', 'reservations' => 'Reservas']]),
                 S::chart('funnel', 'Embudo comercial', 'funnel', [
-                    S::point('Leads', $leads->count()),
+                    S::point('Consultas', $leads->count()),
                     S::point('Convertidos', $converted->count()),
                     S::point('Oportunidades', $opps->count()),
                     S::point('Cotizaciones', $quotes->count()),

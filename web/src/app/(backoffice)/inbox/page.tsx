@@ -18,13 +18,13 @@ import { INBOX_SCOPE, type ChannelAccount, type ConversationThread, type InboxOv
 import { getResource } from "@/lib/server/resource";
 import { currentUser } from "@/lib/server/me";
 
-export const metadata: Metadata = { title: "Bandeja omnicanal" };
+export const metadata: Metadata = { title: "Mensajes" };
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const [{ c }, overview] = await Promise.all([searchParams, getResource<InboxOverview>("/inbox/conversations", "No pudimos cargar la bandeja.")]);
 
   if (!overview) {
-    return <PageHeader title="Bandeja omnicanal" subtitle="Tu rol no tiene acceso a esta sección." />;
+    return <PageHeader title="Mensajes" subtitle="Tu rol no tiene acceso a esta sección." />;
   }
 
   const requested = c ? overview.items.find((item) => item.code === c) : undefined;
@@ -47,7 +47,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        title="Bandeja omnicanal"
+        title="Mensajes"
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             WhatsApp, correo, chat web, formularios y tickets del portal en una sola bandeja.

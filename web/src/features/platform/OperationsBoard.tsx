@@ -262,7 +262,7 @@ const errorColumns: Column<IntegrationError>[] = [
       );
     },
   },
-  { id: "error", header: "Error", cell: (error) => <span className="text-[13px] text-fg-2">{error.error}</span> },
+  { id: "error", header: "Error", wrap: true, cell: (error) => <span className="text-[13px] text-fg-2">{error.error}</span> },
   { id: "class", header: "Tipo", wideOnly: true, cell: (error) => <Badge tone={error.class === "permanente" ? "bad" : "info"} dot={false}>{error.class === "permanente" ? "Permanente" : "Transitorio"}</Badge> },
   { id: "attempt", header: "Intentos", align: "right", wideOnly: true, cell: (error) => <span className="font-mono text-[13px]">{error.attempt}/{error.max_attempts}</span> },
   {

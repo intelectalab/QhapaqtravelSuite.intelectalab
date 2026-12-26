@@ -8,6 +8,7 @@ use App\Domain\Iam\Support\PasswordRules;
 use App\Domain\Integrations\Support\IntegrationReadiness;
 use App\Domain\Landing\Contracts\RucLookup;
 use App\Domain\Landing\Support\GoogleSignupFlow;
+use App\Domain\Landing\Support\LandingLegalTexts;
 use App\Domain\Landing\Support\SignupQuote;
 use App\Domain\Landing\Support\SignupState;
 use App\Domain\Platform\Actions\PlatformSession;
@@ -43,6 +44,7 @@ final class RegisterSignup
         private readonly ConversionWorkflow $conversions,
         private readonly SignupState $state,
         private readonly GoogleSignupFlow $google,
+        private readonly LandingLegalTexts $legal,
     ) {}
 
     public static function validate(array $input): array
@@ -67,6 +69,7 @@ final class RegisterSignup
             'expected_total' => ['nullable', 'numeric', 'min:0'],
             'accept_terms' => ['accepted'],
             'terms_version' => ['required', 'string', 'max:20'],
+            'privacy_version' => ['nullable', 'string', 'max:20'],
             'marketing_consent' => ['nullable', 'boolean'],
             'utm' => ['nullable', 'array'],
             'utm.*' => ['nullable', 'string', 'max:120'],
@@ -91,11 +94,13 @@ final class RegisterSignup
             'addons.*' => 'Revisa los complementos elegidos.',
             'accept_terms.accepted' => 'Acepta los términos y la política de privacidad para continuar.',
             'terms_version.*' => 'Falta la versión de los términos aceptados.',
+            'privacy_version.*' => 'La versión de la política de privacidad no es válida.',
         ])->validate();
     }
 
     public function __invoke(array $data): array
     {
+        $data = [...$data, ...$this->acceptedVersions($data)];
         $email = Str::lower(trim((string) $data['email']));
         $ruc = preg_replace('/\D/', '', (string) $data['ruc']) ?? '';
         $cycle = (string) $data['cycle'];
@@ -195,6 +200,7 @@ final class RegisterSignup
             'totals' => $totals,
             'marketing_consent' => (bool) ($data['marketing_consent'] ?? false),
             'terms_version' => $data['terms_version'],
+            'privacy_version' => $data['privacy_version'],
             'email_verified_via' => $data['email_verified_via'],
             'attribution' => array_filter(['utm' => $data['utm'] ?? null, 'gclid' => $data['gclid'] ?? null, 'fbclid' => $data['fbclid'] ?? null]),
             'ip' => $this->truncatedIp(),
@@ -225,6 +231,18 @@ final class RegisterSignup
             'totals' => $totals,
             'next' => $trial ? 'bienvenida' : 'pago',
         ];
+    }
+
+    private function acceptedVersions(array $data): array
+    {
+        $current = array_column($this->legal->status(), 'version');
+        [$terms, $privacy] = $current;
+
+        if ($data['terms_version'] !== $terms || ($data['privacy_version'] ?? $privacy) !== $privacy) {
+            throw ApiException::conflict('LND-LEG-04', 'Los términos o la política de privacidad cambiaron. Léelos y acéptalos de nuevo.');
+        }
+
+        return ['terms_version' => $terms, 'privacy_version' => $privacy];
     }
 
     private function assertPassword(string $password, string $email): void

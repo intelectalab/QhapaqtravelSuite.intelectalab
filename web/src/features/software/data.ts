@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import type { LandingCatalog } from "@/lib/landing";
 import { REALMS } from "@/lib/realms";
 import { apiFetch } from "@/lib/server/api";
@@ -10,7 +11,7 @@ async function publicResource<T>(path: string): Promise<T | null> {
   return result.ok ? result.data : null;
 }
 
-export const getPlansCatalog = () => publicResource<PlansCatalog>("plans");
+export const getPlansCatalog = cache(() => publicResource<PlansCatalog>("plans"));
 
 export const getOverview = () => publicResource<SoftwareOverview>("overview");
 

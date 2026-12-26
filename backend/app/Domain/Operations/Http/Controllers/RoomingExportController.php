@@ -23,7 +23,7 @@ final class RoomingExportController
         $list = Str::isUuid($id) ? DB::table('ops_rooming_lists as l')->join('booking_reservations as r', 'r.id', '=', 'l.reservation_id')->whereNull('l.deleted_at')->where('l.id', $id)->first(['l.id', 'l.sent_version', 'r.code']) : null;
 
         if ($list === null) {
-            throw ApiException::notFound('La rooming list no existe.');
+            throw ApiException::notFound('La lista de habitaciones no existe.');
         }
 
         return $this->workbook->download(collect([(string) $list->id]), "rooming-{$list->code}-v".max(1, (int) $list->sent_version).'.xlsx', (string) $list->code);
@@ -39,7 +39,7 @@ final class RoomingExportController
             ->when($data['hotel'] ?? null, fn ($query, string $hotel) => $query->where('hotel_provider_id', $hotel))->pluck('id')->map(fn (mixed $id): string => (string) $id);
 
         if ($ids->isEmpty()) {
-            throw ApiException::unprocessable('OPS-BR-34', 'No hay rooming lists con ingreso el '.CarbonImmutable::parse($data['date'])->format('d/m/Y').(isset($data['hotel']) ? ' en ese hotel' : '').'.');
+            throw ApiException::unprocessable('OPS-BR-34', 'No hay listas de habitaciones con ingreso el '.CarbonImmutable::parse($data['date'])->format('d/m/Y').(isset($data['hotel']) ? ' en ese hotel' : '').'.');
         }
 
         return $this->workbook->download($ids, 'rooming-'.$data['date'].'.xlsx', 'ingresos '.$data['date']);

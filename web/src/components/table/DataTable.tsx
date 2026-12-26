@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import type { CsvExport } from "@/lib/csv";
 import { titleFromSlug } from "@/lib/export";
 import { defaultView as startingView, type SavedView, type SavedViewQuery, type SavedViewsOverview } from "@/lib/saved-views";
+import { useNarrow } from "@/lib/useNarrow";
 import { useStoredValue } from "@/lib/useStoredValue";
 import { ExportMenu } from "./ExportMenu";
 import { SavedViewsMenu } from "./SavedViewsMenu";
@@ -52,6 +53,8 @@ export interface TableView<T> {
 
 const DEFAULT_VIEW = "predeterminada";
 
+const ACTIONS = "actions";
+
 const parseView = (raw: string | null): string => raw ?? DEFAULT_VIEW;
 
 const EMPTY_QUERY: TableQuery = { search: "", metric: "", filters: {}, sortId: "", sortDir: "asc" };
@@ -82,6 +85,7 @@ export function DataTable<T>({
   savedViews = null,
 }: DataTableProps<T>) {
   const me = useOptionalMe();
+  const narrow = useNarrow();
   const [storedView, setView] = useStoredValue(`table-view:${screen}`, parseView, String);
   const view = views.find((option) => option.id === (storedView === DEFAULT_VIEW ? defaultView : storedView)) ?? null;
   const opening = initialSearch || initialFilters ? null : startingView(savedViews);
@@ -140,7 +144,8 @@ export function DataTable<T>({
   const allColumns = columns;
   const titleColumn = allColumns.find((column) => column.mobile === "title") ?? allColumns[0];
   const shown = allColumns.filter((column) => column === titleColumn || !hiddenColumns.includes(column.id));
-  const detailColumns = shown.filter((column) => column !== titleColumn && column.mobile !== "hidden");
+  const detailColumns = shown.filter((column) => column !== titleColumn && column.mobile !== "hidden" && column.id !== ACTIONS);
+  const actionsColumn = shown.find((column) => column.id === ACTIONS);
   const selectable = Boolean(selectionActions);
   const describeFilters = (): string[] => {
     const metric = metrics.find((item) => item.id === query.metric);
@@ -296,6 +301,7 @@ export function DataTable<T>({
           </div>
         ) : (
           <>
+            {!narrow && (
             <div className="scroll-thin overflow-x-auto max-md:hidden">
               <table data-table-grid className="w-full border-collapse">
                 <thead>
@@ -346,6 +352,7 @@ export function DataTable<T>({
                 )}
               </table>
             </div>
+            )}
 
             <ul className={cn(ROWS_OPEN, "flex flex-col gap-2.5 md:hidden")} onClick={openRow}>
               {pageRows.map((row) => (
@@ -361,6 +368,7 @@ export function DataTable<T>({
                       </div>
                     ))}
                   </dl>
+                  {narrow && actionsColumn && <div data-card-actions="" className="mt-2.5 border-t border-line-2 pt-2.5 empty:hidden">{actionsColumn.cell(row)}</div>}
                 </li>
               ))}
             </ul>

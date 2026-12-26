@@ -13,9 +13,9 @@ const LEAD_CHANNEL: Record<string, string> = { whatsapp: "whatsapp", email: "ema
 const LEAD_SOURCE: Record<string, string> = { whatsapp: "whatsapp", email: "email" };
 
 function relationNote(thread: ConversationThread) {
-  if (thread.card.lead) return `Queda ligada al lead ${thread.card.lead.name}.`;
+  if (thread.card.lead) return `Queda ligada a la consulta ${thread.card.lead.name}.`;
   if (thread.card.client) return `Queda ligada al cliente ${thread.card.client.name}.`;
-  return "Elige el lead o el cliente al que pertenece: la actividad siempre queda ligada a uno.";
+  return "Elige la consulta o el cliente al que pertenece: la actividad siempre queda ligada a uno.";
 }
 
 export function ConversationCrmActions({ thread, catalogs, advisors, activityOptions }: { thread: ConversationThread; catalogs: CrmCatalogs | null; advisors: Advisor[]; activityOptions: RelatedOptions | null }) {

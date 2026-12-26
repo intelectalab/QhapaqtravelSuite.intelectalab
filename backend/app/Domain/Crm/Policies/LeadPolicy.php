@@ -35,6 +35,6 @@ final class LeadPolicy extends PermissionPolicy
     {
         assert($record instanceof Lead);
 
-        return PortfolioGuard::owner($user, $record->getAttribute('owner_id'), 'Este lead');
+        return PortfolioGuard::owner($user, $record->getAttribute('owner_id'), 'Esta consulta');
     }
 }

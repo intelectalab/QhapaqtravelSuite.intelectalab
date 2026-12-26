@@ -23,7 +23,7 @@ final class GlobalSearch
 
     private const SOURCES = [
         'client' => ['label' => 'Cliente', 'route' => '/crm/clientes', 'table' => 'crm_clients', 'code' => 'code', 'title' => 'name', 'subtitle' => 'email', 'fields' => ['code', 'name', 'doc_number', 'email'], 'owner' => null, 'href' => '/crm/clientes/'],
-        'lead' => ['label' => 'Lead', 'route' => '/crm/leads', 'table' => 'crm_leads', 'code' => 'code', 'title' => 'full_name', 'subtitle' => 'destination_label', 'fields' => ['code', 'full_name', 'company', 'email'], 'owner' => 'owner_id', 'href' => '/crm/leads/'],
+        'lead' => ['label' => 'Consulta', 'route' => '/crm/leads', 'table' => 'crm_leads', 'code' => 'code', 'title' => 'full_name', 'subtitle' => 'destination_label', 'fields' => ['code', 'full_name', 'company', 'email'], 'owner' => 'owner_id', 'href' => '/crm/leads/'],
         'opportunity' => ['label' => 'Oportunidad', 'route' => '/crm/oportunidades', 'table' => 'crm_opportunities', 'code' => 'code', 'title' => 'title', 'subtitle' => 'destination_label', 'fields' => ['code', 'title', 'destination_label'], 'owner' => 'owner_id', 'href' => '/crm/oportunidades/'],
         'quote' => ['label' => 'Cotización', 'route' => '/cotizaciones', 'table' => 'quote_quotes', 'code' => 'code', 'title' => 'title', 'subtitle' => 'status', 'fields' => ['code', 'title'], 'owner' => 'owner_id', 'href' => '/cotizaciones/'],
         'reservation' => ['label' => 'Reserva', 'route' => '/reservas', 'table' => 'booking_reservations', 'code' => 'code', 'title' => 'title', 'subtitle' => 'status', 'fields' => ['code', 'title'], 'owner' => 'owner_id', 'href' => '/reservas/'],

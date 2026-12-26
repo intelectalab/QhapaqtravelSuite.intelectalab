@@ -3,9 +3,9 @@ import { SupplierRoomingView } from "@/features/supplier-portal/SupplierRoomingV
 import type { SupplierRooming } from "@/lib/supplier-portal";
 import { supplierData } from "../data";
 
-export const metadata: Metadata = { title: "Rooming lists" };
+export const metadata: Metadata = { title: "Listas de habitaciones" };
 
 export default async function SupplierRoomingPage() {
-  const data = await supplierData<SupplierRooming>("/rooming-lists", "No pudimos cargar tus rooming lists.");
+  const data = await supplierData<SupplierRooming>("/rooming-lists", "No pudimos cargar tus listas de habitaciones.");
   return <SupplierRoomingView data={data} />;
 }

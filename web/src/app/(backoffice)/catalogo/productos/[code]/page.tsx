@@ -1,10 +1,11 @@
+import { MoreActions } from "@/components/table/RowActions";
 import { Baby, BadgePercent, BedDouble, Boxes, Box, CalendarRange, ChartPie, Clock, Coins, FileText, GitBranch, History, Images, Link2, ListChecks, LayoutDashboard, MapPin, MapPinned, PackagePlus, Radio, Route, ScrollText, ShieldCheck, ShoppingBag, Signpost, SlidersHorizontal, Truck, Users, Wallet, Warehouse, Waypoints, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { SectionLayout, SectionNav } from "@/components/ui/SectionNav";
-import { HeroBand, HeroChip, HeroPanel, ToneScope } from "@/components/ui/Tinted";
+import { RecordBand, RecordChip, RecordPanel, ToneScope, RecordBadge } from "@/components/ui/Tinted";
 import { durationLabel, PRODUCT_STATUS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
 import { resolveSections } from "@/lib/sections";
@@ -97,9 +98,9 @@ export default async function ProductoPage({ params, searchParams }: PageProps<"
         back={{ href: "/catalogo/productos", label: "Productos" }}
         jump={false}
         leading={
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--tint)] text-white shadow-[0_10px_24px_-12px_var(--tint)]">
+          <RecordBadge>
             <Box size={24} />
-          </span>
+          </RecordBadge>
         }
         title={product.name}
         info={
@@ -112,9 +113,11 @@ export default async function ProductoPage({ params, searchParams }: PageProps<"
           <>
             {editable && <ProductWizardAction options={options} initial={editor} defaultOpen={editar === "1"} />}
             <ProductLifecycleActions product={product} options={options} />
+            <MoreActions>
             <DownloadButton href={`/catalogo/productos/${encodeURIComponent(product.code)}/ficha`} label="Ficha comercial" pendingLabel="Generando…" />
             {options.can_create && <DuplicateProductAction code={product.code} name={product.name} />}
             {options.can_activate && !["ACTIVE", "SUSPENDED"].includes(product.status) && <ProductDeleteAction product={product} />}
+            </MoreActions>
           </>
         }
       />
@@ -123,24 +126,24 @@ export default async function ProductoPage({ params, searchParams }: PageProps<"
       <StoreWithoutRateNotice product={product} />
       {hiddenSection && <p role="status" className="mb-5 rounded-xl border border-warn/35 bg-warn/[0.09] px-4 py-3 text-[13.5px]">La sección que pediste no está disponible para tu rol. Te mostramos la ficha general.</p>}
 
-      <HeroBand>
+      <RecordBand>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div>
-            <p className="text-[13px] font-medium text-white/70">{sale ? `Desde, por ${sale.segment ? sale.segment.toLowerCase() : "pasajero"}` : "Precio"}</p>
-            <p className="mt-1 text-[38px] font-bold leading-none tracking-[-0.03em]">{sale ? formatMoney(sale.amount, sale.currency) : "Sin tarifa"}</p>
+            <p className="text-[13px] font-medium text-fg-2">{sale ? `Desde, por ${sale.segment ? sale.segment.toLowerCase() : "pasajero"}` : "Precio"}</p>
+            <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em]">{sale ? formatMoney(sale.amount, sale.currency) : "Sin tarifa"}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <HeroChip icon={<Clock size={14} />}>
+              <RecordChip icon={<Clock size={14} />}>
                 {durationLabel(product.duration)} · {product.modality.toLowerCase()}
-              </HeroChip>
-              <HeroChip icon={<Users size={14} />}>{product.pax.min === product.pax.max ? `${product.pax.min} pasajeros` : `${product.pax.min} a ${product.pax.max} pasajeros`}</HeroChip>
-              <HeroChip icon={<MapPin size={14} />}>{product.destination_path}</HeroChip>
+              </RecordChip>
+              <RecordChip icon={<Users size={14} />}>{product.pax.min === product.pax.max ? `${product.pax.min} pasajeros` : `${product.pax.min} a ${product.pax.max} pasajeros`}</RecordChip>
+              <RecordChip icon={<MapPin size={14} />}>{product.destination_path}</RecordChip>
             </div>
           </div>
-          <HeroPanel solid>
+          <RecordPanel solid>
             <ProductHighlights product={product} />
-          </HeroPanel>
+          </RecordPanel>
         </div>
-      </HeroBand>
+      </RecordBand>
 
       <ProductLifecycle product={product} overview={overview} seesCost={options.sees_cost} seesMargin={options.sees_margin} />
 

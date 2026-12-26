@@ -163,7 +163,7 @@ function RoomingCard({ list, data, index }: { list: SupplierRoomingList; data: S
             </span>
           ) : (
             !list.modified && (
-              <ConfirmAction id={`acuse-${list.id}`} button label="Acusar recibo" icon={<FileCheck2 size={15} />} title="Acusar recibo" description={`La agencia sabrá que tu hotel recibió la rooming list de ${list.reservation}.`} submitLabel="Acusar recibo" action={acknowledgeRooming.bind(null, list.id)} hidden={{ lock_version: list.lock_version }} />
+              <ConfirmAction id={`acuse-${list.id}`} button label="Acusar recibo" icon={<FileCheck2 size={15} />} title="Acusar recibo" description={`La agencia sabrá que tu hotel recibió la lista de habitaciones de ${list.reservation}.`} submitLabel="Acusar recibo" action={acknowledgeRooming.bind(null, list.id)} hidden={{ lock_version: list.lock_version }} />
             )
           )}
           {list.confirmed_at ? (
@@ -196,7 +196,7 @@ function RoomingCard({ list, data, index }: { list: SupplierRoomingList; data: S
 export function SupplierRoomingView({ data }: { data: SupplierRooming }) {
   return (
     <>
-      <PortalTitle title="Rooming lists" subtitle="Distribución de huéspedes que la agencia envió a tu hotel. Acusa recibo, confirma las habitaciones o reporta una observación." />
+      <PortalTitle title="Listas de habitaciones" subtitle="Distribución de huéspedes que la agencia envió a tu hotel. Acusa recibo, confirma las habitaciones o reporta una observación." />
       <section className="mb-6 grid gap-3 sm:grid-cols-3">
         <TintTile icon={CalendarCheck2} label="Llegan en 7 días" value={data.kpis.arrivals_week} note="Huéspedes con ingreso esta semana" info="Suma de huéspedes de las listas cuyo ingreso es hoy o en los próximos 7 días." />
         <TintTile icon={Hotel} label="En casa hoy" value={data.kpis.in_house} note="Huéspedes alojados" info="Huéspedes de listas con ingreso hasta hoy y salida posterior a hoy." />
@@ -204,7 +204,7 @@ export function SupplierRoomingView({ data }: { data: SupplierRooming }) {
       </section>
       {data.items.length === 0 ? (
         <Card>
-          <EmptyLine>La agencia aún no te envió rooming lists.</EmptyLine>
+          <EmptyLine>La agencia aún no te envió listas de habitaciones.</EmptyLine>
         </Card>
       ) : (
         <div className="flex flex-col gap-4">

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { currentProduct } from "@/lib/server/brand";
 import { type ReactNode, Suspense } from "react";
-import { SITE_LINKS } from "@/lib/software";
+import { SITE_LINKS, TRIAL_HREF } from "@/lib/software";
 import { LandingPopups } from "./blog/LandingPopups";
 import { NewsletterForm } from "./blog/NewsletterForm";
+import { getLandingSite } from "./content/server";
 import { hasAgencySession } from "./data";
-import { DemoTour } from "./DemoTour";
+import { DemoTour, type TourText } from "./DemoTour";
 import { KipuChat } from "./KipuChat";
 import { SiteBrand, SiteHeader } from "./SiteHeader";
+import { landingFonts } from "./site-fonts";
 import "./site.css";
 
 const LEGAL_LINKS = [
@@ -18,11 +20,11 @@ const LEGAL_LINKS = [
 function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <p className="text-[12px] font-semibold tracking-[0.12em] text-white/45">{title}</p>
+      <p className="text-[15px] font-semibold text-title">{title}</p>
       <ul className="mt-3 grid gap-2">
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="inline-block text-[14px] text-white/75 transition hover:translate-x-0.5 hover:text-white">
+            <Link href={link.href} className="inline-block py-0.5 text-[15px] text-fg-2 underline-offset-4 hover:text-fg hover:underline">
               {link.label}
             </Link>
           </li>
@@ -33,34 +35,37 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
 }
 
 export async function SiteFrame({ children }: { children: ReactNode }) {
-  const [signedIn, product] = await Promise.all([hasAgencySession(), currentProduct()]);
+  const [signedIn, product, site] = await Promise.all([hasAgencySession(), currentProduct(), getLandingSite()]);
+  const menu = site.section("general", "menu");
+  const footer = site.section("general", "pie");
+  const texts = { links: SITE_LINKS.map((link) => ({ href: link.href, label: menu.text(link.key) })), signIn: menu.text("ingresar"), panel: menu.text("panel"), trial: menu.text("probar") };
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg">
-      <div aria-hidden className="brand-band h-1.5" />
-      <SiteHeader signedIn={signedIn} />
+    <div className={`landing ${landingFonts} flex min-h-dvh flex-col overflow-x-clip bg-bg`}>
+      <SiteHeader signedIn={signedIn} menu={texts} />
       <main className="flex-1">{children}</main>
-      <footer className="relative isolate overflow-hidden bg-menu text-white">
-        <span aria-hidden className="absolute -left-32 -top-32 -z-10 h-80 w-80 rounded-full bg-t1 opacity-40 blur-[110px]" />
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.25fr_0.8fr_0.8fr_1.35fr]">
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto grid max-w-[1152px] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-11 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.25fr_0.8fr_0.8fr_1.35fr]">
           <div className="max-w-sm">
-            <SiteBrand inverted />
-            <p className="mt-4 text-[13.5px] leading-relaxed text-white/60">Software de gestión para agencias de viaje y operadores turísticos del Perú. Del primer mensaje al viaje cobrado.</p>
+            <div className="w-fit">
+              <SiteBrand />
+            </div>
+            <p className="mt-4 text-[15px] leading-relaxed text-fg-2">{footer.text("descripcion")}</p>
           </div>
-          <FooterColumn title="Producto" links={SITE_LINKS} />
-          <FooterColumn title="Tu cuenta" links={[{ href: signedIn ? "/dashboard" : "/login", label: signedIn ? "Ir a mi panel" : "Ingresar" }, { href: "/software/suscribirse?ciclo=prueba", label: "Empezar prueba" }, ...LEGAL_LINKS]} />
+          <FooterColumn title={footer.text("producto")} links={texts.links} />
+          <FooterColumn title={footer.text("cuenta")} links={[{ href: signedIn ? "/dashboard" : "/login", label: signedIn ? texts.panel : texts.signIn }, { href: TRIAL_HREF, label: footer.text("prueba") }, ...LEGAL_LINKS]} />
           <div>
-            <p className="text-[12px] font-semibold tracking-[0.12em] text-white/45">Boletín mensual</p>
-            <p className="mb-3 mt-3 text-[14px] font-semibold text-white">Ventas, SUNAT, operación e IA para agencias.</p>
-            <NewsletterForm source="pie" tone="dark" />
+            <p className="text-[15px] font-semibold text-title">{footer.text("boletin_titulo")}</p>
+            <p className="mb-3 mt-3 text-[15px] text-fg-2">{footer.text("boletin_texto")}</p>
+            <NewsletterForm source="pie" />
           </div>
         </div>
-        <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[12.5px] text-white/45 sm:px-8">
+        <div className="border-t border-line">
+          <div className="mx-auto flex max-w-[1152px] flex-wrap items-center justify-between gap-3 px-5 py-4 text-[14px] text-fg-3 sm:px-8">
             <span>© {new Date().getFullYear()} {product.legal_name}</span>
             <nav aria-label="Legal" className="flex gap-4">
               {LEGAL_LINKS.map((link) => (
-                <Link key={link.href} href={link.href} className="transition hover:text-white">
+                <Link key={link.href} href={link.href} className="underline-offset-4 hover:text-fg hover:underline">
                   {link.label}
                 </Link>
               ))}
@@ -71,7 +76,7 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
       <LandingPopups signedIn={signedIn} />
       <KipuChat />
       <Suspense fallback={null}>
-        <DemoTour />
+        <DemoTour texts={site.section("inicio", "recorrido").rows<TourText>("pasos")} />
       </Suspense>
     </div>
   );

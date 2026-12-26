@@ -110,7 +110,7 @@ export function OccupancyBar({ capacity, sold, held = 0, delay = 0, compact = fa
         <p className="mt-1 flex justify-between gap-2 font-mono text-[11.5px] text-fg-3">
           <span>
             <b className="font-semibold text-fg">{sold}</b>/{capacity}
-            {held > 0 && <span className="text-warn"> · {held} en hold</span>}
+            {held > 0 && <span className="text-warn"> · {held} separados</span>}
           </span>
           <span className={cn(free === 0 ? "text-bad" : "text-ok", "font-semibold")}>{free} libres</span>
         </p>

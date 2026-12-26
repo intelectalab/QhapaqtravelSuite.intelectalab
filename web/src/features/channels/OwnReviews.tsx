@@ -310,8 +310,8 @@ function RequestsTable({ rows, canModerate }: { rows: ReviewRequest[]; canModera
       ),
     },
     { id: "channel", header: "Canal", cell: (row) => <span className="text-[13px]">{row.channel === "email" ? "Correo" : "WhatsApp"} · {row.lang.toUpperCase()}</span> },
-    { id: "when", header: "Envío", cell: (row) => <span className="text-[12.5px] text-fg-2">{row.sent_at ? `Enviada ${formatDateTime(row.sent_at)}` : row.scheduled_at ? `Programada ${formatDateTime(row.scheduled_at)}` : "—"}</span> },
-    { id: "reviews", header: "Reseñas", align: "right", cell: (row) => <span className="font-mono text-[13px]">{row.reviews}</span> },
+    { id: "when", header: "Envío", wrap: true, cell: (row) => <span className="text-[12.5px] text-fg-2">{row.sent_at ? `Enviada ${formatDateTime(row.sent_at)}` : row.scheduled_at ? `Programada ${formatDateTime(row.scheduled_at)}` : "—"}</span> },
+    { id: "reviews", header: "Reseñas", align: "right", wideOnly: true, cell: (row) => <span className="font-mono text-[13px]">{row.reviews}</span> },
     { id: "status", header: "Estado", mobile: "detail", cell: (row) => <ChannelBadge status={row.status} /> },
     {
       id: "actions",

@@ -94,7 +94,7 @@ export interface LinkOption {
 
 export const LINK_KINDS: Record<LinkKind, { label: string; article: string; href: (code: string) => string; placeholder: string }> = {
   client: { label: "Cliente", article: "un cliente", href: (code) => `/crm/clientes/${code}`, placeholder: "Nombre, código, correo o teléfono" },
-  lead: { label: "Lead", article: "un lead", href: (code) => `/crm/leads/${code}`, placeholder: "Nombre, código, correo o teléfono" },
+  lead: { label: "Consulta", article: "una consulta", href: (code) => `/crm/leads/${code}`, placeholder: "Nombre, código, correo o teléfono" },
   reservation: { label: "Reserva", article: "una reserva", href: (code) => `/reservas/${code}`, placeholder: "Código, viaje o cliente" },
 };
 

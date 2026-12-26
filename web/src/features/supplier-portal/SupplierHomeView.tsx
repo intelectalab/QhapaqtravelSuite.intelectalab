@@ -5,7 +5,7 @@ import { TintTile } from "@/components/ui/Tinted";
 import { MoneyLines } from "@/features/channels/ChannelUi";
 import { EmptyLine, RISE, rise, SectionCard } from "@/features/portal/PortalUi";
 import { cn } from "@/lib/cn";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, plural } from "@/lib/format";
 import { dayDistance, type SupplierHome, type SupplierSession } from "@/lib/supplier-portal";
 import { toneStyle } from "@/lib/tone";
 import { RequestItem, SupplierAlerts, SupplierBadge } from "./SupplierUi";
@@ -23,7 +23,7 @@ export function SupplierHomeView({ home, session }: { home: SupplierHome; sessio
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <TintTile icon={ClipboardList} label="Solicitudes por responder" value={kpis.pending} note={kpis.overdue ? `${kpis.overdue} fuera de plazo · responde en 24 h` : kpis.alternatives ? `${kpis.alternatives} con alternativa en revisión` : "Responde en máximo 24 h"} info="Servicios que la agencia te solicitó y aún esperan tu confirmación o rechazo. Las que tienen una alternativa tuya en revisión se cuentan aparte en la nota." />
-        <TintTile icon={CalendarCheck2} label="Servicios próximos 7 días" value={kpis.upcoming} note={`${kpis.upcoming_pax} pasajeros`} info="Servicios confirmados o en curso con fecha entre hoy y los próximos 7 días." />
+        <TintTile icon={CalendarCheck2} label="Servicios próximos 7 días" value={kpis.upcoming} note={plural(kpis.upcoming_pax, "pasajero", "pasajeros")} info="Servicios confirmados o en curso con fecha entre hoy y los próximos 7 días." />
         <TintTile icon={Wallet} label="Por cobrar a la agencia" value={<MoneyLines values={kpis.receivable} empty="Sin saldo" />} note="Saldo por moneda, sin conversión" info="Saldo pendiente de las cuentas por pagar que la agencia registró a tu nombre." />
         <TintTile icon={Siren} label="Incidencias abiertas" value={kpis.open_incidents} note={kpis.open_incidents ? "Requieren seguimiento" : "Sin pendientes"} info="Incidencias abiertas o en proceso vinculadas a tus servicios o reportadas por tu empresa." />
       </section>

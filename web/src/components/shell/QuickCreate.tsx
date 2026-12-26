@@ -8,7 +8,7 @@ import { useMe } from "./SessionProvider";
 import { useWorkspace } from "./Workspace";
 
 const OPTIONS: { label: string; href: string; permission: string; icon: LucideIcon; tone: Tone }[] = [
-  { label: "Lead", href: "/crm/leads/nuevo", permission: "crm.leads.manage", icon: Funnel, tone: "info" },
+  { label: "Consulta", href: "/crm/leads/nuevo", permission: "crm.leads.manage", icon: Funnel, tone: "info" },
   { label: "Oportunidad", href: "/crm/oportunidades/nueva", permission: "crm.opportunities.manage", icon: Target, tone: "violet" },
   { label: "Cliente", href: "/crm/clientes/nuevo", permission: "crm.clients.manage", icon: UserRound, tone: "t1" },
   { label: "Cotización", href: "/cotizaciones/nueva", permission: "quotes.create", icon: FileText, tone: "t3" },

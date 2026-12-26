@@ -224,9 +224,9 @@ export function PaymentsTable({ data }: { data: PaymentsOverview }) {
         const validable = row.status === "pendiente" || (row.kind !== "reembolso" && row.status === "confirmado" && row.apply_to.length > 0);
         const revertible = (row.status === "confirmado" || row.status === "aplicado") && !row.gateway_refund_ref;
         return (
-          <RowActions>
+          <RowActions main={can.validate && validable && <ConfirmPaymentAction row={row} />}>
             <RowIcon tone="view" label="Ver pago" href={`/finanzas/pagos/${row.code}`} />
-            {can.validate && (validable ? <ConfirmPaymentAction row={row} /> : <RowIcon tone="edit" label="Validar" icon={<CircleCheck size={15} />} disabledHint="Solo se validan pagos pendientes" />)}
+            {can.validate && !validable && <RowIcon tone="edit" label="Validar" icon={<CircleCheck size={15} />} disabledHint="Solo se validan pagos pendientes" />}
             {can.validate && row.kind === "reembolso" && row.status === "pendiente" && row.gateway_refund.length > 0 && <GatewayRefundAction row={row} />}
             {can.validate && row.status === "rechazado" && <RetryPaymentAction code={row.code} lockVersion={row.lock_version} retries={row.retries} summary={paymentSummary(row)} />}
             {can.validate && row.status === "pendiente" && <ReasonStep row={row} step="payment_reject" label="Rechazar" title="Rechazar pago" description="La cuota se mantiene con su saldo y el pago queda como rechazado." submitLabel="Rechazar pago" icon={<CircleX size={15} />} tone="delete" />}

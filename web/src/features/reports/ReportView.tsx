@@ -34,14 +34,14 @@ const TONES: Tone[] = ["t1", "t3", "t4", "violet", "t2"];
 const REPORT_ICON: Record<string, LucideIcon> = { comercial: Briefcase, campanas: Megaphone, cotizaciones: FileText, reservas: Plane, operaciones: Layers, finanzas: Wallet, proveedores: Truck, clientes: UsersRound };
 
 const SOURCES: Record<string, string> = {
-  "comercial.leads": "Leads creados en el periodo, sin contar los duplicados descartados.",
-  "comercial.conversion": "Leads convertidos en cliente y oportunidad entre los leads válidos del periodo.",
+  "comercial.leads": "Consultas creadas en el periodo, sin contar las duplicadas descartadas.",
+  "comercial.conversion": "Consultas convertidas en cliente y oportunidad entre las consultas válidas del periodo.",
   "comercial.pipeline": "Monto de las oportunidades abiertas (calificación, descubrimiento, cotización y negociación) creadas en el periodo.",
   "comercial.win_rate": "Oportunidades ganadas entre las ya decididas (ganadas más perdidas).",
   "comercial.ticket": "Ventas confirmadas en soles divididas entre el número de reservas.",
-  "campanas.attributed": "Leads del periodo, sin duplicados, que llegaron con fuente, medio o campaña desde el sitio, el widget, el chat o la API.",
-  "campanas.campaigns": "Campañas distintas que trajeron al menos un lead en el periodo, según su último contacto.",
-  "campanas.conversion": "Leads del periodo cuya oportunidad terminó en una reserva vendida, entre todos los leads del periodo.",
+  "campanas.attributed": "Consultas del periodo, sin duplicados, que llegaron con fuente, medio o campaña desde el sitio, el widget, el chat o la API.",
+  "campanas.campaigns": "Campañas distintas que trajeron al menos una consulta en el periodo, según su último contacto.",
+  "campanas.conversion": "Consultas del periodo cuya oportunidad terminó en una reserva vendida, entre todas las consultas del periodo.",
   "campanas.ticket": "Ingreso de las reservas vendidas del periodo, en soles al tipo de cambio de cada reserva, dividido entre su número.",
   "campanas.revenue": "Ingreso de las reservas vendidas del periodo cuyo último contacto trae campaña; las canceladas no suman.",
   "cotizaciones.issued": "Cotizaciones creadas en el periodo; el detalle suma sus versiones.",
@@ -147,7 +147,7 @@ function Actions({ report }: { report: ReportPayload }) {
           <>
             <Hidden report={report} />
             <ChoiceGroup label="Formato" name="format" options={[{ value: "XLSX", label: "Excel" }, { value: "PDF", label: "PDF" }, { value: "CSV", label: "CSV" }]} defaultValue="XLSX" />
-            <ChoiceGroup label="Alcance" name="scope" options={[{ value: "filtered", label: "Con los filtros" }, { value: "detailed", label: "Detallado" }]} defaultValue="filtered" hint="Excel incluye una hoja por gráfico; PDF, los KPIs, los gráficos y la tabla." />
+            <ChoiceGroup label="Alcance" name="scope" options={[{ value: "filtered", label: "Con los filtros" }, { value: "detailed", label: "Detallado" }]} defaultValue="filtered" hint="Excel incluye una hoja por gráfico; PDF, los indicadores, los gráficos y la tabla." />
           </>
         )}
       </PanelAction>
@@ -223,7 +223,7 @@ export function ReportView({ report }: { report: ReportPayload }) {
       {(report.scope === "own" || report.variant === "contable") && (
         <p className="flex items-center gap-2 rounded-[12px] bg-accent/5 px-3.5 py-2.5 text-[12.5px] text-fg-2">
           <ShieldCheck size={15} className="flex-none text-accent" />
-          {report.scope === "own" ? "Ves solo tu cartera: tus leads, oportunidades, cotizaciones, reservas y clientes." : "Vista contable: sin costos, utilidad ni margen, que requieren el permiso de rentabilidad."}
+          {report.scope === "own" ? "Ves solo tu cartera: tus consultas, oportunidades, cotizaciones, reservas y clientes." : "Vista contable: sin costos, utilidad ni margen, que requieren el permiso de rentabilidad."}
         </p>
       )}
       <KpiGrid columns={report.kpis.length > 4 ? 3 : 4}>

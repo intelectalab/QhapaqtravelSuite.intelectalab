@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { RISE, rise } from "@/features/portal/PortalUi";
 import { cn } from "@/lib/cn";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, plural } from "@/lib/format";
 import { dayDistance, deadlineLabel, scheduleLabel, supplierStatus, type SupplierAlert, type SupplierRequest, type SupplierScope } from "@/lib/supplier-portal";
 import { toneStyle, type Tone } from "@/lib/tone";
 
@@ -36,7 +36,7 @@ export function RequestItem({ row, index, showDeadline = false }: { row: Supplie
         <span className="min-w-0 flex-1">
           <b className="block truncate text-[13.5px] font-semibold">{row.service}</b>
           <span className="block truncate text-[12.5px] text-fg-3">
-            {row.holder} · {row.pax} pax · {formatDate(row.date)} · {scheduleLabel(row)}
+            {row.holder} · {plural(row.pax, "pasajero", "pasajeros")} · {formatDate(row.date)} · {scheduleLabel(row)}
           </span>
           {deadline && <span className={cn("mt-0.5 flex items-center gap-1 text-[12px] font-medium", row.overdue ? "text-bad" : "text-warn")}><TimerReset size={13} /> {deadline}</span>}
         </span>
@@ -80,7 +80,7 @@ export function SupplierAlerts({ alerts }: { alerts: SupplierAlert[] }) {
 export function PaxLine({ pax, rooms, nights }: { pax: number; rooms: number | null; nights: number | null }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[12.5px] text-fg-2">
-      <Users size={13} /> {pax} pax
+      <Users size={13} /> {plural(pax, "pasajero", "pasajeros")}
       {rooms ? ` · ${rooms} hab.` : ""}
       {nights ? ` · ${nights} ${nights === 1 ? "noche" : "noches"}` : ""}
     </span>

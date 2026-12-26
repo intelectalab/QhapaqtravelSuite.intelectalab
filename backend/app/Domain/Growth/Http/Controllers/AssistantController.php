@@ -24,7 +24,7 @@ final class AssistantController
         ], [
             'kind.*' => 'Elige qué quieres que prepare el asistente.',
             'prompt.*' => 'Describe el pedido en 8 a 4000 caracteres.',
-            'source_type.*' => 'Indica si el pedido viene de una cotización, un lead o una conversación.',
+            'source_type.*' => 'Indica si el pedido viene de una cotización, una consulta o una conversación.',
             'source_code.*' => 'Indica el código del registro de origen.',
         ]);
 
@@ -54,7 +54,7 @@ final class AssistantController
             'source_type' => ['required', Rule::in(array_keys(AssistantWorkflow::SOURCES))],
             'source_code' => ['required', 'string', 'max:40'],
         ], [
-            'source_type.*' => 'Indica si el contexto es una cotización, un lead o una conversación.',
+            'source_type.*' => 'Indica si el contexto es una cotización, una consulta o una conversación.',
             'source_code.*' => 'Indica el código del registro.',
         ]);
 

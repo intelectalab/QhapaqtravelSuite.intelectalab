@@ -14,7 +14,7 @@ import { toast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 import { formatDate, shortName } from "@/lib/format";
 import type { Advisor, LeadDetail } from "@/lib/leads";
-import { statusLabel } from "@/lib/tone";
+import { leadStatusLabel } from "@/lib/leads";
 
 type Field = "owner_id" | "status" | "travel_date" | "pax";
 
@@ -64,7 +64,7 @@ export function LeadInlineFields({ lead, advisors, editable }: { lead: LeadDetai
       }
       if (result.conflict) {
         setVersion(result.conflict.lockVersion);
-        setConflict({ field, wanted: value, message: result.message ?? "Alguien cambió este lead mientras lo veías.", current: result.conflict.value, lockVersion: result.conflict.lockVersion });
+        setConflict({ field, wanted: value, message: result.message ?? "Alguien cambió esta consulta mientras la veías.", current: result.conflict.value, lockVersion: result.conflict.lockVersion });
         return;
       }
       if (field === "pax") setPax(Number(values.pax ?? 0));
@@ -94,7 +94,7 @@ export function LeadInlineFields({ lead, advisors, editable }: { lead: LeadDetai
       <TintCardTitle
         icon={Flag}
         title="Lo que más cambia"
-        aside={<InfoTip label="Cómo funciona">Cada cambio se guarda al momento, sin abrir el panel. Si otra persona cambió el lead mientras lo veías, te mostramos el valor que quedó para que decidas. El resto de los datos se edita con Editar.</InfoTip>}
+        aside={<InfoTip label="Cómo funciona">Cada cambio se guarda al momento, sin abrir el panel. Si otra persona cambió la consulta mientras la veías, te mostramos el valor que quedó para que decidas. El resto de los datos se edita con Editar.</InfoTip>}
       />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Cell icon={<UserRound size={15} />} label="Responsable" busy={saving === "owner_id"} error={error?.field === "owner_id" ? error.message : null}>
@@ -121,9 +121,9 @@ export function LeadInlineFields({ lead, advisors, editable }: { lead: LeadDetai
         </Cell>
         <Cell icon={<Flag size={15} />} label="Estado" busy={saving === "status"} error={error?.field === "status" ? error.message : null}>
           {canManage ? (
-            <Select value={String(values.status ?? "")} onChange={(value) => value && value !== values.status && save("status", value)} options={STATUSES.map((status) => ({ value: status, label: statusLabel(status) }))} ariaLabel="Estado" testId="inline:status" />
+            <Select value={String(values.status ?? "")} onChange={(value) => value && value !== values.status && save("status", value)} options={STATUSES.map((status) => ({ value: status, label: leadStatusLabel(status) }))} ariaLabel="Estado" testId="inline:status" />
           ) : (
-            <p className="text-[14px] font-semibold">{statusLabel(String(values.status))}</p>
+            <p className="text-[14px] font-semibold">{leadStatusLabel(String(values.status))}</p>
           )}
         </Cell>
         <Cell icon={<CalendarDays size={15} />} label="Fecha de viaje" busy={saving === "travel_date"} error={error?.field === "travel_date" ? error.message : null}>

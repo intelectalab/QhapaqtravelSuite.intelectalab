@@ -98,23 +98,18 @@ function ToggleAction({ template }: { template: WhatsappTemplate }) {
     <form action={run} className="contents">
       <input type="hidden" name="id" value={template.id} />
       <input type="hidden" name="step" value={paused ? "reanudar" : "pausar"} />
-      <button type="submit" disabled={pending} title={state.message ?? (paused ? "Reanudar plantilla" : "Pausar plantilla")} aria-label={paused ? "Reanudar plantilla" : "Pausar plantilla"} className="grid h-8 w-8 place-items-center rounded-[9px] bg-surface-2 text-fg-2 transition hover:-translate-y-0.5">
-        {paused ? <Play size={15} /> : <Pause size={15} />}
-      </button>
+      <RowIcon tone="neutral" submit pending={pending} notice={state.message} label={paused ? "Reanudar plantilla" : "Pausar plantilla"} icon={paused ? <Play size={15} /> : <Pause size={15} />} />
     </form>
   );
 }
 
 function SubmitDraftAction({ template }: { template: WhatsappTemplate }) {
   const [state, run, pending] = useActionState(whatsappTemplateStep, initial);
-  if (template.status !== "borrador") return null;
   return (
     <form action={run} className="contents">
       <input type="hidden" name="id" value={template.id} />
       <input type="hidden" name="step" value="enviar" />
-      <button type="submit" disabled={pending} title={state.message ?? "Enviar a revisión de Meta"} aria-label="Enviar a revisión de Meta" data-testid={`wa-template-submit:${template.name}`} className="grid h-8 w-8 place-items-center rounded-[9px] bg-surface-2 text-fg-2 transition hover:-translate-y-0.5 hover:text-accent">
-        <Send size={15} />
-      </button>
+      <RowIcon tone="neutral" submit pending={pending} notice={state.message} label="Enviar a revisión de Meta" icon={<Send size={15} />} testId={`wa-template-submit:${template.name}`} />
     </form>
   );
 }
@@ -148,7 +143,7 @@ export function WhatsappBoard({ overview }: { overview: WhatsappOverview }) {
         searchText={(template) => `${template.name} ${template.body} ${template.purpose_label}`}
         searchPlaceholder="Buscar por nombre o texto"
         metrics={[
-          { id: "aprobada", label: "Aprobadas", icon: <CircleCheck size={19} />, note: `de ${kpis.total} plantillas · ${account ? `${account.phone ?? account.name}${account.mode ? ` (${account.mode})` : ""}` : "número sin conectar"}`, info: <p>Plantillas que Meta aprobó; son las únicas que se pueden enviar fuera de la ventana de 24 horas. La nota muestra la cuenta de WhatsApp Business registrada en la bandeja omnicanal (en modo de prueba los envíos se simulan).</p>, matches: (template) => template.status === "aprobada" },
+          { id: "aprobada", label: "Aprobadas", icon: <CircleCheck size={19} />, note: `de ${kpis.total} plantillas · ${account ? `${account.phone ?? account.name}${account.mode ? ` (${account.mode})` : ""}` : "número sin conectar"}`, info: <p>Plantillas que Meta aprobó; son las únicas que se pueden enviar fuera de la ventana de 24 horas. La nota muestra la cuenta de WhatsApp Business registrada en Mensajes (en modo de prueba los envíos se simulan).</p>, matches: (template) => template.status === "aprobada" },
           { id: "enviada", label: "En revisión", icon: <Clock3 size={19} />, info: <p>Plantillas enviadas a Meta, nuevas o editadas, que esperan respuesta.</p>, matches: (template) => template.status === "enviada" },
           { id: "borrador", label: "Borradores", icon: <FilePen size={19} />, info: <p>Plantillas que aún no se enviaron a Meta, como las de avisos al equipo. Envíalas a revisión con el botón de enviar de cada fila.</p>, matches: (template) => template.status === "borrador" },
           { id: "rechazada", label: "Rechazadas", icon: <XCircle size={19} />, info: <p>Plantillas que Meta rechazó; edita el texto para volver a enviarlas.</p>, matches: (template) => template.status === "rechazada" },
@@ -215,11 +210,10 @@ export function WhatsappBoard({ overview }: { overview: WhatsappOverview }) {
             header: "",
             align: "right",
             cell: (template) => (
-              <RowActions>
-                <SubmitDraftAction template={template} />
-                <ToggleAction template={template} />
-                <ReviewAction template={template} />
+              <RowActions main={template.status === "borrador" && <SubmitDraftAction template={template} />}>
                 <TemplateForm overview={overview} template={template} />
+                <ReviewAction template={template} />
+                <ToggleAction template={template} />
               </RowActions>
             ),
           },

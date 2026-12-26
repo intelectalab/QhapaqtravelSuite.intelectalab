@@ -20,7 +20,7 @@ it('JOB-23 avisa a Operaciones de las fechas de cupo con release en 3 días o me
     expect($day)->not->toBeNull();
     withinTenant(tenantA(), fn () => DB::table('catalog_allotment_days')->where('id', $day->id)->update(['release_deadline' => BUSINESS_TODAY, 'retained_at' => null, 'blocked_qty' => 10, 'released_qty' => 0, 'used_qty' => 0, 'pending_qty' => 0]));
 
-    expect(runAlertJob(new ReleaseDueAlerts))->toContain('release próximo')
+    expect(runAlertJob(new ReleaseDueAlerts))->toContain('devolución próxima')
         ->and(withinTenant(tenantA(), fn () => DB::table('notif_messages')->where('event_code', 'cupo.release_proximo')->where('source_id', $day->allotment)->exists()))->toBeTrue();
 });
 

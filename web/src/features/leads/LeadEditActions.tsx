@@ -22,7 +22,7 @@ export function LeadEditAction({ lead, catalogs, advisors, defaultOpen = false }
       icon={<Pencil size={16} />}
       formId="lead-edit"
       defaultOpen={defaultOpen}
-      title="Editar lead"
+      title="Editar consulta"
       description={`${lead.name} · ${lead.code}`}
       submitLabel="Guardar cambios"
       action={updateLead}
@@ -50,8 +50,8 @@ export function LeadAssignAction({ lead, advisors }: { lead: LeadDetail; advisor
       label={lead.owner_id ? "Reasignar" : "Asignar"}
       icon={<UserRoundCog size={16} />}
       formId="lead-assign"
-      title={lead.owner_id ? "Reasignar lead" : "Asignar lead"}
-      description={lead.owner ? `Hoy lo atiende ${lead.owner.name}. Sus actividades pendientes pasan al nuevo asesor.` : "Elige quién lo atenderá."}
+      title={lead.owner_id ? "Reasignar consulta" : "Asignar consulta"}
+      description={lead.owner ? `Hoy la atiende ${lead.owner.name}. Sus actividades pendientes pasan al nuevo asesor.` : "Elige quién la atenderá."}
       submitLabel={lead.owner_id ? "Reasignar" : "Asignar"}
       action={assignLead}
       initial={initial}
@@ -78,7 +78,7 @@ export function LeadDiscardAction({ lead, catalogs, iconOnly = false }: { lead: 
       icon={<CircleSlash size={16} />}
       variant="ghost"
       formId={`lead-discard-${lead.code}`}
-      title="Descartar lead"
+      title="Descartar consulta"
       description={`${lead.name}. No se borra: queda en el historial con su motivo.`}
       submitLabel="Descartar"
       action={discardLead}

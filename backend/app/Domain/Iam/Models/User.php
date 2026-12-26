@@ -28,7 +28,7 @@ final class User extends Authenticatable
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'preferences'];
 
     protected function casts(): array
     {
@@ -36,6 +36,7 @@ final class User extends Authenticatable
             'password' => 'hashed',
             'mfa_enabled' => 'boolean',
             'mfa_required' => 'boolean',
+            'preferences' => 'array',
             'last_login_at' => 'immutable_datetime',
             'invited_at' => 'immutable_datetime',
             'deactivated_at' => 'immutable_datetime',

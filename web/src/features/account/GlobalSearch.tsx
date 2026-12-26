@@ -18,6 +18,7 @@ const NO_SCREENS: SearchScreen[] = [];
 export interface SearchScreen {
   href: string;
   label: string;
+  also?: string;
   group: string;
 }
 
@@ -25,10 +26,10 @@ const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u0
 
 function screenHits(screens: SearchScreen[], term: string): SearchHit[] {
   const wanted = normalize(term);
-  return screens.filter((screen) => normalize(`${screen.label} ${screen.group}`).includes(wanted)).slice(0, 5).map((screen) => ({ type: "screen", type_label: "Pantallas", code: screen.group, title: screen.label, subtitle: null, href: screen.href }));
+  return screens.filter((screen) => normalize(`${screen.label} ${screen.also ?? ""} ${screen.group}`).includes(wanted)).slice(0, 5).map((screen) => ({ type: "screen", type_label: "Pantallas", code: screen.group, title: screen.label, subtitle: null, href: screen.href }));
 }
 
-export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCREENS, title = "Buscar en la agencia", description = "Busca pantallas del menú, clientes, leads, oportunidades, cotizaciones, reservas, productos, proveedores, órdenes y artículos de ayuda por código, nombre o pregunta.", placeholder = "Código, nombre, correo, documento o pregunta", helpCenter }: { hint: string; search?: (term: string, path?: string) => Promise<SearchResult>; screens?: SearchScreen[]; title?: string; description?: string; placeholder?: string; helpCenter?: string }) {
+export function GlobalSearch({ hint, search = searchEverything, screens = NO_SCREENS, title = "Buscar en la agencia", description = "Busca pantallas del menú, clientes, consultas, oportunidades, cotizaciones, reservas, productos, proveedores, órdenes y artículos de ayuda por código, nombre o pregunta.", placeholder = "Código, nombre, correo, documento o pregunta", helpCenter }: { hint: string; search?: (term: string, path?: string) => Promise<SearchResult>; screens?: SearchScreen[]; title?: string; description?: string; placeholder?: string; helpCenter?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);

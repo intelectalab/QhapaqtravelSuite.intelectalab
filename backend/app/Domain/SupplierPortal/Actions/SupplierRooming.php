@@ -21,12 +21,12 @@ final class SupplierRooming
             $list = $this->current($account, $id, $version);
 
             if ($list->hotel_ack_at !== null) {
-                throw ApiException::conflict('SUP-BR-20', 'Ya acusó recibo de esta rooming list.');
+                throw ApiException::conflict('SUP-BR-20', 'Ya acusó recibo de esta lista de habitaciones.');
             }
 
             DB::table('ops_rooming_lists')->where('id', $list->id)->update(['hotel_ack_at' => now(), 'hotel_ack_by' => $account->user->getKey(), 'updated_by' => $account->user->getKey()]);
             $this->audit->log('Rooming list', $list->reservation_code, 'acuse_recibo_hotel', null, $account->provider->name);
-            $this->notices->toOperations('rooming.recibida', "{$account->provider->name} acusó recibo de la rooming list {$list->reservation_code}", null, 'ops_rooming_list', $list->id, $list->reservation_id, $this->coordinator($list->reservation_id));
+            $this->notices->toOperations('rooming.recibida', "{$account->provider->name} acusó recibo de la lista de habitaciones {$list->reservation_code}", null, 'ops_rooming_list', $list->id, $list->reservation_id, $this->coordinator($list->reservation_id));
         });
     }
 
@@ -36,7 +36,7 @@ final class SupplierRooming
             $list = $this->current($account, $id, $version);
 
             if ($list->hotel_confirmed_at !== null) {
-                throw ApiException::conflict('SUP-BR-21', 'Ya confirmó las habitaciones de esta rooming list.');
+                throw ApiException::conflict('SUP-BR-21', 'Ya confirmó las habitaciones de esta lista de habitaciones.');
             }
 
             $confirmed = DB::table('ops_rooming_rooms')->where('rooming_list_id', $list->id)->where('status', '<>', 'observada')->update(['status' => 'confirmada', 'updated_by' => $account->user->getKey(), 'updated_at' => now()]);
@@ -48,7 +48,7 @@ final class SupplierRooming
                 'updated_by' => $account->user->getKey(),
             ]);
             $this->audit->log('Rooming list', $list->reservation_code, 'confirmacion_hotel', null, "{$confirmed} hab. confirmadas");
-            $this->notices->toOperations('rooming.confirmada', "{$account->provider->name} confirmó la rooming list {$list->reservation_code}", "{$confirmed} habitaciones confirmadas.", 'ops_rooming_list', $list->id, $list->reservation_id, $this->coordinator($list->reservation_id));
+            $this->notices->toOperations('rooming.confirmada', "{$account->provider->name} confirmó la lista de habitaciones {$list->reservation_code}", "{$confirmed} habitaciones confirmadas.", 'ops_rooming_list', $list->id, $list->reservation_id, $this->coordinator($list->reservation_id));
 
             return $confirmed;
         });
@@ -93,11 +93,11 @@ final class SupplierRooming
         $list = $account->roomingList($id);
 
         if ($version !== null) {
-            IfMatch::assertMatches($version, (int) $list->lock_version, 'La rooming list');
+            IfMatch::assertMatches($version, (int) $list->lock_version, 'La lista de habitaciones');
         }
 
         if ($list->status === 'modificada') {
-            throw ApiException::conflict('SUP-BR-20', 'La agencia está modificando esta rooming list. Espere el reenvío para responder.');
+            throw ApiException::conflict('SUP-BR-20', 'La agencia está modificando esta lista de habitaciones. Espere el reenvío para responder.');
         }
 
         return $list;

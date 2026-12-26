@@ -16,4 +16,4 @@ export const getDepartures = cache(async () => {
 
 export const getRates = cache(async () => getResource<RatesOverview>("/catalog/rates", "No pudimos cargar las tarifas."));
 
-export const getPricing = cache(async () => getResource<PricingOverview>("/catalog/price-rules", "No pudimos cargar las reglas de pricing."));
+export const getPricing = cache(async () => getResource<PricingOverview>("/catalog/price-rules", "No pudimos cargar las reglas de precio."));

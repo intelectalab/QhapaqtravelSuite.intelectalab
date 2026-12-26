@@ -23,11 +23,11 @@ final class ExpireAvailabilityHolds extends TenantJob
         $orders = $this->expireOrders($audit);
 
         if ($holds + $inventory + $orders === 0) {
-            return 'Sin holds ni pedidos vencidos';
+            return 'Sin cupos separados ni pedidos vencidos';
         }
 
         return implode(' · ', array_filter([
-            $holds + $inventory > 0 ? self::plural($holds + $inventory, 'hold expirado', 'holds expirados') : null,
+            $holds + $inventory > 0 ? self::plural($holds + $inventory, 'separación vencida', 'separaciones vencidas') : null,
             $orders > 0 ? self::plural($orders, 'pedido web vencido', 'pedidos web vencidos') : null,
         ]));
     }

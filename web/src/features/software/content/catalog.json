@@ -1,0 +1,2412 @@
+{
+  "tokens": {
+    "producto": "El nombre del producto",
+    "asistente": "El nombre del asistente",
+    "razon_social": "La razón social",
+    "dias": "Días de prueba",
+    "precio_desde": "Precio del plan más económico",
+    "ahorro": "Ahorro máximo por pago anual",
+    "precios_anuales": "Precio anual de cada plan",
+    "plan_entrada": "Frase con el plan más económico",
+    "sin_limite": "Frase con el plan sin límite de usuarios",
+    "adicionales": "Lista de adicionales",
+    "reglas": "Cantidad de reglas de reserva"
+  },
+  "photos": [
+    {
+      "key": "cover",
+      "file": "/fotos/portada.jpg",
+      "label": "Asesora con mapa",
+      "alt": "Asesora de una agencia mostrando un mapa del Perú a una pareja de viajeros"
+    },
+    {
+      "key": "boarding",
+      "file": "/fotos/abordaje.jpg",
+      "label": "Abordaje de madrugada",
+      "alt": "Pasajeros subiendo de madrugada a la van de la agencia"
+    },
+    {
+      "key": "advisor",
+      "file": "/fotos/asesora.jpg",
+      "label": "Asesora en su oficina",
+      "alt": "Asesora de viajes sonriendo en su oficina"
+    },
+    {
+      "key": "desk",
+      "file": "/fotos/mostrador.jpg",
+      "label": "Mostrador con mapa",
+      "alt": "Mesa de una agencia con un mapa y folletos de paquetes"
+    },
+    {
+      "key": "guide",
+      "file": "/fotos/guia.jpg",
+      "label": "Guía con su grupo",
+      "alt": "Guía recibiendo a su grupo en la plaza de Cusco"
+    },
+    {
+      "key": "closing",
+      "file": "/fotos/cierre.jpg",
+      "label": "Franja de cierre",
+      "alt": ""
+    },
+    {
+      "key": "paracas",
+      "file": "/fotos/paracas.jpg",
+      "label": "Paracas",
+      "alt": "Acantilado y mar de Paracas"
+    },
+    {
+      "key": "huaraz",
+      "file": "/fotos/huaraz.jpg",
+      "label": "Huaraz",
+      "alt": "Laguna turquesa y nevados de Huaraz"
+    },
+    {
+      "key": "cusco",
+      "file": "/fotos/cusco.jpg",
+      "label": "Cusco",
+      "alt": "Iglesia colonial en la plaza de Cusco"
+    },
+    {
+      "key": "lunahuana",
+      "file": "/fotos/lunahuana.jpg",
+      "label": "Lunahuaná",
+      "alt": "Río y valle verde de Lunahuaná"
+    },
+    {
+      "key": "huacachina",
+      "file": "/fotos/huacachina.jpg",
+      "label": "Ica y Huacachina",
+      "alt": "Dunas de Ica y Huacachina"
+    },
+    {
+      "key": "oxapampa",
+      "file": "/fotos/oxapampa.jpg",
+      "label": "Oxapampa",
+      "alt": "Bosque con neblina en Oxapampa"
+    }
+  ],
+  "pages": [
+    {
+      "key": "general",
+      "label": "General",
+      "path": "/",
+      "hint": "El menú, la franja de cierre y el pie que comparten todas las páginas.",
+      "sections": [
+        {
+          "key": "menu",
+          "label": "Menú y botones de acceso",
+          "hint": "Los nombres del menú superior. El destino de cada enlace no cambia.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "funciones",
+              "label": "Funciones",
+              "type": "text",
+              "max": 24,
+              "default": "Funciones"
+            },
+            {
+              "key": "planes",
+              "label": "Planes",
+              "type": "text",
+              "max": 24,
+              "default": "Planes"
+            },
+            {
+              "key": "agencias",
+              "label": "Agencias",
+              "type": "text",
+              "max": 24,
+              "default": "Agencias"
+            },
+            {
+              "key": "blog",
+              "label": "Blog",
+              "type": "text",
+              "max": 24,
+              "default": "Blog"
+            },
+            {
+              "key": "contacto",
+              "label": "Contacto",
+              "type": "text",
+              "max": 24,
+              "default": "Contacto"
+            },
+            {
+              "key": "ingresar",
+              "label": "Botón de ingreso",
+              "type": "text",
+              "max": 24,
+              "default": "Ingresar"
+            },
+            {
+              "key": "panel",
+              "label": "Botón con la sesión abierta",
+              "type": "text",
+              "max": 24,
+              "default": "Ir a mi panel"
+            },
+            {
+              "key": "probar",
+              "label": "Botón de prueba",
+              "type": "text",
+              "max": 24,
+              "default": "Probar gratis"
+            }
+          ]
+        },
+        {
+          "key": "cierre",
+          "label": "Franja azul de cierre",
+          "hint": "Se repite al final de Portada, Funciones y Agencias. Planes usa los mismos botones y foto, con su propio texto.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Organiza tu próxima salida en {producto}"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 240,
+              "tokens": [
+                "dias",
+                "precio_desde"
+              ],
+              "fallback": "Pruébalo con tus propios viajes.",
+              "default": "Tienes {dias} días para probarlo con tus propios viajes. Sin tarjeta."
+            },
+            {
+              "key": "boton_prueba",
+              "label": "Botón de prueba",
+              "type": "text",
+              "max": 30,
+              "default": "Empezar prueba"
+            },
+            {
+              "key": "boton_demo",
+              "label": "Botón de demo",
+              "type": "text",
+              "max": 30,
+              "default": "Solicitar demo"
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "closing"
+            }
+          ]
+        },
+        {
+          "key": "pie",
+          "label": "Pie de página",
+          "hint": "El bloque final con la descripción, los enlaces y el boletín.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 200,
+              "default": "Sistema de gestión para agencias de viajes y operadores turísticos del Perú."
+            },
+            {
+              "key": "producto",
+              "label": "Título de la primera columna",
+              "type": "text",
+              "max": 30,
+              "default": "Producto"
+            },
+            {
+              "key": "cuenta",
+              "label": "Título de la segunda columna",
+              "type": "text",
+              "max": 30,
+              "default": "Tu cuenta"
+            },
+            {
+              "key": "prueba",
+              "label": "Enlace de prueba",
+              "type": "text",
+              "max": 30,
+              "default": "Empezar prueba"
+            },
+            {
+              "key": "boletin_titulo",
+              "label": "Título del boletín",
+              "type": "text",
+              "max": 40,
+              "default": "Boletín mensual"
+            },
+            {
+              "key": "boletin_texto",
+              "label": "Texto del boletín",
+              "type": "long",
+              "max": 160,
+              "default": "Consejos de ventas, SUNAT y operación para agencias."
+            }
+          ]
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El resumen del producto que leen Google y los asistentes de IA.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "descripcion",
+              "label": "Descripción del producto",
+              "type": "long",
+              "max": 300,
+              "default": "Software de gestión para agencias de viaje y operadores turísticos del Perú: consultas, cotizaciones, reservas, operación y cobranza en un solo sistema."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "inicio",
+      "label": "Portada",
+      "path": "/",
+      "hint": "La página de entrada, sección por sección.",
+      "tint": 0,
+      "sections": [
+        {
+          "key": "portada",
+          "label": "Encabezado",
+          "hint": "Lo primero que se lee al entrar, junto a la foto principal.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "etiqueta",
+              "label": "Texto pequeño",
+              "type": "text",
+              "max": 60,
+              "default": "Para agencias de viajes y operadores del Perú"
+            },
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Del primer mensaje\nal viaje cobrado."
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 320,
+              "default": "Cotiza full days y paquetes, separa cupos, cobra en soles y coordina cada salida. {producto} reemplaza el cuaderno, el Excel y la búsqueda en WhatsApp."
+            },
+            {
+              "key": "boton",
+              "label": "Botón principal",
+              "type": "text",
+              "max": 36,
+              "tokens": [
+                "dias"
+              ],
+              "fallback": "Probar gratis",
+              "default": "Probar {dias} días gratis"
+            },
+            {
+              "key": "boton_demo",
+              "label": "Botón de demo",
+              "type": "text",
+              "max": 30,
+              "default": "Solicitar demo"
+            },
+            {
+              "key": "nota",
+              "label": "Nota bajo los botones",
+              "type": "text",
+              "max": 120,
+              "tokens": [
+                "dias",
+                "precio_desde"
+              ],
+              "fallback": "Sin tarjeta para empezar.",
+              "default": "Sin tarjeta para empezar. Planes desde {precio_desde} al mes + IGV."
+            },
+            {
+              "key": "recorrido",
+              "label": "Enlace al recorrido",
+              "type": "text",
+              "max": 40,
+              "default": "Ver recorrido de 2 min"
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "cover"
+            }
+          ]
+        },
+        {
+          "key": "salidas",
+          "label": "Salidas de la semana",
+          "hint": "La tabla de ejemplo bajo el encabezado.",
+          "hideable": true,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "text",
+              "max": 50,
+              "default": "Salidas de la semana"
+            },
+            {
+              "key": "resumen",
+              "label": "Resumen",
+              "type": "text",
+              "max": 70,
+              "hint": "Debe coincidir con la suma de las filas.",
+              "default": "95 pasajeros, S/ 7 200 por cobrar"
+            },
+            {
+              "key": "nota",
+              "label": "Nota al pie",
+              "type": "text",
+              "max": 60,
+              "default": "Ejemplo con datos de muestra"
+            },
+            {
+              "key": "filas",
+              "label": "Salidas",
+              "type": "list",
+              "item": "salida",
+              "min": 2,
+              "max": 8,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "trip",
+                  "label": "Viaje",
+                  "type": "text",
+                  "max": 40,
+                  "default": ""
+                },
+                {
+                  "key": "leaves",
+                  "label": "Sale",
+                  "type": "text",
+                  "max": 30,
+                  "default": ""
+                },
+                {
+                  "key": "taken",
+                  "label": "Vendidos",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "default": 0
+                },
+                {
+                  "key": "seats",
+                  "label": "Asientos",
+                  "type": "number",
+                  "min": 1,
+                  "max": 60,
+                  "default": 0
+                },
+                {
+                  "key": "due",
+                  "label": "Por cobrar",
+                  "type": "text",
+                  "max": 20,
+                  "default": ""
+                },
+                {
+                  "key": "status",
+                  "label": "Cómo va",
+                  "type": "text",
+                  "max": 34,
+                  "default": ""
+                },
+                {
+                  "key": "ready",
+                  "label": "En verde (lista)",
+                  "type": "switch",
+                  "default": false
+                }
+              ],
+              "default": [
+                {
+                  "trip": "Full day Paracas",
+                  "leaves": "Sábado, 04:30",
+                  "taken": 28,
+                  "seats": 30,
+                  "due": "S/ 840",
+                  "status": "Lista para salir",
+                  "ready": true
+                },
+                {
+                  "trip": "Lunahuaná",
+                  "leaves": "Domingo, 05:00",
+                  "taken": 15,
+                  "seats": 20,
+                  "due": "S/ 450",
+                  "status": "Falta asignar guía",
+                  "ready": false
+                },
+                {
+                  "trip": "Huaraz, 3 días",
+                  "leaves": "Martes, 22:00",
+                  "taken": 22,
+                  "seats": 25,
+                  "due": "S/ 3 300",
+                  "status": "Lista para salir",
+                  "ready": true
+                },
+                {
+                  "trip": "Oxapampa, 4 días",
+                  "leaves": "Miércoles, 21:30",
+                  "taken": 12,
+                  "seats": 30,
+                  "due": "S/ 1 920",
+                  "status": "Faltan 3 para el mínimo",
+                  "ready": false
+                },
+                {
+                  "trip": "Ica y Huacachina",
+                  "leaves": "Jueves, 05:30",
+                  "taken": 18,
+                  "seats": 20,
+                  "due": "S/ 690",
+                  "status": "Lista para salir",
+                  "ready": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mensaje",
+          "label": "Del mensaje a la reserva",
+          "hint": "El ejemplo del WhatsApp que se convierte en reserva.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Un mensaje se convierte en una reserva"
+            },
+            {
+              "key": "canal",
+              "label": "Canal y hora",
+              "type": "text",
+              "max": 40,
+              "default": "WhatsApp, 10:42"
+            },
+            {
+              "key": "mensaje",
+              "label": "Mensaje del cliente",
+              "type": "long",
+              "max": 160,
+              "default": "Hola, ¿cuánto sale Paracas para este domingo? Somos 4"
+            },
+            {
+              "key": "reserva",
+              "label": "Título de la reserva",
+              "type": "text",
+              "max": 50,
+              "default": "Reserva de Rosa Quispe"
+            },
+            {
+              "key": "estado",
+              "label": "Estado",
+              "type": "text",
+              "max": 30,
+              "default": "Cupos separados"
+            },
+            {
+              "key": "datos",
+              "label": "Datos de la reserva",
+              "type": "list",
+              "item": "dato",
+              "min": 2,
+              "max": 8,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "label",
+                  "label": "Dato",
+                  "type": "text",
+                  "max": 24,
+                  "default": ""
+                },
+                {
+                  "key": "value",
+                  "label": "Valor",
+                  "type": "text",
+                  "max": 34,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "label": "Salida",
+                  "value": "Paracas, domingo"
+                },
+                {
+                  "label": "Pasajeros",
+                  "value": "4 de 30 asientos"
+                },
+                {
+                  "label": "Adelanto",
+                  "value": "S/ 240 por Yape"
+                },
+                {
+                  "label": "Saldo",
+                  "value": "S/ 240, viernes"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "viaje",
+          "label": "Línea del viaje",
+          "hint": "Los cinco pasos, de la consulta al cobro.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Sigue cada viaje sin preguntar en el grupo"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 240,
+              "default": "Lo que anotas en un paso sirve para el siguiente. Nadie vuelve a copiar nombres, precios ni fechas."
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "boarding"
+            },
+            {
+              "key": "pasos",
+              "label": "Pasos",
+              "type": "list",
+              "item": "paso",
+              "min": 5,
+              "max": 5,
+              "fixed": true,
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Paso",
+                  "type": "text",
+                  "max": 24,
+                  "default": ""
+                },
+                {
+                  "key": "text",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 140,
+                  "default": ""
+                },
+                {
+                  "key": "record",
+                  "label": "Ejemplo",
+                  "type": "text",
+                  "max": 40,
+                  "default": ""
+                },
+                {
+                  "key": "value",
+                  "label": "Valor del ejemplo",
+                  "type": "text",
+                  "max": 30,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "id": "consulta",
+                  "name": "Consulta",
+                  "text": "Llega por WhatsApp, web o llamada y queda con un responsable.",
+                  "record": "Rosa, 4 personas",
+                  "value": "Atiende Lucía"
+                },
+                {
+                  "id": "cotizacion",
+                  "name": "Cotización",
+                  "text": "Envías precio, itinerario y condiciones en un enlace.",
+                  "record": "4 personas × S/ 120",
+                  "value": "S/ 480"
+                },
+                {
+                  "id": "reserva",
+                  "name": "Reserva",
+                  "text": "Registras el adelanto y los asientos quedan separados.",
+                  "record": "Adelanto por Yape",
+                  "value": "S/ 240"
+                },
+                {
+                  "id": "viaje",
+                  "name": "Viaje",
+                  "text": "Guía, movilidad y pasajeros trabajan con la misma lista.",
+                  "record": "04:30, Plaza Norte",
+                  "value": "12 pasajeros"
+                },
+                {
+                  "id": "cobro",
+                  "name": "Cobro",
+                  "text": "Sabes qué falta cobrar, qué debes pagar y cuánto ganaste.",
+                  "record": "Ganancia de la salida",
+                  "value": "S/ 1 220"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "roles",
+          "label": "Vista de cada persona",
+          "hint": "Las pestañas con la pantalla de cada rol. La pantalla de ejemplo imita el panel y no se edita.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Cada persona ve lo que necesita"
+            },
+            {
+              "key": "cierre",
+              "label": "Frase común",
+              "type": "text",
+              "max": 120,
+              "default": "Tú decides los permisos de cada persona."
+            },
+            {
+              "key": "vistas",
+              "label": "Roles",
+              "type": "list",
+              "item": "rol",
+              "min": 4,
+              "max": 4,
+              "fixed": true,
+              "fields": [
+                {
+                  "key": "role",
+                  "label": "Nombre del rol",
+                  "type": "text",
+                  "max": 24,
+                  "default": ""
+                },
+                {
+                  "key": "note",
+                  "label": "Qué ve",
+                  "type": "long",
+                  "max": 180,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "id": "ventas",
+                  "role": "Ventas",
+                  "note": "Cada asesor ve su cartera: sus consultas, cotizaciones y reservas."
+                },
+                {
+                  "id": "operaciones",
+                  "role": "Operaciones",
+                  "note": "Ve servicios, guías y pasajeros. No ve precios de venta ni ganancias."
+                },
+                {
+                  "id": "finanzas",
+                  "role": "Finanzas",
+                  "note": "Ve cobros, pagos a proveedores, caja y saldos por fecha de viaje."
+                },
+                {
+                  "id": "gerencia",
+                  "role": "Dueño",
+                  "note": "Ve todo el negocio: ventas, salidas, dinero, equipo y aprobaciones."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "destinos",
+          "label": "Destinos",
+          "hint": "Las fotos de los viajes que se venden cada semana.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Para los viajes que vendes todas las semanas"
+            },
+            {
+              "key": "lista",
+              "label": "Destinos",
+              "type": "list",
+              "item": "destino",
+              "min": 2,
+              "max": 12,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "photo",
+                  "label": "Foto",
+                  "type": "photo",
+                  "default": "paracas"
+                },
+                {
+                  "key": "name",
+                  "label": "Destino",
+                  "type": "text",
+                  "max": 40,
+                  "default": ""
+                },
+                {
+                  "key": "kind",
+                  "label": "Duración",
+                  "type": "text",
+                  "max": 40,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "photo": "paracas",
+                  "name": "Paracas",
+                  "kind": "Full day"
+                },
+                {
+                  "photo": "huaraz",
+                  "name": "Huaraz",
+                  "kind": "3 días, 2 noches"
+                },
+                {
+                  "photo": "cusco",
+                  "name": "Cusco",
+                  "kind": "4 días, 3 noches"
+                },
+                {
+                  "photo": "lunahuana",
+                  "name": "Lunahuaná",
+                  "kind": "Fin de semana"
+                },
+                {
+                  "photo": "huacachina",
+                  "name": "Ica y Huacachina",
+                  "kind": "2 días, 1 noche"
+                },
+                {
+                  "photo": "oxapampa",
+                  "name": "Oxapampa",
+                  "kind": "Feriado largo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "tipos",
+          "label": "Tipos de negocio",
+          "hint": "Por dónde empieza cada tipo de agencia.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Empieza por lo que hoy te quita más tiempo"
+            },
+            {
+              "key": "enlace",
+              "label": "Enlace",
+              "type": "text",
+              "max": 40,
+              "default": "Ver más tipos de agencia"
+            },
+            {
+              "key": "lista",
+              "label": "Tipos",
+              "type": "list",
+              "item": "tipo",
+              "min": 1,
+              "max": 6,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "photo",
+                  "label": "Foto",
+                  "type": "photo",
+                  "default": "advisor"
+                },
+                {
+                  "key": "name",
+                  "label": "Tipo de negocio",
+                  "type": "text",
+                  "max": 50,
+                  "default": ""
+                },
+                {
+                  "key": "start",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 180,
+                  "default": ""
+                },
+                {
+                  "key": "rank",
+                  "label": "Plan sugerido",
+                  "type": "number",
+                  "min": 0,
+                  "max": 9,
+                  "hint": "1 es el plan más económico. 0 no sugiere ninguno.",
+                  "default": 1
+                }
+              ],
+              "default": [
+                {
+                  "photo": "advisor",
+                  "name": "Emprendimiento que recién empieza",
+                  "start": "Anota consultas, envía cotizaciones y controla quién pagó. Con eso ya dejas el cuaderno.",
+                  "rank": 1
+                },
+                {
+                  "photo": "desk",
+                  "name": "Agencia que vende paquetes",
+                  "start": "Arma cotizaciones con varios servicios, cobra por partes y da seguimiento a cada cliente.",
+                  "rank": 1
+                },
+                {
+                  "photo": "guide",
+                  "name": "Operador con salidas propias",
+                  "start": "Programa fechas, llena cupos y asigna guías, movilidad y hoteles con la lista al día.",
+                  "rank": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "planes",
+          "label": "Planes",
+          "hint": "Los precios salen de Consola › Planes; aquí solo cambias los textos.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Planes en soles"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 200,
+              "tokens": [
+                "dias",
+                "precio_desde"
+              ],
+              "fallback": "",
+              "default": "Prueba {dias} días con tu equipo. Si no te sirve, no pagas nada."
+            },
+            {
+              "key": "enlace",
+              "label": "Enlace",
+              "type": "text",
+              "max": 40,
+              "default": "Comparar todas las funciones"
+            }
+          ]
+        },
+        {
+          "key": "herramientas",
+          "label": "Herramientas",
+          "hint": "El resumen de áreas. Cada área se edita en Funciones.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Agrega más cuando lo necesites"
+            },
+            {
+              "key": "enlace",
+              "label": "Enlace",
+              "type": "text",
+              "max": 40,
+              "default": "Ver todas las funciones"
+            }
+          ]
+        },
+        {
+          "key": "preguntas",
+          "label": "Preguntas frecuentes",
+          "hint": "Las mismas preguntas alimentan la página de Planes y los buscadores.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Preguntas frecuentes"
+            },
+            {
+              "key": "lista",
+              "label": "Preguntas",
+              "type": "list",
+              "item": "pregunta",
+              "min": 1,
+              "max": 16,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "question",
+                  "label": "Pregunta",
+                  "type": "text",
+                  "max": 140,
+                  "default": ""
+                },
+                {
+                  "key": "answer",
+                  "label": "Respuesta",
+                  "type": "long",
+                  "max": 700,
+                  "tokens": [
+                    "dias",
+                    "ahorro",
+                    "precios_anuales",
+                    "plan_entrada",
+                    "sin_limite",
+                    "adicionales",
+                    "reglas"
+                  ],
+                  "default": ""
+                },
+                {
+                  "key": "plans",
+                  "label": "Mostrar también en Planes",
+                  "type": "switch",
+                  "default": true
+                }
+              ],
+              "default": [
+                {
+                  "question": "¿Cómo funciona la prueba gratuita?",
+                  "answer": "Tienes {dias} días con todas las funciones del plan que elijas, sin registrar tarjeta. Creamos el espacio de tu agencia y, al terminar, registras tu medio de pago solo si decides continuar.",
+                  "plans": true
+                },
+                {
+                  "question": "¿Cuánto ahorro si pago el año completo?",
+                  "answer": "Hasta {ahorro} %. {precios_anuales}.",
+                  "plans": true
+                },
+                {
+                  "question": "¿Puedo cambiar de plan más adelante?",
+                  "answer": "Sí. Puedes subir de plan en cualquier momento desde Suscripción y uso, y las funciones nuevas se activan al instante. {plan_entrada}",
+                  "plans": true
+                },
+                {
+                  "question": "¿Qué pasa si mi equipo crece?",
+                  "answer": "Cada plan define usuarios, sedes y reservas al mes. {sin_limite} También puedes sumar usuarios o paquetes adicionales sin cambiar de plan.",
+                  "plans": true
+                },
+                {
+                  "question": "¿Qué adicionales puedo contratar?",
+                  "answer": "{adicionales}",
+                  "plans": true
+                },
+                {
+                  "question": "¿Qué son las reglas de reserva?",
+                  "answer": "Son {reglas} reglas que controlan cómo vendes: anticipación mínima, adelantos, grupos mínimos, descuentos por temporada, datos de pasajeros y más. Cada plan activa un conjunto y los superiores heredan las del anterior.",
+                  "plans": true
+                },
+                {
+                  "question": "¿Mis datos están separados de otras agencias?",
+                  "answer": "Sí. Cada agencia trabaja en su propio espacio con aislamiento a nivel de base de datos, permisos por rol, verificación en dos pasos y auditoría de cada cambio importante.",
+                  "plans": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cierre",
+          "label": "Franja azul de cierre",
+          "hint": "La invitación a probar, al final de la página. Su texto se edita en General.",
+          "hideable": true,
+          "movable": false,
+          "fields": []
+        },
+        {
+          "key": "recorrido",
+          "label": "Recorrido de la demo",
+          "hint": "Los cuatro pasos de la ventana «Ver recorrido». Las cifras de ejemplo no se editan.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "pasos",
+              "label": "Pasos",
+              "type": "list",
+              "item": "paso",
+              "min": 4,
+              "max": 4,
+              "fixed": true,
+              "fields": [
+                {
+                  "key": "label",
+                  "label": "Etapa",
+                  "type": "text",
+                  "max": 20,
+                  "default": ""
+                },
+                {
+                  "key": "title",
+                  "label": "Título",
+                  "type": "text",
+                  "max": 90,
+                  "default": ""
+                },
+                {
+                  "key": "text",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 260,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "id": "captar",
+                  "label": "Captar",
+                  "title": "Cada consulta queda registrada y nadie la pierde",
+                  "text": "WhatsApp, el formulario de tu web y el correo llegan a una sola bandeja. {producto} asigna al asesor de turno y agenda el primer contacto."
+                },
+                {
+                  "id": "cotizar",
+                  "label": "Cotizar",
+                  "title": "La propuesta sale en minutos, con el margen a la vista",
+                  "text": "El cotizador toma tus tarifas vigentes, aplica el IGV que corresponde y avisa si un descuento baja el margen mínimo de tu agencia."
+                },
+                {
+                  "id": "operar",
+                  "label": "Operar",
+                  "title": "La reserva confirmada arma la operación del día",
+                  "text": "Cupos, pasajeros, guía y vehículo quedan en la orden de servicio. El guía la ve en su teléfono, incluso sin señal."
+                },
+                {
+                  "id": "cobrar",
+                  "label": "Cobrar",
+                  "title": "Cobras por partes y siempre sabes cuánto falta",
+                  "text": "Registra adelantos y saldos por Yape, tarjeta, transferencia o efectivo. Al confirmar el pago, la cuenta del cliente se actualiza."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El título de la pestaña y el resumen que muestran Google y las redes al compartir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título de la pestaña",
+              "type": "text",
+              "max": 90,
+              "default": "{producto} · Sistema para agencias de viajes y tours del Perú"
+            },
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 220,
+              "default": "Ordena consultas, cotizaciones, reservas, salidas y cobros de tu agencia de viajes en un solo sistema. Precios en soles y prueba gratis."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "funciones",
+      "label": "Funciones",
+      "path": "/software/modulos",
+      "hint": "Las áreas del sistema y cómo avanza un viaje.",
+      "tint": 1,
+      "sections": [
+        {
+          "key": "portada",
+          "label": "Encabezado",
+          "hint": "Lo primero que se lee al abrir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "etiqueta",
+              "label": "Texto pequeño",
+              "type": "text",
+              "max": 60,
+              "default": "Funciones"
+            },
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Lo que vende uno, lo ve el que opera y el que cobra"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 320,
+              "default": "Estas son todas las herramientas del sistema, ordenadas por el trabajo que resuelven. Usa solo las que necesitas; el resto queda disponible según tu plan."
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "cover"
+            }
+          ]
+        },
+        {
+          "key": "herramientas",
+          "label": "Áreas del sistema",
+          "hint": "La lista de pantallas de cada área sale del propio menú. También se resumen en la Portada.",
+          "hideable": false,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Todas las herramientas"
+            },
+            {
+              "key": "areas",
+              "label": "Áreas",
+              "type": "list",
+              "item": "área",
+              "min": 6,
+              "max": 6,
+              "fixed": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "label": "Área",
+                  "type": "text",
+                  "max": 50,
+                  "default": ""
+                },
+                {
+                  "key": "pitch",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 220,
+                  "default": ""
+                },
+                {
+                  "key": "photo",
+                  "label": "Foto",
+                  "type": "photo",
+                  "optional": true,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "id": "vender",
+                  "title": "Vender",
+                  "pitch": "Captura cada consulta, cotiza con versiones y convierte la aprobación en reserva sin volver a digitar.",
+                  "photo": "advisor"
+                },
+                {
+                  "id": "producto",
+                  "title": "Diseñar el producto",
+                  "pitch": "Tours, paquetes, tarifas por temporada, salidas y cupos en un catálogo que todo el equipo comparte.",
+                  "photo": ""
+                },
+                {
+                  "id": "operar",
+                  "title": "Operar el viaje",
+                  "pitch": "Órdenes a proveedores, guías y movilidad asignados, vouchers y documentos listos para cada pasajero.",
+                  "photo": "boarding"
+                },
+                {
+                  "id": "cobrar",
+                  "title": "Cobrar y rendir",
+                  "pitch": "Cuotas, pagos, comprobantes, comisiones y caja conciliada con el banco, con la rentabilidad de cada reserva.",
+                  "photo": "desk"
+                },
+                {
+                  "id": "distribuir",
+                  "title": "Vender en todos los canales",
+                  "pitch": "Agencias aliadas, tienda en línea, sitio web y portales para clientes y pasajeros.",
+                  "photo": ""
+                },
+                {
+                  "id": "dirigir",
+                  "title": "Dirigir la agencia",
+                  "pitch": "Panel, aprobaciones, reportes, permisos por rol y auditoría de cada cambio.",
+                  "photo": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "avance",
+          "label": "Cómo avanza un viaje",
+          "hint": "Las seis etapas del trabajo.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Cómo avanza un viaje"
+            },
+            {
+              "key": "pasos",
+              "label": "Etapas",
+              "type": "list",
+              "item": "etapa",
+              "min": 6,
+              "max": 6,
+              "fixed": true,
+              "fields": [
+                {
+                  "key": "stage",
+                  "label": "Etapa",
+                  "type": "text",
+                  "max": 24,
+                  "default": ""
+                },
+                {
+                  "key": "text",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 180,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "id": "leads",
+                  "stage": "Captar",
+                  "text": "Consultas de WhatsApp, web y redes en una sola bandeja, asignadas al asesor correcto."
+                },
+                {
+                  "id": "opportunities",
+                  "stage": "Calificar",
+                  "text": "Embudo por etapas con fechas, presupuesto y próximos pasos de cada viaje."
+                },
+                {
+                  "id": "quotes",
+                  "stage": "Cotizar",
+                  "text": "Versiones, márgenes y aprobación interna antes de enviar el enlace al cliente."
+                },
+                {
+                  "id": "reservations",
+                  "stage": "Reservar",
+                  "text": "La cotización aprobada se vuelve reserva con pasajeros, cupos y cuotas."
+                },
+                {
+                  "id": "operations",
+                  "stage": "Operar",
+                  "text": "Proveedores, guías y movilidad confirmados, con vouchers y lista de habitaciones."
+                },
+                {
+                  "id": "payments",
+                  "stage": "Cobrar",
+                  "text": "Cobros aplicados a cada cuota, comprobantes y caja conciliada con el banco."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "planes",
+          "label": "Qué incluye cada plan",
+          "hint": "La tabla sale de Consola › Planes; aquí solo cambias los textos.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Qué incluye cada plan"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 240,
+              "default": "Cada plan incluye todo lo del anterior. Algunas funciones se pueden sumar como adicional."
+            },
+            {
+              "key": "enlace",
+              "label": "Enlace",
+              "type": "text",
+              "max": 40,
+              "default": "Ver la comparación completa"
+            }
+          ]
+        },
+        {
+          "key": "cierre",
+          "label": "Franja azul de cierre",
+          "hint": "La invitación a probar, al final de la página. Su texto se edita en General.",
+          "hideable": true,
+          "movable": false,
+          "fields": []
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El título de la pestaña y el resumen que muestran Google y las redes al compartir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título de la pestaña",
+              "type": "text",
+              "max": 90,
+              "default": "Funciones"
+            },
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 220,
+              "default": "CRM, catálogo turístico, cotizaciones, reservas, operaciones, finanzas, canales y administración: los módulos de {producto}."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "planes",
+      "label": "Planes",
+      "path": "/software/planes",
+      "hint": "Los textos alrededor de los precios. Los planes se editan en Consola › Planes.",
+      "tint": 1,
+      "sections": [
+        {
+          "key": "portada",
+          "label": "Encabezado",
+          "hint": "Lo primero que se lee al abrir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "etiqueta",
+              "label": "Texto pequeño",
+              "type": "text",
+              "max": 60,
+              "default": "Planes y precios"
+            },
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Elige según el tamaño de tu agencia"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 320,
+              "tokens": [
+                "dias",
+                "precio_desde"
+              ],
+              "fallback": "Precios en soles, prueba gratuita y sin permanencia.",
+              "default": "Desde {precio_desde} al mes + IGV. Prueba {dias} días, paga en soles y cambia de plan cuando lo necesites."
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "desk"
+            }
+          ]
+        },
+        {
+          "key": "precios",
+          "label": "Tabla de precios",
+          "hint": "Los precios y lo principal de cada plan salen de Consola › Planes.",
+          "hideable": false,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Precios y lo principal de cada plan"
+            },
+            {
+              "key": "enlace",
+              "label": "Enlace",
+              "type": "text",
+              "max": 40,
+              "default": "Ir a la comparación completa"
+            }
+          ]
+        },
+        {
+          "key": "comparar",
+          "label": "Comparación completa",
+          "hint": "La tabla con límites, funciones, reglas y adicionales.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Comparación completa"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 240,
+              "default": "Límites, funciones, reglas de reserva y adicionales. Abre el grupo que te interese."
+            }
+          ]
+        },
+        {
+          "key": "pago",
+          "label": "Cómo se paga",
+          "hint": "Las condiciones de la suscripción.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Cómo se paga"
+            },
+            {
+              "key": "lista",
+              "label": "Condiciones",
+              "type": "list",
+              "item": "condición",
+              "min": 1,
+              "max": 10,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "title",
+                  "label": "Título",
+                  "type": "text",
+                  "max": 50,
+                  "tokens": [
+                    "dias"
+                  ],
+                  "fallback": "14 días de prueba",
+                  "default": ""
+                },
+                {
+                  "key": "text",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 200,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "title": "{dias} días de prueba",
+                  "text": "Con todas las funciones del plan y sin pedir tarjeta."
+                },
+                {
+                  "title": "Dos meses gratis al año",
+                  "text": "En el plan anual pagas 10 meses y usas 12."
+                },
+                {
+                  "title": "Factura con tu RUC",
+                  "text": "También con RUC 10. Los precios están en soles sin IGV; el 18 % se suma antes de pagar."
+                },
+                {
+                  "title": "Tarjeta, Yape, Plin o PayPal",
+                  "text": "Los datos de la tarjeta los captura la pasarela; nunca pasan por {producto}."
+                },
+                {
+                  "title": "Sin permanencia",
+                  "text": "Sube o baja de plan cuando tu operación lo pida."
+                },
+                {
+                  "title": "Tus datos, separados",
+                  "text": "La información de cada agencia está aislada y cada cambio queda registrado."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ventas",
+          "label": "Contacto comercial",
+          "hint": "El formulario para agencias grandes. Sus campos son fijos.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "¿Varias sedes o una operación grande?"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 240,
+              "default": "Cuéntanos cómo trabajas y el equipo comercial te prepara una propuesta."
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "guide"
+            }
+          ]
+        },
+        {
+          "key": "preguntas",
+          "label": "Preguntas sobre planes",
+          "hint": "Las preguntas se escriben en Portada › Preguntas frecuentes; ahí marcas cuáles salen aquí.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Preguntas sobre planes y pagos"
+            }
+          ]
+        },
+        {
+          "key": "cierre",
+          "label": "Franja azul de cierre",
+          "hint": "La invitación al final de la página. Los botones y la foto se editan en General.",
+          "hideable": true,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "¿No sabes qué plan elegir?"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 240,
+              "default": "Dinos cuántas personas venden y operan en tu agencia y te recomendamos uno."
+            }
+          ]
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El título de la pestaña y el resumen que muestran Google y las redes al compartir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título de la pestaña",
+              "type": "text",
+              "max": 90,
+              "default": "Planes y precios"
+            },
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 220,
+              "default": "Planes de {producto} para agencias de viaje: precios mensuales y anuales en soles, límites, funciones y adicionales."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "agencias",
+      "label": "Agencias",
+      "path": "/software/agencias",
+      "hint": "Por dónde empieza cada tipo de agencia.",
+      "sections": [
+        {
+          "key": "portada",
+          "label": "Encabezado",
+          "hint": "Lo primero que se lee al abrir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "etiqueta",
+              "label": "Texto pequeño",
+              "type": "text",
+              "max": 60,
+              "default": "Para qué agencias"
+            },
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Cada agencia trabaja distinto. Empieza por lo tuyo."
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 320,
+              "default": "Vendas paquetes de otros, operes tus propias salidas o recibas pasajeros de otras agencias, aquí ves por dónde conviene empezar."
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "guide"
+            }
+          ]
+        },
+        {
+          "key": "tipos",
+          "label": "Tipos de agencia",
+          "hint": "Los cinco tipos son los mismos del formulario de contacto y del alta.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Elige tu tipo de agencia"
+            },
+            {
+              "key": "inicio",
+              "label": "Antes de las pantallas",
+              "type": "text",
+              "max": 30,
+              "default": "Empieza por:"
+            },
+            {
+              "key": "enlace",
+              "label": "Enlace",
+              "type": "text",
+              "max": 30,
+              "default": "Ver una demo"
+            },
+            {
+              "key": "lista",
+              "label": "Tipos",
+              "type": "list",
+              "item": "tipo",
+              "min": 5,
+              "max": 5,
+              "fixed": true,
+              "fields": [
+                {
+                  "key": "photo",
+                  "label": "Foto",
+                  "type": "photo",
+                  "default": "advisor"
+                },
+                {
+                  "key": "pitch",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 240,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "id": "Agencia de viajes minorista",
+                  "photo": "advisor",
+                  "pitch": "Atiende consultas de WhatsApp y web, arma cotizaciones con versiones y cobra en cuotas sin perder el hilo de cada cliente."
+                },
+                {
+                  "id": "Operador turístico",
+                  "photo": "boarding",
+                  "pitch": "Programa salidas, controla cupos y asigna guías y movilidad con la lista de pasajeros siempre actualizada."
+                },
+                {
+                  "id": "DMC / receptivo",
+                  "photo": "cusco",
+                  "pitch": "Recibe pedidos de agencias del exterior, cotiza en varias monedas y coordina proveedores en cada destino."
+                },
+                {
+                  "id": "Agencia corporativa",
+                  "photo": "desk",
+                  "pitch": "Gestiona viajes de empresas con aprobaciones internas, documentos de viaje y facturación por cliente corporativo."
+                },
+                {
+                  "id": "Agencia mayorista",
+                  "photo": "paracas",
+                  "pitch": "Distribuye tu producto a agencias aliadas con tarifas netas, comisiones y conciliación de lo vendido."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cierre",
+          "label": "Franja azul de cierre",
+          "hint": "La invitación a probar, al final de la página. Su texto se edita en General.",
+          "hideable": true,
+          "movable": false,
+          "fields": []
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El título de la pestaña y el resumen que muestran Google y las redes al compartir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título de la pestaña",
+              "type": "text",
+              "max": 90,
+              "default": "Para qué agencias"
+            },
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 220,
+              "default": "{producto} para agencias minoristas, operadores turísticos, DMC receptivos, agencias corporativas y mayoristas del Perú."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "blog",
+      "label": "Blog",
+      "path": "/software/blog",
+      "hint": "El encabezado y la columna lateral. Los artículos se escriben en Consola › Blog.",
+      "sections": [
+        {
+          "key": "portada",
+          "label": "Encabezado",
+          "hint": "Lo primero que se lee al abrir el blog.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "etiqueta",
+              "label": "Texto pequeño",
+              "type": "text",
+              "max": 60,
+              "default": "Blog de {producto}"
+            },
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Ideas para vender, operar y cobrar mejor"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 320,
+              "default": "Guías prácticas de ventas, SUNAT, operación, SEO e IA para agencias de viaje y operadores turísticos del Perú."
+            }
+          ]
+        },
+        {
+          "key": "boletin",
+          "label": "Boletín",
+          "hint": "La suscripción por correo, en la columna lateral.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "text",
+              "max": 50,
+              "default": "Boletín mensual"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 200,
+              "default": "Cambios de SUNAT, ideas de venta y consejos de operación para tu agencia."
+            },
+            {
+              "key": "boton",
+              "label": "Botón",
+              "type": "text",
+              "max": 24,
+              "default": "Suscribirme"
+            }
+          ]
+        },
+        {
+          "key": "populares",
+          "label": "Más leídos",
+          "hint": "La lista se arma sola con las lecturas.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "text",
+              "max": 50,
+              "default": "Más leídos"
+            }
+          ]
+        },
+        {
+          "key": "aviso",
+          "label": "Invitación a probar",
+          "hint": "El recuadro azul de la columna lateral.",
+          "hideable": true,
+          "movable": true,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "text",
+              "max": 90,
+              "default": "Ordena ventas, salidas y cobros en {producto}"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 160,
+              "default": "Pruébalo sin tarjeta con tus propios viajes."
+            },
+            {
+              "key": "boton",
+              "label": "Botón",
+              "type": "text",
+              "max": 30,
+              "default": "Empezar prueba"
+            }
+          ]
+        },
+        {
+          "key": "articulo",
+          "label": "Invitación dentro de un artículo",
+          "hint": "El recuadro azul en medio de cada artículo.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "text",
+              "max": 90,
+              "default": "Arma tus cotizaciones con tus propias tarifas"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 160,
+              "tokens": [
+                "dias",
+                "precio_desde"
+              ],
+              "fallback": "Prueba el sistema sin tarjeta.",
+              "default": "Prueba el sistema {dias} días, sin tarjeta."
+            },
+            {
+              "key": "boton",
+              "label": "Botón",
+              "type": "text",
+              "max": 30,
+              "default": "Probar gratis"
+            },
+            {
+              "key": "recorrido",
+              "label": "Enlace al recorrido",
+              "type": "text",
+              "max": 40,
+              "default": "Ver recorrido de 2 minutos"
+            }
+          ]
+        },
+        {
+          "key": "respaldo",
+          "label": "Fotos para artículos sin portada",
+          "hint": "Se reparten en orden entre los artículos que no tienen una portada propia.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "fotos",
+              "label": "Fotos",
+              "type": "list",
+              "item": "foto",
+              "min": 1,
+              "max": 12,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "photo",
+                  "label": "Foto",
+                  "type": "photo",
+                  "default": "desk"
+                }
+              ],
+              "default": [
+                {
+                  "photo": "desk"
+                },
+                {
+                  "photo": "boarding"
+                },
+                {
+                  "photo": "advisor"
+                },
+                {
+                  "photo": "guide"
+                },
+                {
+                  "photo": "paracas"
+                },
+                {
+                  "photo": "huaraz"
+                },
+                {
+                  "photo": "cusco"
+                },
+                {
+                  "photo": "huacachina"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El título de la pestaña y el resumen que muestran Google y las redes al compartir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título de la pestaña",
+              "type": "text",
+              "max": 90,
+              "default": "Blog para agencias de viaje"
+            },
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 220,
+              "default": "Guías de ventas, SUNAT, operación, SEO e IA para agencias de viaje y operadores turísticos del Perú."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "contacto",
+      "label": "Contacto",
+      "path": "/software/contacto",
+      "hint": "El texto y los pasos junto al formulario de demo.",
+      "sections": [
+        {
+          "key": "portada",
+          "label": "Encabezado",
+          "hint": "Lo primero que se lee al abrir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "etiqueta",
+              "label": "Texto pequeño",
+              "type": "text",
+              "max": 60,
+              "default": "Contacto"
+            },
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Conoce {producto} con tus propios viajes"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 320,
+              "default": "Pide una demo guiada o empieza tu prueba. Sin tarjeta y sin compromiso."
+            },
+            {
+              "key": "foto",
+              "label": "Foto",
+              "type": "photo",
+              "default": "advisor"
+            }
+          ]
+        },
+        {
+          "key": "pasos",
+          "label": "Qué pasa después",
+          "hint": "Los pasos que siguen a la solicitud.",
+          "hideable": true,
+          "movable": false,
+          "fields": [
+            {
+              "key": "lista",
+              "label": "Pasos",
+              "type": "list",
+              "item": "paso",
+              "min": 1,
+              "max": 6,
+              "fixed": false,
+              "fields": [
+                {
+                  "key": "title",
+                  "label": "Paso",
+                  "type": "text",
+                  "max": 50,
+                  "default": ""
+                },
+                {
+                  "key": "text",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 200,
+                  "tokens": [
+                    "dias",
+                    "precio_desde"
+                  ],
+                  "fallback": "Activamos tu espacio para que pruebes con tu equipo.",
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "title": "Te escribimos",
+                  "text": "Un asesor revisa tu solicitud y te contacta en menos de un día hábil."
+                },
+                {
+                  "title": "Vemos cómo trabajas",
+                  "text": "Nos cuentas cómo vendes, operas y cobras hoy, y te mostramos lo que te ahorra tiempo."
+                },
+                {
+                  "title": "Pruebas con tu equipo",
+                  "text": "Activamos tu espacio con {dias} días de prueba; después, desde {precio_desde} al mes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El título de la pestaña y el resumen que muestran Google y las redes al compartir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título de la pestaña",
+              "type": "text",
+              "max": 90,
+              "default": "Solicitar demo"
+            },
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 220,
+              "default": "Solicita una demo de {producto} o empieza tu prueba gratuita para tu agencia de viajes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "suscripcion",
+      "label": "Suscripción",
+      "path": "/software/suscribirse",
+      "hint": "El encabezado del alta. Los pasos y sus validaciones son fijos.",
+      "sections": [
+        {
+          "key": "portada",
+          "label": "Encabezado",
+          "hint": "Lo primero que se lee al abrir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "etiqueta",
+              "label": "Texto pequeño",
+              "type": "text",
+              "max": 60,
+              "default": "Suscripción"
+            },
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Activa {producto} para tu agencia"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 320,
+              "default": "Tres pasos y tu equipo empieza hoy. Los precios no incluyen IGV; el resumen lo calcula antes de pagar."
+            }
+          ]
+        },
+        {
+          "key": "buscadores",
+          "label": "Buscadores",
+          "hint": "El título de la pestaña y el resumen que muestran Google y las redes al compartir la página.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título de la pestaña",
+              "type": "text",
+              "max": 90,
+              "default": "Suscribirse"
+            },
+            {
+              "key": "descripcion",
+              "label": "Descripción",
+              "type": "long",
+              "max": 220,
+              "tokens": [
+                "dias",
+                "precio_desde"
+              ],
+              "fallback": "Crea la cuenta de tu agencia en {producto} en tres pasos: plan, datos de la empresa y pago.",
+              "default": "Crea la cuenta de tu agencia en {producto} en tres pasos: plan, datos de la empresa y pago. Prueba de {dias} días sin tarjeta."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ingreso",
+      "label": "Ingreso",
+      "path": "/login",
+      "hint": "La pantalla con la que entra el equipo de cada agencia.",
+      "sections": [
+        {
+          "key": "formulario",
+          "label": "Junto al formulario",
+          "hint": "El título y los enlaces de ayuda del ingreso.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 60,
+              "default": "Entra a tu agencia"
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 160,
+              "default": "Usa el correo y la contraseña que te dio tu agencia."
+            },
+            {
+              "key": "prueba_texto",
+              "label": "Pregunta de prueba",
+              "type": "text",
+              "max": 60,
+              "default": "¿Tu agencia aún no usa el sistema?"
+            },
+            {
+              "key": "prueba_enlace",
+              "label": "Enlace de prueba",
+              "type": "text",
+              "max": 30,
+              "default": "Pruébalo gratis"
+            },
+            {
+              "key": "ayuda_texto",
+              "label": "Pregunta de ayuda",
+              "type": "text",
+              "max": 60,
+              "default": "¿No puedes entrar?"
+            },
+            {
+              "key": "ayuda_enlace",
+              "label": "Enlace de ayuda",
+              "type": "text",
+              "max": 30,
+              "default": "Escríbenos"
+            }
+          ]
+        },
+        {
+          "key": "panel",
+          "label": "Panel con fotos",
+          "hint": "Se ve también al recuperar la contraseña y al aceptar una invitación.",
+          "hideable": false,
+          "movable": false,
+          "fields": [
+            {
+              "key": "titulo",
+              "label": "Título",
+              "type": "title",
+              "max": 120,
+              "default": "Todo tu equipo, en el mismo viaje."
+            },
+            {
+              "key": "texto",
+              "label": "Texto",
+              "type": "long",
+              "max": 200,
+              "default": "Al entrar, cada persona encuentra primero lo que le toca hacer hoy."
+            },
+            {
+              "key": "foto_1",
+              "label": "Foto grande",
+              "type": "photo",
+              "hint": "En el celular es la única que se ve.",
+              "default": "boarding"
+            },
+            {
+              "key": "foto_2",
+              "label": "Foto superior",
+              "type": "photo",
+              "default": "advisor"
+            },
+            {
+              "key": "foto_3",
+              "label": "Foto inferior",
+              "type": "photo",
+              "default": "guide"
+            },
+            {
+              "key": "puntos",
+              "label": "Áreas",
+              "type": "list",
+              "item": "área",
+              "min": 3,
+              "max": 3,
+              "fixed": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "label": "Área",
+                  "type": "text",
+                  "max": 24,
+                  "default": ""
+                },
+                {
+                  "key": "text",
+                  "label": "Texto",
+                  "type": "long",
+                  "max": 90,
+                  "default": ""
+                }
+              ],
+              "default": [
+                {
+                  "id": "ventas",
+                  "title": "Ventas",
+                  "text": "A quién responder y qué cotización seguir."
+                },
+                {
+                  "id": "operaciones",
+                  "title": "Operaciones",
+                  "text": "Qué sale mañana y qué falta asignar."
+                },
+                {
+                  "id": "finanzas",
+                  "title": "Finanzas",
+                  "text": "Qué entró, qué falta cobrar y qué pagar."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

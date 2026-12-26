@@ -14,7 +14,7 @@ import { TextField } from "@/components/ui/TextField";
 import { ConfirmAction, STEP_INITIAL } from "@/features/catalog-shared/CatalogPanels";
 import { PortalTitle } from "@/features/portal/PortalUi";
 import { cn } from "@/lib/cn";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, plural } from "@/lib/format";
 import { dayDistance, supplierStatus, type SupplierVoucher, type SupplierVouchers } from "@/lib/supplier-portal";
 import { SupplierBadge } from "./SupplierUi";
 
@@ -37,7 +37,7 @@ function RedeemCard({ data }: { data: SupplierVouchers }) {
       </span>
       <form action={action} className="flex flex-col gap-2.5">
         <div className="flex items-end gap-2">
-          <TextField label="Código del voucher" name="code" required minLength={4} maxLength={40} value={code} onChange={(event) => setCode(event.target.value)} placeholder="VOU-2026-01204" className="flex-1" autoComplete="off" />
+          <TextField label="Código del voucher" name="code" required minLength={4} maxLength={40} value={code} onChange={(event) => setCode(event.target.value)} placeholder="VOU-2026-01204" className="min-w-0 flex-1" autoComplete="off" />
           <Button type="submit" variant="primary" icon={<CheckCircle2 size={16} />} disabled={pending}>
             {pending ? "Validando…" : "Validar"}
           </Button>
@@ -59,7 +59,7 @@ function RedeemRow({ row, earlyDays }: { row: SupplierVoucher; earlyDays: number
       tone="edit"
       icon={<BadgeCheck size={15} />}
       title="Registrar uso del voucher"
-      description={`${row.code} · ${row.service} · ${formatDate(row.date)} · ${row.pax} pax.${row.days_to > 0 ? " El servicio es mañana: regístrelo solo si el huésped ya se presentó." : ""}`}
+      description={`${row.code} · ${row.service} · ${formatDate(row.date)} · ${plural(row.pax, "pasajero", "pasajeros")}.${row.days_to > 0 ? " El servicio es mañana: regístrelo solo si el huésped ya se presentó." : ""}`}
       submitLabel="Marcar utilizado"
       action={redeemVoucher}
       hidden={{ code: row.code, confirm_future: row.days_to > 0 ? "1" : "0" }}
@@ -105,7 +105,7 @@ export function SupplierVouchersView({ data }: { data: SupplierVouchers }) {
         </span>
       ),
     },
-    { id: "pax", header: "Pax", align: "right", cell: (row) => <span className="tabular-nums">{row.pax}</span> },
+    { id: "pax", header: "Pasajeros", align: "right", cell: (row) => <span className="tabular-nums">{row.pax}</span> },
     {
       id: "status",
       header: "Estado",

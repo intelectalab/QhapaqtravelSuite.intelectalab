@@ -98,7 +98,7 @@ export function ContractConditions({ detail }: { detail: AllotmentDetail }) {
             <li aria-hidden className="flex-none text-fg-3">
               <ArrowLeftRight size={16} />
             </li>
-            {tile(CONTRACT_STEPS[1], "Se activa y se cierra solo con el release")}
+            {tile(CONTRACT_STEPS[1], "Se activa y se cierra solo con la devolución")}
           </ol>
         </div>
         <div>
@@ -124,11 +124,11 @@ export function ContractConditions({ detail }: { detail: AllotmentDetail }) {
             ]}
           />
         </PanelSection>
-        <PanelSection title="Condiciones económicas y release">
+        <PanelSection title="Condiciones económicas y de devolución">
           <FieldList
             fields={[
               { label: "Tarifa neta", value: `${formatMoney(contract.net_rate, contract.currency)} por ${contract.unit}` },
-              { label: "Release", value: `${contract.release_days} días antes del servicio` },
+              { label: "Plazo de devolución", value: `${contract.release_days} días antes del servicio` },
               { label: "Penalidad", value: contract.penalty_pct ? `${contract.penalty_pct} % de lo retenido sin usar` : "Sin penalidad económica" },
               { label: "Pago", value: contract.payment_terms ?? "—" },
               { label: "Referencia", value: contract.contract_ref ?? "—" },
@@ -186,7 +186,7 @@ export function ContractPenalties({ detail }: { detail: AllotmentDetail }) {
   return (
     <div className="flex flex-col gap-4 p-5">
       <p className="rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13px] text-fg-2">
-        Cada fecha pasada con unidades sin vender ni liberar genera un cargo del <b className="font-semibold text-fg">{contract.penalty_pct} %</b> de la tarifa neta ({formatMoney(contract.net_rate, contract.currency)} por unidad). El cierre lo hace el release automático y crea la cuenta por pagar al proveedor.
+        Cada fecha pasada con unidades sin vender ni liberar genera un cargo del <b className="font-semibold text-fg">{contract.penalty_pct} %</b> de la tarifa neta ({formatMoney(contract.net_rate, contract.currency)} por unidad). El cierre lo hace la devolución automática y crea la cuenta por pagar al proveedor.
       </p>
       <DataTable
         screen="cupo-penalidades"
