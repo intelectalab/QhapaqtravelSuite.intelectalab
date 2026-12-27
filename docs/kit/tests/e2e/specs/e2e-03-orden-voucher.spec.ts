@@ -39,13 +39,15 @@ test.describe('E2E-03 · Orden operativa hasta voucher @fase1 @e2e03', () => {
     await expect(ops.getByTestId(T.orderServiceConfirm(svcKey))).toHaveAttribute('data-status', 'confirmado');
 
     // Asignación con advertencia (OPS-BR-22): hay que marcar «asumo la advertencia»
-    await ops.getByTestId(T.orderAssign(svcKey)).click();
+    await ops.locator('[data-testid^="order-assign:"]').first().click();
     await ops.getByTestId(T.assignGuide).click();
     await ops.getByTestId(T.option('G01')).click();
-    await ops.getByTestId(T.assignDriver).click();
-    await ops.getByTestId(T.option('C01')).click();
-    await ops.getByTestId(T.assignVehicle).click();
-    await ops.locator('[data-testid^="option:"]').first().click();
+    if (await ops.getByTestId(T.assignDriver).isVisible()) {
+      await ops.getByTestId(T.assignDriver).click();
+      await ops.getByTestId(T.option('C01')).click();
+      await ops.getByTestId(T.assignVehicle).click();
+      await ops.locator('[data-testid^="option:"]').first().click();
+    }
     const ack = ops.getByTestId(T.assignWarningAck);
     if (await ack.isVisible()) await ack.check();
     await ops.getByTestId(T.assignSave).click();

@@ -34,14 +34,14 @@ final class PlanCatalogSeeder
     private const KINDS = ['módulo' => 'module', 'límite' => 'limit', 'add-on' => 'addon', 'beta' => 'beta'];
 
     public const FEATURES = [
-        ['crm', 'CRM, leads y ficha del cliente', 'Comercial', [true, true, true]],
+        ['crm', 'CRM, consultas y ficha del cliente', 'Comercial', [true, true, true]],
         ['catalog', 'Catálogo turístico y tarifas', 'Catálogo', [true, true, true]],
         ['quotes', 'Cotizaciones con versiones', 'Ventas', [true, true, true]],
         ['reservations', 'Reservas y pasajeros', 'Ventas', [true, true, true]],
         ['finance_basic', 'Finanzas básicas (cobros y pagos)', 'Finanzas', [true, true, true]],
         ['portal_client', 'Portal del cliente', 'Canales', [true, true, true]],
         ['operations', 'Órdenes operativas y asignaciones', 'Operaciones', [false, true, true]],
-        ['vouchers', 'Vouchers y rooming list', 'Operaciones', [false, true, true]],
+        ['vouchers', 'Vouchers y lista de habitaciones', 'Operaciones', [false, true, true]],
         ['travel_docs', 'Documentos de viaje', 'Operaciones', [false, true, true]],
         ['profitability', 'Rentabilidad y comisiones', 'Finanzas', [false, true, true]],
         ['treasury', 'Tesorería (caja y bancos)', 'Finanzas', [false, true, true]],

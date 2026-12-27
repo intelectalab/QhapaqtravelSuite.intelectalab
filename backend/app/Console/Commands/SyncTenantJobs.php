@@ -14,7 +14,7 @@ final class SyncTenantJobs extends Command
 {
     protected $signature = 'tenant:jobs {--tenant= : Código de la agencia (por defecto, todas)}';
 
-    protected $description = 'Crea los procesos programados del catálogo que le falten a cada agencia y a la plataforma';
+    protected $description = 'Crea los procesos programados que le falten a cada agencia y a la plataforma, y pone al día su nombre';
 
     public function handle(DefaultScheduledJobs $jobs, TenantDatabase $database, TenantContext $context): int
     {

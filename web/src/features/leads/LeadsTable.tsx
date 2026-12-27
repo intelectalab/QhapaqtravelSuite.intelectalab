@@ -193,7 +193,7 @@ const buildMetrics = (today: string): MetricFilter<LeadRow>[] => [
 ];
 
 const csv: CsvExport<LeadRow> = {
-  fileName: "leads",
+  fileName: "consultas",
   permission: "reports.view",
   columns: [
     { header: "Código", value: (lead) => lead.code },

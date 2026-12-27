@@ -59,7 +59,7 @@ function RedeemRow({ row, earlyDays }: { row: SupplierVoucher; earlyDays: number
       tone="edit"
       icon={<BadgeCheck size={15} />}
       title="Registrar uso del voucher"
-      description={`${row.code} · ${row.service} · ${formatDate(row.date)} · ${plural(row.pax, "pasajero", "pasajeros")}.${row.days_to > 0 ? " El servicio es mañana: regístrelo solo si el huésped ya se presentó." : ""}`}
+      description={`${row.code} · ${row.service} · ${formatDate(row.date)} · ${plural(row.pax, "pasajero", "pasajeros")}.${row.days_to > 0 ? " El servicio es mañana: regístralo solo si el huésped ya se presentó." : ""}`}
       submitLabel="Marcar utilizado"
       action={redeemVoucher}
       hidden={{ code: row.code, confirm_future: row.days_to > 0 ? "1" : "0" }}

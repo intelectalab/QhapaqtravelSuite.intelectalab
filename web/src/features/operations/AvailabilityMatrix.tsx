@@ -71,7 +71,7 @@ export function AvailabilityMatrix({ data }: { data: ResourceAvailability }) {
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[960px] table-fixed text-[13px]">
+        <table className="w-full min-w-[940px] table-fixed text-[13px]">
           <thead>
             <tr className="border-y border-line bg-surface-2 text-left text-[12px] font-semibold text-fg-3">
               <th className="w-[210px] px-5 py-2.5">Recurso</th>

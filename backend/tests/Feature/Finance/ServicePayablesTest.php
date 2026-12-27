@@ -214,7 +214,7 @@ it('el comando genera las obligaciones que faltan en reservas vigentes y es idem
     expect($generated)->toBeGreaterThan(0)
         ->and($count())->toBe($first)
         ->and($legacyCount())->toBe($legacyBefore);
-});
+})->group('base-sola');
 
 it('si el proveedor rechaza un servicio, su obligación se anula y la alternativa genera la suya', function () {
     actingAsSeed('U01');

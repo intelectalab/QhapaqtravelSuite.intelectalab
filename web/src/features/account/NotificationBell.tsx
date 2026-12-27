@@ -89,7 +89,7 @@ export function NotificationBell({ feedUrl = "/cuenta/notificaciones", readAll =
       >
         <Bell size={18} />
         {unread > 0 && (
-          <span className="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-bold leading-none text-brand-fg">{unread > 99 ? "99+" : unread}</span>
+          <span className="absolute left-[20px] top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-bold leading-none text-brand-fg">{unread > 99 ? "99+" : unread}</span>
         )}
       </Popover.Trigger>
       <Popover.Portal>

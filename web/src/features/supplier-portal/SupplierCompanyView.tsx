@@ -66,7 +66,7 @@ export function SupplierCompanyView({ data }: { data: SupplierCompany }) {
         <div style={toneStyle(contractTone)} className={cn("mb-5 flex items-start gap-3 rounded-tile border border-[color-mix(in_srgb,var(--tint)_30%,transparent)] bg-[color-mix(in_srgb,var(--tint)_7%,var(--surface))] px-4 py-3", RISE)}>
           <FileSignature size={18} className="mt-0.5 flex-none text-[var(--tint)]" />
           <p className="text-[13.5px] text-fg-2">
-            <b className="text-[var(--tint)]">{contract.alert}.</b> {contract.days_left < 0 ? "La agencia no puede solicitarte nuevos servicios hasta renovarlo." : "Coordine la renovación con la agencia para seguir recibiendo solicitudes."}
+            <b className="text-[var(--tint)]">{contract.alert}.</b> {contract.days_left < 0 ? "La agencia no puede solicitarte nuevos servicios hasta renovarlo." : "Coordina la renovación con la agencia para seguir recibiendo solicitudes."}
           </p>
         </div>
       )}

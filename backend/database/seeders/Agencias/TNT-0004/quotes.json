@@ -2,7 +2,7 @@
   {
     "id": "COT-2026-00072",
     "clientId": "CLI-0008",
-    "title": "Reunión anual de agentes — Colca 2D/1N (30 pax)",
+    "title": "Reunión anual de agentes — Colca 2D/1N (30 pasajeros)",
     "status": "vencida",
     "currentVersion": 1,
     "validUntil": "2026-07-31",
@@ -55,7 +55,7 @@
   {
     "id": "COT-2026-00071",
     "clientId": "CLI-0005",
-    "title": "Incentivo Puno y Titicaca (20 pax)",
+    "title": "Incentivo Puno y Titicaca (20 pasajeros)",
     "status": "rechazada",
     "currentVersion": 1,
     "validUntil": "2026-07-15",
@@ -101,7 +101,7 @@
   {
     "id": "COT-2026-00061",
     "clientId": "CLI-0001",
-    "title": "Capacitación SSO — Colca 2D/1N (14 pax)",
+    "title": "Capacitación SSO — Colca 2D/1N (14 pasajeros)",
     "status": "convertida",
     "currentVersion": 1,
     "validUntil": "2026-06-30",
@@ -157,7 +157,7 @@
   {
     "id": "COT-2026-00062",
     "clientId": "CLI-0007",
-    "title": "Convención Minera del Sur — Arequipa 3D/2N (48 pax)",
+    "title": "Convención Minera del Sur — Arequipa 3D/2N (48 pasajeros)",
     "status": "convertida",
     "currentVersion": 2,
     "validUntil": "2026-08-10",
@@ -244,7 +244,7 @@
   {
     "id": "COT-2026-00063",
     "clientId": "CLI-0003",
-    "title": "Incentivo fuerza de ventas — Puno y Titicaca (16 pax)",
+    "title": "Incentivo fuerza de ventas — Puno y Titicaca (16 pasajeros)",
     "status": "convertida",
     "currentVersion": 1,
     "validUntil": "2026-09-05",
@@ -291,7 +291,7 @@
   {
     "id": "COT-2026-00064",
     "clientId": "CLI-0005",
-    "title": "Visita de directorio — Arequipa y Colca (8 pax)",
+    "title": "Visita de directorio — Arequipa y Colca (8 pasajeros)",
     "status": "convertida",
     "currentVersion": 1,
     "validUntil": "2026-09-20",
@@ -373,7 +373,7 @@
   {
     "id": "COT-2026-00065",
     "clientId": "CLI-0001",
-    "title": "Incentivo supervisores destacados — Puno y Titicaca (10 pax)",
+    "title": "Incentivo supervisores destacados — Puno y Titicaca (10 pasajeros)",
     "status": "convertida",
     "currentVersion": 1,
     "validUntil": "2026-10-10",
@@ -419,7 +419,7 @@
   {
     "id": "COT-2026-00066",
     "clientId": "CLI-0002",
-    "title": "Convención nacional de agencias — Arequipa 3D/2N (120 pax)",
+    "title": "Convención nacional de agencias — Arequipa 3D/2N (120 pasajeros)",
     "status": "negociacion",
     "currentVersion": 3,
     "validUntil": "2026-10-15",
@@ -553,7 +553,7 @@
   {
     "id": "COT-2026-00067",
     "clientId": "CLI-0009",
-    "title": "Integración reprogramada — campiña y picantería (25 pax)",
+    "title": "Integración reprogramada — campiña y picantería (25 pasajeros)",
     "status": "vista",
     "currentVersion": 2,
     "validUntil": "2026-10-08",
@@ -629,7 +629,7 @@
   {
     "id": "COT-2026-00068",
     "clientId": "CLI-0011",
-    "title": "Schulz — Arequipa ejecutivo y Colca (1 pax)",
+    "title": "Schulz — Arequipa ejecutivo y Colca (1 pasajero)",
     "status": "enviada",
     "currentVersion": 1,
     "validUntil": "2026-10-10",
@@ -690,7 +690,7 @@
   {
     "id": "COT-2026-00069",
     "clientId": "CLI-0006",
-    "title": "Convención de visitadores médicos 2027 (70 pax)",
+    "title": "Convención de visitadores médicos 2027 (70 pasajeros)",
     "status": "borrador",
     "currentVersion": 1,
     "validUntil": "2026-10-27",
@@ -743,7 +743,7 @@
   {
     "id": "COT-2026-00070",
     "clientId": "CLI-0012",
-    "title": "Medina — Colca en familia 2D/1N (4 pax)",
+    "title": "Medina — Colca en familia 2D/1N (4 pasajeros)",
     "status": "borrador",
     "currentVersion": 1,
     "validUntil": "2026-10-20",

@@ -14,7 +14,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { conditionLabel, labelOptions, type PriceRule, type PriceRulesPage } from "@/lib/growth";
 import type { StepResult } from "@/lib/server/resource";
 import { Pct, PlanNotice, StatusPill } from "./GrowthUi";
@@ -217,7 +217,7 @@ export function PriceRulesBoard({ page }: { page: PriceRulesPage }) {
                   columns={[
                     { id: "name", header: "Regla", mobile: "title", cell: (rule) => <div><p className="font-semibold">{rule.name}</p><p className="font-mono text-[11.5px] text-fg-3">{rule.code} · prioridad {rule.priority}</p></div> },
                     { id: "condition", header: "Condición", cell: (rule) => <div><p className="text-[13px]">{rule.basis_label}</p><p className="text-[12px] text-fg-3">{conditionLabel(rule.basis, rule.conditions)}</p></div> },
-                    { id: "adjust", header: "Ajuste", cell: (rule) => <div className="text-[13px]"><Pct value={rule.adjust_pct} /><p className="text-[11.5px] text-fg-3">entre {rule.floor_pct} % y {rule.ceiling_pct} %</p></div> },
+                    { id: "adjust", header: "Ajuste", cell: (rule) => <div className="text-[13px]"><Pct value={rule.adjust_pct} /><p className="text-[11.5px] text-fg-3">entre {formatNumber(Number(rule.floor_pct))} % y {formatNumber(Number(rule.ceiling_pct))} %</p></div> },
                     { id: "scope", header: "Alcance", wideOnly: true, cell: (rule) => <div className="text-[12.5px] text-fg-2"><p>{rule.product?.name ?? "Todo el catálogo"}</p><p className="text-fg-3">{rule.channels.map((channel) => catalogs.channels[channel] ?? channel).join(", ")}{rule.valid_from || rule.valid_to ? ` · ${rule.valid_from ? formatDate(rule.valid_from) : "…"} al ${rule.valid_to ? formatDate(rule.valid_to) : "…"}` : ""}</p></div> },
                     { id: "status", header: "Estado", cell: (rule) => <StatusPill status={rule.active ? "activa" : "pausada"} label={rule.active ? "Activa" : "Inactiva"} /> },
                     { id: "actions", header: "", align: "right", cell: (rule) => <RowActions><RuleForm page={page} rule={rule} /><ToggleRule rule={rule} /></RowActions> },

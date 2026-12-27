@@ -65,7 +65,7 @@ final class UpdateSettings
             }
 
             if ($section === 'channels' && isset($changed[MarketplaceAgencySettings::CHANNEL]) && ! $after[MarketplaceAgencySettings::CHANNEL] && ($paused = app(Marketplace::class)->leave($actor)) > 0) {
-                $warnings[] = "Saliste del marketplace: pausamos tus {$paused} publicaciones. Las ventas ya hechas y sus liquidaciones siguen su curso.";
+                $warnings[] = "Saliste del mercado entre agencias: pausamos tus {$paused} publicaciones. Las ventas ya hechas y sus liquidaciones siguen su curso.";
             }
 
             if ($section === 'channels' && isset($changed['whatsapp']) && $after['whatsapp'] && ($warning = $this->directory->channelIntegrations()['whatsapp']['warning'] ?? null) !== null) {

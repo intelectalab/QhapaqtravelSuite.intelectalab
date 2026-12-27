@@ -123,7 +123,7 @@ export function DeparturesTable({ overview, availability }: { overview: Departur
       note: capacity ? `${Math.round((sold / capacity) * 100)} % de ocupación` : "Sin capacidad",
       info: (
         <div>
-          <p>Cupos confirmados en las próximas salidas. Ocupación por mes, con lo retenido:</p>
+          <p>Cupos confirmados en las próximas salidas. Ocupación por mes, con lo separado:</p>
           <ul className="mt-2 flex flex-col gap-1">
             {months.map((month) => {
               const rows = upcoming.filter((departure) => departure.date.startsWith(month));

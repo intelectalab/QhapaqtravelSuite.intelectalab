@@ -99,8 +99,8 @@ export function WidgetBooking({ config, detail, widgetKey, currency, reviews }: 
           </p>
         </div>
       </header>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="grid min-w-0 content-start gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5">
           <div id="calendario">
             <AvailabilityCalendar />
           </div>

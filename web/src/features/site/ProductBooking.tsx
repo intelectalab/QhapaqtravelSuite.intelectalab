@@ -290,6 +290,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
   const [error, setError] = useState<string | null>(null);
   const [paxErrors, setPaxErrors] = useState<string[]>([]);
   const latestQuote = useRef(0);
+  const [quotedFor, setQuotedFor] = useState("");
   const [promo, setPromo] = useState("");
   const [appliedPromo, setAppliedPromo] = useState("");
   const [quoting, startQuote] = useTransition();
@@ -299,6 +300,8 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
   const ages = product.pax_rules ?? { adult_min_age: 12, child_min_age: Math.max(2, product.ages.min), child_max_age: 11, infant_max_age: 1, infant_pays: false };
   const ratio = product.pax_rules?.children_ratio ?? null;
 
+  const choice = JSON.stringify([date, pax, appliedPromo, extras, mode]);
+
   useEffect(() => {
     if (!date) return;
     const ticket = ++latestQuote.current;
@@ -307,13 +310,14 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
         const result = await quoteProduct(agencia, slug, { date, ...pax, promo: appliedPromo || undefined, extras, payment_mode: mode ?? undefined }).catch(() => ({ quote: null, error: t.booking.blocked.retry, paxErrors: [] }));
         if (ticket !== latestQuote.current) return;
         setQuote(result.quote);
+        setQuotedFor(choice);
         setError(result.error);
         setPaxErrors(result.paxErrors);
         if (result.quote) onQuote?.(result.quote, { product: slug, date, ...pax, extras });
       });
     }, QUOTE_DELAY);
     return () => clearTimeout(timer);
-  }, [agencia, slug, date, pax, appliedPromo, extras, mode, onQuote, t.booking.blocked.retry]);
+  }, [agencia, slug, date, pax, appliedPromo, extras, mode, choice, onQuote, t.booking.blocked.retry]);
 
   const toggleLine = (line: QuoteLine) => setExtras({ ...extras, removed: line.removed ? extras.removed.filter((key) => key !== line.key) : [...extras.removed, line.key] });
 
@@ -336,8 +340,10 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
   const tailorQuery = listingQuery({ destino: product.destination.slug ?? undefined, fecha: date ?? undefined, viajeros: String(seats) });
   const tailorHref = href(`/viajes-a-medida${tailorQuery}${tailorQuery ? "&" : "?"}producto=${slug}`);
   const current = date && quote?.date === date ? quote : null;
+  const payMode = mode && current?.modes.includes(mode) ? mode : current?.payment_mode;
 
-  const blocked = adding || quoting || !date ? null : seats === 0 ? t.booking.blocked.travelers : day && !day.sellable ? (SOLD_OUT.includes(day.status) ? t.booking.blocked.seats(day.spots ?? 0, seats) : t.booking.blocked.day(day.label)) : error ? t.booking.blocked.review : !current ? t.booking.blocked.retry : null;
+  const settled = quotedFor === choice;
+  const blocked = adding || quoting || !settled || !date ? null : seats === 0 ? t.booking.blocked.travelers : day && !day.sellable ? (SOLD_OUT.includes(day.status) ? t.booking.blocked.seats(day.spots ?? 0, seats) : t.booking.blocked.day(day.label)) : error ? t.booking.blocked.review : !current ? t.booking.blocked.retry : null;
 
   const listPrice = day?.sellable ? day.list : product.list;
   const listCurrency = day?.sellable ? (day.currency ?? "PEN") : (product.from?.currency ?? "PEN");
@@ -450,7 +456,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
               <div className="mt-1 grid gap-2">
                 <div role="radiogroup" aria-label={t.booking.payment} className="flex flex-wrap gap-1.5">
                   {current.modes.map((value) => (
-                    <button key={value} type="button" role="radio" aria-checked={current.payment_mode === value} data-testid={`bk-pay-mode:${value}`} onClick={() => setMode(value)} className={cn("rounded-full border px-3 py-1 text-[12px] font-semibold transition", current.payment_mode === value ? "border-accent bg-accent text-white" : "border-line text-fg-2 hover:border-accent hover:text-accent")}>
+                    <button key={value} type="button" role="radio" aria-checked={payMode === value} data-testid={`bk-pay-mode:${value}`} onClick={() => setMode(value)} className={cn("rounded-full border px-3 py-1 text-[12px] font-semibold transition", payMode === value ? "border-accent bg-accent text-white" : "border-line text-fg-2 hover:border-accent hover:text-accent")}>
                       {value === "adelanto" ? t.booking.modes.adelanto(config.payment.deposit_pct) : value === "pagar_despues" ? t.booking.modes.pagar_despues(config.payment.hold_hours) : t.booking.modes.total}
                     </button>
                   ))}
@@ -478,7 +484,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
         )}
       </div>
 
-      <button type="button" onClick={reserve} disabled={!current || Boolean(error) || adding || Boolean(blocked)} aria-describedby={blocked ? "bk-blocked-reason" : undefined} data-site-cta data-testid="bk-continue" className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:pointer-events-none disabled:opacity-50">
+      <button type="button" onClick={reserve} disabled={!current || !settled || Boolean(error) || adding || Boolean(blocked)} aria-describedby={blocked ? "bk-blocked-reason" : undefined} data-site-cta data-testid="bk-continue" className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_10px_24px_-12px_var(--brand)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:pointer-events-none disabled:opacity-50">
         {adding ? <Loader2 size={17} className="animate-spin" /> : <ShoppingBag size={17} />}
         {reserveLabel ?? t.booking.reserve}
       </button>

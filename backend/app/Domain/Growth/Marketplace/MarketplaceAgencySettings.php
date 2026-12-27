@@ -41,7 +41,7 @@ final class MarketplaceAgencySettings
     public function ensureJoined(): void
     {
         if (! $this->joined()) {
-            throw ApiException::conflict('MKT-OPT-IN', 'Tu agencia no participa en el marketplace. Actívalo en Configuración › Canales.');
+            throw ApiException::conflict('MKT-OPT-IN', 'Tu agencia no participa en el mercado entre agencias. Actívalo en Configuración › Canales.');
         }
     }
 

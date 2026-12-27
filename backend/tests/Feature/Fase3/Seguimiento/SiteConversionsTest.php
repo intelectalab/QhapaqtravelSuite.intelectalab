@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 require_once __DIR__.'/SeguimientoHelpers.php';
 
 beforeEach(function () {
+    lockShowcase();
     $this->withoutMiddleware(ThrottleRequests::class);
     segCleanSlate();
     Queue::fake();
@@ -159,7 +160,6 @@ it('SEG-10: avisa al administrador al tercer fallo y borra los envíos de más d
 });
 
 it('la reserva en la vitrina cuenta para la vitrina y para la agencia dueña del tour', function () {
-    lockShowcase();
     convMap(['reserva_vitrina']);
     $platform = DB::connection('pgsql_platform');
     $listing = $platform->table('platform_showcase_listings as l')->join('platform_showcase_agencies as a', 'a.id', '=', 'l.agency_id')->where('a.tenant_id', tenantA()->getKey())->where('l.status', 'publicado')

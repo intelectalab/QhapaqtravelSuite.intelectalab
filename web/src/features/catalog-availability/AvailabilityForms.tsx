@@ -99,13 +99,13 @@ export function HoldCreateAction({ overview }: { overview: AvailabilityOverview 
   const router = useRouter();
   return (
     <PanelAction<StepResult>
-      label="Bloquear cupos"
+      label="Separar cupos"
       icon={<Lock size={16} />}
       variant="primary"
       formId="hold-create"
-      title="Bloquear cupos"
-      description="Retiene cupos de una salida mientras el cliente o la agencia confirma. Al vencer, vuelven a quedar libres."
-      submitLabel="Bloquear"
+      title="Separar cupos"
+      description="Aparta cupos de una salida mientras el cliente o la agencia confirma. Al vencer, vuelven a quedar libres."
+      submitLabel="Separar"
       action={createHold}
       initial={STEP_INITIAL}
       onDone={() => router.refresh()}
@@ -129,13 +129,13 @@ export function ExpireHoldsAction({ count }: { count: number }) {
   const router = useRouter();
   return (
     <PanelAction<StepResult>
-      label={`Expirar vencidos (${count})`}
+      label={`Liberar vencidas (${count})`}
       icon={<TimerOff size={16} />}
       variant="ghost"
       formId="holds-expire"
-      title="Expirar bloqueos vencidos"
-      description={`${count} bloqueos pasaron su hora límite y siguen restando cupos. Al expirarlos, esos cupos vuelven a quedar libres.`}
-      submitLabel="Expirar ahora"
+      title="Liberar separaciones vencidas"
+      description={`${count === 1 ? "1 separación pasó su hora límite y sigue" : `${count} separaciones pasaron su hora límite y siguen`} restando cupos. Al liberarlas, esos cupos vuelven a quedar disponibles.`}
+      submitLabel="Liberar ahora"
       action={expireHolds}
       initial={STEP_INITIAL}
       onDone={() => router.refresh()}
@@ -145,13 +145,13 @@ export function ExpireHoldsAction({ count }: { count: number }) {
   );
 }
 
-export function HoldActions({ hold }: { hold: HoldRow }) {
-  if (hold.status !== "hold" && hold.status !== "confirmada") return <RowIcon tone="neutral" label="Cerrado" disabledHint="Bloqueo cerrado" icon={<CheckCheck size={15} />} />;
+export function holdActions(hold: HoldRow) {
+  if (hold.status !== "hold" && hold.status !== "confirmada") return <RowIcon tone="neutral" label="Cerrado" disabledHint="Separación cerrada" icon={<CheckCheck size={15} />} />;
   const label = `${hold.quantity} cupos · ${hold.reference}`;
   return (
     <>
       {hold.status === "hold" && hold.expired ? (
-        <RowIcon tone="neutral" label="Confirmar" icon={<CircleCheck size={15} />} disabledHint="El bloqueo ya venció: crea uno nuevo" />
+        <RowIcon tone="neutral" label="Confirmar" icon={<CircleCheck size={15} />} disabledHint="La separación ya venció: crea una nueva" />
       ) : hold.status === "hold" ? (
         <ConfirmAction
           id={`hold-confirm-${hold.ref}`}
@@ -159,7 +159,7 @@ export function HoldActions({ hold }: { hold: HoldRow }) {
           tone="neutral"
           icon={<CircleCheck size={16} />}
           title="Confirmar cupos"
-          description={hold.expired ? `${label}. El bloqueo ya venció: no se puede confirmar, crea uno nuevo.` : `${label}. Pasan a vendidos en la salida ${hold.departure?.ref ?? ""}.`}
+          description={hold.expired ? `${label}. La separación ya venció: no se puede confirmar, crea una nueva.` : `${label}. Pasan a vendidos en la salida ${hold.departure?.ref ?? ""}.`}
           submitLabel="Confirmar"
           action={changeHold}
           hidden={{ ref: hold.ref, action: "confirm", lock_version: hold.lock_version }}

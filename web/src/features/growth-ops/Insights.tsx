@@ -1,10 +1,10 @@
 "use client";
 
 import { CheckCheck, Eye, X } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { growthStep } from "@/app/(backoffice)/finanzas/crecimiento-actions";
+import { AccessLink } from "@/components/shell/AccessLink";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { serviceHref } from "@/features/catalog-services/ServicesTable";
@@ -60,7 +60,7 @@ export function InsightList({ rows }: { rows: InsightRow[] }) {
               {insight.status === "nueva" && <Badge tone="info">Nueva</Badge>}
               <span className="ml-auto text-[11.5px] text-fg-3">{formatDateTime(insight.generated_at)}</span>
             </div>
-            <h3 className="text-[14px] font-semibold">{link ? <Link href={link} className="hover:underline">{insight.title}</Link> : insight.title}</h3>
+            <h3 className="text-[14px] font-semibold">{link ? <AccessLink href={link}>{insight.title}</AccessLink> : insight.title}</h3>
             <p className="text-[13px] leading-relaxed text-fg-2">{insight.detail}</p>
             {open ? <ResolveButtons insight={insight} /> : <span className="text-[12px] text-fg-3">{insight.status_label}{insight.resolved_at ? ` · ${formatDateTime(insight.resolved_at)}` : ""}</span>}
           </li>

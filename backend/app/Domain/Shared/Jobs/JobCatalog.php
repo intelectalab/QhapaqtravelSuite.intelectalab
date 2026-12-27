@@ -114,7 +114,7 @@ final class JobCatalog
         'JOB-20' => ['class' => SendDueReviewRequests::class, 'name' => 'Enviar invitaciones a reseñar', 'cron' => '*/15 * * * *', 'label' => 'cada 15 min', 'queue' => 'notifications'],
         'JOB-21' => ['class' => ExpireWidgetHandoffs::class, 'name' => 'Vencer traspasos del widget', 'cron' => '0 * * * *', 'label' => 'cada hora', 'queue' => 'low'],
         'JOB-22' => ['class' => DispatchScheduledCampaigns::class, 'name' => 'Enviar campañas programadas', 'cron' => '* * * * *', 'label' => 'cada minuto', 'queue' => 'default'],
-        'JOB-23' => ['class' => ReleaseDueAlerts::class, 'name' => 'Avisar releases de cupos próximos', 'cron' => '0 7 * * *', 'label' => 'diario 07:00', 'queue' => 'notifications'],
+        'JOB-23' => ['class' => ReleaseDueAlerts::class, 'name' => 'Avisar cupos por devolver', 'cron' => '0 7 * * *', 'label' => 'diario 07:00', 'queue' => 'notifications'],
         'JOB-24' => ['class' => ResourceDocumentAlerts::class, 'name' => 'Licencias y SOAT por vencer', 'cron' => '30 7 * * *', 'label' => 'diario 07:30', 'queue' => 'notifications'],
         'JOB-25' => ['class' => CatalogValidityAlerts::class, 'name' => 'Contratos, servicios y tarifas por vencer', 'cron' => '45 7 * * *', 'label' => 'diario 07:45', 'queue' => 'notifications'],
         'JOB-26' => ['class' => RemindPendingSupplierRequests::class, 'name' => 'Recordar solicitudes a proveedores', 'cron' => '0 9,15 * * *', 'label' => 'diario 09:00 y 15:00', 'queue' => 'notifications'],
@@ -178,7 +178,7 @@ final class JobCatalog
         'PLT-VIT-4' => ['class' => AccessPassReminder::class, 'name' => 'Avisar pases por terminar', 'cron' => '15 9 * * *', 'label' => 'diario 09:15', 'queue' => 'notifications'],
         'PLT-SEG-1' => ['class' => RetryPlatformConversions::class, 'name' => 'Reintentar conversiones de la vitrina', 'cron' => '*/15 * * * *', 'label' => 'cada 15 minutos', 'queue' => 'integrations'],
         'PLT-WEB-1' => ['class' => CheckPlatformCertificates::class, 'name' => 'Revisar el vencimiento de los certificados', 'cron' => '0 7 * * *', 'label' => 'diario 07:00', 'queue' => 'low'],
-        'PLT-MKP-1' => ['class' => MarketplaceSettlements::class, 'name' => 'Liquidar el marketplace y facturar su tarifa', 'cron' => '30 4 * * *', 'label' => 'diario 04:30; liquida los periodos ya cerrados', 'queue' => 'critical'],
+        'PLT-MKP-1' => ['class' => MarketplaceSettlements::class, 'name' => 'Liquidar el mercado entre agencias y facturar su tarifa', 'cron' => '30 4 * * *', 'label' => 'diario 04:30; liquida los periodos ya cerrados', 'queue' => 'critical'],
     ];
 
     public static function forClass(string $class): ?array

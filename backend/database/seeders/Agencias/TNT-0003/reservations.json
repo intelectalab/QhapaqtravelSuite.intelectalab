@@ -200,7 +200,7 @@
       {
         "id": "RS-11101",
         "productId": "PRD-006",
-        "name": "Ruta del pisco: bodegas de Ica (10 pax)",
+        "name": "Ruta del pisco: bodegas de Ica (10 pasajeros)",
         "date": "2026-10-01",
         "time": "09:00",
         "providerId": "PRV-008",
@@ -212,7 +212,7 @@
       {
         "id": "RS-11102",
         "productId": "PRD-005",
-        "name": "Huacachina: tubulares y sandboard (10 pax)",
+        "name": "Huacachina: tubulares y sandboard (10 pasajeros)",
         "date": "2026-10-01",
         "time": "15:30",
         "providerId": "PRV-010",
@@ -265,7 +265,7 @@
       {
         "id": "RS-11001",
         "productId": "PRD-001",
-        "name": "Islas Ballestas en lancha (2 pax)",
+        "name": "Islas Ballestas en lancha (2 pasajeros)",
         "date": "2026-08-22",
         "time": "08:00",
         "providerId": "PRV-007",
@@ -315,7 +315,7 @@
       {
         "id": "RS-10901",
         "productId": "PRD-001",
-        "name": "Islas Ballestas en lancha (2 pax)",
+        "name": "Islas Ballestas en lancha (2 pasajeros)",
         "date": "2026-10-14",
         "time": "10:00",
         "providerId": "PRV-007",
@@ -327,7 +327,7 @@
       {
         "id": "RS-10902",
         "productId": "PRD-004",
-        "name": "Sobrevuelo Líneas de Nazca desde Pisco (2 pax)",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (2 pasajeros)",
         "date": "2026-10-15",
         "time": "09:00",
         "providerId": "PRV-005",
@@ -344,7 +344,7 @@
     "quoteId": null,
     "quoteVersion": null,
     "clientId": "CLI-0010",
-    "title": "Paredes — Reserva de Paracas y bodegas (4 pax)",
+    "title": "Paredes — Reserva de Paracas y bodegas (4 pasajeros)",
     "status": "pendiente_proveedor",
     "channel": "Directo",
     "travelFrom": "2026-10-17",
@@ -396,7 +396,7 @@
       {
         "id": "RS-10801",
         "productId": "PRD-002",
-        "name": "Reserva Nacional de Paracas — medio día (4 pax)",
+        "name": "Reserva Nacional de Paracas — medio día (4 pasajeros)",
         "date": "2026-10-17",
         "time": "13:00",
         "providerId": "PRV-004",
@@ -408,7 +408,7 @@
       {
         "id": "RS-10802",
         "productId": "PRD-006",
-        "name": "Ruta del pisco: bodegas de Ica (4 pax)",
+        "name": "Ruta del pisco: bodegas de Ica (4 pasajeros)",
         "date": "2026-10-18",
         "time": "10:00",
         "providerId": "PRV-008",
@@ -461,7 +461,7 @@
       {
         "id": "RS-10701",
         "productId": "PRD-008",
-        "name": "Islas Ballestas en lancha (2 pax)",
+        "name": "Islas Ballestas en lancha (2 pasajeros)",
         "date": "2026-09-24",
         "time": "08:00",
         "providerId": "PRV-007",
@@ -499,7 +499,7 @@
       {
         "id": "RS-10704",
         "productId": "PRD-008",
-        "name": "Sobrevuelo Líneas de Nazca desde Pisco (2 pax)",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (2 pasajeros)",
         "date": "2026-09-25",
         "time": "09:00",
         "providerId": "PRV-005",
@@ -511,7 +511,7 @@
       {
         "id": "RS-10705",
         "productId": "PRD-008",
-        "name": "Traslado y tubulares en Huacachina (2 pax)",
+        "name": "Traslado y tubulares en Huacachina (2 pasajeros)",
         "date": "2026-09-25",
         "time": "14:00",
         "providerId": "PRV-010",
@@ -609,7 +609,7 @@
     "quoteId": null,
     "quoteVersion": null,
     "clientId": "CLI-0002",
-    "title": "Terra Inca — Ballestas + Huacachina (6 pax)",
+    "title": "Terra Inca — Ballestas + Huacachina (6 pasajeros)",
     "status": "completada",
     "channel": "B2B",
     "travelFrom": "2026-09-20",
@@ -679,7 +679,7 @@
       {
         "id": "RS-10501",
         "productId": "PRD-001",
-        "name": "Islas Ballestas en lancha (6 pax)",
+        "name": "Islas Ballestas en lancha (6 pasajeros)",
         "date": "2026-09-20",
         "time": "08:00",
         "providerId": "PRV-007",
@@ -691,7 +691,7 @@
       {
         "id": "RS-10502",
         "productId": "PRD-005",
-        "name": "Huacachina: tubulares y sandboard (6 pax)",
+        "name": "Huacachina: tubulares y sandboard (6 pasajeros)",
         "date": "2026-09-20",
         "time": "15:30",
         "providerId": "PRV-010",
@@ -708,7 +708,7 @@
     "quoteId": null,
     "quoteVersion": null,
     "clientId": "CLI-0001",
-    "title": "Andean Discovery — Full Day Paracas (12 pax)",
+    "title": "Andean Discovery — Full Day Paracas (12 pasajeros)",
     "status": "confirmada",
     "channel": "B2B",
     "travelFrom": "2026-10-03",
@@ -832,7 +832,7 @@
       {
         "id": "RS-10401",
         "productId": "PRD-003",
-        "name": "Full Day Islas Ballestas + Reserva de Paracas (12 pax)",
+        "name": "Full Day Islas Ballestas + Reserva de Paracas (12 pasajeros)",
         "date": "2026-10-03",
         "time": "08:00",
         "providerId": "PRV-007",
@@ -937,7 +937,7 @@
       {
         "id": "RS-10301",
         "productId": "PRD-007",
-        "name": "Traslado Lima — Paracas (8 pax)",
+        "name": "Traslado Lima — Paracas (8 pasajeros)",
         "date": "2026-07-18",
         "time": "05:30",
         "providerId": "PRV-004",
@@ -949,7 +949,7 @@
       {
         "id": "RS-10302",
         "productId": "PRD-008",
-        "name": "Islas Ballestas en lancha (8 pax)",
+        "name": "Islas Ballestas en lancha (8 pasajeros)",
         "date": "2026-07-18",
         "time": "10:00",
         "providerId": "PRV-007",
@@ -987,7 +987,7 @@
       {
         "id": "RS-10305",
         "productId": "PRD-008",
-        "name": "Sobrevuelo Líneas de Nazca desde Pisco (8 pax)",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (8 pasajeros)",
         "date": "2026-07-19",
         "time": "09:00",
         "providerId": "PRV-005",
@@ -999,7 +999,7 @@
       {
         "id": "RS-10306",
         "productId": "PRD-008",
-        "name": "Traslado y tubulares en Huacachina (8 pax)",
+        "name": "Traslado y tubulares en Huacachina (8 pasajeros)",
         "date": "2026-07-19",
         "time": "14:00",
         "providerId": "PRV-010",
@@ -1176,7 +1176,7 @@
       {
         "id": "RS-10201",
         "productId": "PRD-007",
-        "name": "Traslado Lima — Paracas (16 pax)",
+        "name": "Traslado Lima — Paracas (16 pasajeros)",
         "date": "2026-09-28",
         "time": "06:00",
         "providerId": "PRV-004",
@@ -1188,7 +1188,7 @@
       {
         "id": "RS-10202",
         "productId": "PRD-003",
-        "name": "Full Day Islas Ballestas + Reserva de Paracas (16 pax)",
+        "name": "Full Day Islas Ballestas + Reserva de Paracas (16 pasajeros)",
         "date": "2026-09-29",
         "time": "08:00",
         "providerId": "PRV-007",
@@ -1200,7 +1200,7 @@
       {
         "id": "RS-10203",
         "productId": "PRD-006",
-        "name": "Ruta del pisco: bodegas de Ica (16 pax)",
+        "name": "Ruta del pisco: bodegas de Ica (16 pasajeros)",
         "date": "2026-09-30",
         "time": "10:00",
         "providerId": "PRV-008",
@@ -1212,7 +1212,7 @@
       {
         "id": "RS-10204",
         "productId": "PRD-005",
-        "name": "Huacachina: tubulares y sandboard (16 pax)",
+        "name": "Huacachina: tubulares y sandboard (16 pasajeros)",
         "date": "2026-09-30",
         "time": "15:30",
         "providerId": "PRV-010",
@@ -1425,7 +1425,7 @@
       {
         "id": "RS-10101",
         "productId": "PRD-008",
-        "name": "Islas Ballestas en lancha (20 pax)",
+        "name": "Islas Ballestas en lancha (20 pasajeros)",
         "date": "2026-10-08",
         "time": "08:00",
         "providerId": "PRV-007",
@@ -1463,7 +1463,7 @@
       {
         "id": "RS-10104",
         "productId": "PRD-008",
-        "name": "Sobrevuelo Líneas de Nazca desde Pisco (20 pax)",
+        "name": "Sobrevuelo Líneas de Nazca desde Pisco (20 pasajeros)",
         "date": "2026-10-09",
         "time": "09:00",
         "providerId": "PRV-005",
@@ -1487,7 +1487,7 @@
       {
         "id": "RS-10106",
         "productId": "PRD-008",
-        "name": "Tubulares y sandboard en Huacachina (20 pax)",
+        "name": "Tubulares y sandboard en Huacachina (20 pasajeros)",
         "date": "2026-10-09",
         "time": "15:30",
         "providerId": "PRV-010",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Booking\Actions;
 
 use App\Domain\Booking\Models\Reservation;
+use App\Domain\Booking\Support\PassengerCount;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -152,7 +153,7 @@ final class ReservationServiceRequests
             'updated_by' => $actor->getKey(),
         ]);
 
-        app(SupplierNotices::class)->toProvider((string) $provider->id, 'proveedor.solicitud', "Nueva solicitud {$service->code} · {$service->name}", CarbonImmutable::parse($service->service_date)->format('d/m/Y').($service->service_time ? ' '.substr((string) $service->service_time, 0, 5) : '')." · {$service->pax} pax · reserva {$reservation->code}. Confirme o proponga una alternativa.", 'booking_service', (string) $service->id, (string) $reservation->id);
+        app(SupplierNotices::class)->toProvider((string) $provider->id, 'proveedor.solicitud', "Nueva solicitud {$service->code} · {$service->name}", CarbonImmutable::parse($service->service_date)->format('d/m/Y').($service->service_time ? ' '.substr((string) $service->service_time, 0, 5) : '').($service->pax === null ? '' : ' · '.PassengerCount::label((int) $service->pax))." · reserva {$reservation->code}. Confirma o propón una alternativa.", 'booking_service', (string) $service->id, (string) $reservation->id);
 
         if ($provider->email) {
             $agency = $this->context->tenant()->commercial_name;

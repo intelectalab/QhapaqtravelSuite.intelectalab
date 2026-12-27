@@ -20,7 +20,7 @@ final class MarketplaceController
         'reseller_commission_pct.*' => 'La comisión para el revendedor va de 0 % a 40 %.',
         'publish.*' => 'Indica si se publica ahora.',
         'status.*' => 'Elige el estado de la publicación.',
-        'listing.*' => 'Elige una publicación del marketplace.',
+        'listing.*' => 'Elige una publicación del mercado entre agencias.',
         'payment_terms.*' => 'Elige prepago o crédito.',
         'credit_limit.*' => 'La línea de crédito debe ser cero o más.',
         'decision.*' => 'Elige aceptar, rechazar, suspender, reactivar o terminar.',

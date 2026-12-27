@@ -10,8 +10,8 @@ export async function saveMarketplaceSettings(_state: ConsoleResult, form: FormD
     "/marketplace/settings",
     "PUT",
     { fee_pct: text(form, "fee_pct"), period: text(form, "period"), min_fee: text(form, "min_fee"), fee_invoice: text(form, "fee_invoice") },
-    "No pudimos guardar los ajustes del marketplace.",
-    () => "Ajustes del marketplace actualizados.",
+    "No pudimos guardar los ajustes del mercado entre agencias.",
+    () => "Ajustes del mercado entre agencias actualizados.",
   );
   if (result.done) revalidatePath("/plataforma/marketplace");
   return result;

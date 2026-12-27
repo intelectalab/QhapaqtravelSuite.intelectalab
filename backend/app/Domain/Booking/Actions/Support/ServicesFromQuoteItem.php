@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Booking\Actions\Support;
 
+use App\Domain\Booking\Support\PassengerCount;
 use App\Domain\Shared\Money\Decimal;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -45,7 +46,7 @@ final class ServicesFromQuoteItem
                 ...$base,
                 'catalog_service_id' => null,
                 'provider_id' => $mainProviderId,
-                'name' => mb_substr("{$name} ({$pax} pax)", 0, 200),
+                'name' => PassengerCount::named($name, $pax),
                 'service_time' => filled($item->service_time ?? null) ? substr((string) $item->service_time, 0, 5) : null,
                 'cost_amount' => (string) Decimal::round2($costTotal),
                 'price_amount' => (string) Decimal::round2($saleTotal),

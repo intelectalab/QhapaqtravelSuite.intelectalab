@@ -1,3 +1,4 @@
+import { AccessLink } from "@/components/shell/AccessLink";
 import { MoreActions } from "@/components/table/RowActions";
 import { ConsultModeNotice, LockedButton } from "@/components/ui/ConsultMode";
 import { CalendarDays, ClipboardCheck, ClipboardList, FileText, History, LayoutDashboard, MapPin, MessageSquareText, Receipt, Route, Scale, Signpost, Sparkles, TriangleAlert, UserRound, Users, Wallet } from "lucide-react";
@@ -354,9 +355,9 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
         {!closed && <PendingChanges code={reservation.code} currency={reservation.currency} changes={reservation.changes} canApprove={reservation.can.approve_changes} />}
 
         <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <TintTile icon={UserRound} label="Cliente" value={<Link href={`/crm/clientes/${reservation.client.code}`} className="text-[16px] hover:underline">{reservation.client.name}</Link>} />
+          <TintTile icon={UserRound} label="Cliente" value={<AccessLink href={`/crm/clientes/${reservation.client.code}`} className="text-[16px]">{reservation.client.name}</AccessLink>} />
           <TintTile icon={Users} label="Responsable" value={<span className="text-[16px]">{shortName(reservation.owner.name)}</span>} note={reservation.sede ?? undefined} />
-          <TintTile icon={FileText} label="Cotización" value={<span className="text-[16px]">{reservation.quote ? <Link href={`/cotizaciones/${reservation.quote.code}`} className="hover:underline">{reservation.quote.code}</Link> : "Venta directa"}</span>} />
+          <TintTile icon={FileText} label="Cotización" value={<span className="text-[16px]">{reservation.quote ? <AccessLink href={`/cotizaciones/${reservation.quote.code}`}>{reservation.quote.code}</AccessLink> : "Venta directa"}</span>} />
           <TintTile icon={reservation.margin_pct === undefined ? ClipboardCheck : Receipt} label={reservation.margin_pct === undefined ? "Servicios confirmados" : "Margen"} value={reservation.margin_pct === undefined ? `${reservation.services.filter((service) => !service.replaced && CONFIRMED_SERVICE.includes(service.status)).length} de ${reservation.services.filter((service) => !service.replaced && !["cancelado", "rechazado"].includes(service.status)).length}` : reservation.margin_pct === null ? <span className="text-[14px] text-fg-3">Sin servicios activos</span> : formatMargin(reservation.margin_pct)} />
         </section>
 

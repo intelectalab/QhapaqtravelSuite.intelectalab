@@ -348,7 +348,7 @@ final class ProductBookingConfig
     public function legs(string $productId): array
     {
         $legs = DB::table('catalog_accommodation_legs')->where('product_id', $productId)->orderBy('sequence')->get(['id', 'code', 'sequence', 'city', 'destination_id', 'nights', 'min_nights', 'max_nights']);
-        $hotels = DB::table('catalog_accommodation_hotels')->whereIn('leg_id', $legs->pluck('id'))->orderBy('name')->get(['id', 'leg_id', 'code', 'name', 'category', 'provider_id'])->groupBy('leg_id');
+        $hotels = DB::table('catalog_accommodation_hotels')->whereIn('leg_id', $legs->pluck('id'))->orderBy('created_at')->orderBy('code')->get(['id', 'leg_id', 'code', 'name', 'category', 'provider_id'])->groupBy('leg_id');
         $rooms = DB::table('catalog_accommodation_room_types')->whereIn('hotel_id', $hotels->flatten()->pluck('id'))->orderBy('capacity')->orderBy('price_per_night')->get(['id', 'hotel_id', 'room_type', 'capacity', 'price_per_night'])->groupBy('hotel_id');
         $destinations = DB::table('catalog_destinations')->whereIn('id', $legs->pluck('destination_id')->filter())->pluck('name', 'id');
         $providers = DB::table('catalog_providers')->whereIn('id', $hotels->flatten()->pluck('provider_id')->filter())->pluck('name', 'id');

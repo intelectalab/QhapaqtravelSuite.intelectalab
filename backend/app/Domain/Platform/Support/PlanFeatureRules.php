@@ -78,7 +78,7 @@ final class PlanFeatureRules
             'scope' => ['Canales', 'Reservas'],
         ],
         'R-MARKETPLACE' => [
-            'name' => 'Marketplace entre agencias',
+            'name' => 'Mercado entre agencias',
             'description' => 'Publica productos para otras agencias de la red y vende los de ellas con comisión.',
             'min_plan' => 'Enterprise',
             'scope' => ['Canales', 'Reservas'],

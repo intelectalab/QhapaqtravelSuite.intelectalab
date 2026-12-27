@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Operations\Support;
 
 use App\Domain\Admin\Support\StaffNotices;
+use App\Domain\Booking\Support\PassengerCount;
 use App\Domain\Crm\Support\ClientLocale;
 use App\Domain\SupplierPortal\Support\SupplierNotices;
 use Illuminate\Support\Carbon;
@@ -25,7 +26,7 @@ final class OpsMail
 
         $agency = $this->notices->agency();
         $date = Carbon::parse($voucher->service_date)->format('d/m/Y');
-        $line = "{$voucher->service_label} · {$date} · {$voucher->pax} pax · reserva {$voucher->reservation}";
+        $line = "{$voucher->service_label} · {$date} · ".PassengerCount::label((int) $voucher->pax)." · reserva {$voucher->reservation}";
         $sent = 0;
         [$event, $clientSubject, $providerSubject] = match ($kind) {
             'issued' => ['voucher.emitido', "Tu voucher {$voucher->code} · {$agency}", "Voucher {$voucher->code} emitido · {$agency}"],

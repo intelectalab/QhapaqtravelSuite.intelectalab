@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { cn } from "@/lib/cn";
 import { addDays, addMonths, formatTyped, isDisabledDate, maskTyped, monthMatrix, parseIso, parseTyped, todayIso, weekdayIndex, type DateLimits } from "@/lib/date-field";
 import { FieldError } from "./FieldError";
+import { useFieldValidity } from "./fieldValidity";
 import { InfoTip } from "./InfoTip";
 
 export type DateFieldLocale = "es" | "en";
@@ -39,8 +40,8 @@ export interface DateFieldProps {
 }
 
 const TEXT = {
-  es: { weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"], clear: "Limpiar", today: "Hoy", previous: "Mes anterior", next: "Mes siguiente", open: "Abrir calendario", placeholder: "dd/mm/aaaa", invalid: "Escribe la fecha como dd/mm/aaaa.", unavailable: "Esa fecha no está disponible.", intl: "es-PE" },
-  en: { weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], clear: "Clear", today: "Today", previous: "Previous month", next: "Next month", open: "Open calendar", placeholder: "dd/mm/yyyy", invalid: "Type the date as dd/mm/yyyy.", unavailable: "That date is not available.", intl: "en-US" },
+  es: { weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"], clear: "Limpiar", today: "Hoy", previous: "Mes anterior", next: "Mes siguiente", open: "Abrir calendario", placeholder: "dd/mm/aaaa", required: "Elige una fecha.", invalid: "Escribe la fecha como dd/mm/aaaa.", unavailable: "Esa fecha no está disponible.", intl: "es-PE" },
+  en: { weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], clear: "Clear", today: "Today", previous: "Previous month", next: "Next month", open: "Open calendar", placeholder: "dd/mm/yyyy", required: "Choose a date.", invalid: "Type the date as dd/mm/yyyy.", unavailable: "That date is not available.", intl: "en-US" },
 } as const;
 
 const monthTitle = (iso: string, intl: string) => {
@@ -99,7 +100,9 @@ export function DateField({
   const limits: DateLimits = useMemo(() => ({ min, max, disablePast, today, isDateDisabled }), [min, max, disablePast, today, isDateDisabled]);
   const view = parseIso(focused) ?? parseIso(today)!;
   const weeks = useMemo(() => monthMatrix(view.year, view.month), [view.year, view.month]);
-  const shownError = error ?? typedError;
+  const validity = useFieldValidity<HTMLInputElement>({});
+  const missing = required && validity.message !== null && current === null && !draft;
+  const shownError = error ?? typedError ?? (missing ? text.required : null);
 
   useEffect(() => {
     if (!open || !gridFocus) return;
@@ -209,6 +212,7 @@ export function DateField({
                 const parsed = parseTyped(next);
                 if (parsed) setFocused(parsed);
               }}
+              onInvalid={validity.onInvalid}
               onBlur={commitTyped}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && draft !== null) {

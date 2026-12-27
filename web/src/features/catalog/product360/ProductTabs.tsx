@@ -385,7 +385,7 @@ export function productTabs(ctx: ProductTabContext): ProductTab[] {
             {[
               { label: "Cupos disponibles", value: futureDepartures.reduce((sum, row) => sum + row.available, 0), note: `de ${futureDepartures.reduce((sum, row) => sum + row.capacity, 0)} en ${futureDepartures.length} salidas` },
               { label: "Vendidos", value: futureDepartures.reduce((sum, row) => sum + row.sold, 0), note: "en salidas futuras" },
-              { label: "Separaciones activas", value: heldNow, note: heldNow ? "cupos retenidos sin vender" : "ningún cupo retenido" },
+              { label: "Separaciones activas", value: heldNow, note: heldNow ? "cupos apartados sin vender" : "ningún cupo apartado" },
             ].map((tile) => (
               <div key={tile.label} className="lift rounded-tile border border-line px-4 py-3">
                 <p className="text-[12px] text-fg-3">{tile.label}</p>

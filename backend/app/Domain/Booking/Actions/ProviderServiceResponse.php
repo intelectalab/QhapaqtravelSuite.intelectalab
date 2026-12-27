@@ -81,7 +81,7 @@ final class ProviderServiceResponse
         $reason = (string) $data['reason'];
 
         if (! in_array($reason, self::REJECT_REASONS, true) || trim((string) ($data['note'] ?? '')) === '') {
-            throw ApiException::unprocessable('SUP-BR-07', 'Indique el motivo y el detalle del rechazo.');
+            throw ApiException::unprocessable('SUP-BR-07', 'Indica el motivo y el detalle del rechazo.');
         }
 
         $alternative = null;

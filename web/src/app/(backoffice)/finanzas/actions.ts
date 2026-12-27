@@ -94,7 +94,7 @@ const STEPS: Record<string, FinanceStepConfig> = {
   line_confirm: { path: (key) => `/finance/bank-lines/${key}/confirm`, method: "POST", fields: [], failure: "No pudimos confirmar la coincidencia." },
   line_reject: { path: (key) => `/finance/bank-lines/${key}/reject`, method: "POST", fields: [], failure: "No pudimos rechazar la coincidencia." },
   line_resolve: { path: (key) => `/finance/bank-lines/${key}/resolve`, method: "POST", fields: ["resolution", "target", "note"], failure: "No pudimos resolver la línea." },
-  reconciliation_matching: { path: () => "/finance/reconciliation/matching", method: "POST", fields: [], failure: "No pudimos ejecutar el matching." },
+  reconciliation_matching: { path: () => "/finance/reconciliation/matching", method: "POST", fields: [], failure: "No pudimos buscar las coincidencias." },
   reconciliation_close: { path: () => "/finance/reconciliation/closures", method: "POST", fields: [], failure: "No pudimos cerrar la conciliación." },
 };
 

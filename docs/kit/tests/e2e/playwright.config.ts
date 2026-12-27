@@ -12,8 +12,8 @@ export default defineConfig({
   fullyParallel: false,          // los flujos comparten la base semilla; se paraleliza por archivo solo si cada spec reinicia datos
   workers: process.env.CI ? 2 : 1,
   retries: process.env.CI ? 1 : 0,
-  timeout: 60_000,
-  expect: { timeout: 7_000 },
+  timeout: Number(process.env.E2E_TEST_TIMEOUT ?? 60_000),
+  expect: { timeout: Number(process.env.E2E_EXPECT_TIMEOUT ?? 7_000) },
   reporter: [['list'], ['html', { open: 'never' }], ['junit', { outputFile: 'results/junit.xml' }]],
   globalSetup: './fixtures/global-setup.ts',
   use: {

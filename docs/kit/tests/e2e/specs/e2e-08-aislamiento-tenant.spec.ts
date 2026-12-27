@@ -27,18 +27,22 @@ test.describe('E2E-08 · Aislamiento multi-tenant @fase0 @e2e08 @smoke', () => {
 
   for (const [path, label, key] of resources) {
     test(`${label}: id del tenant A leído con token de B → 404`, async () => {
-      const list = await (await a.get(path, { 'page[size]': 1 })).json();
-      test.skip(!list.data?.length, `Sin ${label} en la semilla de A`);
-      const refA = list.data[0][key];
+      const rowsA = ((await (await a.get(path, { 'page[size]': 100 })).json()).data ?? []) as any[];
+      const refsB = new Set((((await (await b.get(path, { 'page[size]': 100 })).json()).data ?? []) as any[]).map((x) => x[key]));
+      const refA = rowsA.map((x) => x[key]).find((ref) => ref && !refsB.has(ref));
+      test.skip(!refA, `Sin ${label} propios de A en la semilla`);
       const r = await b.get(`${path}/${refA}`);
       expect(r.status()).toBe(404);
       expect((await r.json()).error).toBe('RESOURCE_NOT_FOUND');
     });
 
     test(`${label}: el listado de B no contiene filas de A`, async () => {
-      const idsA = new Set(((await (await a.get(path, { 'page[size]': 100 })).json()).data ?? []).map((x: any) => x.id));
+      const identity = (x: any): string => x.id ?? [x[key], x.name ?? x.full_name, x.email, x.phone].join('|');
+      const rowsA = ((await (await a.get(path, { 'page[size]': 100 })).json()).data ?? []) as any[];
       const rowsB = ((await (await b.get(path, { 'page[size]': 100 })).json()).data ?? []) as any[];
-      expect(rowsB.filter((x) => idsA.has(x.id))).toHaveLength(0);
+      const ofA = new Set(rowsA.map(identity));
+      expect(ofA.size).toBe(rowsA.length);
+      expect(rowsB.filter((x) => ofA.has(identity(x)))).toHaveLength(0);
     });
   }
 

@@ -15,6 +15,8 @@ final class DefaultScheduledJobs
 
         foreach (JobCatalog::TENANT as $code => $job) {
             if (in_array($code, $existing, true)) {
+                DB::table('sys_scheduled_jobs')->where('tenant_id', $tenantId)->where('code', $code)->where('name', '<>', $job['name'])->update(['name' => $job['name'], 'updated_at' => now()]);
+
                 continue;
             }
 
@@ -36,7 +38,7 @@ final class DefaultScheduledJobs
 
         foreach (JobCatalog::PLATFORM as $code => $job) {
             if (in_array($code, $existing, true)) {
-                $db->table('sys_scheduled_jobs')->whereNull('tenant_id')->where('code', $code)->where('job_class', '<>', $job['class'])->update(['job_class' => $job['class'], 'updated_at' => now()]);
+                $db->table('sys_scheduled_jobs')->whereNull('tenant_id')->where('code', $code)->where(fn ($query) => $query->where('job_class', '<>', $job['class'])->orWhere('name', '<>', $job['name']))->update(['job_class' => $job['class'], 'name' => $job['name'], 'updated_at' => now()]);
 
                 continue;
             }

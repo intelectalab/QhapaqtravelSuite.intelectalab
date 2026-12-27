@@ -2,6 +2,7 @@ import { auditEntityName } from "@/lib/auditEntity";
 import { BedDouble, CalendarClock, ClipboardCheck, ClipboardList, Coins, FileText, History, MessageSquareText, Plane, Receipt, Route, ScrollText, Send, Sparkles, Star, TicketCheck, TriangleAlert, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AccessLink } from "@/components/shell/AccessLink";
 import { AuditWhen, AuditWho } from "@/components/table/AuditCells";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -66,11 +67,11 @@ export function SummarySection({ reservation }: { reservation: ReservationDetail
           <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-surface-2">
             {counts.map((state) => state.value > 0 && <span key={state.key} className={cn("h-full transition-[width] duration-700", state.tone)} style={{ width: `${(state.value / Math.max(1, active.length)) * 100}%` }} title={`${state.label}: ${state.value}`} />)}
           </div>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(118px,1fr))]">
             {counts.filter((state) => state.value > 0 || !["en_curso", "completado"].includes(state.key)).map((state) => (
               <li key={state.key} className={cn("lift rounded-[12px] px-3 py-2.5", SOFT_TINT)}>
                 <span className="flex items-center gap-1.5 text-[12px] text-fg-3">
-                  <span className={cn("h-2 w-2 rounded-full", state.tone)} />
+                  <span className={cn("h-2 w-2 flex-none rounded-full", state.tone)} />
                   {state.label}
                 </span>
                 <b className="text-[18px] font-bold tabular-nums">{state.value}</b>
@@ -314,10 +315,10 @@ export function ServicesSection({ reservation }: { reservation: ReservationDetai
         aside={
           <span className="flex items-center gap-2">
             {reservation.order && (
-              <Link href={`/operaciones/ordenes/${reservation.order}`} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--tint)] hover:underline">
+              <AccessLink href={`/operaciones/ordenes/${reservation.order}`} className="inline-flex items-center gap-1 text-[12.5px] font-semibold" linkClassName="text-[var(--tint)]">
                 <ClipboardList size={14} />
                 {reservation.order}
-              </Link>
+              </AccessLink>
             )}
             {reservation.can.services && pendingServices > 0 ? <RequestPendingServicesAction code={reservation.code} count={pendingServices} /> : String(reservation.services.length)}
           </span>
@@ -350,9 +351,9 @@ export function ServicesSection({ reservation }: { reservation: ReservationDetai
                             {service.time ? `${service.time} · ` : ""}
                             {service.provider ? (
                               service.provider.ref ? (
-                                <Link href={`/catalogo/proveedores/${service.provider.ref}`} className="hover:text-[var(--tint)] hover:underline">
+                                <AccessLink href={`/catalogo/proveedores/${service.provider.ref}`} linkClassName="hover:text-[var(--tint)]">
                                   {service.provider.name}
-                                </Link>
+                                </AccessLink>
                               ) : (
                                 service.provider.name
                               )
@@ -501,9 +502,9 @@ export function DocumentsSection({ reservation, printable }: { reservation: Rese
                   {reservation.quote.code} · {reservation.quote.title}
                 </span>
               </span>
-              <Link href={`/cotizaciones/${reservation.quote.code}`} className="text-[12.5px] font-semibold text-[var(--tint)] hover:underline">
+              <AccessLink href={`/cotizaciones/${reservation.quote.code}`} hideWhenBlocked className="text-[12.5px] font-semibold" linkClassName="text-[var(--tint)]">
                 Abrir
-              </Link>
+              </AccessLink>
             </li>
           )}
           {!printable && !reservation.quote && <p className="text-[13.5px] text-fg-3">La confirmación se genera cuando la reserva sale de borrador.</p>}
@@ -519,9 +520,9 @@ export function DocumentsSection({ reservation, printable }: { reservation: Rese
               {invoices.map((invoice) => (
                 <li key={invoice.number} className="lift flex items-center gap-3 rounded-[12px] border border-line-2 px-3 py-2.5 text-[13px] hover:bg-surface-2">
                   <span className="min-w-0 flex-1">
-                    <Link href={`/finanzas/facturacion/${invoice.number}`} className="block truncate font-semibold hover:underline">
+                    <AccessLink href={`/finanzas/facturacion/${invoice.number}`} className="block truncate font-semibold">
                       {DOC_TYPE[invoice.doc_type] ?? "Comprobante"} {invoice.number}
-                    </Link>
+                    </AccessLink>
                     <span className="text-xs text-fg-3">
                       {formatDate(invoice.issue_date)}
                       {invoice.description ? ` · ${invoice.description}` : ""}
@@ -573,7 +574,7 @@ export function OperationSection({ reservation, orderAction }: { reservation: Re
         <TintCardTitle icon={ClipboardList} title="Orden operativa" aside={<StatusBadge status={operation.status} />} />
         <FieldList
           fields={[
-            { label: "Orden", value: <Link href={`/operaciones/ordenes/${operation.code}`} className="font-semibold text-[var(--tint)] hover:underline">{operation.code}</Link> },
+            { label: "Orden", value: <AccessLink href={`/operaciones/ordenes/${operation.code}`} className="font-semibold" linkClassName="text-[var(--tint)]">{operation.code}</AccessLink> },
             { label: "Coordinador", value: operation.coordinator ?? "Sin asignar" },
             { label: "Periodo", value: `${formatDate(operation.date_from)} al ${formatDate(operation.date_to)}` },
           ]}
@@ -638,9 +639,9 @@ export function IncidentsSection({ reservation }: { reservation: ReservationDeta
           {reservation.incidents.map((incident) => (
             <li key={incident.code} className={cn("flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[13px]", SOFT_TINT)}>
               <span className="min-w-0 flex-1">
-                <Link href={`/operaciones/incidencias/${incident.code}`} className="block font-semibold hover:underline">
+                <AccessLink href={`/operaciones/incidencias/${incident.code}`} className="block font-semibold">
                   {incident.title}
-                </Link>
+                </AccessLink>
                 <span className="text-xs text-fg-3">
                   {incident.code} · {incident.type} · gravedad {incident.severity} · {formatDate(incident.created_at)}
                 </span>
@@ -689,9 +690,9 @@ export function WebSection({ snapshot, currency }: { snapshot: ReservationWebSna
       <Card>
         <TintCardTitle icon={Sparkles} title="Compra en el sitio" aside={<span className="flex items-center gap-2">{snapshot.currency_display !== snapshot.charge_currency && <HistoricTag rules={["R-MULTICURRENCY"]} inactive={inactive} />}{snapshot.order_code}</span>} />
         {snapshot.product && (
-          <Link href={`/catalogo/productos/${snapshot.product.code}`} className="mb-2 block text-[14px] font-semibold hover:underline">
+          <AccessLink href={`/catalogo/productos/${snapshot.product.code}`} className="mb-2 block text-[14px] font-semibold">
             {snapshot.product.name}
-          </Link>
+          </AccessLink>
         )}
         <div className="mb-3 flex flex-wrap gap-1.5 text-[12.5px]">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1">
@@ -839,9 +840,9 @@ export function FeedbackSection({ feedback, messages, canEscalate = false, canRe
               {!canReply && (
                 <InfoTip label="Quién responde">
                   Las respuestas las envía el equipo que atiende la{" "}
-                  <Link href="/canales/portal-pasajero" className="font-semibold text-[var(--tint)] hover:underline">
+                  <AccessLink href="/canales/portal-pasajero" className="font-semibold" linkClassName="text-[var(--tint)]">
                     bandeja del portal del pasajero
-                  </Link>
+                  </AccessLink>
                   .
                 </InfoTip>
               )}
@@ -872,9 +873,9 @@ export function FeedbackSection({ feedback, messages, canEscalate = false, canRe
                   {item.incident_code && (
                     <>
                       {" · "}
-                      <Link href={`/operaciones/incidencias/${item.incident_code}`} className="font-semibold text-[var(--tint)] hover:underline">
+                      <AccessLink href={`/operaciones/incidencias/${item.incident_code}`} className="font-semibold" linkClassName="text-[var(--tint)]">
                         {item.incident_code}
-                      </Link>
+                      </AccessLink>
                     </>
                   )}
                 </p>

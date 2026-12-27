@@ -8,6 +8,7 @@ export const TODAY = '2026-09-29';
 
 export const PRD011 = {
   code: 'PRD-011',
+  catalogCode: 'PER-CIR-10D',
   slug: 'peru-clasico-10d9n', // catalog_products.slug (seeds/products.json)
   name: 'Perú Clásico 10D/9N: Lima, Arequipa, Puno y Cusco',
 
@@ -72,17 +73,17 @@ export const CANONICAL_PEN = {
 export const CANONICAL_USD = { subtotal: '5167.11', total: '5167.11', deposit: '1550.13', balance: '3616.98' };
 
 /**
- * Escenario UI del widget/checkout (E2E-W1 de la esp. 17): igual que el canónico pero Museo Larco ×1
- * (un clic) y moneda USD. Luego se quita Lima (2 líneas de alojamiento).
+ * Escenario UI del widget/checkout (E2E-W1 de la esp. 17): igual que el canónico (Museo Larco por
+ * persona) en USD, con el margen de 2 % de la moneda de visualización. Luego se quita Lima (2 líneas de alojamiento).
  */
 export const WIDGET_USD = {
-  before: { total: '5140.37', deposit: '1542.11', balance: '3598.26', rooms: 8, nights: 9 },
-  afterRemoveLima: { total: '4985.37', deposit: '1495.61', balance: '3489.76', rooms: 6, nights: 8 },
-  afterRemoveLimaTotalMode: { total: '4985.37', deposit: '4985.37', balance: '0.00' },
+  before: { total: '5167.91', deposit: '1550.37', balance: '3617.54', rooms: 8, nights: 9 },
+  afterRemoveLima: { total: '5012.91', deposit: '1503.87', balance: '3509.04', rooms: 6, nights: 8 },
+  afterRemoveLimaTotalMode: { total: '5012.91', deposit: '5012.91', balance: '0.00' },
 };
 
 /** Caso E2E-09 (esp. 04 T-R10). */
 export const E2E09 = { reservation: 'RES-2026-000348', penalty: '53480.00', refund: '0.00', penaltyReceivable: '30036.00' };
 
 /** Formateo de montos como lo muestra la UI (es-PE, 2 decimales). */
-export const money = (v: string) => Number(v).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (v: string) => Number(v).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/,/g, ' ');

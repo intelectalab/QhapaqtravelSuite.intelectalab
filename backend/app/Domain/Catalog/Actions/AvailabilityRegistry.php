@@ -112,7 +112,7 @@ final class AvailabilityRegistry
                 ->first(['d.*', 'p.status as product_status', 'p.code as product_code']) ?? throw ApiException::unprocessable('VALIDATION_ERROR', 'Elige una salida.');
 
             if ($departure->product_status !== 'ACTIVE') {
-                throw ApiException::unprocessable('PRD-BR-002', 'El producto no está activo: no admite bloqueos.');
+                throw ApiException::unprocessable('PRD-BR-002', 'El producto no está activo: no admite separar cupos.');
             }
 
             if ($departure->status !== 'abierta' || $departure->departure_date < CatalogAccess::today()) {
@@ -226,7 +226,7 @@ final class AvailabilityRegistry
             $hold = $this->hold($ref);
 
             if (! in_array($hold->status, ['hold', 'confirmada'], true)) {
-                throw ApiException::conflict('CAT-BR-24', 'Este bloqueo ya está cerrado.');
+                throw ApiException::conflict('CAT-BR-24', 'Esta separación ya está cerrada.');
             }
 
             if ($hold->status === 'confirmada') {
@@ -266,12 +266,12 @@ final class AvailabilityRegistry
 
     private function hold(string $ref): object
     {
-        return DB::table('catalog_availability_holds')->where('ref', $ref)->lockForUpdate()->first() ?? throw ApiException::notFound('El bloqueo no existe.');
+        return DB::table('catalog_availability_holds')->where('ref', $ref)->lockForUpdate()->first() ?? throw ApiException::notFound('La separación no existe.');
     }
 
     private function departureFor(object $hold): object
     {
-        return DB::table('catalog_product_departures')->where('id', $hold->departure_id)->lock('for no key update')->first() ?? throw ApiException::conflict('CAT-BR-22', 'El bloqueo no está asociado a una salida.');
+        return DB::table('catalog_product_departures')->where('id', $hold->departure_id)->lock('for no key update')->first() ?? throw ApiException::conflict('CAT-BR-22', 'La separación no está asociada a una salida.');
     }
 
     private function moveSold(object $departure, int $delta, User $actor): void
@@ -295,7 +295,7 @@ final class AvailabilityRegistry
         }, $hold->status, trim($status.($reason ? " · {$reason}" : '')));
 
         if ($status === 'confirmada' && ($hold->created_by ?? null) !== null) {
-            app(StaffNotices::class)->toUser((string) $hold->created_by, 'disponibilidad.confirmada', "Hold {$hold->ref} confirmado", 'Los cupos quedaron confirmados para tu reserva.', 'catalog_availability_hold', (string) $hold->id, null, (string) $actor->getKey());
+            app(StaffNotices::class)->toUser((string) $hold->created_by, 'disponibilidad.confirmada', "Separación {$hold->ref} confirmada", 'Los cupos quedaron confirmados para tu reserva.', 'catalog_availability_hold', (string) $hold->id, null, (string) $actor->getKey());
         }
     }
 

@@ -119,7 +119,7 @@ function DestinationForm({ destination }: { destination: DestinationOverview }) 
     >
       {(state) => (
         <div className="flex flex-col gap-4">
-          <ChoiceGroup label="Tipo de destino" name="type" options={options} defaultValue={destination.type} onChange={(value) => setType(value as DestinationType)} />
+          <ChoiceGroup label="Tipo de destino" name="type" columns={2} options={options} defaultValue={destination.type} onChange={(value) => setType(value as DestinationType)} />
           {type === "sftp" && (
             <>
               <div className="grid grid-cols-[minmax(0,1fr)_110px] gap-3">

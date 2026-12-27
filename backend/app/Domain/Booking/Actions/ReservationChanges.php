@@ -7,6 +7,7 @@ namespace App\Domain\Booking\Actions;
 use App\Domain\Admin\Support\TenantSettings;
 use App\Domain\Booking\Actions\Support\ServicesFromQuoteItem;
 use App\Domain\Booking\Support\LineRates;
+use App\Domain\Booking\Support\PassengerCount;
 use App\Domain\Booking\Support\ReservationNotices;
 use App\Domain\Catalog\Support\DepartureSeats;
 use App\Domain\Catalog\Support\RateResolver;
@@ -259,7 +260,7 @@ final class ReservationChanges
             $pax = $service->pax === null ? null : (int) $service->pax + $extra;
             DB::table('booking_reservation_services')->where('id', $service->id)->update([
                 'pax' => $pax,
-                'name' => $pax === null ? $service->name : (string) preg_replace('/\(\d+ pax\)/', "({$pax} pax)", (string) $service->name),
+                'name' => $pax === null ? $service->name : PassengerCount::renamed((string) $service->name, $pax),
                 'price_amount' => (string) Decimal::round2(Decimal::of($service->price_amount)->plus($share)),
                 'cost_amount' => $service->pax ? (string) Decimal::of($service->cost_amount)->multipliedBy((int) $pax)->dividedBy((int) $service->pax, 2, RoundingMode::HALF_UP) : $service->cost_amount,
                 'updated_by' => $actor->getKey(),

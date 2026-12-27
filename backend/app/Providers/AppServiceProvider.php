@@ -28,10 +28,12 @@ use App\Domain\Shared\Data\SensitiveModels;
 use App\Domain\Shared\Outbox\OutboxMessagePublished;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Tracking\Listeners\RecordOrderPurchase;
+use App\Http\Middleware\ThrottleByRoute;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -42,6 +44,7 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(ThrottleRequests::class, ThrottleByRoute::class);
         $this->app->scoped(TenantContext::class);
         $this->app->scoped(ProductName::class);
         $this->app->singleton(ApiCallCounter::class, fn (): ApiCallCounter => config('cache.default') === 'redis' ? new RedisApiCallCounter : new CacheApiCallCounter);

@@ -372,7 +372,7 @@ final class SupplierDirectory
         }
 
         if ($contract['alert'] !== null) {
-            $alerts[] = ['kind' => 'contract', 'tone' => $contract['days_left'] < 0 ? 'bad' : 'warn', 'title' => $contract['alert'], 'detail' => 'Coordine la renovación con el área de Compras de la agencia.', 'href' => '/proveedor/empresa'];
+            $alerts[] = ['kind' => 'contract', 'tone' => $contract['days_left'] < 0 ? 'bad' : 'warn', 'title' => $contract['alert'], 'detail' => 'Coordina la renovación con el área de Compras de la agencia.', 'href' => '/proveedor/empresa'];
         }
 
         $rooming = $this->operations->pendingRooming($account);

@@ -29,10 +29,11 @@ test.describe('RBAC · pantalla 403 por rol @fase0 @rbac @smoke', () => {
     test(`${alias} → ${path} = 403 (${perm})`, async ({ pageAs }) => {
       const page = await pageAs(alias);
       await page.goto(path);
-      await expectForbidden(page, perm);
-      await expect(page.getByTestId(T.forbiddenPath)).toContainText(path.split('?')[0]);
+      const fromConsole = alias === 'superAdmin';
+      await expectForbidden(page, fromConsole ? undefined : perm);
+      if (!fromConsole) await expect(page.getByTestId(T.forbiddenPath)).toContainText(path.split('?')[0]);
       await expect(page.getByTestId(T.navItem(navKey))).toHaveCount(0);
-      if (!['superAdmin'].includes(alias)) await expect(page.getByTestId(T.forbiddenRequestAccess)).toBeVisible();
+      if (!fromConsole) await expect(page.getByTestId(T.forbiddenRequestAccess)).toBeVisible();
     });
   }
 

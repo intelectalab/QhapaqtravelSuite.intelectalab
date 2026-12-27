@@ -26,9 +26,10 @@ test.describe('E2E-01 · Lead a cotización aprobada @fase1 @e2e01', () => {
     await sales.goto(R.lead('LEAD-0232'));
     await expect(sales.getByTestId(T.statusBadge)).toHaveAttribute('data-status', 'nuevo');
     await sales.getByTestId(T.leadTake).click();
-    await expect(sales.getByTestId('lead-status')).toBeVisible();
+    await expect(sales.getByTestId(T.leadQualify)).toBeVisible();
     await expect(sales.getByTestId(T.statusBadge)).toHaveAttribute('data-status', 'nuevo');
 
+    await sales.getByTestId(T.moreActions).click();
     await sales.getByTestId('lead-status').click();
     await sales.getByTestId(T.field('status')).getByTestId(T.option('contactado')).click();
     await sales.getByTestId(T.field('note')).fill('Primer contacto por WhatsApp (E2E-01)');

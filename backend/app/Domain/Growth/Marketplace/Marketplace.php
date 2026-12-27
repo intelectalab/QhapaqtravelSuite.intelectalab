@@ -85,7 +85,7 @@ final class Marketplace
         }
 
         if ($this->db()->table('platform_marketplace_listings')->where('seller_tenant_id', $this->me())->where('product_ref', $product->id)->exists()) {
-            throw ApiException::conflict('MKT-DUPLICATE', 'Ese producto ya está publicado en el marketplace.');
+            throw ApiException::conflict('MKT-DUPLICATE', 'Ese producto ya está publicado en el mercado entre agencias.');
         }
 
         [$price, $currency] = $this->fromPrice((string) $product->id);
@@ -347,7 +347,7 @@ final class Marketplace
         $this->db()->table('platform_marketplace_listings')->whereIn('id', $ids->keys()->all())->update(['status' => 'pausado', 'updated_by' => $actor->getKey(), 'updated_at' => now()]);
 
         foreach ($ids as $code) {
-            $this->audit->log('Marketplace', (string) $code, 'pausar', 'publicado', 'pausado · la agencia salió del marketplace', actor: $actor);
+            $this->audit->log('Marketplace', (string) $code, 'pausar', 'publicado', 'pausado · la agencia salió del mercado entre agencias', actor: $actor);
         }
 
         return $ids->count();

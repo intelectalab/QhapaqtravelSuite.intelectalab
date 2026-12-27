@@ -135,7 +135,7 @@ final class SiteCart
             $item = DB::table('channel_web_cart_items as i')->join('catalog_products as p', 'p.id', '=', 'i.product_id')->where('i.cart_id', $cart->id)->where('i.line_no', $line)->first(['i.*', 'p.slug'])
                 ?? throw ApiException::notFound('Esa línea ya no está en tu carrito.');
             $extras = SiteBooking::decode($item);
-            $quote = $this->quotes->quote($this->quotes->product($item->slug), $item->service_date, (int) $item->pax_adults, (int) $item->pax_children, (int) $item->pax_infants, $cart->promo_code, [...$extras, 'removed' => array_values(array_diff($extras['removed'], [$key]))], false, null, null, trim((string) $cart->currency));
+            $quote = $this->quotes->quote($this->quotes->product($item->slug), $item->service_date, (int) $item->pax_adults, (int) $item->pax_children, (int) $item->pax_infants, $cart->promo_code, [...$extras, 'removed' => array_values(array_diff($extras['removed'], [$key]))], false, null, null, trim((string) $cart->currency), $this->heldSeats($item));
             $target = collect($quote['lines'])->firstWhere('key', $key);
 
             if (! $quote['can_remove']) {
@@ -169,7 +169,7 @@ final class SiteCart
             ];
             $current = SiteBooking::decode($item);
             $extras = [...$current, ...array_intersect_key(SiteBooking::extrasFrom($data), $data)];
-            $quote = $this->quotes->quote($this->quotes->product($item->slug), $item->service_date, $pax['adults'], $pax['children'], $pax['infants'], $cart->promo_code, $extras, true, null, null, trim((string) $cart->currency));
+            $quote = $this->quotes->quote($this->quotes->product($item->slug), $item->service_date, $pax['adults'], $pax['children'], $pax['infants'], $cart->promo_code, $extras, true, null, null, trim((string) $cart->currency), $this->heldSeats($item));
             $priced = $quote['extras'];
             DB::table('channel_web_cart_items')->where('id', $item->id)->update([
                 'pax_adults' => $pax['adults'],
@@ -257,7 +257,7 @@ final class SiteCart
             $error = null;
 
             try {
-                $quote = $this->quotes->quote($this->quotes->product($item->slug), $item->service_date, (int) $item->pax_adults, (int) $item->pax_children, (int) $item->pax_infants, $cart->promo_code, SiteBooking::decode($item), false, null, null, trim((string) $cart->currency));
+                $quote = $this->quotes->quote($this->quotes->product($item->slug), $item->service_date, (int) $item->pax_adults, (int) $item->pax_children, (int) $item->pax_infants, $cart->promo_code, SiteBooking::decode($item), false, null, null, trim((string) $cart->currency), $this->heldSeats($item));
             } catch (ApiException $e) {
                 $error = $e->getMessage();
             } catch (Throwable) {
@@ -308,6 +308,7 @@ final class SiteCart
             return;
         }
 
+        $ownSeats = $this->heldSeats($item);
         $this->release($item, 'Renovación del bloqueo del carrito');
 
         if ($item->departure_id) {
@@ -317,7 +318,7 @@ final class SiteCart
         $live = DB::table('catalog_availability_holds')->where('status', 'hold')->where('expires_at', '>', now())
             ->when($item->departure_id, fn ($q) => $q->where('departure_id', $item->departure_id), fn ($q) => $q->where('product_id', $product->id)->where('service_date', $item->service_date))
             ->sum('quantity');
-        $day = $availability->day($product, $item->service_date, 1, $this->profile->today());
+        $day = $availability->day($product, $item->service_date, 1, $this->profile->today(), $ownSeats);
         $free = $item->departure_id
             ? (int) DB::table('catalog_product_departures')->where('id', $item->departure_id)->selectRaw('capacity - sold as free')->value('free') - (int) $live
             : ($day['spots'] ?? PHP_INT_MAX);
@@ -345,6 +346,11 @@ final class SiteCart
         ]);
         DB::table('channel_web_cart_items')->where('id', $item->id)->update(['hold_id' => $holdId, 'hold_expires_at' => $expires]);
         $this->audit->log('Disponibilidad', $cart->code, 'hold', after: "{$seats} cupos · {$item->service_date}");
+    }
+
+    public function heldSeats(stdClass $item): int
+    {
+        return $item->hold_id === null ? 0 : (int) DB::table('catalog_availability_holds')->where('id', $item->hold_id)->where('status', 'hold')->where('expires_at', '>', now())->value('quantity');
     }
 
     public function release(stdClass $item, string $reason): void

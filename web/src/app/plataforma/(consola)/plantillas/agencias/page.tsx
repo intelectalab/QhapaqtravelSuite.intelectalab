@@ -10,7 +10,7 @@ export default async function AgenciasPage() {
 
   return (
     <>
-      <CardHeader title="Plantilla por agencia" subtitle="Puede asignar una plantilla a una agencia, por ejemplo en un alta asistida. La agencia puede cambiarla después desde su panel." />
+      <CardHeader title="Plantilla por agencia" subtitle="Puedes asignar una plantilla a una agencia, por ejemplo en un alta asistida. La agencia puede cambiarla después desde su panel." />
       <AssignmentsTable overview={overview} />
     </>
   );

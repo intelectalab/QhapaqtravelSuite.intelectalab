@@ -316,8 +316,8 @@ final class SettingsController
                 MarketplaceAgencySettings::COMMISSION_KEY => ['sometimes', 'required', 'integer', 'between:0,40'],
                 MarketplaceAgencySettings::CREDIT_DAYS_KEY => ['sometimes', 'required', 'integer', 'between:0,'.MarketplaceAgencySettings::MAX_CREDIT_DAYS],
             ], [
-                MarketplaceAgencySettings::COMMISSION_KEY.'.*' => 'La comisión sugerida para el marketplace va de 0 % a 40 %.',
-                MarketplaceAgencySettings::CREDIT_DAYS_KEY.'.*' => 'Los días de crédito del marketplace van de 0 a '.MarketplaceAgencySettings::MAX_CREDIT_DAYS.'.',
+                MarketplaceAgencySettings::COMMISSION_KEY.'.*' => 'La comisión sugerida para el mercado entre agencias va de 0 % a 40 %.',
+                MarketplaceAgencySettings::CREDIT_DAYS_KEY.'.*' => 'Los días de crédito del mercado entre agencias van de 0 a '.MarketplaceAgencySettings::MAX_CREDIT_DAYS.'.',
                 'price_limits_mode.*' => 'Elige si el precio mínimo y máximo de las reglas de precio limitan la venta o solo el simulador.',
                 'b2b_net_follows_season.*' => 'Indica si el neto de las agencias aliadas sigue la temporada.',
                 'b2b_pvp_web_rules.*' => 'Indica si el precio sugerido de venta lleva las reglas del sitio web.',

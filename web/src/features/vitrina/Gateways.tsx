@@ -213,7 +213,7 @@ export function FeesTable({ fees, gateways }: { fees: GatewayFeesOverview; gatew
 
 export function ImportAction({ gateways }: { gateways: GatewayAccount[] }) {
   return (
-    <PanelAction<StepResult> label="Importar liquidación" icon={<FileUp size={15} />} formId="gw-import" title="Importar liquidación" description="Reemplaza la comisión estimada por la real del reporte. Si no pega líneas, la traemos de la pasarela." submitLabel="Importar" action={importSettlement} initial={initialStep}>
+    <PanelAction<StepResult> label="Importar liquidación" icon={<FileUp size={15} />} formId="gw-import" title="Importar liquidación" description="Reemplaza la comisión estimada por la real del reporte. Si no pegas líneas, la traemos de la pasarela." submitLabel="Importar" action={importSettlement} initial={initialStep}>
       {() => (
         <>
           <SelectField label="Pasarela" name="gateway" options={gateways.map((g) => ({ value: g.id, label: g.label }))} defaultValue={gateways[0]?.id} />

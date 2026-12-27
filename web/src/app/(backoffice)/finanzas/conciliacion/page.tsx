@@ -34,7 +34,7 @@ export default async function ConciliacionPage({ searchParams }: { searchParams:
   const open = data.rows.filter((row) => !row.closure);
   const steps = [
     { label: "Importar", at: data.last_import?.imported_at ?? null, done: open.length > 0 },
-    { label: "Matching", at: null, done: open.length > 0 && kpis.pending === 0 },
+    { label: "Emparejar", at: null, done: open.length > 0 && kpis.pending === 0 },
     { label: "Resolver", at: null, done: open.length > 0 && kpis.pending + kpis.suggested + kpis.exceptions === 0 },
     { label: "Cerrar", at: null, done: false },
   ];

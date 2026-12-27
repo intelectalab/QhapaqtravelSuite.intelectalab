@@ -17,7 +17,7 @@ final class GrowthRules
         'R-WHATSAPP-OFFICIAL' => 'WhatsApp Business oficial',
         'R-CART-RECOVERY' => 'La recuperación de carritos y cotizaciones',
         'R-OTA-CHANNEL' => 'La conexión con OTAs',
-        'R-MARKETPLACE' => 'El marketplace entre agencias',
+        'R-MARKETPLACE' => 'El mercado entre agencias',
         'R-DYNAMIC-PRICING' => 'Los precios dinámicos',
     ];
 

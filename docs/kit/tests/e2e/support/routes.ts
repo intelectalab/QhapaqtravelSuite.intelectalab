@@ -65,6 +65,7 @@ export const R = {
   tour: (slug: string, qs = '') => `/tours/${slug}${qs}`,
   widget: (code: string, qs = '') => `/widget/${code}${qs}`,
   checkout: '/checkout',
+  cart: '/sitio/andes/carrito',
 } as const;
 
 /** Endpoints API (esp. 00–18). Relativos a E2E_API_URL (…/api/v1). */

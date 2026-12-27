@@ -4,7 +4,7 @@
     "quoteId": null,
     "quoteVersion": null,
     "clientId": "CLI-0005",
-    "title": "Gálvez — Trujillo arqueológico y Sipán (3 pax)",
+    "title": "Gálvez — Trujillo arqueológico y Sipán (3 pasajeros)",
     "status": "pendiente_pago",
     "channel": "Directo",
     "travelFrom": "2026-10-09",
@@ -153,7 +153,7 @@
       {
         "id": "RS-0022",
         "productId": "PRD-104",
-        "name": "Bus cama Trujillo → Máncora → Trujillo, ida y vuelta (4 pax)",
+        "name": "Bus cama Trujillo → Máncora → Trujillo, ida y vuelta (4 pasajeros)",
         "date": "2026-10-22",
         "time": "08:00",
         "providerId": "PRV-003",

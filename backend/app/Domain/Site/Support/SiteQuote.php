@@ -72,10 +72,10 @@ final class SiteQuote
         return $errors;
     }
 
-    public function quote(stdClass $product, string $date, int $adults, int $children, int $infants, ?string $promoCode = null, array $extras = [], bool $strict = false, ?string $mode = null, ?string $method = null, ?string $currency = null): array
+    public function quote(stdClass $product, string $date, int $adults, int $children, int $infants, ?string $promoCode = null, array $extras = [], bool $strict = false, ?string $mode = null, ?string $method = null, ?string $currency = null, int $ownSeats = 0): array
     {
         $availability = $this->catalog->availability();
-        $day = $availability->day($product, $date, $adults + $children, $this->catalog->today());
+        $day = $availability->day($product, $date, $adults + $children, $this->catalog->today(), $ownSeats);
         $pax = ['adt' => $adults, 'chd' => $children, 'inf' => $infants];
         $ruleErrors = $this->booking->paxErrors($product, $date, $pax);
 

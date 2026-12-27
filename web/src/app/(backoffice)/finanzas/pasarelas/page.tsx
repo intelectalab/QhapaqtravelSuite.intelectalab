@@ -26,7 +26,7 @@ export default async function GatewaysPage() {
         actions={overview.can_manage ? <><ImportAction gateways={overview.items} /><GatewayFormAction overview={overview} /></> : undefined}
       />
       <GatewayCards overview={overview} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-5 min-[1600px]:grid-cols-[minmax(0,1fr)_380px]">
         <FeesTable fees={fees} gateways={overview.items} />
         <Simulator gateways={overview.items} />
       </div>

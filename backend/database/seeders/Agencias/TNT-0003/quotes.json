@@ -2,7 +2,7 @@
   {
     "id": "COT-2026-00112",
     "clientId": "CLI-0006",
-    "title": "Pacific Coast — Paracas + Nazca diciembre (4 pax)",
+    "title": "Pacific Coast — Paracas + Nazca diciembre (4 pasajeros)",
     "status": "enviada",
     "currentVersion": 1,
     "validUntil": "2026-10-09",
@@ -398,7 +398,7 @@
   {
     "id": "COT-2026-00105",
     "clientId": "CLI-0005",
-    "title": "Agroexportadora — Incentivo de fin de año (30 pax)",
+    "title": "Agroexportadora — Incentivo de fin de año (30 pasajeros)",
     "status": "enviada",
     "currentVersion": 2,
     "validUntil": "2026-10-12",
@@ -559,7 +559,7 @@
   {
     "id": "COT-2026-00103",
     "clientId": "CLI-0006",
-    "title": "Pacific Coast — Paracas + Nazca FIT julio (8 pax)",
+    "title": "Pacific Coast — Paracas + Nazca FIT julio (8 pasajeros)",
     "status": "convertida",
     "currentVersion": 1,
     "validUntil": "2026-06-20",
@@ -615,7 +615,7 @@
   {
     "id": "COT-2026-00102",
     "clientId": "CLI-0003",
-    "title": "Südamerika Reisen — Gruppe Küste Süd (16 pax)",
+    "title": "Südamerika Reisen — Gruppe Küste Süd (16 pasajeros)",
     "status": "convertida",
     "currentVersion": 2,
     "validUntil": "2026-09-14",
@@ -737,7 +737,7 @@
   {
     "id": "COT-2026-00101",
     "clientId": "CLI-0004",
-    "title": "Voyages Altiplano — Groupe Paracas + Nazca octobre (20 pax)",
+    "title": "Voyages Altiplano — Groupe Paracas + Nazca octobre (20 pasajeros)",
     "status": "convertida",
     "currentVersion": 1,
     "validUntil": "2026-08-31",

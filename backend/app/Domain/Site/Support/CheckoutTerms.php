@@ -89,14 +89,9 @@ final class CheckoutTerms
         foreach ($lines as $index => $line) {
             $product = $line['product'];
             $item = $line['item'];
-            $policy = DB::table('catalog_payment_policies')->where('product_id', $product->id)->first(['modes', 'deposit_pct', 'balance_due_days', 'note']);
-            $modes = $policy ? array_values(array_filter(explode(',', trim((string) $policy->modes, '{}')))) : ['total', 'adelanto'];
-            $pct = (int) ($policy->deposit_pct ?? $this->rules->param('R-DEPOSIT', 'pct') ?? self::DEFAULT_PCT);
-            $days = (int) ($policy->balance_due_days ?? $this->rules->param('R-DEPOSIT', 'balanceDueDays') ?? self::DEFAULT_DAYS);
-            $due = Carbon::parse($item->service_date)->subDays($days)->toDateString();
+            ['pct' => $pct, 'due' => $due, 'allows' => $allows, 'note' => $note] = $this->depositPlan((string) $product->id, (string) $item->service_date, $today);
             $lineTotal = $convert((string) $line['quote']['total'], (string) $line['quote']['currency']);
             $lineDeposit = Decimal::round2($lineTotal->multipliedBy($pct)->dividedBy(100, 6, RoundingMode::HALF_UP));
-            $allows = in_array('adelanto', $modes, true) && $pct >= 1 && $pct <= 99 && $due > $today;
             $adelanto = $adelanto && $allows;
             $total = $total->plus($lineTotal);
             $deposit = $deposit->plus($lineDeposit);
@@ -113,7 +108,7 @@ final class CheckoutTerms
                 'deposit_pct' => $pct,
                 'deposit' => (string) $lineDeposit,
                 'balance_due' => $due,
-                'payment_note' => $policy->note ?? null,
+                'payment_note' => $note,
                 'pickup' => $this->rules->on('R-PICKUP') ? [
                     'points' => DB::table('catalog_pickup_points')->where('product_id', $product->id)->orderBy('sequence')->get(['label', 'kind', 'requires_address'])
                         ->map(fn (object $point): array => ['label' => $point->label, 'kind' => $point->kind, 'requires_address' => (bool) $point->requires_address])->all(),
@@ -157,6 +152,15 @@ final class CheckoutTerms
         ];
     }
 
+    public function modesFor(string $productId, string $date, string $today): array
+    {
+        return array_values(array_filter([
+            'total',
+            $this->rules->on('R-DEPOSIT') && $this->depositPlan($productId, $date, $today)['allows'] ? 'adelanto' : null,
+            $this->payLaterFor($productId) ? self::PAY_LATER : null,
+        ]));
+    }
+
     public function payLaterHours(): int
     {
         return max(1, (int) ($this->rules->param('R-PAY-LATER', 'holdHours') ?? self::PAY_LATER_HOURS));
@@ -164,10 +168,27 @@ final class CheckoutTerms
 
     private function payLater(Collection $lines): bool
     {
-        if (! $this->rules->on('R-PAY-LATER')) {
-            return false;
-        }
+        return $lines->every(fn (array $line): bool => $this->payLaterFor((string) $line['product']->id));
+    }
 
-        return $lines->every(fn (array $line): bool => ! array_key_exists('R-PAY-LATER', $this->rules->productOverrides((string) $line['product']->id)[0]));
+    private function payLaterFor(string $productId): bool
+    {
+        return $this->rules->on('R-PAY-LATER') && ! array_key_exists('R-PAY-LATER', $this->rules->productOverrides($productId)[0]);
+    }
+
+    private function depositPlan(string $productId, string $date, string $today): array
+    {
+        $policy = DB::table('catalog_payment_policies')->where('product_id', $productId)->first(['modes', 'deposit_pct', 'balance_due_days', 'note']);
+        $modes = $policy ? array_values(array_filter(explode(',', trim((string) $policy->modes, '{}')))) : ['total', 'adelanto'];
+        $pct = (int) ($policy->deposit_pct ?? $this->rules->param('R-DEPOSIT', 'pct') ?? self::DEFAULT_PCT);
+        $days = (int) ($policy->balance_due_days ?? $this->rules->param('R-DEPOSIT', 'balanceDueDays') ?? self::DEFAULT_DAYS);
+        $due = Carbon::parse($date)->subDays($days)->toDateString();
+
+        return [
+            'pct' => $pct,
+            'due' => $due,
+            'allows' => in_array('adelanto', $modes, true) && $pct >= 1 && $pct <= 99 && $due > $today,
+            'note' => $policy->note ?? null,
+        ];
     }
 }

@@ -58,7 +58,7 @@ final class ReservationsReport extends ReportBuilder
                 S::column('status', 'Estado', 'status', ['filter' => true]),
                 S::column('travel_from', 'Viaje desde', 'date'),
                 S::column('travel_to', 'Viaje hasta', 'date'),
-                S::column('pax', 'Pax', 'number'),
+                S::column('pax', 'Pasajeros', 'number'),
                 S::column('sales', 'Total S/', 'money'),
             ], $rows->map(fn (object $row): array => [
                 'code' => $row->code,

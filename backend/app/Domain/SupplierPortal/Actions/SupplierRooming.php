@@ -97,7 +97,7 @@ final class SupplierRooming
         }
 
         if ($list->status === 'modificada') {
-            throw ApiException::conflict('SUP-BR-20', 'La agencia está modificando esta lista de habitaciones. Espere el reenvío para responder.');
+            throw ApiException::conflict('SUP-BR-20', 'La agencia está modificando esta lista de habitaciones. Espera el reenvío para responder.');
         }
 
         return $list;

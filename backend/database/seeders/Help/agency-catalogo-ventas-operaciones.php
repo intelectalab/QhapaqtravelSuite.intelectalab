@@ -47,8 +47,8 @@ return [
         'steps' => [
             ['title' => 'Programar una salida', 'text' => '«Nueva salida» pide producto, fecha, hora, capacidad de 1 a 60 cupos y estado, además del punto de encuentro, proveedor, guía y vehículo. La fecha debe ser hoy o posterior y el producto no puede estar inactivo ni archivado.'],
             ['title' => 'Revisar la ocupación', 'text' => 'Las tarjetas resumen próximas salidas, vendidos, separados y libres, y el gráfico muestra la ocupación por mes. Filtra con «Con cupo», «Completas», «Cerradas» y «Canceladas», y abre el detalle con un clic en la fila.'],
-            ['title' => 'Editar una salida', 'text' => 'Con «Editar» cambias fecha, hora, capacidad, punto de encuentro o recursos. La capacidad no puede bajar de lo vendido más lo retenido, y el vehículo debe tener asientos para todos los cupos.'],
-            ['title' => 'Cerrar o cancelar', 'text' => '«Cerrar o cancelar» ofrece «Cerrar ventas», que deja de recibir ventas y bloqueos, o «Cancelar salida». Ambas piden un motivo. Si hay pasajeros vendidos, coordina con Operaciones para reprogramarlos.'],
+            ['title' => 'Editar una salida', 'text' => 'Con «Editar» cambias fecha, hora, capacidad, punto de encuentro o recursos. La capacidad no puede bajar de lo vendido más lo separado, y el vehículo debe tener asientos para todos los cupos.'],
+            ['title' => 'Cerrar o cancelar', 'text' => '«Cerrar o cancelar» ofrece «Cerrar ventas», que deja de recibir ventas y separaciones, o «Cancelar salida». Ambas piden un motivo. Si hay pasajeros vendidos, coordina con Operaciones para reprogramarlos.'],
         ],
         'faqs' => [
             ['question' => '¿Cómo se calculan los cupos libres?', 'answer' => 'Libres es la capacidad menos los vendidos y menos los cupos separados. Las reservas confirmadas suman a vendidos.'],
@@ -98,7 +98,7 @@ return [
             ['title' => 'Liberar un contrato', 'text' => 'Desde la ficha, «Liberar contrato» devuelve todos los cupos futuros con un motivo para el proveedor. Queda en el historial del contrato.'],
         ],
         'faqs' => [
-            ['question' => '¿Dónde quedaron los rangos de disponibilidad y los bloqueos de una salida?', 'answer' => 'Ahora están en Catálogo › Salidas y disponibilidad, junto a la capacidad de cada salida.'],
+            ['question' => '¿Dónde quedaron los rangos de disponibilidad y los cupos separados de una salida?', 'answer' => 'Ahora están en Catálogo › Salidas y disponibilidad, junto a la capacidad de cada salida.'],
             ['question' => '¿Qué pasa si no devuelvo los cupos a tiempo?', 'answer' => 'Los cupos no usados pasan la fecha de devolución y pueden generar la penalidad del contrato. La tarjeta «Exposición a penalidad» muestra cuánto está en riesgo.'],
             ['question' => '¿Por qué no puedo eliminar un contrato?', 'answer' => 'Solo se eliminan contratos sin reservas ni penalidades. Si ya tiene alguna, libéralo para conservar el historial.'],
         ],

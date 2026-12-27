@@ -54,9 +54,9 @@ export async function sellSeats(_state: StepResult, form: FormData): Promise<Ste
 export async function changeHold(_state: StepResult, form: FormData): Promise<StepResult> {
   const action = String(form.get("action") ?? "");
   if (!["confirm", "release", "consume"].includes(action)) return { message: "Acción no válida.", done: false };
-  return run(`/catalog/holds/${key(form, "ref")}/${action}`, "POST", formValues(form, ["reason", "lock_version"]), "No pudimos actualizar el bloqueo.");
+  return run(`/catalog/holds/${key(form, "ref")}/${action}`, "POST", formValues(form, ["reason", "lock_version"]), "No pudimos actualizar la separación.");
 }
 
 export async function expireHolds(): Promise<StepResult> {
-  return run("/catalog/holds/expire", "POST", {}, "No pudimos expirar los bloqueos.");
+  return run("/catalog/holds/expire", "POST", {}, "No pudimos liberar las separaciones vencidas.");
 }

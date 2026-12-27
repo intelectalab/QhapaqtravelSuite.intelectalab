@@ -131,7 +131,7 @@ function Actions({ report }: { report: ReportPayload }) {
   }
   return (
     <div className="flex flex-wrap gap-2">
-      <PanelAction<AdminActionState> label="Programar envío" icon={<CalendarClock size={15} />} formId={`report-schedule-${report.key}`} title={`Programar el reporte ${report.title}`} description="Se genera y se envía por correo con la frecuencia que elijas. Lo puedes pausar o eliminar en Integraciones y jobs." submitLabel="Programar" action={scheduleReport} initial={ADMIN_INITIAL} onDone={() => router.push("/reportes/exportaciones")}>
+      <PanelAction<AdminActionState> label="Programar envío" icon={<CalendarClock size={15} />} formId={`report-schedule-${report.key}`} title={`Programar el reporte ${report.title}`} description="Se genera y se envía por correo con la frecuencia que elijas. Lo puedes pausar o eliminar en Integraciones y tareas › Procesos automáticos." submitLabel="Programar" action={scheduleReport} initial={ADMIN_INITIAL} onDone={() => router.push("/reportes/exportaciones")}>
         {() => (
           <>
             <Hidden report={report} />

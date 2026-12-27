@@ -34,7 +34,7 @@ final class SupplierRateRequests
             $this->validate($service, $data);
 
             if (DB::table('supplier_rate_requests')->where('service_id', $service->id)->where('status', 'pendiente')->lockForUpdate()->exists()) {
-                throw ApiException::conflict('SUP-BR-61', 'Ya hay una actualización pendiente para este servicio. Espere la respuesta de la agencia o retírela.');
+                throw ApiException::conflict('SUP-BR-61', 'Ya hay una actualización pendiente para este servicio. Espera la respuesta de la agencia o retírala.');
             }
 
             $code = $this->codes->next('supplier_rate_requests', 'SOL-TAR-', 4);

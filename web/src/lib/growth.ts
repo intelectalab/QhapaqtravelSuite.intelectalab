@@ -517,6 +517,13 @@ export function delayLabel(minutes: number): string {
   return `${minutes} min`;
 }
 
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
+
+function monthDay(value: string): string {
+  const [month, day] = value.split("-").map(Number);
+  return MONTHS[month - 1] && day ? `${day} ${MONTHS[month - 1]}` : value;
+}
+
 export function conditionLabel(basis: string, conditions: Record<string, unknown>): string {
   const pct = (value: unknown) => `${Math.round(Number(value) * 100)} %`;
   const days = ["", "lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
@@ -528,6 +535,6 @@ export function conditionLabel(basis: string, conditions: Record<string, unknown
   if (conditions.days_before_gte !== undefined) parts.push(`${conditions.days_before_gte} días o más antes`);
   if (conditions.days_before_lte !== undefined) parts.push(`hasta ${conditions.days_before_lte} días antes`);
   if (Array.isArray(conditions.weekdays)) parts.push(conditions.weekdays.map((day) => days[Number(day)] ?? day).join(", "));
-  if (basis === "temporada" && conditions.from && conditions.to) parts.push(`del ${String(conditions.from)} al ${String(conditions.to)}`);
+  if (basis === "temporada" && conditions.from && conditions.to) parts.push(`del ${monthDay(String(conditions.from))} al ${monthDay(String(conditions.to))}`);
   return parts.join(" · ") || "Sin condición";
 }

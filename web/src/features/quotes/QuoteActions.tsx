@@ -241,9 +241,7 @@ export function QuoteLifecycleActions({ quote, more }: { quote: QuoteDetail; mor
     );
   }
 
-  if (!["aprobada", "convertida"].includes(status) && can.edit) {
-    others.push(<QuoteDeleteAction key="delete" code={code} title={quote.title} redirect compact />);
-  }
+  const removal = !["aprobada", "convertida"].includes(status) && can.edit ? <QuoteDeleteAction code={code} title={quote.title} redirect compact /> : null;
 
   if (live && can.register_approval) {
     actions.push(
@@ -275,6 +273,7 @@ export function QuoteLifecycleActions({ quote, more }: { quote: QuoteDetail; mor
       <MoreActions>
         {others}
         {more}
+        {removal}
       </MoreActions>
     </div>;
 }

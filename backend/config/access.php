@@ -131,7 +131,7 @@ return [
         '/finanzas/cierre' => ['finance.invoicing'],
         '/finanzas/comisiones' => ['finance.commissions'],
         '/finanzas/rentabilidad' => ['finance.profitability'],
-        '/finanzas/facturacion' => ['finance.invoicing', 'finance.profitability'],
+        '/finanzas/facturacion' => ['finance.invoicing'],
         '/finanzas/conciliacion' => ['finance.payments.register', 'finance.profitability'],
         '/finanzas/liquidaciones-ota' => ['finance.payments.register', 'finance.profitability'],
         '/finanzas/tesoreria' => ['finance.treasury'],

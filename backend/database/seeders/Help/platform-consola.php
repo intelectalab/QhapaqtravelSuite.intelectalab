@@ -601,12 +601,12 @@ return [
         'audience' => 'platform',
         'module' => 'Negocio',
         'screen' => '/plataforma/marketplace',
-        'title' => 'Marketplace entre agencias',
-        'summary' => 'Liquidaciones del marketplace B2B y la tarifa de plataforma que paga la agencia que vende. Aquí defines la tarifa, el periodo, el mínimo para facturar y quién emite el comprobante.',
+        'title' => 'Mercado entre agencias',
+        'summary' => 'Liquidaciones del mercado entre agencias y la tarifa de plataforma que paga la agencia que vende. Aquí defines la tarifa, el periodo, el mínimo para facturar y quién emite el comprobante.',
         'steps' => [
             ['title' => 'Leer las liquidaciones', 'text' => 'Cada fila es el cierre de una alianza en un periodo: agencia que vende, agencia que revende, ventas, monto, lo que el revendedor debe al vendedor y la tarifa de plataforma con su estado. Las tarjetas filtran por estado de la tarifa: Por facturar, Facturadas y Sin tarifa o solo registro.'],
             ['title' => 'Cómo se liquida', 'text' => 'La tarea PLT-MKP-1 corre a diario a las 04:30. Cuando un periodo termina, agrupa las ventas confirmadas de cada alianza, las pasa a «Liquidada» y avisa por correo a las dos agencias. Puedes ejecutarla a mano desde Integraciones y tareas.'],
-            ['title' => 'Ajustes del marketplace', 'text' => 'El botón «Ajustes» define la tarifa de plataforma (1 % por defecto, de 0 a 10 %), el periodo de liquidación (mensual por defecto, quincenal o semanal), el mínimo para facturar en soles (S/ 0 por defecto: si la tarifa del vendedor no llega, se acumula para el siguiente periodo) y el comprobante de la tarifa: por defecto {producto} la factura en la suscripción del vendedor, con la serie FQ01 y el tipo Manual; con «Solo se registra» queda anotada y se factura aparte. Cada cambio queda en la auditoría.'],
+            ['title' => 'Ajustes del mercado entre agencias', 'text' => 'El botón «Ajustes» define la tarifa de plataforma (1 % por defecto, de 0 a 10 %), el periodo de liquidación (mensual por defecto, quincenal o semanal), el mínimo para facturar en soles (S/ 0 por defecto: si la tarifa del vendedor no llega, se acumula para el siguiente periodo) y el comprobante de la tarifa: por defecto {producto} la factura en la suscripción del vendedor, con la serie FQ01 y el tipo Manual; con «Solo se registra» queda anotada y se factura aparte. Cada cambio queda en la auditoría.'],
         ],
         'faqs' => [
             ['question' => '¿Cambiar la tarifa afecta a las alianzas que ya existen?', 'answer' => 'No. Cada alianza guarda la tarifa vigente al pedirla; la nueva se aplica a las alianzas que se soliciten desde el cambio.'],

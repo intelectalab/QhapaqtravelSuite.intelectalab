@@ -56,12 +56,26 @@ export function MetricCard({ label, value, icon, note, info, active = false, onC
   );
 }
 
+const EVEN_ROWS: Record<number, string> = {
+  5: "@min-[600px]:@max-[838px]:grid-cols-6 @min-[600px]:@max-[838px]:[&>*]:col-span-2 @min-[600px]:@max-[838px]:[&>*:nth-child(n+4)]:col-span-3 @min-[838px]:grid-cols-5",
+  6: "@min-[600px]:grid-cols-3 @min-[1008px]:grid-cols-6",
+  7: "@min-[600px]:@max-[1178px]:grid-cols-12 @min-[600px]:@max-[1178px]:[&>*]:col-span-3 @min-[600px]:@max-[1178px]:[&>*:nth-child(n+5)]:col-span-4 @min-[1178px]:grid-cols-7",
+  8: "@min-[600px]:grid-cols-4",
+};
+
 export function MetricCardRow({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).filter(isValidElement).length;
   if (count === 4) {
     return (
       <div className="@container mb-4">
         <div className="grid grid-cols-2 gap-3 @min-[836px]:grid-cols-4">{children}</div>
+      </div>
+    );
+  }
+  if (EVEN_ROWS[count]) {
+    return (
+      <div className="@container mb-4">
+        <div className={cn("grid grid-cols-2 gap-3", EVEN_ROWS[count])}>{children}</div>
       </div>
     );
   }

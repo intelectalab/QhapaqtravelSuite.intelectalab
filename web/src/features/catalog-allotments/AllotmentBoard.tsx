@@ -88,7 +88,7 @@ export function AllotmentGridView({ grid, canManage }: { grid: AllotmentGrid; ca
                     <ContractName contract={row} />
                     <span className="mt-1 flex items-center gap-1.5 text-[11.5px] text-fg-3">
                       <Badge tone={ALLOTMENT_STATUS[row.status].tone}>{ALLOTMENT_STATUS[row.status].label}</Badge>
-                      {row.unit} · rel. {row.release_days} d
+                      {row.unit} · devolución {row.release_days} d
                     </span>
                   </td>
                   {row.cells.map((cell) => (
@@ -262,7 +262,7 @@ export function ReleaseAlertsTable({ overview }: { overview: AllotmentsOverview 
         searchPlaceholder="Buscar contrato o proveedor"
         metrics={metrics}
         toolbarEnd={overview.can.manage ? <RunReleaseJobAction pending={pending} /> : undefined}
-        emptyTitle="No hay releases vencidos, próximos ni retenciones"
+        emptyTitle="No hay plazos de devolución vencidos ni próximos, ni retenciones"
       />
     </div>
   );

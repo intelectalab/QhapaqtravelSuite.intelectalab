@@ -11,7 +11,7 @@ import { daysBetween } from "@/lib/catalog-rates";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { toneStyle } from "@/lib/tone";
-import { HoldActions, RangeDeleteAction, RangeEditAction } from "./AvailabilityForms";
+import { holdActions, RangeDeleteAction, RangeEditAction } from "./AvailabilityForms";
 
 const WINDOW = 120;
 
@@ -156,7 +156,7 @@ export function HoldsTable({ overview }: { overview: AvailabilityOverview }) {
             align: "right" as const,
             cell: (hold: HoldRow) => (
               <RowActions>
-                <HoldActions hold={hold} />
+                {holdActions(hold)}
               </RowActions>
             ),
           },
@@ -166,14 +166,14 @@ export function HoldsTable({ overview }: { overview: AvailabilityOverview }) {
   const isActive = (hold: HoldRow) => hold.status === "hold" && !hold.expired;
   const active = overview.holds.filter(isActive);
   const metrics: MetricFilter<HoldRow>[] = [
-    { id: "hold", label: "Separados", icon: <Hourglass size={19} />, note: `${active.reduce((sum, hold) => sum + hold.quantity, 0)} cupos retenidos`, info: <p>Bloqueos vigentes que retienen cupos sin confirmar; la nota suma sus cupos. Restan de los libres hasta que se confirman, se liberan o vencen.</p>, matches: isActive },
-    { id: "expired", label: "Vencidos sin liberar", icon: <TimerOff size={19} />, info: <p>Bloqueos que pasaron su hora límite y siguen restando cupos hasta que se expiran.</p>, matches: (hold) => hold.status === "hold" && hold.expired },
-    { id: "confirmed", label: "Confirmados", icon: <CircleCheck size={19} />, info: <p>Bloqueos que se confirmaron como venta y ya suman a los vendidos de su salida.</p>, matches: (hold) => hold.status === "confirmada" },
-    { id: "released", label: "Liberados", icon: <Undo2 size={19} />, info: <p>Bloqueos liberados a mano o al cancelar, que devolvieron sus cupos a la salida.</p>, matches: (hold) => hold.status === "liberada" },
+    { id: "hold", label: "Separados", icon: <Hourglass size={19} />, note: `${active.reduce((sum, hold) => sum + hold.quantity, 0)} cupos apartados`, info: <p>Separaciones vigentes que apartan cupos sin confirmar; la nota suma sus cupos. Restan de los libres hasta que se confirman, se liberan o vencen.</p>, matches: isActive },
+    { id: "expired", label: "Vencidos sin liberar", icon: <TimerOff size={19} />, info: <p>Separaciones que pasaron su hora límite y siguen restando cupos hasta que se liberan.</p>, matches: (hold) => hold.status === "hold" && hold.expired },
+    { id: "confirmed", label: "Confirmados", icon: <CircleCheck size={19} />, info: <p>Separaciones que se confirmaron como venta y ya suman a los vendidos de su salida.</p>, matches: (hold) => hold.status === "confirmada" },
+    { id: "released", label: "Liberados", icon: <Undo2 size={19} />, info: <p>Separaciones liberadas a mano o al cancelar, que devolvieron sus cupos a la salida.</p>, matches: (hold) => hold.status === "liberada" },
   ];
   const filters: FilterConfig<HoldRow>[] = [{ id: "status", label: "Estado", options: Object.entries(HOLD_STATUS).map(([value, item]) => ({ value, label: item.label })), value: (hold) => hold.status }];
-  return <DataTable screen="cupos-holds" rows={overview.holds} columns={columns} getKey={(hold) => hold.ref} entityLabel="bloqueos" searchText={(hold) => `${hold.ref} ${hold.reference} ${hold.product.name ?? ""} ${hold.departure?.ref ?? ""}`} searchPlaceholder="Buscar referencia o salida" metrics={metrics} filters={filters} csv={{
-    fileName: "holds",
+  return <DataTable screen="cupos-holds" rows={overview.holds} columns={columns} getKey={(hold) => hold.ref} entityLabel="separaciones" searchText={(hold) => `${hold.ref} ${hold.reference} ${hold.product.name ?? ""} ${hold.departure?.ref ?? ""}`} searchPlaceholder="Buscar referencia o salida" metrics={metrics} filters={filters} csv={{
+    fileName: "separaciones",
     columns: [
       { header: "Separación", value: (hold) => hold.ref },
       { header: "Referencia", value: (hold) => hold.reference },

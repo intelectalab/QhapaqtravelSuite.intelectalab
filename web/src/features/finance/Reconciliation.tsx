@@ -34,7 +34,7 @@ function lineSummary(row: BankLineRow) {
 
 function ConfirmLineAction({ row }: { row: BankLineRow }) {
   return (
-    <FinanceStep step="line_confirm" itemKey={row.code} label="Confirmar" title="Confirmar coincidencia" description={row.match?.kind === "payment" && row.match.status === "pendiente" ? "El pago pendiente pasa a confirmado; su aplicación a la cuota se hace en Pagos." : "La línea queda conciliada con su contraparte."} submitLabel="Confirmar" trigger={(open) => <RowIcon tone="edit" label="Confirmar coincidencia" icon={<CircleCheck size={15} />} onClick={open} />}>
+    <FinanceStep step="line_confirm" itemKey={row.code} label="Confirmar" title="Confirmar coincidencia" description={row.match?.kind === "payment" && row.match.status === "pendiente" ? "El pago pendiente pasa a confirmado; su aplicación a la cuota se hace en Pagos." : "La línea queda conciliada con su contraparte."} submitLabel="Confirmar" trigger={(open) => <RowIcon tone="edit" label="Confirmar" icon={<CircleCheck size={15} />} onClick={open} />}>
       <SummaryBox rows={lineSummary(row)} />
       {row.difference !== null && Math.abs(row.difference) >= 0.5 && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-fg-2">Diferencia de {formatMoney(row.difference, row.currency)} entre el banco y el documento.</p>}
     </FinanceStep>
@@ -141,7 +141,7 @@ export function ImportStatementAction({ data }: { data: ReconciliationOverview }
       icon={<Upload size={16} />}
       formId="finance-statement-import"
       title="Importar extracto bancario"
-      description="Cada fila trae fecha, descripción e importe con signo: los abonos en positivo y los cargos en negativo. Las líneas entran pendientes de matching."
+      description="Cada fila trae fecha, descripción e importe con signo: los abonos en positivo y los cargos en negativo. Las líneas entran pendientes de emparejar."
       submitLabel="Importar"
       action={importStatement}
       initial={{ message: null, done: false }}
@@ -164,7 +164,7 @@ export function ImportStatementAction({ data }: { data: ReconciliationOverview }
 
 export function MatchingAction({ pending }: { pending: number }) {
   return (
-    <FinanceStep step="reconciliation_matching" label="Ejecutar matching" icon={<Zap size={16} />} title="Ejecutar matching" description={`Se cruzan ${pending === 1 ? "la línea pendiente" : `las ${pending} líneas pendientes`} con pagos y obligaciones: mismo importe en soles (±0,50) y, si hay varias, la que coincide en referencia o RUC. Lo que no coincide queda como excepción.`} submitLabel="Ejecutar" />
+    <FinanceStep step="reconciliation_matching" label="Buscar coincidencias" icon={<Zap size={16} />} title="Buscar coincidencias" description={`Se cruzan ${pending === 1 ? "la línea pendiente" : `las ${pending} líneas pendientes`} con pagos y obligaciones: mismo importe en soles (±0,50) y, si hay varias, la que coincide en referencia o RUC. Lo que no coincide queda como excepción.`} submitLabel="Buscar" />
   );
 }
 
@@ -262,7 +262,7 @@ export function BankLinesTable({ data }: { data: ReconciliationOverview }) {
 
   const metrics: MetricFilter<BankLineRow>[] = [
     { id: "reconciled", label: "Avance", icon: <Gauge size={19} />, display: `${kpis.progress} %`, note: `${kpis.reconciled} de ${openCount} ${openCount === 1 ? "línea abierta conciliada" : "líneas abiertas conciliadas"}`, info: <p>Líneas del extracto aún sin cierre que ya están conciliadas, sobre el total de líneas abiertas.</p>, matches: (row) => !row.closure && row.status === "conciliado" },
-    { id: "pending", label: "Sin matching", icon: <Clock3 size={19} />, info: <p>Líneas que todavía no pasan por el matching automático contra pagos y obligaciones.</p>, matches: (row) => row.status === "pendiente" },
+    { id: "pending", label: "Sin emparejar", icon: <Clock3 size={19} />, info: <p>Líneas que todavía no se han comparado con los pagos y las obligaciones.</p>, matches: (row) => row.status === "pendiente" },
     { id: "suggested", label: "Sugeridas", icon: <Sparkles size={19} />, info: <p>Líneas con un cruce propuesto que falta confirmar.</p>, matches: (row) => row.status === "sugerido" },
     { id: "exceptions", label: "Excepciones", icon: <FileQuestion size={19} />, info: <p>Líneas sin un cobro u obligación que coincida dentro de la tolerancia de S/ 0.50; se resuelven con sustento.</p>, matches: (row) => row.status === "excepcion" },
     { id: "net", label: "Neto del extracto", icon: <Scale size={19} />, display: formatMoney(net, "PEN", { compact: true }), note: `Abonos ${formatMoney(kpis.credits_pen, "PEN", { compact: true })} · Cargos ${formatMoney(kpis.debits_pen, "PEN", { compact: true })}`, info: <p>Abonos menos cargos de las líneas del extracto que aún no tienen cierre de conciliación.</p>, matches: (row) => !row.closure },

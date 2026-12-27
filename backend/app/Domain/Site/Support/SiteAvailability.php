@@ -84,12 +84,12 @@ final class SiteAvailability
         return ($this->departures[$productId] ?? null) !== null;
     }
 
-    public function free(stdClass $departure): int
+    public function free(stdClass $departure, int $ownSeats = 0): int
     {
-        return max(0, (int) $departure->capacity - (int) $departure->sold - ($this->holds[$departure->id] ?? 0));
+        return max(0, (int) $departure->capacity - (int) $departure->sold - ($this->holds[$departure->id] ?? 0) + $ownSeats);
     }
 
-    public function day(stdClass $product, string $date, int $seats, Carbon $today): array
+    public function day(stdClass $product, string $date, int $seats, Carbon $today, int $ownSeats = 0): array
     {
         $ahead = (int) round($today->diffInDays(Carbon::parse($date, $today->getTimezone()), false));
         $quote = $this->pricing->quote($product->id, $date);
@@ -116,7 +116,7 @@ final class SiteAvailability
                 return ['status' => 'no_opera', 'note' => 'Sin salida programada.'] + $result;
             }
 
-            $free = $departure->status === 'abierta' ? $this->free($departure) : 0;
+            $free = $departure->status === 'abierta' ? $this->free($departure, $ownSeats) : 0;
             $result = ['status' => $this->level($free, $seats), 'spots' => $free, 'departure' => $this->departure($departure, $product)] + $result;
         } else {
             $range = $this->ranges[$product->id]->first(fn (stdClass $r): bool => $r->date_from <= $date && $r->date_to >= $date && $r->status !== 'disponible')
@@ -132,7 +132,7 @@ final class SiteAvailability
 
             if ($range !== null) {
                 $key = "{$product->id}|{$date}";
-                $free = max(0, (int) $range->capacity_per_day - ($this->sold[$key] ?? 0) - ($this->holds[$key] ?? 0));
+                $free = max(0, (int) $range->capacity_per_day - ($this->sold[$key] ?? 0) - ($this->holds[$key] ?? 0) + $ownSeats);
                 $result = ['status' => $this->level($free, $seats), 'spots' => $free] + $result;
             }
         }

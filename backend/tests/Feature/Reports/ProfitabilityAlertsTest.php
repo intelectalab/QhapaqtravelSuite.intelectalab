@@ -6,7 +6,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-beforeEach(fn () => $this->withoutMiddleware(ThrottleRequests::class));
+beforeEach(function () {
+    $this->withoutMiddleware(ThrottleRequests::class);
+    lockCatalogProducts();
+});
 
 function alertsOf(string $kind): Collection
 {

@@ -65,7 +65,7 @@ Caso canónico: 12/10/2026 · 2 ADT + 1 CHD + 1 INF · alojamiento 3* en las 4 c
 | R-LODGING apagada | S/ 15 371.80 | S/ 4 611.54 | S/ 10 760.26 | 0 / 0 |
 | R-DEPOSIT apagada | S/ 19 324.98 | S/ 19 324.98 (solo pago total) | 0.00 | 8 / 9 |
 | Plan Starter (R-LODGING y R-ADDONS no incluidas) | S/ 15 221.80 | S/ 4 566.54 | S/ 10 655.26 | 0 / 0 |
-| Widget E2E (Larco × 1, USD) antes / después de quitar Lima | US$ 5 140.37 / 4 985.37 | 1 542.11 / 1 495.61 | 3 598.26 / 3 489.76 | 8/9 → 6/8 |
+| Widget E2E (USD, con margen de visualización del 2 %) antes / después de quitar Lima | US$ 5 167.91 / 5 012.91 | 1 550.37 / 1 503.87 | 3 617.54 / 3 509.04 | 8/9 → 6/8 |
 
 **Diferencia detectada con el prototipo:** con R-PREVIEW-REMOVE apagada, la especificación 17 (§5 y §10.5) exige que `removed[]` no altere el total (S/ 19 324.98), pero el prototipo devuelve S/ 19 174.98 porque marca la línea como quitada aunque ya no sea removible. Las pruebas siguen la especificación; no copiar ese comportamiento.
 

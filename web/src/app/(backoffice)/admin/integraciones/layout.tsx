@@ -21,7 +21,7 @@ export default async function IntegracionesLayout({ children }: { children: Reac
       <TabbedCard
         tabs={[
           { href: BASE, label: "Integraciones", count: data.adapters.length },
-          { href: `${BASE}/procesos`, label: "Jobs y scheduler", count: data.jobs.length },
+          { href: `${BASE}/procesos`, label: "Procesos automáticos", count: data.jobs.length },
           { href: `${BASE}/errores`, label: "Errores y reintentos", count: data.errors.length },
         ]}
       >

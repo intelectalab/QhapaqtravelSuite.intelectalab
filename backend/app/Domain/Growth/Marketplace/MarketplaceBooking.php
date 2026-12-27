@@ -10,6 +10,7 @@ use App\Domain\Booking\Events\ReservationConfirmed;
 use App\Domain\Booking\Events\ReservationCreated;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\Support\DirectBookingPlan;
+use App\Domain\Booking\Support\PassengerCount;
 use App\Domain\Booking\Support\ReservationAssembler;
 use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Catalog\Support\RateResolver;
@@ -94,7 +95,7 @@ final class MarketplaceBooking
     private function setup(array $sale): array
     {
         if (! $this->agency->joined()) {
-            return ['reason' => 'La agencia que vende ya no participa en el marketplace.'];
+            return ['reason' => 'La agencia que vende ya no participa en el mercado entre agencias.'];
         }
 
         $product = $this->plans->product((string) $sale['listing']->product_ref);
@@ -151,6 +152,7 @@ final class MarketplaceBooking
         $policies = (array) (DB::table('catalog_product_policies')->where('product_id', $product->id)->first(['cancellation', 'modification', 'no_show', 'refund', 'penalty_tiers']) ?? []);
         $version = DB::table('catalog_product_versions')->where('product_id', $product->id)->orderByDesc('created_at')->value('version');
         $resellerName = (string) $sale['reseller']->commercial_name;
+        $sold = PassengerCount::label($pax);
 
         $reservation = new Reservation;
         $reservation->forceFill([
@@ -166,10 +168,10 @@ final class MarketplaceBooking
             'currency' => $currency,
             'fx_rate' => $fx,
             'total_amount' => (string) $net,
-            'snapshot_label' => mb_substr($product->code.($version ? " v{$version}" : '')." · Marketplace {$sale['code']}", 0, 300),
+            'snapshot_label' => mb_substr($product->code.($version ? " v{$version}" : '')." · Mercado entre agencias {$sale['code']}", 0, 300),
             'catalog_snapshot' => ['product' => $product->code, 'name' => $product->name, 'pax' => ['adt' => $pax, 'chd' => 0, 'inf' => 0], 'marketplace' => $this->terms($sale, $resellerName, 'reseller')],
             'policies_snapshot' => [$product->code => $policies],
-            'notes' => "Venta del marketplace {$sale['code']}: {$resellerName} vendió {$pax} pax a {$currency} {$sale['gross']}. Comisión del revendedor {$currency} {$sale['commission']}.",
+            'notes' => "Venta del mercado entre agencias {$sale['code']}: {$resellerName} vendió {$sold} a {$currency} {$sale['gross']}. Comisión del revendedor {$currency} {$sale['commission']}.",
             'created_by' => $owner->getKey(),
             'updated_by' => $owner->getKey(),
         ]);
@@ -223,10 +225,10 @@ final class MarketplaceBooking
             'currency' => $currency,
             'fx_rate' => $fx,
             'total_amount' => (string) $sale['gross'],
-            'snapshot_label' => mb_substr("Marketplace {$sale['code']} · {$sellerName} · {$title}", 0, 300),
+            'snapshot_label' => mb_substr("Mercado entre agencias {$sale['code']} · {$sellerName} · {$title}", 0, 300),
             'catalog_snapshot' => ['product' => null, 'name' => $title, 'pax' => ['adt' => $pax, 'chd' => 0, 'inf' => 0], 'marketplace' => [...$this->terms($sale, $sellerName, 'seller'), 'seller_reservation' => $sellerReservation->code]],
             'policies_snapshot' => [],
-            'notes' => "Venta del marketplace {$sale['code']}: opera {$sellerName} con la reserva {$sellerReservation->code}. Le pagas {$currency} {$net}.",
+            'notes' => "Venta del mercado entre agencias {$sale['code']}: opera {$sellerName} con la reserva {$sellerReservation->code}. Le pagas {$currency} {$net}.",
             'created_by' => $actor->getKey(),
             'updated_by' => $actor->getKey(),
         ]);
@@ -236,7 +238,7 @@ final class MarketplaceBooking
             'tenant_id' => $this->context->idOrFail(),
             'reservation_id' => $reservation->id,
             'code' => sprintf('RS-%d%02d', SequenceService::numberOf($reservation->code), 1),
-            'name' => mb_substr("{$title} ({$pax} pax)", 0, 200),
+            'name' => PassengerCount::named($title, $pax),
             'service_date' => $date,
             'pax' => $pax,
             'status' => 'confirmado',
@@ -326,7 +328,7 @@ final class MarketplaceBooking
             'reservation_id' => $reservation->id,
             'client_id' => $reservation->client_id,
             'kind' => 'b2b',
-            'concept' => mb_substr("Venta del marketplace {$sale['code']} ({$terms}) — {$sale['reseller']->commercial_name}", 0, 255),
+            'concept' => mb_substr("Venta del mercado entre agencias {$sale['code']} ({$terms}) — {$sale['reseller']->commercial_name}", 0, 255),
             'amount' => (string) $net,
             'currency' => $reservation->currency,
             'fx_rate' => $reservation->fx_rate,

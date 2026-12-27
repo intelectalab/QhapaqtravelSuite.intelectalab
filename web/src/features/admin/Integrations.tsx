@@ -298,12 +298,12 @@ export function SchedulerCard({ scheduler }: { scheduler: NonNullable<Integratio
           {scheduler.policy.steps.map((step) => {
             const max = scheduler.policy.steps.at(-1)?.seconds ?? step.seconds;
             return (
-              <li key={step.attempt} className="group grid grid-cols-[74px_1fr_86px] items-center gap-2 text-[12px]">
+              <li key={step.attempt} className="group grid grid-cols-[74px_1fr_auto] items-center gap-2 text-[12px]">
                 <span className="text-fg-2">Intento {step.attempt}</span>
                 <span className="block h-1.5 overflow-hidden rounded-full bg-surface-2">
                   <span className="block h-full origin-left rounded-full bg-[var(--t1)] transition-[filter] group-hover:brightness-125 motion-safe:animate-[fill-x_700ms_cubic-bezier(0.4,0,0.2,1)_backwards]" style={{ width: `${Math.max(6, (step.seconds / max) * 100)}%` }} />
                 </span>
-                <span className="text-right font-mono text-fg-3">
+                <span className="whitespace-nowrap text-right font-mono text-fg-3">
                   {waitLabel(step.seconds)} ±{scheduler.policy.jitter_pct} %
                 </span>
               </li>

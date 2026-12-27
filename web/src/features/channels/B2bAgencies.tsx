@@ -176,7 +176,7 @@ function AgencyDetail({ agency, canPreview, canInvite }: { agency: B2bAgency; ca
           fields={[
             { label: "Contacto", value: agency.contact_name },
             { label: "Correo", value: agency.booking_email ?? "—" },
-            { label: "Cliente CRM", value: agency.client ? <a href={`/crm/clientes/${agency.client.code}`} className="font-semibold hover:text-accent">{agency.client.name}</a> : "Sin vincular" },
+            { label: "Ficha de cliente", value: agency.client ? <a href={`/crm/clientes/${agency.client.code}`} className="font-semibold hover:text-accent">{agency.client.name}</a> : "Sin vincular" },
             { label: "Lista", value: agency.price_list.name },
             { label: "Comisión", value: formatPercent(agency.commission_pct, 0) },
             { label: "Vigencia", value: `${formatDate(agency.valid_from)} – ${formatDate(agency.valid_to)}` },

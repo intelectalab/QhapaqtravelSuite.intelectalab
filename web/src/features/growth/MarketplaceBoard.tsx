@@ -40,7 +40,7 @@ function PublishForm({ mine, listing }: { mine: MarketListings; listing?: Market
       icon={<Plus size={16} strokeWidth={2.4} />}
       variant="primary"
       formId={listing ? `pub-${listing.id}` : "pub-nueva"}
-      title={listing ? `Editar ${listing.title}` : "Publicar en el marketplace"}
+      title={listing ? `Editar ${listing.title}` : "Publicar en el mercado entre agencias"}
       description={`Otras agencias de ${product.name} lo verán a precio neto y lo podrán vender con su margen, una vez que aceptes la alianza.`}
       submitLabel={listing ? "Guardar cambios" : "Publicar"}
       action={saveListing}
@@ -175,7 +175,7 @@ export function MarketplaceBoard({ network, mine, partnerships, orders, settleme
   const visible = network.listings.filter((listing) => `${listing.title} ${listing.destination ?? ""} ${listing.seller ?? ""}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <>
-      <PlanNotice enabled={network.enabled} feature="El marketplace entre agencias" />
+      <PlanNotice enabled={network.enabled} feature="El mercado entre agencias" />
       {network.enabled && !network.joined && <JoinNotice />}
       <section className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <Tabs
@@ -273,7 +273,7 @@ function JoinNotice() {
   return (
     <p className="mb-5 flex flex-wrap items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--sun)_12%,var(--surface))] px-4 py-3 text-[13px] text-fg-2">
       <Radio size={15} className="flex-none" />
-      Tu agencia aún no participa en el marketplace. Puedes ver la red, pero para publicar, pedir alianzas o vender activa «Marketplace entre agencias» en
+      Tu agencia aún no participa en el mercado entre agencias. Puedes ver la red, pero para publicar, pedir alianzas o vender activa «Mercado entre agencias» en
       <Link href="/admin/configuracion?seccion=canales" className="font-semibold text-accent hover:underline">
         Configuración › Canales
       </Link>
@@ -296,7 +296,7 @@ function OrdersTable({ orders, toolbar }: { orders: MarketOrder[]; toolbar: Reac
         { id: "por-liquidar", label: "Por liquidar", icon: <ReceiptText size={18} />, matches: (order) => order.status === "confirmada", info: <p>Ventas confirmadas que entran en la liquidación del periodo en curso.</p> },
       ]}
       sorts={[{ id: "created", label: "Fecha", type: "date", value: (order) => order.created_at }]}
-      emptyTitle="Aún no hay ventas en el marketplace"
+      emptyTitle="Aún no hay ventas en el mercado entre agencias"
       columns={[
         { id: "code", header: "Venta", mobile: "title", cell: (order) => <div><p className="font-mono font-semibold">{order.code}</p><p className="text-[12px] text-fg-3">{order.listing.title}</p></div> },
         { id: "partner", header: "Agencia", cell: (order) => <span className="text-[13px]">{order.role === "venta" ? "Vendió " : "Compraste a "}{order.partner}</span> },

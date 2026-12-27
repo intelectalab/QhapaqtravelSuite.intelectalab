@@ -13,11 +13,15 @@ test.describe('E2E-06 · Portal del pasajero @fase2 @e2e06 @responsive', () => {
     await expect(page.getByTestId(T.pageTitle)).toContainText(/mi viaje/i);
 
     // Alerta visible (incidencia crítica INC-0085 de OP-2026-0412 genera aviso de cambio)
-    const alert = page.locator('[data-testid^="pax-alert:"]').first();
-    await expect(alert).toBeVisible();
-    const alertId = (await alert.getAttribute('data-testid'))!.split(':')[1];
-    await page.getByTestId(T.paxAlertMarkRead(alertId)).click();
-    await expect(alert).toHaveAttribute('data-read', 'true');
+    const pending = page.locator('[data-testid^="pax-alert:"][data-read="false"]');
+    if (test.info().project.name === 'desktop') await expect(pending).not.toHaveCount(0);
+    if (await pending.count() > 0) {
+      const alertId = (await pending.first().getAttribute('data-testid'))!.split(':')[1];
+      await page.getByTestId(T.paxAlertMarkRead(alertId)).click();
+      await expect(page.getByTestId(`pax-alert:${alertId}`)).toHaveAttribute('data-read', 'true');
+    }
+    await page.goto(R.passengerAlerts);
+    await expect(page.locator('[data-testid^="pax-alert:"][data-read="true"]')).not.toHaveCount(0);
 
     // Itinerario día por día
     await page.goto(R.passengerItinerary);

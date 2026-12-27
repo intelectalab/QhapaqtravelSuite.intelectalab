@@ -34,6 +34,8 @@ it('el catálogo, la matriz y el mapa de acceso responden a admin.roles.manage',
         ->and($matrix['matrix']['sales']['admin.settings.manage'])->toBeFalse()
         ->and(collect($map['roles'])->firstWhere('role', 'sales')['screens']['/cotizaciones'])->toBeTrue()
         ->and(collect($map['roles'])->firstWhere('role', 'sales')['screens']['/admin/usuarios'])->toBeFalse()
+        ->and(collect($map['roles'])->firstWhere('role', 'manager')['screens']['/finanzas/facturacion'])->toBeFalse()
+        ->and(collect($map['roles'])->firstWhere('role', 'accounting')['screens']['/finanzas/facturacion'])->toBeTrue()
         ->and(collect($map['roles'])->firstWhere('role', 'customer')['allowed'])->toBe(0);
 });
 

@@ -41,6 +41,8 @@ final class SiteBooking
         private readonly RuleResolver $rules,
         private readonly SitePricing $pricing,
         private readonly DynamicPricing $dynamic,
+        private readonly CheckoutTerms $terms,
+        private readonly SiteProfile $profile,
     ) {}
 
     public function adjuster(string $productId, string $date): Closure
@@ -204,6 +206,35 @@ final class SiteBooking
         );
     }
 
+    private function acceptedModes(string $productId, string $date): array
+    {
+        return $this->terms->modesFor($productId, $date, $this->profile->today()->toDateString());
+    }
+
+    private function withCheckoutModes(ProductData $data, array $accepted): ProductData
+    {
+        return new ProductData(
+            id: $data->id,
+            code: $data->code,
+            maxPax: $data->maxPax,
+            ranges: $data->ranges,
+            departures: $data->departures,
+            hasAvailabilityConfig: $data->hasAvailabilityConfig,
+            operatingWeekdays: $data->operatingWeekdays,
+            cutoffHours: $data->cutoffHours,
+            advanceMinDays: $data->advanceMinDays,
+            paxRules: $data->paxRules,
+            ruleOverrides: $data->ruleOverrides,
+            ruleParams: $data->ruleParams,
+            rates: $data->rates,
+            addons: $data->addons,
+            accommodation: $data->accommodation,
+            options: $data->options,
+            payment: [...$data->payment, 'modes' => array_values(array_intersect($data->payment['modes'] ?? ['total', 'adelanto'], $accepted)) ?: ['total']],
+            trip: $data->trip,
+        );
+    }
+
     public function config(stdClass $product, string $date): array
     {
         $row = $this->config->product($product->id);
@@ -243,7 +274,7 @@ final class SiteBooking
                 'points' => array_map(fn (array $point): array => ['label' => $point['label'], 'kind' => $point['kind'], 'requires_address' => $point['requires_address']], $pickup['points']),
             ] : null,
             'payment' => [
-                'modes' => $payment['effective_modes'],
+                'modes' => array_values(array_intersect($payment['effective_modes'], $this->acceptedModes((string) $product->id, $date))) ?: ['total'],
                 'deposit_pct' => (int) ($payment['values']['deposit_pct'] ?? $payment['tenant']['deposit_pct']),
                 'balance_due_days' => (int) ($payment['values']['balance_due_days'] ?? $payment['tenant']['balance_due_days']),
                 'hold_hours' => in_array('pagar_despues', $payment['effective_modes'], true) ? $payment['tenant']['hold_hours'] : null,
@@ -433,7 +464,7 @@ final class SiteBooking
 
     public function price(stdClass $product, string $date, array $pax, string $currency, array $extras, bool $strict, ?string $mode = null, ?string $method = null, ?array $promotion = null, ?int $units = null, ?array $override = null): array
     {
-        $data = $this->data($product->id, $date);
+        $data = $this->withCheckoutModes($this->data($product->id, $date), $this->acceptedModes((string) $product->id, $date));
         if ($override !== null) {
             $data = app(SiteCurrency::class)->apply($data, $override);
         }

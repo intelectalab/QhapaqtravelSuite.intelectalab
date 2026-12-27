@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Mercado entre agencias" };
 
 export default async function MarketplacePage() {
   const [network, mine, partnerships, orders, settlements] = await Promise.all([
-    getCachedResource<MarketListings>("/marketplace/listings", "No pudimos cargar el marketplace."),
+    getCachedResource<MarketListings>("/marketplace/listings", "No pudimos cargar el mercado entre agencias."),
     getCachedResource<MarketListings>("/marketplace/listings?filter[scope]=mine", "No pudimos cargar tus publicaciones."),
     getCachedResource<{ partnerships: MarketPartnership[] }>("/marketplace/partnerships", "No pudimos cargar las alianzas."),
     getCachedResource<{ orders: MarketOrder[] }>("/marketplace/orders", "No pudimos cargar las ventas."),

@@ -758,7 +758,7 @@ function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["s
               ))}
             </div>
             <div className="flex flex-col gap-3 border-t border-line-2 pt-4">
-              <p className="text-[13px] font-semibold text-fg">Marketplace</p>
+              <p className="text-[13px] font-semibold text-fg">Mercado entre agencias</p>
               <TextField label="Comisión sugerida al publicar (%)" name="marketplace_commission_pct" type="number" inputMode="numeric" min={0} max={40} required defaultValue={marketplace.commission} hint="De 0 a 40 %. Es la que aparece al publicar un producto; cada publicación puede tener otra." />
               <TextField label="Días de crédito para tus aliados" name="marketplace_credit_days" type="number" inputMode="numeric" min={0} max={90} required defaultValue={marketplace.creditDays} hint="De 0 a 90. Lo que te debe un aliado que vende a crédito vence el día del viaje más estos días." />
             </div>
@@ -801,15 +801,15 @@ function CatalogSettingsCard({ section, manage }: { section: SettingsOverview["s
         ))}
         <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
           <span className="flex min-w-0 items-center gap-1 text-fg-2">
-            <span className="truncate">Comisión sugerida en el marketplace</span>
-            <InfoTip label="Comisión sugerida en el marketplace">La comisión que propones a las agencias que revenden tus productos al publicar en el marketplace. Cada publicación puede cambiarla y cada alianza guarda la suya. Para entrar al marketplace activa «Marketplace entre agencias» en Canales. Cada cambio queda en el historial.</InfoTip>
+            <span className="truncate">Comisión sugerida en el mercado entre agencias</span>
+            <InfoTip label="Comisión sugerida en el mercado entre agencias">La comisión que propones a las agencias que revenden tus productos al publicar en el mercado entre agencias. Cada publicación puede cambiarla y cada alianza guarda la suya. Para entrar, activa «Mercado entre agencias» en Canales. Cada cambio queda en el historial.</InfoTip>
           </span>
           <b className="flex-none font-semibold">{marketplace.commission} %</b>
         </li>
         <li className="flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2">
           <span className="flex min-w-0 items-center gap-1 text-fg-2">
-            <span className="truncate">Crédito para tus aliados del marketplace</span>
-            <InfoTip label="Crédito para tus aliados del marketplace">Cuando un aliado vende tus productos a crédito, su deuda vence el día del viaje más estos días; con prepago vence 7 días antes del viaje. Queda como cuenta por cobrar en tu agencia y como cuenta por pagar en la suya, con la misma fecha. Se aplica a las ventas nuevas. Cada cambio queda en el historial.</InfoTip>
+            <span className="truncate">Crédito para tus aliados del mercado entre agencias</span>
+            <InfoTip label="Crédito para tus aliados del mercado entre agencias">Cuando un aliado vende tus productos a crédito, su deuda vence el día del viaje más estos días; con prepago vence 7 días antes del viaje. Queda como cuenta por cobrar en tu agencia y como cuenta por pagar en la suya, con la misma fecha. Se aplica a las ventas nuevas. Cada cambio queda en el historial.</InfoTip>
           </span>
           <b className="flex-none font-semibold">{marketplace.creditDays === 0 ? "Día del viaje" : `${marketplace.creditDays} días`}</b>
         </li>

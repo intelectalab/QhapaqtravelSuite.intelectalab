@@ -59,7 +59,7 @@ export default async function CupoLayout({ children, params }: { children: React
           icon={TimerReset}
           label="Se devuelven en 3 días"
           value={detail.upcoming.length}
-          note={detail.pending.length ? `${detail.pending.length} fechas vencidas, ${pendingUnits} unidades` : "Sin releases vencidos"}
+          note={detail.pending.length ? `${detail.pending.length} fechas vencidas, ${pendingUnits} unidades` : "Sin plazos vencidos"}
           info={<p>Fechas con unidades sin vender cuyo plazo de devolución vence en los próximos tres días. Las vencidas sin retención se devuelven en la próxima ejecución de la devolución.</p>}
         />
         <TintTile

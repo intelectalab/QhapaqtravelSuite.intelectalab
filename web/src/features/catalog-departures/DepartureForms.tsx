@@ -33,7 +33,7 @@ function DepartureFields({ overview, departure }: { overview: DeparturesOverview
           <DateField label="Fecha" name="departure_date" required min={departure ? undefined : overview.today} defaultValue={departure?.date} />
           <TimeField label="Hora" name="departure_time" step={5} required defaultValue={departure?.time ?? "08:00"} icon={<Clock size={16} />} />
         </div>
-        <TextField label="Capacidad" name="capacity" type="number" min={departure ? Math.max(1, departure.sold + departure.held) : 1} max={60} required defaultValue={departure?.capacity ?? 16} hint={departure ? "No puede bajar de lo vendido más lo retenido." : "Entre 1 y 60 cupos."} />
+        <TextField label="Capacidad" name="capacity" type="number" min={departure ? Math.max(1, departure.sold + departure.held) : 1} max={60} required defaultValue={departure?.capacity ?? 16} hint={departure ? "No puede bajar de lo vendido más lo separado." : "Entre 1 y 60 cupos."} />
         <ChoiceGroup
           label="Estado"
           name="status"
@@ -69,7 +69,7 @@ export function DepartureCreateAction({ overview }: { overview: DeparturesOvervi
       variant="primary"
       formId="departure-create"
       title="Nueva salida"
-      description="Programa una fecha con cupos. Las reservas y los bloqueos descuentan de aquí."
+      description="Programa una fecha con cupos. Las reservas y las separaciones descuentan de aquí."
       submitLabel="Crear salida"
       action={createDeparture}
       initial={STEP_INITIAL}

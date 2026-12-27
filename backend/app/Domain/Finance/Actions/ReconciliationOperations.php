@@ -84,7 +84,7 @@ final class ReconciliationOperations
             $pending = DB::table('fin_bank_lines')->where('status', 'pendiente')->whereNull('closure_id')->orderBy('value_date')->orderBy('code')->lockForUpdate()->get();
 
             if ($pending->isEmpty()) {
-                throw ApiException::unprocessable('FIN-BR-51', 'No hay líneas pendientes de matching. Importa un extracto.');
+                throw ApiException::unprocessable('FIN-BR-51', 'No hay líneas pendientes de emparejar. Importa un extracto.');
             }
 
             $suggested = 0;

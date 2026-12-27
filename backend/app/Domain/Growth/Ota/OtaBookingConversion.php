@@ -12,6 +12,7 @@ use App\Domain\Booking\Events\ReservationCreated;
 use App\Domain\Booking\Models\Reservation;
 use App\Domain\Booking\StateMachines\ReservationStateMachine;
 use App\Domain\Booking\Support\DirectBookingPlan;
+use App\Domain\Booking\Support\PassengerCount;
 use App\Domain\Booking\Support\ReservationAssembler;
 use App\Domain\Booking\Support\ReservationReceivables;
 use App\Domain\Catalog\Support\RateResolver;
@@ -349,7 +350,7 @@ final class OtaBookingConversion
             'snapshot_label' => mb_substr($product->code.($version ? " v{$version}" : '')." · {$label} {$ref}", 0, 300),
             'catalog_snapshot' => ['product' => $product->code, 'name' => $product->name, 'pax' => ['adt' => $pax, 'chd' => 0, 'inf' => 0], 'ota' => $terms],
             'policies_snapshot' => [$product->code => $policies],
-            'notes' => "Reserva de {$label} {$ref}: la OTA vendió {$pax} pax a {$currency} {$amounts['gross']} y te paga el neto {$currency} {$net} (comisión {$currency} {$amounts['commission']}).",
+            'notes' => "Reserva de {$label} {$ref}: la OTA vendió ".PassengerCount::label($pax)." a {$currency} {$amounts['gross']} y te paga el neto {$currency} {$net} (comisión {$currency} {$amounts['commission']}).",
             'created_by' => $actor->getKey(),
             'updated_by' => $actor->getKey(),
         ]);

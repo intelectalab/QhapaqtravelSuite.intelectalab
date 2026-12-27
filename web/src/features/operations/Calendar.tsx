@@ -3,6 +3,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, CircleAlert, List, Rows3, Truck, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
+import { AccessLink } from "@/components/shell/AccessLink";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -119,9 +120,9 @@ function EventRow({ event, index, onOpen }: { event: CalendarEvent; index: numbe
 
 function linkOr(href: string | null, label: ReactNode) {
   return href ? (
-    <Link href={href} className="font-medium text-accent hover:underline">
+    <AccessLink href={href} className="font-medium" linkClassName="text-accent">
       {label}
-    </Link>
+    </AccessLink>
   ) : (
     label
   );

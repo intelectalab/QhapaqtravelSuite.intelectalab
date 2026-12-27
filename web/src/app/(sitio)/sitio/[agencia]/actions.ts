@@ -154,7 +154,7 @@ async function cartToken(agencia: string): Promise<string | undefined> {
 export async function addToCart(agencia: string, input: { product: string; date: string; adults: number; children: number; infants: number; promo?: string; extras?: BookingExtras; quote_token?: string }): Promise<{ ok: boolean; message: string | null }> {
   const token = await cartToken(agencia);
   const { extras, ...rest } = input;
-  const result = await sendSite<{ token: string }>(agencia, "/carts/current/items", { ...rest, ...(extras ?? NO_EXTRAS) }, cartHeaders(token));
+  const result = await sendSite<{ token: string }>(agencia, "/carts/current/items", { ...rest, ...(extras ?? NO_EXTRAS) }, { ...cartHeaders(token), "Idempotency-Key": randomUUID() });
   if (!result.ok || !result.data) return { ok: false, message: result.error?.message ?? "No pudimos agregar el producto al carrito." };
   (await cookies()).set(cartCookie(agencia), result.data.token, privateCookie(CART_DAYS * 86_400));
   return { ok: true, message: null };
@@ -162,7 +162,7 @@ export async function addToCart(agencia: string, input: { product: string; date:
 
 export async function removeCartLine(agencia: string, line: number): Promise<string | null> {
   const token = await cartToken(agencia);
-  const result = await sendSite(agencia, `/carts/current/items/${line}`, {}, cartHeaders(token), "DELETE");
+  const result = await sendSite(agencia, `/carts/current/items/${line}`, {}, { ...cartHeaders(token), "Idempotency-Key": randomUUID() }, "DELETE");
   revalidatePath(`/sitio/${agencia}/carrito`);
   return result.ok ? null : result.status === 404 ? "Tu carrito expiró o esa línea ya no existe." : (result.error?.message ?? "No pudimos quitar la línea.");
 }

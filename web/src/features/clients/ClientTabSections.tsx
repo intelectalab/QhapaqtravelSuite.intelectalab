@@ -1,6 +1,7 @@
 import { CalendarCheck, FileText, Globe2, History, Mail, MapPin, MessageSquareHeart, Receipt, Route, Target, TicketCheck, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AccessLink } from "@/components/shell/AccessLink";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { FieldList } from "@/components/ui/Details";
@@ -45,9 +46,9 @@ export function ClientSummaryExtras({ client }: { client: ClientDetail }) {
             {client.openOpportunities.map((opp) => (
               <li key={opp.code} className="flex items-center gap-3 border-t border-line-2 py-2.5 text-[13px] first:border-t-0">
                 <span className="min-w-0 flex-1">
-                  <Link href={`/crm/oportunidades/${opp.code}`} className="block truncate font-semibold hover:underline">
+                  <AccessLink href={`/crm/oportunidades/${opp.code}`} className="block truncate font-semibold">
                     {opp.title}
-                  </Link>
+                  </AccessLink>
                   <span className="text-xs text-fg-3">
                     {opp.code}
                     {opp.expected_close_date && ` · cierre esperado ${formatDate(opp.expected_close_date)}`}
@@ -171,7 +172,7 @@ export function ContactsSection({ client, canManage }: { client: ClientDetail; c
             ...(client.birth ? [{ label: "Nacimiento", value: formatDate(client.birth) }] : []),
             { label: "Segmento", value: client.segment },
             { label: "Cliente desde", value: formatDate(client.createdAt) },
-            { label: "Consulta de origen", value: client.sourceLead ? <Link href={`/crm/leads/${client.sourceLead.code}`} className="hover:underline">{client.sourceLead.code}</Link> : "Alta directa" },
+            { label: "Consulta de origen", value: client.sourceLead ? <AccessLink href={`/crm/leads/${client.sourceLead.code}`}>{client.sourceLead.code}</AccessLink> : "Alta directa" },
           ]}
         />
       </Card>
@@ -188,9 +189,9 @@ export function LeadsSection({ rows }: { rows: ClientTabData["leads"] }) {
         {rows.map((lead) => (
           <tr key={lead.code}>
             <td>
-              <Link href={`/crm/leads/${lead.code}`} className="font-semibold hover:underline">
+              <AccessLink href={`/crm/leads/${lead.code}`} className="font-semibold">
                 {lead.full_name}
-              </Link>
+              </AccessLink>
               <span className="block text-xs text-fg-3">
                 {lead.code} · {formatDate(lead.created_at)}
               </span>
@@ -219,9 +220,9 @@ export function OpportunitiesSection({ rows, action }: { rows: ClientTabData["op
           {rows.map((opp) => (
             <tr key={opp.code}>
               <td>
-                <Link href={`/crm/oportunidades/${opp.code}`} className="font-semibold hover:underline">
+                <AccessLink href={`/crm/oportunidades/${opp.code}`} className="font-semibold">
                   {opp.title}
-                </Link>
+                </AccessLink>
                 <span className="block text-xs text-fg-3">{opp.code}</span>
               </td>
               <td className="text-right font-mono">{opp.amount ? formatMoney(opp.amount, opp.currency) : "—"}</td>
@@ -248,9 +249,9 @@ export function QuotesSection({ rows }: { rows: ClientTabData["quotes"] }) {
         {rows.map((quote) => (
           <tr key={quote.code}>
             <td>
-              <Link href={`/cotizaciones/${quote.code}`} className="font-semibold hover:underline">
+              <AccessLink href={`/cotizaciones/${quote.code}`} className="font-semibold">
                 {quote.title}
-              </Link>
+              </AccessLink>
               <span className="block text-xs text-fg-3">{quote.code}</span>
             </td>
             <td className="text-right tabular-nums">{quote.version}</td>
@@ -403,9 +404,9 @@ export function DocumentsSection({ invoices, vouchers }: { invoices: ClientTabDa
             {invoices.map((invoice) => (
               <li key={invoice.number} className="lift flex items-center gap-3 rounded-[12px] border border-line-2 px-3 py-2.5 text-[13px] hover:bg-surface-2">
                 <span className="min-w-0 flex-1">
-                  <Link href={`/finanzas/facturacion/${invoice.number}`} className="block truncate font-semibold hover:underline">
+                  <AccessLink href={`/finanzas/facturacion/${invoice.number}`} className="block truncate font-semibold">
                     {DOC_TYPE[invoice.doc_type] ?? "Comprobante"} {invoice.number}
-                  </Link>
+                  </AccessLink>
                   <span className="text-xs text-fg-3">
                     {formatDate(invoice.issue_date)}
                     {invoice.reservation && ` · ${invoice.reservation}`}

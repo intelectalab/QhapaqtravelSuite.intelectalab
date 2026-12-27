@@ -57,7 +57,7 @@ final class AvailabilityController
         ], [
             'departure_id.*' => 'Elige la salida.',
             'quantity.*' => 'Indica cuántos cupos bloquear (1 a 60).',
-            'minutes.*' => 'El bloqueo dura al menos 5 minutos.',
+            'minutes.*' => 'La separación dura al menos 5 minutos.',
             'reference.*' => 'Indica la referencia: cotización, reserva o agencia.',
             'notes.*' => 'Las notas admiten hasta 500 caracteres.',
         ]);

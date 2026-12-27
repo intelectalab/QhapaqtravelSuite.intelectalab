@@ -41,9 +41,9 @@ export function DepartureHoldAction({ departure, sellable }: { departure: Depart
       label="Separación"
       formId={`departure-hold-${departure.ref}`}
       trigger={(open) => <RowIcon tone="neutral" label="Separar cupos" icon={<Lock size={15} />} onClick={open} opensRow={false} />}
-      title="Retener cupos"
+      title="Separar cupos"
       description={`${heading(departure)}. Los cupos quedan apartados hasta que se confirmen, se liberen o venza el plazo.`}
-      submitLabel="Retener"
+      submitLabel="Separar"
       action={createHold}
       initial={STEP_INITIAL}
       onDone={() => router.refresh()}

@@ -17,7 +17,7 @@ export default async function SalidasLayout({ children }: { children: ReactNode 
     <>
       <PageHeader
         title="Salidas y disponibilidad"
-        subtitle="Fechas programadas con su capacidad, lo vendido, lo retenido y lo que queda libre."
+        subtitle="Fechas programadas con su capacidad, lo vendido, lo separado y lo que queda libre."
         info={<InfoTip>Libres = capacidad − vendidos − cupos separados. Las reservas confirmadas suman a vendidos y una salida abierta pasa sola a completa cuando se llena.</InfoTip>}
         actions={
           <>
@@ -27,7 +27,7 @@ export default async function SalidasLayout({ children }: { children: ReactNode 
           </>
         }
       />
-      <ConsultModeNotice permissions={["catalog.products.manage_availability"]} what="programar salidas ni retener cupos" />
+      <ConsultModeNotice permissions={["catalog.products.manage_availability"]} what="programar salidas ni separar cupos" />
       <TabbedCard
         tabs={[
           { href: "/catalogo/salidas", label: "Programación" },

@@ -22,7 +22,7 @@ final class MarketplaceSettlements extends PlatformJob
             $count['below_minimum'] ? self::plural($count['below_minimum'], 'agencia acumula su tarifa hasta llegar al mínimo', 'agencias acumulan su tarifa hasta llegar al mínimo') : null,
             $count['no_subscription'] ? self::plural($count['no_subscription'], 'agencia sin suscripción con tarifa por facturar', 'agencias sin suscripción con tarifa por facturar') : null,
             $count['no_fx'] ? self::plural($count['no_fx'], 'agencia sin tipo de cambio para facturar su tarifa en soles', 'agencias sin tipo de cambio para facturar su tarifa en soles') : null,
-        ], 'Sin ventas del marketplace por liquidar');
+        ], 'Sin ventas del mercado entre agencias por liquidar');
 
         return $skipped > 0 ? $this->warn($text) : $text;
     }
