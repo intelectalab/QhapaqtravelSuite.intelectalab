@@ -56,7 +56,7 @@ final class SiteCart
             DB::table('channel_web_carts')->where('id', $cart->id)->update(['currency' => $requested, 'updated_at' => now()]);
         }
         if (isset($data['quote_token']) && $data['quote_token'] !== '') {
-            QuoteTokens::verify((string) $data['quote_token'], $this->context->idOrFail(), $product->id, $quote);
+            QuoteTokens::verify((string) $data['quote_token'], $this->context->idOrFail(), $product->id, $requested !== null || $cart === null ? $quote : $this->quotes->quote($product, $data['date'], (int) $data['adults'], (int) ($data['children'] ?? 0), (int) ($data['infants'] ?? 0), $data['promo'] ?? null, SiteBooking::extrasFrom($data), true));
         }
         $extras = $quote['extras'];
 

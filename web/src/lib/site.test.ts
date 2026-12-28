@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertForDisplay, tokenizeCard, type SiteCurrencySettings } from "@/lib/site";
+import { convertForDisplay, localCurrency, tokenizeCard, widgetCurrency, type SiteCurrencySettings } from "@/lib/site";
 import { parseSiteLocale, SITE_TEXT } from "@/lib/site-i18n";
 
 const settings: SiteCurrencySettings = {
@@ -67,5 +67,28 @@ describe("idiomas del sitio", () => {
   it("los textos con datos los incluyen en los dos idiomas", () => {
     expect(SITE_TEXT.es.header.paidIn("USD")).toContain("USD");
     expect(SITE_TEXT.en.header.paidIn("USD")).toContain("USD");
+  });
+});
+
+describe("moneda del widget", () => {
+  const charge = { ...settings, currencies: settings.currencies.map((item) => ({ ...item, charge: true })) };
+
+  it("ofrece solo soles y dólares y parte de la configurada", () => {
+    const money = widgetCurrency(charge, "USD");
+    expect(money?.currencies.map((item) => item.code)).toEqual(["PEN", "USD"]);
+    expect(money?.selected).toBe("USD");
+  });
+
+  it("usa una moneda que la agencia sí cobra y no convierte sin varias monedas", () => {
+    expect(widgetCurrency({ ...charge, currencies: charge.currencies.filter((item) => item.code === "USD") }, "PEN")?.selected).toBe("USD");
+    expect(widgetCurrency({ ...charge, multicurrency: false }, "PEN")).toBeNull();
+    expect(widgetCurrency(null, "PEN")).toBeNull();
+  });
+
+  it("la ficha usa la moneda elegida y, si no se cobra, la misma que el total", () => {
+    expect(localCurrency(charge, null)).toBeUndefined();
+    expect(localCurrency(charge, "PEN")).toBe("PEN");
+    expect(localCurrency(charge, "EUR")).toBe("USD");
+    expect(localCurrency({ ...charge, multicurrency: false }, "PEN")).toBeUndefined();
   });
 });

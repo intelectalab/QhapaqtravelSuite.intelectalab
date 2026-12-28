@@ -37,6 +37,7 @@ final class PlatformMailTransport implements TransportInterface
         }
 
         $agency = $message instanceof Email ? MailSenderName::agencyOf($message) : null;
+        $agencyId = $message instanceof Email ? MailFrame::agencyIdOf($message) : null;
 
         if ($connection === null || ($redirect !== null && ($redirect['to'] === null || ! $message instanceof Email))) {
             if ($agency !== null && ($from = $message->getFrom()[0] ?? null) !== null) {
@@ -48,6 +49,7 @@ final class PlatformMailTransport implements TransportInterface
 
         if ($message instanceof Email) {
             MailHeaders::apply($message);
+            $agency === null ? MailFrame::platform($message) : MailFrame::agency($message, $agency, $agencyId);
             $message->from(new Address($connection['from_address'], $this->senderName($connection['from_name'], $agency)));
 
             if ($redirect !== null) {

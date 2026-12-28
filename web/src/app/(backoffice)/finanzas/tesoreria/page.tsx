@@ -9,7 +9,7 @@ import { BalanceComposition, BalanceHistory } from "@/features/finance/TreasuryT
 import { AccountCards, MovementsTable, RecordMovementAction } from "@/features/finance/Treasury";
 import { SyncTreasuryAction } from "@/features/finance/TreasuryConfig";
 import { TransferAction } from "@/features/finance/TreasuryOps";
-import { AccountsTable, CashFlowSection, CashSection, FxSection, TreasuryAlerts, TreasurySettingsSection } from "@/features/finance/TreasurySections";
+import { AccountsTable, CashFlowSection, CashSection, FxSection, GuideAdvancesCard, TreasuryAlerts, TreasurySettingsSection } from "@/features/finance/TreasurySections";
 import { PaymentMethodsTable } from "@/features/finance/PaymentMethods";
 import type { CashFlowProjection, FxRevaluationPreview, PaymentMethodCatalog, TreasuryOverview, TreasurySettingsData } from "@/lib/finance";
 import { formatMoney } from "@/lib/format";
@@ -82,6 +82,7 @@ export default async function TesoreriaPage({ searchParams }: PageProps<"/finanz
               )}
             </section>
             <TreasuryAlerts data={data} />
+            <GuideAdvancesCard items={data.guide_advances ?? []} />
             {(data.composition || data.balance_history) && (
               <div className="grid items-start gap-5 xl:grid-cols-2">
                 {data.composition && (

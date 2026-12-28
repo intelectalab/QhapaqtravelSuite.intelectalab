@@ -106,7 +106,7 @@ export default async function AccountPaymentsPage({ params }: PageProps<"/sitio/
                         <span className="text-[12.5px] font-medium text-fg-3 group-open:hidden">{data.methods.map((method) => site.payment.methods[method.value] ?? method.label).join(" · ")}</span>
                       </summary>
                       <div className="border-t border-line p-4">
-                        <OrderPayment target="receivable" code={item.code} label={pay(formatMoney(item.payable, item.currency))} amountLabel={formatMoney(item.payable, item.currency)} methods={data.methods} accounts={data.bank_accounts} walletPhone={profile.agency.phone} gateway={gateway} />
+                        <OrderPayment target="receivable" surcharge={item.card_surcharge} currency={item.currency} code={item.code} label={pay(formatMoney(item.payable, item.currency))} amountLabel={formatMoney(item.payable, item.currency)} methods={data.methods} accounts={data.bank_accounts} walletPhone={profile.agency.phone} gateway={gateway} />
                       </div>
                     </details>
                   )}

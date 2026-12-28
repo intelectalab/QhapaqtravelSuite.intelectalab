@@ -6,6 +6,7 @@ import { errorHelpOf } from "@/lib/help";
 import type { Realm } from "@/lib/realms";
 import { classifyHost } from "@/lib/site-host";
 import { sessionToken } from "./session";
+import { visitorHeaders } from "./visitor";
 
 const API_URL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -67,6 +68,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
     headers: {
       Accept: "application/json",
       ...(await browserAgent()),
+      ...(await visitorHeaders()),
       ...(init.body !== undefined && init.form === undefined ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.form !== undefined ? { "Idempotency-Key": randomUUID() } : await writeHeaders(method, path, init.body, token, extra)),
@@ -95,7 +97,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
 
 export async function apiFile(path: string, realm?: Realm): Promise<Response> {
   const token = await sessionToken(realm);
-  return fetch(`${API_URL}${path}`, { headers: { Accept: "*/*", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, cache: "no-store" });
+  return fetch(`${API_URL}${path}`, { headers: { Accept: "*/*", ...(await visitorHeaders()), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, cache: "no-store" });
 }
 
 export function tenantSlugFrom(host: string | null): string | undefined {

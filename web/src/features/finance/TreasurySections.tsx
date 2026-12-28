@@ -1,14 +1,15 @@
-import { AlertTriangle, ArrowDownLeft, Ban, Calculator, CalendarClock, ClipboardCheck, Coins, CreditCard, History, Landmark, LineChart, Percent, RotateCcw, Scale, Settings2, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowDownLeft, Ban, Calculator, CalendarClock, ClipboardCheck, Coins, CreditCard, HandCoins, History, Landmark, LineChart, Percent, RotateCcw, Scale, Settings2, Wallet } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { MiniTable, ProgressBar } from "@/components/ui/MiniTable";
 import { TextField } from "@/components/ui/TextField";
 import { SOFT_TINT, TintCardTitle } from "@/components/ui/Tinted";
 import { cn } from "@/lib/cn";
-import { ROUTING_DESTINATIONS, SESSION_TODAY, type CashFlowProjection, type FxRevaluationPreview, type PaymentRoutingRule, type RoutingDestination, type TreasuryOverview, type TreasurySettingsData } from "@/lib/finance";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { ROUTING_DESTINATIONS, SESSION_TODAY, type CashFlowProjection, type FxRevaluationPreview, type GuideAdvance, type PaymentRoutingRule, type RoutingDestination, type TreasuryOverview, type TreasurySettingsData } from "@/lib/finance";
+import { formatDate, formatDateTime, formatMoney, plural } from "@/lib/format";
 import { RegisterRevaluationAction, TreasurySettingsAction } from "./TreasuryConfig";
 import { CountAction, ExpenseAction, OpenSessionAction, ReplenishmentActions, ReplenishmentRequestAction, SettleGatewayAction } from "./TreasuryOps";
 import { AccountsDataTable, CashFlowDetailTable, CountsTable, FlowToggles, WeeklyFlowChart } from "./TreasuryTables";
@@ -29,6 +30,38 @@ export function TreasuryAlerts({ data }: { data: TreasuryOverview }) {
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+export function GuideAdvancesCard({ items }: { items: GuideAdvance[] }) {
+  if (items.length === 0) return null;
+  const total = items.reduce((sum, item) => sum + Math.max(0, item.pending_pen), 0);
+  return (
+    <Card>
+      <TintCardTitle icon={HandCoins} title="Viáticos por rendir" aside={<span className="inline-flex items-center gap-1.5">{`${formatMoney(total)} en manos de guías`}<InfoTip label="Viáticos por rendir"><p>Efectivo entregado a cada guía menos los gastos que ya rindió. Ese dinero ya salió de la cuenta: vuelve como devolución o se cierra con sus comprobantes en Operaciones › Viáticos.</p></InfoTip></span>} />
+      <MiniTable head={["Guía", "Entregado", "Rendido", "Por rendir", "Salida más antigua"]} align={["left", "right", "right", "right", "right"]}>
+        {items.map((item) => (
+          <tr key={`${item.guide_id}-${item.currency}`}>
+            <td>
+              <Link href={`/operaciones/viaticos?q=${encodeURIComponent(item.guide)}`} className="font-semibold hover:text-accent">
+                {item.guide}
+              </Link>
+              <span className="block text-xs text-fg-3">{plural(item.advances, "viático abierto", "viáticos abiertos")}</span>
+            </td>
+            <td className="text-right font-mono">{formatMoney(item.delivered, item.currency)}</td>
+            <td className="text-right font-mono">{formatMoney(item.spent, item.currency)}</td>
+            <td className="text-right font-mono font-bold">
+              {formatMoney(Math.abs(item.pending), item.currency)}
+              {item.pending < 0 && <span className="block font-sans text-xs font-medium text-warn">Por reembolsar</span>}
+            </td>
+            <td className="text-right">
+              {formatDate(item.oldest)}
+              {item.overdue && <span className="block text-xs font-medium text-warn">El servicio ya pasó</span>}
+            </td>
+          </tr>
+        ))}
+      </MiniTable>
     </Card>
   );
 }

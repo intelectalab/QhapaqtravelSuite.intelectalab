@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Inbox\Support\MessageCipher;
 use Closure;
 use Illuminate\Console\Command;
@@ -63,6 +64,10 @@ final class CheckEncryptedData extends Command
             $rows[] = [$column->table_name.'.'.$column->column_name, $values->count() - $bad->count(), $previous->count(), $bad->count()];
         }
 
+        if ($this->option('recifrar')) {
+            $this->refreshFingerprints($db);
+        }
+
         if ($this->checksFiles()) {
             [$readable, $previous, $bad, $missing] = $this->files($db, $current);
             $pending += $this->option('recifrar') ? 0 : $previous;
@@ -96,6 +101,19 @@ final class CheckEncryptedData extends Command
         $this->info($this->option('recifrar') ? 'Todos los datos cifrados quedaron con la clave actual.'.((array) $this->option('tabla') === [] && $this->checksFiles() ? ' Ya puedes retirar APP_PREVIOUS_KEYS.' : '') : 'Todos los datos cifrados se leen con la clave actual.');
 
         return self::SUCCESS;
+    }
+
+    private function refreshFingerprints(Connection $db): void
+    {
+        $db->table('crm_corporate_travelers')->whereNotNull('doc_number')->select(['id', 'tenant_id', 'doc_type', 'doc_number', 'doc_hash'])->chunkById(500, function (Collection $rows) use ($db): void {
+            foreach ($rows as $row) {
+                $hash = PassengerDocument::fingerprint((string) $row->tenant_id, $row->doc_type, $row->doc_number);
+
+                if ($hash !== null && $hash !== $row->doc_hash) {
+                    $db->table('crm_corporate_travelers')->where('id', $row->id)->update(['doc_hash' => $hash]);
+                }
+            }
+        });
     }
 
     private function writable(Connection $db, string $table, Closure $work): void

@@ -90,6 +90,9 @@ final class AnonymizeClient
             'updated_at' => $now,
         ]);
 
+        DB::table('ops_travel_doc_items')->whereIn('reservation_id', (clone $reservations)->select('id'))->update(['doc_number' => null, 'note' => null, 'updated_by' => $by, 'updated_at' => $now]);
+        DB::table('crm_corporate_travelers')->whereIn('account_id', DB::table('crm_corporate_accounts')->where('client_id', $client->id)->select('id'))->update(['doc_type' => null, 'doc_number' => null, 'doc_hash' => null, 'updated_at' => $now]);
+
         $leadIds = array_filter([$client->source_lead_id ?? null]);
         $leads = DB::table('crm_leads')->where(fn (Builder $query) => $query->where('converted_client_id', $client->id)->orWhere('matched_client_id', $client->id)->orWhereIn('id', $leadIds))
             ->update(['full_name' => 'Consulta anonimizada', 'company' => null, 'email' => null, 'phone' => null, 'phone_norm' => null, 'notes' => null, 'web_request' => null, 'updated_by' => $by, 'updated_at' => $now]);

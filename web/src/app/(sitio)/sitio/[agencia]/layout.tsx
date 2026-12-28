@@ -16,6 +16,7 @@ import { pageAlternates, siteOrigin } from "@/lib/server/site-seo";
 import { andesStyle, siteImageHref, siteLogos, siteThemeStyle } from "@/lib/site-design";
 import { SITE_FONT_VARIABLES } from "@/lib/site-fonts";
 import { siteText } from "@/lib/site-i18n";
+import { localCurrency } from "@/lib/site";
 
 export async function generateMetadata({ params }: LayoutProps<"/sitio/[agencia]">): Promise<Metadata> {
   const { agencia } = await params;
@@ -43,7 +44,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
   const style = { ...siteThemeStyle({ ...profile.branding, font: design.theme.font, corners: design.theme.corners }), ...(andes ? andesStyle(design.andes) : {}) };
 
   return (
-    <SiteProvider value={{ agencia, base, name: profile.agency.name, locale, design, whatsapp: profile.agency.whatsapp?.url ?? null, currency: profile.currency ? { ...profile.currency, selected: currency } : null }}>
+    <SiteProvider value={{ agencia, base, name: profile.agency.name, locale, design, whatsapp: profile.agency.whatsapp?.url ?? null, currency: profile.currency ? { ...profile.currency, selected: currency, local: localCurrency(profile.currency, currency) } : null }}>
       <div id="site-root" lang={locale} data-site-style={design.theme.style ?? "actual"} data-andes-serif={andes && design.andes?.serif_titles === false ? "off" : undefined} style={style} className={`${SITE_FONT_VARIABLES} flex min-h-screen flex-col bg-bg text-fg [--accent:var(--site-accent)] dark:[--accent:color-mix(in_srgb,var(--t1)_45%,#b9c2ff)]`}>
         <StructuredData data={agencyNode({ ...profile, agency: { ...profile.agency, logo: siteLogos(design, origin, profile.agency.logo).light } }, origin)} />
         {profile.preview && <PreviewBridge agencia={agencia} />}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Documents\Support;
 
 use App\Domain\Admin\Support\Branding;
+use App\Domain\Platform\Support\ProductLogo;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Site\Support\SiteLogo;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ final class AgencyLetterhead
         $general = $this->section('general');
         $ink = $this->color($branding['menu'] ?? null, self::INK);
         $accent = $this->color($branding['accent'] ?? null, self::ACCENT);
+        $logo = app(SiteLogo::class)->dataUri();
 
         return [
             'name' => (string) $tenant->commercial_name,
@@ -42,7 +44,8 @@ final class AgencyLetterhead
             'brand' => Branding::printable($this->color($branding['brand'] ?? null, self::BRAND), $accent),
             'accent' => $accent,
             'ink' => $ink,
-            'logo' => app(SiteLogo::class)->dataUri(),
+            'logo' => $logo,
+            'platform_logo' => $logo === null ? ProductLogo::dataUri() : null,
         ];
     }
 

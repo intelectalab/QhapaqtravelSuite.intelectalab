@@ -143,7 +143,8 @@ final class CorporateAccountsSeeder
             $ids[$name] = $this->upsert('crm_corporate_travelers', ['account_id' => $accountId, 'full_name' => $name], [
                 'cost_center_id' => $centers[$center] ?? null,
                 'doc_type' => $docType,
-                'doc_number' => $document ? PassengerDocument::open($document->doc_number) : null,
+                'doc_number' => PassengerDocument::seal($document?->doc_number),
+                'doc_hash' => PassengerDocument::fingerprint((string) $this->tenant->getKey(), $docType, $document?->doc_number),
                 'active' => true,
             ]);
         }

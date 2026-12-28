@@ -162,6 +162,7 @@ return [
         '/reportes/visitas' => ['analytics.web.view'],
         '/admin' => ['admin.users.manage', 'admin.tenant.manage'],
         '/admin/usuarios' => ['admin.users.manage'],
+        '/admin/usuarios/solicitudes' => ['admin.users.manage'],
         '/admin/sedes' => ['admin.users.manage'],
         '/admin/roles' => ['admin.roles.manage', 'admin.users.manage'],
         '/admin/configuracion' => ['admin.settings.manage'],

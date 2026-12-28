@@ -46,6 +46,7 @@ final class SignupDirectory
             'can_retry' => in_array($state, ['fallida', 'abandonada'], true) || ($state === 'pago_pendiente' && ($payment === [] || $expired)),
             'poll_seconds' => $state === 'pago_pendiente' && ! $expired && $payment !== [] ? 3 : null,
             'last_error' => $signup['last_error'] ?? null,
+            'reminders' => in_array($state, ['pago_pendiente', 'fallida', 'abandonada'], true) && ($signup['marketing_consent'] ?? false) && ! isset($signup['recovery']['stopped_at']) && ! isset($signup['recovery']['24h']),
             'login_url' => '/login',
             'steps' => collect(self::STEPS)->map(fn (array $step) => [...$step, 'done' => $progress[$step['code']] ?? false])->values(),
         ];

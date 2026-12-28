@@ -50,7 +50,7 @@ export function Button({ label, onPress, icon, variant = "primary", disabled, bu
 }
 
 const BUTTONS: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.sun, fg: colors.sunFg, border: colors.sun },
+  primary: { bg: colors.action, fg: colors.white, border: colors.action },
   ghost: { bg: colors.surface, fg: colors.accent, border: colors.line },
   danger: { bg: colors.badSoft, fg: colors.bad, border: colors.badSoft },
 };

@@ -44,10 +44,12 @@ use App\Jobs\NotifyUpcomingTrips;
 use App\Jobs\PollAgencyMailbox;
 use App\Jobs\PublishOtaAvailability;
 use App\Jobs\PurgeChatSessions;
+use App\Jobs\PurgeIdempotencyKeys;
 use App\Jobs\PurgeSiteImages;
 use App\Jobs\PurgeWebhookDeliveries;
 use App\Jobs\RecalculateB2bCredit;
 use App\Jobs\ReconcileThirdPartyBookings;
+use App\Jobs\RecoverAbandonedSignups;
 use App\Jobs\RefreshFxRates;
 use App\Jobs\RelayOutbox;
 use App\Jobs\ReleaseAllotments;
@@ -169,10 +171,12 @@ final class JobCatalog
         'PLT-07' => ['class' => ExpireApiKeys::class, 'name' => 'Vencer llaves de API', 'cron' => '30 0 * * *', 'label' => 'diario 00:30', 'queue' => 'low'],
         'PLT-08' => ['class' => PurgeWebhookDeliveries::class, 'name' => 'Depurar entregas de webhooks', 'cron' => '45 0 * * *', 'label' => 'diario 00:45', 'queue' => 'low'],
         'PLT-09' => ['class' => MaintainMonthlyPartitions::class, 'name' => 'Crear particiones mensuales', 'cron' => '30 1 1 * *', 'label' => 'mensual, día 1 01:30', 'queue' => 'low'],
+        'PLT-10' => ['class' => PurgeIdempotencyKeys::class, 'name' => 'Borrar claves de repetición vencidas', 'cron' => '40 * * * *', 'label' => 'cada hora, minuto 40', 'queue' => 'low'],
         'PLT-VIT-1' => ['class' => ShowcaseMonthlyFees::class, 'name' => 'Facturar cargos de la vitrina', 'cron' => '0 4 1 * *', 'label' => 'mensual, día 1 04:00', 'queue' => 'critical'],
         'PLT-VIS-1' => ['class' => AggregatePlatformWebAnalytics::class, 'name' => 'Sumar las visitas de la vitrina y el blog', 'cron' => '0 * * * *', 'label' => 'cada hora; a las 03:00 también el día anterior', 'queue' => 'reports'],
         'PLT-LND-1' => ['class' => SendLandingNewsletter::class, 'name' => 'Enviar el boletín mensual de la landing', 'cron' => '0 10 1 * *', 'label' => 'mensual, día 1 10:00', 'queue' => 'notifications'],
         'PLT-LND-2' => ['class' => PurgeChatSessions::class, 'name' => 'Borrar conversaciones vencidas del chatbot', 'cron' => '50 0 * * *', 'label' => 'diario 00:50', 'queue' => 'low'],
+        'PLT-LND-3' => ['class' => RecoverAbandonedSignups::class, 'name' => 'Recordar registros de agencias sin terminar', 'cron' => '*/10 * * * *', 'label' => 'cada 10 min', 'queue' => 'notifications'],
         'PLT-VIT-2' => ['class' => ShowcaseReminder::class, 'name' => 'Recordar salidas de mañana de la vitrina', 'cron' => '0 18 * * *', 'label' => 'diario 18:00', 'queue' => 'notifications'],
         'PLT-VIT-3' => ['class' => ExpireAccessPasses::class, 'name' => 'Vencer pases y cerrar su solo lectura', 'cron' => '20 0 * * *', 'label' => 'diario 00:20', 'queue' => 'default'],
         'PLT-VIT-4' => ['class' => AccessPassReminder::class, 'name' => 'Avisar pases por terminar', 'cron' => '15 9 * * *', 'label' => 'diario 09:15', 'queue' => 'notifications'],

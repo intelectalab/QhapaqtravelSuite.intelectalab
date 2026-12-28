@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Corporate\Actions;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Corporate\Support\CorporateDirectory;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
@@ -200,7 +201,8 @@ final class CorporateStructure
             'full_name' => $name,
             'email' => $email,
             'doc_type' => $docType,
-            'doc_number' => $docNumber === null ? null : mb_substr($docNumber, 0, 20),
+            'doc_number' => PassengerDocument::seal($docNumber === null ? null : mb_substr($docNumber, 0, 20)),
+            'doc_hash' => PassengerDocument::fingerprint((string) $account->tenant_id, $docType, $docNumber === null ? null : mb_substr($docNumber, 0, 20)),
             'employee_code' => $employee === null ? null : mb_substr($employee, 0, 30),
             'cost_center_id' => $center,
         ];
@@ -210,8 +212,8 @@ final class CorporateStructure
     {
         $base = DB::table('crm_corporate_travelers')->where('account_id', $account->id)->when($exceptId, fn ($query) => $query->where('id', '<>', $exceptId));
 
-        if ($values['doc_number'] !== null && (clone $base)->where('doc_type', $values['doc_type'])->where('doc_number', $values['doc_number'])->exists()) {
-            throw ApiException::unprocessable('CORP_TRAVELER_DUPLICATE', "Ya hay un viajero con el documento {$values['doc_type']} {$values['doc_number']}.");
+        if ($values['doc_hash'] !== null && (clone $base)->where('doc_hash', $values['doc_hash'])->exists()) {
+            throw ApiException::unprocessable('CORP_TRAVELER_DUPLICATE', 'Ya hay un viajero con el documento '.PassengerDocument::label($values['doc_type'], $values['doc_number']).'.');
         }
 
         if ($values['employee_code'] !== null && (clone $base)->where('employee_code', $values['employee_code'])->exists()) {
@@ -224,7 +226,7 @@ final class CorporateStructure
         $query = DB::table('crm_corporate_travelers')->where('account_id', $account->id);
 
         return match (true) {
-            $values['doc_number'] !== null => (clone $query)->where('doc_type', $values['doc_type'])->where('doc_number', $values['doc_number'])->first(),
+            $values['doc_hash'] !== null => (clone $query)->where('doc_hash', $values['doc_hash'])->first(),
             $values['employee_code'] !== null => (clone $query)->where('employee_code', $values['employee_code'])->first(),
             $values['email'] !== null => (clone $query)->where('email', $values['email'])->first(),
             default => null,
@@ -302,6 +304,6 @@ final class CorporateStructure
 
     private function travelerSummary(array $values): string
     {
-        return implode(' · ', array_filter([(string) ($values['full_name'] ?? ''), isset($values['doc_number']) && $values['doc_number'] ? "{$values['doc_type']} {$values['doc_number']}" : null, $values['employee_code'] ?? null]));
+        return implode(' · ', array_filter([(string) ($values['full_name'] ?? ''), isset($values['doc_number']) && $values['doc_number'] ? trim(($values['doc_type'] ?? '').' '.PassengerDocument::masked($values['doc_number'])) : null, $values['employee_code'] ?? null]));
     }
 }

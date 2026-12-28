@@ -14400,6 +14400,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/iam/access-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /iam/access-requests — Solicitudes de acceso a pantallas con su estado y su respuesta
+         * @description Solicitudes de acceso a pantallas con su estado y su respuesta
+         */
+        get: operations["listIamAccessRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/iam/access-requests/{id}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /iam/access-requests/{id}/grant — Aprueba la solicitud y cambia el rol cuando hace falta
+         * @description Aprueba la solicitud y cambia el rol cuando hace falta
+         */
+        post: operations["iamAccessRequestsGrant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/iam/access-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /iam/access-requests/{id}/reject — Rechaza la solicitud con un motivo que la persona lee
+         * @description Rechaza la solicitud con un motivo que la persona lee
+         */
+        post: operations["iamAccessRequestsReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/iam/users/{id}": {
         parameters: {
             query?: never;
@@ -32654,6 +32714,26 @@ export interface paths {
          *     **Idempotencia / lock (spec):** Idempotency-Key · lock sobre el alta
          */
         post: operations["publicSignupsCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/signups/{token}/reminders/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /public/signups/{token}/reminders/stop — Detiene los recordatorios de un registro sin terminar
+         * @description Detiene los recordatorios de un registro sin terminar
+         */
+        post: operations["publicSignupsRemindersStop"];
         delete?: never;
         options?: never;
         head?: never;
@@ -75925,6 +76005,109 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    listIamAccessRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    iamAccessRequestsGrant: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Clave única por intento lógico (UUID v4/v7). Se guarda en `sys_idempotency_keys` (TTL 24 h) y la respuesta se cachea en Redis; reintentos con la misma clave devuelven la misma respuesta; misma clave con otro cuerpo → 422. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description Parámetro de ruta `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    role?: string;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    iamAccessRequestsReject: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Clave única por intento lógico (UUID v4/v7). Se guarda en `sys_idempotency_keys` (TTL 24 h) y la respuesta se cachea en Redis; reintentos con la misma clave devuelven la misma respuesta; misma clave con otro cuerpo → 422. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description Parámetro de ruta `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
     showIamUsers: {
         parameters: {
             query?: never;
@@ -111315,6 +111498,36 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    publicSignupsRemindersStop: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Clave única por intento lógico (UUID v4/v7). Se guarda en `sys_idempotency_keys` (TTL 24 h) y la respuesta se cachea en Redis; reintentos con la misma clave devuelven la misma respuesta; misma clave con otro cuerpo → 422. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description Parámetro de ruta `token`. */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GenericObject"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
     };

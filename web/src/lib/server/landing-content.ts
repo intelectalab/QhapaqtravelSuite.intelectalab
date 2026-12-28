@@ -11,12 +11,6 @@ export async function softwareOrigin(): Promise<string> {
   return `${proto}://${host}`;
 }
 
-export async function visitorHeaders(): Promise<Record<string, string>> {
-  const store = await headers();
-  const forwarded = store.get("x-forwarded-for") ?? store.get("x-real-ip");
-  return forwarded ? { "X-Forwarded-For": forwarded } : {};
-}
-
 export async function getBlogList(filters: { site?: string | null; category?: string | null; q?: string | null; order?: string | null }): Promise<BlogList | null> {
   const params = new URLSearchParams(Object.entries(filters).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""));
   const query = params.toString();

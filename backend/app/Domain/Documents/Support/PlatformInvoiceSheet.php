@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Documents\Support;
 
 use App\Domain\Platform\Support\PlatformSettings;
+use App\Domain\Platform\Support\ProductLogo;
 use App\Domain\Platform\Support\ProductName;
 use Illuminate\Support\Facades\DB;
 
@@ -60,6 +61,7 @@ final class PlatformInvoiceSheet
                 'brand' => AgencyLetterhead::ACCENT,
                 'accent' => AgencyLetterhead::ACCENT,
                 'ink' => AgencyLetterhead::INK,
+                'logo' => ProductLogo::dataUri(),
             ],
             'document' => [
                 'kind' => 'Factura de suscripción',

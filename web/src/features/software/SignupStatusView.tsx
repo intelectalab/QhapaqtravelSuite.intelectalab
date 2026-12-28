@@ -4,7 +4,7 @@ import { useProduct } from "@/components/shell/BrandMark";
 import { ArrowRight, Check, CircleAlert, CreditCard, LoaderCircle, QrCode, Smartphone, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { payCheckout } from "@/app/(software)/software/suscribirse/actions";
+import { payCheckout, stopSignupReminders } from "@/app/(software)/software/suscribirse/actions";
 import { Button } from "@/components/ui/Button";
 import { ChoiceGroup } from "@/components/ui/ChoiceGroup";
 import { SelectField } from "@/components/ui/SelectField";
@@ -125,6 +125,21 @@ function Done({ status }: { status: SignupStatus }) {
   );
 }
 
+function ReminderNotice({ token }: { token: string }) {
+  const [stopped, setStopped] = useState<boolean | null>(null);
+  const [pending, start] = useTransition();
+  if (stopped) return <p role="status" className="mt-6 text-[14px] text-fg-3">Listo, no te enviaremos más recordatorios de este registro.</p>;
+  return (
+    <p className="mt-6 text-[14px] text-fg-3">
+      Si lo dejas para después, te enviaremos un recordatorio por correo.{" "}
+      <button type="button" disabled={pending} onClick={() => start(async () => setStopped(await stopSignupReminders(token)))} className="font-semibold text-accent hover:underline disabled:opacity-60">
+        No enviarme recordatorios
+      </button>
+      {stopped === false && <span className="ml-1 text-bad">No pudimos guardarlo. Inténtalo de nuevo.</span>}
+    </p>
+  );
+}
+
 export function SignupStatusView({ token, status }: { token: string; status: SignupStatus }) {
   if (status.state === "pagada" || status.state === "prueba") return <Done status={status} />;
 
@@ -137,6 +152,7 @@ export function SignupStatusView({ token, status }: { token: string; status: Sig
         <h1 className="text-[28px] font-semibold sm:text-[34px]">Paga y activa {status.agency}</h1>
         <p className="mb-6 mt-2 text-[15px] text-fg-2">{status.state === "abandonada" ? "Tu alta quedó pendiente. Retómala cuando quieras; guardamos el plan y el cupón." : "Tu cuenta está creada. Solo falta el pago del primer periodo."}</p>
         {waiting ? <WaitingQr token={token} status={status} /> : <PaymentForm token={token} status={status} />}
+        {status.reminders && <ReminderNotice token={token} />}
       </div>
       {status.totals && <OrderSummary totals={status.totals} />}
     </div>

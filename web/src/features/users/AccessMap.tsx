@@ -39,6 +39,10 @@ function rowOf(path: string): Row {
   return { path, label: humanize(path.split("/").filter(Boolean).join(" · ")), group: OTHER };
 }
 
+export function screenLabel(path: string): string {
+  return screenFor(path)?.label ?? rowOf(path).label;
+}
+
 function rowsOf(data: AccessMapData): Row[] {
   const order = [...NAV_GROUPS.map((group) => group.label), OTHER];
   return data.screens.map((screen) => rowOf(screen.path)).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));

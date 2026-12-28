@@ -56,6 +56,7 @@ export interface SignupStatus {
   can_retry: boolean;
   poll_seconds: number | null;
   last_error: string | null;
+  reminders?: boolean;
   login_url: string;
   steps: { code: string; label: string; done: boolean }[];
 }

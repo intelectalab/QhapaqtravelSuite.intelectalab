@@ -90,7 +90,7 @@ final class PaymentFees
             ->groupBy('refund_source_id')->selectRaw('refund_source_id, sum(amount) as total')->pluck('total', 'refund_source_id');
     }
 
-    private function account(?string $accountId, string $currency): ?object
+    public function account(?string $accountId, string $currency): ?object
     {
         $id = $accountId ?? $this->gateways->account($currency)?->id;
 

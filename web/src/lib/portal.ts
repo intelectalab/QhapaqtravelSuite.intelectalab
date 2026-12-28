@@ -181,6 +181,7 @@ export interface PortalInstallment {
   status: string;
   overdue: boolean;
   reported?: number;
+  card_surcharge?: { amount: string; total: string } | null;
 }
 
 export interface PortalPayment {

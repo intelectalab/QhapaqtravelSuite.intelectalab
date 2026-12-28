@@ -101,7 +101,7 @@ export function GatewayFormAction({ gateway, overview }: { gateway?: GatewayAcco
           </div>
           {competing.length > 0 && <p className="text-[12px] text-fg-3">Cada moneda cobra con una sola pasarela conectada. Ya están activas: {competing.map((item) => `${item.label} en ${item.currency}`).join(" · ")}. Para activar esta en la misma moneda, pasa antes la otra a pausada.</p>}
           <SwitchField label={`Cobra IGV (${overview.igv_pct} %) sobre la comisión`} name="tax_switch" checked={tax} onCheckedChange={setTax} />
-          <SwitchField label="Trasladar la comisión al cliente como recargo" name="pass_switch" checked={pass} onCheckedChange={setPass} hint="El recargo se muestra en el checkout antes de pagar y figura en el comprobante." />
+          <SwitchField label="Trasladar la comisión al cliente como recargo" name="pass_switch" checked={pass} onCheckedChange={setPass} hint="Se suma al pagar con tarjeta en el sitio, los links de pago y el portal: el cliente lo ve antes de pagar y queda como un cargo aparte, listo para el comprobante. Los vales de regalo no lo llevan. Antes de activarlo, revisa tu contrato con la pasarela y la norma del consumidor." />
           <div className="rounded-tile border border-line p-3.5">
             <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold"><KeyRound size={14} /> Credenciales {connector ? `de ${connector.label}` : ""} {gateway?.has_credentials ? <span className="font-normal text-ok">· registradas</span> : null}</p>
             <CredentialFields connector={connector} gateway={gateway} />

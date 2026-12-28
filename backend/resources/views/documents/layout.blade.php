@@ -115,6 +115,9 @@
     <table class="band foot">
         <tr>
             <td>{{ implode(' · ', $contact) }}@if ($agency['registry'])<br>{{ $agency['registry'] }}@endif</td>
+            @if (! empty($agency['platform_logo']))
+            <td style="width: 74px; text-align: right; padding-right: 22px"><img src="{{ $agency['platform_logo'] }}" alt="" style="height: 11px"></td>
+            @endif
             <td class="page"></td>
         </tr>
     </table>

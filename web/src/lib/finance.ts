@@ -549,6 +549,19 @@ export interface CashSession {
   count: { code: string; counted: number; difference: number; result: string; status: string; note: string | null } | null;
 }
 
+export interface GuideAdvance {
+  guide_id: string;
+  guide: string;
+  currency: string;
+  advances: number;
+  delivered: number;
+  spent: number;
+  pending: number;
+  pending_pen: number;
+  oldest: string;
+  overdue: boolean;
+}
+
 export interface TreasuryOverview {
   accounts: TreasuryAccount[];
   movements?: TreasuryMovement[];
@@ -562,6 +575,7 @@ export interface TreasuryOverview {
   today: string;
   can: { manage: boolean; settings: boolean; revalue: boolean };
   counts: CashCount[];
+  guide_advances?: GuideAdvance[];
   alerts: { tone: "warn" | "bad" | "info"; text: string }[];
   options: {
     sedes: { value: string; label: string }[];

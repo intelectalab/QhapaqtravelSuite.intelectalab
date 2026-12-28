@@ -7,6 +7,7 @@ namespace App\Domain\Landing\Http\Controllers;
 use App\Domain\Landing\Actions\CheckoutSignup;
 use App\Domain\Landing\Actions\RegisterSalesLead;
 use App\Domain\Landing\Actions\RegisterSignup;
+use App\Domain\Landing\Actions\StopSignupReminders;
 use App\Domain\Landing\Contracts\RucLookup;
 use App\Domain\Landing\Support\LandingPlans;
 use App\Domain\Landing\Support\SignupDirectory;
@@ -79,6 +80,13 @@ final class PublicLandingController
     public function show(string $token, SignupDirectory $directory): JsonResponse
     {
         return response()->json(['data' => $directory->show($token)]);
+    }
+
+    public function stopReminders(string $token, StopSignupReminders $stop): JsonResponse
+    {
+        $stop($token);
+
+        return response()->json(['data' => ['reminders' => false]]);
     }
 
     public function salesLead(Request $request, RegisterSalesLead $register): JsonResponse

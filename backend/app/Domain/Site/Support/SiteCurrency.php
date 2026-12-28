@@ -53,6 +53,7 @@ final class SiteCurrency
             'currencies' => $this->selectable(),
             'margin_pct' => $this->marginPct(),
             'charge_multi' => $this->prices->enabled(),
+            'multicurrency' => $this->rules->forTenant()->on('R-MULTICURRENCY'),
         ];
     }
 
@@ -103,6 +104,27 @@ final class SiteCurrency
         $value = $rate === null ? $this->engine->fx()->convert(BigDecimal::of((string) $amount), trim($from), trim($to)) : Decimal::convert($amount, trim($from), trim($to), $rate);
 
         return $value->multipliedBy(BigDecimal::of(100)->plus((string) $this->marginPct()))->dividedBy(100, 6, RoundingMode::HALF_UP);
+    }
+
+    public function dayPrice(array $price, string $productId, string $date, ?array $override, SitePricing $pricing): array
+    {
+        if ($override === null) {
+            return $price;
+        }
+
+        $code = (string) $override['currency'];
+        $rateId = (string) $price['rate_id'];
+        $own = $override['prices'][$rateId] ?? null;
+        $from = (string) $price['currency'];
+
+        try {
+            $local = fn (float|int|null $amount): ?float => $amount === null ? null : $pricing->rounded($this->convert((string) $amount, $from, $code));
+            $adult = $pricing->priced($productId, $date, $rateId, fn (string $base): string => $own ?? (string) $this->convert($base, $from, $code)->toScale(2, RoundingMode::HALF_UP));
+
+            return [...$price, 'currency' => $code, 'adult' => $adult ?? $local($price['adult']), 'child' => $local($price['child']), 'list' => $own === null ? $local($price['list']) : null];
+        } catch (InvalidArgumentException) {
+            return $price;
+        }
     }
 
     public function apply(ProductData $data, array $override): ProductData

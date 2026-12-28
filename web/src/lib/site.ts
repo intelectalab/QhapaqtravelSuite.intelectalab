@@ -66,6 +66,26 @@ export interface SiteCurrencySettings {
   currencies: SiteCurrencyOption[];
   margin_pct: number;
   charge_multi: boolean;
+  multicurrency?: boolean;
+}
+
+const PAYABLE_CURRENCIES = ["PEN", "USD"];
+
+function payable(settings: SiteCurrencySettings): SiteCurrencyOption[] {
+  return settings.multicurrency === false ? [] : settings.currencies.filter((item) => item.charge && PAYABLE_CURRENCIES.includes(item.code));
+}
+
+export function localCurrency(settings: SiteCurrencySettings | null | undefined, chosen: string | null): string | undefined {
+  if (!settings || !chosen) return undefined;
+  const options = payable(settings);
+  return (options.find((item) => item.code === chosen) ?? options.find((item) => item.code === "USD"))?.code;
+}
+
+export function widgetCurrency(settings: SiteCurrencySettings | null | undefined, wanted: string): (SiteCurrencySettings & { selected: string; local: string }) | null {
+  if (!settings) return null;
+  const currencies = payable(settings);
+  const selected = currencies.find((item) => item.code === wanted) ?? currencies[0];
+  return selected ? { ...settings, currencies, selected: selected.code, local: selected.code } : null;
 }
 
 export function convertForDisplay(amount: number, from: string, to: string, settings: SiteCurrencySettings): number | null {
@@ -83,6 +103,7 @@ export interface Rating {
 }
 
 export interface Departure {
+  price_local?: Money | null;
   ref: string;
   date: string;
   time: string;
@@ -134,6 +155,7 @@ export interface ProductCard {
   difficulty: string | null;
   languages: string[];
   rating: Rating | null;
+  from_local?: Record<string, { amount: number; currency: string; list: number | null }>;
   from: Money | null;
   from_date?: string | null;
   from_season?: { name: string; factor: number; discount_pct?: number | null } | null;
@@ -607,10 +629,19 @@ export interface SiteCart {
   fx: number;
 }
 
+export function cartCurrency(cart: Pick<SiteCart, "totals"> | null | undefined): string | null {
+  return cart?.totals[0]?.currency ?? null;
+}
+
+export interface CardSurcharge {
+  amount: string;
+  total: string;
+}
+
 export interface CheckoutTerms {
   currency: string;
   total: string;
-  modes: { value: "total" | "adelanto" | "pagar_despues"; label: string; amount: string; balance?: string; balance_due?: string; pct?: number; hold_hours?: number; hold_until?: string }[];
+  modes: { value: "total" | "adelanto" | "pagar_despues"; label: string; amount: string; balance?: string; balance_due?: string; pct?: number; hold_hours?: number; hold_until?: string; card_surcharge?: CardSurcharge | null }[];
   adelanto_unavailable: string | null;
   methods: { value: string; label: string; currency?: string | null; available?: boolean; note?: string | null }[];
   bank_accounts: { bank: string | null; name: string; currency: string; account_number: string; cci: string | null }[];
@@ -669,6 +700,7 @@ export interface SiteOrder {
   balance_due_date: string | null;
   pay_later?: boolean;
   due: string;
+  card_surcharge?: CardSurcharge | null;
   methods: { value: string; label: string }[];
   gateway?: GatewayInfo;
   bank_accounts: CheckoutTerms["bank_accounts"];
@@ -761,6 +793,7 @@ export interface AccountReceivable {
   paid: string;
   pending: string;
   payable: string;
+  card_surcharge?: CardSurcharge | null;
   currency: string;
   due_date: string;
   status: string;

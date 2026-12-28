@@ -50,6 +50,7 @@ final class PaymentLinks
         private readonly GrowthFeatureGate $gate,
         private readonly PaymentLinkDirectory $directory,
         private readonly PaymentFees $fees,
+        private readonly CardSurcharges $surcharges,
     ) {}
 
     public static function rules(): array
@@ -208,6 +209,7 @@ final class PaymentLinks
             'client_name' => $this->client($link)->name ?? null,
             'amount' => (string) $link->amount,
             'currency' => (string) $link->currency,
+            'card_surcharge' => in_array('card', $this->methods($link), true) ? $this->surcharges->breakdown((string) $link->amount, (string) $link->currency) : null,
             'methods' => array_map(fn (string $method) => ['key' => $method, 'label' => self::METHODS[$method], 'flow' => app(WalletCharges::class)->flow($method, (string) $link->currency), 'hint' => WalletCharges::HINTS[$method] ?? null], $this->offered($link)),
             'installments_max' => (int) $link->installments_max,
             'expires_at' => Carbon::parse((string) $link->expires_at)->toIso8601String(),
@@ -226,7 +228,10 @@ final class PaymentLinks
 
         $this->ensureBalance($link);
 
-        return $this->cards->openSession('payment_link', (string) $link->code, (string) $link->amount, (string) $link->currency, (string) ($email ?? ($this->client($link)->email ?? '')), (string) $link->url);
+        $surcharge = $this->surcharges->quote((string) $link->amount, (string) $link->currency);
+        $this->cards->rememberIntent('payment_link', (string) $link->code, ['surcharge' => $surcharge]);
+
+        return $this->cards->openSession('payment_link', (string) $link->code, CardSurcharges::total((string) $link->amount, $surcharge), (string) $link->currency, (string) ($email ?? ($this->client($link)->email ?? '')), (string) $link->url);
     }
 
     private function activeLink(string $token): object
@@ -278,6 +283,7 @@ final class PaymentLinks
         }
 
         if ($method !== 'card') {
+            $this->cards->rememberIntent('payment_link', (string) $link->code, ['surcharge' => null]);
             $session = $this->cards->openSession('payment_link', (string) $link->code, (string) $link->amount, (string) $link->currency, $email, (string) $link->url);
             DB::table('fin_payment_links')->where('id', $link->id)->update(['provider_ref' => $session['gateway_session']]);
 
@@ -290,13 +296,16 @@ final class PaymentLinks
             ];
         }
 
-        $card = $this->cards->charge('payment_link', (string) $link->code, (string) $link->amount, (string) $link->currency, $email, (string) $data['card_token'], $data['session_id'] ?? null);
+        $surcharge = $this->surcharges->quote((string) $link->amount, (string) $link->currency);
+        $card = $this->cards->charge('payment_link', (string) $link->code, CardSurcharges::total((string) $link->amount, $surcharge), (string) $link->currency, $email, (string) $data['card_token'], $data['session_id'] ?? null);
 
         if (! $card['approved']) {
             $this->audit->log('Link de pago', (string) $link->code, 'pago_rechazado', after: 'Tarjeta '.($card['masked'] ?? '').' · código '.$card['code']);
 
             throw ApiException::unprocessable('PAYMENT_DECLINED', (string) $card['message'], ['code' => $card['code']]);
         }
+
+        $this->cards->rememberIntent('payment_link', (string) $link->code, ['surcharge' => $surcharge]);
 
         return $this->settle((string) $link->code, 'card', (string) $card['txn'], null);
     }
@@ -351,18 +360,28 @@ final class PaymentLinks
                 $this->ledger->recalculate((string) $receivable->id, $actor);
             }
 
+            $intent = $this->cards->intent('payment_link', (string) $link->code);
+            $surcharge = $method !== 'card' ? null : ($intent === null ? $this->surcharges->quote((string) $link->amount, (string) $link->currency) : ($intent['surcharge'] ?? null));
+            $extra = $surcharge === null ? null : $this->surcharges->record((string) $reservation->id, $surcharge, trim((string) $link->currency), $txn, "link {$link->code}", $actor === null ? null : (string) $actor->getKey());
+            $charged = CardSurcharges::total((string) $link->amount, $surcharge);
+            $this->cards->forgetIntent('payment_link', (string) $link->code);
+
             if ($method === 'card') {
-                $this->fees->record([$paymentId]);
+                $this->fees->record(array_values(array_filter([$paymentId, $extra])));
             }
 
             DB::table('fin_payment_links')->where('id', $link->id)->update(['status' => 'pagado', 'paid_at' => now(), 'payment_id' => $paymentId, 'provider_ref' => $txn ?? $link->provider_ref]);
-            $this->audit->log('Link de pago', (string) $link->code, 'pagar', 'activo', 'pagado · '.$paymentCode.' · '.Decimal::display((string) $link->amount, (string) $link->currency), actor: $actor);
+            $this->audit->log('Link de pago', (string) $link->code, 'pagar', 'activo', 'pagado · '.$paymentCode.' · '.Decimal::display($charged, (string) $link->currency).($surcharge === null ? '' : " (recargo {$surcharge})"), actor: $actor);
+
+            if ($extra !== null) {
+                PaymentApplied::dispatch($extra, $actor?->getKey());
+            }
 
             if ($applied) {
                 PaymentApplied::dispatch($paymentId, $actor?->getKey());
             }
 
-            return ['result' => 'aprobado', 'duplicate' => false, 'code' => $link->code, 'payment' => $paymentCode, 'amount' => (string) $link->amount, 'currency' => (string) $link->currency, 'message' => 'Pago aprobado. Gracias, la agencia ya recibió la confirmación.'];
+            return ['result' => 'aprobado', 'duplicate' => false, 'code' => $link->code, 'payment' => $paymentCode, 'amount' => $charged, 'currency' => (string) $link->currency, 'message' => 'Pago aprobado. Gracias, la agencia ya recibió la confirmación.'];
         });
     }
 

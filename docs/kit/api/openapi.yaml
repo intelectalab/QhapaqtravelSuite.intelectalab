@@ -38768,6 +38768,125 @@ paths:
       x-idempotency:
         mode: required
         source: spec
+  /api/v1/iam/access-requests:
+    get:
+      tags:
+      - Administración y reportes
+      summary: GET /iam/access-requests — Solicitudes de acceso a pantallas con su estado y su respuesta
+      description: Solicitudes de acceso a pantallas con su estado y su respuesta
+      operationId: listIamAccessRequests
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GenericObject'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/iam/access-requests/{id}/grant:
+    post:
+      tags:
+      - Administración y reportes
+      summary: POST /iam/access-requests/{id}/grant — Aprueba la solicitud y cambia el rol cuando hace falta
+      description: Aprueba la solicitud y cambia el rol cuando hace falta
+      operationId: iamAccessRequestsGrant
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Parámetro de ruta `id`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  maxLength: 40
+                note:
+                  type: string
+                  maxLength: 300
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/iam/access-requests/{id}/reject:
+    post:
+      tags:
+      - Administración y reportes
+      summary: POST /iam/access-requests/{id}/reject — Rechaza la solicitud con un motivo que la persona lee
+      description: Rechaza la solicitud con un motivo que la persona lee
+      operationId: iamAccessRequestsReject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Parámetro de ruta `id`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 5
+                  maxLength: 300
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/iam/users/{id}:
     get:
       tags:
@@ -84799,6 +84918,37 @@ paths:
       x-idempotency:
         mode: required
         source: spec
+  /api/v1/public/signups/{token}/reminders/stop:
+    post:
+      tags:
+      - Landing de KipuControl
+      summary: POST /public/signups/{token}/reminders/stop — Detiene los recordatorios de un registro sin terminar
+      description: Detiene los recordatorios de un registro sin terminar
+      operationId: publicSignupsRemindersStop
+      parameters:
+      - name: token
+        in: path
+        required: true
+        description: Parámetro de ruta `token`.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      security:
+      - widgetKey: []
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/GenericObject'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /api/v1/public/signups/{token}:
     get:
       tags:

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { accountCookie, cartCookie, NO_EXTRAS, orderCookie, SITE_CURRENCY_COOKIE, siteHref, type AccountMe, type ChatMessage, type BookingExtras, type CalendarMonth, type PaymentMode, type Quote, type SiteFormState } from "@/lib/site";
+import { accountCookie, cartCookie, cartCurrency, NO_EXTRAS, orderCookie, SITE_CURRENCY_COOKIE, siteHref, type AccountMe, type ChatMessage, type BookingExtras, type CalendarMonth, type PaymentMode, type Quote, type SiteCart, type SiteFormState } from "@/lib/site";
 import { parseSiteLocale, SITE_LOCALE_COOKIE } from "@/lib/site-i18n";
 import { authenticationResult, type GatewaySession, type PayResult, type SessionResult } from "@/lib/payment-gateway";
 import type { SiteTagsPayload } from "@/lib/site-tags";
@@ -122,8 +122,8 @@ export async function sendClaim(agencia: string, _state: SiteFormState, form: Fo
   );
 }
 
-export async function loadMonth(agencia: string, slug: string, month: string, pax: number): Promise<CalendarMonth | null> {
-  const result = await readSite<CalendarMonth>(agencia, `/products/${encodeURIComponent(slug)}/calendar?mes=${month}&viajeros=${pax}`);
+export async function loadMonth(agencia: string, slug: string, month: string, pax: number, currency?: string): Promise<CalendarMonth | null> {
+  const result = await readSite<CalendarMonth>(agencia, `/products/${encodeURIComponent(slug)}/calendar?mes=${month}&viajeros=${pax}${currency ? `&currency=${encodeURIComponent(currency)}` : ""}`);
   return result.ok ? result.data : null;
 }
 
@@ -135,10 +135,11 @@ export interface QuoteInput {
   promo?: string;
   extras?: BookingExtras;
   payment_mode?: PaymentMode;
+  currency?: string;
 }
 
 export async function quoteProduct(agencia: string, slug: string, input: QuoteInput): Promise<{ quote: Quote | null; error: string | null; paxErrors: string[] }> {
-  const result = await sendSite<Quote>(agencia, "/price-quote", { product: slug, date: input.date, adults: input.adults, children: input.children, infants: input.infants, promo: input.promo, payment_mode: input.payment_mode, ...(input.extras ?? NO_EXTRAS) });
+  const result = await sendSite<Quote>(agencia, "/price-quote", { product: slug, date: input.date, adults: input.adults, children: input.children, infants: input.infants, promo: input.promo, payment_mode: input.payment_mode, currency: input.currency, ...(input.extras ?? NO_EXTRAS) });
   if (result.ok) return { quote: result.data, error: null, paxErrors: [] };
   const details = result.error?.details as { errors?: { pax?: unknown } } | null | undefined;
   const pax = Array.isArray(details?.errors?.pax) ? details.errors.pax.filter((item): item is string => typeof item === "string") : [];
@@ -147,6 +148,8 @@ export async function quoteProduct(agencia: string, slug: string, input: QuoteIn
 
 const CART_DAYS = 30;
 
+const CURRENCY_DAYS = 365;
+
 async function cartToken(agencia: string): Promise<string | undefined> {
   return (await cookies()).get(cartCookie(agencia))?.value;
 }
@@ -154,9 +157,12 @@ async function cartToken(agencia: string): Promise<string | undefined> {
 export async function addToCart(agencia: string, input: { product: string; date: string; adults: number; children: number; infants: number; promo?: string; extras?: BookingExtras; quote_token?: string }): Promise<{ ok: boolean; message: string | null }> {
   const token = await cartToken(agencia);
   const { extras, ...rest } = input;
-  const result = await sendSite<{ token: string }>(agencia, "/carts/current/items", { ...rest, ...(extras ?? NO_EXTRAS) }, { ...cartHeaders(token), "Idempotency-Key": randomUUID() });
+  const result = await sendSite<{ token: string; cart: SiteCart }>(agencia, "/carts/current/items", { ...rest, ...(extras ?? NO_EXTRAS) }, { ...cartHeaders(token), "Idempotency-Key": randomUUID() });
   if (!result.ok || !result.data) return { ok: false, message: result.error?.message ?? "No pudimos agregar el producto al carrito." };
-  (await cookies()).set(cartCookie(agencia), result.data.token, privateCookie(CART_DAYS * 86_400));
+  const store = await cookies();
+  store.set(cartCookie(agencia), result.data.token, privateCookie(CART_DAYS * 86_400));
+  const currency = cartCurrency(result.data.cart);
+  if (currency && !store.has(SITE_CURRENCY_COOKIE)) store.set(SITE_CURRENCY_COOKIE, currency, preferenceCookie(CURRENCY_DAYS * 86_400));
   return { ok: true, message: null };
 }
 
@@ -269,7 +275,7 @@ export async function setSiteLocale(locale: string): Promise<void> {
 export async function setSiteCurrency(agencia: string, currency: string): Promise<void> {
   if (!/^[A-Z]{3}$/.test(currency)) return;
   const store = await cookies();
-  store.set(SITE_CURRENCY_COOKIE, currency, preferenceCookie(60 * 60 * 24 * 365));
+  store.set(SITE_CURRENCY_COOKIE, currency, preferenceCookie(CURRENCY_DAYS * 86_400));
   const token = store.get(cartCookie(agencia))?.value;
   if (token && (currency === "PEN" || currency === "USD")) await sendSite(agencia, "/carts/current/preferences", { currency }, cartHeaders(token), "PUT");
 }

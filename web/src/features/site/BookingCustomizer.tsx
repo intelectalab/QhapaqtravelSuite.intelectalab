@@ -3,13 +3,14 @@
 import { BedDouble, Check, Compass, MapPin, Plane, Route, Sparkles, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { autoRooms } from "@/lib/lodging-rooms";
 import type { BookingConfig, BookingExtras, BookingHotel, LodgingChoice, TripConfig, TripTransport } from "@/lib/site";
 import { SectionHeading } from "./Bits";
 import { useBooking } from "./ProductBooking";
 import { Stepper } from "./SearchBar";
 import { useSite } from "./SiteContext";
+import { useMoney } from "./SiteMoney";
 
 function hasCustomization(config: BookingConfig | undefined): config is BookingConfig {
   return Boolean(config && (config.options.length > 0 || config.addons.length > 0 || config.lodging || config.pickup || config.trip));
@@ -69,6 +70,7 @@ function cheapest(hotel: BookingHotel): number {
 
 export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
   const { t, dateLocale } = useSite();
+  const money = useMoney();
   const { config, extras, setExtras, pax, product, date } = useBooking();
   if (!hasCustomization(config)) return null;
   const seats = pax.adults + pax.children;
@@ -91,9 +93,9 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
   const optionPrice = (option: TripTransport) => {
     if (option.pricing === "vehiculo") {
       const vehicle = vehicleFor(option, seats);
-      return vehicle ? `${formatMoney(vehicle.price, option.currency)} ${t.booking.trip.perVehicle(vehicle.name)}` : "";
+      return vehicle ? `${money(vehicle.price, option.currency)} ${t.booking.trip.perVehicle(vehicle.name)}` : "";
     }
-    return `${formatMoney(option.price_adult ?? 0, option.currency)} ${t.booking.trip.adult}`;
+    return `${money(option.price_adult ?? 0, option.currency)} ${t.booking.trip.adult}`;
   };
   const lastLeg = trip ? plan[trip.legs[trip.legs.length - 1]?.id ?? ""] : undefined;
   const choiceFor = (legId: string): LodgingChoice | undefined => extras.lodging.find((choice) => choice.leg_id === legId);
@@ -127,7 +129,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
                     {group.options.map((option) => (
                       <button key={option.label} type="button" role="radio" aria-checked={picked === option.label} onClick={() => update({ options: [...extras.options.filter((item) => item.group !== group.group), { group: group.group, label: option.label }] })} className={cn("rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition", picked === option.label ? "border-accent bg-accent text-white" : "border-line text-fg-2 hover:border-accent hover:text-accent")}>
                         {option.label}
-                        {Number(option.delta) !== 0 && <span className="ml-1.5 font-medium opacity-80">{Number(option.delta) > 0 ? "+ " : "− "}{formatMoney(Math.abs(Number(option.delta)), product.from?.currency ?? "PEN")}</span>}
+                        {Number(option.delta) !== 0 && <span className="ml-1.5 font-medium opacity-80">{Number(option.delta) > 0 ? "+ " : "− "}{money(Math.abs(Number(option.delta)), product.from?.currency ?? "PEN")}</span>}
                       </button>
                     ))}
                   </div>
@@ -182,7 +184,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
                           <b className="block pr-6 text-[13.5px] font-semibold leading-snug text-fg">{item.name}</b>
                           <span className="mt-1 flex items-center justify-between gap-2 text-[12px] text-fg-3">
                             {item.category && <span>{item.category}</span>}
-                            <span className="tabular-nums">{t.common.from} {formatMoney(cheapest(item), lodging.currency)} {t.booking.perNight}</span>
+                            <span className="tabular-nums">{t.common.from} {money(cheapest(item), lodging.currency)} {t.booking.perNight}</span>
                           </span>
                         </Toggle>
                       ))}
@@ -193,7 +195,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
                           <div key={room.type} className="flex items-center justify-between gap-3 px-3.5 py-2">
                             <span className="text-[13px]">
                               <b className="font-semibold text-fg">{room.type}</b>
-                              <span className="block text-[11.5px] text-fg-3">{t.booking.upTo(room.capacity)} · {formatMoney(room.price, lodging.currency)} {t.booking.perNight}</span>
+                              <span className="block text-[11.5px] text-fg-3">{t.booking.upTo(room.capacity)} · {money(room.price, lodging.currency)} {t.booking.perNight}</span>
                             </span>
                             <Stepper value={choice.rooms.find((item) => item.type === room.type)?.qty ?? 0} min={0} max={10} onChange={(qty) => setRooms(leg.id, choice, room.type, qty)} incTestId={`bk-room-inc:${leg.id}:${room.type}`} label={room.type.toLowerCase()} removeLabel={t.common.remove(room.type.toLowerCase())} addLabel={t.common.add(room.type.toLowerCase())} />
                           </div>
@@ -238,8 +240,8 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
                                   {tour.min_age ? ` · ${t.booking.trip.minAge(tour.min_age)}` : ""}
                                 </span>
                                 <span className="mt-1 block text-[12px] tabular-nums text-fg-2">
-                                  {formatMoney(tour.price_adult, tour.currency)} {t.booking.trip.adult}
-                                  {Number(tour.price_child) > 0 && tour.children_rule !== "none" ? ` · ${formatMoney(tour.price_child, tour.currency)} ${t.booking.trip.child}` : tour.min_age ? ` · ${t.booking.trip.childNA}` : ""}
+                                  {money(tour.price_adult, tour.currency)} {t.booking.trip.adult}
+                                  {Number(tour.price_child) > 0 && tour.children_rule !== "none" ? ` · ${money(tour.price_child, tour.currency)} ${t.booking.trip.child}` : tour.min_age ? ` · ${t.booking.trip.childNA}` : ""}
                                 </span>
                               </Toggle>
                               {asks && tour.min_age !== null && (
@@ -311,7 +313,7 @@ export function BookingCustomizer({ heading = false }: { heading?: boolean }) {
                 <b className="block pr-6 text-[13.5px] font-semibold leading-snug text-fg">{addon.name}</b>
                 <span className="mt-1 flex items-center justify-between gap-2 text-[12px] text-fg-3">
                   {addon.category && <span>{addon.category}</span>}
-                  <span className="tabular-nums">{addon.optional ? `${formatMoney(addon.price, addon.currency)} ${t.booking.addonPer(addon.per)}` : t.booking.included}</span>
+                  <span className="tabular-nums">{addon.optional ? `${money(addon.price, addon.currency)} ${t.booking.addonPer(addon.per)}` : t.booking.included}</span>
                 </span>
               </Toggle>
             ))}

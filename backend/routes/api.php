@@ -13,6 +13,7 @@ use App\Domain\Crm\Http\Controllers\ClientController;
 use App\Domain\Crm\Http\Controllers\LeadController;
 use App\Domain\Crm\Http\Controllers\OpportunityController;
 use App\Domain\Crm\Support\ClientTabs;
+use App\Domain\Iam\Http\Controllers\AccessRequestController;
 use App\Domain\Iam\Http\Controllers\MeController;
 use App\Domain\Iam\Http\Controllers\PasswordController;
 use App\Domain\Iam\Http\Controllers\RoleController;
@@ -241,6 +242,9 @@ Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'perm
             Route::post('iam/users/{code}/reset-mfa', [UserController::class, 'resetMfa'])->name('iam.users.reset-mfa');
             Route::post('iam/users/{code}/resend-invitation', [UserController::class, 'resendInvitation'])->name('iam.users.resend-invitation');
             Route::post('iam/users/{code}/change-email', [UserController::class, 'changeEmail'])->name('iam.users.change-email');
+            Route::get('iam/access-requests', [AccessRequestController::class, 'index'])->name('iam.access-requests.index');
+            Route::post('iam/access-requests/{id}/grant', [AccessRequestController::class, 'grant'])->name('iam.access-requests.grant');
+            Route::post('iam/access-requests/{id}/reject', [AccessRequestController::class, 'reject'])->name('iam.access-requests.reject');
             Route::get('iam/sedes', [SedeController::class, 'index'])->name('iam.sedes.index');
             Route::post('iam/sedes', [SedeController::class, 'store'])->name('iam.sedes.store');
             Route::patch('iam/sedes/{code}', [SedeController::class, 'update'])->name('iam.sedes.update');

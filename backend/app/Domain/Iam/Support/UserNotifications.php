@@ -32,6 +32,7 @@ final class UserNotifications
                 'subject' => $row->subject,
                 'body' => $row->body_rendered,
                 'source_type' => $row->source_type,
+                'href' => $row->event_code === 'acceso.solicitud' ? '/admin/usuarios/solicitudes' : null,
                 'status' => $row->status,
                 'created_at' => $row->created_at,
                 'read_at' => $row->read_by_user_at ?? $row->read_at,

@@ -14,6 +14,7 @@ import { TintTile } from "@/components/ui/Tinted";
 import { openPortalPaymentSession, payOnline, payPortalWithGateway, reportPayment } from "@/app/(portal)/portal/actions";
 import { Button } from "@/components/ui/Button";
 import { SidePanel } from "@/components/ui/SidePanel";
+import { CardSurchargeNote } from "@/features/payments/CardSurchargeNote";
 import { GatewayCardForm } from "@/features/payments/GatewayCardForm";
 import { LOCAL_GATEWAY, type GatewayInfo } from "@/lib/payment-gateway";
 import { PaymentFields, type PaymentValue } from "@/features/site/PaymentFields";
@@ -57,12 +58,17 @@ function ReportPanel({ row, methods, today }: { row: PortalInstallment; methods:
   );
 }
 
+function PortalSurcharge({ row }: { row: PortalInstallment }) {
+  return row.card_surcharge ? <CardSurchargeNote>Pagar con tarjeta suma un recargo de {formatMoney(row.card_surcharge.amount, row.currency)}. Total a cobrar: {formatMoney(row.card_surcharge.total, row.currency)}.</CardSurchargeNote> : null;
+}
+
 const CARD = [{ value: "tarjeta", label: "Tarjeta" }];
 
 function PayOnlinePanel({ row }: { row: PortalInstallment }) {
   const [payment, setPayment] = useState<PaymentValue>({ method: "tarjeta", ready: false });
   const onPayment = useCallback((value: PaymentValue) => setPayment(value), []);
   const available = Math.max(0, row.balance - (row.reported ?? 0));
+  const charged = formatMoney(row.card_surcharge?.total ?? available, row.currency);
   return (
     <PanelAction
       label="Pagar en línea"
@@ -72,13 +78,14 @@ function PayOnlinePanel({ row }: { row: PortalInstallment }) {
       formId={`pago-linea-${row.code}`}
       title="Pagar en línea"
       description={`${row.concept} · ${formatMoney(available, row.currency)}`}
-      submitLabel={`Pagar ${formatMoney(available, row.currency)}`}
+      submitLabel={`Pagar ${charged}`}
       action={payOnline.bind(null, row.code)}
       initial={initial}
     >
       {() => (
         <>
           <p className="rounded-tile bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">El cobro se acredita al instante y la cuota queda pagada. Los datos de la tarjeta los procesa la pasarela.</p>
+          <PortalSurcharge row={row} />
           <PaymentFields methods={CARD} accounts={[]} walletPhone={null} onChange={onPayment} />
           <input type="hidden" name="method" value="tarjeta" />
           <input type="hidden" name="card_token" value={payment.ready ? (payment.card_token ?? "") : ""} />
@@ -93,6 +100,7 @@ function GatewayPayPanel({ row, gateway }: { row: PortalInstallment; gateway: Ga
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const available = Math.max(0, row.balance - (row.reported ?? 0));
+  const charged = formatMoney(row.card_surcharge?.total ?? available, row.currency);
   const openSession = useCallback(() => openPortalPaymentSession(row.code), [row.code]);
   const onToken = useCallback((token: string, sessionId: string) => payPortalWithGateway(row.code, token, sessionId), [row.code]);
   return (
@@ -103,7 +111,8 @@ function GatewayPayPanel({ row, gateway }: { row: PortalInstallment; gateway: Ga
       <SidePanel open={open} onOpenChange={setOpen} title="Pagar en línea" description={`${row.concept} · ${formatMoney(available, row.currency)}`}>
         <div className="grid gap-4">
           <p className="rounded-tile bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">El cobro se acredita al instante y la cuota queda pagada. Los datos de la tarjeta los procesa {gateway.label}.</p>
-          <GatewayCardForm info={gateway} amountLabel={formatMoney(available, row.currency)} openSession={openSession} onToken={onToken} onPaid={() => router.refresh()} />
+          <PortalSurcharge row={row} />
+          <GatewayCardForm info={gateway} amountLabel={charged} openSession={openSession} onToken={onToken} onPaid={() => router.refresh()} />
         </div>
       </SidePanel>
     </>

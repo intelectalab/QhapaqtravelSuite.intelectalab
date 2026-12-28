@@ -11,10 +11,12 @@ use App\Domain\Corporate\Support\CorporateMember;
 use App\Domain\Crm\Actions\ArcoRequests;
 use App\Domain\Crm\Support\ClaimConsumer;
 use App\Domain\Crm\Support\ClaimText;
+use App\Domain\Finance\Actions\CardSurcharges;
 use App\Domain\Finance\Support\PaymentMethods;
 use App\Domain\Inbox\Support\MessageCipher;
 use App\Domain\Operations\Support\TravelDocDirectory;
 use App\Domain\Shared\Tenancy\TenantContext;
+use App\Domain\Site\Support\SiteAccountDirectory;
 use App\Domain\Site\Support\SiteLogo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -231,11 +233,16 @@ final class PortalDirectory
         return [
             'today' => $today,
             'balance' => $base['kpis']['balance'],
-            'installments' => $receivables->map(fn (object $row): array => [
-                ...$this->installment($row, $row->reservation, $today),
-                'reservation_title' => $row->reservation_title,
-                'reported' => ChannelKit::money($pending[$ids[$row->code] ?? ''] ?? 0),
-            ])->values(),
+            'installments' => $receivables->map(function (object $row) use ($pending, $ids, $today): array {
+                $reported = (string) ($pending[$ids[$row->code] ?? ''] ?? '0');
+
+                return [
+                    ...$this->installment($row, $row->reservation, $today),
+                    'reservation_title' => $row->reservation_title,
+                    'reported' => ChannelKit::money($reported),
+                    'card_surcharge' => app(CardSurcharges::class)->breakdown((string) SiteAccountDirectory::payable($row, $reported), trim((string) $row->currency)),
+                ];
+            })->values(),
             'payments' => $this->payments(DB::table('fin_payments as p')->join('booking_reservations as r', 'r.id', '=', 'p.reservation_id')->where('r.client_id', $account->client->id)),
             'methods' => collect($this->methods->options())->reject(fn (array $method): bool => $method['b2b'] || $method['value'] === 'efectivo' || in_array($method['value'], PaymentMethods::GATEWAY, true))->values(),
         ];

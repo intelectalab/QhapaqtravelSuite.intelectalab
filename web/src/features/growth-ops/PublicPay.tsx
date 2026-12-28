@@ -3,6 +3,7 @@
 import { CircleCheck, CreditCard, Gift, LockKeyhole, Search, Smartphone } from "lucide-react";
 import { useActionState, useCallback, useRef, useState } from "react";
 import { buyGiftCard, buyGiftCardWithGateway, giftCardBalance, openGiftPaymentSession, openLinkPaymentSession, payLink, payLinkWithGateway, type PublicStepResult } from "@/app/(sitio)/crecimiento-actions";
+import { CardSurchargeNote } from "@/features/payments/CardSurchargeNote";
 import { GatewayCardForm } from "@/features/payments/GatewayCardForm";
 import { LOCAL_GATEWAY, type GatewayInfo, type PayResult } from "@/lib/payment-gateway";
 import { Button } from "@/components/ui/Button";
@@ -70,6 +71,8 @@ export function PublicPayView({ agencia, token, link, gateway = LOCAL_GATEWAY }:
   const receipt = email.trim() || null;
   const openSession = useCallback(() => openLinkPaymentSession(agencia, token, receipt), [agencia, token, receipt]);
   const onToken = useCallback(async (card: string, sessionId: string): Promise<PayResult> => payLinkWithGateway(agencia, token, { card_token: card, session_id: sessionId, email: receipt }), [agencia, token, receipt]);
+  const surcharge = method === "card" ? (link.card_surcharge ?? null) : null;
+  const charged = formatMoney(surcharge?.total ?? link.amount, link.currency);
   const viaGateway = method === "card" && gateway.embedded;
   const selected = link.methods.find((item) => item.key === method);
   const withCode = selected?.flow === "codigo";
@@ -113,8 +116,9 @@ export function PublicPayView({ agencia, token, link, gateway = LOCAL_GATEWAY }:
           </div>
           <input type="hidden" name="method" value={method} />
           {viaGateway ? null : method === "card" ? <CardFields installments={link.installments_max} /> : withCode ? <WalletFields key={method} label={selected?.label ?? ""} hint={selected?.hint} /> : <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">{text.redirect(selected?.label ?? "")}</p>}
+          {surcharge && <CardSurchargeNote>{t.checkout.surcharge(formatMoney(surcharge.amount, link.currency), charged)}</CardSurchargeNote>}
           <TextField label={text.receiptEmail} name="email" type="email" maxLength={190} value={email} onChange={(event) => setEmail(event.target.value)} />
-          {viaGateway ? <GatewayCardForm info={gateway} amountLabel={formatMoney(link.amount, link.currency)} openSession={openSession} onToken={onToken} onPaid={(message) => setGatewayPaid(message ?? text.received)} /> : <Button type="submit" variant="primary" disabled={pending}>{pending ? text.processing : t.checkout.payNow(formatMoney(link.amount, link.currency))}</Button>}
+          {viaGateway ? <GatewayCardForm info={gateway} amountLabel={charged} openSession={openSession} onToken={onToken} onPaid={(message) => setGatewayPaid(message ?? text.received)} /> : <Button type="submit" variant="primary" disabled={pending}>{pending ? text.processing : t.checkout.payNow(charged)}</Button>}
         </form>
       )}
     </div>

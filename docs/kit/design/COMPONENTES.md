@@ -47,7 +47,7 @@ La columna «Uso» indica cuántas veces aparece en el prototipo: da una idea de
 
 ## Reglas de interfaz
 
-- **Botones:** alto 34 px (28 `sm`, 24 `xs`); variantes `primary` (accent), `sun` (solo la acción comercial principal: «Reservar», «Pagar»), `danger`, `ghost`, `default`. Una sola primaria por vista.
+- **Botones:** alto 34 px (28 `sm`, 24 `xs`); variantes `primary` (action, turquesa con texto blanco), `sun` (naranja del logotipo: acento, nunca botón ni texto chico), `danger`, `ghost`, `default`. Una sola primaria por vista.
 - **Acciones sin permiso:** ocultas; si su ausencia confunde, deshabilitadas con tooltip «Requiere permiso `x.y`».
 - **Montos:** siempre con moneda (`S/ 1 250,00`, `US$ 420.00`) y alineados a la derecha; formato por locale del usuario; nunca calcular en el cliente.
 - **Fechas:** fecha corta en tablas (`14 oct 2026`), fecha y hora con zona del tenant en detalle.
@@ -55,7 +55,7 @@ La columna «Uso» indica cuántas veces aparece en el prototipo: da una idea de
 - **Formularios largos** (producto, reserva, checkout): pasos o secciones con índice lateral y guardado de borrador.
 - **Responsive:** 1440 px de referencia; sin scroll horizontal a 360–400 px (las tablas pasan a tarjetas o se desplazan dentro de su contenedor).
 - **Accesibilidad:** contraste AA, foco visible, `aria-label` en botones de icono, navegación por teclado en tablas, modales y menús.
-- **Sitio público y widget:** mismos tokens, más aire (base 16 px, radios 16 px, fotos grandes); el dorado se usa en CTA de reserva y valoraciones. El tenant puede sobrescribir `accent` y `sun` con sus colores de marca (validar contraste AA al guardar).
+- **Sitio público y widget:** mismos tokens, más aire (base 16 px, radios 16 px, fotos grandes); el naranja se usa en valoraciones y acentos, y la reserva va con el color de acción. El tenant puede sobrescribir `accent` y `sun` con sus colores de marca (validar contraste AA al guardar).
 - **App del operador:** botones de 48 px mínimo, textos grandes, estado de sincronización siempre visible (pendientes en outbox).
 
 ## Responsive y móvil (v2.4, auditoría del 01/10/2026)

@@ -179,6 +179,13 @@ const es = {
     sending: "Enviando…",
     subscribe: "Suscribirme",
   },
+  loadError: {
+    title: "No pudimos cargar esta página",
+    body: "Puede ser una falla pasajera o demasiadas solicitudes seguidas. Espera unos segundos y vuelve a intentarlo.",
+    cartTitle: "No pudimos cargar tu carrito",
+    cartBody: "Lo que agregaste sigue guardado. Espera unos segundos y vuelve a intentarlo.",
+    retry: "Reintentar",
+  },
   notFound: {
     title: "Esta página no está disponible",
     body: "El producto o destino que buscas no está publicado para la venta en línea. Podemos cotizarlo a tu medida o puedes revisar el catálogo vigente.",
@@ -643,6 +650,13 @@ const en: SiteText = {
     placeholder: "you@email.com",
     sending: "Sending…",
     subscribe: "Subscribe",
+  },
+  loadError: {
+    title: "We could not load this page",
+    body: "It may be a brief outage or too many requests in a row. Wait a few seconds and try again.",
+    cartTitle: "We could not load your cart",
+    cartBody: "Everything you added is still saved. Wait a few seconds and try again.",
+    retry: "Try again",
   },
   notFound: {
     title: "This page is not available",

@@ -102,7 +102,7 @@ final class SiteController
     {
         $pax = max(1, min(40, (int) $request->query('viajeros', '2')));
 
-        return response()->json(['data' => $pages->product($slug, $pax)]);
+        return response()->json(['data' => $pages->product($slug, $pax, $this->priceCurrency($request))]);
     }
 
     public function bookingRules(RuleResolver $rules): JsonResponse
@@ -200,7 +200,14 @@ final class SiteController
             'viajeros' => ['nullable', 'integer', 'min:1', 'max:40'],
         ], ['mes.*' => 'El mes no es válido.', 'viajeros.*' => 'Indica entre 1 y 40 viajeros.']);
 
-        return response()->json(['data' => $pages->calendar($slug, $data['mes'], (int) ($data['viajeros'] ?? 2))]);
+        return response()->json(['data' => $pages->calendar($slug, $data['mes'], (int) ($data['viajeros'] ?? 2), $this->priceCurrency($request))]);
+    }
+
+    private function priceCurrency(Request $request): ?string
+    {
+        $currency = $request->query('currency');
+
+        return is_string($currency) && $currency !== '' ? $currency : null;
     }
 
     public function quote(Request $request, SiteQuote $quote, TenantContext $context): JsonResponse

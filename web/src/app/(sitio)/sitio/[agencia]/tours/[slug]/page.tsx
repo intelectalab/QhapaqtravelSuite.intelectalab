@@ -15,13 +15,13 @@ import { TrackEvent } from "@/features/site/SiteAnalytics";
 import { StructuredData, breadcrumbNode, faqNode, tripNode } from "@/features/site/StructuredData";
 import { siteOrigin } from "@/lib/server/site-seo";
 import { WishButton } from "@/features/site/Account";
-import { accountFetch, accountToken, getSiteProduct, getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
+import { accountFetch, accountToken, getLocalProduct, getSiteProfile, getSiteText, siteBase } from "@/lib/server/site";
 import { productGridClass } from "@/lib/site-design";
 import { siteHref } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/tours/[slug]">): Promise<Metadata> {
   const { agencia, slug } = await params;
-  const { product } = await getSiteProduct(agencia, slug);
+  const { product } = await getLocalProduct(agencia, slug);
   return { title: product.seo.title, description: product.seo.description ?? undefined };
 }
 
@@ -30,7 +30,7 @@ const MIN_AGE_TEXT = /edad\s+m[ií]nima|minimum\s+age/i;
 export default async function ProductPage({ params, searchParams }: PageProps<"/sitio/[agencia]/tours/[slug]">) {
   const [{ agencia, slug }, search] = await Promise.all([params, searchParams]);
   const fecha = typeof search.fecha === "string" ? search.fecha : undefined;
-  const [detail, base, site, token, origin, profile] = await Promise.all([getSiteProduct(agencia, slug), siteBase(agencia), getSiteText(agencia), accountToken(agencia), siteOrigin(agencia), getSiteProfile(agencia)]);
+  const [detail, base, site, token, origin, profile] = await Promise.all([getLocalProduct(agencia, slug), siteBase(agencia), getSiteText(agencia), accountToken(agencia), siteOrigin(agencia), getSiteProfile(agencia)]);
   const wishlist = token ? await accountFetch<{ items: { slug: string }[] }>(agencia, "/me/wishlist") : null;
   const signedIn = wishlist?.ok === true;
   const t = site.product;

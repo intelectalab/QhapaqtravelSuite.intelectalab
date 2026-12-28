@@ -45,7 +45,7 @@ final class TenantDataExport
 
     public const EXCLUDED_PREFIXES = ['sys_', 'zz_', 'platform_'];
 
-    private const SEALED = ['booking_passengers' => ['doc_number']];
+    private const SEALED = ['booking_passengers' => ['doc_number'], 'ops_travel_doc_items' => ['doc_number'], 'crm_corporate_travelers' => ['doc_number']];
 
     private const HIDDEN = ['tenant_id', 'password', 'remember_token', 'lock_version', 'search_vector'];
 

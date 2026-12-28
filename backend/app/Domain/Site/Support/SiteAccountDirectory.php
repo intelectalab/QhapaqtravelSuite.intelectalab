@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Site\Support;
 
 use App\Domain\Crm\Actions\ArcoRequests;
+use App\Domain\Finance\Actions\CardSurcharges;
 use App\Domain\Finance\Support\PaymentMethods;
 use App\Domain\Portal\Support\PortalAccount;
 use App\Domain\Shared\Errors\ApiException;
@@ -170,6 +171,7 @@ final class SiteAccountDirectory
             'paid' => Decimal::toApi((string) $row['paid_amount']),
             'pending' => Decimal::toApi($row['pending']),
             'payable' => Decimal::toApi($row['payable']),
+            'card_surcharge' => app(CardSurcharges::class)->breakdown((string) $row['payable'], trim((string) $row['currency'])),
             'currency' => $row['currency'],
             'due_date' => $row['due_date'],
             'status' => $row['status'],

@@ -55,6 +55,16 @@ export async function resendInvitation(_state: UserActionState, form: FormData):
   return send(`/iam/users/${code(form)}/resend-invitation`, "POST", {});
 }
 
+const requestId = (form: FormData) => encodeURIComponent(text(form, "id") ?? "");
+
+export async function grantAccessRequest(_state: UserActionState, form: FormData): Promise<UserActionState> {
+  return send(`/iam/access-requests/${requestId(form)}/grant`, "POST", { role: text(form, "role"), note: text(form, "note") });
+}
+
+export async function rejectAccessRequest(_state: UserActionState, form: FormData): Promise<UserActionState> {
+  return send(`/iam/access-requests/${requestId(form)}/reject`, "POST", { reason: text(form, "reason") });
+}
+
 const sedeBody = (form: FormData) => ({ name: text(form, "name"), city: text(form, "city"), address: text(form, "address"), phone: text(form, "phone"), manager_id: text(form, "manager_id") });
 
 export async function createSede(_state: UserActionState, form: FormData): Promise<UserActionState> {

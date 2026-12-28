@@ -109,6 +109,26 @@ final class SitePricing
         ];
     }
 
+    public function priced(string $productId, string $date, string $rateId, callable $price): ?float
+    {
+        $this->load([$productId]);
+        $rate = $this->rates[$productId]->firstWhere('id', $rateId);
+
+        if ($rate === null) {
+            return null;
+        }
+
+        $own = clone $rate;
+        $own->price = $price((string) $rate->price);
+
+        return $this->apply($own, $this->seasonFor($date), $productId, $date);
+    }
+
+    public function rounded(BigDecimal $amount): float
+    {
+        return app(PriceRounding::class)->apply($amount)->toScale(2, RoundingMode::HALF_UP)->toFloat();
+    }
+
     public function level(stdClass $season): string
     {
         return match (true) {

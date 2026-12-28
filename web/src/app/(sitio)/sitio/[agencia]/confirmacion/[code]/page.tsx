@@ -92,7 +92,7 @@ export default async function ConfirmationPage({ params }: PageProps<"/sitio/[ag
                       : t.pendingBody(formatMoney(order.due, order.currency), order.pay_mode === "anticipo")}
               </p>
               <div className="mt-4">
-                <OrderPayment code={order.code} label={site.checkout.payNow(formatMoney(order.due, order.currency))} amountLabel={formatMoney(order.due, order.currency)} methods={order.methods} accounts={order.bank_accounts} walletPhone={profile.agency.phone} gateway={parseGatewayInfo(order.gateway)} />
+                <OrderPayment surcharge={order.card_surcharge} currency={order.currency} code={order.code} label={site.checkout.payNow(formatMoney(order.due, order.currency))} amountLabel={formatMoney(order.due, order.currency)} methods={order.methods} accounts={order.bank_accounts} walletPhone={profile.agency.phone} gateway={parseGatewayInfo(order.gateway)} />
               </div>
             </section>
           )}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiRequestError } from "../src/api/client";
 import { login, requestPassengerLink, verifyMfa, verifyPassenger } from "../src/api/session";
@@ -74,9 +74,7 @@ export default function LoginScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <View style={styles.mark}>
-              <Text style={styles.markText}>KC</Text>
-            </View>
+            <Image source={require("../assets/marca.png")} style={styles.mark} accessibilityLabel="KipuControl" />
             <Text style={styles.brandName}>KipuControl</Text>
             <Text style={styles.brandRole}>Tu viaje y tus servicios en el teléfono</Text>
           </View>
@@ -166,8 +164,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.side },
   wrap: { flexGrow: 1, justifyContent: "center", padding: space.xl, gap: space.xl },
   brand: { alignItems: "center", gap: space.xs },
-  mark: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.white, alignItems: "center", justifyContent: "center", marginBottom: space.sm },
-  markText: { fontSize: 22, fontWeight: "800", color: colors.accent },
+  mark: { width: 64, height: 64, borderRadius: 20, marginBottom: space.sm },
   brandName: { fontSize: 24, fontWeight: "800", color: colors.white },
   brandRole: { fontSize: font.small, color: "rgba(255,255,255,0.7)" },
   card: { backgroundColor: colors.surface, borderRadius: 20, padding: space.xl, gap: space.md },

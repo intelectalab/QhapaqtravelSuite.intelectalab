@@ -21,6 +21,7 @@ Route::name('seguimiento.')->group(function (): void {
         Route::post('signups', 'signup')->middleware(['throttle:10,1', 'captcha'])->name('signups.store');
         Route::get('signups/{token}', 'show')->middleware('throttle:60,1')->name('signups.show');
         Route::post('signups/{token}/checkout', 'checkout')->middleware('throttle:10,1')->name('signups.checkout');
+        Route::post('signups/{token}/reminders/stop', 'stopReminders')->middleware('throttle:10,1')->name('signups.reminders.stop');
         Route::post('sales-leads', 'salesLead')->middleware('throttle:5,1')->name('sales-leads.store');
     });
 });

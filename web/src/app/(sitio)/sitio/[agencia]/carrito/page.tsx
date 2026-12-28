@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionHeading } from "@/features/site/Bits";
 import { ProductCard } from "@/features/site/Cards";
+import { CartUnavailable } from "@/features/site/LoadFailure";
 import { CartLines, CartSummary } from "@/features/site/Cart";
 import { Breadcrumbs, PageHero } from "@/features/site/Hero";
 import { TrackEvent } from "@/features/site/SiteAnalytics";
@@ -18,20 +19,23 @@ export default async function CartPage({ params }: PageProps<"/sitio/[agencia]/c
   const { agencia } = await params;
   const [cart, base, site] = await Promise.all([getSiteCart(agencia), siteBase(agencia), getSiteText(agencia)]);
   const t = site.cart;
-  const blocked = cart.items.some((item) => item.quote === null);
-  const inCart = new Set(cart.items.map((item) => item.product.slug));
-  const suggestions = cart.items.length > 0 ? (await getSiteListing(agencia, {})).items.filter((product) => !inCart.has(product.slug)).slice(0, 3) : [];
+  const items = cart?.items ?? [];
+  const blocked = items.some((item) => item.quote === null);
+  const inCart = new Set(items.map((item) => item.product.slug));
+  const suggestions = items.length > 0 ? (await getSiteListing(agencia, {})).items.filter((product) => !inCart.has(product.slug)).slice(0, 3) : [];
 
   return (
     <>
-      <TrackEvent event="view_cart" params={{ items: cart.items.length }} />
+      {cart && <TrackEvent event="view_cart" params={{ items: items.length }} />}
       <PageHero eyebrow={t.eyebrow} title={t.title} description={t.description}>
         <div className="mt-5">
           <Breadcrumbs items={[{ label: site.common.home, href: siteHref(base) }, { label: t.crumb }]} />
         </div>
       </PageHero>
       <div className="mx-auto max-w-[1240px] px-5 pt-10 sm:px-8">
-        {cart.items.length === 0 ? (
+        {!cart ? (
+          <CartUnavailable />
+        ) : items.length === 0 ? (
           <div className="grid place-items-center rounded-card border border-dashed border-line px-6 py-16 text-center">
             <ShoppingBag size={30} className="text-fg-3" />
             <h2 className="mt-3 text-[18px] font-bold text-fg">{t.emptyTitle}</h2>

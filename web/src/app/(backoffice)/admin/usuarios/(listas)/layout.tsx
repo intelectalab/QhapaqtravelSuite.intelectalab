@@ -1,18 +1,14 @@
-import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { NoAccess } from "@/components/shell/NoAccess";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { InfoTip } from "@/components/ui/InfoTip";
+import { TabbedCard } from "@/components/ui/RouteTabs";
 import { UserInviteAction } from "@/features/users/UserForms";
-import { UsersTable } from "@/features/users/UsersTable";
 import { plural } from "@/lib/format";
-import { currentUser } from "@/lib/server/me";
-import { listSedes, listTeam } from "@/lib/server/users";
+import { listAccessRequests, listSedes, listTeam } from "@/lib/server/users";
 
-export const metadata: Metadata = { title: "Usuarios" };
-
-export default async function UsuariosPage({ searchParams }: PageProps<"/admin/usuarios">) {
-  const { q } = await searchParams;
-  const [team, me, sedes] = await Promise.all([listTeam(), currentUser(), listSedes()]);
+export default async function UsersLayout({ children }: { children: ReactNode }) {
+  const [team, sedes, requests] = await Promise.all([listTeam(), listSedes(), listAccessRequests()]);
   if (!team) return <NoAccess home="/dashboard" />;
   const internal = team.users.filter((user) => user.status === "activo" && !user.channel).length;
   const channel = team.users.filter((user) => user.status === "activo" && user.channel).length;
@@ -27,7 +23,14 @@ export default async function UsuariosPage({ searchParams }: PageProps<"/admin/u
         info={<InfoTip>Las personas invitadas reciben un correo para crear su contraseña. El enlace vence a las 72 horas. Los roles con datos sensibles exigen verificación en dos pasos. Los usuarios internos son el equipo de la agencia y cuentan para el límite del plan; los de canal son clientes, agencias aliadas, proveedores y pasajeros con acceso a su portal.</InfoTip>}
         actions={<UserInviteAction options={team.options} />}
       />
-      <UsersTable users={team.users} options={team.options} viewerId={me.id} initialSearch={typeof q === "string" ? q : undefined} />
+      <TabbedCard
+        tabs={[
+          { href: "/admin/usuarios", label: "Personas" },
+          { href: "/admin/usuarios/solicitudes", label: "Solicitudes de acceso", count: requests?.filter((item) => item.status === "pendiente").length },
+        ]}
+      >
+        {children}
+      </TabbedCard>
     </>
   );
 }

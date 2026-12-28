@@ -94,6 +94,11 @@ final class AccessMap
         return $match === null ? [] : array_values(array_diff(config('access.routes')[$match], ['*']));
     }
 
+    public function screenOf(string $path): ?string
+    {
+        return $this->match($path);
+    }
+
     public function matrix(): array
     {
         $routes = config('access.routes');

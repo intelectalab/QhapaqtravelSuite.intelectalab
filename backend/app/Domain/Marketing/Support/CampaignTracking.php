@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 
 final class CampaignTracking
 {
+    public const OPENING = '<!doctype html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#1f2937">';
+
     public const PIXEL = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
     public const KINDS = ['a' => 'automation', 'r' => 'recovery'];
@@ -157,7 +159,7 @@ final class CampaignTracking
             $html .= '<a href="'.e($target).'">'.e($part).'</a>';
         }
 
-        $html = '<!doctype html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#1f2937">'
+        $html = self::OPENING
             .$html
             .($openUrl === null ? '' : '<img src="'.e($openUrl).'" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px">').'</body></html>';
 

@@ -17,7 +17,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://kipucontrol.intelectalab.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "https://kipucontrol.com/api/v1",
         "EXPO_PUBLIC_DEFAULT_LOCALE": "es"
       }
     },

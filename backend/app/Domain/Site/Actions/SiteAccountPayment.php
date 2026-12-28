@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Actions;
 
+use App\Domain\Finance\Actions\CardSurcharges;
 use App\Domain\Finance\Events\PaymentApplied;
 use App\Domain\Finance\Support\PaymentFees;
 use App\Domain\Finance\Support\ReceivableLedger;
@@ -30,6 +31,7 @@ final class SiteAccountPayment
         private readonly AuditLogger $audit,
         private readonly CardPayments $cards,
         private readonly PaymentFees $fees,
+        private readonly CardSurcharges $surcharges,
     ) {}
 
     public function session(PortalAccount $account, string $code): array
@@ -39,9 +41,10 @@ final class SiteAccountPayment
         }
 
         [$receivable, $amount] = $this->payable($account, $code, false);
-        $this->cards->rememberIntent('receivable', (string) $receivable->code, ['amount' => (string) $amount, 'currency' => (string) $receivable->currency, 'user' => (string) $account->user->getKey()]);
+        $surcharge = $this->surcharges->quote((string) $amount, (string) $receivable->currency);
+        $this->cards->rememberIntent('receivable', (string) $receivable->code, ['amount' => (string) $amount, 'surcharge' => $surcharge, 'currency' => (string) $receivable->currency, 'user' => (string) $account->user->getKey()]);
 
-        return [...$this->cards->openSession('receivable', (string) $receivable->code, (string) $amount, (string) $receivable->currency, (string) ($account->user->email ?? ''), null), 'receivable' => (string) $receivable->code];
+        return [...$this->cards->openSession('receivable', (string) $receivable->code, CardSurcharges::total((string) $amount, $surcharge), (string) $receivable->currency, (string) ($account->user->email ?? ''), null), 'receivable' => (string) $receivable->code, 'surcharge' => $surcharge];
     }
 
     private function payable(PortalAccount $account, string $code, bool $lock): array
@@ -75,7 +78,9 @@ final class SiteAccountPayment
 
             $method = (string) $payment['method'];
             CheckoutTerms::assertMethod($method, (string) $receivable->currency);
-            $card = $method === 'tarjeta' ? $this->cards->charge('receivable', (string) $receivable->code, (string) $amount, (string) $receivable->currency, (string) ($account->user->email ?? ''), (string) $payment['card_token'], $payment['session_id'] ?? null) : null;
+            $surcharge = $method === 'tarjeta' ? $this->surcharges->quote((string) $amount, (string) $receivable->currency) : null;
+            $charged = CardSurcharges::total((string) $amount, $surcharge);
+            $card = $method === 'tarjeta' ? $this->cards->charge('receivable', (string) $receivable->code, $charged, (string) $receivable->currency, (string) ($account->user->email ?? ''), (string) $payment['card_token'], $payment['session_id'] ?? null) : null;
             $result = $method === 'tarjeta' ? ($card['approved'] ? 'aprobado' : 'rechazado') : 'por_validar';
             $txn = $card['txn'] ?? null;
             $orderId = DB::table('booking_reservations')->where('id', $receivable->reservation_id)->value('ecom_order_id');
@@ -91,7 +96,7 @@ final class SiteAccountPayment
             }
 
             if ($result !== 'rechazado') {
-                $paymentId = $this->record($receivable, (string) $amount, $method === 'tarjeta' ? 'tarjeta_e_commerce' : $method, $result === 'aprobado' ? 'aplicado' : 'pendiente', $result === 'aprobado' ? $txn : $payment['operation_ref'], $result === 'aprobado' ? "Pago en línea de la cuota {$receivable->code} desde Mi cuenta (pasarela {$this->cards->gatewayName()})." : "Pago informado desde Mi cuenta para la cuota {$receivable->code}. Por validar.", (string) $account->user->getKey());
+                $paymentId = $this->record($receivable, (string) $amount, $method === 'tarjeta' ? 'tarjeta_e_commerce' : $method, $result === 'aprobado' ? 'aplicado' : 'pendiente', $result === 'aprobado' ? $txn : $payment['operation_ref'], $result === 'aprobado' ? "Pago en línea de la cuota {$receivable->code} desde Mi cuenta (pasarela {$this->cards->gatewayName()})." : "Pago informado desde Mi cuenta para la cuota {$receivable->code}. Por validar.", (string) $account->user->getKey(), $surcharge);
             }
 
             if ($orderId) {
@@ -105,13 +110,13 @@ final class SiteAccountPayment
                     'gateway_code' => $card['code'] ?? null,
                     'message' => $card['message'] ?? 'Pago informado; lo validamos en un plazo de 4 horas hábiles.',
                     'gateway_txn_id' => $txn,
-                    'amount' => (string) $amount,
+                    'amount' => $charged,
                     'currency' => $receivable->currency,
                     'payment_id' => $paymentId,
                 ]);
             }
 
-            $label = CheckoutTerms::METHODS[$method]." · {$receivable->currency} {$amount}";
+            $label = CheckoutTerms::METHODS[$method]." · {$receivable->currency} {$charged}".($surcharge === null ? '' : " (recargo {$surcharge})");
             $this->audit->log('Cuenta por cobrar', (string) $receivable->code, match ($result) {
                 'aprobado' => 'pago_en_linea',
                 'rechazado' => 'pago_rechazado',
@@ -120,7 +125,7 @@ final class SiteAccountPayment
 
             return [
                 'result' => $result,
-                'amount' => (string) $amount,
+                'amount' => $charged,
                 'currency' => $receivable->currency,
                 'message' => match ($result) {
                     'aprobado' => 'Pago aprobado. Te enviamos el comprobante por correo.',
@@ -160,7 +165,7 @@ final class SiteAccountPayment
             $amount = Decimal::money($intent['amount']);
             $open = SiteAccountDirectory::payable($receivable, SiteAccountDirectory::pending((string) $receivable->id));
             $applies = ! in_array($receivable->status, ['cancelada', 'pagada'], true) && $open->isGreaterThanOrEqualTo($amount);
-            $paymentId = $this->record($receivable, (string) $amount, 'tarjeta_e_commerce', $applies ? 'aplicado' : 'confirmado', $txn, "Pago en línea de la cuota {$receivable->code} confirmado por la pasarela {$gateway} después de cerrar la ventana.".($applies ? '' : ' La cuota ya no tenía ese saldo: aplícalo desde Finanzas › Pagos.'), isset($intent['user']) ? (string) $intent['user'] : null);
+            $paymentId = $this->record($receivable, (string) $amount, 'tarjeta_e_commerce', $applies ? 'aplicado' : 'confirmado', $txn, "Pago en línea de la cuota {$receivable->code} confirmado por la pasarela {$gateway} después de cerrar la ventana.".($applies ? '' : ' La cuota ya no tenía ese saldo: aplícalo desde Finanzas › Pagos.'), isset($intent['user']) ? (string) $intent['user'] : null, $intent['surcharge'] ?? null);
             $this->cards->forgetIntent('receivable', $code);
             $paymentCode = (string) DB::table('fin_payments')->where('id', $paymentId)->value('code');
             $this->audit->log('Cuenta por cobrar', (string) $receivable->code, 'pago_en_linea', null, "Confirmado por la pasarela · {$paymentCode} · {$receivable->currency} {$amount} · {$txn}".($applies ? '' : ' · sin aplicar'));
@@ -169,7 +174,7 @@ final class SiteAccountPayment
         });
     }
 
-    private function record(object $receivable, string $amount, string $method, string $status, ?string $reference, string $note, ?string $actorId): string
+    private function record(object $receivable, string $amount, string $method, string $status, ?string $reference, string $note, ?string $actorId, ?string $surcharge = null): string
     {
         $paymentId = (string) Str::uuid7();
         DB::table('fin_payments')->insert([
@@ -191,7 +196,12 @@ final class SiteAccountPayment
         ]);
 
         if ($method === 'tarjeta_e_commerce' && $status !== 'pendiente') {
-            $this->fees->record([$paymentId]);
+            $extra = $surcharge === null ? null : $this->surcharges->record((string) $receivable->reservation_id, $surcharge, trim((string) $receivable->currency), $reference, "cuota {$receivable->code}", $actorId);
+            $this->fees->record(array_values(array_filter([$paymentId, $extra])));
+
+            if ($extra !== null) {
+                PaymentApplied::dispatch($extra, $actorId);
+            }
         }
 
         if ($status === 'aplicado') {

@@ -29,6 +29,8 @@ const kipucontrolPreset: Partial<Config> = {
         'sun-2': 'var(--sun-2)',
         'sun-soft': 'var(--sun-soft)',
         'sun-fg': 'var(--sun-fg)',
+        'action': 'var(--action)',
+        'action-fg': 'var(--action-fg)',
         'ok': 'var(--ok)',
         'ok-soft': 'var(--ok-soft)',
         'warn': 'var(--warn)',

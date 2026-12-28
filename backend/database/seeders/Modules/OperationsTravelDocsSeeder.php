@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Modules;
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Platform\Models\Tenant;
 use Database\Support\KitSeeds;
 use Database\Support\SeedsTenant;
@@ -61,7 +62,7 @@ final class OperationsTravelDocsSeeder
                 $this->upsert('ops_travel_doc_items', ['passenger_id' => $passengerId, 'doc_type' => $type], [
                     'reservation_id' => $reservationId,
                     'status' => $item['status'] ?? 'pendiente',
-                    'doc_number' => ($item['number'] ?? '') ?: null,
+                    'doc_number' => PassengerDocument::seal($item['number'] ?? null, false),
                     'expiry_date' => ($item['expiry'] ?? '') ? $this->day($item['expiry']) : null,
                     'file_name' => $file['name'] ?? null,
                     'uploaded_by_type' => $file ? 'client' : null,

@@ -181,6 +181,7 @@ return [
         ['Avisos de la pasarela', 'Copia la «URL de notificaciones» de la tarjeta y pégala en el panel de tu pasarela (en Mercado Pago copia también la clave secreta que te da). Así confirmamos los pagos aunque el cliente cierre el navegador. Niubiz no la necesita.'],
         ['Activar', 'Deja la cuenta en estado Activa. Desde ese momento, las tarjetas del sitio, los links de pago, el portal del cliente, los vales de regalo y la venta en ruta se cobran por esa cuenta.'],
         ['Comisiones', 'Revisa la comisión de cada cobro e importa la liquidación de la pasarela.'],
+        ['Trasladar la comisión', 'En «Configurar», activa «Trasladar la comisión al cliente como recargo». Quien paga con tarjeta en el sitio, un link de pago o el portal ve el recargo y el total antes de pagar. Queda como un cargo aparte de la reserva y no baja la deuda de la cuota. Yape, Plin, las transferencias y los vales de regalo no lo llevan. Antes de activarlo, revisa tu contrato con la pasarela y la norma del consumidor.'],
     ], [
         ['¿Qué credenciales pide cada pasarela?', 'Izipay: usuario (ID de tienda), contraseña, clave pública JavaScript y clave HMAC-SHA-256. Culqi: llave pública y llave secreta. Niubiz: código de comercio, usuario y contraseña de la API. Mercado Pago: Public Key, Access Token y la clave secreta de webhooks.'],
         ['¿Los datos de la tarjeta pasan por {producto}?', 'No. El cliente los escribe en el formulario seguro de la pasarela y a nosotros solo nos llega una referencia del cobro y los últimos 4 dígitos.'],

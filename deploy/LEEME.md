@@ -1,11 +1,11 @@
-# Publicar KipuControl en kipucontrol.intelectalab.com
+# Publicar KipuControl en kipucontrol.com
 
 Cada paso dice **dónde** se hace. Hay tres lugares:
 
 | Lugar | Cómo llegas | Cómo sabes que estás ahí |
 |---|---|---|
 | **Tu PC** | GitHub Desktop, o PowerShell (la terminal de Windows) | La línea empieza con `PS C:\Users\ADMIN>` |
-| **El servidor** | En PowerShell de tu PC escribe `ssh licoria` y pulsa Enter | La línea cambia a `root@vmi3223152:~#` |
+| **El servidor** | En PowerShell de tu PC escribe `ssh root@109.199.110.100` y pulsa Enter | La línea cambia a `root@vmi3147716:~#` |
 | **GitHub** | El navegador, en github.com | — |
 
 Para salir del servidor y volver a tu PC, escribe `exit`.
@@ -24,7 +24,7 @@ No tocan los demás proyectos.
 
 ## Servidor nuevo: kipucontrol.com
 
-Desde el 16 dic KipuControl se muda a otro servidor (109.199.110.100), compartido con CitasPro360 y otros sistemas. Ahí se entra con `ssh root@109.199.110.100` y la línea cambia a `root@vmi3147716:~#`. Los mismos scripts sirven en los dos servidores; lo propio de cada uno está en `/etc/kipucontrol/sitio.conf` (solo root). En el nuevo:
+KipuControl funciona desde el 18 dic en 109.199.110.100, compartido con CitasPro360 y otros sistemas. El anterior (licoria) quedó detenido. Lo propio del servidor está en `/etc/kipucontrol/sitio.conf` (solo root):
 
 ```
 KIPU_DOMINIO=kipucontrol.com
@@ -34,7 +34,7 @@ KIPU_MEMORIA_NODE=2560
 KIPU_MEM_BUILD=3g
 ```
 
-Sin ese archivo (licoria), los scripts usan `kipucontrol.intelectalab.com`, los sitios de licoria y el antivirus encendido. Cada contenedor tiene límite de memoria; la web se compila en el contenedor aparte `web-build`. Con `instalar.sh --mudanza` se instala sin datos de ejemplo, para traer después la base con `restaurar.sh`.
+Sin ese archivo, los scripts usan `kipucontrol.com`, revisan los sitios del servidor anterior y encienden el antivirus. Cada contenedor tiene límite de memoria; la web se compila en el contenedor aparte `web-build`. Con `instalar.sh --mudanza` se instala sin datos de ejemplo, para traer después la base con `restaurar.sh`.
 
 ## Cada vez que quieras publicar lo nuevo
 
@@ -43,7 +43,7 @@ Sin ese archivo (licoria), los scripts usan `kipucontrol.intelectalab.com`, los 
 **2. En tu PC (PowerShell):** entra al servidor.
 
 ```bash
-ssh licoria
+ssh root@109.199.110.100
 ```
 
 **3. En el servidor:** corre la actualización.
@@ -72,7 +72,7 @@ Otros comandos útiles, también **en el servidor**:
 ### Paso 1 · En tu PC (PowerShell): entra al servidor
 
 ```bash
-ssh licoria
+ssh root@109.199.110.100
 ```
 
 Todo lo que sigue hasta el paso 3 se escribe **en el servidor**, en esa misma ventana.
@@ -136,7 +136,7 @@ No son las de tu equipo: se generaron solo para el servidor. `DEMO_PASSWORD` es 
 
 ### Paso 7 · En el navegador: configura el correo
 
-1. Entra a `https://kipucontrol.intelectalab.com/login` con el Super Admin.
+1. Entra a `https://kipucontrol.com/login` con el Super Admin.
 2. Ve a Configuración → Correo de salida y escribe:
    - servidor `mail.intelectalab.com`;
    - cifrado SSL, puerto 465;
@@ -163,7 +163,7 @@ Solo cuando la base quedó dañada o se borró algo que no se recupera de otra f
 **1. En tu PC (PowerShell):** entra al servidor.
 
 ```bash
-ssh licoria
+ssh root@109.199.110.100
 ```
 
 **2. En el servidor:** elige una de las dos formas.

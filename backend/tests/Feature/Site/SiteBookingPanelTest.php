@@ -150,6 +150,29 @@ it('rechaza agregar al carrito si el precio cambió desde la cotización firmada
     expect($this->postJson('/api/v1/public/carts/current/items', ['product' => $slug, 'date' => $date, 'adults' => 2, 'quote_token' => 'x.y'], siteOf(extra: critical())))->toBeApiError(422);
 });
 
+it('agrega al carrito un producto cotizado en otra moneda y lo expresa en la del carrito', function (string $first, string $second, string $currency) {
+    $token = null;
+
+    foreach ([$first, $second] as $code) {
+        $slug = panelSlug($code);
+        $date = panelDate($slug);
+        $quote = $this->postJson('/api/v1/public/price-quote', ['product' => $slug, 'date' => $date, 'adults' => 2], siteOf())->assertOk()->json('data');
+        $client = $token === null ? $this : $this->withCredentials()->withUnencryptedCookie('ah_cart', $token);
+        $data = $client->postJson('/api/v1/public/carts/current/items', ['product' => $slug, 'date' => $date, 'adults' => 2, 'quote_token' => $quote['quote_token']], siteOf(extra: critical()))->assertCreated()->json('data');
+        $token = $data['token'];
+    }
+
+    expect($quote['currency'])->not->toBe($currency)
+        ->and($data['cart']['items'])->toHaveCount(2)
+        ->and(collect($data['cart']['totals'])->pluck('currency')->all())->toBe([$currency]);
+
+    $slug = panelSlug($second);
+    expect($this->withCredentials()->withUnencryptedCookie('ah_cart', $token)->postJson('/api/v1/public/carts/current/items', ['product' => $slug, 'date' => panelDate($slug), 'adults' => 3, 'quote_token' => $quote['quote_token']], siteOf(extra: critical())))->toBeApiError(409, 'QUOTE_CHANGED');
+})->with([
+    'dólares y luego soles' => ['CUS-MAPI-FD', 'CUS-HUM-FD', 'USD'],
+    'soles y luego dólares' => ['CUS-HUM-FD', 'CUS-MAPI-FD', 'PEN'],
+]);
+
 it('el traspaso del widget lleva los adicionales y el alojamiento al carrito', function () {
     $slug = panelSlug();
     $date = panelDate($slug);
@@ -159,6 +182,63 @@ it('el traspaso del widget lleva los adicionales y el alojamiento al carrito', f
     expect($cart['items'][0]['source'])->toBe('widget')
         ->and($cart['items'][0]['quote']['total'])->toBe($handoff['total'])
         ->and(collect($cart['items'][0]['quote']['lines'])->pluck('key')->all())->toContain('addon-ADD-1104', 'lodge-LEG-1-Doble');
+});
+
+function panelMulticurrency(bool $on): void
+{
+    withinTenant(tenantA(), function () use ($on) {
+        DB::table('sys_booking_rules')->where('code', 'R-MULTICURRENCY')->update(['enabled' => $on]);
+        RuleResolver::invalidate((string) tenantA()->getKey());
+    });
+}
+
+it('el widget muestra y traspasa en su moneda un producto con tarifa en dólares', function () {
+    $slug = panelSlug('CUS-MAPI-FD');
+    $date = panelDate($slug);
+    $month = substr($date, 0, 7);
+    $day = fn (string $query): array => collect($this->getJson("/api/v1/public/products/{$slug}/calendar?mes={$month}&viajeros=2{$query}", siteOf())->assertOk()->json('data.days'))->firstWhere('date', $date);
+    $quote = $this->postJson('/api/v1/public/price-quote', ['product' => $slug, 'date' => $date, 'adults' => 2, 'currency' => 'PEN'], siteOf())->assertOk()->json('data');
+
+    expect($day('')['currency'])->toBe('USD')
+        ->and($day('&currency=PEN')['currency'])->toBe('PEN')
+        ->and(round($day('&currency=PEN')['price'] * 2, 2))->toEqual((float) $quote['subtotal']);
+
+    $local = $this->getJson("/api/v1/public/products/{$slug}?currency=PEN", siteOf())->assertOk()->json('data');
+    $prices = collect($local['calendar'])->flatMap(fn (array $item): array => $item['days'])->pluck('price', 'date');
+    $departures = collect($local['departures'])->filter(fn (array $item): bool => isset($prices[$item['date']]));
+    expect($departures)->not->toBeEmpty();
+    $departures->each(fn (array $item) => expect($item['price']['currency'])->toBe('USD')->and($item['price_local'])->toEqual(['amount' => $prices[$item['date']], 'currency' => 'PEN']));
+    expect($local['product']['from']['currency'])->toBe('USD')
+        ->and($local['product']['from_local']['PEN']['currency'])->toBe('PEN')
+        ->and($local['product']['from_local']['USD']['amount'])->toEqual($local['product']['from']['amount'])
+        ->and($local['calendar'][0]['currency'] ?? $local['calendar'][1]['currency'])->toBe('PEN');
+
+    $handoff = $this->postJson('/api/v1/public/widget-handoffs', ['product' => $slug, 'date' => $date, 'adults' => 2, 'currency' => 'PEN'], siteOf(extra: critical()))->assertCreated()->json('data');
+    $cart = $this->postJson('/api/v1/public/carts', ['handoff' => $handoff['code']], siteOf(extra: critical()))->assertCreated()->json('data.cart');
+
+    expect($handoff['currency'])->toBe('PEN')
+        ->and($handoff['total'])->toBe($quote['total'])
+        ->and($cart['totals'][0]['currency'])->toBe('PEN')
+        ->and($cart['totals'][0]['total'])->toBe($handoff['total']);
+});
+
+it('sin varias monedas el widget conserva la moneda de la tarifa', function () {
+    $slug = panelSlug('CUS-MAPI-FD');
+    $date = panelDate($slug);
+    panelMulticurrency(false);
+
+    try {
+        $calendar = $this->getJson("/api/v1/public/products/{$slug}/calendar?mes=".substr($date, 0, 7).'&viajeros=2&currency=PEN', siteOf())->assertOk()->json('data');
+        $handoff = $this->postJson('/api/v1/public/widget-handoffs', ['product' => $slug, 'date' => $date, 'adults' => 2, 'currency' => 'PEN'], siteOf(extra: critical()))->assertCreated()->json('data');
+        $cart = $this->postJson('/api/v1/public/carts', ['handoff' => $handoff['code']], siteOf(extra: critical()))->assertCreated()->json('data.cart');
+
+        expect($calendar['currency'])->toBe('USD')
+            ->and($handoff['currency'])->toBe('USD')
+            ->and($cart['totals'][0]['currency'])->toBe('USD')
+            ->and($this->getJson('/api/v1/public/site', siteOf())->json('data.currency.multicurrency'))->toBeFalse();
+    } finally {
+        panelMulticurrency(true);
+    }
 });
 
 it('GET public/reviews en modo widget devuelve reseñas externas de plataformas conectadas con atribución', function () {

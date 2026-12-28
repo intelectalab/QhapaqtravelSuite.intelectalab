@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Booking\Support\PassengerDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ it('Operaciones sube y reemplaza el archivo de un documento y lo deja por valida
     $row = rowOf('ops_travel_doc_items', $item->id, column: 'id');
     expect($row->status)->toBe('recibido')
         ->and($row->file_name)->toBe('pasaporte.pdf')
-        ->and($row->doc_number)->toBe('PA9981')
+        ->and(PassengerDocument::open($row->doc_number))->toBe('PA9981')
         ->and($row->file_id)->not->toBeNull()
         ->and(docAudit(['entity' => 'Documento de viaje', 'action' => 'cargar']))->toBeTrue();
 

@@ -328,7 +328,7 @@ final class PassengerTrip
         return DB::table('ops_travel_doc_items as i')->join('booking_passengers as p', 'p.id', '=', 'i.passenger_id')
             ->where('i.reservation_id', $reservation->id)->where('i.doc_type', $type)->orderBy('p.seq')
             ->get(['p.full_name', 'i.status', 'i.doc_number', 'i.expiry_date', 'i.note'])
-            ->map(fn (stdClass $row): array => ['passenger' => $row->full_name, 'status' => $row->status, 'number' => $row->doc_number, 'expires_on' => $row->expiry_date, 'note' => $row->note])->values()->all();
+            ->map(fn (stdClass $row): array => ['passenger' => $row->full_name, 'status' => $row->status, 'number' => PassengerDocument::open($row->doc_number), 'expires_on' => $row->expiry_date, 'note' => $row->note])->values()->all();
     }
 
     private function passports(stdClass $reservation): array

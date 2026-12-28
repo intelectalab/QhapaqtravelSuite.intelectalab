@@ -7,7 +7,7 @@ if [ -f "$SITIO_CONF" ]; then
   . "$SITIO_CONF"
   set +a
 fi
-DOMINIO="${KIPU_DOMINIO:-kipucontrol.intelectalab.com}"
+DOMINIO="${KIPU_DOMINIO:-kipucontrol.com}"
 ANTIVIRUS="${KIPU_ANTIVIRUS:-si}"
 MEMORIA_NODE="${KIPU_MEMORIA_NODE:-3072}"
 APP_DIR="${KIPU_APP_DIR:-/var/www/kipucontrol}"

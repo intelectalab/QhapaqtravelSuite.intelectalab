@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Integrations\Fake\FakeMalwareScanner;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,8 @@ it('DOC-11 §4.4: el cliente ve sus documentos de viaje y sube uno desde el port
     $row = withinTenant(tenantA(), fn () => DB::table('ops_travel_doc_items')->where('passenger_id', $passenger)->where('doc_type', $type)->first());
     expect($row->status)->toBe('recibido')
         ->and($row->uploaded_by_type)->toBe('client')
-        ->and($row->doc_number)->toBe('PA77120')
+        ->and(PassengerDocument::sealed((string) $row->doc_number))->toBeTrue()
+        ->and(PassengerDocument::open($row->doc_number))->toBe('PA77120')
         ->and(withinTenant(tenantA(), fn () => DB::table('sys_documents')->where('id', $row->file_id)->value('storage_path')))->toStartWith('tenants/')
         ->and(withinTenant(tenantA(), fn () => DB::table('audit_events')->where('entity', 'Documento de viaje')->where('action', 'cargar')->where('after_value', 'like', '%desde el portal%')->exists()))->toBeTrue();
 

@@ -27,11 +27,22 @@ final class SignupState
         $tenant = ($lock ? $query->lock('for no key update') : $query)->first();
         $signup = $tenant ? (array) (json_decode((string) $tenant->settings, true)['signup'] ?? []) : [];
 
-        if ($tenant === null || ! hash_equals((string) ($signup['token_hash'] ?? ''), hash('sha256', $token))) {
+        if ($tenant === null || ! self::opens($tenant, $signup, $token)) {
             throw ApiException::notFound('El enlace del alta no es válido o ya venció.');
         }
 
         return [$tenant, $signup];
+    }
+
+    public static function recoveryToken(string $tenantId, string $tenantCode, array $signup): string
+    {
+        return $tenantCode.'.'.substr(hash_hmac('sha256', "retomar-alta|{$tenantId}|".($signup['created_at'] ?? ''), (string) config('app.key')), 0, 48);
+    }
+
+    private static function opens(object $tenant, array $signup, string $token): bool
+    {
+        return hash_equals((string) ($signup['token_hash'] ?? ''), hash('sha256', $token))
+            || (isset($signup['recovery']) && hash_equals(self::recoveryToken((string) $tenant->id, (string) $tenant->code, $signup), $token));
     }
 
     public static function effective(array $signup): string

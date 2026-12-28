@@ -6,6 +6,7 @@ namespace App\Domain\Site\Support;
 
 use App\Domain\Booking\Rules\RuleResolver;
 use App\Domain\Catalog\Support\CancellationTiers;
+use App\Domain\Finance\Actions\CardSurcharges;
 use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Money\Decimal;
 use Brick\Math\BigDecimal;
@@ -135,6 +136,9 @@ final class CheckoutTerms
             $hours = $this->payLaterHours();
             $modes[] = ['value' => self::PAY_LATER, 'label' => 'Reservar ahora, pagar después', 'amount' => '0.00', 'balance' => (string) $total, 'pct' => 0, 'hold_hours' => $hours, 'hold_until' => Carbon::now()->addHours($hours)->toIso8601String()];
         }
+
+        $surcharges = app(CardSurcharges::class);
+        $modes = array_map(fn (array $mode): array => [...$mode, 'card_surcharge' => $surcharges->breakdown($mode['amount'], $currency)], $modes);
 
         return [
             'currency' => $currency,

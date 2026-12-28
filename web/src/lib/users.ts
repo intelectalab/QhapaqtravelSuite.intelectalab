@@ -67,3 +67,20 @@ export interface SedesData {
   managers: { id: string; name: string }[];
   limit: number | null;
 }
+
+export type AccessRequestStatus = "pendiente" | "atendida" | "rechazada";
+
+export interface AccessRequest {
+  id: string;
+  path: string;
+  permissions: string[];
+  status: AccessRequestStatus;
+  status_label: string;
+  requested_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  note: string | null;
+  user: { code: string; name: string; email: string; active: boolean; role: string | null };
+  has_access: boolean;
+  roles: { code: string; name: string; screens: number }[];
+}

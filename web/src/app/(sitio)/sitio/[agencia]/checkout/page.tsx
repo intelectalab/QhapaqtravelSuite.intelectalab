@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/sitio/[agencia]/c
 export default async function CheckoutPage({ params, searchParams }: PageProps<"/sitio/[agencia]/checkout">) {
   const [{ agencia }, { modo }] = await Promise.all([params, searchParams]);
   const [cart, base, terms, profile, me] = await Promise.all([getSiteCart(agencia), siteBase(agencia), getCheckoutTerms(agencia), getSiteProfile(agencia), accountToken(agencia).then((token) => (token ? accountFetch<AccountMe>(agencia, "/me") : null))]);
-  if (cart.items.length === 0 || cart.items.some((item) => item.quote === null) || terms === null) redirect(siteHref(base, "/carrito"));
+  if (!cart || cart.items.length === 0 || cart.items.some((item) => item.quote === null) || terms === null) redirect(siteHref(base, "/carrito"));
   const account = me?.ok ? me.data : null;
   const [site, locale] = await Promise.all([getSiteText(agencia), siteLocale()]);
   const t = site.checkout;

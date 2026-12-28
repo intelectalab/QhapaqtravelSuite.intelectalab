@@ -122,7 +122,7 @@ function PendingByGuide({ rows, today }: { rows: CashAdvanceRow[]; today: string
   );
 }
 
-export function CashAdvancesTable({ data, today }: { data: CashAdvanceList; today: string }) {
+export function CashAdvancesTable({ data, today, initialSearch }: { data: CashAdvanceList; today: string; initialSearch?: string }) {
   const columns: Column<CashAdvanceRow>[] = [
     {
       id: "advance",
@@ -200,6 +200,7 @@ export function CashAdvancesTable({ data, today }: { data: CashAdvanceList; toda
   return (
     <DataTable
       screen="operaciones-viaticos"
+      initialSearch={initialSearch}
       rows={data.items}
       columns={columns}
       getKey={(row) => row.id}

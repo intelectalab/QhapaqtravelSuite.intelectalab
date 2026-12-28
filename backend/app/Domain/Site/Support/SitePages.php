@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Site\Support;
 
+use App\Domain\Catalog\Support\RateCurrencyPrices;
 use App\Domain\Channels\Support\OwnReviewSettings;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Carbon;
@@ -24,10 +25,13 @@ final class SitePages
 
     private readonly SiteAvailability $availability;
 
+    private array $overrides = [];
+
     public function __construct(
         private readonly SiteCatalog $catalog,
         private readonly SiteProfile $profile,
         private readonly SiteBooking $booking,
+        private readonly SiteCurrency $currency,
     ) {
         $this->pricing = $catalog->pricing();
         $this->availability = $catalog->availability();
@@ -187,11 +191,21 @@ final class SitePages
         return collect($found)->sortBy('date')->values()->all();
     }
 
-    public function product(string $slug, int $pax): array
+    public function product(string $slug, int $pax, ?string $currency = null): array
     {
         $product = $this->catalog->product($slug);
         $today = $this->catalog->today();
         $card = $this->catalog->card($product);
+
+        if ($currency !== null && $card['from_date'] !== null) {
+            $price = $this->availability->day($product, $card['from_date'], 1, $today)['price'];
+            $card['from_local'] = collect(RateCurrencyPrices::PAYABLE)->mapWithKeys(function (string $code) use ($product, $card, $price): array {
+                $local = $this->localPrice($product, $card['from_date'], $price, $code);
+
+                return [$code => ['amount' => $local['adult'], 'currency' => $local['currency'], 'list' => $local['list']]];
+            })->all();
+        }
+
         $destination = $this->catalog->destinationFor($product);
         $start = $card['first_date'] ? Carbon::parse($card['first_date']) : $today;
         $policy = DB::table('catalog_product_policies')->where('product_id', $product->id)->first();
@@ -205,10 +219,11 @@ final class SitePages
 
         $departures = $this->availability->departures($product->id)
             ->filter(fn (stdClass $d): bool => $d->departure_date >= $today->toDateString() && $d->status !== 'cancelada')
-            ->map(function (stdClass $d) use ($product, $today): array {
+            ->map(function (stdClass $d) use ($product, $today, $currency): array {
                 $day = $this->availability->day($product, $d->departure_date, 1, $today);
+                $local = $currency === null ? null : $this->localPrice($product, $d->departure_date, $day['price'], $currency);
 
-                return $this->availability->departure($d, $product) + ['price' => $day['price'] ? ['amount' => $day['price']['adult'], 'currency' => $day['price']['currency']] : null, 'bookable' => $this->availability->sellable($day)];
+                return $this->availability->departure($d, $product) + ['price_local' => $local === null ? null : ['amount' => $local['adult'], 'currency' => $local['currency']], 'price' => $day['price'] ? ['amount' => $day['price']['adult'], 'currency' => $day['price']['currency']] : null, 'bookable' => $this->availability->sellable($day)];
             })
             ->filter(fn (array $d): bool => $d['bookable'])
             ->take(8)
@@ -247,16 +262,16 @@ final class SitePages
                 ...($destination ? json_decode((string) $destination->faqs, true) ?: [] : []),
             ],
             'departures' => $departures->all(),
-            'calendar' => [$this->month($product, $start->format('Y-m'), $pax), $this->month($product, $start->copy()->startOfMonth()->addMonth()->format('Y-m'), $pax)],
+            'calendar' => [$this->month($product, $start->format('Y-m'), $pax, $currency), $this->month($product, $start->copy()->startOfMonth()->addMonth()->format('Y-m'), $pax, $currency)],
             'ranges' => $this->availability->rangesSummary($product->id),
             'reviews' => $this->reviews([$product->id], 6),
             'related' => $relatedProducts->unique('id')->take(3)->map(fn (stdClass $p): array => $this->catalog->card($p))->values()->all(),
         ];
     }
 
-    public function calendar(string $slug, string $month, int $pax): array
+    public function calendar(string $slug, string $month, int $pax, ?string $currency = null): array
     {
-        return $this->month($this->catalog->product($slug), $month, $pax);
+        return $this->month($this->catalog->product($slug), $month, $pax, $currency);
     }
 
     public function availability(string $slug, string $month, int $pax): array
@@ -357,7 +372,19 @@ final class SitePages
         return collect($this->profile->show()['sedes'])->map(fn (array $s): array => ['value' => $s['id'], 'label' => $s['name']])->all();
     }
 
-    private function month(stdClass $product, string $month, int $pax): array
+    private function localPrice(stdClass $product, string $date, ?array $price, ?string $currency): ?array
+    {
+        if ($price === null || $currency === null) {
+            return $price;
+        }
+
+        $key = "{$product->id}|{$price['rate_id']}|{$currency}";
+        $this->overrides[$key] ??= [$this->currency->override((string) $product->id, (string) $price['rate_id'], (string) $price['currency'], $currency)];
+
+        return $this->currency->dayPrice($price, (string) $product->id, $date, $this->overrides[$key][0], $this->pricing);
+    }
+
+    private function month(stdClass $product, string $month, int $pax, ?string $currency = null): array
     {
         if (! preg_match('/^\d{4}-\d{2}$/', $month)) {
             throw ApiException::unprocessable('VALIDATION_ERROR', 'El mes no es válido.');
@@ -369,6 +396,7 @@ final class SitePages
 
         for ($date = $first->copy(); $date->month === $first->month; $date->addDay()) {
             $day = $this->availability->day($product, $date->toDateString(), $pax, $today);
+            $day['price'] = $this->localPrice($product, $date->toDateString(), $day['price'], $currency);
             $days[] = [
                 'date' => $day['date'],
                 'status' => $day['status'],

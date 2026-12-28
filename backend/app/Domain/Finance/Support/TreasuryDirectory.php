@@ -7,6 +7,7 @@ namespace App\Domain\Finance\Support;
 use App\Domain\Finance\Actions\TreasuryMovementWorkflow;
 use App\Domain\Finance\Actions\TreasuryOperations;
 use App\Domain\Iam\Models\User;
+use App\Domain\Operations\Support\CashAdvanceDirectory;
 use App\Domain\Shared\Money\Decimal;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Brick\Math\BigDecimal;
@@ -102,6 +103,7 @@ final class TreasuryDirectory
                 ->orderByDesc('r.requested_at')->get(['r.code', 'r.amount', 'r.status', 'r.requested_at', 'r.requested_by as requested_by_id', 'r.note', 'r.reject_reason', 'a.code as account_code', 'a.name as account', 'u.name as requested_by'])
                 ->map(fn (object $row): array => ['code' => $row->code, 'amount' => (float) $row->amount, 'status' => $row->status, 'status_label' => self::REPLENISHMENT[$row->status] ?? $row->status, 'requested_at' => $row->requested_at, 'note' => $row->note, 'reject_reason' => $row->reject_reason, 'account' => $row->account, 'account_code' => $row->account_code, 'requested_by' => $row->requested_by, 'requested_by_id' => $row->requested_by_id]),
             'counts' => $this->counts(),
+            'guide_advances' => app(CashAdvanceDirectory::class)->pendingByGuide()->map(fn (array $row): array => [...$row, 'pending_pen' => $this->money->pen($row['pending'], $row['currency']), 'overdue' => $row['oldest'] < $this->money->today()]),
             'alerts' => $this->alerts($accounts),
             'options' => [
                 'sedes' => DB::table('iam_sedes')->orderBy('name')->get(['id as value', 'name as label']),

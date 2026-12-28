@@ -6,6 +6,7 @@ namespace App\Domain\Operations\Actions;
 
 use App\Domain\Admin\Support\EmailNotifications;
 use App\Domain\Admin\Support\StaffNotices;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Crm\Support\PortalAccessDirectory;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Support\AttachmentGuard;
@@ -69,7 +70,7 @@ final class TravelDocWorkflow
 
         DB::table('ops_travel_doc_items')->where('id', $item->id)->update([
             'status' => 'completo',
-            'doc_number' => $data['doc_number'] ?? $item->doc_number,
+            'doc_number' => PassengerDocument::seal($data['doc_number'] ?? $item->doc_number, false),
             'expiry_date' => $expiry,
             'observation' => null,
             'validated_by' => $actor->getKey(),
@@ -151,7 +152,7 @@ final class TravelDocWorkflow
                     'file_id' => $id,
                     'file_name' => $name,
                     'uploaded_by_type' => $source,
-                    'doc_number' => filled($data['doc_number'] ?? null) ? $data['doc_number'] : $item->doc_number,
+                    'doc_number' => PassengerDocument::seal(filled($data['doc_number'] ?? null) ? $data['doc_number'] : $item->doc_number, false),
                     'expiry_date' => filled($data['expiry_date'] ?? null) ? $data['expiry_date'] : $item->expiry_date,
                     'note' => filled($data['note'] ?? null) ? $data['note'] : $item->note,
                     'observation' => null,
@@ -311,8 +312,10 @@ final class TravelDocWorkflow
             throw ApiException::notFound('El documento no existe.');
         }
 
-        return DB::table('ops_travel_doc_items as i')->join('booking_reservations as r', 'r.id', '=', 'i.reservation_id')->join('booking_passengers as p', 'p.id', '=', 'i.passenger_id')
+        $item = DB::table('ops_travel_doc_items as i')->join('booking_reservations as r', 'r.id', '=', 'i.reservation_id')->join('booking_passengers as p', 'p.id', '=', 'i.passenger_id')
             ->where('r.code', $reservation)->where('i.passenger_id', $passenger)->where('i.doc_type', $type)
             ->first(['i.*', 'r.code as reservation_code', 'r.travel_from', 'r.travel_to', 'p.full_name', 'p.nationality', 'p.pax_type', 'p.birth_date']) ?? throw ApiException::notFound('El documento no existe.');
+
+        return PassengerDocument::openRow($item);
     }
 }

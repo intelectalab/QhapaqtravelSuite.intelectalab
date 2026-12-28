@@ -12,7 +12,7 @@ final class PassengerDocument
 {
     public const PREFIX = 'kc1:';
 
-    public static function seal(mixed $number): ?string
+    public static function seal(mixed $number, bool $upper = true): ?string
     {
         $number = trim((string) $number);
 
@@ -20,7 +20,7 @@ final class PassengerDocument
             return null;
         }
 
-        return self::sealed($number) ? $number : self::PREFIX.Crypt::encryptString(Str::upper($number));
+        return self::sealed($number) ? $number : self::PREFIX.Crypt::encryptString($upper ? Str::upper($number) : $number);
     }
 
     public static function open(mixed $stored): ?string
@@ -40,6 +40,13 @@ final class PassengerDocument
         } catch (DecryptException) {
             return null;
         }
+    }
+
+    public static function fingerprint(string $tenantId, ?string $type, mixed $stored): ?string
+    {
+        $number = self::open($stored);
+
+        return $number === null ? null : hash_hmac('sha256', implode('|', [$tenantId, Str::upper((string) $type), Str::upper($number)]), (string) config('app.key'));
     }
 
     public static function sealed(string $value): bool

@@ -65,6 +65,18 @@ it('incidencia 21: Finanzas entrega un viático al guía y sale de la cuenta com
         ->and(collect($list['pending_by_guide'])->firstWhere('guide_id', $fixture->guide_id)['pending'])->toEqual(300);
 });
 
+it('incidencia 21: Tesorería muestra lo que cada guía tiene por rendir y deja de mostrarlo al cerrar', function () {
+    $fixture = f4oGuideOrder();
+    actingAsSeed('U07');
+    $advance = f4oDeliver($fixture);
+    $mine = fn (): ?array => collect($this->getJson('/api/v1/treasury/accounts')->assertOk()->json('data.guide_advances'))->firstWhere('guide_id', $fixture->guide_id);
+
+    expect($mine())->toMatchArray(['delivered' => 300, 'spent' => 0, 'pending' => 300, 'pending_pen' => 300, 'advances' => 1]);
+
+    withinTenant(tenantA(), fn () => DB::table('ops_cash_advances')->where('id', $advance['id'])->update(['status' => 'rendido', 'settled_at' => now()]));
+    expect($mine())->toBeNull();
+});
+
 it('incidencia 21: el anticipo que supera el tope del costo previsto pide confirmar el aviso', function () {
     $fixture = f4oGuideOrder();
     actingAsSeed('U07');

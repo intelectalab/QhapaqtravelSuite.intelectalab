@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Integrations\Mail\AgencyMailer;
+use App\Domain\Integrations\Mail\MailFrame;
 use App\Domain\Integrations\Mail\MailHeaders;
 use App\Domain\Marketing\Support\CampaignTracking;
 use App\Domain\Platform\Support\MailSenderName;
@@ -33,6 +34,7 @@ final class SendPlainMail implements ShouldBeEncrypted, ShouldQueue
         public readonly ?string $replyTo = null,
         public readonly ?string $agencyName = null,
         public readonly ?string $unsubscribe = null,
+        public readonly ?string $agencyId = null,
     ) {
         $this->onQueue('notifications');
     }
@@ -45,7 +47,7 @@ final class SendPlainMail implements ShouldBeEncrypted, ShouldQueue
     public function handle(AgencyMailer $agency): void
     {
         if ($this->sender !== null) {
-            $agency->deliver($this->sender, $this->to, $this->name, $this->subject, $this->body);
+            $agency->deliver($this->sender, $this->to, $this->name, $this->subject, $this->body, agencyId: $this->agencyId);
 
             return;
         }
@@ -64,6 +66,10 @@ final class SendPlainMail implements ShouldBeEncrypted, ShouldQueue
 
             if ($this->agencyName !== null && trim($this->agencyName) !== '') {
                 $message->getSymfonyMessage()->getHeaders()->addTextHeader(MailSenderName::HEADER, trim($this->agencyName));
+
+                if ($this->agencyId !== null) {
+                    $message->getSymfonyMessage()->getHeaders()->addTextHeader(MailFrame::HEADER, $this->agencyId);
+                }
             }
         });
     }

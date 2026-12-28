@@ -59,7 +59,7 @@ final class WidgetHandoffs
         $adults = (int) $data['adults'];
         $children = (int) ($data['children'] ?? 0);
         $infants = (int) ($data['infants'] ?? 0);
-        $quote = $this->quotes->quote($product, $data['date'], $adults, $children, $infants, null, SiteBooking::extrasFrom($data), true, $data['payment_mode'] ?? null);
+        $quote = $this->quotes->quote($product, $data['date'], $adults, $children, $infants, null, SiteBooking::extrasFrom($data), true, $data['payment_mode'] ?? null, null, $data['currency'] ?? null);
         $extras = $quote['extras'];
         $code = $this->codes->next('channel_widget_handoffs', 'WHO-', 6);
         $expires = Carbon::now()->addHours((int) config('widget.handoff_hours', 24));
@@ -112,8 +112,9 @@ final class WidgetHandoffs
 
             $pax = (array) json_decode((string) $handoff->pax, true);
             $slug = (string) DB::table('catalog_products')->where('id', $handoff->product_id)->value('slug');
-            $extras = (array) (json_decode((string) $handoff->quote_snapshot, true)['extras'] ?? []);
-            $cart = $this->carts->add($token, ['product' => $slug, 'date' => $handoff->service_date, 'adults' => (int) ($pax['adt'] ?? 1), 'children' => (int) ($pax['chd'] ?? 0), 'infants' => (int) ($pax['inf'] ?? 0), 'source' => 'widget', 'attribution' => Attribution::decode($handoff->attribution ?? null), ...SiteBooking::extrasFrom($extras)]);
+            $snapshot = (array) json_decode((string) $handoff->quote_snapshot, true);
+            $extras = (array) ($snapshot['extras'] ?? []);
+            $cart = $this->carts->add($token, ['product' => $slug, 'date' => $handoff->service_date, 'adults' => (int) ($pax['adt'] ?? 1), 'children' => (int) ($pax['chd'] ?? 0), 'infants' => (int) ($pax['inf'] ?? 0), 'source' => 'widget', 'currency' => $snapshot['currency'] ?? null, 'attribution' => Attribution::decode($handoff->attribution ?? null), ...SiteBooking::extrasFrom($extras)]);
             $cartId = $this->carts->find((string) $cart['token'])?->id;
 
             DB::table('channel_widget_handoffs')->where('id', $handoff->id)->update(['status' => 'en_carrito', 'cart_id' => $cartId, 'updated_at' => now()]);

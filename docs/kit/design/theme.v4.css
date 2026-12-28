@@ -33,6 +33,8 @@
   --color-violet: var(--violet);
   --color-violet-soft: var(--violet-soft);
   --color-mute-soft: var(--mute-soft);
+  --color-action: var(--action);
+  --color-action-fg: var(--action-fg);
   --color-cyan: var(--cyan);
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 16px;

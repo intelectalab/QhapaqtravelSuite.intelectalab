@@ -13,7 +13,7 @@ import { listingQuery, NO_EXTRAS, type BookingConfig, type BookingExtras, type C
 import { QuoteLines, TripCategories } from "./QuoteLines";
 import { Stepper } from "./SearchBar";
 import { useSite } from "./SiteContext";
-import { Referential } from "./SiteMoney";
+import { Referential, useLocalCurrency } from "./SiteMoney";
 
 interface Pax {
   adults: number;
@@ -69,6 +69,11 @@ function compactMoney(amount: number, currency: string | null): string {
   return `${symbol}${amount >= 1000 ? `${(amount / 1000).toFixed(1)}k` : Math.round(amount)}`;
 }
 
+export function fromPrice(product: Pick<ProductDetail["product"], "from" | "from_local" | "list">, currency: string | undefined): { amount: number; currency: string; list: number | null } | null {
+  const local = currency ? product.from_local?.[currency] : undefined;
+  return local ?? (product.from ? { ...product.from, list: product.list } : null);
+}
+
 function shiftMonth(month: string, delta: number): string {
   const [year, m] = month.split("-").map(Number);
   const date = new Date(Date.UTC(year, m - 1 + delta, 1));
@@ -106,22 +111,24 @@ export function AvailabilityCalendar() {
   const [index, setIndex] = useState(0);
   const [loading, startLoading] = useTransition();
   const [notice, setNotice] = useState<string | null>(null);
+  const currency = useLocalCurrency();
   const seats = Math.min(CALENDAR_MAX_SEATS, Math.max(1, pax.adults + pax.children));
-  const lastSeats = useRef(seats);
+  const wanted = `${seats}|${currency ?? ""}`;
+  const lastWanted = useRef(wanted);
 
   useEffect(() => {
-    if (lastSeats.current === seats) return;
+    if (lastWanted.current === wanted) return;
     const timer = setTimeout(() => {
-      lastSeats.current = seats;
+      lastWanted.current = wanted;
       setNotice(null);
       startLoading(async () => {
-        const loaded = await Promise.all(months.map((month) => loadMonth(agencia, slug, month.month, seats)));
-        if (lastSeats.current !== seats) return;
+        const loaded = await Promise.all(months.map((month) => loadMonth(agencia, slug, month.month, seats, currency)));
+        if (lastWanted.current !== wanted) return;
         setMonths(loaded.map((month, i) => month ?? months[i]));
       });
     }, QUOTE_DELAY);
     return () => clearTimeout(timer);
-  }, [seats, agencia, slug, months, setMonths]);
+  }, [wanted, seats, currency, agencia, slug, months, setMonths]);
 
   const visible = months.slice(index, index + 2);
   const go = (delta: number) => {
@@ -132,7 +139,7 @@ export function AvailabilityCalendar() {
       return;
     }
     startLoading(async () => {
-      const next = await loadMonth(agencia, slug, shiftMonth(months[months.length - 1].month, 1), seats);
+      const next = await loadMonth(agencia, slug, shiftMonth(months[months.length - 1].month, 1), seats, currency);
       if (next) {
         setMonths([...months, next]);
         setIndex(target);
@@ -255,8 +262,7 @@ function MonthGrid({ month, selected, onSelect }: { month: CalendarMonth; select
               className={cn(
                 "relative flex h-[50px] flex-col items-center justify-center rounded-xl border text-[12.5px] transition",
                 "before:absolute before:left-1/2 before:top-1 before:h-1 before:w-1 before:-translate-x-1/2 before:rounded-full",
-                day.sellable ? cn("border-line bg-surface hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_8px_16px_-12px_var(--accent)]", LEVEL_RING[level]) : "cursor-not-allowed border-transparent bg-surface-2/60 text-fg-3/60 line-through decoration-fg-3/30",
-                active && "border-accent bg-accent text-white hover:border-accent",
+                day.sellable ? cn(active ? "border-accent bg-accent text-white" : "border-line bg-surface", "hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_8px_16px_-12px_var(--accent)]", LEVEL_RING[level]) : "cursor-not-allowed border-transparent bg-surface-2/60 text-fg-3/60 line-through decoration-fg-3/30",
               )}
             >
               <b className="font-semibold leading-none">{Number(day.date.slice(8))}</b>
@@ -300,14 +306,15 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
   const ages = product.pax_rules ?? { adult_min_age: 12, child_min_age: Math.max(2, product.ages.min), child_max_age: 11, infant_max_age: 1, infant_pays: false };
   const ratio = product.pax_rules?.children_ratio ?? null;
 
-  const choice = JSON.stringify([date, pax, appliedPromo, extras, mode]);
+  const currency = useLocalCurrency();
+  const choice = JSON.stringify([date, pax, appliedPromo, extras, mode, currency]);
 
   useEffect(() => {
     if (!date) return;
     const ticket = ++latestQuote.current;
     const timer = setTimeout(() => {
       startQuote(async () => {
-        const result = await quoteProduct(agencia, slug, { date, ...pax, promo: appliedPromo || undefined, extras, payment_mode: mode ?? undefined }).catch(() => ({ quote: null, error: t.booking.blocked.retry, paxErrors: [] }));
+        const result = await quoteProduct(agencia, slug, { date, ...pax, promo: appliedPromo || undefined, extras, payment_mode: mode ?? undefined, currency }).catch(() => ({ quote: null, error: t.booking.blocked.retry, paxErrors: [] }));
         if (ticket !== latestQuote.current) return;
         setQuote(result.quote);
         setQuotedFor(choice);
@@ -317,7 +324,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
       });
     }, QUOTE_DELAY);
     return () => clearTimeout(timer);
-  }, [agencia, slug, date, pax, appliedPromo, extras, mode, choice, onQuote, t.booking.blocked.retry]);
+  }, [agencia, slug, date, pax, appliedPromo, extras, mode, currency, choice, onQuote, t.booking.blocked.retry]);
 
   const toggleLine = (line: QuoteLine) => setExtras({ ...extras, removed: line.removed ? extras.removed.filter((key) => key !== line.key) : [...extras.removed, line.key] });
 
@@ -345,8 +352,9 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
   const settled = quotedFor === choice;
   const blocked = adding || quoting || !settled || !date ? null : seats === 0 ? t.booking.blocked.travelers : day && !day.sellable ? (SOLD_OUT.includes(day.status) ? t.booking.blocked.seats(day.spots ?? 0, seats) : t.booking.blocked.day(day.label)) : error ? t.booking.blocked.review : !current ? t.booking.blocked.retry : null;
 
-  const listPrice = day?.sellable ? day.list : product.list;
-  const listCurrency = day?.sellable ? (day.currency ?? "PEN") : (product.from?.currency ?? "PEN");
+  const from = fromPrice(product, currency);
+  const listPrice = day?.sellable ? day.list : (from?.list ?? null);
+  const listCurrency = day?.sellable ? (day.currency ?? "PEN") : (from?.currency ?? "PEN");
 
   return (
     <div id="reservar" className="rounded-card border border-line bg-surface p-5 shadow-[0_24px_50px_-30px_rgb(14_17_32/0.45)]">
@@ -354,7 +362,7 @@ export function BookingPanel({ promoHint, onReserve, reserveLabel, onQuote }: { 
         <span>
           <span className="block text-[11.5px] font-medium text-fg-3">{day?.sellable ? t.booking.dayPrice : t.common.from}</span>
           <span className="flex flex-wrap items-baseline gap-x-2">
-            <b className="text-[26px] font-bold tracking-tight text-fg">{day?.sellable && day.price !== null ? formatMoney(day.price, day.currency ?? "PEN") : product.from ? formatMoney(product.from.amount, product.from.currency) : "—"}</b>
+            <b className="text-[26px] font-bold tracking-tight text-fg">{day?.sellable && day.price !== null ? formatMoney(day.price, day.currency ?? "PEN") : from ? formatMoney(from.amount, from.currency) : "—"}</b>
             {listPrice ? <s data-testid="site-list-price" className="text-[14px] text-fg-3">{formatMoney(listPrice, listCurrency)}</s> : null}
           </span>
         </span>
@@ -522,7 +530,8 @@ export function MobileBookingBar() {
   const { t, dateLocale } = useSite();
   const { product, date, days } = useBooking();
   const day = date ? days.get(date) : undefined;
-  const price = day?.sellable && day.price !== null ? formatMoney(day.price, day.currency ?? "PEN") : product.from ? formatMoney(product.from.amount, product.from.currency) : null;
+  const from = fromPrice(product, useLocalCurrency());
+  const price = day?.sellable && day.price !== null ? formatMoney(day.price, day.currency ?? "PEN") : from ? formatMoney(from.amount, from.currency) : null;
   const bar = useRef<HTMLDivElement>(null);
   useBottomInset(bar, BOTTOM_BAR_INSET);
   return (

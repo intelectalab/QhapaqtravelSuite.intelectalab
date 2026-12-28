@@ -104,6 +104,12 @@ final class UserAdmin
         });
     }
 
+    public function changeRole(string $code, string $role, User $actor): void
+    {
+        $user = $this->user($code);
+        $this->update($code, ['name' => $user->name, 'phone' => $user->phone, 'sede_id' => $user->sede_id, 'role' => $role], $actor);
+    }
+
     public function deactivate(string $code, string $reason, User $actor): array
     {
         $user = $this->user($code);

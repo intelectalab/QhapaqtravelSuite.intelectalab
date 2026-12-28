@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: product.name, template: `%s · ${product.name}` },
     description: "Gestión integral para agencias de viajes y operadores turísticos.",
     applicationName: product.name,
-    icons: { icon: { url: logoIcon(logo), type: "image/svg+xml" } },
+    icons: { icon: [{ url: logoIcon(logo), type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "16x16 32x32 48x48" }], apple: "/marca/apple-icon.png" },
   };
 }
 

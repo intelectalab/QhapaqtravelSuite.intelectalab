@@ -1,5 +1,6 @@
 import "server-only";
 import { sessionToken } from "./session";
+import { visitorHeaders } from "./visitor";
 
 const API_URL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -32,7 +33,7 @@ export async function proxyPdf(path: string, init: PdfInit = {}): Promise<Respon
 
   const upstream = await fetch(`${API_URL}${path}`, {
     method: init.method ?? "GET",
-    headers: { Accept: "application/pdf", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.method === "POST" ? { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() } : {}), ...init.headers },
+    headers: { Accept: "application/pdf", ...(await visitorHeaders()), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.method === "POST" ? { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() } : {}), ...init.headers },
     ...(init.method === "POST" ? { body: "{}" } : {}),
     cache: "no-store",
   }).catch(() => null);

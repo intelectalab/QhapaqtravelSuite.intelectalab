@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Corporate\Support;
 
 use App\Domain\Admin\Support\PgArray;
+use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Crm\Support\Portfolio;
 use App\Domain\Iam\Models\User;
 use App\Domain\Shared\Errors\ApiException;
@@ -205,7 +206,7 @@ final class CorporateDirectory
             'full_name' => (string) $row->full_name,
             'email' => $row->email,
             'doc_type' => $row->doc_type,
-            'doc_number' => $row->doc_number,
+            'doc_number' => PassengerDocument::open($row->doc_number),
             'employee_code' => $row->employee_code,
             'cost_center' => $row->cost_center_id ? ($centers[$row->cost_center_id] ?? null) : null,
             'cost_center_id' => $row->cost_center_id,
@@ -257,7 +258,7 @@ final class CorporateDirectory
     {
         $row = Str::isUuid($id) ? DB::table('crm_corporate_travelers')->where('account_id', $account->id)->where('id', $id)->first() : null;
 
-        return $row ?? throw ApiException::notFound('No encontramos ese viajero en la cuenta corporativa.');
+        return PassengerDocument::openRow($row ?? throw ApiException::notFound('No encontramos ese viajero en la cuenta corporativa.'));
     }
 
     public function budgetWindow(string $period, CarbonImmutable $today): array

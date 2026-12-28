@@ -4,13 +4,14 @@ import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { AboutData, CheckoutTerms, DestinationCard, DestinationDetail, FormOptions, HomeData, ListingData, ListingKey, OffersData, PostCategory, PostDetail, PostSummary, ProductDetail, SitePage, SiteProfile } from "@/lib/site";
-import { accountCookie, cartCookie, listingQuery, orderCookie, resolvePhotoKeys, SITE_CURRENCY_COOKIE, siteHref, type SiteCart, type SiteOrder } from "@/lib/site";
+import { accountCookie, cartCookie, listingQuery, orderCookie, resolvePhotoKeys, SITE_CURRENCY_COOKIE, siteHref, type SiteCart, type SiteOrder, localCurrency } from "@/lib/site";
 import { REALMS } from "@/lib/realms";
 import { PREVIEW_COOKIE, withTextOverrides, type SitePreview } from "@/lib/site-design";
 import { parseSiteLocale, SITE_LOCALE_COOKIE, siteText, type SiteLocale, type SiteText } from "@/lib/site-i18n";
 import { TEMPLATE_PREVIEW_COOKIE, templatePreviewToken, type PublicSiteTheme } from "@/lib/templatePreview";
 import { SITE_AGENCY_HEADER } from "@/lib/site-host";
 import { apiFetch, tenantSlugFrom } from "./api";
+import { visitorHeaders } from "./visitor";
 
 const SITES_DOMAIN = process.env.NEXT_PUBLIC_APP_DOMAIN ?? "localhost";
 
@@ -33,7 +34,7 @@ export const siteCurrency = cache(async (): Promise<string | null> => {
 
 async function siteHeaders(agencia: string, extra: Record<string, string> = {}): Promise<Record<string, string>> {
   const currency = await siteCurrency();
-  return { "X-Forwarded-Host": `${agencia}.${SITES_DOMAIN}`, "X-Site-Locale": await siteLocale(), ...(currency ? { "X-Site-Currency": currency } : {}), ...extra };
+  return { "X-Forwarded-Host": `${agencia}.${SITES_DOMAIN}`, "X-Site-Locale": await siteLocale(), ...(await visitorHeaders()), ...(currency ? { "X-Site-Currency": currency } : {}), ...extra };
 }
 
 export const siteRequestHeaders = siteHeaders;
@@ -106,7 +107,12 @@ export const getSiteListing = cache(async (agencia: string, params: Partial<Reco
   return { ...(await read<ListingData>(agencia, `/products${listingQuery(params)}`)), invalid: false };
 });
 
-export const getSiteProduct = cache((agencia: string, slug: string, viajeros = 2) => read<ProductDetail>(agencia, `/products/${encodeURIComponent(slug)}?viajeros=${viajeros}`));
+export const getSiteProduct = cache((agencia: string, slug: string, viajeros = 2, currency?: string) => read<ProductDetail>(agencia, `/products/${encodeURIComponent(slug)}?viajeros=${viajeros}${currency ? `&currency=${currency}` : ""}`));
+
+export const getLocalProduct = cache(async (agencia: string, slug: string): Promise<ProductDetail> => {
+  const [profile, chosen] = await Promise.all([getSiteProfile(agencia), siteCurrency()]);
+  return getSiteProduct(agencia, slug, 2, localCurrency(profile.currency, chosen));
+});
 
 export const getSiteFormOptions = cache((agencia: string) => read<FormOptions>(agencia, "/form-options"));
 
@@ -123,16 +129,17 @@ export async function readSite<T>(agencia: string, path: string, extra: Record<s
   return fetchSite<T>(agencia, path, { auth: false, headers: await siteHeaders(agencia, extra) });
 }
 
-export async function getSiteCart(agencia: string): Promise<SiteCart> {
+export async function getSiteCart(agencia: string): Promise<SiteCart | null> {
   const token = (await cookies()).get(cartCookie(agencia))?.value;
   const result = await readSite<SiteCart>(agencia, "/carts/current", cartHeaders(token));
-  return result.ok && result.data ? result.data : { code: null, promo: null, items: [], totals: [], hold_minutes: 30, fx: 0 };
+  return result.ok ? result.data : null;
 }
 
 export async function getCheckoutTerms(agencia: string): Promise<CheckoutTerms | null> {
   const token = (await cookies()).get(cartCookie(agencia))?.value;
   if (!token) return null;
   const result = await sendSite<{ terms: CheckoutTerms }>(agencia, "/checkout/validate", {}, cartHeaders(token));
+  if (result.status === 429 || result.status >= 500) throw new Error(result.error?.message ?? "No pudimos cargar el sitio.");
   return result.ok && result.data ? result.data.terms : null;
 }
 

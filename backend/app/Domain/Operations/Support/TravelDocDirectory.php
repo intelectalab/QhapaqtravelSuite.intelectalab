@@ -365,7 +365,7 @@ final class TravelDocDirectory
                     'label' => self::LABELS[$item->doc_type] ?? $item->doc_type,
                     'status' => $item->state,
                     'lock_version' => (int) $item->lock_version,
-                    'number' => $item->doc_number,
+                    'number' => PassengerDocument::open($item->doc_number),
                     'expiry' => $item->expiry_date,
                     'min_expiry' => $item->min_expiry,
                     'expires_before_return' => $item->state === 'vencido',

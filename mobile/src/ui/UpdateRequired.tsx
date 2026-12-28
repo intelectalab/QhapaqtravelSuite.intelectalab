@@ -1,5 +1,5 @@
 import * as Linking from "expo-linking";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { UpgradeInfo } from "../api/upgrade";
 import { APP_VERSION } from "../config";
@@ -11,9 +11,7 @@ export function UpdateRequired({ info }: { info: UpgradeInfo }) {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.wrap}>
-        <View style={styles.mark}>
-          <Text style={styles.markText}>KC</Text>
-        </View>
+        <Image source={require("../../assets/marca.png")} style={styles.mark} accessibilityLabel="KipuControl" />
         <View style={styles.card}>
           <Text style={styles.title}>Actualiza la app</Text>
           <Text style={styles.body}>{info.message}</Text>
@@ -31,8 +29,7 @@ export function UpdateRequired({ info }: { info: UpgradeInfo }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.side },
   wrap: { flex: 1, justifyContent: "center", padding: space.xl, gap: space.xl },
-  mark: { alignSelf: "center", width: 64, height: 64, borderRadius: 20, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
-  markText: { fontSize: 22, fontWeight: "800", color: colors.accent },
+  mark: { alignSelf: "center", width: 64, height: 64, borderRadius: 20 },
   card: { backgroundColor: colors.surface, borderRadius: 20, padding: space.xl, gap: space.md },
   title: { fontSize: font.title, fontWeight: "800", color: colors.fg },
   body: { fontSize: font.body, color: colors.fg2, lineHeight: 22 },

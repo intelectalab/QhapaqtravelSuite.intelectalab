@@ -12,7 +12,7 @@ interface SiteValue {
   locale: SiteLocale;
   design: SiteDesign | null;
   whatsapp?: string | null;
-  currency?: (SiteCurrencySettings & { selected: string | null }) | null;
+  currency?: (SiteCurrencySettings & { selected: string | null; local?: string }) | null;
 }
 
 const SiteContext = createContext<SiteValue>({ agencia: "", base: "", name: "", locale: "es", design: null });

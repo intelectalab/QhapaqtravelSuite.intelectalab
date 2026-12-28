@@ -23,7 +23,7 @@ final class QueuedMail
         $mailbox = app(AgencyMailbox::class);
         $sender = $mailbox->connection();
 
-        $this->dispatch(new SendPlainMail($to, $name, $subject, $body, $sender, $sender === null ? $mailbox->replyTo() : null, $sender === null ? $mailbox->agencyName() : null));
+        $this->dispatch(new SendPlainMail($to, $name, $subject, $body, $sender, $sender === null ? $mailbox->replyTo() : null, $sender === null ? $mailbox->agencyName() : null, agencyId: app(TenantContext::class)->id()));
 
         return true;
     }

@@ -228,6 +228,7 @@ export interface PublicPayLink {
   client_name: string | null;
   amount: string;
   currency: string;
+  card_surcharge?: { amount: string; total: string } | null;
   methods: PayMethodOption[];
   installments_max: number;
   expires_at: string;

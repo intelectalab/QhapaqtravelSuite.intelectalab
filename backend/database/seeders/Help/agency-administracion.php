@@ -16,6 +16,7 @@ return [
             ['title' => 'Cambiar el correo', 'text' => 'Usa el icono «Cambiar correo» de la fila, escribe el correo nuevo y el motivo. Sus sesiones abiertas se cierran y desde entonces ingresa con el correo nuevo y su misma contraseña. Si todavía no aceptó su invitación, la anterior deja de servir y le llega una nueva al correo nuevo; si ya ingresaba, avisamos al correo anterior y al nuevo. Queda en la auditoría. Tu propio correo lo cambia otro administrador.'],
             ['title' => 'Desactivar o reactivar', 'text' => '«Desactivar» pide un motivo: la persona ya no puede entrar y sus sesiones se cierran, pero su historial se conserva. Si tiene oportunidades abiertas o actividades pendientes, el panel te las muestra para que las reasignes antes. «Reactivar» le devuelve el acceso y vuelve a contar para el límite de usuarios de tu plan.'],
             ['title' => 'Reiniciar la verificación en dos pasos', 'text' => 'Si alguien cambió de teléfono, usa «Reiniciar verificación en dos pasos» y escribe el motivo. Tendrá que configurarla otra vez al entrar, sus sesiones abiertas se cierran y le avisamos por correo.'],
+            ['title' => 'Atender solicitudes de acceso', 'text' => 'Cuando alguien abre una pantalla que su rol no incluye y pulsa «Solicitar acceso», su pedido llega a la campana y a la pestaña «Solicitudes de acceso». «Dar acceso» le asigna un rol que incluye esa pantalla; la lista va del que abre menos pantallas al que abre más. «Rechazar» pide un motivo. En ambos casos la persona recibe la respuesta en su campana y queda en la auditoría.'],
             ['title' => 'Encontrar a alguien', 'text' => 'Las tarjetas Activos internos, Activos de canal, Invitados sin entrar, Sin 2 pasos y Desactivados filtran la tabla. También puedes buscar por nombre, correo o rol, filtrar por Rol y Sede y exportar la lista con «Exportar».'],
         ],
         'faqs' => [
@@ -28,6 +29,25 @@ return [
             ['question' => 'Alguien quedó con la cuenta bloqueada, ¿qué hago?', 'answer' => 'Al quinto intento fallido de contraseña o de código de verificación en 15 minutos, la cuenta se bloquea 15 minutos y el bloqueo queda en Auditoría. Pasado ese tiempo puede volver a entrar. Si olvidó su contraseña, que use «¿Olvidaste tu contraseña?».'],
         ],
         'keywords' => ['invitar', 'usuario', 'contraseña', 'desactivar', 'dos pasos', 'equipo', 'bloqueo', 'intentos'],
+        'roles' => [],
+    ],
+    [
+        'slug' => 'admin-usuarios-solicitudes',
+        'audience' => 'agency',
+        'module' => 'Administración',
+        'screen' => '/admin/usuarios/solicitudes',
+        'title' => 'Solicitudes de acceso',
+        'summary' => 'Los pedidos de tu equipo para entrar a pantallas que su rol no incluye. Aquí das acceso o los rechazas con un motivo.',
+        'steps' => [
+            ['title' => 'Revisar un pedido', 'text' => 'Cada fila muestra quién lo pide, su rol actual y la pantalla que necesita. Las tarjetas Por atender, Atendidas y Rechazadas filtran la lista.'],
+            ['title' => 'Dar acceso', 'text' => 'Pulsa «Dar acceso» y elige el nuevo rol. La lista solo trae los que incluyen esa pantalla, del que abre menos pantallas al que abre más. Confirma con «Dar acceso y avisar».'],
+            ['title' => 'Rechazar', 'text' => 'En los tres puntos de la fila pulsa «Rechazar», escribe el motivo y confirma con «Rechazar y avisar». La persona lo ve en su campana y puede volver a pedirlo.'],
+        ],
+        'faqs' => [
+            ['question' => '¿Dar acceso cambia los permisos del rol?', 'answer' => 'No. Cambia el rol de esa persona. Para que un rol abra más pantallas, edítalo en Roles y permisos.'],
+            ['question' => '¿Queda registro?', 'answer' => 'Sí. La respuesta, quién la dio y el motivo quedan en la auditoría.'],
+        ],
+        'keywords' => ['solicitud', 'acceso', 'permiso', 'rol', 'aprobar', 'rechazar'],
         'roles' => [],
     ],
     [

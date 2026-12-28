@@ -8,6 +8,7 @@ use App\Domain\Booking\Actions\TripBooking;
 use App\Domain\Booking\Support\PassengerDocument;
 use App\Domain\Crm\Support\CodeSequence;
 use App\Domain\Crm\Support\PersonName;
+use App\Domain\Finance\Actions\CardSurcharges;
 use App\Domain\Finance\Events\PaymentApplied;
 use App\Domain\Finance\Support\PaymentFees;
 use App\Domain\Finance\Support\ReceivableLedger;
@@ -53,6 +54,7 @@ final class SiteCheckout
         private readonly WebClients $clients,
         private readonly CardPayments $cards,
         private readonly PaymentFees $fees,
+        private readonly CardSurcharges $surcharges,
     ) {}
 
     public function options(?string $token): array
@@ -248,6 +250,7 @@ final class SiteCheckout
             'balance_due_date' => $order->balance_due_date,
             'pay_later' => DB::table('booking_reservation_web_snapshots')->where('order_code', $order->code)->where('payment_mode', CheckoutTerms::PAY_LATER)->exists(),
             'due' => $this->dueAmount($order),
+            'card_surcharge' => $this->surcharges->breakdown($this->dueAmount($order), (string) $order->currency),
             'methods' => CheckoutTerms::methods((string) $order->currency),
             'gateway' => CheckoutTerms::gateway(),
             'bank_accounts' => CheckoutTerms::bankAccounts(),
@@ -319,7 +322,11 @@ final class SiteCheckout
         $order = $this->authorize($code, $token);
         $this->ensurePayable($order);
 
-        return [...$this->cards->openSession('order', (string) $order->code, $this->dueAmount($order), (string) $order->currency, (string) $order->customer_email, $returnUrl), 'order' => $order->code];
+        $due = $this->dueAmount($order);
+        $surcharge = $this->surcharges->quote($due, (string) $order->currency);
+        $this->cards->rememberIntent('order', (string) $order->code, ['surcharge' => $surcharge]);
+
+        return [...$this->cards->openSession('order', (string) $order->code, CardSurcharges::total($due, $surcharge), (string) $order->currency, (string) $order->customer_email, $returnUrl), 'order' => $order->code, 'surcharge' => $surcharge];
     }
 
     public function settle(string $code, array $card): array
@@ -362,7 +369,10 @@ final class SiteCheckout
         $amount = $this->dueAmount($order);
         $method = $payment['method'];
         CheckoutTerms::assertMethod((string) $method, (string) $order->currency);
-        $card = $method === 'tarjeta' ? ($settled ?? $this->cards->charge('order', (string) $order->code, $amount, (string) $order->currency, (string) $order->customer_email, (string) ($payment['card_token'] ?? ''), $payment['session_id'] ?? null)) : null;
+        $intent = $settled === null ? null : $this->cards->intent('order', (string) $order->code);
+        $surcharge = $method === 'tarjeta' ? ($intent === null ? $this->surcharges->quote($amount, (string) $order->currency) : ($intent['surcharge'] ?? null)) : null;
+        $charged = CardSurcharges::total($amount, $surcharge);
+        $card = $method === 'tarjeta' ? ($settled ?? $this->cards->charge('order', (string) $order->code, $charged, (string) $order->currency, (string) $order->customer_email, (string) ($payment['card_token'] ?? ''), $payment['session_id'] ?? null)) : null;
         $result = $method === 'tarjeta' ? ($card['approved'] ? 'aprobado' : 'rechazado') : 'por_validar';
         $txn = $card['txn'] ?? null;
         $paymentIds = [];
@@ -394,6 +404,16 @@ final class SiteCheckout
                     DB::table('fin_payment_applications')->insert(['payment_id' => $id, 'receivable_id' => $receivable->id, 'amount' => (string) $open, 'applied_at' => now()]);
                 }
             }
+
+            if ($surcharge !== null) {
+                $first = $due->first();
+                $paymentIds[] = $this->surcharges->record((string) $first->reservation_id, (string) Decimal::round2(app(SiteCurrency::class)->convert($surcharge, (string) $order->currency, (string) $first->currency, (string) $order->fx_rate)), trim((string) $first->currency), $txn, "pedido web {$order->code}");
+                DB::table('channel_ecom_orders')->where('id', $order->id)->update(['total' => DB::raw('total + '.Decimal::money($surcharge)), 'updated_at' => now()]);
+            }
+
+            if ($result === 'aprobado') {
+                $this->cards->forgetIntent('order', (string) $order->code);
+            }
         }
 
         DB::table('channel_ecom_payment_attempts')->insert([
@@ -406,7 +426,7 @@ final class SiteCheckout
             'gateway_code' => $card['code'] ?? null,
             'message' => $card['message'] ?? 'Pago informado; lo validamos en un plazo de 4 horas hábiles.',
             'gateway_txn_id' => $txn,
-            'amount' => $amount,
+            'amount' => $charged,
             'currency' => $order->currency,
             'payment_id' => $paymentIds[0] ?? null,
         ]);
@@ -437,7 +457,7 @@ final class SiteCheckout
             DB::table('channel_ecom_orders')->where('id', $order->id)->update(['status' => $result === 'aprobado' ? 'confirmado' : 'pago_por_validar', 'updated_at' => now()]);
         }
 
-        $this->audit->log('Pedido web', $order->code, $result === 'aprobado' ? 'pago_aprobado' : 'pago_por_validar', $order->status, ($balanceOnly ? 'saldo · ' : '').CheckoutTerms::METHODS[$method]." · {$order->currency} {$amount}");
+        $this->audit->log('Pedido web', $order->code, $result === 'aprobado' ? 'pago_aprobado' : 'pago_por_validar', $order->status, ($balanceOnly ? 'saldo · ' : '').CheckoutTerms::METHODS[$method]." · {$order->currency} {$charged}".($surcharge === null ? '' : " (recargo {$surcharge})"));
 
         if ($result === 'por_validar') {
             app(TransferDeadlines::class)->emailPending($order, $method, $amount);

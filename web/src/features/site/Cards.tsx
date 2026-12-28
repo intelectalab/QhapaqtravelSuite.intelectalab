@@ -139,6 +139,7 @@ export function DestinationTile({ destination, base, index = 0, large = false, c
 
 export function DepartureCard({ departure, base, index = 0 }: { departure: Departure; base: string; index?: number }) {
   const { t, dateLocale } = useSite();
+  const price = departure.price_local ?? departure.price;
   const date = new Date(`${departure.date}T12:00:00`);
   const day = new Intl.DateTimeFormat(dateLocale, { day: "2-digit", timeZone: "America/Lima" }).format(date);
   const month = new Intl.DateTimeFormat(dateLocale, { month: "short", timeZone: "America/Lima" }).format(date).replace(".", "");
@@ -168,7 +169,7 @@ export function DepartureCard({ departure, base, index = 0 }: { departure: Depar
             <CalendarDays size={12} />
             {weekday} · {departure.time}
           </span>
-          {departure.price && <span className="normal-case">{t.common.fromPrice(formatMoney(departure.price.amount, departure.price.currency))}</span>}
+          {price && <span className="normal-case">{t.common.fromPrice(formatMoney(price.amount, price.currency))}</span>}
         </span>
         <span className="mt-2.5 block">
           <Occupancy sold={departure.sold} capacity={departure.capacity} spots={departure.spots} />

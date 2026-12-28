@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { REALMS } from "@/lib/realms";
 import type { AccessMapData, PermissionMatrixData, PermissionModule, RoleDetail, TeamRole } from "@/lib/roles";
-import type { SedesData, TeamOptions, TeamSede, TeamUser, UserDetail } from "@/lib/users";
+import type { AccessRequest, SedesData, TeamOptions, TeamSede, TeamUser, UserDetail } from "@/lib/users";
 import { apiFetch } from "./api";
 import { getResource } from "./resource";
 
@@ -22,6 +22,10 @@ export async function listSedes(): Promise<SedesData | null> {
   if (result.status === 403) return null;
   if (!result.ok || !result.data) throw new Error(result.error?.message ?? "No pudimos cargar las sedes.");
   return { sedes: result.data.data, managers: result.data.meta.managers, limit: result.data.meta.limit };
+}
+
+export async function listAccessRequests(): Promise<AccessRequest[] | null> {
+  return getResource<AccessRequest[]>("/iam/access-requests", "No pudimos cargar las solicitudes de acceso.");
 }
 
 export async function listRoles(): Promise<{ roles: TeamRole[]; catalog: PermissionModule[] } | null> {

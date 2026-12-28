@@ -19,6 +19,7 @@ import { siteCountries } from "@/lib/site-values";
 import { trackSiteEvent } from "@/lib/site-analytics";
 import { CartItemLines } from "./Cart";
 import { CheckBox, FieldError, FormAlert } from "./FormBits";
+import { CardSurchargeNote } from "@/features/payments/CardSurchargeNote";
 import { PaymentFields, type PaymentValue } from "./PaymentFields";
 import { AttributionField } from "./AttributionCapture";
 import { useSite } from "./SiteContext";
@@ -123,7 +124,10 @@ export function CheckoutWizard({ terms, walletPhone, cart, account = null, login
     });
   };
 
-  const due = terms.modes.find((option) => option.value === mode)?.amount ?? terms.total;
+  const chosen = terms.modes.find((option) => option.value === mode);
+  const base = chosen?.amount ?? terms.total;
+  const surcharge = payment.method === "tarjeta" ? (chosen?.card_surcharge ?? null) : null;
+  const due = surcharge?.total ?? base;
 
   return (
     <div className="grid gap-5">
@@ -365,6 +369,7 @@ export function CheckoutWizard({ terms, walletPhone, cart, account = null, login
           ) : (
             <Panel title={text.methodTitle}>
               <PaymentFields methods={terms.methods} accounts={terms.bank_accounts} walletPhone={walletPhone} onChange={onPayment} errors={allErrors} gateway={terms.gateway} />
+              {surcharge && <CardSurchargeNote>{text.surcharge(formatMoney(surcharge.amount, terms.currency), formatMoney(surcharge.total, terms.currency))}</CardSurchargeNote>}
             </Panel>
           )}
           <input type="hidden" name="payload" value={JSON.stringify(payload())} />

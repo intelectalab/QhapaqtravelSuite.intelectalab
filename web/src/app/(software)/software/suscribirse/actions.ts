@@ -47,6 +47,11 @@ export async function payCheckout(token: string, method: PaymentMethod, payment:
   return result.ok && result.data ? { ok: true, data: result.data } : failure(result, "No pudimos procesar el pago.");
 }
 
+export async function stopSignupReminders(token: string): Promise<boolean> {
+  const result = await apiFetch<{ reminders: boolean }>(`/public/signups/${encodeURIComponent(token)}/reminders/stop`, { method: "POST", body: {}, auth: false });
+  return result.ok;
+}
+
 export async function signupStatus(token: string): Promise<SignupStatus | null> {
   const result = await apiFetch<SignupStatus>(`/public/signups/${encodeURIComponent(token)}`, { auth: false });
   return result.ok ? result.data : null;
