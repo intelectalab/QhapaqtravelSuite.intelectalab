@@ -5,28 +5,26 @@ declare(strict_types=1);
 namespace App\Domain\Iam\Actions;
 
 use App\Domain\Iam\Models\User;
+use App\Domain\Iam\Support\PasswordResetTokens;
 use App\Domain\Platform\Support\ProductName;
 use App\Domain\Platform\Support\TenantResolver;
 use App\Domain\Shared\Audit\AuditLogger;
-use App\Domain\Shared\Errors\ApiException;
 use App\Domain\Shared\Mail\QueuedMail;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 final class ResetPassword
 {
-    public const MINUTES = 60;
-
     private const CONNECTION = 'pgsql_platform';
 
     public function __construct(
         private readonly TenantResolver $tenants,
         private readonly AuditLogger $audit,
         private readonly TenantContext $context,
+        private readonly PasswordResetTokens $tokens,
     ) {}
 
     public function forgot(string $email): void
@@ -38,10 +36,10 @@ final class ResetPassword
             return;
         }
 
-        $token = Str::random(64);
-        $this->db()->transaction(function () use ($email, $token, $user): void {
-            $this->db()->table('password_reset_tokens')->updateOrInsert(['email' => $email], ['token' => hash('sha256', $token), 'created_at' => now()]);
+        $token = $this->db()->transaction(function () use ($email, $user): string {
             $this->log($user, 'solicitar_restablecimiento', null, 'Enlace enviado');
+
+            return $this->tokens->issue($email);
         });
         $this->send($user, $token);
     }
@@ -49,23 +47,13 @@ final class ResetPassword
     public function reset(string $email, string $token, string $password): string
     {
         $email = Str::lower(trim($email));
-        $row = $this->db()->table('password_reset_tokens')->where('email', $email)->first();
-
-        if ($row === null || ! hash_equals((string) $row->token, hash('sha256', $token))) {
-            throw ApiException::unprocessable('RESET_TOKEN_INVALID', 'El enlace para restablecer la contraseña no es válido o ya se usó. Pide uno nuevo.');
-        }
-
-        if ($row->created_at === null || Carbon::parse($row->created_at)->addMinutes(self::MINUTES)->isPast()) {
-            $this->db()->table('password_reset_tokens')->where('email', $email)->delete();
-            throw ApiException::unprocessable('RESET_TOKEN_EXPIRED', 'El enlace venció. Pide uno nuevo para restablecer tu contraseña.');
-        }
-
-        $user = $this->user($email) ?? throw ApiException::unprocessable('RESET_TOKEN_INVALID', 'El enlace para restablecer la contraseña no es válido o ya se usó. Pide uno nuevo.');
+        $this->tokens->ensureValid($email, $token);
+        $user = $this->user($email) ?? throw PasswordResetTokens::invalid();
 
         $this->db()->transaction(function () use ($email, $password, $user): void {
             $this->db()->table('iam_users')->where('id', $user->id)->update(['password' => Hash::make($password), 'updated_at' => now()]);
             $this->db()->table('personal_access_tokens')->where('tokenable_type', (new User)->getMorphClass())->where('tokenable_id', $user->id)->delete();
-            $this->db()->table('password_reset_tokens')->where('email', $email)->delete();
+            $this->tokens->forget($email);
             $this->log($user, 'restablecer_contrasena', null, 'Contraseña nueva');
         });
 
@@ -91,8 +79,8 @@ final class ResetPassword
 
     private function send(object $user, string $token): void
     {
-        $link = rtrim((string) config('app.frontend_url'), '/').'/restablecer/'.$token.'?email='.rawurlencode((string) $user->email);
-        $body = ProductName::text("Hola {$user->name}:\n\nRecibimos un pedido para restablecer tu contraseña de {$user->agency} en {producto}.\n\nDefine una nueva aquí (el enlace vence en ").self::MINUTES." minutos y solo sirve una vez):\n{$link}\n\nSi no lo pediste, ignora este correo: tu contraseña actual sigue vigente.";
+        $link = PasswordResetTokens::link($token, (string) $user->email);
+        $body = ProductName::text("Hola {$user->name}:\n\nRecibimos un pedido para restablecer tu contraseña de {$user->agency} en {producto}.\n\nDefine una nueva aquí (el enlace vence en ").PasswordResetTokens::MINUTES." minutos y solo sirve una vez):\n{$link}\n\nSi no lo pediste, ignora este correo: tu contraseña actual sigue vigente.";
 
         app(QueuedMail::class)->sendAsAgencyOf((string) $user->tenant_id, (string) $user->email, (string) $user->name, "Restablece tu contraseña · {$user->agency}", $body);
     }

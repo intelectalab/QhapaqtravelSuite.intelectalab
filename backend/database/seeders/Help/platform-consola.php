@@ -402,8 +402,9 @@ return [
         'faqs' => [
             ['question' => '¿Por qué no puedo cambiar mi propio rol?', 'answer' => 'Para que la consola nunca se quede sin Super Admin. Otro Super Admin puede cambiártelo.'],
             ['question' => '¿Puede ser el correo de alguien de una agencia?', 'answer' => 'No. Un correo entra a una sola parte: a una agencia o a la consola. Usa otro correo para la consola.'],
+            ['question' => '¿Y si olvidé mi contraseña?', 'answer' => 'En el inicio de sesión pulsa «¿Olvidaste tu contraseña?» y escribe tu correo de la consola. Te llega un enlace que vence en 60 minutos y sirve una sola vez. Al cambiarla se cierran tus sesiones; tu verificación en dos pasos se conserva. Si tu usuario está desactivado o aún no aceptó la invitación, no llega ningún enlace.'],
         ],
-        'keywords' => ['usuarios', 'roles', 'invitar', 'contenidos', 'blog', 'super admin', 'acceso'],
+        'keywords' => ['usuarios', 'roles', 'invitar', 'contenidos', 'blog', 'super admin', 'acceso', 'contraseña', 'olvidé'],
         'roles' => [],
     ],
     [
