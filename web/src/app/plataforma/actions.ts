@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { apiFetch } from "@/lib/server/api";
 import { confirmMfa, confirmMfaSetup, startMfaSetup, type FormState, type MfaSetupState } from "@/lib/server/auth";
+import { startSupportSession } from "@/lib/server/session";
 import type { PlanChangePreview } from "@/lib/admin";
 import { TENANT_STEP_FIELDS, type BillingCycle, type PlanEffective, type ProvisionPayload } from "@/lib/platform";
 import { stepByField, wizardFailure, type WizardResult } from "@/lib/wizard";
@@ -43,6 +45,20 @@ export async function changeTenantStatus(_state: StatusState, form: FormData): P
 
   revalidatePath("/plataforma", "layout");
   return { message: null, done: true };
+}
+
+const enterSchema = statusSchema.omit({ mode: true });
+
+export async function enterTenant(_state: StatusState, form: FormData): Promise<StatusState> {
+  const parsed = enterSchema.safeParse({ tenant: form.get("tenant"), reason: form.get("reason") });
+  if (!parsed.success) return { message: parsed.error.issues[0].message, done: false };
+
+  const { tenant, reason } = parsed.data;
+  const result = await apiFetch<{ token: string; expires_at: string; home: string }>(`/platform/tenants/${encodeURIComponent(tenant)}/support-session`, { method: "POST", body: { reason }, realm: "platform" });
+  if (!result.ok || !result.data) return { message: result.error?.message ?? "No pudimos abrir la agencia.", done: false };
+
+  await startSupportSession(result.data.token, result.data.expires_at);
+  redirect(result.data.home);
 }
 
 export interface AdminEmailState extends StatusState {

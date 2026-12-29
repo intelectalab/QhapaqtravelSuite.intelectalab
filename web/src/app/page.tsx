@@ -16,6 +16,7 @@ import { PlanTable } from "@/features/software/home/PlanTable";
 import { RoleViews, type RoleText } from "@/features/software/home/RoleViews";
 import { ToolIndex } from "@/features/software/home/ToolIndex";
 import { TripLine } from "@/features/software/home/TripLine";
+import { Reveal } from "@/features/software/Reveal";
 import { areaContents } from "@/features/software/ModuleAreas";
 import { ArrowLink } from "@/features/software/Section";
 import { SiteFrame } from "@/features/software/SiteFrame";
@@ -90,8 +91,12 @@ export default async function Home() {
           faq.length > 0 && (
             <section key={key} className={cn("border-t border-line", tinted ? "bg-bg" : "bg-surface")}>
               <div className="mx-auto max-w-[840px] px-5 py-12 sm:px-8 sm:py-14">
-                <h2 className="mb-6 text-[25px] leading-[1.25] text-title sm:text-[28px]">{title}</h2>
-                <Faq items={faq} />
+                <Reveal as="h2" className="mb-6 text-[25px] leading-[1.25] text-title sm:text-[28px]">
+                  {title}
+                </Reveal>
+                <Reveal>
+                  <Faq items={faq} />
+                </Reveal>
               </div>
             </section>
           )

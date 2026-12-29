@@ -10,6 +10,7 @@ import { roleLabel } from "@/lib/me";
 import { NO_PREFERENCES } from "@/lib/preferences";
 import { getAccess, getNavCounts } from "@/lib/server/dashboard";
 import { currentUser } from "@/lib/server/me";
+import { SUPPORT_EXIT } from "@/lib/support-session";
 
 const EXTERNAL_HOMES = ["/portal", "/agencia", "/proveedor"];
 
@@ -23,7 +24,7 @@ export async function AgencyWorkspace({ children }: { children?: ReactNode }) {
     role: me.role.name,
     account: { name: me.tenant.name, detail: me.sede.name, initials: me.tenant.initials },
     person: { name: me.name, email: me.email, detail: roleLabel(me.role), color: me.avatar_color },
-    logoutHref: "/salir",
+    logoutHref: me.support ? SUPPORT_EXIT : "/salir",
     counts,
     screens: access?.screens ?? null,
     required: access?.required ?? null,

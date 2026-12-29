@@ -10,6 +10,8 @@ use App\Domain\Iam\Support\MfaPolicy;
 use App\Domain\Iam\Support\RoleExperience;
 use App\Domain\Iam\Support\UserPreferences;
 use App\Domain\Platform\Support\ReadOnlyWindow;
+use App\Domain\Platform\Support\SupportAccess;
+use App\Domain\Platform\Support\SupportSessions;
 use App\Domain\Shared\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -49,6 +51,7 @@ final class MeResource extends JsonResource
             ],
             'preferences' => UserPreferences::present($user),
             'read_only' => ReadOnlyWindow::state((string) $tenant->getKey()),
+            'support' => app(SupportSessions::class)->describe(SupportAccess::token($user)),
             'permissions' => $user->getAllPermissions()->pluck('name')->sort()->values(),
         ];
     }

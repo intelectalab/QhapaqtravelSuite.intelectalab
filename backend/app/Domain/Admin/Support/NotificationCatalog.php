@@ -34,6 +34,7 @@ final class NotificationCatalog
         'acceso.atendida' => 'Tu solicitud de acceso fue atendida',
         'acceso.rechazada' => 'Tu solicitud de acceso no fue aprobada',
         'seguridad.mfa_reset' => 'Verificación en dos pasos reiniciada',
+        'soporte.ingreso' => 'Soporte entró a tu cuenta',
         'arco.solicitud' => 'Solicitud de datos personales (ARCO)',
         'exportacion.lista' => 'Exportación lista',
         'respaldo.listo' => 'Respaldo listo para descargar',

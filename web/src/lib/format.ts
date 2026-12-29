@@ -58,6 +58,10 @@ export function formatDateTime(iso: string, withYear = true, locale = LOCALE): s
   return new Intl.DateTimeFormat(locale, options).format(new Date(iso)).replace(/\./g, "");
 }
 
+export function formatTime(iso: string, locale = LOCALE): string {
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date(iso));
+}
+
 export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

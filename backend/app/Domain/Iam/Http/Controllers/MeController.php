@@ -12,6 +12,7 @@ use App\Domain\Iam\Support\RoleExperience;
 use App\Domain\Iam\Support\TenantProfile;
 use App\Domain\Iam\Support\UserNotifications;
 use App\Domain\Iam\Support\UserPreferences;
+use App\Domain\Platform\Support\SupportAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -40,7 +41,7 @@ final class MeController
 
     public function readNotifications(Request $request, UserNotifications $notifications): JsonResponse
     {
-        return response()->json(['data' => $notifications->readAll($this->user($request))]);
+        return response()->json(['data' => $notifications->readAll($this->user($request), SupportAccess::token($request->user()) !== null)]);
     }
 
     public function updatePreferences(Request $request, UserPreferences $preferences): JsonResponse

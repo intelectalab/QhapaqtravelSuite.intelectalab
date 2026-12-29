@@ -1,4 +1,4 @@
-import { Building2, CalendarClock, CircleAlert, CirclePause, CirclePlay, History, MailCheck, MapPin, ShieldCheck, Ticket, Undo2 } from "lucide-react";
+import { Building2, CalendarClock, CircleAlert, CirclePause, CirclePlay, History, LogIn, LogOut, MailCheck, MapPin, ShieldCheck, Ticket, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -9,6 +9,7 @@ import { HeroBand, HeroChip, HeroPanel, SOFT_TINT, TintCardTitle, ToneScope } fr
 import { TenantEditAction, TenantPlanAction, TenantScheduledChange } from "@/features/platform/TenantManageActions";
 import { TenantAdminEmailAction } from "@/features/platform/TenantAdminEmailAction";
 import { TenantBackupCard } from "@/features/platform/TenantBackupCard";
+import { TenantEnterAction } from "@/features/platform/TenantEnterAction";
 import { TenantStatusAction } from "@/features/platform/TenantStatusAction";
 import { TenantUsage } from "@/features/platform/TenantUsage";
 import { cn } from "@/lib/cn";
@@ -30,6 +31,8 @@ const ACTIONS: Record<string, { label: string; tone: "bad" | "ok" | "t1" | "warn
   convertir_trial: { label: "Prueba convertida", tone: "ok", icon: Ticket },
   extender_trial: { label: "Prueba extendida", tone: "t1", icon: CalendarClock },
   acceso_denegado: { label: "Acceso bloqueado", tone: "warn", icon: ShieldCheck },
+  soporte_entro: { label: "Soporte entró a la agencia", tone: "warn", icon: LogIn },
+  soporte_salio: { label: "Soporte salió de la agencia", tone: "t1", icon: LogOut },
   cambio_correo_admin: { label: "Correo de administrador cambiado", tone: "t1", icon: MailCheck, detail: (event) => `${detailOf(event.before_value) ?? event.before_value ?? ""} → ${event.after_value ?? ""}` },
 };
 
@@ -66,6 +69,7 @@ export default async function AgenciaPage({ params, searchParams }: PageProps<"/
               <TenantEditAction tenant={tenant} options={options} defaultOpen={editar === "1"} />
               <TenantPlanAction tenant={tenant} plans={plans} />
               <TenantStatusAction tenant={tenant} />
+              <TenantEnterAction tenant={tenant} />
             </>
           ) : undefined
         }

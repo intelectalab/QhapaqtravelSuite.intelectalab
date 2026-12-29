@@ -289,6 +289,7 @@ Todo con `numeric` (brick/math `BigDecimal` en PHP), nunca float.
 | GET | `/api/v1/documents/{id}/download` | autenticado (mismo permiso y alcance que el registro de origen del documento) | 302 a URL firmada de S3 (5 min); audita la descarga de documentos sensibles (v2.5, F0-30) | — |
 | GET | `/api/v1/me/notifications` | autenticado | Últimas 25 + `unread_count` | — |
 | POST | `/api/v1/me/notifications/read-all` | autenticado | Marca leídas | — |
+| DELETE | `/api/v1/me/support-session` | autenticado | Cierra el acceso de soporte con el que se entró a la agencia (09 TEN-BR-14); 404 si la sesión no es de soporte | — |
 | POST | `/api/v1/access-requests` | autenticado back-office | `{path}` desde pantalla 403 → notifica al Tenant Admin | — |
 | Canal | `private-tenant.{tenantId}.user.{userId}` (Reverb) | autenticado | Notificaciones, cambios de permisos (refresca menú) | — |
 
@@ -704,7 +705,7 @@ Este módulo expone 1 rutas que no están en el contrato: 1 lectura de pantalla.
 | 4 | Roles personalizados de alcance `canal` no tienen experiencia/portal definido | Exigir elegir experiencia (portal existente) al crear el rol, o limitar personalizados a `tenant`/`mobile` |
 | 5 | Un usuario = un rol | Confirmar; si se requieren varios roles, la unión de permisos y la experiencia “más interna” gana |
 | 6 | Política de MFA por rol y de expiración de tokens (12 h / 7 d / 30 d) | Validar con seguridad del cliente |
-| 7 | Sesión delegada de soporte de plataforma | Definir autorización y duración |
+| 7 | Sesión de soporte de plataforma | Decidido el 2026-12-28: acceso completo con motivo, 2 horas (09 TEN-BR-14) |
 | 8 | Contabilidad accede a `finanzas/pagos` y `crm/clientes` en lectura por `finance.receivables` | Confirmar que es deseado (hoy sí) |
 | 9 | Ventas accede a `operaciones/documentos-viaje` por `reservations.create` | Confirmar alcance (solo documentos de sus reservas) |
 | 10 | Reinicio anual de correlativos internos (prefijo `-2026-`) | Confirmar; comprobantes SUNAT no reinician |

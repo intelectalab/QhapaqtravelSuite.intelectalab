@@ -139,6 +139,7 @@ Lo que es contenido o captación vive en la base de datos de Payload, que está 
 | POST | `/api/v1/public/signups` | público (captcha invisible) | Crea el alta: usuario, tenant y suscripción `trialing` (prueba) o alta `pago_pendiente` (plan pagado). Devuelve el token del alta | Idempotency-Key |
 | POST | `/api/v1/public/signups/{token}/checkout` | público (token firmado) | Cobra el primer periodo con el token de la pasarela, Yape o PayPal y emite la factura o boleta de la plataforma | Idempotency-Key · lock sobre el alta |
 | GET | `/api/v1/public/signups/{token}` | público (token firmado) | Estado del alta y comprobante, para la bienvenida y la espera de Yape | — |
+| POST | `/api/v1/public/signups/{token}/reminders/stop` | público (token firmado) | Detiene los recordatorios de un registro sin terminar | — |
 | POST | `/api/v1/public/sales-leads` | público (límite 5/min por IP) | Lead comercial de KipuControl desde el chatbot, el popup o el formulario de ventas, con consentimiento. No confundir con `/public/leads` de la spec 15, que es el lead del sitio de una agencia | Idempotency-Key |
 | GET | `/api/v1/platform/signups` | super_admin | Altas desde la landing con embudo, origen, plan, estado y comprobante | — |
 

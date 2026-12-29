@@ -16,8 +16,8 @@ export function BusinessTypes({ content, catalog }: { content: SectionContent; c
       {content.rows<BusinessType>("lista").map((type, index) => {
         const plan = catalog?.plans.find((item) => item.rank === type.rank);
         return (
-          <li key={index}>
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
+          <li key={index} className="site-card">
+            <div className="site-photo relative aspect-[3/2] overflow-hidden rounded-[6px]">
               <Image src={type.photo.src} alt={type.photo.alt} fill sizes="(min-width: 768px) 350px, 100vw" className="object-cover" />
             </div>
             <h3 className="mt-4 text-[18px] leading-snug text-title">{type.name}</h3>

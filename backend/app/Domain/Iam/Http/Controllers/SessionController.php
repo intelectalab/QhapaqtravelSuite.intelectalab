@@ -16,6 +16,8 @@ use App\Domain\Iam\Models\User;
 use App\Domain\Iam\Support\AccessMap;
 use App\Domain\Iam\Support\PasswordRules;
 use App\Domain\Platform\Actions\PlatformSession;
+use App\Domain\Platform\Support\SupportAccess;
+use App\Domain\Platform\Support\SupportSessions;
 use App\Domain\Shared\Audit\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,11 +40,17 @@ final class SessionController
         return response()->json(['data' => $verify($this->user($request), $this->token($request), (string) $request->input('code'))]);
     }
 
-    public function logout(Request $request, AuditLogger $audit): JsonResponse
+    public function logout(Request $request, AuditLogger $audit, SupportSessions $sessions): JsonResponse
     {
         $user = $this->user($request);
-        $this->token($request)->delete();
-        $audit->log('Sesión', (string) $user->code, 'logout');
+        $support = SupportAccess::token($user);
+
+        if ($support !== null) {
+            $sessions->close($support);
+        } else {
+            $this->token($request)->delete();
+            $audit->log('Sesión', (string) $user->code, 'logout');
+        }
 
         return response()->json(['data' => ['message' => 'Cerraste sesión.']]);
     }

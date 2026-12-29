@@ -10,6 +10,7 @@ final class AuditActorName
     {
         return $name ?? match ($type) {
             'api_client' => $role ?: 'Integración por API',
+            'platform_user' => $role ?: $fallback,
             'system' => 'Sistema',
             default => $fallback,
         };

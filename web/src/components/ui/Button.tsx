@@ -55,7 +55,7 @@ export function Button(props: ButtonProps | LinkProps) {
 
   if (props.href !== undefined) {
     return (
-      <Link href={props.href} target={props.target} data-testid={props["data-testid"]} className={classes(props)} aria-label={accessibleLabel} title={accessibleLabel}>
+      <Link href={props.href} target={props.target} data-testid={props["data-testid"]} data-button={props.variant ?? "secondary"} className={classes(props)} aria-label={accessibleLabel} title={accessibleLabel}>
         {content}
       </Link>
     );
@@ -63,7 +63,7 @@ export function Button(props: ButtonProps | LinkProps) {
 
   const rest = omit(props, ["variant", "size", "iconOnly", "iconOnlyOnMobile", "label", "icon", "className", "children", "href"]);
   return (
-    <button type="button" {...rest} className={classes(props)} aria-label={accessibleLabel ?? rest["aria-label"]} title={accessibleLabel}>
+    <button type="button" {...rest} data-button={props.variant ?? "secondary"} className={classes(props)} aria-label={accessibleLabel ?? rest["aria-label"]} title={accessibleLabel}>
       {content}
     </button>
   );

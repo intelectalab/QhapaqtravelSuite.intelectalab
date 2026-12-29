@@ -23,6 +23,7 @@ export interface Me {
   tenant: { id: string; code: string; name: string; legal_name: string; initials: string; base_currency: string; timezone: string; branding?: Branding };
   preferences?: AccountPreferences;
   read_only?: { until: string; reason: "trial" | "canceled" | "pass" } | null;
+  support?: { by: string; reason: string; expires_at: string } | null;
   permissions: string[];
 }
 

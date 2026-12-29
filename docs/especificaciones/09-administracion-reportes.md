@@ -432,6 +432,7 @@ Estados de gestión de plataforma, no transicionables desde la UI del tenant. So
 | TEN-BR-11 | La moneda base no puede cambiarse una vez registradas transacciones | Service |
 | TEN-BR-12 | Plantilla “Mínimo privilegio”: roles no-admin reciben solo permisos `*.view`, `*.receivables`, `manage_availability`, `*.create` de su matriz estándar | Service |
 | TEN-BR-13 | La plataforma cambia el correo de acceso de un administrador de agencia (la agencia lo hace con USR-BR-12). Exige motivo; el correo nuevo debe ser distinto y no pertenecer a otro usuario (TEN-BR-03). Cierra sus sesiones, actualiza el correo del administrador de la agencia y el de facturación si eran el anterior, y audita `cambio_correo_admin`. Si nunca aceptó su invitación, anula la anterior y envía una nueva al correo nuevo; si ya ingresaba, avisa a ambos correos | Service |
+| TEN-BR-14 | El Super Admin puede entrar a una agencia con acceso completo como uno de sus administradores activos. Exige motivo (5 a 500 caracteres); dura 2 horas como máximo. No se entra a una agencia suspendida ni a una sin administrador activo. Avisa en la campana a sus administradores (`soporte.ingreso`) y audita `soporte_entro` y `soporte_salio` en la consola y en la agencia; lo que se haga dentro queda a nombre de soporte, no de la persona. No cambia su último ingreso, su verificación en dos pasos ni sus avisos leídos. El acceso se cierra al salir, al cerrar la sesión de la consola, al entrar otra vez o si la persona pierde el rol o su cuenta | Service + middleware `EnsureSupportSessionLimits` (403 `SUPPORT_SESSION`) |
 | USR-BR-01 | Correo válido y único en el tenant (insensible a mayúsculas): “Ya existe una identidad con ese correo… Reactive el usuario existente” | FormRequest + UNIQUE |
 | USR-BR-02 | Límite de usuarios del plan (usuarios no inactivos ≥ límite → bloqueo “Plan/entitlements”) | Service con lock |
 | USR-BR-03 | El correo no se edita en «Editar usuario»; se cambia solo con la acción «Cambiar correo» (USR-BR-12) | FormRequest (campo prohibido) |
@@ -518,6 +519,7 @@ Autenticación y middleware según 00 §1. Plataforma bajo `/api/v1/platform/*` 
 | POST | `/api/v1/platform/tenants/{id}/suspend` | `admin.tenant.manage` | `{reason}` | `lock_version` |
 | POST | `/api/v1/platform/tenants/{id}/reactivate` | `admin.tenant.manage` | `{reason}` | `lock_version` |
 | POST | `/api/v1/platform/tenants/{id}/admins/{code}/change-email` | `admin.tenant.manage` | `{email, reason}`: cambia el correo de acceso de un administrador de la agencia (TEN-BR-13); `meta.sent` = `invitacion` \| `aviso` | — |
+| POST | `/api/v1/platform/tenants/{id}/support-session` | `admin.tenant.manage` | `{reason}`: abre un acceso de soporte de 2 horas como administrador de la agencia (TEN-BR-14); devuelve `token`, `expires_at`, `tenant`, `user` y `home` | — |
 | POST | `/api/v1/platform/tenants/{id}/change-plan` | `admin.tenant.manage` | `{plan_id, effective: immediate\|next_cycle}` | `lock_version` |
 | GET | `/api/v1/platform/plans` | `admin.tenant.manage` | Planes, límites, features, canales | — |
 | GET | `/api/v1/platform/tenants/health` | `admin.tenant.manage` | Salud por tenant: plan, estado, integraciones, jobs, errores abiertos, último heartbeat | — |
@@ -531,6 +533,9 @@ Autenticación y middleware según 00 §1. Plataforma bajo `/api/v1/platform/*` 
 | GET | `/api/v1/iam/users/{id}` | `admin.users.manage` | Detalle + permisos efectivos + actividad (últimos 8 eventos) | — |
 | PATCH | `/api/v1/iam/users/{id}` | `admin.users.manage` | `{name, role, sede_id, phone}` (email prohibido) | `lock_version` |
 | POST | `/api/v1/iam/users/{id}/change-email` | `admin.users.manage` | `{email, reason}`: cambia el correo de acceso (USR-BR-12); `meta.sent` = `invitacion` \| `aviso` | — |
+| GET | `/api/v1/iam/access-requests` | `admin.users.manage` | Solicitudes de acceso a pantallas con su estado y su respuesta | — |
+| POST | `/api/v1/iam/access-requests/{id}/grant` | `admin.users.manage` | `{role, note}`: aprueba la solicitud y cambia el rol cuando hace falta | — |
+| POST | `/api/v1/iam/access-requests/{id}/reject` | `admin.users.manage` | `{reason}`: rechaza la solicitud con un motivo que la persona lee | — |
 | POST | `/api/v1/iam/users/{id}/deactivate` | `admin.users.manage` | `{reason}`; respuesta con `warnings` de registros abiertos | — |
 | POST | `/api/v1/iam/users/{id}/activate` | `admin.users.manage` | | — |
 | POST | `/api/v1/iam/users/{id}/reset-mfa` | `admin.users.manage` | `{reason}` | — |
@@ -661,7 +666,7 @@ Rutas que el código ofrecía fuera del contrato (registro `docs/RUTAS-PROPIAS.m
 ### 7.1 Administración
 | Rol | Qué ve / hace | Qué se oculta o bloquea |
 |---|---|---|
-| Super Admin SaaS | Home `#/admin/tenants` (“Consola de plataforma”). Tenants: alta, cambiar plan, suspender/reactivar, prueba E2E-08. Integraciones: vista de plataforma con “Salud por tenant” + adapters/jobs/errores. Auditoría: solo eventos de plataforma, filtro y columna Tenant. | Cualquier otra ruta → 403 (“no opera los datos comerciales de las agencias”). En Usuarios no puede entrar. Aviso: soporte sobre datos de negocio requiere sesión delegada autorizada por el Tenant Admin |
+| Super Admin SaaS | Home `#/admin/tenants` (“Consola de plataforma”). Tenants: alta, cambiar plan, suspender/reactivar, prueba E2E-08. Integraciones: vista de plataforma con “Salud por tenant” + adapters/jobs/errores. Auditoría: solo eventos de plataforma, filtro y columna Tenant. | Cualquier otra ruta → 403 (“no opera los datos comerciales de las agencias”). En Usuarios no puede entrar. Soporte sobre datos de negocio: entra a la agencia con motivo, aviso y auditoría (TEN-BR-14) |
 | Tenant Admin | Usuarios y sedes, Roles y permisos (matriz editable), Configuración, Notificaciones, Integraciones y jobs, Auditoría completa del tenant, Suscripción, API | Tenants y planes (403). No puede cambiar su propio rol, desactivarse, ni quitarse `admin.users.manage`/`admin.roles.manage` |
 | Manager | Solo Auditoría (lectura + exportar bitácora) | Resto de Administración: 403 y fuera del menú |
 | Ventas, Operaciones, Finanzas, Contabilidad | — | Administración completa: 403. Pueden “Solicitar acceso al administrador” desde la pantalla 403 |
@@ -863,7 +868,7 @@ Este módulo expone 10 rutas que no están en el contrato: 7 lectura de pantalla
 | 2 | Reactivar usuario o sede no valida el límite del plan | Validar límite también al reactivar |
 | 3 | Aceptación de invitación (pantalla pública) no está prototipada | Pantalla `/(auth)/invitacion/[token]` con contraseña + enrolamiento TOTP |
 | 4 | MFA obligatorio por rol | Obligatorio para Super Admin, Tenant Admin, Manager, Finanzas y Contabilidad; opcional resto (hoy es por usuario) |
-| 5 | Sesión delegada de soporte para Super Admin (mencionada en la UI) | Definir flujo: solicitud → autorización del Tenant Admin → token temporal auditado de solo lectura |
+| 5 | Sesión de soporte para Super Admin | Decidido el 2026-12-28: acceso completo con motivo obligatorio, 2 horas, aviso a la agencia y auditoría, sin autorización previa (TEN-BR-14) |
 | 6 | Umbrales de aprobación del dashboard (5 % / 15 %) están fijos en código | Leer `policies.max_discount_pct` y agregar `policies.min_margin_pct` (15) |
 | 7 | Meta mensual (S/ 300k) y meta de margen (28 %) fijas | Tomarlas de `crm/metas` (módulo Metas comerciales) |
 | 8 | Embudo y “ventas por canal” del panel ejecutivo son valores fijos | Alimentar desde `rpt_funnel` y `rpt_sales_by_channel` |

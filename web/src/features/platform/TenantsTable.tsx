@@ -10,6 +10,7 @@ import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { formatBytes, type PlanSummary, type TenantSummary } from "@/lib/platform";
 import { ManageOnly } from "./ConsoleReadOnly";
+import { TenantEnterAction } from "./TenantEnterAction";
 import { TenantStatusAction } from "./TenantStatusAction";
 
 const GB = 1024 ** 3;
@@ -53,6 +54,7 @@ const columns: Column<TenantSummary>[] = [
         <RowIcon tone="view" label="Ver ficha" href={tenantHref(tenant)} />
         <ManageOnly>
           <RowIcon tone="edit" label="Editar" href={`${tenantHref(tenant)}?editar=1`} />
+          <TenantEnterAction tenant={tenant} iconOnly />
           <TenantStatusAction tenant={tenant} iconOnly />
         </ManageOnly>
       </RowActions>

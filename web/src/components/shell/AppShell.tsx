@@ -9,6 +9,7 @@ import { NoAccess } from "./NoAccess";
 import { ReadOnlyBar } from "./ReadOnlyBar";
 import { ShellFrame } from "./ShellFrame";
 import { Sidebar } from "./Sidebar";
+import { SupportBar } from "./SupportBar";
 import { Topbar } from "./Topbar";
 import { useWorkspace } from "./Workspace";
 
@@ -28,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       sidebar={(slot) => <Sidebar {...slot} />}
       topbar={(openMenu) => (
         <>
+          {navigation === "agency" && <SupportBar />}
           {navigation === "agency" && <ReadOnlyBar />}
           <Topbar onOpenMenu={openMenu} />
         </>

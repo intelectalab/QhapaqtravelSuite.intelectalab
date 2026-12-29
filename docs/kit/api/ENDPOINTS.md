@@ -4,26 +4,26 @@
 
 ## Resumen
 
-- **Operaciones únicas (método + ruta):** 1850 (de 1889 filas expandidas en las §6; 39 repeticiones deduplicadas).
-- **Paths:** 1517 · **Esquemas de tabla (§3):** 192 (de 192 tablas detectadas).
-- **Por método:** GET 706 · POST 784 · PUT 124 · PATCH 132 · DELETE 104
+- **Operaciones únicas (método + ruta):** 1856 (de 1895 filas expandidas en las §6; 39 repeticiones deduplicadas).
+- **Paths:** 1523 · **Esquemas de tabla (§3):** 192 (de 192 tablas detectadas).
+- **Por método:** GET 707 · POST 788 · PUT 124 · PATCH 132 · DELETE 105
 - **Idempotency-Key:** 216 obligatorias · 3 recomendadas · 10 webhooks (idempotentes por id de evento del proveedor, sin header).
 - **If-Match (lock_version):** 253
-- **Autenticación:** customer 17 · platform 236 · public 169 · sanctum 1416 · verify-token 1 · webhook 11
+- **Autenticación:** customer 17 · platform 237 · public 170 · sanctum 1420 · verify-token 1 · webhook 11
 - **Listados con parámetros estándar** (`filter`, `sort`, `include`, `page[size]`, `page[cursor]`): 170
 - **Aceptan API key / OAuth del tenant (scopes):** 35
 
 | Fase | Operaciones | GET | POST | PUT | PATCH | DELETE |
 |---|---:|---:|---:|---:|---:|---:|
-| Fase 0 · Fundaciones | 137 | 51 | 54 | 12 | 9 | 11 |
+| Fase 0 · Fundaciones | 142 | 52 | 57 | 12 | 9 | 12 |
 | Fase 1 · MVP | 585 | 210 | 251 | 31 | 52 | 41 |
 | Fase 2 · Canales y campo | 514 | 225 | 217 | 26 | 22 | 24 |
-| Fase 3 · SaaS y crecimiento | 614 | 220 | 262 | 55 | 49 | 28 |
-| **Total** | **1850** | **706** | **784** | **124** | **132** | **104** |
+| Fase 3 · SaaS y crecimiento | 615 | 220 | 263 | 55 | 49 | 28 |
+| **Total** | **1856** | **707** | **788** | **124** | **132** | **105** |
 
 | Módulo (tag) | F0 | F1 | F2 | F3 | Total |
 |---|---:|---:|---:|---:|---:|
-| Núcleo | 41 | 0 | 0 | 0 | 41 |
+| Núcleo | 42 | 0 | 0 | 0 | 42 |
 | CRM | 0 | 83 | 0 | 0 | 83 |
 | Catálogo | 0 | 171 | 0 | 0 | 171 |
 | Cotizaciones | 0 | 37 | 0 | 0 | 37 |
@@ -32,7 +32,7 @@
 | Extranet de proveedores | 0 | 0 | 43 | 0 | 43 |
 | Finanzas | 0 | 69 | 23 | 0 | 92 |
 | Canales y portales | 0 | 29 | 102 | 0 | 131 |
-| Administración y reportes | 96 | 9 | 0 | 4 | 109 |
+| Administración y reportes | 100 | 9 | 0 | 4 | 113 |
 | Aprobaciones e inbox | 0 | 0 | 50 | 0 | 50 |
 | Cupos y documentos de viaje | 0 | 0 | 31 | 0 | 31 |
 | Tesorería y reclamaciones | 0 | 20 | 30 | 0 | 50 |
@@ -48,13 +48,13 @@
 | Vitrina, monetización y marca | 0 | 0 | 0 | 53 | 53 |
 | Plantillas web y contenido con IA | 0 | 0 | 0 | 41 | 41 |
 | Seguimiento, conversiones y visitas | 0 | 0 | 0 | 35 | 35 |
-| Landing de KipuControl | 0 | 0 | 0 | 8 | 8 |
+| Landing de KipuControl | 0 | 0 | 0 | 9 | 9 |
 
 Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhook idempotente por id de evento · 🔒 `If-Match` · 🌐 pública (`/public` con clave de widget o sin auth) · 🧩 acepta API key/OAuth con scope.
 
 ## Fase 0 · Fundaciones
 
-### Núcleo (41)
+### Núcleo (42)
 
 | Método | Ruta | Permiso | Spec | Marcas |
 |---|---|---|---|---|
@@ -92,6 +92,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | GET | `/api/v1/me/permissions` | autenticado | 00 §6 |  |
 | PATCH | `/api/v1/me/preferences` | autenticado | 00 §6.R |  |
 | GET | `/api/v1/me/realtime` | autenticado | 00 §6.R |  |
+| DELETE | `/api/v1/me/support-session` | autenticado | 00 §6 |  |
 | GET | `/api/v1/me/tenant` | autenticado back-office | 00 §6 |  |
 | GET | `/api/v1/platform/auth/invitations/{token}` | Público | 00 §6.R |  |
 | POST | `/api/v1/platform/auth/invitations/{token}/accept` | Público | 00 §6.R |  |
@@ -100,7 +101,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/platform/auth/mfa/verify` | token mfa:verify (guard platform) | 00 §6 |  |
 | GET | `/api/v1/search` | autenticado back-office | 00 §6 |  |
 
-### Administración y reportes (96)
+### Administración y reportes (100)
 
 | Método | Ruta | Permiso | Spec | Marcas |
 |---|---|---|---|---|
@@ -108,6 +109,9 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/audit-events/exports` | admin.audit.view | 09 §6.7 | 🔑 |
 | GET | `/api/v1/audit-events/{id}` | admin.audit.view | 09 §6.7 |  |
 | GET | `/api/v1/iam/access-map` | admin.roles.manage | 09 §6.3 |  |
+| GET | `/api/v1/iam/access-requests` | admin.users.manage | 09 §6.2 |  |
+| POST | `/api/v1/iam/access-requests/{id}/grant` | admin.users.manage | 09 §6.2 |  |
+| POST | `/api/v1/iam/access-requests/{id}/reject` | admin.users.manage | 09 §6.2 |  |
 | GET | `/api/v1/iam/permissions` | admin.roles.manage | 09 §6.3 |  |
 | GET | `/api/v1/iam/role-permissions` | admin.roles.manage | 09 §6.3 |  |
 | GET | `/api/v1/iam/roles` | admin.roles.manage | 09 §6.3 |  |
@@ -175,6 +179,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/platform/tenants/{id}/ose/test` | autenticado | 09 §6.R |  |
 | POST | `/api/v1/platform/tenants/{id}/reactivate` | admin.tenant.manage \| super_admin | 09 §6.1, 13 §6 | 🔒 |
 | DELETE | `/api/v1/platform/tenants/{id}/scheduled-change` | autenticado | 09 §6.R |  |
+| POST | `/api/v1/platform/tenants/{id}/support-session` | admin.tenant.manage | 09 §6.1 |  |
 | POST | `/api/v1/platform/tenants/{id}/suspend` | admin.tenant.manage \| super_admin | 09 §6.1, 13 §6 | 🔒 |
 | GET | `/api/v1/settings` | admin.settings.manage (lectura parcial pública para el resto vía /me/tenant) | 09 §6.4 |  |
 | GET | `/api/v1/settings/business-hours` | admin.settings.manage | 09 §6.R |  |
@@ -2077,7 +2082,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/public/consent` | público | 24 §6 | 🌐 |
 | GET | `/api/v1/public/site/tags` | público | 24 §6 | 🌐 |
 
-### Landing de KipuControl (8)
+### Landing de KipuControl (9)
 
 | Método | Ruta | Permiso | Spec | Marcas |
 |---|---|---|---|---|
@@ -2089,6 +2094,7 @@ Leyenda: 🔑 `Idempotency-Key` obligatoria · (🔑) recomendada · 🪝 webhoo
 | POST | `/api/v1/public/signups` | público (captcha invisible) | 25 §6 | 🔑 🌐 |
 | GET | `/api/v1/public/signups/{token}` | público (token firmado) | 25 §6 | 🌐 |
 | POST | `/api/v1/public/signups/{token}/checkout` | público (token firmado) | 25 §6 | 🔑 🌐 |
+| POST | `/api/v1/public/signups/{token}/reminders/stop` | público (token firmado) | 25 §6 | 🌐 |
 
 ## Conflictos y deduplicación
 

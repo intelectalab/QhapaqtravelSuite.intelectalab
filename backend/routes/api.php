@@ -22,6 +22,7 @@ use App\Domain\Iam\Http\Controllers\SessionController;
 use App\Domain\Iam\Http\Controllers\UserController;
 use App\Domain\Platform\Http\Controllers\ConsoleUserController;
 use App\Domain\Platform\Http\Controllers\PlatformController;
+use App\Domain\Platform\Http\Controllers\SupportSessionController;
 use App\Domain\Portal\Http\Controllers\PassengerPortalController;
 use App\Domain\Quotes\Http\Controllers\QuoteController;
 use App\Domain\Quotes\Http\Controllers\QuoteConversionController;
@@ -30,6 +31,7 @@ use App\Domain\Reports\Http\Controllers\DataExportController;
 use App\Domain\Shared\Http\Controllers\HealthController;
 use App\Domain\Site\Http\Middleware\ScopeSiteTenant;
 use App\Http\Middleware\EnsurePreviewReadOnly;
+use App\Http\Middleware\EnsureSupportSessionLimits;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', HealthController::class)->name('health');
@@ -63,9 +65,10 @@ Route::prefix('portal/passenger/auth')->middleware(['throttle:public', 'public.s
     Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
 });
 
-Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'permissions.team', EnsurePreviewReadOnly::class])->group(function (): void {
+Route::middleware(['auth:sanctum', 'tenant', 'tenant.db', 'tenant.active', 'permissions.team', EnsurePreviewReadOnly::class, EnsureSupportSessionLimits::class])->group(function (): void {
     Route::post('auth/mfa/verify', [SessionController::class, 'verifyMfa'])->middleware(['ability:mfa:verify', 'throttle:mfa'])->name('auth.mfa.verify');
     Route::post('auth/logout', [SessionController::class, 'logout'])->name('auth.logout');
+    Route::delete('me/support-session', [SupportSessionController::class, 'destroy'])->middleware('mfa')->name('me.support-session.destroy');
     Route::post('me/mfa/enroll', [SessionController::class, 'enrollMfa'])->middleware(['ability:mfa:verify', 'throttle:mfa'])->name('me.mfa.enroll');
     Route::post('me/mfa/confirm', [SessionController::class, 'confirmMfa'])->middleware(['ability:mfa:verify', 'throttle:mfa'])->name('me.mfa.confirm');
     Route::delete('me/mfa', [MeController::class, 'disableMfa'])->middleware('mfa')->name('me.mfa.destroy');

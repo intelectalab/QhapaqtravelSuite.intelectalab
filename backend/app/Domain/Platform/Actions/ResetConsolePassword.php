@@ -7,6 +7,7 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Iam\Support\PasswordResetTokens;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ProductName;
+use App\Domain\Platform\Support\SupportSessions;
 use App\Domain\Shared\Mail\QueuedMail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,6 +22,7 @@ final class ResetConsolePassword
         private readonly PasswordResetTokens $tokens,
         private readonly PlatformSession $session,
         private readonly QueuedMail $mail,
+        private readonly SupportSessions $support,
     ) {}
 
     public function owns(string $email): bool
@@ -58,6 +60,7 @@ final class ResetConsolePassword
         DB::connection(self::CONNECTION)->transaction(function () use ($user, $key, $password): void {
             $user->forceFill(['password' => $password])->save();
             $user->tokens()->delete();
+            $this->support->revoke((string) $user->getKey());
             $this->tokens->forget($key);
             $this->session->log(self::ENTITY, (string) $user->email, 'restablecer_contrasena', after: 'Contraseña nueva');
         });

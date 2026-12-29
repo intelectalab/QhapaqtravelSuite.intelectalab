@@ -43,8 +43,12 @@ final class UserNotifications
         ];
     }
 
-    public function readAll(User $user): array
+    public function readAll(User $user, bool $asSupport = false): array
     {
+        if ($asSupport) {
+            return ['marked' => 0, 'unread_count' => $this->unread($user)->count()];
+        }
+
         return DB::transaction(function () use ($user): array {
             $ids = $this->unread($user)->pluck('m.id');
 

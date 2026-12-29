@@ -809,7 +809,10 @@ export function fillTemplate(text: string, values: Record<string, string>): { te
   return { text: filled, missing: [...missing] };
 }
 
+const ACTION_NAMES: Record<string, string> = { soporte_entro: "Soporte entró", soporte_salio: "Soporte salió" };
+
 export function actionLabel(action: string): string {
+  if (ACTION_NAMES[action]) return ACTION_NAMES[action];
   return action.charAt(0).toUpperCase() + action.slice(1).replace(/_/g, " ");
 }
 

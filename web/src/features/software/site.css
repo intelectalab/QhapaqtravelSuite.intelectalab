@@ -1,16 +1,121 @@
-@keyframes site-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
+@keyframes site-seat {
+  from {
+    background-color: var(--t2);
+    transform: scale(0.6);
   }
 }
 
-@keyframes site-marquee {
-  to {
-    transform: translateX(-50%);
+@keyframes site-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes site-knot {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes site-record {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="hidden"] {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  [data-reveal="shown"] {
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .site-seat {
+    animation: site-seat 320ms cubic-bezier(0.22, 1, 0.36, 1) var(--seat-delay, 0ms) backwards;
+  }
+
+  .site-line {
+    transform-origin: top;
+    animation: site-draw 420ms ease-in-out calc(var(--step) * 420ms + 200ms) backwards;
+  }
+
+  .site-knot {
+    animation: site-knot 360ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--step) * 420ms) backwards;
+  }
+
+  .site-record {
+    animation: site-record 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--step) * 420ms + 120ms) backwards;
+  }
+
+  [data-reveal="quiet"] :is(.site-seat, .site-line, .site-knot, .site-record) {
+    animation: none;
+  }
+
+  [data-reveal="quiet"] .site-seat {
+    background-color: var(--t2);
+  }
+
+  [data-reveal="quiet"] .site-line {
+    transform: scaleY(0);
+  }
+
+  [data-reveal="quiet"] :is(.site-knot, .site-record) {
+    opacity: 0;
+  }
+
+  .site-lift,
+  .site-photo {
+    transition:
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms ease;
+  }
+
+  .site-photo > * {
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .site-lift:hover,
+    .site-card:hover .site-photo {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--t1) 60%, transparent);
+    }
+
+    .site-card:hover .site-photo > * {
+      transform: scale(1.04);
+    }
+
+    .site-rule:hover {
+      transform: translateY(-3px);
+      box-shadow: none;
+    }
+
+    .landing :is([data-button="primary"], [data-button="secondary"], [data-button="dark"]):not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--t1) 50%, transparent);
+    }
+
+    .landing [data-button="primary"]:not(:disabled):hover {
+      box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--action) 60%, transparent);
+    }
+
+    .landing [data-button]:not(:disabled):active {
+      transform: none;
+    }
+  }
+}
+
+@media (hover: hover) {
+  .site-lift:hover {
+    border-color: color-mix(in srgb, var(--t1) 40%, var(--line));
   }
 }
 
@@ -21,48 +126,6 @@
   to {
     transform: translateX(260%) skewX(-18deg);
   }
-}
-
-@keyframes site-toast {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-  12%,
-  88% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
-.site-reveal {
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-.site-reveal[data-shown="true"] {
-  opacity: 1;
-  transform: none;
-}
-
-.site-float {
-  animation: site-float 6s ease-in-out infinite;
-}
-
-.site-marquee {
-  animation: site-marquee 38s linear infinite;
-}
-
-.site-marquee:hover {
-  animation-play-state: paused;
 }
 
 .site-sheen::after {
@@ -79,24 +142,11 @@
   animation: site-sheen 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.site-toast {
-  animation: site-toast 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .site-display {
   font-feature-settings: "ss01", "cv11";
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .site-float,
-  .site-marquee,
-  .site-toast,
   .site-sheen:hover::after {
     animation: none;
   }

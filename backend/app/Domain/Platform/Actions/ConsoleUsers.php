@@ -7,6 +7,7 @@ namespace App\Domain\Platform\Actions;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ConsoleInvitations;
 use App\Domain\Platform\Support\PlatformAccess;
+use App\Domain\Platform\Support\SupportSessions;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
@@ -18,7 +19,7 @@ final class ConsoleUsers
 {
     private const ENTITY = 'Usuario de la consola';
 
-    public function __construct(private readonly PlatformSession $session, private readonly ConsoleInvitations $invitations) {}
+    public function __construct(private readonly PlatformSession $session, private readonly ConsoleInvitations $invitations, private readonly SupportSessions $support) {}
 
     public function overview(PlatformUser $viewer): array
     {
@@ -81,6 +82,7 @@ final class ConsoleUsers
             if ($role !== $user->roleName()) {
                 $this->ensureNotSelf($user, $actor, 'No puedes cambiar tu propio rol. Pide a otro Super Admin que lo haga.');
                 $this->ensureAnotherSuperAdmin($user, 'Debe quedar al menos un Super Admin activo.');
+                $this->support->revoke((string) $user->getKey());
             }
 
             if ($role === $user->roleName() && $name === $user->name && ! $exemptChanged) {
@@ -121,6 +123,7 @@ final class ConsoleUsers
                 $this->ensureAnotherSuperAdmin($user, 'Debe quedar al menos un Super Admin activo.');
                 $status = 'inactivo';
                 $user->tokens()->delete();
+                $this->support->revoke((string) $user->getKey());
             }
 
             $before = $user->status;
@@ -162,6 +165,7 @@ final class ConsoleUsers
 
             $user->forceFill(['mfa_secret' => null, 'updated_by' => $actor->getKey()])->save();
             $user->tokens()->delete();
+            $this->support->revoke((string) $user->getKey());
             $this->session->log(self::ENTITY, (string) $user->email, 'reiniciar_mfa', 'configurada', 'pendiente', $actor);
 
             return $this->row($user, $actor);

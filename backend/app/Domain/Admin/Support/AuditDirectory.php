@@ -140,7 +140,7 @@ final class AuditDirectory
             'critical' => (bool) $row->is_critical,
             'actor' => AuditActorName::of($row->actor_name, $row->actor_type, $row->actor_role, self::ACTORS[$row->actor_type] ?? 'Sistema'),
             'actor_code' => $row->actor_code,
-            'role' => $this->roleName($row->actor_role),
+            'role' => $row->actor_type === 'platform_user' ? null : $this->roleName($row->actor_role),
             'correlation' => $row->correlation_id,
         ];
     }

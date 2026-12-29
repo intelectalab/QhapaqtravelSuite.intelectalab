@@ -48,7 +48,7 @@ Cobertura referencial: 70 endpoints, 38 tablas citadas, 40 casos de prueba de la
 - Asistente visual de alta de tenant (11 pasos), cambio de plan, salud por tenant y facturación de plataforma: Fase 3 (spec 13). En Fase 0 el alta se hace por Action, comando y API mínima.
 - Integraciones (`integration_adapters`, `integration_errors`, prueba de conexión) y adaptadores OSE, pasarela y WhatsApp: Fase 2.
 - Reportes, exportaciones (`report_exports`), panel ejecutivo y bandeja del Manager: Fase 1 parte B (reportes básicos) y Fase 3 (avanzados).
-- Sesión delegada de soporte de plataforma (09 §12-5): sin definir.
+- Sesión de soporte de plataforma (09 §12-5): definida en TEN-BR-14, acceso completo con motivo por 2 horas.
 
 ## Historias
 

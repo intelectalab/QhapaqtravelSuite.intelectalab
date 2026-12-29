@@ -11,6 +11,7 @@ use App\Domain\Iam\Support\PasswordCheck;
 use App\Domain\Iam\Support\TotpVerifier;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ProductName;
+use App\Domain\Platform\Support\SupportSessions;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Errors\ApiException;
 use Illuminate\Support\Facades\Cache;
@@ -149,6 +150,7 @@ final class PlatformSession
     public function logout(PlatformUser $user, AccessToken $token): void
     {
         $token->delete();
+        app(SupportSessions::class)->revoke((string) $user->getKey());
         $this->log('Sesión de plataforma', $user->email, 'logout', actor: $user);
     }
 

@@ -8,6 +8,7 @@ use App\Domain\Admin\Support\ApiKeyActor;
 use App\Domain\Iam\Models\User;
 use App\Domain\Integrations\Models\ApiClient;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\SupportAccess;
 use App\Domain\Shared\Tenancy\TenantContext;
 use App\Domain\Shared\Tenancy\TenantDatabase;
 use App\Http\Middleware\AssignCorrelationId;
@@ -24,6 +25,7 @@ final class AuditLogger
         'desactivar', 'resetear_mfa', 'exportar', 'acceso_denegado', 'cambio_plan', 'crear_rol', 'cambio_rol',
         'facturar', 'exportar_denegado', 'restaurar', 'respaldo_solicitado', 'respaldo_descargado',
         'destino_respaldo_cambiado', 'claves_respaldo_generadas', 'extraer_agencia', 'descargar_copia_plataforma', 'cambio_correo_admin', 'cambio_correo',
+        'soporte_entro',
     ];
 
     public function __construct(
@@ -44,12 +46,17 @@ final class AuditLogger
     ): void {
         $actor ??= Auth::user();
         $tenantId = $this->context->id();
+        $support = SupportAccess::token($actor);
+
+        if ($support !== null && $actor instanceof User) {
+            $evidence = [...($evidence ?? []), 'support_as' => $actor->code];
+        }
 
         DB::connection($connection)->table('audit_events')->insert([
             'tenant_id' => $tenantId,
             'code' => $this->codes->next($tenantId, $connection),
             'actor_type' => $this->actorType($actor),
-            'actor_id' => $actor?->getAuthIdentifier(),
+            'actor_id' => $support === null ? $actor?->getAuthIdentifier() : SupportAccess::operatorId($support),
             'actor_role' => $this->actorRole($actor),
             'entity' => mb_substr($entity, 0, 40),
             'entity_id' => mb_substr($entityId, 0, 80),
@@ -89,7 +96,7 @@ final class AuditLogger
     {
         return match (true) {
             $actor === null => 'system',
-            $actor instanceof PlatformUser => 'platform_user',
+            $actor instanceof PlatformUser, SupportAccess::token($actor) !== null => 'platform_user',
             ApiKeyActor::is($actor) => 'api_client',
             $actor instanceof ApiClient => 'api_client',
             default => 'user',
@@ -98,6 +105,12 @@ final class AuditLogger
 
     private function actorRole(?Authenticatable $actor): ?string
     {
+        $support = SupportAccess::token($actor) ?? ($actor instanceof PlatformUser && $this->context->has() ? $actor : null);
+
+        if ($support !== null) {
+            return SupportAccess::label($support);
+        }
+
         if ($actor instanceof User && ApiKeyActor::is($actor)) {
             return ApiKeyActor::auditLabel($actor);
         }

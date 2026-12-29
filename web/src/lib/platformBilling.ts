@@ -449,6 +449,8 @@ export const AUDIT_ACTIONS: Record<string, { label: string; tone: Tone }> = {
   reintentar: { label: "Reintento", tone: "warn" },
   resolver_error: { label: "Error resuelto", tone: "ok" },
   suspender: { label: "Suspensión", tone: "bad" },
+  soporte_entro: { label: "Soporte entró a la agencia", tone: "warn" },
+  soporte_salio: { label: "Soporte salió de la agencia", tone: "info" },
   reactivar: { label: "Reactivación", tone: "ok" },
   extender_trial: { label: "Prueba extendida", tone: "info" },
   convertir_trial: { label: "Prueba convertida", tone: "ok" },

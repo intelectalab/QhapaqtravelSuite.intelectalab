@@ -4,6 +4,7 @@ import { screensOf, NAV_GROUPS } from "@/config/navigation";
 import { contactHref, type SoftwareOverview } from "@/lib/software";
 import type { SectionContent } from "./content/site-content";
 import type { LandingPhoto } from "./home/photos";
+import { Reveal } from "./Reveal";
 
 interface SegmentText {
   id: string;
@@ -29,8 +30,8 @@ export function Segments({ segments, content }: { segments: SoftwareOverview["se
         const info = texts.find((item) => item.id === segment.type);
         if (!info) return null;
         return (
-          <li key={segment.type} className="grid gap-x-10 gap-y-4 border-t border-line py-7 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[240px_minmax(0,1fr)] sm:items-center">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
+          <Reveal as="li" key={segment.type} className="site-card grid gap-x-10 gap-y-4 border-t border-line py-7 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[240px_minmax(0,1fr)] sm:items-center">
+            <div className="site-photo relative aspect-[3/2] overflow-hidden rounded-[6px]">
               <Image src={info.photo.src} alt={info.photo.alt} fill sizes="(min-width: 640px) 240px, 100vw" className="object-cover" />
             </div>
             <div>
@@ -44,7 +45,7 @@ export function Segments({ segments, content }: { segments: SoftwareOverview["se
                 {content.text("enlace")}
               </Link>
             </div>
-          </li>
+          </Reveal>
         );
       })}
     </ul>

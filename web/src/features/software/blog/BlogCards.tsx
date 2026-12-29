@@ -10,7 +10,7 @@ const FEATURED_POSITION = 5;
 
 function Cover({ card, covers, sizes, className, position }: { card: BlogCard; covers: LandingPhoto[]; position: number; sizes: string; className?: string }) {
   return (
-    <span className={cn("relative block overflow-hidden rounded-[6px] bg-surface-2", className)}>
+    <span className={cn("site-photo relative block overflow-hidden rounded-[6px] bg-surface-2", className)}>
       {card.cover ? (
         <span role="img" aria-label={card.cover.alt ?? card.title} className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${blogImageHref(card.cover.id)})` }} />
       ) : (
@@ -44,7 +44,7 @@ function Kicker({ card }: { card: BlogCard }) {
 
 export function PostCard({ card, covers, position = 0 }: { card: BlogCard; covers: LandingPhoto[]; position?: number }) {
   return (
-    <Link href={card.href} className="group block">
+    <Link href={card.href} className="site-card group block">
       <Cover card={card} covers={covers} position={position} sizes="(min-width: 640px) 370px, 100vw" className="aspect-[3/2]" />
       <span className="mt-3 block">
         <Kicker card={card} />
@@ -58,7 +58,7 @@ export function PostCard({ card, covers, position = 0 }: { card: BlogCard; cover
 
 export function FeaturedPost({ card, covers }: { card: BlogCard; covers: LandingPhoto[] }) {
   return (
-    <Link href={card.href} className="group grid gap-x-10 gap-y-5 md:grid-cols-2 md:items-center">
+    <Link href={card.href} className="site-card group grid gap-x-10 gap-y-5 md:grid-cols-2 md:items-center">
       <Cover card={card} covers={covers} position={FEATURED_POSITION} sizes="(min-width: 768px) 540px, 100vw" className="aspect-[3/2]" />
       <div>
         <Kicker card={card} />

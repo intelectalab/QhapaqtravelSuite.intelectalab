@@ -1468,6 +1468,39 @@
         "x-phase": 0
       }
     },
+    "/api/v1/me/support-session": {
+      "delete": {
+        "tags": [
+          "Núcleo"
+        ],
+        "summary": "DELETE /me/support-session — Cierra el acceso de soporte con el que se entró a la agencia",
+        "description": "Cierra el acceso de soporte con el que se entró a la agencia (09 TEN-BR-14); 404 si la sesión no es de soporte",
+        "operationId": "deleteMeSupportSession",
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/NoContent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-permission": "autenticado",
+        "x-spec": "00-transversal-seguridad-rbac.md §6",
+        "x-phase": 0
+      }
+    },
     "/api/v1/access-requests": {
       "post": {
         "tags": [
@@ -56740,6 +56773,92 @@
         "x-phase": 0
       }
     },
+    "/api/v1/platform/tenants/{id}/support-session": {
+      "post": {
+        "tags": [
+          "Administración y reportes"
+        ],
+        "summary": "POST /platform/tenants/{id}/support-session",
+        "description": "{reason}: abre un acceso de soporte de 2 horas como administrador de la agencia (TEN-BR-14); devuelve token, expires_at, tenant, user y home",
+        "operationId": "platformTenantsSupportSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del recurso (UUID v7). Supuesto: el backend acepta también el `code` legible vía route model binding.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "platformSanctum": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {}
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Tenant"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-permission": "admin.tenant.manage",
+        "x-permissions": [
+          "admin.tenant.manage"
+        ],
+        "x-spec": "09-administracion-reportes.md §6.1 Plataforma (PROC-001)",
+        "x-phase": 0,
+        "x-resource": "tenants"
+      }
+    },
     "/api/v1/platform/tenants/{id}/change-plan": {
       "post": {
         "tags": [
@@ -57403,6 +57522,213 @@
         "x-spec": "09-administracion-reportes.md §6.2 Usuarios y sedes (PROC-002)",
         "x-phase": 0,
         "x-resource": "iam_users"
+      }
+    },
+    "/api/v1/iam/access-requests": {
+      "get": {
+        "tags": [
+          "Administración y reportes"
+        ],
+        "summary": "GET /iam/access-requests — Solicitudes de acceso a pantallas con su estado y su respuesta",
+        "description": "Solicitudes de acceso a pantallas con su estado y su respuesta",
+        "operationId": "getIamAccessRequests",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GenericObject"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-permission": "admin.users.manage",
+        "x-permissions": [
+          "admin.users.manage"
+        ],
+        "x-spec": "09-administracion-reportes.md §6.2 Usuarios y sedes (PROC-002)",
+        "x-phase": 0
+      }
+    },
+    "/api/v1/iam/access-requests/{id}/grant": {
+      "post": {
+        "tags": [
+          "Administración y reportes"
+        ],
+        "summary": "POST /iam/access-requests/{id}/grant",
+        "description": "{role, note}: aprueba la solicitud y cambia el rol cuando hace falta",
+        "operationId": "iamAccessRequestsGrant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del recurso (UUID v7). Supuesto: el backend acepta también el `code` legible vía route model binding.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {},
+                  "note": {}
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GenericObject"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-permission": "admin.users.manage",
+        "x-permissions": [
+          "admin.users.manage"
+        ],
+        "x-spec": "09-administracion-reportes.md §6.2 Usuarios y sedes (PROC-002)",
+        "x-phase": 0
+      }
+    },
+    "/api/v1/iam/access-requests/{id}/reject": {
+      "post": {
+        "tags": [
+          "Administración y reportes"
+        ],
+        "summary": "POST /iam/access-requests/{id}/reject",
+        "description": "{reason}: rechaza la solicitud con un motivo que la persona lee",
+        "operationId": "iamAccessRequestsReject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del recurso (UUID v7). Supuesto: el backend acepta también el `code` legible vía route model binding.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {}
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GenericObject"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-permission": "admin.users.manage",
+        "x-permissions": [
+          "admin.users.manage"
+        ],
+        "x-spec": "09-administracion-reportes.md §6.2 Usuarios y sedes (PROC-002)",
+        "x-phase": 0
       }
     },
     "/api/v1/iam/users/{id}/deactivate": {
@@ -125650,6 +125976,78 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-permission": "público (token firmado)",
+        "x-spec": "25-landing-kipucontrol.md §6",
+        "x-phase": 3
+      }
+    },
+    "/api/v1/public/signups/{token}/reminders/stop": {
+      "post": {
+        "tags": [
+          "Landing de KipuControl"
+        ],
+        "summary": "POST /public/signups/{token}/reminders/stop — Detiene los recordatorios de un registro sin terminar",
+        "description": "Detiene los recordatorios de un registro sin terminar",
+        "operationId": "publicSignupsRemindersStop",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "description": "Parámetro de ruta `token`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "widgetKey": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GenericObject"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
